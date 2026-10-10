@@ -1,0 +1,406 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiClient, IslamTopicProgressDto, IslamNoteDto } from "@personalhub/api-client";
+import {
+  Moon,
+  BookOpen,
+  Clock,
+  Play,
+  RotateCw,
+  Plus,
+  Edit2,
+  Trash2,
+  X,
+  FileText
+} from "lucide-react";
+import { IslamStudyModal } from "./components/IslamStudyModal";
+
+export const IslamModulePage: React.FC = () => {
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [activeSessionTopic, setActiveSessionTopic] = useState<{
+    topic: IslamTopicProgressDto;
+    categoryName: string;
+  } | null>(null);
+
+  // Konu Ekleme / Düzenleme State
+  const [activeCategoryForAdd, setActiveCategoryForAdd] = useState<string | null>(null);
+  const [editingTopic, setEditingTopic] = useState<{
+    categoryId: string;
+    topicId: string;
+    title: string;
+  } | null>(null);
+  const [topicTitleInput, setTopicTitleInput] = useState("");
+
+  const queryClient = useQueryClient();
+
+  const { data: summaryData, isLoading } = useQuery({
+    queryKey: ["islam-summary"],
+    queryFn: () => apiClient.getIslamSummary(),
+  });
+
+  const recordSessionMutation = useMutation({
+    mutationFn: async (vars: {
+      topicId: string;
+      topicTitle: string;
+      durationMinutes: number;
+      notes?: string;
+      referenceSource?: string;
+    }) => {
+      return apiClient.recordIslamSession(vars);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["islam-summary"] });
+      setActiveSessionTopic(null);
+    },
+  });
+
+  // Konu CRUD
+  const addTopicMutation = useMutation({
+    mutationFn: (vars: { categoryId: string; title: string }) =>
+      apiClient.addIslamTopic(vars.categoryId, vars.title),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["islam-summary"] });
+      setActiveCategoryForAdd(null);
+      setTopicTitleInput("");
+    },
+  });
+
+  const updateTopicMutation = useMutation({
+    mutationFn: (vars: { categoryId: string; topicId: string; title: string }) =>
+      apiClient.updateIslamTopic(vars.categoryId, vars.topicId, vars.title),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["islam-summary"] });
+      setEditingTopic(null);
+      setTopicTitleInput("");
+    },
+  });
+
+  const deleteTopicMutation = useMutation({
+    mutationFn: (vars: { categoryId: string; topicId: string }) =>
+      apiClient.deleteIslamTopic(vars.categoryId, vars.topicId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["islam-summary"] });
+    },
+  });
+
+  // Not Silme
+  const deleteNoteMutation = useMutation({
+    mutationFn: (noteId: string) => apiClient.deleteIslamNote(noteId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["islam-summary"] });
+    },
+  });
+
+  const summary = summaryData?.data;
+  const categories = summary?.categories || [];
+  const dueTopics = summary?.dueReviewTopics || [];
+  const recentNotes = summary?.recentNotes || [];
+
+  const filteredCategories =
+    selectedCategory === "all"
+      ? categories
+      : categories.filter((c) => c.categoryId === selectedCategory);
+
+  return (
+    <div className="space-y-6">
+      {/* Üst Başlık & Kontroller */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+        <div>
+          <h2 className="text-xl font-semibold text-white tracking-tight flex items-center gap-2">
+            <Moon className="w-5 h-5 text-pink-400" />
+            İslami Gelişim & İlimler
+          </h2>
+          <p className="text-sm text-zinc-400 mt-0.5">
+            Temel İslami ilim dalları, mütalaa seansları, aralıklı tekrar ve not arşivi.
+          </p>
+        </div>
+
+        {/* Kategori Filtresi */}
+        <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg overflow-x-auto">
+          <button
+            onClick={() => setSelectedCategory("all")}
+            className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors shrink-0 ${
+              selectedCategory === "all"
+                ? "bg-pink-600 text-white"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            Tümü
+          </button>
+          {categories.map((c) => (
+            <button
+              key={c.categoryId}
+              onClick={() => setSelectedCategory(c.categoryId)}
+              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors shrink-0 ${
+                selectedCategory === c.categoryId
+                  ? "bg-pink-600 text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {(c.categoryName || "").split("&")[0]?.trim() || c.categoryId}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Sade Metrikler */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-zinc-400" />
+            Mütalaa Süresi
+          </div>
+          <div className="text-2xl font-bold text-white mt-1">
+            {summary ? Math.round((summary.totalMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span>
+          </div>
+        </div>
+
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <RotateCw className="w-3.5 h-3.5 text-pink-400" />
+            Tekrar Vakti Gelen
+          </div>
+          <div className="text-2xl font-bold text-pink-400 mt-1">
+            {dueTopics.length} <span className="text-xs font-normal text-zinc-500">konu</span>
+          </div>
+        </div>
+
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <FileText className="w-3.5 h-3.5 text-zinc-400" />
+            Ders Notları
+          </div>
+          <div className="text-2xl font-bold text-white mt-1">
+            {summary?.totalNotes || 0}
+          </div>
+        </div>
+
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-zinc-400" />
+            Toplam Seans
+          </div>
+          <div className="text-2xl font-bold text-white mt-1">
+            {summary?.totalSessions || 0}
+          </div>
+        </div>
+      </div>
+
+      {/* İlim Kategorileri ve Konuları */}
+      {isLoading ? (
+        <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredCategories.map((cat) => {
+            const isAdding = activeCategoryForAdd === cat.categoryId;
+
+            return (
+              <div
+                key={cat.categoryId}
+                className="bg-zinc-900/80 border border-zinc-800 rounded-xl overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  {/* Başlık */}
+                  <div className="px-4 py-3 bg-zinc-800/40 border-b border-zinc-800 flex items-center justify-between">
+                    <div>
+                      <h4 className="font-semibold text-sm text-white">{cat.categoryName}</h4>
+                      <span className="text-[11px] text-zinc-400">
+                        {cat.topics.length} konu • {cat.totalMinutes} dk mütalaa
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setActiveCategoryForAdd(isAdding ? null : cat.categoryId);
+                        setTopicTitleInput("");
+                      }}
+                      className="p-1.5 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-md transition-colors"
+                      title="Konu Ekle"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Hızlı Konu Ekleme */}
+                  {isAdding && (
+                    <div className="p-3 bg-zinc-950/50 border-b border-zinc-800 flex items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="Yeni ilim konusu..."
+                        value={topicTitleInput}
+                        onChange={(e) => setTopicTitleInput(e.target.value)}
+                        className="flex-1 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && topicTitleInput.trim()) {
+                            addTopicMutation.mutate({
+                              categoryId: cat.categoryId,
+                              title: topicTitleInput.trim(),
+                            });
+                          }
+                        }}
+                      />
+                      <button
+                        disabled={!topicTitleInput.trim()}
+                        onClick={() =>
+                          addTopicMutation.mutate({
+                            categoryId: cat.categoryId,
+                            title: topicTitleInput.trim(),
+                          })
+                        }
+                        className="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 disabled:opacity-50 text-white font-semibold text-xs rounded-lg"
+                      >
+                        Ekle
+                      </button>
+                      <button
+                        onClick={() => setActiveCategoryForAdd(null)}
+                        className="p-1.5 hover:bg-zinc-800 text-zinc-400 rounded-md"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Konu Listesi */}
+                  <div className="p-3 space-y-2">
+                    {cat.topics.length === 0 ? (
+                      <div className="text-center py-4 text-xs text-zinc-600">Bu ilme henüz konu eklenmedi.</div>
+                    ) : (
+                      cat.topics.map((topic) => (
+                        <div
+                          key={topic.topicId}
+                          className="group p-2.5 rounded-lg bg-zinc-950/40 border border-zinc-800/60 hover:border-zinc-700 flex items-center justify-between gap-3 transition-colors"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <span className="text-xs font-medium text-zinc-200 block truncate">
+                              {topic.title}
+                            </span>
+                            <div className="flex items-center gap-2 mt-0.5 text-[10px] text-zinc-500">
+                              <span>{topic.totalMinutes > 0 ? `${topic.totalMinutes} dk` : "Henüz çalışılmadı"}</span>
+                              {topic.needsReview && (
+                                <span className="text-pink-400 font-semibold">• Tekrar Vakti Geldi</span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              onClick={() =>
+                                setActiveSessionTopic({
+                                  topic,
+                                  categoryName: cat.categoryName,
+                                })
+                              }
+                              className="flex items-center gap-1 px-2.5 py-1 bg-pink-500/10 hover:bg-pink-600 text-pink-400 hover:text-white text-xs font-medium rounded-md transition-colors"
+                            >
+                              <Play className="w-3 h-3 fill-current" />
+                              <span>Mütalaa</span>
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingTopic({
+                                  categoryId: cat.categoryId,
+                                  topicId: topic.topicId,
+                                  title: topic.title,
+                                });
+                                setTopicTitleInput(topic.title);
+                              }}
+                              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded transition-opacity"
+                              title="Düzenle"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm(`"${topic.title}" konusunu silmek istiyor musunuz?`)) {
+                                  deleteTopicMutation.mutate({
+                                    categoryId: cat.categoryId,
+                                    topicId: topic.topicId,
+                                  });
+                                }
+                              }}
+                              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 text-zinc-500 hover:text-red-400 rounded transition-opacity"
+                              title="Sil"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Konu Düzenleme Modal */}
+      {editingTopic && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 max-w-sm w-full space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-white">Konuyu Düzenle</h3>
+              <button onClick={() => setEditingTopic(null)} className="text-zinc-400 hover:text-white">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="text-xs text-zinc-400 block mb-1">Konu Başlığı</label>
+              <input
+                type="text"
+                value={topicTitleInput}
+                onChange={(e) => setTopicTitleInput(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"
+                autoFocus
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setEditingTopic(null)}
+                className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white rounded-lg"
+              >
+                İptal
+              </button>
+              <button
+                disabled={!topicTitleInput.trim()}
+                onClick={() => {
+                  updateTopicMutation.mutate({
+                    categoryId: editingTopic.categoryId,
+                    topicId: editingTopic.topicId,
+                    title: topicTitleInput.trim(),
+                  });
+                }}
+                className="px-4 py-1.5 bg-pink-600 hover:bg-pink-500 disabled:opacity-50 text-white font-semibold text-xs rounded-lg transition-colors"
+              >
+                Güncelle
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Canlı Mütalaa Seansı Modalı */}
+      {activeSessionTopic && (
+        <IslamStudyModal
+          topicId={activeSessionTopic.topic.topicId}
+          topicTitle={activeSessionTopic.topic.title}
+          categoryName={activeSessionTopic.categoryName}
+          onSaveSession={async (data) => {
+            await recordSessionMutation.mutateAsync({
+              topicId: activeSessionTopic.topic.topicId,
+              topicTitle: activeSessionTopic.topic.title,
+              durationMinutes: data.durationMinutes,
+              notes: data.notes,
+              referenceSource: data.referenceSource,
+            });
+          }}
+          onClose={() => setActiveSessionTopic(null)}
+        />
+      )}
+    </div>
+  );
+};
