@@ -1,0 +1,69 @@
+using FluentValidation;
+using FluentValidation.Results;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+
+namespace PersonalHub.Api;
+
+public sealed class GlobalExceptionHandler(
+    IProblemDetailsService problemDetailsService,
+    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        var (status, title, detail) = exception switch
+        {
+            ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin."),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", exception.Message),
+            ArgumentException => (StatusCodes.Status400BadRequest, "İstek geçersiz.", exception.Message),
+            _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "İşlem şu anda tamamlanamıyor.")
+        };
+
+        if (status >= StatusCodes.Status500InternalServerError)
+            logger.LogError(exception, "İşlenmeyen API hatası. TraceId: {TraceId}", httpContext.TraceIdentifier);
+        else
+            logger.LogInformation(exception, "İstek {StatusCode} ile tamamlandı. TraceId: {TraceId}", status, httpContext.TraceIdentifier);
+
+        httpContext.Response.StatusCode = status;
+
+        ProblemDetails problem = exception is ValidationException validationException
+            ? CreateValidationProblem(validationException, httpContext, title)
+            : new ProblemDetails
+            {
+                Status = status,
+                Title = title,
+                Detail = detail,
+                Type = $"https://tools.ietf.org/html/rfc9110#section-{(status == 404 ? "15.5.5" : status == 400 ? "15.5.1" : "15.6.1")}",
+                Instance = httpContext.Request.Path
+            };
+
+        problem.Extensions["traceId"] = httpContext.TraceIdentifier;
+        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problem,
+            Exception = exception
+        });
+    }
+
+    private static ValidationProblemDetails CreateValidationProblem(
+        ValidationException exception,
+        HttpContext httpContext,
+        string title)
+    {
+        var errors = exception.Errors
+            .GroupBy(failure => failure.PropertyName)
+            .ToDictionary(group => group.Key, group => group.Select(failure => failure.ErrorMessage).Distinct().ToArray());
+
+        return new ValidationProblemDetails(errors)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Title = title,
+            Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+            Instance = httpContext.Request.Path
+        };
+    }
+}

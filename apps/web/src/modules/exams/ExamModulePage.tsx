@@ -35,11 +35,12 @@ import {
 import { StudyTimerModal } from "./components/StudyTimerModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
+import { ExamYearActivityHeatmap } from "./components/ExamYearActivityHeatmap";
 
 export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
-  const [activeTab, setActiveTab] = useState<"curriculum" | "analytics">("analytics"); // Öncelikli analitik/grafik ve net görünümü
+  const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "yearly">("analytics"); // Öncelikli analitik/grafik ve net görünümü
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [topicSearch, setTopicSearch] = useState("");
   const [selectedStudyDate, setSelectedStudyDate] = useState(() => {
@@ -298,6 +299,18 @@ export const ExamModulePage: React.FC = () => {
             <Layers className="w-4 h-4" />
             <span>Dersler & Konular</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab("yearly")}
+            className={`flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
+              activeTab === "yearly"
+                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Yıllık Aktivite</span>
+          </button>
         </div>
 
         {/* Zaman Aralığı Filtresi (Günlük, Haftalık, Aylık, Yıllık) */}
@@ -326,7 +339,7 @@ export const ExamModulePage: React.FC = () => {
       </div>
 
       {/* METRİK ÖZET KARTLARI */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      {activeTab !== "yearly" && <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {/* Çözülen Soru */}
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
@@ -409,7 +422,7 @@ export const ExamModulePage: React.FC = () => {
           </div>
           <span className="text-[10px] text-emerald-400 block mt-0.5">İstatistikler güncel</span>
         </div>
-      </div>
+      </div>}
 
       {/* GRAFİK VE ANALİTİK GÖRÜNÜMÜ */}
       {activeTab === "analytics" && (
@@ -680,6 +693,15 @@ export const ExamModulePage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {activeTab === "yearly" && (
+        <ExamYearActivityHeatmap
+          key={selectedExam}
+          examType={selectedExam}
+          subjects={subjects}
+          sessions={sessions}
+        />
       )}
 
       {/* DERSLER & KONU MÜFREDAT LİSTESİ */}

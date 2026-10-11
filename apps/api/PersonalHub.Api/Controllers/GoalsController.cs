@@ -40,15 +40,8 @@ public class GoalsController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var result = await handler.HandleAsync(new GetGoalQuery(userId, id), cancellationToken);
-            return Ok(new { data = result });
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { error = ex.Message });
-        }
+        var result = await handler.HandleAsync(new GetGoalQuery(userId, id), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpPut("{id:guid}")]
@@ -59,15 +52,8 @@ public class GoalsController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var result = await handler.HandleAsync(new UpdateGoalCommand(userId, id, request), cancellationToken);
-            return Ok(new { data = result });
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { error = ex.Message });
-        }
+        var result = await handler.HandleAsync(new UpdateGoalCommand(userId, id, request), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpDelete("{id:guid}")]
@@ -77,14 +63,7 @@ public class GoalsController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            await handler.HandleAsync(new DeleteGoalCommand(userId, id), cancellationToken);
-            return NoContent();
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { error = ex.Message });
-        }
+        await handler.HandleAsync(new DeleteGoalCommand(userId, id), cancellationToken);
+        return NoContent();
     }
 }

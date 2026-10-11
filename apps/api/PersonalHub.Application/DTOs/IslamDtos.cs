@@ -1,5 +1,7 @@
 ﻿namespace PersonalHub.Application.DTOs;
 
+public record CreateIslamTopicRequest(string Title, string? Description, int Order = 1);
+
 public record CreateIslamSessionRequest(
     string TopicId,
     string TopicTitle,

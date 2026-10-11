@@ -2,6 +2,8 @@
 
 namespace PersonalHub.Application.DTOs;
 
+public record CreateTechTopicRequest(string Title, string? Tag = "dev", int Order = 1);
+
 public record UpdateTopicStatusRequest(
     string TopicId,
     TechTopicStatus Status

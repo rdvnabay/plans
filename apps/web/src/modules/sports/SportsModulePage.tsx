@@ -24,6 +24,7 @@ import {
 import { SportSessionModal } from "./components/SportSessionModal";
 import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
+import { SportsYearHeatmap } from "./components/SportsYearHeatmap";
 import { toast } from "sonner";
 import { Calendar as CalendarViewIcon } from "lucide-react";
 
@@ -39,7 +40,7 @@ export const SportsModulePage: React.FC = () => {
   const [editingSession, setEditingSession] = useState<SportSessionDto | null>(null);
   const [isHuaweiModalOpen, setIsHuaweiModalOpen] = useState(false);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
-  const [activeTab, setActiveTab] = useState<"analytics" | "calendar">("analytics");
+  const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "yearly">("analytics");
   const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
   const [newSessionDate, setNewSessionDate] = useState<string | undefined>();
 
@@ -197,6 +198,18 @@ export const SportsModulePage: React.FC = () => {
           >
             <CalendarViewIcon className="w-3.5 h-3.5 text-teal-400" />
             <span>Takvim</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("yearly")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              activeTab === "yearly"
+                ? "bg-zinc-800 text-white font-semibold"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Yıllık Aktivite</span>
           </button>
 
         </div>
@@ -387,13 +400,20 @@ export const SportsModulePage: React.FC = () => {
             </div>
           </div>
         </div>
-      ) : (
+      ) : activeTab === "calendar" ? (
         <SportsCalendarView
           selectedDate={calendarSelectedDate}
           onSelectDate={setCalendarSelectedDate}
           onAddSession={(date) => { setNewSessionDate(date); setIsSessionModalOpen(true); }}
           onEditSession={(session) => { setEditingSession(session); setIsSessionModalOpen(false); }}
           onDeleteSession={(id) => deleteSessionMutation.mutate(id)}
+        />
+      ) : (
+        <SportsYearHeatmap
+          onOpenCalendar={(date) => {
+            setCalendarSelectedDate(date);
+            setActiveTab("calendar");
+          }}
         />
       )}
 

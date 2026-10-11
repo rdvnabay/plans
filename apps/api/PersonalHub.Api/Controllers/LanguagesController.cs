@@ -35,9 +35,6 @@ public class LanguagesController : ControllerBase
     [HttpPost("cards")]
     public async Task<IActionResult> CreateCard([FromBody] CreateVocabularyCardRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (string.IsNullOrWhiteSpace(request.Word) || string.IsNullOrWhiteSpace(request.Meaning))
-            return BadRequest(new { error = "Word and meaning are required." });
-
         var created = await _languageService.CreateCardAsync(userId, request);
         return CreatedAtAction(nameof(GetCards), new { code = request.LanguageCode }, new { data = created });
     }
@@ -45,18 +42,8 @@ public class LanguagesController : ControllerBase
     [HttpPut("cards/{id:guid}")]
     public async Task<IActionResult> UpdateCard(Guid id, [FromBody] UpdateVocabularyCardRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Word) || string.IsNullOrWhiteSpace(request.Meaning))
-            return BadRequest(new { error = "Word and meaning are required." });
-
-        try
-        {
-            var updated = await _languageService.UpdateCardAsync(id, request);
-            return Ok(new { data = updated });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Card not found: {id}" });
-        }
+        var updated = await _languageService.UpdateCardAsync(id, request);
+        return Ok(new { data = updated });
     }
 
     [HttpDelete("cards/{id:guid}")]
@@ -69,23 +56,13 @@ public class LanguagesController : ControllerBase
     [HttpPost("cards/{id:guid}/review")]
     public async Task<IActionResult> ReviewCard(Guid id, [FromBody] ReviewCardRequest request)
     {
-        try
-        {
-            var updated = await _languageService.ReviewCardAsync(id, request);
-            return Ok(new { data = updated });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Card not found: {id}" });
-        }
+        var updated = await _languageService.ReviewCardAsync(id, request);
+        return Ok(new { data = updated });
     }
 
     [HttpPost("{code}/sessions")]
     public async Task<IActionResult> RecordSession(string code, [FromBody] RecordLanguageSessionRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (request.DurationMinutes <= 0)
-            return BadRequest(new { error = "Duration must be greater than zero." });
-
         await _languageService.RecordSessionAsync(userId, code, request);
         return Ok(new { message = "Session recorded successfully" });
     }

@@ -25,12 +25,6 @@ public class IslamController : ControllerBase
     [HttpPost("sessions")]
     public async Task<IActionResult> RecordSession([FromBody] CreateIslamSessionRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (request.DurationMinutes <= 0)
-            return BadRequest(new { error = "Duration must be greater than zero." });
-
-        if (string.IsNullOrWhiteSpace(request.TopicId))
-            return BadRequest(new { error = "TopicId is required." });
-
         await _islamService.RecordSessionAsync(userId, request);
         return Ok(new { message = "Islam study session recorded successfully" });
     }
@@ -38,9 +32,6 @@ public class IslamController : ControllerBase
     [HttpPost("notes")]
     public async Task<IActionResult> AddNote([FromBody] CreateIslamNoteRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Content))
-            return BadRequest(new { error = "Title and Content are required." });
-
         var created = await _islamService.AddNoteAsync(userId, request);
         return Ok(new { data = created });
     }
@@ -62,9 +53,6 @@ public class IslamController : ControllerBase
     [HttpPost("categories/{categoryId}/topics")]
     public async Task<IActionResult> AddTopic(string categoryId, [FromBody] CreateIslamTopicRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
-            return BadRequest(new { error = "Konu başlığı zorunludur." });
-
         var created = await _islamService.AddTopicAsync(categoryId, request.Title, request.Description ?? "", request.Order);
         return Ok(new { data = created });
     }
@@ -72,9 +60,6 @@ public class IslamController : ControllerBase
     [HttpPut("categories/{categoryId}/topics/{topicId}")]
     public async Task<IActionResult> UpdateTopic(string categoryId, string topicId, [FromBody] CreateIslamTopicRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
-            return BadRequest(new { error = "Konu başlığı zorunludur." });
-
         var updated = await _islamService.UpdateTopicAsync(categoryId, topicId, request.Title, request.Description ?? "", request.Order);
         return Ok(new { data = updated });
     }
@@ -86,5 +71,3 @@ public class IslamController : ControllerBase
         return Ok(new { message = "Topic deleted successfully" });
     }
 }
-
-public record CreateIslamTopicRequest(string Title, string? Description, int Order = 1);

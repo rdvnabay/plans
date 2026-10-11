@@ -3,6 +3,10 @@ using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.DTOs;
 
+public record CreateSubjectRequest(string Name, string? Icon);
+public record UpdateSubjectRequest(string Name, string? Icon);
+public record CreateTopicRequest(string Name, int Order = 1);
+
 public record ExamProgressDto(
     string SubjectId,
     string SubjectName,

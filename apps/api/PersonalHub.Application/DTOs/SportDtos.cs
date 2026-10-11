@@ -1,22 +1,20 @@
 namespace PersonalHub.Application.DTOs;
 
-using System.ComponentModel.DataAnnotations;
-
 public record CreateSportSessionRequest(
-    [Required, StringLength(100)] string Branch,
-    [Range(1, 1440)] int DurationMinutes,
-    [Range(0, double.MaxValue)] double? DistanceKm,
-    [Range(0, int.MaxValue)] int? CaloriesBurned,
-    [StringLength(2000)] string? Notes,
+    string Branch,
+    int DurationMinutes,
+    double? DistanceKm,
+    int? CaloriesBurned,
+    string? Notes,
     DateTime? SessionDate
 );
 
 public record UpdateSportSessionRequest(
-    [Required, StringLength(100)] string Branch,
-    [Range(1, 1440)] int DurationMinutes,
-    [Range(0, double.MaxValue)] double? DistanceKm,
-    [Range(0, int.MaxValue)] int? CaloriesBurned,
-    [StringLength(2000)] string? Notes,
+    string Branch,
+    int DurationMinutes,
+    double? DistanceKm,
+    int? CaloriesBurned,
+    string? Notes,
     DateTime? SessionDate
 );
 

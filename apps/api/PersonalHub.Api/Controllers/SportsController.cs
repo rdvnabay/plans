@@ -43,15 +43,8 @@ public sealed class SportsController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var updated = await handler.HandleAsync(new UpdateSportSessionCommand(userId, id, request), cancellationToken);
-            return Ok(new { data = updated });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Sport session not found: {id}" });
-        }
+        var updated = await handler.HandleAsync(new UpdateSportSessionCommand(userId, id, request), cancellationToken);
+        return Ok(new { data = updated });
     }
 
     [HttpGet("analytics")]
@@ -77,7 +70,7 @@ public sealed class SportsController : ControllerBase
         var targetYear = year ?? now.Year;
         var targetMonth = month ?? now.Month;
         if (targetMonth is < 1 or > 12)
-            return BadRequest(new { error = "Ay 1 ile 12 arasında olmalıdır." });
+            throw new ArgumentOutOfRangeException(nameof(month), "Ay 1 ile 12 arasında olmalıdır.");
 
         var result = await handler.HandleAsync(new GetSportsCalendarQuery(userId, targetYear, targetMonth), cancellationToken);
         return Ok(new { data = result });
@@ -101,14 +94,7 @@ public sealed class SportsController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            await handler.HandleAsync(new DeleteSportSessionCommand(userId, id), cancellationToken);
-            return NoContent();
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Sport session not found: {id}" });
-        }
+        await handler.HandleAsync(new DeleteSportSessionCommand(userId, id), cancellationToken);
+        return NoContent();
     }
 }

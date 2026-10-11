@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using FluentValidation;
+using PersonalHub.Application.Validation;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
@@ -30,6 +32,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
     {
+        services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddScoped<FluentValidationFilter>();
         services.AddScoped<IExamService, ExamService>();
         services.AddScoped<GetLibrarySummaryQueryHandler>();
         services.AddScoped<GetBookByIdQueryHandler>();

@@ -31,15 +31,8 @@ public sealed class BooksController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var book = await handler.HandleAsync(new GetBookByIdQuery(userId, id), cancellationToken);
-            return Ok(new { data = book });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Book not found: {id}" });
-        }
+        var book = await handler.HandleAsync(new GetBookByIdQuery(userId, id), cancellationToken);
+        return Ok(new { data = book });
     }
 
     [HttpPost]
@@ -61,15 +54,8 @@ public sealed class BooksController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var updated = await handler.HandleAsync(new RecordReadingSessionCommand(userId, id, request), cancellationToken);
-            return Ok(new { data = updated });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Book not found: {id}" });
-        }
+        var updated = await handler.HandleAsync(new RecordReadingSessionCommand(userId, id, request), cancellationToken);
+        return Ok(new { data = updated });
     }
 
     [HttpPut("{id:guid}")]
@@ -80,15 +66,8 @@ public sealed class BooksController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var updated = await handler.HandleAsync(new UpdateBookCommand(userId, id, request), cancellationToken);
-            return Ok(new { data = updated });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Book not found: {id}" });
-        }
+        var updated = await handler.HandleAsync(new UpdateBookCommand(userId, id, request), cancellationToken);
+        return Ok(new { data = updated });
     }
 
     [HttpDelete("{id:guid}")]
@@ -98,15 +77,8 @@ public sealed class BooksController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            await handler.HandleAsync(new DeleteBookCommand(userId, id), cancellationToken);
-            return NoContent();
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Book not found: {id}" });
-        }
+        await handler.HandleAsync(new DeleteBookCommand(userId, id), cancellationToken);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/notes")]
@@ -117,14 +89,7 @@ public sealed class BooksController : ControllerBase
         [FromQuery] string userId = "demo_user",
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            await handler.HandleAsync(new AddBookNoteCommand(userId, id, request.Content, request.PageNumber), cancellationToken);
-            return NoContent();
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Book not found: {id}" });
-        }
+        await handler.HandleAsync(new AddBookNoteCommand(userId, id, request.Content, request.PageNumber), cancellationToken);
+        return NoContent();
     }
 }

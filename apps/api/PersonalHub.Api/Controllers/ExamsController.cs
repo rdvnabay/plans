@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.DTOs;
 
 namespace PersonalHub.Api.Controllers;
 
@@ -20,7 +21,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss, lgs" });
+            throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
         var curriculum = await _examService.GetCurriculumAsync(examType);
@@ -32,7 +33,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss, lgs" });
+            throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
         var summary = await _examService.GetExamSummaryAsync(userId, examType);
@@ -47,7 +48,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss, lgs" });
+            throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
         var analytics = await _examService.GetExamAnalyticsAsync(userId, examType, timeframe);
@@ -59,11 +60,8 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}" });
+            throw new ArgumentException($"Geçersiz sınav türü: {type}.", nameof(type));
         }
-
-        if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { error = "Ders adı zorunludur." });
 
         var created = await _examService.AddSubjectAsync(examType, request.Name, request.Icon ?? "book");
         return Ok(new { data = created });
@@ -72,18 +70,8 @@ public class ExamsController : ControllerBase
     [HttpPut("subjects/{subjectId}")]
     public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { error = "Ders adı zorunludur." });
-
-        try
-        {
-            var updated = await _examService.UpdateSubjectAsync(subjectId, request.Name, request.Icon ?? "book");
-            return Ok(new { data = updated });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new { error = $"Subject not found: {subjectId}" });
-        }
+        var updated = await _examService.UpdateSubjectAsync(subjectId, request.Name, request.Icon ?? "book");
+        return Ok(new { data = updated });
     }
 
     [HttpDelete("subjects/{subjectId}")]
@@ -96,9 +84,6 @@ public class ExamsController : ControllerBase
     [HttpPost("subjects/{subjectId}/topics")]
     public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { error = "Konu adı zorunludur." });
-
         var created = await _examService.AddTopicAsync(subjectId, request.Name, request.Order);
         return Ok(new { data = created });
     }
@@ -106,9 +91,6 @@ public class ExamsController : ControllerBase
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
     public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-            return BadRequest(new { error = "Konu adı zorunludur." });
-
         var updated = await _examService.UpdateTopicAsync(subjectId, topicId, request.Name, request.Order);
         return Ok(new { data = updated });
     }
@@ -120,7 +102,3 @@ public class ExamsController : ControllerBase
         return Ok(new { message = "Topic deleted successfully" });
     }
 }
-
-public record CreateSubjectRequest(string Name, string? Icon);
-public record UpdateSubjectRequest(string Name, string? Icon);
-public record CreateTopicRequest(string Name, int Order = 1);

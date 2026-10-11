@@ -60,9 +60,6 @@ public class TechController : ControllerBase
     [HttpPost("phases/{phaseId}/topics")]
     public async Task<IActionResult> AddTopic(string phaseId, [FromBody] CreateTechTopicRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
-            return BadRequest(new { error = "Konu başlığı zorunludur." });
-
         var created = await _techService.AddTopicAsync(userId, phaseId, request.Title, request.Tag ?? "dev", request.Order);
         return Ok(new { data = created });
     }
@@ -70,9 +67,6 @@ public class TechController : ControllerBase
     [HttpPut("phases/{phaseId}/topics/{topicId}")]
     public async Task<IActionResult> UpdateTopic(string phaseId, string topicId, [FromBody] CreateTechTopicRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
-            return BadRequest(new { error = "Konu başlığı zorunludur." });
-
         var updated = await _techService.UpdateTopicAsync(userId, phaseId, topicId, request.Title, request.Tag ?? "dev", request.Order);
         return Ok(new { data = updated });
     }
@@ -87,12 +81,7 @@ public class TechController : ControllerBase
     [HttpPost("sessions")]
     public async Task<IActionResult> RecordSession([FromBody] RecordTechSessionRequest request, [FromQuery] string userId = "demo_user")
     {
-        if (request.DurationMinutes <= 0)
-            return BadRequest(new { error = "Duration must be greater than zero." });
-
         await _techService.RecordSessionAsync(userId, request);
         return Ok(new { message = "Tech session recorded successfully" });
     }
 }
-
-public record CreateTechTopicRequest(string Title, string? Tag = "dev", int Order = 1);
