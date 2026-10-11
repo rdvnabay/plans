@@ -1,5 +1,5 @@
-﻿import React, { useState, useEffect } from "react";
-import { Play, Pause, Square, CheckCircle2, Dumbbell, Flame, Navigation } from "lucide-react";
+import React, { useState } from "react";
+import { X, Dumbbell, Calendar, Clock, Flame, Navigation, FileText } from "lucide-react";
 
 interface SportSessionModalProps {
   onSaveSession: (data: {
@@ -8,52 +8,39 @@ interface SportSessionModalProps {
     distanceKm?: number;
     caloriesBurned?: number;
     notes?: string;
+    sessionDate?: string;
   }) => Promise<void>;
   onClose: () => void;
 }
+
+const BRANCHES = [
+  { name: "Koşu", icon: "🏃" },
+  { name: "Yürüyüş", icon: "🚶" },
+  { name: "Fitness / Ağırlık", icon: "💪" },
+  { name: "Yüzme", icon: "🏊" },
+  { name: "Bisiklet", icon: "🚴" },
+  { name: "Yoga / Esneme", icon: "🧘" },
+  { name: "Dövüş Sanatları", icon: "🥋" },
+  { name: "Basketbol", icon: "🏀" },
+  { name: "Futbol", icon: "⚽" },
+];
 
 export const SportSessionModal: React.FC<SportSessionModalProps> = ({
   onSaveSession,
   onClose,
 }) => {
-  const [seconds, setSeconds] = useState(0);
-  const [isActive, setIsActive] = useState(true);
-  const [isFinishing, setIsFinishing] = useState(false);
   const [branch, setBranch] = useState("Koşu");
+  const [durationMinutes, setDurationMinutes] = useState<number>(45);
   const [distanceKm, setDistanceKm] = useState<string>("");
   const [caloriesBurned, setCaloriesBurned] = useState<string>("");
+  const [sessionDate, setSessionDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isActive) {
-      interval = setInterval(() => {
-        setSeconds((prev) => prev + 1);
-      }, 1000);
-    } else if (!isActive && interval) {
-      clearInterval(interval);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isActive]);
-
-  const formatTime = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const handleFinishClick = () => {
-    setIsActive(false);
-    setIsFinishing(true);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (durationMinutes <= 0) return;
     setIsSubmitting(true);
-    const durationMinutes = Math.max(1, Math.round(seconds / 60));
     try {
       await onSaveSession({
         branch,
@@ -61,6 +48,7 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
         distanceKm: distanceKm ? parseFloat(distanceKm) : undefined,
         caloriesBurned: caloriesBurned ? parseInt(caloriesBurned, 10) : undefined,
         notes: notes.trim() || undefined,
+        sessionDate: sessionDate ? new Date(sessionDate).toISOString() : undefined,
       });
       onClose();
     } finally {
@@ -69,142 +57,151 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#18181b] border border-[#2a2a30] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-6">
-        <div>
-          <span className="text-xs uppercase font-semibold text-emerald-400 tracking-wider">
-            Antrenman Seansı
-          </span>
-          <h3 className="text-xl font-bold text-white mt-1">Canlı Spor Takibi</h3>
-          <p className="text-xs text-[#71717a]">
-            Süre, mesafe, yakılan kalori ve kişisel rekor takibi.
-          </p>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative space-y-5">
+        <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+          <div>
+            <span className="text-[11px] uppercase font-semibold text-emerald-400 tracking-wider">
+              Antrenman Girişi
+            </span>
+            <h3 className="text-lg font-bold text-white mt-0.5">Spor Seansı Kaydet</h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {!isFinishing ? (
-          <div className="text-center py-6 space-y-6">
-            <div className="mb-4">
-              <label className="text-xs text-[#a1a1aa] block mb-1">Branş Seçimi</label>
-              <select
-                value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-                className="bg-[#0f0f10] border border-[#2a2a30] rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-              >
-                <option value="Koşu">🏃 Koşu</option>
-                <option value="Fitness">💪 Fitness / Ağırlık</option>
-                <option value="Yüzme">🏊 Yüzme</option>
-                <option value="Bisiklet">🚴 Bisiklet</option>
-                <option value="Yoga">🧘 Yoga / Esneme</option>
-                <option value="Dövüş Sanatları">🥋 Dövüş Sanatları</option>
-                <option value="Basketbol">🏀 Basketbol</option>
-                <option value="Futbol">⚽ Futbol</option>
-              </select>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Branş Seçimi */}
+          <div>
+            <label className="text-[11px] font-medium text-zinc-400 block mb-1.5">
+              Spor Branşı
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {BRANCHES.map((b) => {
+                const isSelected = branch === b.name;
+                return (
+                  <button
+                    type="button"
+                    key={b.name}
+                    onClick={() => setBranch(b.name)}
+                    className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-left transition-colors border ${
+                      isSelected
+                        ? "bg-emerald-500/10 border-emerald-500/50 text-emerald-400 font-semibold"
+                        : "bg-zinc-800/40 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    <span>{b.icon}</span>
+                    <span className="truncate">{b.name}</span>
+                  </button>
+                );
+              })}
             </div>
-
-            <div className="text-6xl font-mono font-bold tracking-tight text-white bg-[#0f0f10] border border-[#2a2a30] rounded-2xl py-8">
-              {formatTime(seconds)}
-            </div>
-
-            <div className="flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => setIsActive(!isActive)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1f1f23] border border-[#2a2a30] hover:bg-[#27272a] transition-all text-[#e4e4e7]"
-              >
-                {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                {isActive ? "Duraklat" : "Devam Et"}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleFinishClick}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-900/30 font-bold"
-              >
-                <Square className="w-4 h-4" />
-                Bitir & Kaydet
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-xs text-[#71717a] hover:text-[#a1a1aa] transition-colors"
-            >
-              Seansı İptal Et
-            </button>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-3 bg-[#0f0f10] border border-[#2a2a30] rounded-xl text-center">
-              <span className="text-xs text-[#71717a]">Toplam Antrenman Süresi</span>
-              <div className="text-xl font-bold text-white font-mono">
-                {Math.max(1, Math.round(seconds / 60))} Dakika ({branch})
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
-                  Mesafe (km) (İsteğe bağlı)
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  value={distanceKm}
-                  onChange={(e) => setDistanceKm(e.target.value)}
-                  placeholder="Örn: 5.4"
-                  className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
-                  Kalori (kcal) (İsteğe bağlı)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={caloriesBurned}
-                  onChange={(e) => setCaloriesBurned(e.target.value)}
-                  placeholder="Örn: 350"
-                  className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
-                />
-              </div>
-            </div>
-
+          {/* Tarih ve Süre (Doğrudan Dakika Girişi) */}
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
-                Antrenman Notu (İsteğe bağlı)
+              <label className="text-[11px] font-medium text-zinc-400 block mb-1 flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-zinc-500" />
+                Tarih
               </label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Nasıl hissettin? Zorlandığın kısımlar veya başarıların..."
-                rows={3}
-                className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg p-3 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+              <input
+                type="date"
+                required
+                value={sessionDate}
+                onChange={(e) => setSessionDate(e.target.value)}
+                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
-            <div className="flex gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setIsFinishing(false)}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1f1f23] text-[#a1a1aa] hover:bg-[#27272a]"
-              >
-                Geri Dön
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all font-bold"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                {isSubmitting ? "Kaydediliyor..." : "Antrenmanı Kaydet"}
-              </button>
+            <div>
+              <label className="text-[11px] font-medium text-zinc-400 block mb-1 flex items-center gap-1">
+                <Clock className="w-3 h-3 text-emerald-400" />
+                Süre (Dakika)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="600"
+                required
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(parseInt(e.target.value, 10) || 0)}
+                placeholder="Örn: 45"
+                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 font-semibold"
+              />
             </div>
-          </form>
-        )}
+          </div>
+
+          {/* Mesafe ve Kalori */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] font-medium text-zinc-400 block mb-1 flex items-center gap-1">
+                <Navigation className="w-3 h-3 text-zinc-500" />
+                Mesafe (km) <span className="text-zinc-600 font-normal">(İsteğe bağlı)</span>
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={distanceKm}
+                onChange={(e) => setDistanceKm(e.target.value)}
+                placeholder="Örn: 5.2"
+                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-medium text-zinc-400 block mb-1 flex items-center gap-1">
+                <Flame className="w-3 h-3 text-amber-500" />
+                Yakılan Kalori (kcal) <span className="text-zinc-600 font-normal">(İsteğe bağlı)</span>
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={caloriesBurned}
+                onChange={(e) => setCaloriesBurned(e.target.value)}
+                placeholder="Örn: 350"
+                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+
+          {/* Notlar */}
+          <div>
+            <label className="text-[11px] font-medium text-zinc-400 block mb-1 flex items-center gap-1">
+              <FileText className="w-3 h-3 text-zinc-500" />
+              Antrenman Notu <span className="text-zinc-600 font-normal">(İsteğe bağlı)</span>
+            </label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Antrenman yoğunluğu, setler veya parkur bilgisi..."
+              rows={2}
+              className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2 border-t border-zinc-800">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors"
+            >
+              İptal
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-colors disabled:opacity-50"
+            >
+              {isSubmitting ? "Kaydediliyor..." : "Antrenmanı Kaydet"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

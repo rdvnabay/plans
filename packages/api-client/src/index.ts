@@ -1,4 +1,16 @@
-import type { StudySession, StudySessionInput, ApiResponse } from "@personalhub/shared";
+import type { StudySession, ApiResponse } from "@personalhub/shared";
+
+export interface StudySessionInput {
+  moduleType: string;
+  subjectId: string;
+  subjectName: string;
+  durationMinutes: number;
+  correctCount?: number;
+  incorrectCount?: number;
+  totalCount?: number;
+  notes?: string;
+}
+
 
 export interface ExamTopic {
   id: string;
@@ -50,6 +62,108 @@ export interface ExamAnalyticsResponse {
   overallAccuracy: number;
   timeline: TimeframeStatDto[];
   subjectBreakdown: ExamProgressDto[];
+}
+
+export interface ModuleTimeDistributionDto {
+  moduleName: string;
+  moduleKey: string;
+  color: string;
+  totalMinutes: number;
+  sessionCount: number;
+  percentage: number;
+}
+
+export interface DailyActivityDistributionDto {
+  date: string;
+  dayLabel: string;
+  totalMinutes: number;
+  sessionCount: number;
+}
+
+export interface RecentActivityItemDto {
+  id: string;
+  moduleKey: string;
+  moduleName: string;
+  subjectName: string;
+  durationMinutes: number;
+  correctCount: number | null;
+  incorrectCount: number | null;
+  totalCount: number | null;
+  netScore: number | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface LifeBalanceRadarDto {
+  dimension: string;
+  score: number;
+  minutes: number;
+}
+
+export interface DashboardSummaryDto {
+  totalMinutesOverall: number;
+  totalSessionsOverall: number;
+  currentWeekMinutes: number;
+  todayMinutes: number;
+  activeStreakDays: number;
+  topModuleKey: string;
+  topModuleName: string;
+  moduleBreakdown: ModuleTimeDistributionDto[];
+  last7DaysTrend: DailyActivityDistributionDto[];
+  lifeBalanceRadar: LifeBalanceRadarDto[];
+  recentActivities: RecentActivityItemDto[];
+}
+
+export interface GoalDto {
+  id: string;
+  moduleKey: string;
+  moduleName: string;
+  title: string;
+  periodType: "weekly" | "monthly";
+  targetMinutes: number;
+  currentMinutes: number;
+  progressPercent: number;
+  isCompleted: boolean;
+  createdAt: string;
+}
+
+export interface CreateGoalRequest {
+  moduleKey: string;
+  title: string;
+  periodType: "weekly" | "monthly";
+  targetMinutes: number;
+}
+
+export interface UpdateGoalRequest {
+  title: string;
+  periodType: "weekly" | "monthly";
+  targetMinutes: number;
+}
+
+export interface GoalListResponse {
+  goals: GoalDto[];
+  totalGoals: number;
+  completedGoals: number;
+}
+
+export interface ExportSessionDto {
+  id: string;
+  moduleKey: string;
+  moduleName: string;
+  subjectName: string;
+  durationMinutes: number;
+  correctCount: number | null;
+  incorrectCount: number | null;
+  totalCount: number | null;
+  netScore: number | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface ExportSummaryDto {
+  totalSessions: number;
+  totalMinutes: number;
+  sessions: ExportSessionDto[];
 }
 
 export interface ExamSummaryResponse {
@@ -199,6 +313,81 @@ export interface DailyActivityDto {
   date: string;
   totalMinutes: number;
   sessionCount: number;
+}
+
+export interface SportPeriodStatDto {
+  periodLabel: string;
+  dateRangeLabel: string;
+  totalMinutes: number;
+  sessionCount: number;
+  totalDistanceKm: number;
+  totalCalories: number;
+  sessions: SportSessionDto[];
+}
+
+export interface SportsPeriodMetricsDto {
+  label: string;
+  startDate: string;
+  endDate: string;
+  totalMinutes: number;
+  totalSessions: number;
+  totalDistanceKm: number;
+  totalCalories: number;
+  avgDurationMinutes: number;
+  branchBreakdown: BranchStatDto[];
+}
+
+export interface SportsComparisonResponse {
+  periodA: SportsPeriodMetricsDto;
+  periodB: SportsPeriodMetricsDto;
+  minutesDeltaPercent: number;
+  sessionsDeltaPercent: number;
+  distanceDeltaPercent: number;
+  caloriesDeltaPercent: number;
+}
+
+export interface SportsCalendarDayDto {
+  date: string; // YYYY-MM-DD
+  totalMinutes: number;
+  sessionCount: number;
+  totalDistanceKm: number;
+  totalCalories: number;
+  sessions: SportSessionDto[];
+}
+
+export interface SportsCalendarResponse {
+  year: number;
+  month: number;
+  totalMonthMinutes: number;
+  totalMonthSessions: number;
+  totalMonthDistanceKm: number;
+  totalMonthCalories: number;
+  days: SportsCalendarDayDto[];
+}
+
+export interface SportsAnalyticsResponse {
+  timeframe: string;
+  totalMinutes: number;
+  totalSessions: number;
+  totalDistanceKm: number;
+  totalCalories: number;
+  periods: SportPeriodStatDto[];
+  branchBreakdown: BranchStatDto[];
+}
+
+export interface HuaweiSportImportItem {
+  activityType?: string;
+  durationMinutes?: number;
+  durationSeconds?: number;
+  distanceKm?: number;
+  distanceMeters?: number;
+  calories?: number;
+  startTime?: string;
+  note?: string;
+}
+
+export interface HuaweiSportImportPayload {
+  activities: HuaweiSportImportItem[];
 }
 
 export interface SportsSummaryDto {
@@ -520,8 +709,46 @@ class ApiClient {
     return this.request<{ data: SportsSummaryDto }>("/api/v1/sports");
   }
 
+  async getSportsAnalytics(timeframe: string = "daily"): Promise<{ data: SportsAnalyticsResponse }> {
+    return this.request<{ data: SportsAnalyticsResponse }>(`/api/v1/sports/analytics?timeframe=${encodeURIComponent(timeframe)}`);
+  }
+
+  async getSportsCalendar(year?: number, month?: number): Promise<{ data: SportsCalendarResponse }> {
+    const q = new URLSearchParams();
+    if (year) q.append("year", year.toString());
+    if (month) q.append("month", month.toString());
+    const query = q.toString() ? `?${q.toString()}` : "";
+    return this.request<{ data: SportsCalendarResponse }>(`/api/v1/sports/calendar${query}`);
+  }
+
+  async compareSportsPeriods(params: {
+    startA: string;
+    endA: string;
+    startB: string;
+    endB: string;
+    labelA?: string;
+    labelB?: string;
+  }): Promise<{ data: SportsComparisonResponse }> {
+    const q = new URLSearchParams({
+      startA: params.startA,
+      endA: params.endA,
+      startB: params.startB,
+      endB: params.endB,
+      labelA: params.labelA || "Dönem A",
+      labelB: params.labelB || "Dönem B",
+    });
+    return this.request<{ data: SportsComparisonResponse }>(`/api/v1/sports/compare?${q.toString()}`);
+  }
+
   async recordSportSession(payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
     return this.request<{ data: SportSessionDto }>("/api/v1/sports/sessions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async importHuaweiSportActivities(payload: HuaweiSportImportPayload): Promise<{ data: SportSessionDto[]; count: number }> {
+    return this.request<{ data: SportSessionDto[]; count: number }>("/api/v1/sports/import/huawei", {
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -625,6 +852,47 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  }
+
+  // Dashboard
+  async getDashboardSummary(): Promise<{ data: DashboardSummaryDto }> {
+    return this.request<{ data: DashboardSummaryDto }>("/api/v1/dashboard/summary");
+  }
+
+  // Goals (Sprint 10)
+  async getGoals(): Promise<{ data: GoalListResponse }> {
+    return this.request<{ data: GoalListResponse }>("/api/v1/goals");
+  }
+
+  async createGoal(payload: CreateGoalRequest): Promise<{ data: GoalDto }> {
+    return this.request<{ data: GoalDto }>("/api/v1/goals", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async updateGoal(id: string, payload: UpdateGoalRequest): Promise<{ data: GoalDto }> {
+    return this.request<{ data: GoalDto }>(`/api/v1/goals/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async deleteGoal(id: string): Promise<void> {
+    await this.request<void>(`/api/v1/goals/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  // Export (Sprint 10)
+  async getExportJson(moduleKey?: string): Promise<{ data: ExportSummaryDto }> {
+    const q = moduleKey ? `?moduleKey=${encodeURIComponent(moduleKey)}` : "";
+    return this.request<{ data: ExportSummaryDto }>(`/api/v1/export/json${q}`);
+  }
+
+  getExportCsvUrl(moduleKey?: string): string {
+    const q = moduleKey ? `?moduleKey=${encodeURIComponent(moduleKey)}` : "";
+    return `${this.baseUrl}/api/v1/export/csv${q}`;
   }
 
   // Health

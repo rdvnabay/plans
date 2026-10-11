@@ -35,39 +35,46 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
     private void SeedSessions()
     {
         var now = DateTime.UtcNow;
-        // Demo kullanıcısı için geçmişe dönük zengin çalışma ve soru net istatistikleri
         var initial = new List<StudySession>
         {
             // Bugün
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_temel", SubjectName = "Temel Kavramlar & Sayılar", DurationMinutes = 45, CorrectCount = 28, IncorrectCount = 4, TotalCount = 32, CreatedAt = now.AddHours(-2) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_paragraf", SubjectName = "Paragrafta Anlam & Ana Fikir", DurationMinutes = 35, CorrectCount = 25, IncorrectCount = 5, TotalCount = 30, CreatedAt = now.AddHours(-5) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_temel", SubjectName = "Matematik: Temel Kavramlar", DurationMinutes = 45, CorrectCount = 28, IncorrectCount = 4, TotalCount = 32, CreatedAt = now.AddHours(-2) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "py_dsa", SubjectName = "Veri Yapıları & Algoritmik Düşünce", DurationMinutes = 60, CreatedAt = now.AddHours(-4) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Library, SubjectId = "book_atomic", SubjectName = "Atomik Alışkanlıklar", DurationMinutes = 30, Notes = "Alışkanlık döngüsü ve ipucu sistemi", CreatedAt = now.AddHours(-7) },
 
             // Dün (1 gün önce)
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_bolme", SubjectName = "Bölme & EBOB-EKOK", DurationMinutes = 50, CorrectCount = 22, IncorrectCount = 6, TotalCount = 28, CreatedAt = now.AddDays(-1).AddHours(3) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "fen_kuvvet", SubjectName = "Fizik: Kuvvet & Hareket", DurationMinutes = 40, CorrectCount = 18, IncorrectCount = 6, TotalCount = 24, CreatedAt = now.AddDays(-1).AddHours(5) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_paragraf", SubjectName = "Türkçe: Paragrafta Anlam", DurationMinutes = 40, CorrectCount = 24, IncorrectCount = 4, TotalCount = 28, CreatedAt = now.AddDays(-1).AddHours(2) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 35, Notes = "5 km tempolu koşu", CreatedAt = now.AddDays(-1).AddHours(4) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Islam, SubjectId = "quran_tecvid", SubjectName = "Tecvid Kuralları & Mahreç", DurationMinutes = 25, CreatedAt = now.AddDays(-1).AddHours(6) },
 
             // 2 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_rasyonel", SubjectName = "Rasyonel Sayılar", DurationMinutes = 60, CorrectCount = 34, IncorrectCount = 2, TotalCount = 36, CreatedAt = now.AddDays(-2) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_bolme", SubjectName = "Matematik: Bölme & EBOB-EKOK", DurationMinutes = 50, CorrectCount = 22, IncorrectCount = 6, TotalCount = 28, CreatedAt = now.AddDays(-2) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Language, SubjectId = "en", SubjectName = "EN - flashcards", DurationMinutes = 20, CreatedAt = now.AddDays(-2).AddHours(3) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "math_linear", SubjectName = "Lineer Cebir: Vektörler & Matrisler", DurationMinutes = 75, CreatedAt = now.AddDays(-2).AddHours(5) },
 
             // 3 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_dilbilgisi", SubjectName = "Dil Bilgisi Temelleri", DurationMinutes = 45, CorrectCount = 26, IncorrectCount = 4, TotalCount = 30, CreatedAt = now.AddDays(-3) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Library, SubjectId = "book_clean", SubjectName = "Clean Code", DurationMinutes = 45, CreatedAt = now.AddDays(-3) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Fitness", SubjectName = "Fitness Seansı", DurationMinutes = 55, CreatedAt = now.AddDays(-3).AddHours(2) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "fen_kuvvet", SubjectName = "Fen: Fizik Kuvvet & Hareket", DurationMinutes = 40, CorrectCount = 18, IncorrectCount = 6, TotalCount = 24, CreatedAt = now.AddDays(-3).AddHours(4) },
 
             // 4 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_problem", SubjectName = "Sayı & Kesir Problemleri", DurationMinutes = 55, CorrectCount = 19, IncorrectCount = 9, TotalCount = 28, CreatedAt = now.AddDays(-4) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Islam, SubjectId = "fiqh_namaz", SubjectName = "Fıkıh: Namazın Şartları", DurationMinutes = 30, CreatedAt = now.AddDays(-4) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Language, SubjectId = "de", SubjectName = "DE - reading", DurationMinutes = 25, CreatedAt = now.AddDays(-4).AddHours(3) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_rasyonel", SubjectName = "Matematik: Rasyonel Sayılar", DurationMinutes = 60, CorrectCount = 34, IncorrectCount = 2, TotalCount = 36, CreatedAt = now.AddDays(-4).AddHours(5) },
 
             // 5 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "fen_madde", SubjectName = "Kimya: Maddenin Halleri", DurationMinutes = 35, CorrectCount = 16, IncorrectCount = 4, TotalCount = 20, CreatedAt = now.AddDays(-5) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "ml_reg", SubjectName = "Lineer & Lojistik Regresyon", DurationMinutes = 90, CreatedAt = now.AddDays(-5) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Yüzme", SubjectName = "Yüzme Seansı", DurationMinutes = 40, CreatedAt = now.AddDays(-5).AddHours(2) },
 
             // 6 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_sozcuk", SubjectName = "Sözcükte Anlam", DurationMinutes = 30, CorrectCount = 22, IncorrectCount = 3, TotalCount = 25, CreatedAt = now.AddDays(-6) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_dilbilgisi", SubjectName = "Türkçe: Dil Bilgisi", DurationMinutes = 45, CorrectCount = 26, IncorrectCount = 4, TotalCount = 30, CreatedAt = now.AddDays(-6) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Library, SubjectId = "book_atomic", SubjectName = "Atomik Alışkanlıklar", DurationMinutes = 35, CreatedAt = now.AddDays(-6).AddHours(3) },
 
-            // Geçen haftalar (Aylık ve Yıllık grafikler için)
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_temel", SubjectName = "Temel Kavramlar & Sayılar", DurationMinutes = 90, CorrectCount = 45, IncorrectCount = 5, TotalCount = 50, CreatedAt = now.AddDays(-12) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "ayt_fonk", SubjectName = "Fonksiyonlar & Grafikler", DurationMinutes = 80, CorrectCount = 24, IncorrectCount = 8, TotalCount = 32, CreatedAt = now.AddDays(-18) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "ayt_trigo", SubjectName = "Trigonometri", DurationMinutes = 75, CorrectCount = 20, IncorrectCount = 10, TotalCount = 30, CreatedAt = now.AddDays(-25) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_hiz", SubjectName = "Hız & Hareket Problemleri", DurationMinutes = 60, CorrectCount = 22, IncorrectCount = 6, TotalCount = 28, CreatedAt = now.AddDays(-35) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "ayt_polinom", SubjectName = "Polinomlar & 2. Derece Denklemler", DurationMinutes = 70, CorrectCount = 28, IncorrectCount = 4, TotalCount = 32, CreatedAt = now.AddDays(-50) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "fen_hucre", SubjectName = "Biyoloji: Hücre & Organeller", DurationMinutes = 45, CorrectCount = 25, IncorrectCount = 5, TotalCount = 30, CreatedAt = now.AddDays(-70) },
+            // Daha önceki haftalar
+            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "py_syntax", SubjectName = "Python Sözdizimi", DurationMinutes = 120, CreatedAt = now.AddDays(-14) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 45, CreatedAt = now.AddDays(-16) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Islam, SubjectId = "sirah_mekke", SubjectName = "Siyer: Mekke Dönemi", DurationMinutes = 40, CreatedAt = now.AddDays(-20) },
+            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "ayt_trigo", SubjectName = "İleri Matematik: Trigonometri", DurationMinutes = 75, CorrectCount = 20, IncorrectCount = 10, TotalCount = 30, CreatedAt = now.AddDays(-25) }
         };
 
         foreach (var s in initial)

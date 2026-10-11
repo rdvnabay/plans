@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, BookDetailDto } from "@personalhub/api-client";
 import {
@@ -7,23 +7,42 @@ import {
   Clock,
   CheckCircle,
   Search,
-  Play,
   Edit2,
   Trash2,
   FileText,
-  X
+  X,
+  Tag,
 } from "lucide-react";
-import { ReadingTimerModal } from "./components/ReadingTimerModal";
+import { ReadingSessionModal } from "./components/ReadingSessionModal";
 import { BookModal } from "./components/BookModal";
+
+// Önerilen sabit kategoriler — mevcut kitaplardan türetilen kategorilerle birleştirilir
+const SUGGESTED_CATEGORIES = [
+  "Roman",
+  "Kişisel Gelişim",
+  "Tarih",
+  "Felsefe",
+  "Bilim",
+  "Teknoloji",
+  "Din & Maneviyat",
+  "Biyografi",
+  "Ekonomi",
+  "Psikoloji",
+  "Edebiyat",
+  "Çocuk",
+  "Akademik",
+  "Genel",
+];
 
 export const LibraryModulePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<number | "all">("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedBookForSession, setSelectedBookForSession] = useState<BookDetailDto | null>(null);
-  const [bookModalState, setBookModalState] = useState<{ isOpen: boolean; editingBook: BookDetailDto | null }>({
-    isOpen: false,
-    editingBook: null,
-  });
+  const [bookModalState, setBookModalState] = useState<{
+    isOpen: boolean;
+    editingBook: BookDetailDto | null;
+  }>({ isOpen: false, editingBook: null });
   const [viewNotesBook, setViewNotesBook] = useState<BookDetailDto | null>(null);
 
   const queryClient = useQueryClient();
@@ -39,13 +58,12 @@ export const LibraryModulePage: React.FC = () => {
       durationMinutes: number;
       newPage: number;
       notes: string;
-    }) => {
-      return apiClient.recordReadingSession(vars.bookId, {
+    }) =>
+      apiClient.recordReadingSession(vars.bookId, {
         durationMinutes: vars.durationMinutes,
         newCurrentPage: vars.newPage,
         notes: vars.notes,
-      });
-    },
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["library-summary"] });
       setSelectedBookForSession(null);
@@ -97,17 +115,37 @@ export const LibraryModulePage: React.FC = () => {
   const summary = libraryData?.data;
   const books = summary?.books || [];
 
+  // Kitaplarda var olan benzersiz kategoriler
+  const existingCategories = useMemo(() => {
+    const cats = new Set<string>();
+    books.forEach((b) => {
+      if (b.category?.trim()) cats.add(b.category.trim());
+    });
+    return Array.from(cats).sort();
+  }, [books]);
+
   const filteredBooks = books.filter((b) => {
     const matchesSearch =
       b.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       b.author.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || b.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesCategory =
+      categoryFilter === "all" ||
+      (b.category?.trim() || "Genel") === categoryFilter;
+    return matchesSearch && matchesStatus && matchesCategory;
   });
+
+  const STATUS_TABS = [
+    { id: "all", label: "Tümü" },
+    { id: 2, label: "Okunuyor" },
+    { id: 1, label: "Planlandı" },
+    { id: 3, label: "Bitti" },
+    { id: 4, label: "Askıda" },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Üst Başlık & Kontroller */}
+      {/* Başlık & Aksiyon */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
           <h2 className="text-xl font-semibold text-white tracking-tight flex items-center gap-2">
@@ -115,10 +153,9 @@ export const LibraryModulePage: React.FC = () => {
             Kitap Rafı
           </h2>
           <p className="text-sm text-zinc-400 mt-0.5">
-            Okuma sürecinizi kaydedin, alıntılarınızı toplayın ve kitaplığınızı yönetin.
+            Okuma seanslarını kaydedin, alıntılarınızı toplayın ve kitaplığınızı yönetin.
           </p>
         </div>
-
         <button
           onClick={() => setBookModalState({ isOpen: true, editingBook: null })}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-lg transition-colors self-start sm:self-auto"
@@ -128,16 +165,14 @@ export const LibraryModulePage: React.FC = () => {
         </button>
       </div>
 
-      {/* Sade Metrikler */}
+      {/* İstatistik Kartları */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5 text-zinc-400" />
+            <BookOpen className="w-3.5 h-3.5" />
             Toplam Kitap
           </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary?.totalBooks || 0}
-          </div>
+          <div className="text-2xl font-bold text-white mt-1">{summary?.totalBooks || 0}</div>
         </div>
 
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
@@ -146,7 +181,8 @@ export const LibraryModulePage: React.FC = () => {
             Okuma Süresi
           </div>
           <div className="text-2xl font-bold text-white mt-1">
-            {summary ? Math.round((summary.totalMinutesRead / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span>
+            {summary ? Math.round((summary.totalMinutesRead / 60) * 10) / 10 : 0}{" "}
+            <span className="text-xs font-normal text-zinc-500">saat</span>
           </div>
         </div>
 
@@ -162,7 +198,7 @@ export const LibraryModulePage: React.FC = () => {
 
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <FileText className="w-3.5 h-3.5 text-zinc-400" />
+            <FileText className="w-3.5 h-3.5" />
             Okunan Sayfa
           </div>
           <div className="text-2xl font-bold text-white mt-1">
@@ -171,7 +207,7 @@ export const LibraryModulePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Arama ve Filtre Çubuğu */}
+      {/* Arama + Durum Filtresi */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
@@ -184,17 +220,12 @@ export const LibraryModulePage: React.FC = () => {
           />
         </div>
 
-        <div className="flex bg-zinc-900/80 border border-zinc-800 p-1 rounded-lg shrink-0">
-          {[
-            { id: "all", label: "Tümü" },
-            { id: 2, label: "Okunuyor" },
-            { id: 1, label: "Planlandı" },
-            { id: 3, label: "Bitti" },
-          ].map((tab) => (
+        <div className="flex bg-zinc-900/80 border border-zinc-800 p-1 rounded-lg shrink-0 overflow-x-auto">
+          {STATUS_TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setStatusFilter(tab.id as number | "all")}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 statusFilter === tab.id
                   ? "bg-indigo-600 text-white"
                   : "text-zinc-400 hover:text-white"
@@ -206,18 +237,76 @@ export const LibraryModulePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Kitaplar Izgarası */}
+      {/* Kategori Filtreleri */}
+      {existingCategories.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 items-center">
+          <span className="flex items-center gap-1 text-[11px] text-zinc-500 mr-1">
+            <Tag className="w-3 h-3" />
+            Kategori:
+          </span>
+          <button
+            onClick={() => setCategoryFilter("all")}
+            className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${
+              categoryFilter === "all"
+                ? "bg-indigo-600 border-indigo-500 text-white"
+                : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
+            }`}
+          >
+            Tümü
+          </button>
+          {existingCategories.map((cat) => {
+            const count = books.filter(
+              (b) => (b.category?.trim() || "Genel") === cat &&
+                (statusFilter === "all" || b.status === statusFilter)
+            ).length;
+            return (
+              <button
+                key={cat}
+                onClick={() =>
+                  setCategoryFilter(categoryFilter === cat ? "all" : cat)
+                }
+                className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${
+                  categoryFilter === cat
+                    ? "bg-indigo-600 border-indigo-500 text-white"
+                    : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
+                }`}
+              >
+                {cat}
+                <span className="ml-1 opacity-60">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Kitap Listesi */}
       {isLoading ? (
-        <div className="text-center py-12 text-sm text-zinc-500">Kitaplık yükleniyor...</div>
+        <div className="text-center py-12 text-sm text-zinc-500">
+          Kitaplık yükleniyor...
+        </div>
       ) : filteredBooks.length === 0 ? (
         <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl text-zinc-500 text-sm">
-          Kitap bulunamadı. "Yeni Kitap Ekle" butonu ile kitaplığınızı oluşturabilirsiniz.
+          {books.length === 0
+            ? "Kitaplık boş. \"Yeni Kitap Ekle\" ile başlayabilirsiniz."
+            : "Bu filtreye uyan kitap bulunamadı."}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredBooks.map((book) => {
             const isCompleted = book.status === 3;
-            const progress = book.totalPages > 0 ? Math.round((book.currentPage / book.totalPages) * 100) : 0;
+            const isPaused = book.status === 4;
+            const progress =
+              book.totalPages > 0
+                ? Math.round((book.currentPage / book.totalPages) * 100)
+                : 0;
+
+            const statusBadge = isCompleted
+              ? { label: "Bitti", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" }
+              : isPaused
+              ? { label: "Askıda", color: "text-amber-400 bg-amber-500/10 border-amber-500/30" }
+              : book.status === 2
+              ? { label: "Okunuyor", color: "text-indigo-400 bg-indigo-500/10 border-indigo-500/30" }
+              : { label: "Planlandı", color: "text-zinc-400 bg-zinc-800 border-zinc-700" };
 
             return (
               <div
@@ -226,19 +315,37 @@ export const LibraryModulePage: React.FC = () => {
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="min-w-0">
-                      <span className="text-[10px] uppercase font-bold text-indigo-400 block truncate">
-                        {book.category || "Genel"}
-                      </span>
-                      <h4 className="font-semibold text-sm text-white truncate mt-0.5">
+                    <div className="min-w-0 flex-1">
+                      {/* Kategori & Durum satırı */}
+                      <div className="flex items-center gap-1.5 mb-1 flex-wrap">
+                        <button
+                          onClick={() =>
+                            setCategoryFilter(
+                              book.category?.trim() || "Genel"
+                            )
+                          }
+                          className="text-[10px] uppercase font-bold text-indigo-400 hover:text-indigo-300 transition-colors"
+                          title="Bu kategoriye göre filtrele"
+                        >
+                          {book.category || "Genel"}
+                        </button>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${statusBadge.color}`}
+                        >
+                          {statusBadge.label}
+                        </span>
+                      </div>
+                      <h4 className="font-semibold text-sm text-white truncate">
                         {book.title}
                       </h4>
                       <p className="text-xs text-zinc-400 truncate">{book.author}</p>
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                       <button
-                        onClick={() => setBookModalState({ isOpen: true, editingBook: book })}
+                        onClick={() =>
+                          setBookModalState({ isOpen: true, editingBook: book })
+                        }
                         className="p-1 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded"
                         title="Düzenle"
                       >
@@ -246,7 +353,9 @@ export const LibraryModulePage: React.FC = () => {
                       </button>
                       <button
                         onClick={() => {
-                          if (confirm(`"${book.title}" kitabını silmek istiyor musunuz?`)) {
+                          if (
+                            confirm(`"${book.title}" kitabını silmek istiyor musunuz?`)
+                          ) {
                             deleteBookMutation.mutate(book.id);
                           }
                         }}
@@ -258,16 +367,22 @@ export const LibraryModulePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* İlerleme Çubuğu */}
+                  {/* İlerleme */}
                   <div className="space-y-1.5 my-3">
                     <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                      <span>{book.currentPage} / {book.totalPages} sayfa</span>
+                      <span>
+                        {book.currentPage} / {book.totalPages} sayfa
+                      </span>
                       <span className="font-mono text-zinc-300">%{progress}</span>
                     </div>
                     <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
-                          isCompleted ? "bg-emerald-500" : "bg-indigo-500"
+                          isCompleted
+                            ? "bg-emerald-500"
+                            : isPaused
+                            ? "bg-amber-500"
+                            : "bg-indigo-500"
                         }`}
                         style={{ width: `${Math.min(100, progress)}%` }}
                       />
@@ -275,7 +390,7 @@ export const LibraryModulePage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Alt Aksiyonlar */}
+                {/* Alt bar */}
                 <div className="flex items-center justify-between pt-3 border-t border-zinc-800/60 text-xs">
                   <button
                     onClick={() => setViewNotesBook(book)}
@@ -285,13 +400,13 @@ export const LibraryModulePage: React.FC = () => {
                     <span>{book.notes?.length || 0} Not</span>
                   </button>
 
-                  {!isCompleted && (
+                  {!isCompleted && !isPaused && (
                     <button
                       onClick={() => setSelectedBookForSession(book)}
                       className="flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition-colors"
                     >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Oku</span>
+                      <BookOpen className="w-3 h-3" />
+                      <span>Seans Ekle</span>
                     </button>
                   )}
                 </div>
@@ -301,7 +416,7 @@ export const LibraryModulePage: React.FC = () => {
         </div>
       )}
 
-      {/* Kitap Ekleme / Düzenleme Modal */}
+      {/* Kitap Ekleme / Düzenleme Modalı */}
       {bookModalState.isOpen && (
         <BookModal
           initialBook={bookModalState.editingBook}
@@ -315,9 +430,9 @@ export const LibraryModulePage: React.FC = () => {
         />
       )}
 
-      {/* Okuma Seansı Modalı */}
+      {/* Okuma Seansı Modalı (sayaçsız) */}
       {selectedBookForSession && (
-        <ReadingTimerModal
+        <ReadingSessionModal
           bookId={selectedBookForSession.id}
           bookTitle={selectedBookForSession.title}
           currentPage={selectedBookForSession.currentPage}
@@ -332,29 +447,43 @@ export const LibraryModulePage: React.FC = () => {
         />
       )}
 
-      {/* Notlar Görüntüleme Modalı */}
+      {/* Notlar Görüntüleme */}
       {viewNotesBook && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
               <div>
-                <h3 className="font-semibold text-sm text-white">{viewNotesBook.title}</h3>
+                <h3 className="font-semibold text-sm text-white">
+                  {viewNotesBook.title}
+                </h3>
                 <span className="text-xs text-zinc-400">Kitap Notları & Alıntılar</span>
               </div>
-              <button onClick={() => setViewNotesBook(null)} className="text-zinc-500 hover:text-white">
+              <button
+                onClick={() => setViewNotesBook(null)}
+                className="text-zinc-500 hover:text-white"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
               {!viewNotesBook.notes || viewNotesBook.notes.length === 0 ? (
-                <div className="text-center py-8 text-xs text-zinc-500">Bu kitaba ait henüz not yok.</div>
+                <div className="text-center py-8 text-xs text-zinc-500">
+                  Bu kitaba ait henüz not yok.
+                </div>
               ) : (
                 viewNotesBook.notes.map((note) => (
-                  <div key={note.id} className="p-3 bg-zinc-950/60 border border-zinc-800 rounded-lg space-y-1">
-                    <p className="text-xs text-zinc-200 leading-relaxed">{note.content}</p>
+                  <div
+                    key={note.id}
+                    className="p-3 bg-zinc-950/60 border border-zinc-800 rounded-lg space-y-1"
+                  >
+                    <p className="text-xs text-zinc-200 leading-relaxed">
+                      {note.content}
+                    </p>
                     {note.pageNumber && (
-                      <span className="text-[10px] text-zinc-500 block">Sayfa: {note.pageNumber}</span>
+                      <span className="text-[10px] text-zinc-500 block">
+                        Sayfa: {note.pageNumber}
+                      </span>
                     )}
                   </div>
                 ))

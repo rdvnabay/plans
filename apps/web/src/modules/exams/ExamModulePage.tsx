@@ -34,7 +34,7 @@ import {
 import { StudyTimerModal } from "./components/StudyTimerModal";
 
 export const ExamModulePage: React.FC = () => {
-  const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss">("tyt");
+  const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [activeTab, setActiveTab] = useState<"curriculum" | "analytics">("analytics"); // Öncelikli analitik/grafik ve net görünümü
 
@@ -93,6 +93,7 @@ export const ExamModulePage: React.FC = () => {
       });
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
       setActiveSessionTopic(null);
@@ -188,7 +189,7 @@ export const ExamModulePage: React.FC = () => {
         <div className="flex items-center gap-2.5">
           {/* Sınav Seçici */}
           <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg">
-            {(["tyt", "ayt", "kpss"] as const).map((type) => (
+            {(["tyt", "ayt", "kpss", "lgs"] as const).map((type) => (
               <button
                 key={type}
                 onClick={() => setSelectedExam(type)}
@@ -278,9 +279,13 @@ export const ExamModulePage: React.FC = () => {
             Toplam Net
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-1">
-            {analytics ? analytics.totalNet : summary?.totalNet || 0}
+            {activeTab === "analytics"
+              ? (analytics ? analytics.totalNet : 0)
+              : (summary ? summary.totalNet : 0)}
           </div>
-          <span className="text-[10px] text-zinc-500 block mt-0.5">D - (Y / 4)</span>
+          <span className="text-[10px] text-zinc-500 block mt-0.5">
+            {selectedExam === "lgs" ? "D - (Y / 3)" : "D - (Y / 4)"}
+          </span>
         </div>
 
         {/* Doğru / Yanlış */}
@@ -290,12 +295,16 @@ export const ExamModulePage: React.FC = () => {
             Doğru / Yanlış
           </div>
           <div className="text-xl font-bold font-mono text-white mt-1">
-            <span className="text-emerald-400">{analytics ? analytics.totalCorrect : summary?.totalCorrect || 0}</span>
+            <span className="text-emerald-400">
+              {activeTab === "analytics" ? (analytics?.totalCorrect ?? 0) : (summary?.totalCorrect ?? 0)}
+            </span>
             <span className="text-zinc-600 mx-1">/</span>
-            <span className="text-red-400">{analytics ? analytics.totalIncorrect : summary?.totalIncorrect || 0}</span>
+            <span className="text-red-400">
+              {activeTab === "analytics" ? (analytics?.totalIncorrect ?? 0) : (summary?.totalIncorrect ?? 0)}
+            </span>
           </div>
           <span className="text-[10px] text-zinc-500 block mt-0.5">
-            %{analytics ? analytics.overallAccuracy : summary?.overallAccuracy || 0} doğruluk
+            %{activeTab === "analytics" ? (analytics?.overallAccuracy ?? 0) : (summary?.overallAccuracy ?? 0)} doğruluk
           </span>
         </div>
 
@@ -306,7 +315,7 @@ export const ExamModulePage: React.FC = () => {
             Toplam Soru
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-1">
-            {analytics ? analytics.totalQuestions : summary?.totalQuestions || 0}
+            {activeTab === "analytics" ? (analytics?.totalQuestions ?? 0) : (summary?.totalQuestions ?? 0)}
           </div>
           <span className="text-[10px] text-zinc-500 block mt-0.5">Çözülen soru sayısı</span>
         </div>
@@ -318,15 +327,13 @@ export const ExamModulePage: React.FC = () => {
             Çalışma Süresi
           </div>
           <div className="text-2xl font-bold text-white mt-1">
-            {analytics
-              ? Math.round((analytics.totalMinutes / 60) * 10) / 10
-              : summary
-              ? Math.round((summary.totalMinutes / 60) * 10) / 10
-              : 0}{" "}
+            {activeTab === "analytics"
+              ? (analytics ? Math.round((analytics.totalMinutes / 60) * 10) / 10 : 0)
+              : (summary ? Math.round((summary.totalMinutes / 60) * 10) / 10 : 0)}{" "}
             <span className="text-xs font-normal text-zinc-500">saat</span>
           </div>
           <span className="text-[10px] text-zinc-500 block mt-0.5">
-            {analytics ? analytics.totalMinutes : summary?.totalMinutes || 0} dakika
+            {activeTab === "analytics" ? (analytics?.totalMinutes ?? 0) : (summary?.totalMinutes ?? 0)} dakika
           </span>
         </div>
 
@@ -878,6 +885,7 @@ export const ExamModulePage: React.FC = () => {
           topicId={activeSessionTopic.topic.id}
           topicName={activeSessionTopic.topic.name}
           subjectName={activeSessionTopic.subjectName}
+          examType={selectedExam}
           onSaveSession={async (data) => {
             await saveSessionMutation.mutateAsync({
               topicId: activeSessionTopic.topic.id,

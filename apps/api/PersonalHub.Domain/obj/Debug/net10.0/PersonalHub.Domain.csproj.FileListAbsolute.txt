@@ -9,3 +9,4 @@ F:\antigravity\plans\apps\api\PersonalHub.Domain\obj\Debug\net10.0\PersonalHub.D
 F:\antigravity\plans\apps\api\PersonalHub.Domain\obj\Debug\net10.0\refint\PersonalHub.Domain.dll
 F:\antigravity\plans\apps\api\PersonalHub.Domain\obj\Debug\net10.0\PersonalHub.Domain.pdb
 F:\antigravity\plans\apps\api\PersonalHub.Domain\obj\Debug\net10.0\ref\PersonalHub.Domain.dll
+F:\antigravity\plans\apps\api\PersonalHub.Domain\obj\Debug\net10.0\PersonalHub.Domain.sourcelink.json

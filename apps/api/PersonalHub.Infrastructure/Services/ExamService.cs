@@ -41,8 +41,9 @@ public class ExamService : IExamService
                 int totalQ = topicSessions.Sum(s => s.TotalCount ?? (correct + incorrect));
                 if (totalQ == 0 && (correct + incorrect > 0)) totalQ = correct + incorrect;
 
-                // Net Hesaplama: Net = Doğru - (Yanlış / 4)
-                double netScore = Math.Round(correct - (incorrect / 4.0), 2);
+                // Net Hesaplama: LGS'de 3 yanlış 1 doğruyu, diğerlerinde (TYT, AYT, KPSS) 4 yanlış 1 doğruyu götürür
+                double wrongRatio = examType == ExamType.Lgs ? 3.0 : 4.0;
+                double netScore = Math.Round(correct - (incorrect / wrongRatio), 2);
                 DateTime? lastStudied = topicSessions.Any() ? topicSessions.Max(s => s.CreatedAt) : null;
                 double accuracy = totalQ > 0 ? Math.Round((double)correct / totalQ * 100, 1) : 0;
 
@@ -74,7 +75,8 @@ public class ExamService : IExamService
         int totalAllQ = topicProgresses.Sum(p => p.TotalCount);
         int totalAllCorrect = topicProgresses.Sum(p => p.CorrectCount);
         int totalAllIncorrect = topicProgresses.Sum(p => p.IncorrectCount);
-        double totalAllNet = Math.Round(totalAllCorrect - (totalAllIncorrect / 4.0), 2);
+        double wrongRatioTotal = examType == ExamType.Lgs ? 3.0 : 4.0;
+        double totalAllNet = Math.Round(totalAllCorrect - (totalAllIncorrect / wrongRatioTotal), 2);
         double overallAcc = totalAllQ > 0 ? Math.Round((double)totalAllCorrect / totalAllQ * 100, 1) : 0;
 
         var weakest = topicProgresses
@@ -98,8 +100,9 @@ public class ExamService : IExamService
     public async Task<ExamAnalyticsResponse> GetExamAnalyticsAsync(string userId, ExamType examType, string timeframe, CancellationToken cancellationToken = default)
     {
         var subjects = (await _examRepository.GetCurriculumAsync(examType, cancellationToken)).ToList();
+        var examTopicIds = subjects.SelectMany(s => s.Topics).Select(t => t.Id).ToHashSet();
         var allSessions = (await _sessionRepository.GetAllAsync(userId, cancellationToken))
-            .Where(s => s.ModuleType == ModuleType.Exam)
+            .Where(s => s.ModuleType == ModuleType.Exam && examTopicIds.Contains(s.SubjectId))
             .ToList();
 
         var now = DateTime.UtcNow;
@@ -113,6 +116,7 @@ public class ExamService : IExamService
         };
 
         var filteredSessions = allSessions.Where(s => s.CreatedAt >= startDate).ToList();
+        double wrongRatio = examType == ExamType.Lgs ? 3.0 : 4.0;
 
         // Zaman çizelgesi gruplaması (daily, weekly, monthly, yearly)
         var timeline = new List<TimeframeStatDto>();
@@ -127,7 +131,7 @@ public class ExamService : IExamService
                 int dayIncorrect = daySessions.Sum(s => s.IncorrectCount ?? 0);
                 int dayTotalQ = daySessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
                 int dayMins = daySessions.Sum(s => s.DurationMinutes);
-                double net = Math.Round(dayCorrect - (dayIncorrect / 4.0), 2);
+                double net = Math.Round(dayCorrect - (dayIncorrect / wrongRatio), 2);
 
                 string label = targetDate.ToString("ddd", new System.Globalization.CultureInfo("tr-TR"));
                 timeline.Add(new TimeframeStatDto(label, targetDate.ToString("yyyy-MM-dd"), dayMins, dayTotalQ, dayCorrect, dayIncorrect, net));
@@ -144,7 +148,7 @@ public class ExamService : IExamService
                 int weekIncorrect = weekSessions.Sum(s => s.IncorrectCount ?? 0);
                 int weekTotalQ = weekSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
                 int weekMins = weekSessions.Sum(s => s.DurationMinutes);
-                double net = Math.Round(weekCorrect - (weekIncorrect / 4.0), 2);
+                double net = Math.Round(weekCorrect - (weekIncorrect / wrongRatio), 2);
 
                 string label = $"{4 - i}. Hafta";
                 timeline.Add(new TimeframeStatDto(label, weekStart.ToString("yyyy-MM-dd"), weekMins, weekTotalQ, weekCorrect, weekIncorrect, net));
@@ -160,7 +164,7 @@ public class ExamService : IExamService
                 int monthIncorrect = monthSessions.Sum(s => s.IncorrectCount ?? 0);
                 int monthTotalQ = monthSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
                 int monthMins = monthSessions.Sum(s => s.DurationMinutes);
-                double net = Math.Round(monthCorrect - (monthIncorrect / 4.0), 2);
+                double net = Math.Round(monthCorrect - (monthIncorrect / wrongRatio), 2);
 
                 string label = targetMonth.ToString("MMM", new System.Globalization.CultureInfo("tr-TR"));
                 timeline.Add(new TimeframeStatDto(label, targetMonth.ToString("yyyy-MM"), monthMins, monthTotalQ, monthCorrect, monthIncorrect, net));
@@ -176,7 +180,7 @@ public class ExamService : IExamService
                 int mIncorrect = monthSessions.Sum(s => s.IncorrectCount ?? 0);
                 int mTotalQ = monthSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
                 int mMins = monthSessions.Sum(s => s.DurationMinutes);
-                double net = Math.Round(mCorrect - (mIncorrect / 4.0), 2);
+                double net = Math.Round(mCorrect - (mIncorrect / wrongRatio), 2);
 
                 string label = targetMonth.ToString("MMM", new System.Globalization.CultureInfo("tr-TR"));
                 timeline.Add(new TimeframeStatDto(label, targetMonth.ToString("yyyy-MM"), mMins, mTotalQ, mCorrect, mIncorrect, net));
@@ -187,7 +191,7 @@ public class ExamService : IExamService
         int totalCorrect = filteredSessions.Sum(s => s.CorrectCount ?? 0);
         int totalIncorrect = filteredSessions.Sum(s => s.IncorrectCount ?? 0);
         int totalQ = filteredSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
-        double totalNet = Math.Round(totalCorrect - (totalIncorrect / 4.0), 2);
+        double totalNet = Math.Round(totalCorrect - (totalIncorrect / wrongRatio), 2);
         double accuracy = totalQ > 0 ? Math.Round((double)totalCorrect / totalQ * 100, 1) : 0;
 
         // Ders bazında net dağılımı
@@ -200,7 +204,7 @@ public class ExamService : IExamService
             int sCorrect = subSessions.Sum(s => s.CorrectCount ?? 0);
             int sIncorrect = subSessions.Sum(s => s.IncorrectCount ?? 0);
             int sTotalQ = subSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
-            double sNet = Math.Round(sCorrect - (sIncorrect / 4.0), 2);
+            double sNet = Math.Round(sCorrect - (sIncorrect / wrongRatio), 2);
             double sAcc = sTotalQ > 0 ? Math.Round((double)sCorrect / sTotalQ * 100, 1) : 0;
 
             subjectBreakdowns.Add(new ExamProgressDto(

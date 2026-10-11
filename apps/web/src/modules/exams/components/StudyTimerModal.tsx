@@ -5,6 +5,7 @@ interface StudyTimerProps {
   topicId: string;
   topicName: string;
   subjectName: string;
+  examType?: string;
   onSaveSession: (data: {
     durationMinutes: number;
     correctCount: number;
@@ -19,17 +20,18 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
   topicId: _topicId,
   topicName,
   subjectName,
+  examType = "tyt",
   onSaveSession,
   onCancel,
 }) => {
   // Mode: "timer" (canlı sayaç) veya "manual" (doğrudan net ve soru girişi)
   const [entryMode, setEntryMode] = useState<"timer" | "manual">("manual");
   const [seconds, setSeconds] = useState(0);
-  const [manualMinutes, setManualMinutes] = useState(40);
+  const [manualMinutes, setManualMinutes] = useState<number>(0);
   const [isActive, setIsActive] = useState(false);
   const [isFinishing, setIsFinishing] = useState(true); // Default direct form view for quick input
-  const [correctCount, setCorrectCount] = useState<number>(20);
-  const [incorrectCount, setIncorrectCount] = useState<number>(4);
+  const [correctCount, setCorrectCount] = useState<number>(0);
+  const [incorrectCount, setIncorrectCount] = useState<number>(0);
   const [emptyCount, setEmptyCount] = useState<number>(0);
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,14 +57,17 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
   };
 
   const totalQuestions = correctCount + incorrectCount + emptyCount;
-  // Net = Doğru - (Yanlış / 4)
-  const netScore = Math.round((correctCount - (incorrectCount / 4.0)) * 100) / 100;
+  // Net = Doğru - (Yanlış / wrongRatio) (LGS için 3, TYT/AYT/KPSS için 4)
+  const wrongRatio = examType === "lgs" ? 3.0 : 4.0;
+  const netScore = Math.round((correctCount - (incorrectCount / wrongRatio)) * 100) / 100;
   const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    const durationMinutes = entryMode === "timer" ? Math.max(1, Math.round(seconds / 60)) : manualMinutes;
+    const durationMinutes = entryMode === "timer"
+      ? Math.max(1, Math.round(seconds / 60))
+      : Math.max(1, manualMinutes || 30);
 
     try {
       await onSaveSession({
@@ -72,6 +77,9 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
         totalCount: totalQuestions,
         notes,
       });
+    } catch (err) {
+      console.error("Failed to save study session:", err);
+      alert("Net kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
     } finally {
       setIsSubmitting(false);
     }
@@ -167,13 +175,32 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
             {/* Süre Seçimi (Manual mod ise) */}
             {entryMode === "manual" ? (
               <div>
-                <label className="text-xs text-zinc-400 block mb-1">Çalışılan Süre (Dakika)</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs text-zinc-400">Çalışılan Süre (Dakika)</label>
+                  <div className="flex gap-1">
+                    {[15, 30, 45, 60].map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        onClick={() => setManualMinutes(mins)}
+                        className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
+                          manualMinutes === mins
+                            ? "bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold"
+                            : "border-zinc-800 text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        {mins} dk
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <input
                   type="number"
-                  min="1"
-                  value={manualMinutes}
-                  onChange={(e) => setManualMinutes(parseInt(e.target.value, 10) || 1)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 font-mono"
+                  min="0"
+                  value={manualMinutes === 0 ? "" : manualMinutes}
+                  placeholder="0 (İsteğe bağlı, varsayılan 30 dk)"
+                  onChange={(e) => setManualMinutes(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 font-mono"
                 />
               </div>
             ) : (
@@ -194,9 +221,10 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <input
                   type="number"
                   min="0"
-                  value={correctCount}
-                  onChange={(e) => setCorrectCount(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-white font-mono"
+                  value={correctCount === 0 ? "" : correctCount}
+                  placeholder="0"
+                  onChange={(e) => setCorrectCount(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
+                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder-zinc-600"
                 />
               </div>
 
@@ -207,9 +235,10 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <input
                   type="number"
                   min="0"
-                  value={incorrectCount}
-                  onChange={(e) => setIncorrectCount(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-lg px-3 py-2 text-sm text-white font-mono"
+                  value={incorrectCount === 0 ? "" : incorrectCount}
+                  placeholder="0"
+                  onChange={(e) => setIncorrectCount(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
+                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder-zinc-600"
                 />
               </div>
 
@@ -220,9 +249,10 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <input
                   type="number"
                   min="0"
-                  value={emptyCount}
-                  onChange={(e) => setEmptyCount(parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white font-mono"
+                  value={emptyCount === 0 ? "" : emptyCount}
+                  placeholder="0"
+                  onChange={(e) => setEmptyCount(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder-zinc-600"
                 />
               </div>
             </div>
@@ -241,7 +271,9 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <span className="text-xs font-medium text-emerald-400 block mt-0.5">
                   %{accuracy} Başarı
                 </span>
-                <span className="text-[9px] text-zinc-500 block">Formül: D - (Y / 4)</span>
+                <span className="text-[9px] text-zinc-500 block">
+                  Formül: {examType === "lgs" ? "D - (Y / 3)" : "D - (Y / 4)"}
+                </span>
               </div>
             </div>
 

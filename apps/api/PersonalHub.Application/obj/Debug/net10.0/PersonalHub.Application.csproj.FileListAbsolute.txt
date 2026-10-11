@@ -13,3 +13,4 @@ F:\antigravity\plans\apps\api\PersonalHub.Application\obj\Debug\net10.0\Personal
 F:\antigravity\plans\apps\api\PersonalHub.Application\obj\Debug\net10.0\refint\PersonalHub.Application.dll
 F:\antigravity\plans\apps\api\PersonalHub.Application\obj\Debug\net10.0\PersonalHub.Application.pdb
 F:\antigravity\plans\apps\api\PersonalHub.Application\obj\Debug\net10.0\ref\PersonalHub.Application.dll
+F:\antigravity\plans\apps\api\PersonalHub.Application\obj\Debug\net10.0\PersonalHub.Application.sourcelink.json

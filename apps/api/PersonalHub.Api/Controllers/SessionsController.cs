@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
@@ -31,7 +31,8 @@ public class SessionsController : ControllerBase
             return BadRequest(new { error = "Duration must be greater than zero." });
         }
 
-        if (request.CorrectCount > request.TotalCount)
+        if (request.CorrectCount.HasValue && request.TotalCount.HasValue &&
+            request.CorrectCount > request.TotalCount)
         {
             return BadRequest(new { error = "CorrectCount cannot be greater than TotalCount." });
         }
@@ -44,6 +45,7 @@ public class SessionsController : ControllerBase
             SubjectName = request.SubjectName,
             DurationMinutes = request.DurationMinutes,
             CorrectCount = request.CorrectCount,
+            IncorrectCount = request.IncorrectCount,
             TotalCount = request.TotalCount,
             Notes = request.Notes
         };

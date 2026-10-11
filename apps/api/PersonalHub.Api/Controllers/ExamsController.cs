@@ -20,7 +20,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss" });
+            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss, lgs" });
         }
 
         var curriculum = await _examService.GetCurriculumAsync(examType);
@@ -32,7 +32,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss" });
+            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss, lgs" });
         }
 
         var summary = await _examService.GetExamSummaryAsync(userId, examType);
@@ -47,7 +47,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
-            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss" });
+            return BadRequest(new { error = $"Invalid exam type: {type}. Available: tyt, ayt, kpss, lgs" });
         }
 
         var analytics = await _examService.GetExamAnalyticsAsync(userId, examType, timeframe);

@@ -9,7 +9,8 @@ import {
   Languages,
   Code2,
   ChevronRight,
-  Sparkles
+  Target,
+  Settings,
 } from "lucide-react";
 import { ExamModulePage } from "./modules/exams/ExamModulePage";
 import { LibraryModulePage } from "./modules/library/LibraryModulePage";
@@ -17,18 +18,23 @@ import { LanguageModulePage } from "./modules/language/LanguageModulePage";
 import { SportsModulePage } from "./modules/sports/SportsModulePage";
 import { IslamModulePage } from "./modules/islam/IslamModulePage";
 import { TechModulePage } from "./modules/tech/TechModulePage";
+import { DashboardPage } from "./modules/dashboard/DashboardPage";
+import { GoalsPage } from "./modules/goals/GoalsPage";
+import { SettingsPage } from "./modules/settings/SettingsPage";
 
 export default function App() {
   const location = useLocation();
 
   const navItems = [
     { path: "/", label: "Genel Bakış", icon: LayoutDashboard },
+    { path: "/goals", label: "Hedefler", icon: Target },
     { path: "/exams", label: "Sınav Hazırlık", icon: GraduationCap },
     { path: "/library", label: "Kitap Rafı", icon: BookOpen },
     { path: "/language", label: "Dil Öğrenme", icon: Languages },
     { path: "/sports", label: "Spor Takibi", icon: Dumbbell },
     { path: "/islam", label: "İslami Gelişim", icon: Moon },
     { path: "/tech", label: "Yazılım & YZ", icon: Code2 },
+    { path: "/settings", label: "Ayarlar & Dışa Aktar", icon: Settings },
   ];
 
   const currentNav = navItems.find((n) => n.path === location.pathname) || navItems[0];
@@ -106,14 +112,16 @@ export default function App() {
         {/* Sayfa Gövdesi */}
         <div className="p-6 max-w-5xl mx-auto w-full">
           <Routes>
-            <Route path="/" element={<HomeOverview />} />
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/goals" element={<GoalsPage />} />
             <Route path="/exams" element={<ExamModulePage />} />
             <Route path="/library" element={<LibraryModulePage />} />
             <Route path="/language" element={<LanguageModulePage />} />
             <Route path="/sports" element={<SportsModulePage />} />
             <Route path="/islam" element={<IslamModulePage />} />
             <Route path="/tech" element={<TechModulePage />} />
-            <Route path="*" element={<HomeOverview />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<DashboardPage />} />
           </Routes>
         </div>
       </main>
@@ -121,88 +129,3 @@ export default function App() {
   );
 }
 
-function HomeOverview() {
-  const cards = [
-    {
-      title: "Sınav Hazırlık",
-      desc: "Ders ve konu müfredatını yönetin, soru başarı oranınızı takip edin.",
-      path: "/exams",
-      icon: GraduationCap,
-      color: "hover:border-amber-500/50",
-      tag: "TYT • AYT • KPSS",
-    },
-    {
-      title: "Kitap Rafı",
-      desc: "Okunan sayfaları, okuma sürenizi ve kitap notlarınızı kaydedin.",
-      path: "/library",
-      icon: BookOpen,
-      color: "hover:border-indigo-500/50",
-      tag: "Kitaplar & Notlar",
-    },
-    {
-      title: "Dil Öğrenme",
-      desc: "SuperMemo-2 aralıklı tekrar algoritmasıyla kelimeleri kalıcılaştırın.",
-      path: "/language",
-      icon: Languages,
-      color: "hover:border-purple-500/50",
-      tag: "Flashcards & SM-2",
-    },
-    {
-      title: "Spor Takibi",
-      desc: "Antrenman seanslarını, süreleri ve 14 günlük aktivite akışını izleyin.",
-      path: "/sports",
-      icon: Dumbbell,
-      color: "hover:border-emerald-500/50",
-      tag: "Antrenman & Rekor",
-    },
-    {
-      title: "İslami Gelişim",
-      desc: "Temel İslami ilimler mütalaası, aralıklı tekrar ve ders notları.",
-      path: "/islam",
-      icon: Moon,
-      color: "hover:border-pink-500/50",
-      tag: "6 Temel İlim",
-    },
-    {
-      title: "Yazılım & YZ",
-      desc: "Python'dan MLOps'a 6 aşamalı yazılım ve yapay zeka yol haritası.",
-      path: "/tech",
-      icon: Code2,
-      color: "hover:border-teal-500/50",
-      tag: "Yol Haritası & Kodlama",
-    },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-white tracking-tight">Kişisel Gelişim Kontrol Merkezi</h2>
-        <p className="text-xs text-zinc-400 mt-0.5">
-          Tüm hedeflerinizi, çalışma seanslarınızı ve içeriklerinizi tek çatı altında dinamik olarak yönetin.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {cards.map((c) => {
-          const Icon = c.icon;
-          return (
-            <NavLink
-              key={c.path}
-              to={c.path}
-              className={`p-4 rounded-xl border border-zinc-800 bg-zinc-900/60 ${c.color} transition-all block group`}
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
-                  {c.tag}
-                </span>
-                <Icon className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
-              </div>
-              <h3 className="text-sm font-semibold text-white">{c.title}</h3>
-              <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">{c.desc}</p>
-            </NavLink>
-          );
-        })}
-      </div>
-    </div>
-  );
-}

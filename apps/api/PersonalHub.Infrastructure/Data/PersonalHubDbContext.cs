@@ -1,0 +1,184 @@
+using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Infrastructure.Data;
+
+public class PersonalHubDbContext : DbContext
+{
+    public PersonalHubDbContext(DbContextOptions<PersonalHubDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<StudySession> StudySessions => Set<StudySession>();
+    public DbSet<Goal> Goals => Set<Goal>();
+    public DbSet<Book> Books => Set<Book>();
+    public DbSet<BookNote> BookNotes => Set<BookNote>();
+    public DbSet<ExamSubject> ExamSubjects => Set<ExamSubject>();
+    public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
+    public DbSet<SportSession> SportSessions => Set<SportSession>();
+    public DbSet<PersonalRecord> PersonalRecords => Set<PersonalRecord>();
+    public DbSet<LanguageProfile> LanguageProfiles => Set<LanguageProfile>();
+    public DbSet<VocabularyCard> VocabularyCards => Set<VocabularyCard>();
+    public DbSet<IslamCategory> IslamCategories => Set<IslamCategory>();
+    public DbSet<IslamTopic> IslamTopics => Set<IslamTopic>();
+    public DbSet<IslamStudyNote> IslamStudyNotes => Set<IslamStudyNote>();
+    public DbSet<TechPhase> TechPhases => Set<TechPhase>();
+    public DbSet<TechTopic> TechTopics => Set<TechTopic>();
+    public DbSet<TechResource> TechResources => Set<TechResource>();
+    public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // StudySession
+        modelBuilder.Entity<StudySession>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.SubjectId).HasMaxLength(100);
+            entity.Property(e => e.SubjectName).HasMaxLength(200);
+            entity.HasIndex(e => new { e.UserId, e.ModuleType });
+        });
+
+        // Goal
+        modelBuilder.Entity<Goal>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.ModuleKey).HasMaxLength(50);
+            entity.Property(e => e.Title).HasMaxLength(200);
+        });
+
+        // Book & Notes
+        modelBuilder.Entity<Book>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Title).HasMaxLength(250).IsRequired();
+            entity.Property(e => e.Author).HasMaxLength(150);
+        });
+
+        modelBuilder.Entity<BookNote>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Content).IsRequired();
+        });
+
+        // ExamSubject & Topics
+        modelBuilder.Entity<ExamSubject>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasMaxLength(100);
+            entity.Property(e => e.Name).HasMaxLength(150).IsRequired();
+            entity.HasMany(e => e.Topics)
+                  .WithOne()
+                  .HasForeignKey("ExamSubjectId")
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ExamTopic>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasMaxLength(100);
+            entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+        });
+
+        // Sports
+        modelBuilder.Entity<SportSession>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Branch).HasMaxLength(100).IsRequired();
+        });
+
+        modelBuilder.Entity<PersonalRecord>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Branch).HasMaxLength(100);
+            entity.Property(e => e.Title).HasMaxLength(150);
+        });
+
+        // Language
+        modelBuilder.Entity<LanguageProfile>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.LanguageCode).HasMaxLength(10).IsRequired();
+        });
+
+        modelBuilder.Entity<VocabularyCard>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.LanguageCode).HasMaxLength(10).IsRequired();
+            entity.Property(e => e.Word).HasMaxLength(150).IsRequired();
+            entity.Property(e => e.Meaning).HasMaxLength(300).IsRequired();
+        });
+
+        // Islam
+        modelBuilder.Entity<IslamCategory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasMaxLength(100);
+            entity.Property(e => e.Name).HasMaxLength(150).IsRequired();
+            entity.HasMany(e => e.Topics)
+                  .WithOne()
+                  .HasForeignKey(t => t.CategoryId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<IslamTopic>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasMaxLength(100);
+            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+        });
+
+        modelBuilder.Entity<IslamStudyNote>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Title).HasMaxLength(200);
+        });
+
+        // Tech
+        modelBuilder.Entity<TechPhase>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasMaxLength(100);
+            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+            entity.HasMany(e => e.Topics)
+                  .WithOne()
+                  .HasForeignKey(t => t.PhaseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TechTopic>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasMaxLength(100);
+            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+            entity.HasMany(e => e.Resources)
+                  .WithOne()
+                  .HasForeignKey(r => r.TopicId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TechResource>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Title).HasMaxLength(250).IsRequired();
+        });
+
+        modelBuilder.Entity<TechPortfolioProject>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+            entity.PrimitiveCollection(e => e.TechStack);
+        });
+    }
+}

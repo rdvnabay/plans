@@ -1,4 +1,4 @@
-﻿namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.DTOs;
 
 public record CreateSportSessionRequest(
     string Branch,
@@ -40,6 +40,81 @@ public record DailyActivityDto(
     string Date, // YYYY-MM-DD
     int TotalMinutes,
     int SessionCount
+);
+
+public record SportPeriodStatDto(
+    string PeriodLabel,
+    string DateRangeLabel,
+    int TotalMinutes,
+    int SessionCount,
+    double TotalDistanceKm,
+    int TotalCalories,
+    List<SportSessionDto> Sessions
+);
+
+public record SportsPeriodMetricsDto(
+    string Label,
+    DateTime StartDate,
+    DateTime EndDate,
+    int TotalMinutes,
+    int TotalSessions,
+    double TotalDistanceKm,
+    int TotalCalories,
+    double AvgDurationMinutes,
+    List<BranchStatDto> BranchBreakdown
+);
+
+public record SportsComparisonResponse(
+    SportsPeriodMetricsDto PeriodA,
+    SportsPeriodMetricsDto PeriodB,
+    double MinutesDeltaPercent,
+    double SessionsDeltaPercent,
+    double DistanceDeltaPercent,
+    double CaloriesDeltaPercent
+);
+
+public record SportsCalendarDayDto(
+    string Date, // YYYY-MM-DD
+    int TotalMinutes,
+    int SessionCount,
+    double TotalDistanceKm,
+    int TotalCalories,
+    List<SportSessionDto> Sessions
+);
+
+public record SportsCalendarResponse(
+    int Year,
+    int Month,
+    int TotalMonthMinutes,
+    int TotalMonthSessions,
+    double TotalMonthDistanceKm,
+    int TotalMonthCalories,
+    List<SportsCalendarDayDto> Days
+);
+
+public record SportsAnalyticsResponse(
+    string Timeframe,
+    int TotalMinutes,
+    int TotalSessions,
+    double TotalDistanceKm,
+    int TotalCalories,
+    List<SportPeriodStatDto> Periods,
+    List<BranchStatDto> BranchBreakdown
+);
+
+public record HuaweiSportImportItem(
+    string? ActivityType,
+    int? DurationMinutes,
+    int? DurationSeconds,
+    double? DistanceKm,
+    double? DistanceMeters,
+    int? Calories,
+    DateTime? StartTime,
+    string? Note
+);
+
+public record HuaweiSportImportRequest(
+    List<HuaweiSportImportItem> Activities
 );
 
 public record SportsSummaryDto(

@@ -1,4 +1,4 @@
-﻿using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.DTOs;
 
@@ -8,6 +8,7 @@ public record CreateStudySessionRequest(
     string SubjectName,
     int DurationMinutes,
     int? CorrectCount,
+    int? IncorrectCount,
     int? TotalCount,
     string? Notes
 );
@@ -20,6 +21,7 @@ public record StudySessionResponse(
     string SubjectName,
     int DurationMinutes,
     int? CorrectCount,
+    int? IncorrectCount,
     int? TotalCount,
     string? Notes,
     DateTime CreatedAt

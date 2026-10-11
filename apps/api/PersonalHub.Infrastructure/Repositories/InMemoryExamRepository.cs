@@ -171,6 +171,84 @@ public class InMemoryExamRepository : IExamRepository
                     new() { Id = "kpss_cografya", Name = "Türkiye Coğrafyası", Order = 2 },
                     new() { Id = "kpss_vatandaslik", Name = "Temel Yurttaşlık & Anayasa", Order = 3 }
                 }
+            },
+            new() {
+                Id = "lgs_turkce",
+                ExamType = ExamType.Lgs,
+                Name = "Türkçe",
+                Icon = "book",
+                Topics = new()
+                {
+                    new() { Id = "lgs_turkce_sozcuk", Name = "Sözcükte ve Cümlede Anlam", Order = 1 },
+                    new() { Id = "lgs_turkce_paragraf", Name = "Paragrafta Anlam & Metin Türleri", Order = 2 },
+                    new() { Id = "lgs_turkce_fiilimsi", Name = "Fiilimsiler & Cümlenin Ögeleri", Order = 3 },
+                    new() { Id = "lgs_turkce_yazim", Name = "Yazım Kuralları ve Noktalama", Order = 4 }
+                }
+            },
+            new() {
+                Id = "lgs_mat",
+                ExamType = ExamType.Lgs,
+                Name = "Matematik",
+                Icon = "calculator",
+                Topics = new()
+                {
+                    new() { Id = "lgs_mat_carpanlar", Name = "Çarpanlar ve Katlar (EBOB-EKOK)", Order = 1 },
+                    new() { Id = "lgs_mat_uslu", Name = "Üslü İfadeler", Order = 2 },
+                    new() { Id = "lgs_mat_karekok", Name = "Kareköklü İfadeler", Order = 3 },
+                    new() { Id = "lgs_mat_olasilik", Name = "Basit Olayların Olma Olasılığı", Order = 4 },
+                    new() { Id = "lgs_mat_cebir", Name = "Cebirsel İfadeler ve Özdeşlikler", Order = 5 },
+                    new() { Id = "lgs_mat_geometri", Name = "Doğrusal Denklemler & Eğim", Order = 6 }
+                }
+            },
+            new() {
+                Id = "lgs_fen",
+                ExamType = ExamType.Lgs,
+                Name = "Fen Bilimleri",
+                Icon = "flask",
+                Topics = new()
+                {
+                    new() { Id = "lgs_fen_mevsimler", Name = "Mevsimler ve İklim", Order = 1 },
+                    new() { Id = "lgs_fen_dna", Name = "DNA ve Genetik Kod", Order = 2 },
+                    new() { Id = "lgs_fen_basinc", Name = "Basınç (Katı, Sıvı, Gaz)", Order = 3 },
+                    new() { Id = "lgs_fen_madde", Name = "Madde ve Endüstri (Periyodik Tablo)", Order = 4 },
+                    new() { Id = "lgs_fen_enerji", Name = "Enerji Dönüşümleri & Çevre", Order = 5 }
+                }
+            },
+            new() {
+                Id = "lgs_inkilap",
+                ExamType = ExamType.Lgs,
+                Name = "T.C. İnkılap Tarihi",
+                Icon = "flag",
+                Topics = new()
+                {
+                    new() { Id = "lgs_ink_kahraman", Name = "Bir Kahraman Doğuyor (Atatürk)", Order = 1 },
+                    new() { Id = "lgs_ink_milli", Name = "Milli Uyanış & Bağımsızlık Yolunda", Order = 2 },
+                    new() { Id = "lgs_ink_destan", Name = "Milli Bir Destan: Ya İstiklal Ya Ölüm", Order = 3 }
+                }
+            },
+            new() {
+                Id = "lgs_din",
+                ExamType = ExamType.Lgs,
+                Name = "Din Kültürü ve Ahlak Bilgisi",
+                Icon = "moon",
+                Topics = new()
+                {
+                    new() { Id = "lgs_din_kader", Name = "Kader İnancı", Order = 1 },
+                    new() { Id = "lgs_din_zekat", Name = "Zekât ve Sadaka", Order = 2 },
+                    new() { Id = "lgs_din_ahlak", Name = "Din ve Hayat", Order = 3 }
+                }
+            },
+            new() {
+                Id = "lgs_ingilizce",
+                ExamType = ExamType.Lgs,
+                Name = "İngilizce",
+                Icon = "globe",
+                Topics = new()
+                {
+                    new() { Id = "lgs_ing_friendship", Name = "Friendship & Teen Life", Order = 1 },
+                    new() { Id = "lgs_ing_kitchen", Name = "In the Kitchen & On the Phone", Order = 2 },
+                    new() { Id = "lgs_ing_internet", Name = "The Internet & Adventures", Order = 3 }
+                }
             }
         };
 
