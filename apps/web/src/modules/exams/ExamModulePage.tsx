@@ -17,7 +17,8 @@ import {
   Calendar,
   Layers,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Search
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -39,6 +40,8 @@ export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [activeTab, setActiveTab] = useState<"curriculum" | "analytics">("analytics"); // Öncelikli analitik/grafik ve net görünümü
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
+  const [topicSearch, setTopicSearch] = useState("");
 
   const [activeSessionTopic, setActiveSessionTopic] = useState<{
     topic: ExamTopic;
@@ -185,6 +188,11 @@ export const ExamModulePage: React.FC = () => {
   const subjects = curriculumData?.data || [];
   const summary = summaryData?.data;
   const analytics = analyticsData?.data;
+  const selectedSubject = subjects.find((subject) => subject.id === selectedSubjectId) ?? subjects[0];
+  const selectedTopics = selectedSubject?.topics ?? [];
+  const visibleTopics = selectedTopics.filter((topic) =>
+    topic.name.toLocaleLowerCase("tr-TR").includes(topicSearch.trim().toLocaleLowerCase("tr-TR"))
+  );
 
   const progressMap = new Map(
     summary?.topicProgresses.map((p) => [p.topicId, p]) || []
@@ -259,7 +267,7 @@ export const ExamModulePage: React.FC = () => {
             }`}
           >
             <Layers className="w-4 h-4" />
-            <span>Ders & Konu Yönetimi ({subjects.length})</span>
+            <span>Dersler & Konular</span>
           </button>
         </div>
 
@@ -611,181 +619,254 @@ export const ExamModulePage: React.FC = () => {
       {activeTab === "curriculum" && (
         <div className="space-y-4">
           {isCurriculumLoading ? (
-            <div className="text-center py-12 text-sm text-zinc-500">Müfredat yükleniyor...</div>
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-12 text-center text-sm text-zinc-500">Müfredat yükleniyor...</div>
           ) : subjects.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl text-zinc-500 text-sm">
+            <div className="text-center py-16 border border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30 text-zinc-400 text-sm">
+              <BookOpen className="w-8 h-8 mx-auto mb-3 text-zinc-600" />
               Henüz eklenmiş bir ders bulunmuyor. "Ders Ekle" butonundan başlayabilirsiniz.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {subjects.map((subject) => {
-                const subjectTopics = subject.topics || [];
-                const isAddingTopic = activeSubjectForTopic === subject.id;
-
-                return (
-                  <div
-                    key={subject.id}
-                    className="bg-zinc-900/80 border border-zinc-800 rounded-xl overflow-hidden flex flex-col justify-between"
-                  >
+            <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
+              <aside className="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+                <div className="px-4 py-4 border-b border-zinc-800">
+                  <div className="flex items-center justify-between">
                     <div>
-                      {/* Ders Başlığı ve Yönetim Butonları */}
-                      <div className="px-4 py-3 bg-zinc-800/40 border-b border-zinc-800 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-white">{subject.name}</span>
-                          <span className="text-xs text-zinc-500 bg-zinc-800 px-2 py-0.5 rounded-full">
-                            {subjectTopics.length} konu
-                          </span>
+                      <h3 className="text-sm font-semibold text-white">Dersler</h3>
+                      <p className="text-xs text-zinc-500 mt-1">İncelemek için bir ders seçin</p>
+                    </div>
+                    <span className="text-xs font-medium text-zinc-400 bg-zinc-800 px-2 py-1 rounded-md">{subjects.length}</span>
+                  </div>
+                </div>
+
+                <div className="p-2 flex gap-2 overflow-x-auto lg:flex-col lg:overflow-y-auto lg:max-h-[min(68vh,720px)]">
+                  {subjects.map((subject) => {
+                    const subjectTopics = subject.topics ?? [];
+                    const studiedCount = subjectTopics.filter((topic) => (progressMap.get(topic.id)?.totalMinutes ?? 0) > 0).length;
+                    const isSelected = selectedSubject?.id === subject.id;
+                    const completion = subjectTopics.length > 0 ? Math.round((studiedCount / subjectTopics.length) * 100) : 0;
+
+                    return (
+                      <button
+                        key={subject.id}
+                        onClick={() => {
+                          setSelectedSubjectId(subject.id);
+                          setTopicSearch("");
+                          setActiveSubjectForTopic(null);
+                        }}
+                        className={`min-w-[220px] lg:min-w-0 w-full text-left p-3 rounded-xl border transition-colors ${
+                          isSelected
+                            ? "bg-amber-500/10 border-amber-500/30"
+                            : "bg-zinc-950/30 border-transparent hover:border-zinc-700 hover:bg-zinc-800/50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className={`text-sm font-medium ${isSelected ? "text-amber-300" : "text-zinc-200"}`}>{subject.name}</span>
+                          <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? "text-amber-400" : "text-zinc-600"}`} />
+                        </div>
+                        <div className="flex items-center justify-between mt-2 text-[11px] text-zinc-500">
+                          <span>{studiedCount} / {subjectTopics.length} konu çalışıldı</span>
+                          <span>{completion}%</span>
+                        </div>
+                        <div className="h-1 mt-2 rounded-full bg-zinc-800 overflow-hidden">
+                          <div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${completion}%` }} />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </aside>
+
+              <section className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+                {selectedSubject && (() => {
+                  const isAddingTopic = activeSubjectForTopic === selectedSubject.id;
+                  const studiedCount = selectedTopics.filter((topic) => (progressMap.get(topic.id)?.totalMinutes ?? 0) > 0).length;
+                  const totalMinutes = selectedTopics.reduce((sum, topic) => sum + (progressMap.get(topic.id)?.totalMinutes ?? 0), 0);
+                  const totalNet = selectedTopics.reduce((sum, topic) => sum + (progressMap.get(topic.id)?.netScore ?? 0), 0);
+
+                  return (
+                    <>
+                      <div className="p-4 sm:p-5 border-b border-zinc-800">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-zinc-500">
+                              <BookOpen className="w-3.5 h-3.5" /> Müfredat
+                            </div>
+                            <h3 className="text-lg font-semibold text-white mt-1 truncate">{selectedSubject.name}</h3>
+                            <p className="text-xs text-zinc-500 mt-1">Konularınızı takip edin, çalışmanızı kaydedin ve ilerlemenizi görün.</p>
+                          </div>
+                          <div className="flex items-center gap-1 self-start">
+                            <button
+                              onClick={() => {
+                                setActiveSubjectForTopic(isAddingTopic ? null : selectedSubject.id);
+                                setTopicNameInput("");
+                              }}
+                              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-medium transition-colors"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Konu ekle
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingSubject(selectedSubject);
+                                setSubjectNameInput(selectedSubject.name);
+                              }}
+                              className="p-2 rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                              title="Dersi düzenle"
+                              aria-label="Dersi düzenle"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={async () => {
+                                if (await confirmWithToast(`"${selectedSubject.name}" dersini ve tüm konularını silmek istiyor musunuz?`)) {
+                                  deleteSubjectMutation.mutate(selectedSubject.id);
+                                }
+                              }}
+                              className="p-2 rounded-lg border border-zinc-800 text-zinc-500 hover:text-red-400 hover:border-red-500/30 hover:bg-red-500/5 transition-colors"
+                              title="Dersi sil"
+                              aria-label="Dersi sil"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => {
-                              setActiveSubjectForTopic(isAddingTopic ? null : subject.id);
-                              setTopicNameInput("");
-                            }}
-                            className="p-1.5 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-md transition-colors"
-                            title="Konu Ekle"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => {
-                              setEditingSubject(subject);
-                              setSubjectNameInput(subject.name);
-                            }}
-                            className="p-1.5 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-md transition-colors"
-                            title="Dersi Düzenle"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={async () => {
-                              if (await confirmWithToast(`"${subject.name}" dersini ve tüm konularını silmek istiyor musunuz?`)) {
-                                deleteSubjectMutation.mutate(subject.id);
-                              }
-                            }}
-                            className="p-1.5 hover:bg-red-500/10 text-zinc-500 hover:text-red-400 rounded-md transition-colors"
-                            title="Dersi Sil"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                        <div className="grid grid-cols-3 gap-2 mt-4">
+                          <div className="rounded-xl bg-zinc-950/60 border border-zinc-800/70 px-3 py-2.5">
+                            <div className="text-[10px] uppercase tracking-wide text-zinc-500">Konu ilerlemesi</div>
+                            <div className="text-sm font-semibold text-white mt-1">{studiedCount}<span className="text-zinc-500 font-normal"> / {selectedTopics.length}</span></div>
+                          </div>
+                          <div className="rounded-xl bg-zinc-950/60 border border-zinc-800/70 px-3 py-2.5">
+                            <div className="text-[10px] uppercase tracking-wide text-zinc-500">Çalışma süresi</div>
+                            <div className="text-sm font-semibold text-white mt-1">{totalMinutes}<span className="text-zinc-500 font-normal"> dk</span></div>
+                          </div>
+                          <div className="rounded-xl bg-zinc-950/60 border border-zinc-800/70 px-3 py-2.5">
+                            <div className="text-[10px] uppercase tracking-wide text-zinc-500">Toplam net</div>
+                            <div className="text-sm font-semibold text-amber-300 mt-1">{Number(totalNet.toFixed(2))}</div>
+                          </div>
                         </div>
+
+                        <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                          <label className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                            <input
+                              type="search"
+                              value={topicSearch}
+                              onChange={(event) => setTopicSearch(event.target.value)}
+                              placeholder="Bu derste konu ara..."
+                              className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-amber-500/50"
+                            />
+                          </label>
+                          <div className="px-3 py-2.5 rounded-lg bg-zinc-950/50 border border-zinc-800 text-xs text-zinc-400 whitespace-nowrap">
+                            {visibleTopics.length} konu listeleniyor
+                          </div>
+                        </div>
+
+                        {isAddingTopic && (
+                          <div className="mt-3 p-3 rounded-xl bg-zinc-950/60 border border-amber-500/20 flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              placeholder="Yeni konu başlığı"
+                              value={topicNameInput}
+                              onChange={(event) => setTopicNameInput(event.target.value)}
+                              className="flex-1 bg-zinc-900 border border-zinc-700 px-3 py-2 rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+                              autoFocus
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter" && topicNameInput.trim()) {
+                                  addTopicMutation.mutate({ subjectId: selectedSubject.id, name: topicNameInput.trim() });
+                                }
+                              }}
+                            />
+                            <button
+                              disabled={!topicNameInput.trim()}
+                              onClick={() => addTopicMutation.mutate({ subjectId: selectedSubject.id, name: topicNameInput.trim() })}
+                              className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-semibold text-sm"
+                            >
+                              Ekle
+                            </button>
+                            <button onClick={() => setActiveSubjectForTopic(null)} className="p-2 rounded-lg text-zinc-400 hover:bg-zinc-800" aria-label="Kapat">
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      {/* Hızlı Konu Ekleme Kutusu */}
-                      {isAddingTopic && (
-                        <div className="p-3 bg-zinc-950/50 border-b border-zinc-800 flex items-center gap-2">
-                          <input
-                            type="text"
-                            placeholder="Yeni konu başlığı..."
-                            value={topicNameInput}
-                            onChange={(e) => setTopicNameInput(e.target.value)}
-                            className="flex-1 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
-                            autoFocus
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && topicNameInput.trim()) {
-                                addTopicMutation.mutate({ subjectId: subject.id, name: topicNameInput.trim() });
-                              }
-                            }}
-                          />
-                          <button
-                            disabled={!topicNameInput.trim()}
-                            onClick={() =>
-                              addTopicMutation.mutate({ subjectId: subject.id, name: topicNameInput.trim() })
-                            }
-                            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-semibold text-xs rounded-lg"
-                          >
-                            Ekle
-                          </button>
-                          <button
-                            onClick={() => setActiveSubjectForTopic(null)}
-                            className="p-1.5 hover:bg-zinc-800 text-zinc-400 rounded-md"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
+                      <div className="divide-y divide-zinc-800/80">
+                        {visibleTopics.length === 0 ? (
+                          <div className="py-14 px-5 text-center">
+                            <Search className="w-6 h-6 mx-auto text-zinc-600 mb-2" />
+                            <p className="text-sm text-zinc-400">{selectedTopics.length === 0 ? "Bu derste henüz konu yok." : "Aramanızla eşleşen konu bulunamadı."}</p>
+                            {selectedTopics.length === 0 && <p className="text-xs text-zinc-600 mt-1">“Konu ekle” ile ilk konuyu oluşturabilirsiniz.</p>}
+                          </div>
+                        ) : visibleTopics.map((topic: ExamTopic, index) => {
+                          const progress = progressMap.get(topic.id);
+                          const duration = progress?.totalMinutes ?? 0;
+                          const correct = progress?.correctCount ?? 0;
+                          const incorrect = progress?.incorrectCount ?? 0;
+                          const net = progress?.netScore ?? 0;
 
-                      {/* Konular Listesi */}
-                      <div className="p-3 space-y-2">
-                        {subjectTopics.length === 0 ? (
-                          <div className="text-center py-4 text-xs text-zinc-600">Bu derse henüz konu eklenmedi.</div>
-                        ) : (
-                          subjectTopics.map((topic: ExamTopic) => {
-                            const prog = progressMap.get(topic.id);
-                            const net = prog?.netScore ?? 0;
-                            const duration = prog?.totalMinutes || 0;
-                            const correct = prog?.correctCount || 0;
-                            const incorrect = prog?.incorrectCount || 0;
-
-                            return (
-                              <div
-                                key={topic.id}
-                                className="group p-2.5 rounded-lg bg-zinc-950/40 border border-zinc-800/60 hover:border-zinc-700 flex items-center justify-between gap-3 transition-colors"
-                              >
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center justify-between mb-1">
-                                    <span className="text-xs font-medium text-zinc-200 truncate">
-                                      {topic.name}
-                                    </span>
-                                    <span className="text-[11px] font-mono font-semibold text-amber-400">
-                                      {net > 0 ? `${net} Net` : "0 Net"}
+                          return (
+                            <div key={topic.id} className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-zinc-800/20 transition-colors">
+                              <div className="flex items-start gap-3 flex-1 min-w-0">
+                                <span className="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg bg-zinc-800 text-[11px] font-semibold text-zinc-400">{String(index + 1).padStart(2, "0")}</span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <h4 className="text-sm font-medium text-zinc-100">{topic.name}</h4>
+                                    <span className={`text-[10px] px-2 py-0.5 rounded-full border ${duration > 0 ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/5" : "text-zinc-500 border-zinc-700 bg-zinc-800/50"}`}>
+                                      {duration > 0 ? "Çalışıldı" : "Başlanmadı"}
                                     </span>
                                   </div>
-
-                                  <div className="flex items-center gap-2 text-[10px] text-zinc-500">
-                                    <span>⏱ {duration} dk</span>
-                                    <span>•</span>
-                                    <span className="text-emerald-400">{correct} D</span>
-                                    <span>/</span>
-                                    <span className="text-red-400">{incorrect} Y</span>
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-zinc-500">
+                                    <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{duration} dk</span>
+                                    <span><b className="font-medium text-emerald-400">{correct} D</b><span className="mx-1 text-zinc-700">/</span><b className="font-medium text-red-400">{incorrect} Y</b></span>
                                   </div>
                                 </div>
+                              </div>
 
-                                <div className="flex items-center gap-1 shrink-0">
+                              <div className="flex items-center justify-between sm:justify-end gap-3">
+                                <div className="sm:text-right min-w-[68px]">
+                                  <div className="text-[10px] uppercase tracking-wide text-zinc-600">Net</div>
+                                  <div className="text-sm font-semibold font-mono text-amber-300">{Number(net.toFixed(2))}</div>
+                                </div>
+                                <div className="flex items-center gap-1.5">
                                   <button
-                                    onClick={() =>
-                                      setActiveSessionTopic({
-                                        topic,
-                                        subjectName: subject.name,
-                                      })
-                                    }
-                                    className="flex items-center gap-1 px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-zinc-950 text-xs font-medium rounded-md transition-colors"
+                                    onClick={() => setActiveSessionTopic({ topic, subjectName: selectedSubject.name })}
+                                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-300 hover:text-zinc-950 text-xs font-semibold transition-colors"
                                   >
-                                    <Play className="w-3 h-3 fill-current" />
-                                    <span>Net Gir</span>
+                                    <Play className="w-3 h-3 fill-current" /> Net gir
                                   </button>
                                   <button
                                     onClick={() => {
-                                      setEditingTopic({ subjectId: subject.id, topic });
+                                      setEditingTopic({ subjectId: selectedSubject.id, topic });
                                       setTopicNameInput(topic.name);
                                     }}
-                                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded transition-opacity"
-                                    title="Konuyu Düzenle"
+                                    className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
+                                    title="Konuyu düzenle"
+                                    aria-label={`${topic.name} konusunu düzenle`}
                                   >
-                                    <Edit2 className="w-3 h-3" />
+                                    <Edit2 className="w-3.5 h-3.5" />
                                   </button>
                                   <button
-                                      onClick={async () => {
-                                        if (await confirmWithToast(`"${topic.name}" konusunu silmek istiyor musunuz?`)) {
-                                        deleteTopicMutation.mutate({ subjectId: subject.id, topicId: topic.id });
+                                    onClick={async () => {
+                                      if (await confirmWithToast(`"${topic.name}" konusunu silmek istiyor musunuz?`)) {
+                                        deleteTopicMutation.mutate({ subjectId: selectedSubject.id, topicId: topic.id });
                                       }
                                     }}
-                                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 text-zinc-500 hover:text-red-400 rounded transition-opacity"
-                                    title="Konuyu Sil"
+                                    className="p-2 rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/5 transition-colors"
+                                    title="Konuyu sil"
+                                    aria-label={`${topic.name} konusunu sil`}
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
                                 </div>
                               </div>
-                            );
-                          })
-                        )}
+                            </div>
+                          );
+                        })}
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </>
+                  );
+                })()}
+              </section>
             </div>
           )}
         </div>
