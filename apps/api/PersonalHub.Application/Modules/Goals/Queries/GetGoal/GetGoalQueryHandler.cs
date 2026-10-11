@@ -1,0 +1,16 @@
+using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Goals;
+
+namespace PersonalHub.Application.Modules.Goals.Queries.GetGoal;
+
+public sealed class GetGoalQueryHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository)
+{
+    public async Task<GoalDto> HandleAsync(GetGoalQuery query, CancellationToken cancellationToken = default)
+    {
+        var goal = await goalRepository.GetByIdAsync(query.GoalId, query.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Goal {query.GoalId} not found.");
+        var sessions = await sessionRepository.GetAllAsync(query.UserId, cancellationToken);
+        return GoalProgressProjection.ToDto(goal, sessions.ToList());
+    }
+}

@@ -1,0 +1,35 @@
+using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Goals;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
+
+public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository)
+{
+    private static readonly IReadOnlyDictionary<string, string> ModuleNames = new Dictionary<string, string>
+    {
+        ["exam"] = "Sınav Hazırlık",
+        ["library"] = "Kitap Rafı",
+        ["sports"] = "Spor Takibi",
+        ["islam"] = "İslami Gelişim",
+        ["language"] = "Dil Öğrenme",
+        ["tech"] = "Yazılım & YZ"
+    };
+
+    public async Task<GoalDto> HandleAsync(CreateGoalCommand command, CancellationToken cancellationToken = default)
+    {
+        var moduleName = ModuleNames.GetValueOrDefault(command.Request.ModuleKey, command.Request.ModuleKey);
+        var goal = Goal.Create(
+            command.UserId,
+            command.Request.ModuleKey,
+            moduleName,
+            command.Request.Title,
+            command.Request.PeriodType,
+            command.Request.TargetMinutes);
+
+        await goalRepository.AddAsync(goal, cancellationToken);
+        var sessions = await sessionRepository.GetAllAsync(command.UserId, cancellationToken);
+        return GoalProgressProjection.ToDto(goal, sessions.ToList());
+    }
+}

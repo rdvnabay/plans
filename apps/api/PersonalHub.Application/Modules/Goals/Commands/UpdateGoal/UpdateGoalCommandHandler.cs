@@ -1,0 +1,19 @@
+using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Goals;
+
+namespace PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
+
+public sealed class UpdateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository)
+{
+    public async Task<GoalDto> HandleAsync(UpdateGoalCommand command, CancellationToken cancellationToken = default)
+    {
+        var goal = await goalRepository.GetByIdAsync(command.GoalId, command.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Goal {command.GoalId} not found.");
+        goal.Update(command.Request.Title, command.Request.PeriodType, command.Request.TargetMinutes);
+        await goalRepository.UpdateAsync(goal, cancellationToken);
+
+        var sessions = await sessionRepository.GetAllAsync(command.UserId, cancellationToken);
+        return GoalProgressProjection.ToDto(goal, sessions.ToList());
+    }
+}

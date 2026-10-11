@@ -1,0 +1,62 @@
+using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
+using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
+using PersonalHub.Application.Modules.Books.Commands.CreateBook;
+using PersonalHub.Application.Modules.Books.Commands.DeleteBook;
+using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
+using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
+using PersonalHub.Application.Modules.Books.Queries.GetBookById;
+using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
+using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
+using PersonalHub.Application.Modules.Export.Queries.GetExportData;
+using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
+using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
+using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
+using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
+using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
+using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.ImportHuaweiActivities;
+using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
+using PersonalHub.Application.Services;
+
+namespace PersonalHub.Api;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
+    {
+        services.AddScoped<IExamService, ExamService>();
+        services.AddScoped<GetLibrarySummaryQueryHandler>();
+        services.AddScoped<GetBookByIdQueryHandler>();
+        services.AddScoped<CreateBookCommandHandler>();
+        services.AddScoped<RecordReadingSessionCommandHandler>();
+        services.AddScoped<UpdateBookCommandHandler>();
+        services.AddScoped<DeleteBookCommandHandler>();
+        services.AddScoped<AddBookNoteCommandHandler>();
+        services.AddScoped<ILanguageService, LanguageService>();
+        services.AddScoped<GetSportsSummaryQueryHandler>();
+        services.AddScoped<GetSportsAnalyticsQueryHandler>();
+        services.AddScoped<GetSportsCalendarQueryHandler>();
+        services.AddScoped<RecordSportSessionCommandHandler>();
+        services.AddScoped<UpdateSportSessionCommandHandler>();
+        services.AddScoped<DeleteSportSessionCommandHandler>();
+        services.AddScoped<ImportHuaweiActivitiesCommandHandler>();
+        services.AddScoped<IIslamService, IslamService>();
+        services.AddScoped<ITechService, TechService>();
+        services.AddScoped<GetDashboardSummaryQueryHandler>();
+        services.AddScoped<GetGoalsQueryHandler>();
+        services.AddScoped<GetGoalQueryHandler>();
+        services.AddScoped<CreateGoalCommandHandler>();
+        services.AddScoped<UpdateGoalCommandHandler>();
+        services.AddScoped<DeleteGoalCommandHandler>();
+        services.AddScoped<GetExportDataQueryHandler>();
+        services.AddScoped<ExportAsCsvQueryHandler>();
+
+        return services;
+    }
+}

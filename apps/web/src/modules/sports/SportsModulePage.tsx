@@ -1,20 +1,16 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, HuaweiSportImportItem } from "@personalhub/api-client";
+import { apiClient, CreateSportSessionPayload, HuaweiSportImportItem, SportSessionDto } from "@personalhub/api-client";
 import {
   Dumbbell,
-  Plus,
   Flame,
   Trophy,
   Clock,
   Activity,
-  Trash2,
   Calendar,
   Watch,
   BarChart3,
-  ListFilter,
   Navigation,
-  ChevronDown
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -28,9 +24,8 @@ import {
 import { SportSessionModal } from "./components/SportSessionModal";
 import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
-import { SportsComparisonView } from "./components/SportsComparisonView";
 import { toast } from "sonner";
-import { Calendar as CalendarViewIcon, GitCompare } from "lucide-react";
+import { Calendar as CalendarViewIcon } from "lucide-react";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;
@@ -41,9 +36,12 @@ function fmt(minutes: number): string {
 
 export const SportsModulePage: React.FC = () => {
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<SportSessionDto | null>(null);
   const [isHuaweiModalOpen, setIsHuaweiModalOpen] = useState(false);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
-  const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "compare" | "sessions">("analytics");
+  const [activeTab, setActiveTab] = useState<"analytics" | "calendar">("analytics");
+  const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
+  const [newSessionDate, setNewSessionDate] = useState<string | undefined>();
 
   const queryClient = useQueryClient();
 
@@ -54,31 +52,40 @@ export const SportsModulePage: React.FC = () => {
   });
 
   // Dönemsel Analitik (Günlük, Haftalık, Aylık, Yıllık)
-  const { data: analyticsData, isLoading: isAnalyticsLoading } = useQuery({
+  const { data: analyticsData } = useQuery({
     queryKey: ["sports-analytics", timeframe],
     queryFn: () => apiClient.getSportsAnalytics(timeframe),
   });
 
   // Seans Kaydetme (Doğrudan Veri Girişi)
   const recordSessionMutation = useMutation({
-    mutationFn: async (vars: {
-      branch: string;
-      durationMinutes: number;
-      distanceKm?: number;
-      caloriesBurned?: number;
-      notes?: string;
-      sessionDate?: string;
-    }) => {
+    mutationFn: async (vars: CreateSportSessionPayload) => {
       return apiClient.recordSportSession(vars);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["sports-calendar"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       setIsSessionModalOpen(false);
+      setNewSessionDate(undefined);
       toast.success("Spor antrenmanı başarıyla kaydedildi!");
     },
     onError: () => toast.error("Antrenman kaydedilemedi."),
+  });
+
+  const updateSessionMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: CreateSportSessionPayload }) =>
+      apiClient.updateSportSession(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["sports-calendar"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      setEditingSession(null);
+      toast.success("Antrenman bilgileri güncellendi.");
+    },
+    onError: () => toast.error("Antrenman güncellenemedi."),
   });
 
   // Huawei Fit 3 Toplu İçe Aktarma
@@ -103,6 +110,7 @@ export const SportsModulePage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["sports-calendar"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       toast.success("Antrenman kaydı silindi.");
     },
@@ -137,7 +145,7 @@ export const SportsModulePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           {/* Huawei Fit 3 Import Butonu */}
           <button
             onClick={() => setIsHuaweiModalOpen(true)}
@@ -147,21 +155,26 @@ export const SportsModulePage: React.FC = () => {
             <span>Huawei Fit 3 İçe Aktar</span>
           </button>
 
-          {/* Manuel Antrenman Girişi (Sayacsız) */}
+          {/* Takvim, antrenman ekleme akışının ana giriş noktasıdır. */}
           <button
-            onClick={() => setIsSessionModalOpen(true)}
+            onClick={() => {
+              const now = new Date();
+              const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+              setCalendarSelectedDate((current) => current ?? today);
+              setActiveTab("calendar");
+            }}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors shadow-sm"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Antrenman Ekle</span>
+            <CalendarViewIcon className="w-3.5 h-3.5" />
+            <span>Takvimi Aç</span>
           </button>
         </div>
       </div>
 
       {/* Dönem Seçimi ve Görünüm Filtreleri */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Sekme Seçimi: 4 Sekme */}
-        <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg self-start">
+        {/* Ana görünümler */}
+        <div className="flex max-w-full overflow-x-auto bg-zinc-900 border border-zinc-800 p-1 rounded-lg self-start">
           <button
             onClick={() => setActiveTab("analytics")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
@@ -171,7 +184,7 @@ export const SportsModulePage: React.FC = () => {
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Grafik & İstatistik</span>
+            <span>Genel Bakış</span>
           </button>
 
           <button
@@ -183,37 +196,14 @@ export const SportsModulePage: React.FC = () => {
             }`}
           >
             <CalendarViewIcon className="w-3.5 h-3.5 text-teal-400" />
-            <span>Takvim Görünümü</span>
+            <span>Takvim</span>
           </button>
 
-          <button
-            onClick={() => setActiveTab("compare")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              activeTab === "compare"
-                ? "bg-zinc-800 text-white font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <GitCompare className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Dönem Kıyaslama</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("sessions")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              activeTab === "sessions"
-                ? "bg-zinc-800 text-white font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <ListFilter className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Antrenman Dökümü</span>
-          </button>
         </div>
 
         {/* Zaman Aralığı Filtresi (Sadece Analitik ve Döküm sekmesinde göster) */}
-        {(activeTab === "analytics" || activeTab === "sessions") && (
-          <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg self-start">
+        {activeTab === "analytics" && (
+          <div className="grid grid-cols-2 sm:flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg self-start">
             {[
               { key: "daily", label: "Günlük (14 Gün)" },
               { key: "weekly", label: "Haftalık (8 Hafta)" },
@@ -237,7 +227,7 @@ export const SportsModulePage: React.FC = () => {
       </div>
 
       {/* Özet Metrik Kartları (Seçili Döneme Göre) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {activeTab === "analytics" && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
           <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-emerald-400" />
@@ -281,7 +271,7 @@ export const SportsModulePage: React.FC = () => {
           </div>
           <p className="text-[11px] text-zinc-500 mt-0.5">Aktif enerji tüketimi</p>
         </div>
-      </div>
+      </div>}
 
       {activeTab === "analytics" ? (
         <div className="space-y-6">
@@ -397,100 +387,33 @@ export const SportsModulePage: React.FC = () => {
             </div>
           </div>
         </div>
-      ) : activeTab === "calendar" ? (
-        <SportsCalendarView />
-      ) : activeTab === "compare" ? (
-        <SportsComparisonView />
       ) : (
-        /* Antrenman Dökümü (Dönem Bazlı Gruplu Liste) */
-        <div className="space-y-4">
-          {periods.map((period, pIdx) => {
-            const sessions = period.sessions || [];
-            return (
-              <div
-                key={pIdx}
-                className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-semibold text-sm text-white">{period.periodLabel}</span>
-                    <span className="text-xs text-zinc-500">({period.dateRangeLabel})</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs">
-                    <span className="text-zinc-400 font-medium">
-                      Toplam: <strong className="text-white">{fmt(period.totalMinutes)}</strong>
-                    </span>
-                    {period.totalDistanceKm > 0 && (
-                      <span className="text-emerald-400 font-medium">
-                        {period.totalDistanceKm} km
-                      </span>
-                    )}
-                    {period.totalCalories > 0 && (
-                      <span className="text-amber-400 font-medium">
-                        {period.totalCalories} kcal
-                      </span>
-                    )}
-                    <span className="text-zinc-500 font-mono text-[11px]">
-                      {sessions.length} seans
-                    </span>
-                  </div>
-                </div>
-
-                {sessions.length === 0 ? (
-                  <p className="text-xs text-zinc-600 italic py-1">Bu dönemde antrenman kaydedilmedi.</p>
-                ) : (
-                  <div className="divide-y divide-zinc-800/60">
-                    {sessions.map((s) => (
-                      <div
-                        key={s.id}
-                        className="py-2.5 flex items-center justify-between text-xs hover:bg-zinc-800/30 px-2 rounded-lg transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-                            🏃
-                          </span>
-                          <div>
-                            <p className="font-semibold text-white">{s.branch}</p>
-                            <p className="text-[11px] text-zinc-500">
-                              {new Date(s.sessionDate).toLocaleDateString("tr-TR", { day: "2-digit", month: "long" })}
-                              {s.notes && ` • ${s.notes}`}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 text-right">
-                          <div>
-                            <span className="font-bold text-white font-mono">{s.durationMinutes} dk</span>
-                            <div className="text-[10px] text-zinc-500 flex gap-1.5 justify-end">
-                              {s.distanceKm && <span>{s.distanceKm} km</span>}
-                              {s.caloriesBurned && <span>{s.caloriesBurned} kcal</span>}
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => deleteSessionMutation.mutate(s.id)}
-                            className="p-1 text-zinc-600 hover:text-red-400 transition-colors"
-                            title="Seansı Sil"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <SportsCalendarView
+          selectedDate={calendarSelectedDate}
+          onSelectDate={setCalendarSelectedDate}
+          onAddSession={(date) => { setNewSessionDate(date); setIsSessionModalOpen(true); }}
+          onEditSession={(session) => { setEditingSession(session); setIsSessionModalOpen(false); }}
+          onDeleteSession={(id) => deleteSessionMutation.mutate(id)}
+        />
       )}
 
       {/* Seans Ekleme Modalı (Sayacsız, doğrudan veri girişi) */}
-      {isSessionModalOpen && (
+      {(isSessionModalOpen || editingSession) && (
         <SportSessionModal
+          session={editingSession}
           onSaveSession={async (data) => {
-            await recordSessionMutation.mutateAsync(data);
+            if (editingSession) {
+              await updateSessionMutation.mutateAsync({ id: editingSession.id, payload: data });
+              if (data.sessionDate) {
+                const date = new Date(data.sessionDate);
+                setCalendarSelectedDate(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`);
+              }
+            } else {
+              await recordSessionMutation.mutateAsync(data);
+            }
           }}
-          onClose={() => setIsSessionModalOpen(false)}
+          initialDate={newSessionDate}
+          onClose={() => { setIsSessionModalOpen(false); setEditingSession(null); setNewSessionDate(undefined); }}
         />
       )}
 

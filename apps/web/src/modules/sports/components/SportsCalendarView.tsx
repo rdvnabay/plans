@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiClient, SportsCalendarDayDto, SportSessionDto } from "@personalhub/api-client";
+import { apiClient, SportSessionDto } from "@personalhub/api-client";
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,8 +9,12 @@ import {
   Flame,
   Calendar as CalendarIcon,
   X,
-  Dumbbell
+  Dumbbell,
+  Plus,
+  Edit2,
+  Trash2
 } from "lucide-react";
+import { confirmWithToast } from "../../../shared/confirmWithToast";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;
@@ -26,11 +30,29 @@ const MONTH_NAMES = [
 
 const WEEK_DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
-export const SportsCalendarView: React.FC = () => {
+interface SportsCalendarViewProps {
+  selectedDate: string | null;
+  onSelectDate: (date: string | null) => void;
+  onAddSession: (date: string) => void;
+  onEditSession: (session: SportSessionDto) => void;
+  onDeleteSession: (sessionId: string) => void;
+}
+
+function parseCalendarDate(value: string): Date {
+  const [year = 2000, month = 1, day = 1] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
+  selectedDate,
+  onSelectDate,
+  onAddSession,
+  onEditSession,
+  onDeleteSession,
+}) => {
   const today = new Date();
   const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth() + 1);
-  const [selectedDay, setSelectedDay] = useState<SportsCalendarDayDto | null>(null);
 
   const { data: calendarData, isLoading } = useQuery({
     queryKey: ["sports-calendar", currentYear, currentMonth],
@@ -38,6 +60,7 @@ export const SportsCalendarView: React.FC = () => {
   });
 
   const handlePrevMonth = () => {
+    onSelectDate(null);
     if (currentMonth === 1) {
       setCurrentMonth(12);
       setCurrentYear((y) => y - 1);
@@ -47,6 +70,7 @@ export const SportsCalendarView: React.FC = () => {
   };
 
   const handleNextMonth = () => {
+    onSelectDate(null);
     if (currentMonth === 12) {
       setCurrentMonth(1);
       setCurrentYear((y) => y + 1);
@@ -56,6 +80,7 @@ export const SportsCalendarView: React.FC = () => {
   };
 
   const days = calendarData?.days || [];
+  const selectedDay = days.find((day) => day.date === selectedDate) ?? null;
   
   // Ayın ilk gününün haftanın hangi günü olduğu (0 = Pazar, 1 = Pazartesi ... -> Pazartesi bazlı: 0..6)
   const firstDayOfMonth = new Date(currentYear, currentMonth - 1, 1);
@@ -121,6 +146,7 @@ export const SportsCalendarView: React.FC = () => {
               onClick={() => {
                 setCurrentYear(today.getFullYear());
                 setCurrentMonth(today.getMonth() + 1);
+                onSelectDate(null);
               }}
               className="px-2 py-0.5 text-xs text-zinc-300 hover:text-white font-medium"
             >
@@ -139,6 +165,11 @@ export const SportsCalendarView: React.FC = () => {
 
       {/* Takvim Grid Tablosu */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+        {isLoading && (
+          <p className="mb-2 text-center text-xs text-zinc-500" role="status">
+            Takvim yükleniyor…
+          </p>
+        )}
         {/* Gün İsimleri Başlıkları */}
         <div className="grid grid-cols-7 gap-1.5 mb-2 text-center">
           {WEEK_DAYS.map((wd) => (
@@ -166,13 +197,16 @@ export const SportsCalendarView: React.FC = () => {
               today.getDate() === dayNum;
 
             return (
-              <div
+              <button
+                type="button"
                 key={day.date}
-                onClick={() => hasActivity && setSelectedDay(day)}
-                className={`h-20 sm:h-24 p-1.5 sm:p-2 rounded-lg border flex flex-col justify-between transition-all select-none ${
+                onClick={() => onSelectDate(day.date)}
+                aria-label={`${dayNum} ${MONTH_NAMES[currentMonth - 1]}${hasActivity ? `, ${day.sessionCount} antrenman` : ", dinlenme günü"}`}
+                aria-pressed={selectedDate === day.date}
+                className={`w-full h-20 sm:h-24 p-1.5 sm:p-2 rounded-lg border flex flex-col justify-between transition-all select-none text-left ${
                   hasActivity
-                    ? "bg-zinc-800/60 hover:bg-zinc-800 border-zinc-700/80 cursor-pointer shadow-xs hover:border-emerald-500/50"
-                    : "bg-zinc-900/50 border-zinc-800/60 text-zinc-600"
+                    ? "bg-zinc-800/60 hover:bg-zinc-800 border-zinc-700/80 shadow-xs hover:border-emerald-500/50"
+                    : "bg-zinc-900/50 border-zinc-800/60 text-zinc-600 hover:bg-zinc-800/40 hover:border-zinc-700"
                 } ${isToday ? "ring-1 ring-emerald-500/60" : ""}`}
               >
                 <div className="flex items-center justify-between">
@@ -222,7 +256,7 @@ export const SportsCalendarView: React.FC = () => {
                 ) : (
                   <div className="text-[10px] text-zinc-700 text-center italic">Dinlenme</div>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -238,7 +272,7 @@ export const SportsCalendarView: React.FC = () => {
                   Günlük Antrenman Detayı
                 </span>
                 <h3 className="text-base font-bold text-white mt-0.5">
-                  {new Date(selectedDay.date).toLocaleDateString("tr-TR", {
+                  {parseCalendarDate(selectedDay.date).toLocaleDateString("tr-TR", {
                     day: "numeric",
                     month: "long",
                     year: "numeric",
@@ -246,12 +280,22 @@ export const SportsCalendarView: React.FC = () => {
                   })}
                 </h3>
               </div>
-              <button
-                onClick={() => setSelectedDay(null)}
-                className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onAddSession(selectedDay.date)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Antrenman ekle
+                </button>
+                <button
+                  onClick={() => onSelectDate(null)}
+                  aria-label="Gün detayını kapat"
+                  className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Günlük Toplam Metrikleri */}
@@ -291,19 +335,48 @@ export const SportsCalendarView: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-right font-mono">
-                    <span className="font-bold text-white">{s.durationMinutes} dk</span>
-                    <div className="text-[10px] text-zinc-400 flex gap-1 justify-end">
-                      {s.distanceKm && <span>{s.distanceKm} km</span>}
-                      {s.caloriesBurned && <span className="text-amber-400">{s.caloriesBurned} kcal</span>}
+                  <div className="flex items-center gap-2">
+                    <div className="text-right font-mono">
+                      <span className="font-bold text-white">{s.durationMinutes} dk</span>
+                      <div className="text-[10px] text-zinc-400 flex gap-1 justify-end">
+                        {s.distanceKm && <span>{s.distanceKm} km</span>}
+                        {s.caloriesBurned && <span className="text-amber-400">{s.caloriesBurned} kcal</span>}
+                      </div>
                     </div>
+                    <button
+                      onClick={() => onEditSession(s)}
+                      aria-label={`${s.branch} antrenmanını düzenle`}
+                      title="Düzenle"
+                      className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (await confirmWithToast(`${s.branch} antrenmanını silmek istiyor musunuz?`)) {
+                          onDeleteSession(s.id);
+                        }
+                      }}
+                      aria-label={`${s.branch} antrenmanını sil`}
+                      title="Sil"
+                      className="p-2 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               ))}
+              {selectedDay.sessions.length === 0 && (
+                <div className="py-8 text-center rounded-xl border border-dashed border-zinc-700/80">
+                  <Dumbbell className="w-5 h-5 mx-auto mb-2 text-zinc-600" />
+                  <p className="text-sm text-zinc-300">Bu gün için antrenman yok.</p>
+                  <p className="text-xs text-zinc-500 mt-1">Kaydetmek için “Antrenman ekle” seçeneğini kullanın.</p>
+                </div>
+              )}
             </div>
 
             <button
-              onClick={() => setSelectedDay(null)}
+              onClick={() => onSelectDate(null)}
               className="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition-colors"
             >
               Kapat

@@ -1,11 +1,22 @@
 namespace PersonalHub.Application.DTOs;
 
+using System.ComponentModel.DataAnnotations;
+
 public record CreateSportSessionRequest(
-    string Branch,
-    int DurationMinutes,
-    double? DistanceKm,
-    int? CaloriesBurned,
-    string? Notes,
+    [Required, StringLength(100)] string Branch,
+    [Range(1, 1440)] int DurationMinutes,
+    [Range(0, double.MaxValue)] double? DistanceKm,
+    [Range(0, int.MaxValue)] int? CaloriesBurned,
+    [StringLength(2000)] string? Notes,
+    DateTime? SessionDate
+);
+
+public record UpdateSportSessionRequest(
+    [Required, StringLength(100)] string Branch,
+    [Range(1, 1440)] int DurationMinutes,
+    [Range(0, double.MaxValue)] double? DistanceKm,
+    [Range(0, int.MaxValue)] int? CaloriesBurned,
+    [StringLength(2000)] string? Notes,
     DateTime? SessionDate
 );
 
@@ -50,27 +61,6 @@ public record SportPeriodStatDto(
     double TotalDistanceKm,
     int TotalCalories,
     List<SportSessionDto> Sessions
-);
-
-public record SportsPeriodMetricsDto(
-    string Label,
-    DateTime StartDate,
-    DateTime EndDate,
-    int TotalMinutes,
-    int TotalSessions,
-    double TotalDistanceKm,
-    int TotalCalories,
-    double AvgDurationMinutes,
-    List<BranchStatDto> BranchBreakdown
-);
-
-public record SportsComparisonResponse(
-    SportsPeriodMetricsDto PeriodA,
-    SportsPeriodMetricsDto PeriodB,
-    double MinutesDeltaPercent,
-    double SessionsDeltaPercent,
-    double DistanceDeltaPercent,
-    double CaloriesDeltaPercent
 );
 
 public record SportsCalendarDayDto(

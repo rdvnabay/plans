@@ -1,5 +1,7 @@
 namespace PersonalHub.Application.DTOs;
 
+using System.ComponentModel.DataAnnotations;
+
 public record GoalDto(
     string Id,
     string ModuleKey,
@@ -14,16 +16,16 @@ public record GoalDto(
 );
 
 public record CreateGoalRequest(
-    string ModuleKey,
-    string Title,
-    string PeriodType,
-    int TargetMinutes
+    [Required, RegularExpression("^(exam|library|sports|islam|language|tech)$")] string ModuleKey,
+    [Required, StringLength(200)] string Title,
+    [Required, RegularExpression("^(weekly|monthly)$")] string PeriodType,
+    [Range(1, 100000)] int TargetMinutes
 );
 
 public record UpdateGoalRequest(
-    string Title,
-    string PeriodType,
-    int TargetMinutes
+    [Required, StringLength(200)] string Title,
+    [Required, RegularExpression("^(weekly|monthly)$")] string PeriodType,
+    [Range(1, 100000)] int TargetMinutes
 );
 
 public record GoalListResponse(

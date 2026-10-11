@@ -1,16 +1,20 @@
 import React, { useState } from "react";
+import { CreateSportSessionPayload, SportSessionDto } from "@personalhub/api-client";
 import { X, Dumbbell, Calendar, Clock, Flame, Navigation, FileText } from "lucide-react";
 
 interface SportSessionModalProps {
-  onSaveSession: (data: {
-    branch: string;
-    durationMinutes: number;
-    distanceKm?: number;
-    caloriesBurned?: number;
-    notes?: string;
-    sessionDate?: string;
-  }) => Promise<void>;
+  onSaveSession: (data: CreateSportSessionPayload) => Promise<void>;
   onClose: () => void;
+  session?: SportSessionDto | null;
+  initialDate?: string;
+}
+
+function toLocalDateInput(value?: string): string {
+  const date = value ? new Date(value) : new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 const BRANCHES = [
@@ -28,13 +32,15 @@ const BRANCHES = [
 export const SportSessionModal: React.FC<SportSessionModalProps> = ({
   onSaveSession,
   onClose,
+  session,
+  initialDate,
 }) => {
-  const [branch, setBranch] = useState("Koşu");
-  const [durationMinutes, setDurationMinutes] = useState<number>(45);
-  const [distanceKm, setDistanceKm] = useState<string>("");
-  const [caloriesBurned, setCaloriesBurned] = useState<string>("");
-  const [sessionDate, setSessionDate] = useState<string>(new Date().toISOString().slice(0, 10));
-  const [notes, setNotes] = useState("");
+  const [branch, setBranch] = useState(session?.branch ?? "Koşu");
+  const [durationMinutes, setDurationMinutes] = useState<number>(session?.durationMinutes ?? 45);
+  const [distanceKm, setDistanceKm] = useState<string>(session?.distanceKm?.toString() ?? "");
+  const [caloriesBurned, setCaloriesBurned] = useState<string>(session?.caloriesBurned?.toString() ?? "");
+  const [sessionDate, setSessionDate] = useState<string>(initialDate ?? toLocalDateInput(session?.sessionDate));
+  const [notes, setNotes] = useState(session?.notes ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -48,7 +54,8 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
         distanceKm: distanceKm ? parseFloat(distanceKm) : undefined,
         caloriesBurned: caloriesBurned ? parseInt(caloriesBurned, 10) : undefined,
         notes: notes.trim() || undefined,
-        sessionDate: sessionDate ? new Date(sessionDate).toISOString() : undefined,
+        // Use local noon so date-only input remains on the selected day across UTC conversion.
+        sessionDate: sessionDate ? new Date(`${sessionDate}T12:00:00`).toISOString() : undefined,
       });
       onClose();
     } finally {
@@ -62,9 +69,9 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
         <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
           <div>
             <span className="text-[11px] uppercase font-semibold text-emerald-400 tracking-wider">
-              Antrenman Girişi
+              {session ? "Antrenmanı Düzenle" : "Yeni Antrenman"}
             </span>
-            <h3 className="text-lg font-bold text-white mt-0.5">Spor Seansı Kaydet</h3>
+            <h3 className="text-lg font-bold text-white mt-0.5">{session ? "Antrenman bilgilerini güncelle" : "Antrenman bilgilerini gir"}</h3>
           </div>
           <button
             onClick={onClose}
@@ -198,7 +205,7 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
               disabled={isSubmitting}
               className="flex-1 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? "Kaydediliyor..." : "Antrenmanı Kaydet"}
+              {isSubmitting ? "Kaydediliyor..." : session ? "Değişiklikleri Kaydet" : "Antrenmanı Kaydet"}
             </button>
           </div>
         </form>

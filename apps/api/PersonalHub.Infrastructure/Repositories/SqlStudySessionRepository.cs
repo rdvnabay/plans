@@ -33,4 +33,10 @@ public class SqlStudySessionRepository : IStudySessionRepository
         await _context.StudySessions.AddAsync(session, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task UpdateAsync(StudySession session, CancellationToken cancellationToken = default)
+    {
+        _context.StudySessions.Update(session);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 }

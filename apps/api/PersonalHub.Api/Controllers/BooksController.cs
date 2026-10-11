@@ -1,33 +1,39 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
+using PersonalHub.Application.Modules.Books.Commands.CreateBook;
+using PersonalHub.Application.Modules.Books.Commands.DeleteBook;
+using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
+using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
+using PersonalHub.Application.Modules.Books.Queries.GetBookById;
+using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
 
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/books")]
-public class BooksController : ControllerBase
+public sealed class BooksController : ControllerBase
 {
-    private readonly IBookService _bookService;
-
-    public BooksController(IBookService bookService)
-    {
-        _bookService = bookService;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetSummary([FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> GetSummary(
+        [FromServices] GetLibrarySummaryQueryHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        var summary = await _bookService.GetLibrarySummaryAsync(userId);
-        return Ok(new { data = summary });
+        var result = await handler.HandleAsync(new GetLibrarySummaryQuery(userId), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(Guid id)
+    public async Task<IActionResult> GetById(
+        Guid id,
+        [FromServices] GetBookByIdQueryHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
         try
         {
-            var book = await _bookService.GetBookByIdAsync(id);
+            var book = await handler.HandleAsync(new GetBookByIdQuery(userId, id), cancellationToken);
             return Ok(new { data = book });
         }
         catch (KeyNotFoundException)
@@ -37,27 +43,27 @@ public class BooksController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateBookRequest request, [FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> Create(
+        [FromBody] CreateBookRequest request,
+        [FromServices] CreateBookCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
-            return BadRequest(new { error = "Book title is required." });
-
-        if (request.TotalPages <= 0)
-            return BadRequest(new { error = "Total pages must be greater than zero." });
-
-        var created = await _bookService.CreateBookAsync(userId, request);
+        var created = await handler.HandleAsync(new CreateBookCommand(userId, request), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, new { data = created });
     }
 
     [HttpPost("{id:guid}/sessions")]
-    public async Task<IActionResult> RecordSession(Guid id, [FromBody] UpdateBookProgressRequest request, [FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> RecordSession(
+        Guid id,
+        [FromBody] UpdateBookProgressRequest request,
+        [FromServices] RecordReadingSessionCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        if (request.DurationMinutes <= 0)
-            return BadRequest(new { error = "Session duration must be greater than zero." });
-
         try
         {
-            var updated = await _bookService.RecordReadingSessionAsync(userId, id, request);
+            var updated = await handler.HandleAsync(new RecordReadingSessionCommand(userId, id, request), cancellationToken);
             return Ok(new { data = updated });
         }
         catch (KeyNotFoundException)
@@ -67,17 +73,16 @@ public class BooksController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateBookRequest request)
+    public async Task<IActionResult> Update(
+        Guid id,
+        [FromBody] UpdateBookRequest request,
+        [FromServices] UpdateBookCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Title))
-            return BadRequest(new { error = "Book title is required." });
-
-        if (request.TotalPages <= 0)
-            return BadRequest(new { error = "Total pages must be greater than zero." });
-
         try
         {
-            var updated = await _bookService.UpdateBookAsync(id, request);
+            var updated = await handler.HandleAsync(new UpdateBookCommand(userId, id, request), cancellationToken);
             return Ok(new { data = updated });
         }
         catch (KeyNotFoundException)
@@ -87,21 +92,39 @@ public class BooksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(
+        Guid id,
+        [FromServices] DeleteBookCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        await _bookService.DeleteBookAsync(id);
-        return Ok(new { message = "Book deleted successfully" });
+        try
+        {
+            await handler.HandleAsync(new DeleteBookCommand(userId, id), cancellationToken);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Book not found: {id}" });
+        }
     }
 
     [HttpPost("{id:guid}/notes")]
-    public async Task<IActionResult> AddNote(Guid id, [FromBody] AddNoteRequest request)
+    public async Task<IActionResult> AddNote(
+        Guid id,
+        [FromBody] AddBookNoteRequest request,
+        [FromServices] AddBookNoteCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Content))
-            return BadRequest(new { error = "Note content cannot be empty." });
-
-        await _bookService.AddNoteAsync(id, request.Content, request.PageNumber);
-        return Ok(new { message = "Note added successfully" });
+        try
+        {
+            await handler.HandleAsync(new AddBookNoteCommand(userId, id, request.Content, request.PageNumber), cancellationToken);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Book not found: {id}" });
+        }
     }
 }
-
-public record AddNoteRequest(string Content, int? PageNumber);

@@ -1,96 +1,114 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.ImportHuaweiActivities;
+using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
 
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/sports")]
-public class SportsController : ControllerBase
+public sealed class SportsController : ControllerBase
 {
-    private readonly ISportService _sportService;
-
-    public SportsController(ISportService sportService)
-    {
-        _sportService = sportService;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetSummary([FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> GetSummary(
+        [FromServices] GetSportsSummaryQueryHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        var summary = await _sportService.GetSummaryAsync(userId);
-        return Ok(new { data = summary });
+        var result = await handler.HandleAsync(new GetSportsSummaryQuery(userId), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpPost("sessions")]
-    public async Task<IActionResult> RecordSession([FromBody] CreateSportSessionRequest request, [FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> RecordSession(
+        [FromBody] CreateSportSessionRequest request,
+        [FromServices] RecordSportSessionCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Branch))
-            return BadRequest(new { error = "Branch is required." });
-
-        if (request.DurationMinutes <= 0)
-            return BadRequest(new { error = "Duration must be greater than zero." });
-
-        var created = await _sportService.RecordSessionAsync(userId, request);
+        var created = await handler.HandleAsync(new RecordSportSessionCommand(userId, request), cancellationToken);
         return Ok(new { data = created });
+    }
+
+    [HttpPut("sessions/{id:guid}")]
+    public async Task<IActionResult> UpdateSession(
+        Guid id,
+        [FromBody] UpdateSportSessionRequest request,
+        [FromServices] UpdateSportSessionCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var updated = await handler.HandleAsync(new UpdateSportSessionCommand(userId, id, request), cancellationToken);
+            return Ok(new { data = updated });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Sport session not found: {id}" });
+        }
     }
 
     [HttpGet("analytics")]
     public async Task<IActionResult> GetAnalytics(
+        [FromServices] GetSportsAnalyticsQueryHandler handler,
         [FromQuery] string timeframe = "daily",
-        [FromQuery] string userId = "demo_user")
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        var analytics = await _sportService.GetAnalyticsAsync(userId, timeframe);
-        return Ok(new { data = analytics });
+        var result = await handler.HandleAsync(new GetSportsAnalyticsQuery(userId, timeframe), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpGet("calendar")]
     public async Task<IActionResult> GetCalendar(
+        [FromServices] GetSportsCalendarQueryHandler handler,
         [FromQuery] int? year,
         [FromQuery] int? month,
-        [FromQuery] string userId = "demo_user")
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        int targetYear = year ?? now.Year;
-        int targetMonth = month ?? now.Month;
-
-        if (targetMonth < 1 || targetMonth > 12)
+        var targetYear = year ?? now.Year;
+        var targetMonth = month ?? now.Month;
+        if (targetMonth is < 1 or > 12)
             return BadRequest(new { error = "Ay 1 ile 12 arasında olmalıdır." });
 
-        var calendar = await _sportService.GetCalendarAsync(userId, targetYear, targetMonth);
-        return Ok(new { data = calendar });
-    }
-
-    [HttpGet("compare")]
-    public async Task<IActionResult> ComparePeriods(
-        [FromQuery] DateTime startA,
-        [FromQuery] DateTime endA,
-        [FromQuery] DateTime startB,
-        [FromQuery] DateTime endB,
-        [FromQuery] string labelA = "Dönem A",
-        [FromQuery] string labelB = "Dönem B",
-        [FromQuery] string userId = "demo_user")
-    {
-        var comparison = await _sportService.ComparePeriodsAsync(userId, startA, endA, startB, endB, labelA, labelB);
-        return Ok(new { data = comparison });
+        var result = await handler.HandleAsync(new GetSportsCalendarQuery(userId, targetYear, targetMonth), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpPost("import/huawei")]
     public async Task<IActionResult> ImportHuawei(
         [FromBody] HuaweiSportImportRequest request,
-        [FromQuery] string userId = "demo_user")
+        [FromServices] ImportHuaweiActivitiesCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        if (request?.Activities == null || request.Activities.Count == 0)
-            return BadRequest(new { error = "En az 1 antrenman kaydı gönderilmelidir." });
-
-        var imported = await _sportService.ImportHuaweiActivitiesAsync(userId, request);
+        var imported = await handler.HandleAsync(new ImportHuaweiActivitiesCommand(userId, request), cancellationToken);
         return Ok(new { data = imported, count = imported.Count });
     }
 
     [HttpDelete("sessions/{id:guid}")]
-    public async Task<IActionResult> DeleteSession(Guid id)
+    public async Task<IActionResult> DeleteSession(
+        Guid id,
+        [FromServices] DeleteSportSessionCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        await _sportService.DeleteSessionAsync(id);
-        return Ok(new { message = "Sport session deleted successfully" });
+        try
+        {
+            await handler.HandleAsync(new DeleteSportSessionCommand(userId, id), cancellationToken);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Sport session not found: {id}" });
+        }
     }
 }

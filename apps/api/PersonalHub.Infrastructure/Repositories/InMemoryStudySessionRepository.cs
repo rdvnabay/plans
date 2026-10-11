@@ -32,6 +32,12 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.CompletedTask;
     }
 
+    public Task UpdateAsync(StudySession session, CancellationToken cancellationToken = default)
+    {
+        _sessions[session.Id] = session;
+        return Task.CompletedTask;
+    }
+
     private void SeedSessions()
     {
         var now = DateTime.UtcNow;

@@ -1,0 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Repositories;
+
+namespace PersonalHub.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddPersonalHubInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+
+        services.AddDbContext<PersonalHubDbContext>(options => options.UseSqlServer(connectionString));
+
+        services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
+        services.AddScoped<IExamRepository, SqlExamRepository>();
+        services.AddScoped<IBookRepository, SqlBookRepository>();
+        services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
+        services.AddScoped<ISportRepository, SqlSportRepository>();
+        services.AddScoped<IIslamRepository, SqlIslamRepository>();
+        services.AddScoped<ITechRepository, SqlTechRepository>();
+        services.AddScoped<IGoalRepository, SqlGoalRepository>();
+
+        return services;
+    }
+}

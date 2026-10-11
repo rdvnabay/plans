@@ -1,0 +1,24 @@
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Books.Commands.AddBookNote;
+
+public sealed class AddBookNoteCommandHandler(IBookRepository bookRepository)
+{
+    public async Task HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
+    {
+        var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
+        if (string.IsNullOrWhiteSpace(command.Content))
+            throw new ArgumentException("Note content cannot be empty.", nameof(command));
+        if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
+            throw new ArgumentOutOfRangeException(nameof(command), "Page number cannot exceed the book's total pages.");
+
+        await bookRepository.AddNoteAsync(new BookNote
+        {
+            BookId = book.Id,
+            Content = command.Content.Trim(),
+            PageNumber = command.PageNumber
+        }, cancellationToken);
+    }
+}

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Infrastructure.Data;
 
@@ -13,40 +14,35 @@ public class SqlGoalRepository : IGoalRepository
         _context = context;
     }
 
-    public async Task<List<Goal>> GetByUserIdAsync(string userId)
+    public async Task<List<Goal>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await _context.Goals
             .Where(g => g.UserId == userId)
             .OrderByDescending(g => g.CreatedAt)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<Goal?> GetByIdAsync(string id)
+    public Task<Goal?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
+        _context.Goals.FirstOrDefaultAsync(goal => goal.Id == id && goal.UserId == userId, cancellationToken);
+
+    public async Task AddAsync(Goal goal, CancellationToken cancellationToken = default)
     {
-        if (!Guid.TryParse(id, out var guid)) return null;
-        return await _context.Goals.FirstOrDefaultAsync(g => g.Id == guid);
+        await _context.Goals.AddAsync(goal, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task AddAsync(Goal goal)
+    public async Task UpdateAsync(Goal goal, CancellationToken cancellationToken = default)
     {
-        await _context.Goals.AddAsync(goal);
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateAsync(Goal goal)
+    public async Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
-        _context.Goals.Update(goal);
-        await _context.SaveChangesAsync();
-    }
-
-    public async Task DeleteAsync(string id)
-    {
-        if (!Guid.TryParse(id, out var guid)) return;
-        var existing = await _context.Goals.FirstOrDefaultAsync(g => g.Id == guid);
+        var existing = await _context.Goals.FirstOrDefaultAsync(g => g.Id == id && g.UserId == userId, cancellationToken);
         if (existing != null)
         {
             _context.Goals.Remove(existing);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
     }
 }

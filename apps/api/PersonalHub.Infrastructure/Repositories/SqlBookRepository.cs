@@ -22,9 +22,9 @@ public class SqlBookRepository : IBookRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Book?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Book?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
-        return await _context.Books.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+        return await _context.Books.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, cancellationToken);
     }
 
     public async Task AddAsync(Book book, CancellationToken cancellationToken = default)
@@ -39,9 +39,9 @@ public class SqlBookRepository : IBookRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
-        var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+        var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, cancellationToken);
         if (book != null)
         {
             var notes = await _context.BookNotes.Where(n => n.BookId == id).ToListAsync(cancellationToken);

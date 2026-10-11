@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
+using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
+using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
+using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
+using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
 
 namespace PersonalHub.Api.Controllers;
 
@@ -8,35 +12,37 @@ namespace PersonalHub.Api.Controllers;
 [Route("api/v1/goals")]
 public class GoalsController : ControllerBase
 {
-    private readonly IGoalService _goalService;
-
-    public GoalsController(IGoalService goalService)
-    {
-        _goalService = goalService;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetGoals([FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> GetGoals(
+        [FromServices] GetGoalsQueryHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        var result = await _goalService.GetGoalsAsync(userId);
+        var result = await handler.HandleAsync(new GetGoalsQuery(userId), cancellationToken);
         return Ok(new { data = result });
     }
 
     [HttpPost]
     public async Task<IActionResult> CreateGoal(
         [FromBody] CreateGoalRequest request,
-        [FromQuery] string userId = "demo_user")
+        [FromServices] CreateGoalCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        var result = await _goalService.CreateGoalAsync(userId, request);
+        var result = await handler.HandleAsync(new CreateGoalCommand(userId, request), cancellationToken);
         return CreatedAtAction(nameof(GetGoal), new { id = result.Id }, new { data = result });
     }
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetGoal(string id, [FromQuery] string userId = "demo_user")
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetGoal(
+        Guid id,
+        [FromServices] GetGoalQueryHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
         try
         {
-            var result = await _goalService.GetGoalAsync(userId, id);
+            var result = await handler.HandleAsync(new GetGoalQuery(userId, id), cancellationToken);
             return Ok(new { data = result });
         }
         catch (KeyNotFoundException ex)
@@ -45,15 +51,17 @@ public class GoalsController : ControllerBase
         }
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateGoal(
-        string id,
+        Guid id,
         [FromBody] UpdateGoalRequest request,
-        [FromQuery] string userId = "demo_user")
+        [FromServices] UpdateGoalCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
         try
         {
-            var result = await _goalService.UpdateGoalAsync(userId, id, request);
+            var result = await handler.HandleAsync(new UpdateGoalCommand(userId, id, request), cancellationToken);
             return Ok(new { data = result });
         }
         catch (KeyNotFoundException ex)
@@ -62,10 +70,21 @@ public class GoalsController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteGoal(string id, [FromQuery] string userId = "demo_user")
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteGoal(
+        Guid id,
+        [FromServices] DeleteGoalCommandHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        await _goalService.DeleteGoalAsync(userId, id);
-        return NoContent();
+        try
+        {
+            await handler.HandleAsync(new DeleteGoalCommand(userId, id), cancellationToken);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
     }
 }

@@ -22,9 +22,9 @@ public class SqlSportRepository : ISportRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<SportSession?> GetSessionByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<SportSession?> GetSessionByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
-        return await _context.SportSessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+        return await _context.SportSessions.FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId, cancellationToken);
     }
 
     public async Task AddSessionAsync(SportSession session, CancellationToken cancellationToken = default)
@@ -33,9 +33,15 @@ public class SqlSportRepository : ISportRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteSessionAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task UpdateSessionAsync(SportSession session, CancellationToken cancellationToken = default)
     {
-        var session = await _context.SportSessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+        _context.SportSessions.Update(session);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task DeleteSessionAsync(Guid id, string userId, CancellationToken cancellationToken = default)
+    {
+        var session = await _context.SportSessions.FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId, cancellationToken);
         if (session != null)
         {
             _context.SportSessions.Remove(session);

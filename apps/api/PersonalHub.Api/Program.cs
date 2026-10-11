@@ -1,8 +1,6 @@
-using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Api;
 using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Repositories;
-using PersonalHub.Infrastructure.Services;
+using PersonalHub.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,41 +21,8 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Real Database: Microsoft SQL Server via Entity Framework Core
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Server=localhost;Database=PersonalHubDb;Trusted_Connection=True;TrustServerCertificate=True;";
-
-builder.Services.AddDbContext<PersonalHubDbContext>(options =>
-{
-    options.UseSqlServer(connectionString);
-});
-
-// Clean Architecture Dependency Injection (SOLID - DIP) with SQL Repositories
-builder.Services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
-builder.Services.AddScoped<IExamRepository, SqlExamRepository>();
-builder.Services.AddScoped<IExamService, ExamService>();
-
-builder.Services.AddScoped<IBookRepository, SqlBookRepository>();
-builder.Services.AddScoped<IBookService, BookService>();
-
-builder.Services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
-builder.Services.AddScoped<ILanguageService, LanguageService>();
-
-builder.Services.AddScoped<ISportRepository, SqlSportRepository>();
-builder.Services.AddScoped<ISportService, SportService>();
-
-builder.Services.AddScoped<IIslamRepository, SqlIslamRepository>();
-builder.Services.AddScoped<IIslamService, IslamService>();
-
-builder.Services.AddScoped<ITechRepository, SqlTechRepository>();
-builder.Services.AddScoped<ITechService, TechService>();
-
-builder.Services.AddScoped<IDashboardService, DashboardService>();
-
-// Goals & Export
-builder.Services.AddScoped<IGoalRepository, SqlGoalRepository>();
-builder.Services.AddScoped<IGoalService, GoalService>();
-builder.Services.AddScoped<IExportService, ExportService>();
+builder.Services.AddPersonalHubApplication();
+builder.Services.AddPersonalHubInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

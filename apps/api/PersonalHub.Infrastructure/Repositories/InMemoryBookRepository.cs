@@ -76,10 +76,10 @@ public class InMemoryBookRepository : IBookRepository
         return Task.FromResult(result);
     }
 
-    public Task<Book?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<Book?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
         _books.TryGetValue(id, out var book);
-        return Task.FromResult(book);
+        return Task.FromResult(book?.UserId == userId ? book : null);
     }
 
     public Task AddAsync(Book book, CancellationToken cancellationToken = default)
@@ -95,9 +95,14 @@ public class InMemoryBookRepository : IBookRepository
         return Task.CompletedTask;
     }
 
-    public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
-        _books.TryRemove(id, out _);
+        if (_books.TryGetValue(id, out var book) && book.UserId == userId)
+        {
+            _books.TryRemove(id, out _);
+            foreach (var note in _notes.Values.Where(note => note.BookId == id))
+                _notes.TryRemove(note.Id, out _);
+        }
         return Task.CompletedTask;
     }
 

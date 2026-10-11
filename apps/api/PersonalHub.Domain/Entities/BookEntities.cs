@@ -17,6 +17,34 @@ public class Book
     public string? Summary { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public void RecordProgress(int currentPage)
+    {
+        CurrentPage = Math.Clamp(currentPage, 0, TotalPages);
+        if (CurrentPage >= TotalPages)
+            Status = BookStatus.Done;
+        else if (CurrentPage > 0 && Status == BookStatus.Planned)
+            Status = BookStatus.Reading;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateDetails(string title, string author, string? isbn, string? category,
+        int totalPages, int currentPage, BookStatus status)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("A book title is required.", nameof(title));
+        if (totalPages <= 0)
+            throw new ArgumentOutOfRangeException(nameof(totalPages), "Total pages must be greater than zero.");
+
+        Title = title.Trim();
+        Author = author.Trim();
+        Isbn = string.IsNullOrWhiteSpace(isbn) ? null : isbn.Trim();
+        Category = string.IsNullOrWhiteSpace(category) ? null : category.Trim();
+        TotalPages = totalPages;
+        CurrentPage = Math.Clamp(currentPage, 0, totalPages);
+        Status = status;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }
 
 public class BookNote

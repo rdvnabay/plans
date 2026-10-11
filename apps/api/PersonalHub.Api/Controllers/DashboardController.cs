@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 
 namespace PersonalHub.Api.Controllers;
 
@@ -7,17 +7,13 @@ namespace PersonalHub.Api.Controllers;
 [Route("api/v1/dashboard")]
 public class DashboardController : ControllerBase
 {
-    private readonly IDashboardService _dashboardService;
-
-    public DashboardController(IDashboardService dashboardService)
-    {
-        _dashboardService = dashboardService;
-    }
-
     [HttpGet("summary")]
-    public async Task<IActionResult> GetSummary([FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> GetSummary(
+        [FromServices] GetDashboardSummaryQueryHandler handler,
+        [FromQuery] string userId = "demo_user",
+        CancellationToken cancellationToken = default)
     {
-        var summary = await _dashboardService.GetDashboardSummaryAsync(userId);
+        var summary = await handler.HandleAsync(new GetDashboardSummaryQuery(userId), cancellationToken);
         return Ok(new { data = summary });
     }
 }

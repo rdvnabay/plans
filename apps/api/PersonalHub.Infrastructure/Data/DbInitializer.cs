@@ -445,9 +445,9 @@ public static class DbInitializer
         var now = DateTime.UtcNow;
         return new List<SportSession>
         {
-            new() { UserId = "demo_user", Branch = "Koşu", DurationMinutes = 35, DistanceKm = 5.2, CaloriesBurned = 320, Notes = "Sahil şeridi tempolu koşu", SessionDate = now.AddDays(-1) },
-            new() { UserId = "demo_user", Branch = "Fitness", DurationMinutes = 55, CaloriesBurned = 410, Notes = "Göğüs & Triceps ağırlık antrenmanı", SessionDate = now.AddDays(-3) },
-            new() { UserId = "demo_user", Branch = "Yüzme", DurationMinutes = 45, DistanceKm = 1.5, CaloriesBurned = 380, Notes = "Serbest stil dayanıklılık", SessionDate = now.AddDays(-5) }
+            SportSession.Record("demo_user", "Koşu", 35, 5.2, 320, "Sahil şeridi tempolu koşu", now.AddDays(-1)),
+            SportSession.Record("demo_user", "Fitness", 55, null, 410, "Göğüs & Triceps ağırlık antrenmanı", now.AddDays(-3)),
+            SportSession.Record("demo_user", "Yüzme", 45, 1.5, 380, "Serbest stil dayanıklılık", now.AddDays(-5))
         };
     }
 
@@ -509,10 +509,10 @@ public static class DbInitializer
     {
         return new List<Goal>
         {
-            new() { UserId = "demo_user", ModuleKey = "exam", ModuleName = "Sınav Hazırlık", Title = "Haftalık Soru Çözümü & Konu Tekrarı", PeriodType = "weekly", TargetMinutes = 300 },
-            new() { UserId = "demo_user", ModuleKey = "tech", ModuleName = "Yazılım & YZ", Title = "Haftalık Kodlama & Matematik Mütalaası", PeriodType = "weekly", TargetMinutes = 360 },
-            new() { UserId = "demo_user", ModuleKey = "library", ModuleName = "Kitap Rafı", Title = "Aylık Kitap Okuma Hedefi", PeriodType = "monthly", TargetMinutes = 600 },
-            new() { UserId = "demo_user", ModuleKey = "sports", ModuleName = "Spor Takibi", Title = "Haftalık Kardiyo ve Kuvvet", PeriodType = "weekly", TargetMinutes = 180 }
+            Goal.Create("demo_user", "exam", "Sınav Hazırlık", "Haftalık Soru Çözümü & Konu Tekrarı", "weekly", 300),
+            Goal.Create("demo_user", "tech", "Yazılım & YZ", "Haftalık Kodlama & Matematik Mütalaası", "weekly", 360),
+            Goal.Create("demo_user", "library", "Kitap Rafı", "Aylık Kitap Okuma Hedefi", "monthly", 600),
+            Goal.Create("demo_user", "sports", "Spor Takibi", "Haftalık Kardiyo ve Kuvvet", "weekly", 180)
         };
     }
 }

@@ -12,48 +12,14 @@ public class InMemorySportRepository : ISportRepository
     public InMemorySportRepository()
     {
         // Seed Seanslar (Farklı branşlar & günler)
-        var s1 = new SportSession
-        {
-            UserId = "demo_user",
-            Branch = "Koşu",
-            DurationMinutes = 45,
-            DistanceKm = 6.2,
-            CaloriesBurned = 420,
-            Notes = "Sabah tempolu koşu, nabız dengeliydi.",
-            SessionDate = DateTime.UtcNow.AddDays(-1)
-        };
-
-        var s2 = new SportSession
-        {
-            UserId = "demo_user",
-            Branch = "Fitness",
-            DurationMinutes = 60,
-            CaloriesBurned = 380,
-            Notes = "Üst vücut & omuz antrenmanı.",
-            SessionDate = DateTime.UtcNow.AddDays(-2)
-        };
-
-        var s3 = new SportSession
-        {
-            UserId = "demo_user",
-            Branch = "Yüzme",
-            DurationMinutes = 40,
-            DistanceKm = 1.5,
-            CaloriesBurned = 310,
-            Notes = "Serbest stil dayanıklılık.",
-            SessionDate = DateTime.UtcNow.AddDays(-4)
-        };
-
-        var s4 = new SportSession
-        {
-            UserId = "demo_user",
-            Branch = "Koşu",
-            DurationMinutes = 55,
-            DistanceKm = 8.0,
-            CaloriesBurned = 530,
-            Notes = "Hafta sonu uzun mesafe.",
-            SessionDate = DateTime.UtcNow.AddDays(-6)
-        };
+        var s1 = SportSession.Record("demo_user", "Koşu", 45, 6.2, 420,
+            "Sabah tempolu koşu, nabız dengeliydi.", DateTime.UtcNow.AddDays(-1));
+        var s2 = SportSession.Record("demo_user", "Fitness", 60, null, 380,
+            "Üst vücut & omuz antrenmanı.", DateTime.UtcNow.AddDays(-2));
+        var s3 = SportSession.Record("demo_user", "Yüzme", 40, 1.5, 310,
+            "Serbest stil dayanıklılık.", DateTime.UtcNow.AddDays(-4));
+        var s4 = SportSession.Record("demo_user", "Koşu", 55, 8.0, 530,
+            "Hafta sonu uzun mesafe.", DateTime.UtcNow.AddDays(-6));
 
         _sessions.TryAdd(s1.Id, s1);
         _sessions.TryAdd(s2.Id, s2);
@@ -94,10 +60,10 @@ public class InMemorySportRepository : ISportRepository
         return Task.FromResult(result);
     }
 
-    public Task<SportSession?> GetSessionByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<SportSession?> GetSessionByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
         _sessions.TryGetValue(id, out var session);
-        return Task.FromResult(session);
+        return Task.FromResult(session?.UserId == userId ? session : null);
     }
 
     public Task AddSessionAsync(SportSession session, CancellationToken cancellationToken = default)
@@ -106,9 +72,16 @@ public class InMemorySportRepository : ISportRepository
         return Task.CompletedTask;
     }
 
-    public Task DeleteSessionAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task UpdateSessionAsync(SportSession session, CancellationToken cancellationToken = default)
     {
-        _sessions.TryRemove(id, out _);
+        _sessions[session.Id] = session;
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteSessionAsync(Guid id, string userId, CancellationToken cancellationToken = default)
+    {
+        if (_sessions.TryGetValue(id, out var session) && session.UserId == userId)
+            _sessions.TryRemove(id, out _);
         return Task.CompletedTask;
     }
 

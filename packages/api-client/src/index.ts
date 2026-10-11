@@ -325,27 +325,6 @@ export interface SportPeriodStatDto {
   sessions: SportSessionDto[];
 }
 
-export interface SportsPeriodMetricsDto {
-  label: string;
-  startDate: string;
-  endDate: string;
-  totalMinutes: number;
-  totalSessions: number;
-  totalDistanceKm: number;
-  totalCalories: number;
-  avgDurationMinutes: number;
-  branchBreakdown: BranchStatDto[];
-}
-
-export interface SportsComparisonResponse {
-  periodA: SportsPeriodMetricsDto;
-  periodB: SportsPeriodMetricsDto;
-  minutesDeltaPercent: number;
-  sessionsDeltaPercent: number;
-  distanceDeltaPercent: number;
-  caloriesDeltaPercent: number;
-}
-
 export interface SportsCalendarDayDto {
   date: string; // YYYY-MM-DD
   totalMinutes: number;
@@ -721,29 +700,18 @@ class ApiClient {
     return this.request<{ data: SportsCalendarResponse }>(`/api/v1/sports/calendar${query}`);
   }
 
-  async compareSportsPeriods(params: {
-    startA: string;
-    endA: string;
-    startB: string;
-    endB: string;
-    labelA?: string;
-    labelB?: string;
-  }): Promise<{ data: SportsComparisonResponse }> {
-    const q = new URLSearchParams({
-      startA: params.startA,
-      endA: params.endA,
-      startB: params.startB,
-      endB: params.endB,
-      labelA: params.labelA || "Dönem A",
-      labelB: params.labelB || "Dönem B",
-    });
-    return this.request<{ data: SportsComparisonResponse }>(`/api/v1/sports/compare?${q.toString()}`);
-  }
-
   async recordSportSession(payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
     return this.request<{ data: SportSessionDto }>("/api/v1/sports/sessions", {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  }
+
+  async updateSportSession(sessionId: string, payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
+    const updatePayload = { ...payload, sessionDate: payload.sessionDate ?? new Date().toISOString() };
+    return this.request<{ data: SportSessionDto }>(`/api/v1/sports/sessions/${sessionId}`, {
+      method: "PUT",
+      body: JSON.stringify(updatePayload),
     });
   }
 
