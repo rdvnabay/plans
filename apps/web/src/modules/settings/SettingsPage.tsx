@@ -81,7 +81,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık */}
       <div>
         <div className="flex items-center gap-2">
@@ -93,9 +93,17 @@ export function SettingsPage() {
         </p>
       </div>
 
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Tercih alanları</p>
+          <nav aria-label="Ayarlar bölümleri" className="mt-2 space-y-1">
+            {([ ["settings-export", "Yedekleme & dışa aktarma"], ["settings-reminders", "Hatırlatıcılar"], ["settings-timezone", "Saat dilimi"], ["settings-appearance", "Görünüm & okunabilirlik"], ["settings-system", "Altyapı & mimari"] ] as const).map(([id, label]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="w-full rounded-lg px-3 py-2.5 text-left text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100">{label}</button>)}
+          </nav>
+        </aside>
+        <section aria-label="Uygulama ayarları" className="min-w-0">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* 1. Veri Dışa Aktarma Kartı */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
+        <div id="settings-export" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
               <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20">
@@ -154,7 +162,7 @@ export function SettingsPage() {
         </div>
 
         {/* 2. Bildirim & Tarayıcı Hatırlatmaları */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
+        <div id="settings-reminders" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
               <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
@@ -197,7 +205,7 @@ export function SettingsPage() {
         </div>
 
         {/* 3. Görsel & Tema */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        <div id="settings-timezone" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20"><span aria-hidden="true">◷</span></div>
             <h3 className="text-sm font-semibold text-white">Saat Dilimi</h3>
@@ -222,7 +230,7 @@ export function SettingsPage() {
         </div>
 
         {/* 4. Görsel & Tema */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        <div id="settings-appearance" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Palette className="w-4 h-4" />
@@ -323,7 +331,7 @@ export function SettingsPage() {
         </div>
 
         {/* 5. Sistem & Depolama Bilgisi */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        <div id="settings-system" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <Database className="w-4 h-4" />
@@ -353,6 +361,8 @@ export function SettingsPage() {
             </div>
           </div>
         </div>
+      </div>
+        </section>
       </div>
     </div>
   );

@@ -103,7 +103,7 @@ export const IslamModulePage: React.FC = () => {
       : categories.filter((c) => c.categoryId === selectedCategory);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık & Kontroller */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -116,77 +116,23 @@ export const IslamModulePage: React.FC = () => {
           </p>
         </div>
 
-        {/* Kategori Filtresi */}
-        <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg overflow-x-auto">
-          <button
-            onClick={() => setSelectedCategory("all")}
-            className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors shrink-0 ${
-              selectedCategory === "all"
-                ? "bg-pink-600 text-white"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            Tümü
-          </button>
-          {categories.map((c) => (
-            <button
-              key={c.categoryId}
-              onClick={() => setSelectedCategory(c.categoryId)}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors shrink-0 ${
-                selectedCategory === c.categoryId
-                  ? "bg-pink-600 text-white"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              {(c.categoryName || "").split("&")[0]?.trim() || c.categoryId}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Sade Metrikler */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-zinc-400" />
-            Mütalaa Süresi
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlim alanları</p>
+          <nav aria-label="İlim kategorileri" className="mt-2 space-y-1">
+            <button onClick={() => setSelectedCategory("all")} aria-current={selectedCategory === "all" ? "page" : undefined} className={`w-full rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "all" ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>Tüm kategoriler</button>
+            {categories.map((category) => <button key={category.categoryId} onClick={() => setSelectedCategory(category.categoryId)} aria-current={selectedCategory === category.categoryId ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === category.categoryId ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><span className="truncate">{(category.categoryName || "").split("&")[0]?.trim() || category.categoryId}</span><span className="text-[10px] text-zinc-500">{category.topics.length}</span></button>)}
+          </nav>
+          <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlerleme</p>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Mütalaa süresi</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary ? Math.round((summary.totalMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span></p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Tekrar vakti gelen</p><p className="mt-1 text-lg font-semibold text-pink-300">{dueTopics.length} <span className="text-xs font-normal text-zinc-500">konu</span></p></div>
+            <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Notlar</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary?.totalNotes || 0}</p></div><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Seans</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary?.totalSessions || 0}</p></div></div>
           </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary ? Math.round((summary.totalMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span>
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <RotateCw className="w-3.5 h-3.5 text-pink-400" />
-            Tekrar Vakti Gelen
-          </div>
-          <div className="text-2xl font-bold text-pink-400 mt-1">
-            {dueTopics.length} <span className="text-xs font-normal text-zinc-500">konu</span>
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <FileText className="w-3.5 h-3.5 text-zinc-400" />
-            Ders Notları
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary?.totalNotes || 0}
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5 text-zinc-400" />
-            Toplam Seans
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary?.totalSessions || 0}
-          </div>
-        </div>
-      </div>
-
+        </aside>
+        <section aria-label="İslami gelişim içeriği" className="min-w-0">
       {/* İlim Kategorileri ve Konuları */}
       {isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>
@@ -336,6 +282,9 @@ export const IslamModulePage: React.FC = () => {
           })}
         </div>
       )}
+
+        </section>
+      </div>
 
       {/* Konu Düzenleme Modal */}
       {editingTopic && (

@@ -146,7 +146,13 @@ export default function App() {
         </header>
 
         {/* Sayfa Gövdesi */}
-        <div className="p-6 max-w-5xl mx-auto w-full">
+        <div
+          className={
+            ["/exams", "/language", "/sports", "/library", "/islam", "/tech", "/goals", "/", "/settings"].includes(location.pathname)
+              ? "w-full max-w-none px-4 py-4 lg:px-5"
+              : "p-6 max-w-5xl mx-auto w-full"
+          }
+        >
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/goals" element={<GoalsPage />} />

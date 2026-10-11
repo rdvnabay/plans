@@ -133,7 +133,7 @@ export const SportsModulePage: React.FC = () => {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık & Aksiyon Butonları */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -172,72 +172,35 @@ export const SportsModulePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Dönem Seçimi ve Görünüm Filtreleri */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Ana görünümler */}
-        <div className="flex max-w-full overflow-x-auto bg-zinc-900 border border-zinc-800 p-1 rounded-lg self-start">
-          <button
-            onClick={() => setActiveTab("analytics")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              activeTab === "analytics"
-                ? "bg-zinc-800 text-white font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Genel Bakış</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("calendar")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              activeTab === "calendar"
-                ? "bg-zinc-800 text-white font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <CalendarViewIcon className="w-3.5 h-3.5 text-teal-400" />
-            <span>Takvim</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("yearly")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              activeTab === "yearly"
-                ? "bg-zinc-800 text-white font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Activity className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Yıllık Aktivite</span>
-          </button>
-
-        </div>
-
-        {/* Zaman Aralığı Filtresi (Sadece Analitik ve Döküm sekmesinde göster) */}
-        {activeTab === "analytics" && (
-          <div className="grid grid-cols-2 sm:flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg self-start">
-            {[
-              { key: "daily", label: "Günlük (14 Gün)" },
-              { key: "weekly", label: "Haftalık (8 Hafta)" },
-              { key: "monthly", label: "Aylık (6 Ay)" },
-              { key: "yearly", label: "Yıllık (3 Yıl)" },
-            ].map((item) => (
-              <button
-                key={item.key}
-                onClick={() => setTimeframe(item.key as any)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  timeframe === item.key
-                    ? "bg-emerald-500 text-zinc-950 shadow-sm"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                {item.label}
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Antrenman alanı</p>
+          <nav aria-label="Spor takibi bölümleri" className="mt-2 space-y-1">
+            {([
+              ["analytics", BarChart3, "Genel Bakış"],
+              ["calendar", CalendarViewIcon, "Takvim"],
+              ["yearly", Activity, "Yıllık Aktivite"],
+            ] as const).map(([tab, Icon, label]) => (
+              <button key={tab} onClick={() => setActiveTab(tab)} aria-current={activeTab === tab ? "page" : undefined}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors ${activeTab === tab ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
+                <Icon className="h-4 w-4" />{label}
               </button>
             ))}
-          </div>
-        )}
-      </div>
+          </nav>
+          {activeTab === "analytics" && <div className="mt-4 border-t border-zinc-800 pt-4">
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İnceleme aralığı</p>
+            <div className="mt-2 space-y-1">
+              {([
+                ["daily", "Günlük · 14 gün"],
+                ["weekly", "Haftalık · 8 hafta"],
+                ["monthly", "Aylık · 6 ay"],
+                ["yearly", "Yıllık · 3 yıl"],
+              ] as const).map(([key, label]) => <button key={key} onClick={() => setTimeframe(key)} aria-pressed={timeframe === key}
+                className={`w-full rounded-lg px-3 py-2 text-left text-xs ${timeframe === key ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"}`}>{label}</button>)}
+            </div>
+          </div>}
+        </aside>
+        <section aria-label="Spor takibi içeriği" className="min-w-0 space-y-5">
 
       {/* Özet Metrik Kartları (Seçili Döneme Göre) */}
       {activeTab === "analytics" && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -416,6 +379,8 @@ export const SportsModulePage: React.FC = () => {
           }}
         />
       )}
+        </section>
+      </div>
 
       {/* Seans Ekleme Modalı (Sayacsız, doğrudan veri girişi) */}
       {(isSessionModalOpen || editingSession) && (

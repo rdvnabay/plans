@@ -39,6 +39,7 @@ function fmt(minutes: number): string {
 export function GoalsPage() {
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedModuleFilter, setSelectedModuleFilter] = useState("all");
 
   // Form states
   const [moduleKey, setModuleKey] = useState("exam");
@@ -107,9 +108,10 @@ export function GoalsPage() {
   }
 
   const { goals, totalGoals, completedGoals } = data;
+  const filteredGoals = selectedModuleFilter === "all" ? goals : goals.filter((goal) => goal.moduleKey === selectedModuleFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık & Ekle Butonu */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -131,43 +133,23 @@ export function GoalsPage() {
         </button>
       </div>
 
-      {/* İstatistik Özet Kartları */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-zinc-800 text-teal-400">
-            <Target className="w-4 h-4" />
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Hedef alanı</p>
+          <nav aria-label="Hedef modülü filtresi" className="mt-2 space-y-1">
+            <button onClick={() => setSelectedModuleFilter("all")} aria-current={selectedModuleFilter === "all" ? "page" : undefined} className={`w-full rounded-lg px-3 py-2.5 text-left text-xs ${selectedModuleFilter === "all" ? "border border-teal-500/20 bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>Tüm hedefler <span className="float-right text-[10px] text-zinc-500">{goals.length}</span></button>
+            {MODULE_OPTIONS.map((module) => { const Icon = module.icon; const count = goals.filter((goal) => goal.moduleKey === module.key).length; return <button key={module.key} onClick={() => setSelectedModuleFilter(module.key)} aria-current={selectedModuleFilter === module.key ? "page" : undefined} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedModuleFilter === module.key ? "border border-teal-500/20 bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Icon className="h-4 w-4" /><span className="min-w-0 flex-1 truncate">{module.name}</span><span className="text-[10px] text-zinc-500">{count}</span></button>; })}
+          </nav>
+          <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Genel ilerleme</p>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Aktif hedef</p><p className="mt-1 text-lg font-semibold text-zinc-100">{totalGoals}</p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Tamamlanan</p><p className="mt-1 text-lg font-semibold text-emerald-300">{completedGoals}</p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Başarı oranı</p><p className="mt-1 text-lg font-semibold text-teal-300">{totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0}%</p></div>
           </div>
-          <div>
-            <p className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider">Aktif Hedefler</p>
-            <p className="text-xl font-bold text-white mt-0.5 leading-tight">{totalGoals}</p>
-          </div>
-        </div>
-
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-zinc-800 text-emerald-400">
-            <CheckCircle2 className="w-4 h-4" />
-          </div>
-          <div>
-            <p className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider">Tamamlanan</p>
-            <p className="text-xl font-bold text-white mt-0.5 leading-tight">{completedGoals}</p>
-          </div>
-        </div>
-
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-zinc-800 text-indigo-400">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div>
-            <p className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider">Başarı Oranı</p>
-            <p className="text-xl font-bold text-white mt-0.5 leading-tight">
-              {totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0}%
-            </p>
-          </div>
-        </div>
-      </div>
-
+        </aside>
+        <section aria-label="Hedef listesi" className="min-w-0">
       {/* Hedef Kartları Listesi */}
-      {goals.length === 0 ? (
+      {filteredGoals.length === 0 ? (
         <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-10 text-center space-y-3">
           <div className="w-12 h-12 rounded-xl bg-zinc-800 flex items-center justify-center text-zinc-500 mx-auto">
             <Target className="w-6 h-6" />
@@ -186,7 +168,7 @@ export function GoalsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {goals.map((g) => {
+          {filteredGoals.map((g) => {
             const mod = MODULE_OPTIONS.find((m) => m.key === g.moduleKey);
             const Icon = mod?.icon ?? Layers;
             const color = mod?.color ?? "#14b8a6";
@@ -267,6 +249,9 @@ export function GoalsPage() {
           })}
         </div>
       )}
+
+        </section>
+      </div>
 
       {/* Yeni Hedef Ekleme Modal */}
       {isModalOpen && (

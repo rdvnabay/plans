@@ -271,7 +271,7 @@ export const ExamModulePage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık & Kontroller */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -284,91 +284,44 @@ export const ExamModulePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Sınav Seçici */}
-          <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg">
-            {(["tyt", "ayt", "kpss", "lgs"] as const).map((type) => (
-              <button
-                key={type}
-                onClick={() => setSelectedExam(type)}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase transition-colors ${
-                  selectedExam === type
-                    ? "bg-amber-500 text-zinc-950 shadow-sm"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
-
-        </div>
       </div>
 
-      {/* Ana Görünüm Sekmeleri (Analitik & Grafikler vs Müfredat Ağacı) */}
-      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-1">
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveTab("analytics")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
-              activeTab === "analytics"
-                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Net & İstatistik Grafikleri</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("curriculum")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
-              activeTab === "curriculum"
-                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Dersler & Konular</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("yearly")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors ${
-              activeTab === "yearly"
-                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold"
-                : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Yıllık Aktivite</span>
-          </button>
-        </div>
-
-        {/* Zaman Aralığı Filtresi (Günlük, Haftalık, Aylık, Yıllık) */}
-        {activeTab === "analytics" && (
-          <div className="flex bg-zinc-900 border border-zinc-800 p-0.5 rounded-lg text-xs">
-            {[
-              { id: "daily", label: "Günlük" },
-              { id: "weekly", label: "Haftalık" },
-              { id: "monthly", label: "Aylık" },
-              { id: "yearly", label: "Yıllık" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTimeframe(t.id as any)}
-                className={`px-3 py-1 rounded-md transition-colors ${
-                  timeframe === t.id
-                    ? "bg-zinc-800 text-white font-semibold shadow-sm"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sınav türü</p>
+          <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-zinc-950 p-1">
+            {(["tyt", "ayt", "kpss", "lgs"] as const).map((type) => <button key={type} onClick={() => setSelectedExam(type)} aria-pressed={selectedExam === type} className={`rounded-lg px-2 py-2 text-[11px] font-semibold uppercase ${selectedExam === type ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:bg-zinc-800 hover:text-white"}`}>{type}</button>)}
           </div>
-        )}
-      </div>
+          <nav aria-label="Sınav hazırlık bölümleri" className="mt-4 space-y-1">
+            {([
+              ["analytics", BarChart3, "Net & İstatistik"],
+              ["curriculum", Layers, "Dersler & Konular"],
+              ["yearly", Calendar, "Yıllık Aktivite"],
+            ] as const).map(([tab, Icon, label]) => <button key={tab} onClick={() => setActiveTab(tab)} aria-current={activeTab === tab ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${activeTab === tab ? "border border-amber-500/20 bg-amber-500/10 font-semibold text-amber-300" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Icon className="h-4 w-4" />{label}</button>)}
+          </nav>
+          <div className="mt-4 border-t border-zinc-800 pt-4">
+            <div className="flex items-center justify-between px-1">
+              <div><p className="text-xs font-semibold text-zinc-200">{activeTab === "curriculum" ? "Dersler" : "Hızlı konu başlat"}</p><p className="mt-1 text-[10px] text-zinc-500">{activeTab === "curriculum" ? "İçeriği görüntülemek için seçin" : "Konu seçip çalışmaya başlayın"}</p></div>
+            </div>
+            {activeTab !== "curriculum" && <label className="relative mt-3 block"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" /><input value={topicSearch} onChange={(event) => setTopicSearch(event.target.value)} placeholder="Konu ara" className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-2 pl-8 pr-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none" /></label>}
+            <div className="mt-2 max-h-[34vh] space-y-1 overflow-y-auto xl:max-h-none xl:overflow-visible">
+              {subjects.map((subject) => {
+                const isExpanded = (selectedSubject?.id ?? subject.id) === subject.id;
+                const studiedTopicCount = (subject.topics ?? []).filter((topic) => (progressMap.get(topic.id)?.sessionCount ?? 0) > 0).length;
+                const topics = (subject.topics ?? []).filter((topic) => topic.name.toLocaleLowerCase("tr-TR").includes(topicSearch.trim().toLocaleLowerCase("tr-TR")));
+                return <div key={subject.id}>
+                  <button type="button" onClick={() => { setSelectedSubjectId(subject.id); if (activeTab === "curriculum") setTopicSearch(""); }} className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs ${isExpanded ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="truncate">{subject.name}</span><ChevronRight className={`h-3.5 w-3.5 shrink-0 transition-transform ${isExpanded ? "rotate-90 text-amber-400" : "text-zinc-600"}`} /></button>
+                  {isExpanded && activeTab === "curriculum" && <p className="px-3 pb-2 pt-1 text-[10px] text-zinc-500">{studiedTopicCount}/{subject.topics.length} konu çalışıldı · içerik sağda</p>}
+                  {isExpanded && activeTab !== "curriculum" && topics.length > 0 && <div className="ml-2 mt-1 space-y-0.5 border-l border-zinc-800 pl-2">{topics.slice(0, 8).map((topic) => <button key={topic.id} type="button" onClick={() => setActiveSessionTopic({ topic, subjectName: subject.name })} className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] text-zinc-400 hover:bg-amber-500/10 hover:text-amber-200"><span className="truncate">{topic.name}</span><Play className="h-3 w-3 shrink-0" /></button>)}{topics.length > 8 && <button type="button" onClick={() => { setActiveTab("curriculum"); setSelectedSubjectId(subject.id); }} className="px-2 py-1 text-[10px] text-amber-400">Tüm {topics.length} konuyu gör</button>}</div>}
+                </div>;
+              })}
+              {!isCurriculumLoading && subjects.length === 0 && <p className="px-2 py-3 text-xs text-zinc-500">Ders bulunamadı.</p>}
+            </div>
+          </div>
+        </aside>
+        <section aria-label="Sınav içeriği" className="min-w-0 space-y-5">
+          {activeTab === "analytics" && <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Net & İstatistik Grafikleri</h3><p className="mt-1 text-xs text-zinc-500">Gelişiminizi seçtiğiniz zaman aralığında inceleyin.</p></div><div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">{([["daily", "Günlük"], ["weekly", "Haftalık"], ["monthly", "Aylık"], ["yearly", "Yıllık"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-md px-3 py-1.5 ${timeframe === value ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div></div>}
+          {activeTab === "yearly" && <div><h3 className="text-sm font-semibold text-white">Yıllık Aktivite</h3><p className="mt-1 text-xs text-zinc-500">Günlük soru çözüm yoğunluğunu ve devamlılığınızı izleyin.</p></div>}
 
       {/* METRİK ÖZET KARTLARI */}
       {activeTab !== "yearly" && <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -772,56 +725,7 @@ export const ExamModulePage: React.FC = () => {
               Henüz eklenmiş bir ders bulunmuyor. "Ders Ekle" butonundan başlayabilirsiniz.
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
-              <aside className="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-                <div className="px-4 py-4 border-b border-zinc-800">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">Dersler</h3>
-                      <p className="text-xs text-zinc-500 mt-1">İncelemek için bir ders seçin</p>
-                    </div>
-                    <span className="text-xs font-medium text-zinc-400 bg-zinc-800 px-2 py-1 rounded-md">{subjects.length}</span>
-                  </div>
-                </div>
-
-                <div className="p-2 flex gap-2 overflow-x-auto lg:flex-col lg:overflow-y-auto lg:max-h-[min(68vh,720px)]">
-                  {subjects.map((subject) => {
-                    const subjectTopics = subject.topics ?? [];
-                    const studiedCount = subjectTopics.filter((topic) => (progressMap.get(topic.id)?.sessionCount ?? 0) > 0).length;
-                    const isSelected = selectedSubject?.id === subject.id;
-                    const completion = subjectTopics.length > 0 ? Math.round((studiedCount / subjectTopics.length) * 100) : 0;
-
-                    return (
-                      <button
-                        key={subject.id}
-                        onClick={() => {
-                          setSelectedSubjectId(subject.id);
-                          setTopicSearch("");
-                          setActiveSubjectForTopic(null);
-                        }}
-                        className={`min-w-[220px] lg:min-w-0 w-full text-left p-3 rounded-xl border transition-colors ${
-                          isSelected
-                            ? "bg-amber-500/10 border-amber-500/30"
-                            : "bg-zinc-950/30 border-transparent hover:border-zinc-700 hover:bg-zinc-800/50"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className={`text-sm font-medium ${isSelected ? "text-amber-300" : "text-zinc-200"}`}>{subject.name}</span>
-                          <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? "text-amber-400" : "text-zinc-600"}`} />
-                        </div>
-                        <div className="flex items-center justify-between mt-2 text-[11px] text-zinc-500">
-                          <span>{studiedCount} / {subjectTopics.length} konu çalışıldı</span>
-                          <span>{completion}%</span>
-                        </div>
-                        <div className="h-1 mt-2 rounded-full bg-zinc-800 overflow-hidden">
-                          <div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${completion}%` }} />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </aside>
-
+            <div className="grid grid-cols-1 gap-4 items-start">
               <section className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
                 {selectedSubject && (() => {
                   const isAddingTopic = activeSubjectForTopic === selectedSubject.id;
@@ -1142,6 +1046,8 @@ export const ExamModulePage: React.FC = () => {
           onCancel={() => setActiveSessionTopic(null)}
         />
       )}
+        </section>
+      </div>
     </div>
   );
 };

@@ -132,7 +132,7 @@ export const LanguageModulePage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık & Dil Seçimi */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -146,23 +146,6 @@ export const LanguageModulePage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg">
-            {profiles.map((p) => (
-              <button
-                key={p.languageCode}
-                onClick={() => setSelectedLang(p.languageCode)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  selectedLang === p.languageCode
-                    ? "bg-purple-600 text-white shadow-sm"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                <span>{p.flag}</span>
-                <span>{p.languageName}</span>
-              </button>
-            ))}
-          </div>
-
           <button
             onClick={() => setWordModalState({ isOpen: true, editingCard: null })}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs rounded-lg transition-colors"
@@ -173,52 +156,30 @@ export const LanguageModulePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Sade Metrikler & Tekrar Başlatma */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <BookMarked className="w-3.5 h-3.5 text-zinc-400" />
-            Toplam Kelime
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Öğrenme alanı</p>
+          <nav aria-label="Dil seçimi" className="mt-2 space-y-1">
+            {profiles.map((p) => (
+              <button key={p.languageCode} onClick={() => setSelectedLang(p.languageCode)} aria-current={selectedLang === p.languageCode ? "page" : undefined}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors ${selectedLang === p.languageCode ? "border border-purple-500/20 bg-purple-500/10 font-semibold text-purple-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
+                <span>{p.flag}</span><span>{p.languageName}</span><span className="ml-auto text-[10px] text-zinc-500">{p.totalWords}</span>
+              </button>
+            ))}
+            {profiles.length === 0 && <p className="px-3 py-2 text-xs text-zinc-500">Dil profili bulunamadı.</p>}
+          </nav>
+          <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Bugünkü ilerleme</p>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[11px] text-zinc-500">Toplam kelime</p><p className="mt-1 text-xl font-semibold text-zinc-100">{cards.length}</p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[11px] text-zinc-500">Tekrar bekleyen</p><p className="mt-1 text-xl font-semibold text-purple-300">{dueCards.length}</p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[11px] text-zinc-500">Çalışma süresi</p><p className="mt-1 text-xl font-semibold text-zinc-100">{activeProfile?.totalStudyMinutes || 0} <span className="text-xs font-normal text-zinc-500">dk</span></p></div>
+            <button onClick={() => setIsReviewOpen(true)} disabled={cards.length === 0} className="w-full rounded-lg bg-purple-600 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-purple-500 disabled:opacity-50">
+              <span className="inline-flex items-center gap-1.5"><Play className="h-3.5 w-3.5 fill-current" />{dueCards.length > 0 ? `${dueCards.length} kelimeyi tekrar et` : "Tekrara başla"}</span>
+            </button>
           </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {cards.length}
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <RotateCw className="w-3.5 h-3.5 text-purple-400" />
-            Tekrar Bekleyen
-          </div>
-          <div className="text-2xl font-bold text-purple-400 mt-1">
-            {dueCards.length}
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-zinc-400" />
-            Çalışma Süresi
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {activeProfile?.totalStudyMinutes || 0} <span className="text-xs font-normal text-zinc-500">dk</span>
-          </div>
-        </div>
-
-        <div className="bg-purple-950/20 border border-purple-500/30 rounded-xl p-4 flex flex-col justify-between">
-          <div className="text-xs text-purple-300 font-medium">Flashcard Tekrarı</div>
-          <button
-            onClick={() => setIsReviewOpen(true)}
-            disabled={cards.length === 0}
-            className="mt-2 w-full py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>{dueCards.length > 0 ? `${dueCards.length} Kelimeyi Tekrar Et` : "Tümünü Çalış"}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Arama Çubuğu */}
+        </aside>
+        <section aria-label="Kelime havuzu" className="min-w-0 space-y-4">
+      {/* Kelime arama */}
       <div className="relative">
         <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
         <input
@@ -226,7 +187,7 @@ export const LanguageModulePage: React.FC = () => {
           placeholder="Kelime veya Türkçe anlam ara..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full bg-zinc-900/80 border border-zinc-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500"
+          className="w-full bg-zinc-900/80 border border-zinc-800 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500"
         />
       </div>
 
@@ -238,7 +199,7 @@ export const LanguageModulePage: React.FC = () => {
           Kelime bulunamadı. "Yeni Kelime" butonuna tıklayarak ilk kartınızı ekleyebilirsiniz.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
           {filteredCards.map((card) => (
             <div
               key={card.id}
@@ -258,6 +219,7 @@ export const LanguageModulePage: React.FC = () => {
                           <Volume2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
+
                       {card.phonetic && (
                         <span className="text-[11px] text-zinc-500 font-mono block">{card.phonetic}</span>
                       )}
@@ -304,6 +266,8 @@ export const LanguageModulePage: React.FC = () => {
           ))}
         </div>
       )}
+        </section>
+      </div>
 
       {/* Kelime Ekleme / Düzenleme Modal */}
       {wordModalState.isOpen && (

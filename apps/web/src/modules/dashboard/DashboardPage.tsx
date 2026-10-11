@@ -156,7 +156,7 @@ export function DashboardPage() {
     .map((m) => ({ name: m.moduleName, value: m.totalMinutes, color: m.color }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* ── Başlık ── */}
       <div>
         <h2 className="text-xl font-semibold text-white tracking-tight">Genel Bakış</h2>
@@ -164,6 +164,22 @@ export function DashboardPage() {
           Tüm modüllerdeki gelişim istatistikleriniz ve analizleriniz.
         </p>
       </div>
+
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Modüller</p>
+          <nav aria-label="Modüllere hızlı erişim" className="mt-2 space-y-1">
+            {([
+              ["/exams", "Sınav Hazırlık", GraduationCap],
+              ["/library", "Kitap Rafı", BookOpen],
+              ["/language", "Dil Öğrenme", Languages],
+              ["/sports", "Spor Takibi", Dumbbell],
+              ["/islam", "İslami Gelişim", Moon],
+              ["/tech", "Yazılım & YZ", Code2],
+            ] as const).map(([path, label, Icon]) => <NavLink key={path} to={path} className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100"><Icon className="h-4 w-4" />{label}</NavLink>)}
+          </nav>
+        </aside>
+        <section aria-label="Genel bakış panosu" className="min-w-0 space-y-5">
 
       {/* ── Stat Kartları ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -363,40 +379,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Modül Hızlı Erişim ── */}
-      <div>
-        <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3">Modüllere Hızlı Erişim</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
-          {data.moduleBreakdown.map((m) => {
-            const Icon = MODULE_ICONS[m.moduleKey] ?? Layers;
-            const pathMap: Record<string, string> = {
-              exam: "/exams",
-              library: "/library",
-              language: "/language",
-              sports: "/sports",
-              islam: "/islam",
-              tech: "/tech",
-            };
-            return (
-              <NavLink
-                key={m.moduleKey}
-                to={pathMap[m.moduleKey] ?? "/"}
-                className="flex flex-col items-center gap-2 p-3 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800/60 transition-all group text-center"
-              >
-                <span
-                  className="p-2 rounded-lg transition-colors"
-                  style={{ background: `${m.color}18`, color: m.color }}
-                >
-                  <Icon className="w-4 h-4" />
-                </span>
-                <span className="text-[11px] font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors leading-tight">
-                  {m.moduleName}
-                </span>
-                <span className="text-[10px] text-zinc-600">{fmt(m.totalMinutes)}</span>
-              </NavLink>
-            );
-          })}
-        </div>
+        </section>
       </div>
     </div>
   );

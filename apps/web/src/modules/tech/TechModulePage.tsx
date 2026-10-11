@@ -97,7 +97,7 @@ export const TechModulePage: React.FC = () => {
   const phases = summary?.phases || [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Üst Başlık & Etiket Filtresi */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -110,72 +110,22 @@ export const TechModulePage: React.FC = () => {
           </p>
         </div>
 
-        {/* Etiket Filtresi */}
-        <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg">
-          {[
-            { id: "all", label: "Tümü" },
-            { id: "dev", label: "Mühendislik" },
-            { id: "ai", label: "Yapay Zeka" },
-            { id: "math", label: "Matematik" },
-          ].map((tag) => (
-            <button
-              key={tag.id}
-              onClick={() => setSelectedTag(tag.id)}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
-                selectedTag === tag.id
-                  ? "bg-teal-600 text-white"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              {tag.label}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Sade Metrikler */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-zinc-400" />
-            Kodlama Süresi
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Yol haritası</p>
+          <nav aria-label="Teknoloji etiketleri" className="mt-2 space-y-1">
+            {([ ["all", "Tüm konular"], ["dev", "Mühendislik"], ["ai", "Yapay Zeka"], ["math", "Matematik"] ] as const).map(([tag, label]) => <button key={tag} onClick={() => setSelectedTag(tag)} aria-current={selectedTag === tag ? "page" : undefined} className={`w-full rounded-lg px-3 py-2.5 text-left text-xs ${selectedTag === tag ? "border border-teal-500/20 bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>{label}</button>)}
+          </nav>
+          <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlerleme</p>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Kodlama süresi</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary ? Math.round((summary.totalStudyMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span></p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Tamamlanan konu</p><p className="mt-1 text-lg font-semibold text-teal-300">{summary?.completedTopics || 0} / {summary?.totalTopics || 0}</p></div>
+            <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Aşamalar</p><p className="mt-1 text-lg font-semibold text-zinc-100">{phases.length}</p></div><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">İlerleme</p><p className="mt-1 text-lg font-semibold text-zinc-100">%{summary?.overallProgressPercentage || 0}</p></div></div>
           </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary ? Math.round((summary.totalStudyMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span>
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />
-            Tamamlanan
-          </div>
-          <div className="text-2xl font-bold text-teal-400 mt-1">
-            {summary?.completedTopics || 0} / {summary?.totalTopics || 0}
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-zinc-400" />
-            Aşama Sayısı
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {phases.length}
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Code2 className="w-3.5 h-3.5 text-zinc-400" />
-            Genel İlerleme
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            %{summary?.overallProgressPercentage || 0}
-          </div>
-        </div>
-      </div>
-
+        </aside>
+        <section aria-label="Yazılım yol haritası" className="min-w-0">
       {/* Aşamalar ve Konular Listesi */}
       {isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">Yol haritası yükleniyor...</div>
@@ -365,6 +315,9 @@ export const TechModulePage: React.FC = () => {
           })}
         </div>
       )}
+
+        </section>
+      </div>
 
       {/* Konu Düzenleme Modal */}
       {editingTopic && (

@@ -152,7 +152,7 @@ export const LibraryModulePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Başlık & Aksiyon */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -173,120 +173,35 @@ export const LibraryModulePage: React.FC = () => {
         </button>
       </div>
 
-      {/* İstatistik Kartları */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5" />
-            Toplam Kitap
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">{summary?.totalBooks || 0}</div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-indigo-400" />
-            Okuma Süresi
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary ? Math.round((summary.totalMinutesRead / 60) * 10) / 10 : 0}{" "}
-            <span className="text-xs font-normal text-zinc-500">saat</span>
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-            Biten Kitap
-          </div>
-          <div className="text-2xl font-bold text-emerald-400 mt-1">
-            {summary?.completedBooks || 0}
-          </div>
-        </div>
-
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <FileText className="w-3.5 h-3.5" />
-            Okunan Sayfa
-          </div>
-          <div className="text-2xl font-bold text-white mt-1">
-            {summary?.totalPagesRead || 0}
-          </div>
-        </div>
-      </div>
-
-      {/* Arama + Durum Filtresi */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-          <input
-            type="text"
-            placeholder="Kitap veya yazar ara..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-zinc-900/80 border border-zinc-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
-          />
-        </div>
-
-        <div className="flex bg-zinc-900/80 border border-zinc-800 p-1 rounded-lg shrink-0 overflow-x-auto">
-          {STATUS_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setStatusFilter(tab.id as number | "all")}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                statusFilter === tab.id
-                  ? "bg-indigo-600 text-white"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Kategori Filtreleri */}
-      {existingCategories.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 items-center">
-          <span className="flex items-center gap-1 text-[11px] text-zinc-500 mr-1">
-            <Tag className="w-3 h-3" />
-            Kategori:
-          </span>
-          <button
-            onClick={() => setCategoryFilter("all")}
-            className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${
-              categoryFilter === "all"
-                ? "bg-indigo-600 border-indigo-500 text-white"
-                : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
-            }`}
-          >
-            Tümü
-          </button>
-          {existingCategories.map((cat) => {
-            const count = books.filter(
-              (b) => (b.category?.trim() || "Genel") === cat &&
-                (statusFilter === "all" || b.status === statusFilter)
-            ).length;
-            return (
-              <button
-                key={cat}
-                onClick={() =>
-                  setCategoryFilter(categoryFilter === cat ? "all" : cat)
-                }
-                className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${
-                  categoryFilter === cat
-                    ? "bg-indigo-600 border-indigo-500 text-white"
-                    : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
-                }`}
-              >
-                {cat}
-                <span className="ml-1 opacity-60">{count}</span>
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Kitaplığım</p>
+          <nav aria-label="Kitap durumu" className="mt-2 space-y-1">
+            {STATUS_TABS.map((tab) => (
+              <button key={tab.id} onClick={() => setStatusFilter(tab.id as number | "all")} aria-current={statusFilter === tab.id ? "page" : undefined}
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-xs ${statusFilter === tab.id ? "border border-indigo-500/20 bg-indigo-500/10 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
+                <span>{tab.label}</span><span className="text-[10px] text-zinc-500">{tab.id === "all" ? books.length : books.filter((book) => book.status === tab.id).length}</span>
               </button>
-            );
-          })}
-        </div>
-      )}
-
+            ))}
+          </nav>
+          {existingCategories.length > 0 && <div className="mt-4 border-t border-zinc-800 pt-4">
+            <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Kategoriler</p>
+            <div className="mt-2 space-y-1">
+              <button onClick={() => setCategoryFilter("all")} aria-pressed={categoryFilter === "all"} className={`w-full rounded-lg px-3 py-2 text-left text-xs ${categoryFilter === "all" ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60"}`}>Tüm kategoriler</button>
+              {existingCategories.map((category) => <button key={category} onClick={() => setCategoryFilter(categoryFilter === category ? "all" : category)} aria-pressed={categoryFilter === category} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs ${categoryFilter === category ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60"}`}><span className="truncate">{category}</span><span className="text-[10px] text-zinc-500">{books.filter((book) => (book.category?.trim() || "Genel") === category).length}</span></button>)}
+            </div>
+          </div>}
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-zinc-800 pt-4">
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Toplam</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary?.totalBooks || 0}</p></div>
+            <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Biten</p><p className="mt-1 text-lg font-semibold text-emerald-400">{summary?.completedBooks || 0}</p></div>
+            <div className="col-span-2 rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Okuma süresi</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary ? Math.round((summary.totalMinutesRead / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span></p></div>
+          </div>
+        </aside>
+        <section aria-label="Kitap listesi" className="min-w-0 space-y-4">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+            <input type="text" placeholder="Kitap veya yazar ara..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-zinc-900/80 border border-zinc-800 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          </div>
       {/* Kitap Listesi */}
       {isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">
@@ -421,6 +336,9 @@ export const LibraryModulePage: React.FC = () => {
           })}
         </div>
       )}
+
+        </section>
+      </div>
 
       {/* Kitap Ekleme / Düzenleme Modalı */}
       {bookModalState.isOpen && (
