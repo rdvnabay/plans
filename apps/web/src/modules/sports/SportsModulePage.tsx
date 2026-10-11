@@ -313,15 +313,15 @@ export const SportsModulePage: React.FC = () => {
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                    <XAxis dataKey="name" stroke="#71717a" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#71717a" fontSize={11} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                    <XAxis dataKey="name" stroke="var(--chart-axis)" fontSize={11} tickLine={false} />
+                    <YAxis stroke="var(--chart-axis)" fontSize={11} tickLine={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#18181b",
-                        borderColor: "#3f3f46",
+                        backgroundColor: "var(--chart-tooltip-bg)",
+                        borderColor: "var(--chart-tooltip-border)",
                         borderRadius: "0.5rem",
-                        color: "#fff",
+                        color: "var(--chart-foreground)",
                         fontSize: "12px",
                       }}
                       formatter={(val: number, name: string) => [

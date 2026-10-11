@@ -36,14 +36,22 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services
+    .AddHealthChecks()
+    .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy("Frontend", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                  .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                  .WithHeaders("Content-Type", "Authorization");
+        }
     });
 });
 
@@ -55,11 +63,12 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-// Otomatik veritabanı tablolarını oluştur ve tohum verileri yükle
-using (var scope = app.Services.CreateScope())
+// Automatic schema creation and curriculum seeding are restricted to local development.
+if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>();
-    await DbInitializer.InitializeAsync(dbContext);
+    await DevelopmentDataSeeder.SeedCurriculumAsync(dbContext);
 }
 
 if (app.Environment.IsDevelopment())
@@ -67,15 +76,16 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseCors("AllowAll");
+app.UseCors("Frontend");
 
-app.MapGet("/health", () => Results.Ok(new
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
-    status = "ok",
-    database = "Microsoft SQL Server 2025 (PersonalHubDb)",
-    platform = ".NET 10 (Clean Architecture)",
-    timestamp = DateTime.UtcNow
-}));
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
 
 app.MapControllers();
 

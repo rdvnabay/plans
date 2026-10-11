@@ -9,7 +9,7 @@ This document is the working standard for the PersonalHub backend. It is intenti
 - An aggregate root is the only entry point for changing invariants within its consistency boundary. Keep related child entities behind the root; use methods such as `Book.RecordReading(...)` instead of setting several fields from a controller.
 - Keep domain entities free from EF Core attributes/configuration where practical; configure persistence in Infrastructure. Do not create repositories for every entity automatically—use aggregate-oriented ports.
 - Use CQRS at the application boundary: one request type per use case and one handler class per request. Reads are `...Query` + `...QueryHandler`; state changes are `...Command` + `...CommandHandler`.
-- Keep a request, its handler, and its focused validator together in a feature folder/file set. A handler exposes one `HandleAsync` operation. Validators are plain .NET code or DataAnnotations; no FluentValidation package is required for current needs.
+- Keep a request, its handler, and its focused validator together in a feature folder/file set. A handler exposes one `HandleAsync` operation. Use FluentValidation validators for request rules; keep DTOs free of validation attributes. Keep domain invariants in the Domain model.
 - API controllers dispatch to handlers and translate results to HTTP. Avoid multi-purpose `*Service` classes that collect unrelated use cases.
 - Do not add a custom mediator/dispatcher unless it materially reduces repeated transport wiring. Prefer direct handler injection by ASP.NET Core DI; this keeps control flow discoverable without cloning MediatR.
 - For a workflow spanning aggregates, define its transaction boundary in the application use case and keep invariants inside each aggregate. Use domain events only when a real decoupling need exists.
@@ -63,7 +63,7 @@ PersonalHub.Infrastructure -> PersonalHub.Application -> PersonalHub.Domain
 
 - Controllers stay thin: bind inputs, call one use case, and return an intentional HTTP result.
 - Use typed DTOs for API input/output; never bind persistence entities directly.
-- Put invariant validation near the use case/domain. Use built-in DataAnnotations or explicit validators first. Do not add FluentValidation unless its composition and rules justify the dependency.
+- Put request validation in focused FluentValidation validator classes beside the request/handler. Keep business invariants in the Domain model. Do not put validation attributes on DTOs or duplicate the same rule in multiple layers.
 - Use one consistent error contract (Problem Details) and centralized exception mapping. Do not repeat try/catch for every not-found case.
 - Pass `CancellationToken` from controller through service and repository to EF Core for all I/O.
 - Use correct status semantics: `201 Created` for creation, `204 No Content` for deletion without a body, and `404` for missing resources.
@@ -74,7 +74,7 @@ PersonalHub.Infrastructure -> PersonalHub.Application -> PersonalHub.Domain
 - Prefer focused query methods and projections over loading whole tables for analytics. Do not expose `IQueryable` outside Infrastructure.
 - Repository methods use consistent async/cancellation conventions. Avoid `Update(entity)` for an entity already loaded and tracked; change its fields and save tracked changes.
 - Choose one transaction boundary per use case. If a workflow changes multiple records, make its atomicity explicit; repositories should not each commit a partial business operation.
-- Production schema evolution uses EF Core migrations. `EnsureCreated` and seed-on-start are development-only and must never silently initialize production data.
+- Every database schema change uses a reviewed EF Core migration; application startup never calls `EnsureCreated` or applies migrations. Development curriculum seeding is separate from schema creation and runs only after the database is prepared.
 - Database constraints and indexes reinforce, but do not replace, application invariants.
 
 ## 6. Identity, ownership, and time

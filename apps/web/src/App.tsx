@@ -22,8 +22,10 @@ import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { GoalsPage } from "./modules/goals/GoalsPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { Toaster } from "sonner";
+import { useAppearance } from "./shared/AppearanceContext";
 
 export default function App() {
+  const { settings } = useAppearance();
   const location = useLocation();
 
   const navItems = [
@@ -126,7 +128,7 @@ export default function App() {
           </Routes>
         </div>
       </main>
-      <Toaster theme="dark" richColors position="top-right" closeButton />
+      <Toaster theme={settings.theme} richColors position="top-right" closeButton />
     </div>
   );
 }

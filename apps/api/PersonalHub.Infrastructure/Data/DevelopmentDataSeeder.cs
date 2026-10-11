@@ -2,15 +2,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace PersonalHub.Infrastructure.Data;
 
-public static class DbInitializer
+public static class DevelopmentDataSeeder
 {
-    public static async Task InitializeAsync(PersonalHubDbContext context, CancellationToken cancellationToken = default)
+    public static async Task SeedCurriculumAsync(
+        PersonalHubDbContext context,
+        CancellationToken cancellationToken = default)
     {
-        await context.Database.EnsureCreatedAsync(cancellationToken);
-
-        // EnsureCreated does not evolve existing schemas, so add newly introduced columns safely.
-        await context.Database.ExecuteSqlRawAsync("IF COL_LENGTH('StudySessions', 'EmptyCount') IS NULL ALTER TABLE StudySessions ADD EmptyCount int NULL;", cancellationToken);
-
         var seededSubjects = ExamCurriculumCatalog.Create();
         var subjectIds = seededSubjects.Select(subject => subject.Id).ToHashSet(StringComparer.Ordinal);
         var existingSubjects = await context.ExamSubjects

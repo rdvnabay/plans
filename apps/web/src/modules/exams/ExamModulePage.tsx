@@ -532,27 +532,27 @@ export const ExamModulePage: React.FC = () => {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={analytics.timeline}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                       <XAxis
                         dataKey="label"
-                        stroke="#71717a"
+                        stroke="var(--chart-axis)"
                         fontSize={11}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
-                        stroke="#71717a"
+                        stroke="var(--chart-axis)"
                         fontSize={11}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#18181b",
-                          borderColor: "#27272a",
+                          backgroundColor: "var(--chart-tooltip-bg)",
+                          borderColor: "var(--chart-tooltip-border)",
                           borderRadius: "0.75rem",
                           fontSize: "12px",
-                          color: "#fff",
+                          color: "var(--chart-foreground)",
                         }}
                         formatter={(val: any) => [`${val} Net`, "Net"]}
                       />
@@ -597,27 +597,27 @@ export const ExamModulePage: React.FC = () => {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={analytics.timeline}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                       <XAxis
                         dataKey="label"
-                        stroke="#71717a"
+                        stroke="var(--chart-axis)"
                         fontSize={11}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
-                        stroke="#71717a"
+                        stroke="var(--chart-axis)"
                         fontSize={11}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#18181b",
-                          borderColor: "#27272a",
+                          backgroundColor: "var(--chart-tooltip-bg)",
+                          borderColor: "var(--chart-tooltip-border)",
                           borderRadius: "0.75rem",
                           fontSize: "12px",
-                          color: "#fff",
+                          color: "var(--chart-foreground)",
                         }}
                       />
                       <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />

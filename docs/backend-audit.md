@@ -21,9 +21,10 @@ The solution already has a useful project split (`Domain`, `Application`, `Infra
 - **Composition was centralized in `Program.cs`:** service/repository mapping and SQL configuration were mixed into the host startup. Registrations are now grouped by layer through extension methods.
 - **Persistence commits inside repositories:** each repository method calls `SaveChangesAsync`. A workflow writing both a module record and the shared activity record can persist one half if the second write fails. Move commit ownership to a use-case/unit-of-work boundary when changing these workflows; do not add a generic transaction framework prematurely.
 - **Cross-module writes are implicit:** Sports, Books, Language, Islam, Tech, and Exams write shared `StudySession` activity records directly. Document the shared Activity integration port and make multi-record consistency explicit.
-- **Initialization runs before the host starts:** `Program.cs` calls `EnsureCreated`/seeding at startup. This makes schema lifecycle opaque and can fail every app startup when SQL Server is unavailable. Replace production startup initialization with EF migrations/deployment and keep demo seeding explicitly development-only.
-- **Health response is hard-coded:** `/health` reports a fixed SQL Server version and `status=ok` without checking database connectivity. Use framework health checks and report actual dependencies.
-- **Error handling and validation vary by controller:** some actions repeat try/catch for `KeyNotFoundException`, others allow it to escape; validation and status codes are hand-built and inconsistent. Centralize exception-to-ProblemDetails mapping and keep business validation in the application/domain.
+- **Initialization runs before the host starts (partially addressed):** schema creation was removed from startup and `InitialSchema` was generated. Development curriculum seeding remains. The migration has not been applied; the existing-database schema/adoption path must be reviewed and rehearsed before production rollout.
+- **Health response was hard-coded (addressed):** `/health/live` reports process liveness and `/health/ready` checks SQL Server connectivity. Readiness returns unhealthy when the database cannot be reached.
+- **CORS was unrestricted (addressed):** the wildcard policy was replaced with configured origins and a limited method/header set. Production deployments must supply their actual frontend origins.
+- **Error handling and validation vary by controller (partially addressed):** global exception-to-ProblemDetails mapping and FluentValidation integration now exist. Remaining controller-specific `try/catch` and hand-built response paths should be removed incrementally as endpoints are migrated.
 
 ### Medium priority maintainability and performance
 
@@ -40,9 +41,10 @@ The solution already has a useful project split (`Domain`, `Application`, `Infra
 - Added layer-owned registration extensions for Application services and Infrastructure persistence adapters.
 - Simplified API startup to call those registration extensions.
 - Added the ruleset in [backend-architecture.md](backend-architecture.md).
+- Added the product and engineering sprint roadmap in [product-and-engineering-roadmap.md](product-and-engineering-roadmap.md), including current security blockers, performance practices, product opportunities, and acceptance criteria.
 - Did not add MediatR, AutoMapper, or another package.
 - Converted Dashboard and Export reads, all Goal and Book use cases, and all Sports use cases into per-request query/command handler classes under feature folders. Controllers inject only the handler for the endpoint. The remaining Exams, Islam, Language, and Tech multi-operation services are documented as the next module-by-module migration batch; they stay functional while being migrated.
-- Added DataAnnotations for Goal and Sports request DTOs, and turned `Goal` and `SportSession` into aggregates that validate their invariant-bearing state through domain methods. Persistence seeding now uses those domain creation methods.
+- `Goal` and `SportSession` are modeled with domain methods for invariant-bearing state. Request validation is handled through FluentValidation; DTO validation attributes are not part of the current standard.
 - Scoped Goal and Sport session lookup/delete methods by user id at the repository boundary, closing the existing cross-user identifier lookup/delete gap for those aggregates.
 - Removed the unused Sports comparison page, endpoint, API-client method, and DTOs together.
 
@@ -54,9 +56,9 @@ The solution already has a useful project split (`Domain`, `Application`, `Infra
 
 ## Recommended sequence
 
-1. Establish a reliable local SQL Server connection and EF migration workflow; remove production `EnsureCreated`/seed-on-start behavior.
+1. Rehearse the generated EF migration on a clean database and complete a backup/schema comparison before adopting it for the existing database.
 2. Add authenticated identity and enforce user ownership in every repository predicate and mutation.
 3. Define a shared Activity application port and an explicit transaction boundary for cross-module writes.
-4. Standardize Problem Details, validation, cancellation propagation, and actual health checks.
+4. Finish cancellation propagation and remove remaining endpoint-specific error handling; actual readiness health checks and validation Problem Details are now in place.
 5. Add focused tests and architecture checks, then optimize analytics queries with projections/aggregates.
 6. Introduce feature folders incrementally; avoid a large mechanical rewrite.

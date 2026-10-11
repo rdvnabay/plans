@@ -207,10 +207,10 @@ export function DashboardPage() {
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
-              <PolarGrid stroke="#3f3f46" />
+              <PolarGrid stroke="var(--chart-grid)" />
               <PolarAngleAxis
                 dataKey="subject"
-                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
               />
               <PolarRadiusAxis
                 angle={30}
@@ -227,9 +227,9 @@ export function DashboardPage() {
                 strokeWidth={2}
               />
               <Tooltip
-                contentStyle={{ background: "#27272a", border: "1px solid #3f3f46", borderRadius: 8, fontSize: 12 }}
-                labelStyle={{ color: "#a1a1aa" }}
-                itemStyle={{ color: "#fff" }}
+                contentStyle={{ background: "var(--chart-tooltip-bg)", border: "1px solid var(--chart-tooltip-border)", borderRadius: 8, fontSize: 12, color: "var(--chart-foreground)" }}
+                labelStyle={{ color: "var(--chart-axis)" }}
+                itemStyle={{ color: "var(--chart-foreground)" }}
                 formatter={(v: number) => [`${v} puan`, "Skor"]}
               />
             </RadarChart>
@@ -246,18 +246,18 @@ export function DashboardPage() {
             <BarChart data={barData} barCategoryGap="30%">
               <XAxis
                 dataKey="name"
-                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 width={36}
                 tickFormatter={(v) => `${v}dk`}
               />
-              <Tooltip content={<BarTooltip />} cursor={{ fill: "#27272a" }} />
+              <Tooltip content={<BarTooltip />} cursor={{ fill: "var(--chart-cursor)" }} />
               <Bar dataKey="dakika" fill="#14b8a6" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

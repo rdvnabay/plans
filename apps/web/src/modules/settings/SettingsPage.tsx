@@ -5,21 +5,22 @@ import {
   Download,
   FileSpreadsheet,
   FileJson,
-  ShieldCheck,
   Palette,
   Bell,
-  HardDrive,
   Database,
   Check,
-  AlertCircle
+  Sun,
+  Moon,
+  Type
 } from "lucide-react";
 import { apiClient } from "@personalhub/api-client";
 import { toast } from "sonner";
+import { useAppearance, type FontFamily, type FontSize, type ThemeMode } from "../../shared/AppearanceContext";
 
 export function SettingsPage() {
+  const { settings, updateSettings } = useAppearance();
   const [downloadingJson, setDownloadingJson] = useState(false);
   const [selectedModule, setSelectedModule] = useState<string>("");
-  const [notificationStatus, setNotificationStatus] = useState<string>("default");
 
   const { data: exportData, isLoading } = useQuery({
     queryKey: ["export-stats"],
@@ -55,7 +56,6 @@ export function SettingsPage() {
       return;
     }
     const perm = await Notification.requestPermission();
-    setNotificationStatus(perm);
     if (perm === "granted") {
       new Notification("PersonalHub Bildirimleri Aktif", {
         body: "Çalışma hedefleriniz ve aralıklı tekrarlar için hatırlatmalar hazır!",
@@ -186,20 +186,97 @@ export function SettingsPage() {
             <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Palette className="w-4 h-4" />
             </div>
-            <h3 className="text-sm font-semibold text-white">Görsel Tema</h3>
-          </div>
-          <p className="text-xs text-zinc-400 mb-4 leading-relaxed">
-            PersonalHub varsayılan olarak göz yormayan, odaklanmayı artıran Minimalist Dark Zinc temasını kullanmaktadır.
-          </p>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div className="p-3 rounded-lg bg-zinc-800 border-2 border-teal-500 text-xs font-medium text-white flex items-center justify-between">
-              <span>Dark Zinc (Aktif)</span>
-              <Check className="w-3.5 h-3.5 text-teal-400" />
+            <div>
+              <h3 className="text-sm font-semibold text-white">Görünüm ve Okunabilirlik</h3>
+              <p className="text-xs text-zinc-500 mt-0.5">Tercihleriniz bu cihazda saklanır ve tüm modüllere uygulanır.</p>
             </div>
-            <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-500 opacity-60 flex items-center justify-between cursor-not-allowed">
-              <span>Light Mode</span>
-              <span className="text-[10px] uppercase">Yakında</span>
+          </div>
+          <div className="mt-4 space-y-4">
+            <fieldset>
+              <legend className="text-xs font-medium text-zinc-300 mb-2">Renk teması</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { value: "dark", label: "Koyu", description: "Düşük ışıkta rahat kullanım", Icon: Moon },
+                  { value: "light", label: "Açık", description: "Aydınlık ve net görünüm", Icon: Sun },
+                ] as const).map(({ value, label, description, Icon }) => {
+                  const selected = settings.theme === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => updateSettings({ theme: value as ThemeMode })}
+                      className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                        selected
+                          ? "border-teal-500 bg-teal-500/10"
+                          : "border-zinc-800 bg-zinc-950/40 hover:border-zinc-700"
+                      }`}
+                    >
+                      <span className={`rounded-lg p-2 ${selected ? "bg-teal-500/15 text-teal-400" : "bg-zinc-800 text-zinc-400"}`}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between text-sm font-medium text-zinc-100">
+                          {label}
+                          {selected && <Check className="h-4 w-4 text-teal-400" />}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-zinc-500">{description}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <fieldset>
+                <legend className="text-xs font-medium text-zinc-300 mb-2">Yazı boyutu</legend>
+                <div className="grid grid-cols-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-1">
+                  {([
+                    { value: "small", label: "Küçük", sample: "A" },
+                    { value: "medium", label: "Standart", sample: "A" },
+                    { value: "large", label: "Büyük", sample: "A" },
+                  ] as const).map(({ value, label, sample }) => {
+                    const selected = settings.fontSize === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => updateSettings({ fontSize: value as FontSize })}
+                        className={`rounded-md px-2 py-2 text-center transition-colors ${selected ? "bg-zinc-800 text-zinc-100 shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+                      >
+                        <span className={`block font-semibold ${value === "small" ? "text-xs" : value === "large" ? "text-lg" : "text-sm"}`}>{sample}</span>
+                        <span className="mt-0.5 block text-[11px]">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div>
+                <label htmlFor="font-family" className="mb-2 block text-xs font-medium text-zinc-300">Yazı tipi</label>
+                <div className="relative">
+                  <Type className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                  <select
+                    id="font-family"
+                    value={settings.fontFamily}
+                    onChange={(event) => updateSettings({ fontFamily: event.target.value as FontFamily })}
+                    className="w-full appearance-none rounded-lg border border-zinc-800 bg-zinc-950/40 py-2.5 pl-9 pr-3 text-sm text-zinc-100 focus:border-teal-500 focus:outline-none"
+                  >
+                    <option value="inter">Inter — modern ve sade</option>
+                    <option value="system">Sistem yazı tipi</option>
+                    <option value="serif">Serif — klasik</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-zinc-800/80 bg-zinc-950/30 p-3">
+              <p className="text-sm font-medium text-zinc-100">Önizleme</p>
+              <p className="mt-1 text-sm leading-relaxed text-zinc-400">
+                PersonalHub görünüm ayarları içeriklerin okunabilirliğini ve göz konforunu desteklemek için tüm sayfalarda uygulanır.
+              </p>
             </div>
           </div>
         </div>

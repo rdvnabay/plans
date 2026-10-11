@@ -1,18 +1,16 @@
-﻿version: "3.9"
-
 services:
-  postgres:
-    image: postgres:16-alpine
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: personalhub_db
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "1433:1433"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-phub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-phubsecret}
-      POSTGRES_DB: ${POSTGRES_DB:-personalhub}
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in your untracked .env file}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - sqldata:/var/opt/mssql
 
   redis:
     image: redis:7-alpine
@@ -20,7 +18,7 @@ services:
     restart: unless-stopped
     ports:
       - "6379:6379"
-    command: redis-server --requirepass ${REDIS_PASSWORD:-redissecret}
+    command: redis-server --requirepass ${REDIS_PASSWORD:?Set REDIS_PASSWORD in your untracked .env file}
 
 volumes:
-  pgdata:
+  sqldata:
