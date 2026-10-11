@@ -13,6 +13,7 @@ import {
   X
 } from "lucide-react";
 import { TechStudyModal } from "./components/TechStudyModal";
+import { confirmWithToast } from "../../shared/confirmWithToast";
 
 export const TechModulePage: React.FC = () => {
   const [selectedTag, setSelectedTag] = useState<string>("all");
@@ -341,8 +342,8 @@ export const TechModulePage: React.FC = () => {
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => {
-                              if (confirm(`"${topic.title}" konusunu silmek istiyor musunuz?`)) {
+                              onClick={async () => {
+                                if (await confirmWithToast(`"${topic.title}" konusunu silmek istiyor musunuz?`)) {
                                 deleteTopicMutation.mutate({
                                   phaseId: phase.id,
                                   topicId: topic.id,

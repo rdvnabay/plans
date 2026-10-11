@@ -1,6 +1,6 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { VocabularyCardDto } from "@personalhub/api-client";
-import { X, RotateCw, Check, Sparkles, Brain, ArrowRight } from "lucide-react";
+import { X, RotateCw, Check, Sparkles, Brain, ArrowRight, Volume2 } from "lucide-react";
 
 interface FlashcardReviewModalProps {
   cards: VocabularyCardDto[];
@@ -95,8 +95,26 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
           <div className="text-center space-y-2">
             {!isFlipped ? (
               <>
-                <div className="text-3xl font-extrabold text-white tracking-tight">
-                  {currentCard.word}
+                <div className="flex items-center justify-center gap-2">
+                  <div className="text-3xl font-extrabold text-white tracking-tight">
+                    {currentCard.word}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if ("speechSynthesis" in window) {
+                        window.speechSynthesis.cancel();
+                        const utterance = new SpeechSynthesisUtterance(currentCard.word);
+                        utterance.rate = 0.9;
+                        window.speechSynthesis.speak(utterance);
+                      }
+                    }}
+                    className="p-1.5 text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 rounded-lg transition-colors"
+                    title="Sesli Dinle"
+                  >
+                    <Volume2 className="w-5 h-5" />
+                  </button>
                 </div>
                 {currentCard.phonetic && (
                   <div className="text-xs font-mono text-indigo-400">

@@ -29,6 +29,7 @@ import { SportSessionModal } from "./components/SportSessionModal";
 import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
 import { SportsComparisonView } from "./components/SportsComparisonView";
+import { toast } from "sonner";
 import { Calendar as CalendarViewIcon, GitCompare } from "lucide-react";
 
 function fmt(minutes: number): string {
@@ -75,7 +76,9 @@ export const SportsModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       setIsSessionModalOpen(false);
+      toast.success("Spor antrenmanı başarıyla kaydedildi!");
     },
+    onError: () => toast.error("Antrenman kaydedilemedi."),
   });
 
   // Huawei Fit 3 Toplu İçe Aktarma
@@ -83,12 +86,15 @@ export const SportsModulePage: React.FC = () => {
     mutationFn: async (activities: HuaweiSportImportItem[]) => {
       return apiClient.importHuaweiSportActivities({ activities });
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       setIsHuaweiModalOpen(false);
+      const count = res?.count ?? res?.data?.length ?? 0;
+      toast.success(`${count} adet Huawei Fit 3 aktivitesi başarıyla aktarıldı!`);
     },
+    onError: () => toast.error("Huawei verileri aktarılırken hata oluştu."),
   });
 
   // Seans Silme
@@ -98,7 +104,9 @@ export const SportsModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      toast.success("Antrenman kaydı silindi.");
     },
+    onError: () => toast.error("Antrenman kaydı silinemedi."),
   });
 
   const summary = summaryData?.data;

@@ -14,6 +14,7 @@ import {
   FileText
 } from "lucide-react";
 import { IslamStudyModal } from "./components/IslamStudyModal";
+import { confirmWithToast } from "../../shared/confirmWithToast";
 
 export const IslamModulePage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -311,8 +312,8 @@ export const IslamModulePage: React.FC = () => {
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              onClick={() => {
-                                if (confirm(`"${topic.title}" konusunu silmek istiyor musunuz?`)) {
+                                onClick={async () => {
+                                  if (await confirmWithToast(`"${topic.title}" konusunu silmek istiyor musunuz?`)) {
                                   deleteTopicMutation.mutate({
                                     categoryId: cat.categoryId,
                                     topicId: topic.topicId,

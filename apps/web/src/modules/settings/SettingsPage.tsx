@@ -14,6 +14,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { apiClient } from "@personalhub/api-client";
+import { toast } from "sonner";
 
 export function SettingsPage() {
   const [downloadingJson, setDownloadingJson] = useState(false);
@@ -50,7 +51,7 @@ export function SettingsPage() {
 
   const requestNotificationPermission = async () => {
     if (!("Notification" in window)) {
-      alert("Tarayıcınız bildirim özelliğini desteklemiyor.");
+      toast.error("Tarayıcınız bildirim özelliğini desteklemiyor.");
       return;
     }
     const perm = await Notification.requestPermission();
@@ -224,9 +225,13 @@ export function SettingsPage() {
               <span className="text-zinc-500">Mimari Prensip:</span>
               <span className="text-zinc-200">Clean Architecture (DIP & SOLID)</span>
             </div>
+            <div className="flex items-center justify-between py-1 border-b border-zinc-800/80">
+              <span className="text-zinc-500">Veritabanı:</span>
+              <span className="text-emerald-400 font-medium">Microsoft SQL Server 2025</span>
+            </div>
             <div className="flex items-center justify-between py-1">
-              <span className="text-zinc-500">Depolama Modu:</span>
-              <span className="text-teal-400 font-medium">In-Memory (Geliştirme)</span>
+              <span className="text-zinc-500">ORM / Veri Katmanı:</span>
+              <span className="text-teal-400 font-medium">EF Core 10 (SQL Repositories)</span>
             </div>
           </div>
         </div>

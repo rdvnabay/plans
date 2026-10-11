@@ -21,6 +21,7 @@ import { TechModulePage } from "./modules/tech/TechModulePage";
 import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { GoalsPage } from "./modules/goals/GoalsPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
+import { Toaster } from "sonner";
 
 export default function App() {
   const location = useLocation();
@@ -125,6 +126,7 @@ export default function App() {
           </Routes>
         </div>
       </main>
+      <Toaster theme="dark" richColors position="top-right" closeButton />
     </div>
   );
 }

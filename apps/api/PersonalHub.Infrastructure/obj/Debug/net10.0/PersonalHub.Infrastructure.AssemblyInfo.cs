@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PersonalHub.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+63875407657a5df852aabea27d47e2f28a4174ce")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b69827ce6b82a758a64866dec3f55a6dedfce529")]
 [assembly: System.Reflection.AssemblyProductAttribute("PersonalHub.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PersonalHub.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

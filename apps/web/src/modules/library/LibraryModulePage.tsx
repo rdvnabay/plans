@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { ReadingSessionModal } from "./components/ReadingSessionModal";
 import { BookModal } from "./components/BookModal";
+import { toast } from "sonner";
+import { confirmWithToast } from "../../shared/confirmWithToast";
 
 // Önerilen sabit kategoriler — mevcut kitaplardan türetilen kategorilerle birleştirilir
 const SUGGESTED_CATEGORIES = [
@@ -67,7 +69,9 @@ export const LibraryModulePage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["library-summary"] });
       setSelectedBookForSession(null);
+      toast.success("Okuma seansı kaydedildi!");
     },
+    onError: () => toast.error("Seans kaydedilemedi."),
   });
 
   const saveBookMutation = useMutation({
@@ -99,17 +103,21 @@ export const LibraryModulePage: React.FC = () => {
         });
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ["library-summary"] });
       setBookModalState({ isOpen: false, editingBook: null });
+      toast.success(vars.id ? "Kitap güncellendi." : "Yeni kitap eklendi.");
     },
+    onError: () => toast.error("Kitap kaydedilemedi."),
   });
 
   const deleteBookMutation = useMutation({
     mutationFn: (id: string) => apiClient.deleteBook(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["library-summary"] });
+      toast.success("Kitap silindi.");
     },
+    onError: () => toast.error("Kitap silinemedi."),
   });
 
   const summary = libraryData?.data;
@@ -352,10 +360,8 @@ export const LibraryModulePage: React.FC = () => {
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => {
-                          if (
-                            confirm(`"${book.title}" kitabını silmek istiyor musunuz?`)
-                          ) {
+                        onClick={async () => {
+                          if (await confirmWithToast(`"${book.title}" kitabını silmek istiyor musunuz?`)) {
                             deleteBookMutation.mutate(book.id);
                           }
                         }}

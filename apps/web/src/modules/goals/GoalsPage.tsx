@@ -18,6 +18,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { apiClient, CreateGoalRequest, GoalDto } from "@personalhub/api-client";
+import { toast } from "sonner";
 
 const MODULE_OPTIONS = [
   { key: "exam", name: "Sınav Hazırlık", icon: GraduationCap, color: "#f59e0b" },
@@ -58,7 +59,9 @@ export function GoalsPage() {
       setIsModalOpen(false);
       setTitle("");
       setTargetHours(5);
+      toast.success("Yeni hedef başarıyla oluşturuldu!");
     },
+    onError: () => toast.error("Hedef oluşturulamadı."),
   });
 
   const deleteMutation = useMutation({
@@ -66,7 +69,9 @@ export function GoalsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      toast.success("Hedef silindi.");
     },
+    onError: () => toast.error("Hedef silinemedi."),
   });
 
   const handleSubmit = (e: React.FormEvent) => {

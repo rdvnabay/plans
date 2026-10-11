@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Play, Pause, Square, CheckCircle2, Calculator, Timer, X } from "lucide-react";
+import { toast } from "sonner";
 
 interface StudyTimerProps {
   topicId: string;
@@ -79,7 +80,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
       });
     } catch (err) {
       console.error("Failed to save study session:", err);
-      alert("Net kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
+      toast.error("Net kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
     } finally {
       setIsSubmitting(false);
     }

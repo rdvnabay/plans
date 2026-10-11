@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { FlashcardReviewModal } from "./components/FlashcardReviewModal";
 import { WordModal } from "./components/WordModal";
+import { toast } from "sonner";
+import { confirmWithToast } from "../../shared/confirmWithToast";
 
 export const LanguageModulePage: React.FC = () => {
   const [selectedLang, setSelectedLang] = useState<string>("en");
@@ -28,6 +30,26 @@ export const LanguageModulePage: React.FC = () => {
     isOpen: false,
     editingCard: null,
   });
+
+  const speakText = (text: string, langCode: string = "en") => {
+    if (!("speechSynthesis" in window)) {
+      toast.error("Tarayıcınız ses sentezini (Web Speech API) desteklemiyor.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const langMap: Record<string, string> = {
+      en: "en-US",
+      de: "de-DE",
+      es: "es-ES",
+      fr: "fr-FR",
+      ar: "ar-SA",
+      tr: "tr-TR",
+    };
+    utterance.lang = langMap[langCode] || "en-US";
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  };
 
   const queryClient = useQueryClient();
 
@@ -59,7 +81,9 @@ export const LanguageModulePage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["language-cards", selectedLang] });
       queryClient.invalidateQueries({ queryKey: ["language-profiles"] });
+      toast.success("Kelime tekrarı kaydedildi!");
     },
+    onError: () => toast.error("Tekrar kaydedilemedi."),
   });
 
   const saveWordMutation = useMutation({
@@ -88,11 +112,13 @@ export const LanguageModulePage: React.FC = () => {
         });
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ["language-cards", selectedLang] });
       queryClient.invalidateQueries({ queryKey: ["language-profiles"] });
       setWordModalState({ isOpen: false, editingCard: null });
+      toast.success(vars.id ? "Kelime güncellendi." : "Yeni kelime eklendi.");
     },
+    onError: () => toast.error("Kelime kaydedilemedi."),
   });
 
   const deleteCardMutation = useMutation({
@@ -100,7 +126,9 @@ export const LanguageModulePage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["language-cards", selectedLang] });
       queryClient.invalidateQueries({ queryKey: ["language-profiles"] });
+      toast.success("Kelime silindi.");
     },
+    onError: () => toast.error("Kelime silinemedi."),
   });
 
   return (
@@ -218,11 +246,22 @@ export const LanguageModulePage: React.FC = () => {
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h4 className="font-semibold text-sm text-white">{card.word}</h4>
-                    {card.phonetic && (
-                      <span className="text-[11px] text-zinc-500 font-mono block">{card.phonetic}</span>
-                    )}
+                  <div className="flex items-center gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="font-semibold text-sm text-white">{card.word}</h4>
+                        <button
+                          onClick={() => speakText(card.word, selectedLang)}
+                          className="p-1 text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 rounded transition-colors"
+                          title="Telaffuz Et (Sesli Dinle)"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      {card.phonetic && (
+                        <span className="text-[11px] text-zinc-500 font-mono block">{card.phonetic}</span>
+                      )}
+                    </div>
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
@@ -233,8 +272,8 @@ export const LanguageModulePage: React.FC = () => {
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
-                      onClick={() => {
-                        if (confirm(`"${card.word}" kartını silmek istiyor musunuz?`)) {
+                      onClick={async () => {
+                        if (await confirmWithToast(`"${card.word}" kartını silmek istiyor musunuz?`)) {
                           deleteCardMutation.mutate(card.id);
                         }
                       }}

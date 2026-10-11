@@ -32,6 +32,8 @@ import {
   Legend
 } from "recharts";
 import { StudyTimerModal } from "./components/StudyTimerModal";
+import { toast } from "sonner";
+import { confirmWithToast } from "../../shared/confirmWithToast";
 
 export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
@@ -97,6 +99,10 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
       setActiveSessionTopic(null);
+      toast.success("Çalışma seansı ve net başarıyla kaydedildi!");
+    },
+    onError: () => {
+      toast.error("Seans kaydedilirken bir hata oluştu.");
     },
   });
 
@@ -107,7 +113,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
       setIsAddSubjectOpen(false);
       setSubjectNameInput("");
+      toast.success("Yeni ders başarıyla eklendi.");
     },
+    onError: () => toast.error("Ders eklenemedi."),
   });
 
   const updateSubjectMutation = useMutation({
@@ -117,7 +125,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
       setEditingSubject(null);
       setSubjectNameInput("");
+      toast.success("Ders adı güncellendi.");
     },
+    onError: () => toast.error("Ders güncellenemedi."),
   });
 
   const deleteSubjectMutation = useMutation({
@@ -126,7 +136,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
+      toast.success("Ders ve ilişkili konuları silindi.");
     },
+    onError: () => toast.error("Ders silinemedi."),
   });
 
   // Konu CRUD
@@ -139,7 +151,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
       setActiveSubjectForTopic(null);
       setTopicNameInput("");
+      toast.success("Konu başarıyla eklendi.");
     },
+    onError: () => toast.error("Konu eklenemedi."),
   });
 
   const updateTopicMutation = useMutation({
@@ -151,7 +165,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
       setEditingTopic(null);
       setTopicNameInput("");
+      toast.success("Konu güncellendi.");
     },
+    onError: () => toast.error("Konu güncellenemedi."),
   });
 
   const deleteTopicMutation = useMutation({
@@ -161,7 +177,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
+      toast.success("Konu silindi.");
     },
+    onError: () => toast.error("Konu silinemedi."),
   });
 
   const subjects = curriculumData?.data || [];
@@ -641,8 +659,8 @@ export const ExamModulePage: React.FC = () => {
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => {
-                              if (confirm(`"${subject.name}" dersini ve tüm konularını silmek istiyor musunuz?`)) {
+                            onClick={async () => {
+                              if (await confirmWithToast(`"${subject.name}" dersini ve tüm konularını silmek istiyor musunuz?`)) {
                                 deleteSubjectMutation.mutate(subject.id);
                               }
                             }}
@@ -748,8 +766,8 @@ export const ExamModulePage: React.FC = () => {
                                     <Edit2 className="w-3 h-3" />
                                   </button>
                                   <button
-                                    onClick={() => {
-                                      if (confirm(`"${topic.name}" konusunu silmek istiyor musunuz?`)) {
+                                      onClick={async () => {
+                                        if (await confirmWithToast(`"${topic.name}" konusunu silmek istiyor musunuz?`)) {
                                         deleteTopicMutation.mutate({ subjectId: subject.id, topicId: topic.id });
                                       }
                                     }}
