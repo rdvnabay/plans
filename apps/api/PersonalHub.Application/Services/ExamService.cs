@@ -2,6 +2,7 @@ using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Services;
 
@@ -9,11 +10,15 @@ public class ExamService : IExamService
 {
     private readonly IStudySessionRepository _sessionRepository;
     private readonly IExamRepository _examRepository;
+    private readonly TimeProvider _timeProvider;
+    private readonly IUserTimeZoneProvider _timeZoneProvider;
 
-    public ExamService(IStudySessionRepository sessionRepository, IExamRepository examRepository)
+    public ExamService(IStudySessionRepository sessionRepository, IExamRepository examRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
     {
         _sessionRepository = sessionRepository;
         _examRepository = examRepository;
+        _timeProvider = timeProvider;
+        _timeZoneProvider = timeZoneProvider;
     }
 
     public async Task<IEnumerable<ExamSubject>> GetCurriculumAsync(ExamType examType, CancellationToken cancellationToken = default)
@@ -105,7 +110,8 @@ public class ExamService : IExamService
             .Where(s => s.ModuleType == ModuleType.Exam && examTopicIds.Contains(s.SubjectId))
             .ToList();
 
-        var now = DateTime.UtcNow;
+        var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(userId, cancellationToken);
+        var now = PersonalHubTime.LocalNow(_timeProvider, timeZoneId);
         DateTime startDate = timeframe.ToLowerInvariant() switch
         {
             "daily" => now.Date.AddDays(-6),      // Son 7 gün
@@ -115,7 +121,7 @@ public class ExamService : IExamService
             _ => now.Date.AddDays(-6)
         };
 
-        var filteredSessions = allSessions.Where(s => s.CreatedAt >= startDate).ToList();
+        var filteredSessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) >= startDate).ToList();
         double wrongRatio = examType == ExamType.Lgs ? 3.0 : 4.0;
 
         // Zaman çizelgesi gruplaması (daily, weekly, monthly, yearly)
@@ -126,7 +132,7 @@ public class ExamService : IExamService
             for (int i = 6; i >= 0; i--)
             {
                 var targetDate = now.Date.AddDays(-i);
-                var daySessions = filteredSessions.Where(s => s.CreatedAt.Date == targetDate).ToList();
+                var daySessions = filteredSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == targetDate).ToList();
                 int dayCorrect = daySessions.Sum(s => s.CorrectCount ?? 0);
                 int dayIncorrect = daySessions.Sum(s => s.IncorrectCount ?? 0);
                 int dayTotalQ = daySessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
@@ -143,7 +149,7 @@ public class ExamService : IExamService
             {
                 var weekStart = now.Date.AddDays(-((i + 1) * 7));
                 var weekEnd = now.Date.AddDays(-(i * 7));
-                var weekSessions = filteredSessions.Where(s => s.CreatedAt.Date >= weekStart && s.CreatedAt.Date < weekEnd).ToList();
+                var weekSessions = filteredSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) >= weekStart && PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) < weekEnd).ToList();
                 int weekCorrect = weekSessions.Sum(s => s.CorrectCount ?? 0);
                 int weekIncorrect = weekSessions.Sum(s => s.IncorrectCount ?? 0);
                 int weekTotalQ = weekSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
@@ -159,7 +165,11 @@ public class ExamService : IExamService
             for (int i = 5; i >= 0; i--)
             {
                 var targetMonth = now.AddMonths(-i);
-                var monthSessions = filteredSessions.Where(s => s.CreatedAt.Year == targetMonth.Year && s.CreatedAt.Month == targetMonth.Month).ToList();
+                var monthSessions = filteredSessions.Where(s =>
+                {
+                    var localDate = PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId);
+                    return localDate.Year == targetMonth.Year && localDate.Month == targetMonth.Month;
+                }).ToList();
                 int monthCorrect = monthSessions.Sum(s => s.CorrectCount ?? 0);
                 int monthIncorrect = monthSessions.Sum(s => s.IncorrectCount ?? 0);
                 int monthTotalQ = monthSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));
@@ -175,7 +185,11 @@ public class ExamService : IExamService
             for (int i = 11; i >= 0; i--)
             {
                 var targetMonth = now.AddMonths(-i);
-                var monthSessions = filteredSessions.Where(s => s.CreatedAt.Year == targetMonth.Year && s.CreatedAt.Month == targetMonth.Month).ToList();
+                var monthSessions = filteredSessions.Where(s =>
+                {
+                    var localDate = PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId);
+                    return localDate.Year == targetMonth.Year && localDate.Month == targetMonth.Month;
+                }).ToList();
                 int mCorrect = monthSessions.Sum(s => s.CorrectCount ?? 0);
                 int mIncorrect = monthSessions.Sum(s => s.IncorrectCount ?? 0);
                 int mTotalQ = monthSessions.Sum(s => s.TotalCount ?? (s.CorrectCount ?? 0 + (s.IncorrectCount ?? 0)));

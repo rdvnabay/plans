@@ -2,10 +2,11 @@ using System.Globalization;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Sports;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 
-public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportRepository)
+public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
 {
     private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
 
@@ -15,13 +16,14 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
     {
         var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
         var timeframe = query.Timeframe.Trim().ToLowerInvariant();
-        var now = DateTime.UtcNow;
+        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
+        var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
         var periods = timeframe switch
         {
-            "daily" => GetDailyPeriods(sessions, now),
-            "weekly" => GetWeeklyPeriods(sessions, now),
-            "monthly" => GetMonthlyPeriods(sessions, now),
-            _ => GetYearlyPeriods(sessions, now)
+            "daily" => GetDailyPeriods(sessions, now, timeZoneId),
+            "weekly" => GetWeeklyPeriods(sessions, now, timeZoneId),
+            "monthly" => GetMonthlyPeriods(sessions, now, timeZoneId),
+            _ => GetYearlyPeriods(sessions, now, timeZoneId)
         };
 
         var totalMinutes = sessions.Sum(session => session.DurationMinutes);
@@ -44,11 +46,11 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
             branchBreakdown);
     }
 
-    private static List<SportPeriodStatDto> GetDailyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now) =>
+    private static List<SportPeriodStatDto> GetDailyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now, string timeZoneId) =>
         Enumerable.Range(0, 14).Select(offset =>
         {
             var date = now.Date.AddDays(-offset);
-            var periodSessions = sessions.Where(session => session.SessionDate.Date == date).ToList();
+            var periodSessions = sessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) == date).ToList();
             var label = offset switch
             {
                 0 => "Bugün",
@@ -58,12 +60,12 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
             return ToPeriod(label, date.ToString("yyyy-MM-dd"), periodSessions);
         }).ToList();
 
-    private static List<SportPeriodStatDto> GetWeeklyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now) =>
+    private static List<SportPeriodStatDto> GetWeeklyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now, string timeZoneId) =>
         Enumerable.Range(0, 8).Select(offset =>
         {
             var weekStart = StartOfWeek(now).AddDays(-7 * offset);
             var weekEnd = weekStart.AddDays(7);
-            var periodSessions = sessions.Where(session => session.SessionDate >= weekStart && session.SessionDate < weekEnd).ToList();
+            var periodSessions = sessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) >= weekStart && PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) < weekEnd).ToList();
             var label = offset switch
             {
                 0 => "Bu Hafta",
@@ -73,21 +75,21 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
             return ToPeriod(label, $"{weekStart:dd MMM} - {weekEnd.AddDays(-1):dd MMM}", periodSessions);
         }).ToList();
 
-    private static List<SportPeriodStatDto> GetMonthlyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now) =>
+    private static List<SportPeriodStatDto> GetMonthlyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now, string timeZoneId) =>
         Enumerable.Range(0, 6).Select(offset =>
         {
             var monthStart = new DateTime(now.Year, now.Month, 1).AddMonths(-offset);
             var monthEnd = monthStart.AddMonths(1);
-            var periodSessions = sessions.Where(session => session.SessionDate >= monthStart && session.SessionDate < monthEnd).ToList();
+            var periodSessions = sessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) >= monthStart && PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) < monthEnd).ToList();
             return ToPeriod(monthStart.ToString("MMMM yyyy", TurkishCulture),
                 $"{monthStart:dd MMM} - {monthEnd.AddDays(-1):dd MMM}", periodSessions);
         }).ToList();
 
-    private static List<SportPeriodStatDto> GetYearlyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now) =>
+    private static List<SportPeriodStatDto> GetYearlyPeriods(List<Domain.Entities.SportSession> sessions, DateTime now, string timeZoneId) =>
         Enumerable.Range(0, 3).Select(offset =>
         {
             var year = now.Year - offset;
-            var periodSessions = sessions.Where(session => session.SessionDate.Year == year).ToList();
+            var periodSessions = sessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId).Year == year).ToList();
             return ToPeriod(year.ToString(), $"{year} Yılı", periodSessions);
         }).ToList();
 

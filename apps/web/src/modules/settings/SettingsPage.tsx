@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Settings,
   Download,
@@ -18,9 +18,22 @@ import { toast } from "sonner";
 import { useAppearance, type FontFamily, type FontSize, type ThemeMode } from "../../shared/AppearanceContext";
 
 export function SettingsPage() {
+  const queryClient = useQueryClient();
   const { settings, updateSettings } = useAppearance();
   const [downloadingJson, setDownloadingJson] = useState(false);
   const [selectedModule, setSelectedModule] = useState<string>("");
+  const { data: preferences } = useQuery({
+    queryKey: ["user-preferences"],
+    queryFn: () => apiClient.getUserPreferences().then(response => response.data),
+  });
+  const timeZoneMutation = useMutation({
+    mutationFn: (timeZoneId: string) => apiClient.updateTimeZone(timeZoneId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries();
+      toast.success("Saat dilimi tercihi kaydedildi.");
+    },
+    onError: error => toast.error(error instanceof Error ? error.message : "Tercih kaydedilemedi."),
+  });
 
   const { data: exportData, isLoading } = useQuery({
     queryKey: ["export-stats"],
@@ -186,6 +199,31 @@ export function SettingsPage() {
         {/* 3. Görsel & Tema */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
+            <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20"><span aria-hidden="true">◷</span></div>
+            <h3 className="text-sm font-semibold text-white">Saat Dilimi</h3>
+          </div>
+          <p className="text-xs text-zinc-400 mb-4 leading-relaxed">Günlük ve haftalık ilerleme, bu saat dilimine göre hesaplanır.</p>
+          <label htmlFor="time-zone" className="mb-1.5 block text-xs font-medium text-zinc-300">Hesap saat dilimi</label>
+          <select
+            id="time-zone"
+            value={preferences?.timeZoneId ?? "Europe/Istanbul"}
+            disabled={!preferences || timeZoneMutation.isPending || apiClient.isGuestSession()}
+            onChange={event => timeZoneMutation.mutate(event.target.value)}
+            className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2.5 text-sm text-zinc-100 focus:border-teal-500 focus:outline-none disabled:opacity-60"
+          >
+            <option value="Europe/Istanbul">İstanbul (UTC+03:00)</option>
+            <option value="UTC">UTC</option>
+            <option value="Europe/London">Londra</option>
+            <option value="Europe/Berlin">Berlin</option>
+            <option value="America/New_York">New York</option>
+            <option value="Asia/Tokyo">Tokyo</option>
+          </select>
+          {apiClient.isGuestSession() && <p className="mt-2 text-[11px] text-zinc-500">Misafir oturumunda bu tercih salt okunurdur.</p>}
+        </div>
+
+        {/* 4. Görsel & Tema */}
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+          <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Palette className="w-4 h-4" />
             </div>
@@ -284,7 +322,7 @@ export function SettingsPage() {
           </div>
         </div>
 
-        {/* 4. Sistem & Depolama Bilgisi */}
+        {/* 5. Sistem & Depolama Bilgisi */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">

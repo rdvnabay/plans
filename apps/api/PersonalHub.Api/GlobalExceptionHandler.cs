@@ -1,6 +1,7 @@
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Diagnostics;
+using PersonalHub.Api.Observability;
 using Microsoft.AspNetCore.Mvc;
 
 namespace PersonalHub.Api;
@@ -24,9 +25,9 @@ public sealed class GlobalExceptionHandler(
         };
 
         if (status >= StatusCodes.Status500InternalServerError)
-            logger.LogError(exception, "İşlenmeyen API hatası. TraceId: {TraceId}", httpContext.TraceIdentifier);
+            logger.LogError(exception, "İşlenmeyen API hatası. TraceId: {TraceId}", RequestTraceId.Get(httpContext));
         else
-            logger.LogInformation(exception, "İstek {StatusCode} ile tamamlandı. TraceId: {TraceId}", status, httpContext.TraceIdentifier);
+            logger.LogInformation(exception, "İstek {StatusCode} ile tamamlandı. TraceId: {TraceId}", status, RequestTraceId.Get(httpContext));
 
         httpContext.Response.StatusCode = status;
 
@@ -48,7 +49,7 @@ public sealed class GlobalExceptionHandler(
                 Instance = httpContext.Request.Path
             };
 
-        problem.Extensions["traceId"] = httpContext.TraceIdentifier;
+        problem.Extensions["traceId"] = RequestTraceId.Get(httpContext);
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,

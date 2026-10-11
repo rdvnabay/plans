@@ -540,6 +540,17 @@ class ApiClient {
     return response.json() as Promise<{ guestEnabled: boolean }>;
   }
 
+  async getUserPreferences(): Promise<{ data: { timeZoneId: string } }> {
+    return this.request<{ data: { timeZoneId: string } }>("/api/v1/user-preferences");
+  }
+
+  async updateTimeZone(timeZoneId: string): Promise<{ data: { timeZoneId: string } }> {
+    return this.request<{ data: { timeZoneId: string } }>("/api/v1/user-preferences/time-zone", {
+      method: "PUT",
+      body: JSON.stringify({ timeZoneId }),
+    });
+  }
+
   clearAuthentication(): void {
     this.clearStoredCredentials();
     window.dispatchEvent(new Event("personalhub-auth-expired"));

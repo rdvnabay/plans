@@ -2,6 +2,7 @@ using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Services;
 
@@ -9,11 +10,13 @@ public class LanguageService : ILanguageService
 {
     private readonly ILanguageRepository _languageRepository;
     private readonly IStudySessionRepository _sessionRepository;
+    private readonly TimeProvider _timeProvider;
 
-    public LanguageService(ILanguageRepository languageRepository, IStudySessionRepository sessionRepository)
+    public LanguageService(ILanguageRepository languageRepository, IStudySessionRepository sessionRepository, TimeProvider timeProvider)
     {
         _languageRepository = languageRepository;
         _sessionRepository = sessionRepository;
+        _timeProvider = timeProvider;
     }
 
     public async Task<IEnumerable<LanguageProfileDto>> GetProfilesAsync(string userId, CancellationToken cancellationToken = default)
@@ -28,7 +31,7 @@ public class LanguageService : ILanguageService
         foreach (var p in profiles)
         {
             var cards = (await _languageRepository.GetCardsByLanguageAsync(userId, p.LanguageCode, cancellationToken)).ToList();
-            int dueCount = cards.Count(c => c.NextReviewAt <= DateTime.UtcNow);
+            int dueCount = cards.Count(c => c.NextReviewAt <= _timeProvider.GetUtcNow().UtcDateTime);
             int studyMins = allSessions.Where(s => s.SubjectId == p.LanguageCode).Sum(s => s.DurationMinutes);
 
             result.Add(new LanguageProfileDto(
@@ -53,7 +56,7 @@ public class LanguageService : ILanguageService
     public async Task<IEnumerable<VocabularyCardDto>> GetCardsAsync(string userId, string languageCode, CancellationToken cancellationToken = default)
     {
         var cards = await _languageRepository.GetCardsByLanguageAsync(userId, languageCode, cancellationToken);
-        var now = DateTime.UtcNow;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
 
         return cards.Select(c => new VocabularyCardDto(
             c.Id,
@@ -86,7 +89,7 @@ public class LanguageService : ILanguageService
             Meaning = request.Meaning,
             ExampleSentence = request.ExampleSentence,
             Phonetic = request.Phonetic,
-            NextReviewAt = DateTime.UtcNow // Yeni kelime hemen tekrara hazır
+            NextReviewAt = _timeProvider.GetUtcNow().UtcDateTime // Yeni kelime hemen tekrara hazır
         };
 
         await _languageRepository.AddCardAsync(card, cancellationToken);
@@ -129,7 +132,7 @@ public class LanguageService : ILanguageService
         }
 
         card.EasinessFactor = Math.Max(1.3, card.EasinessFactor + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
-        card.NextReviewAt = DateTime.UtcNow.AddDays(card.IntervalDays);
+        card.NextReviewAt = _timeProvider.GetUtcNow().UtcDateTime.AddDays(card.IntervalDays);
 
         await _languageRepository.UpdateCardAsync(card, cancellationToken);
 
@@ -144,7 +147,7 @@ public class LanguageService : ILanguageService
             card.IntervalDays,
             card.Repetitions,
             card.NextReviewAt,
-            card.NextReviewAt <= DateTime.UtcNow
+            card.NextReviewAt <= _timeProvider.GetUtcNow().UtcDateTime
         );
     }
 
@@ -171,7 +174,7 @@ public class LanguageService : ILanguageService
             card.IntervalDays,
             card.Repetitions,
             card.NextReviewAt,
-            card.NextReviewAt <= DateTime.UtcNow
+            card.NextReviewAt <= _timeProvider.GetUtcNow().UtcDateTime
         );
     }
 

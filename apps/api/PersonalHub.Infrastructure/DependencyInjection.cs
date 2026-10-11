@@ -17,6 +17,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
         services.AddDbContext<PersonalHubDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<ITransactionRunner, EfTransactionRunner>();
+        services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
 
         services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
         services.AddScoped<IExamRepository, SqlExamRepository>();

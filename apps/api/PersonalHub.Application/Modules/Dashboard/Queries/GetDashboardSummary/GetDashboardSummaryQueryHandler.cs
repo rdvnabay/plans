@@ -2,16 +2,22 @@ using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 
 public sealed class GetDashboardSummaryQueryHandler
 {
     private readonly IStudySessionRepository _sessionRepository;
+    private readonly TimeProvider _timeProvider;
 
-    public GetDashboardSummaryQueryHandler(IStudySessionRepository sessionRepository)
+    private readonly IUserTimeZoneProvider _timeZoneProvider;
+
+    public GetDashboardSummaryQueryHandler(IStudySessionRepository sessionRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
     {
         _sessionRepository = sessionRepository;
+        _timeProvider = timeProvider;
+        _timeZoneProvider = timeZoneProvider;
     }
 
     public async Task<DashboardSummaryDto> HandleAsync(
@@ -19,21 +25,21 @@ public sealed class GetDashboardSummaryQueryHandler
         CancellationToken cancellationToken = default)
     {
         var allSessions = (await _sessionRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
-        var now = DateTime.UtcNow;
-        var today = now.Date;
+        var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
+        var today = PersonalHubTime.LocalNow(_timeProvider, timeZoneId).Date;
 
         int totalMinutesOverall = allSessions.Sum(s => s.DurationMinutes);
         int totalSessionsOverall = allSessions.Count;
 
-        var todaySessions = allSessions.Where(s => s.CreatedAt.Date == today).ToList();
+        var todaySessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == today).ToList();
         int todayMinutes = todaySessions.Sum(s => s.DurationMinutes);
 
         var weekStartDate = today.AddDays(-6);
-        var weekSessions = allSessions.Where(s => s.CreatedAt.Date >= weekStartDate).ToList();
+        var weekSessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) >= weekStartDate).ToList();
         int currentWeekMinutes = weekSessions.Sum(s => s.DurationMinutes);
 
         int streakDays = 0;
-        var activityDates = allSessions.Select(s => s.CreatedAt.Date).Distinct().OrderByDescending(d => d).ToHashSet();
+        var activityDates = allSessions.Select(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId)).Distinct().OrderByDescending(d => d).ToHashSet();
 
         var checkDate = today;
         if (!activityDates.Contains(checkDate))
@@ -83,7 +89,7 @@ public sealed class GetDashboardSummaryQueryHandler
         for (int offset = 6; offset >= 0; offset--)
         {
             var date = today.AddDays(-offset);
-            var daySessions = allSessions.Where(s => s.CreatedAt.Date == date).ToList();
+            var daySessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == date).ToList();
             int minutes = daySessions.Sum(s => s.DurationMinutes);
 
             last7DaysTrend.Add(new DailyActivityDistributionDto(

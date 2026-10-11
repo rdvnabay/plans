@@ -1,6 +1,7 @@
 using PersonalHub.Application.DTOs;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Goals;
 
@@ -17,18 +18,18 @@ internal static class GoalProgressProjection
             ["tech"] = ModuleType.Tech
         };
 
-    public static GoalDto ToDto(Goal goal, IReadOnlyCollection<StudySession> sessions)
+    public static GoalDto ToDto(Goal goal, IReadOnlyCollection<StudySession> sessions, TimeProvider timeProvider, string timeZoneId)
     {
-        var now = DateTime.UtcNow;
+        var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
         var periodStart = goal.PeriodType == "monthly"
             ? new DateTime(now.Year, now.Month, 1)
-            : now.AddDays(-(int)now.DayOfWeek);
+            : now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
 
         var moduleType = ModuleTypes.GetValueOrDefault(goal.ModuleKey);
         var currentMinutes = sessions
             .Where(session => session.UserId == goal.UserId &&
                 session.ModuleType == moduleType &&
-                session.CreatedAt >= periodStart)
+                PersonalHubTime.LocalDate(session.CreatedAt, timeZoneId) >= periodStart)
             .Sum(session => session.DurationMinutes);
 
         var progressPercent = goal.TargetMinutes > 0

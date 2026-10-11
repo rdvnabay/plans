@@ -2,6 +2,7 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using PersonalHub.Api.Observability;
 
 namespace PersonalHub.Api;
 
@@ -49,7 +50,7 @@ public sealed class FluentValidationFilter(IServiceProvider serviceProvider) : I
             Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
             Instance = context.HttpContext.Request.Path
         };
-        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+        problem.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
 
         context.Result = new ObjectResult(problem)
         {

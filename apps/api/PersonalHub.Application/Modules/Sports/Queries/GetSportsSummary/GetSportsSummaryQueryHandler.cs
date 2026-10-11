@@ -1,19 +1,21 @@
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
 
-public sealed class GetSportsSummaryQueryHandler(ISportRepository sportRepository)
+public sealed class GetSportsSummaryQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
 {
     public async Task<SportsSummaryDto> HandleAsync(GetSportsSummaryQuery query, CancellationToken cancellationToken = default)
     {
         var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
         var records = await sportRepository.GetRecordsAsync(query.UserId, cancellationToken);
         var totalMinutes = sessions.Sum(session => session.DurationMinutes);
-        var today = DateTime.UtcNow.Date;
-        var weekStart = today.AddDays(-(int)today.DayOfWeek + (int)DayOfWeek.Monday);
-        var weekMinutes = sessions.Where(session => session.SessionDate >= weekStart).Sum(session => session.DurationMinutes);
+        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
+        var today = PersonalHubTime.LocalNow(timeProvider, timeZoneId).Date;
+        var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        var weekMinutes = sessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) >= weekStart).Sum(session => session.DurationMinutes);
 
         var branchBreakdown = sessions.GroupBy(session => session.Branch)
             .Select(group => new BranchStatDto(
@@ -24,7 +26,7 @@ public sealed class GetSportsSummaryQueryHandler(ISportRepository sportRepositor
             .OrderByDescending(branch => branch.TotalMinutes)
             .ToList();
 
-        var activityDates = sessions.Select(session => session.SessionDate.Date).ToHashSet();
+        var activityDates = sessions.Select(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId)).ToHashSet();
         var checkDate = today;
         if (!activityDates.Contains(checkDate) && activityDates.Contains(checkDate.AddDays(-1)))
             checkDate = checkDate.AddDays(-1);
@@ -40,7 +42,7 @@ public sealed class GetSportsSummaryQueryHandler(ISportRepository sportRepositor
             .Select(offset => today.AddDays(offset - 13))
             .Select(date =>
             {
-                var daySessions = sessions.Where(session => session.SessionDate.Date == date).ToList();
+                var daySessions = sessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) == date).ToList();
                 return new DailyActivityDto(date.ToString("yyyy-MM-dd"),
                     daySessions.Sum(session => session.DurationMinutes), daySessions.Count);
             })

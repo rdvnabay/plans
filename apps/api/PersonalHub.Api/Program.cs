@@ -9,8 +9,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
 using System.Threading.RateLimiting;
+using PersonalHub.Api.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton(TimeProvider.System);
 
 var dataProtection = builder.Services
     .AddDataProtection()
@@ -44,7 +46,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
             context.ModelState,
             StatusCodes.Status400BadRequest);
         problem.Title = "İstek doğrulaması başarısız oldu.";
-        problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+        problem.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
 
         return new BadRequestObjectResult(problem)
         {
@@ -109,7 +111,8 @@ builder.Services.AddCors(options =>
         {
             policy.WithOrigins(allowedOrigins)
                   .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                  .WithHeaders("Content-Type", "Authorization", DevelopmentGuestAuthenticationHandler.HeaderName);
+                  .WithHeaders("Content-Type", "Authorization", DevelopmentGuestAuthenticationHandler.HeaderName)
+                  .WithExposedHeaders("X-Trace-Id");
         }
     });
 });
@@ -119,6 +122,7 @@ builder.Services.AddPersonalHubInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

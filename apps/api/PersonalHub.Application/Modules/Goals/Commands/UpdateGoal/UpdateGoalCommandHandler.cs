@@ -4,7 +4,7 @@ using PersonalHub.Application.Modules.Goals;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
 
-public sealed class UpdateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository)
+public sealed class UpdateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
 {
     public async Task<GoalDto> HandleAsync(UpdateGoalCommand command, CancellationToken cancellationToken = default)
     {
@@ -14,6 +14,7 @@ public sealed class UpdateGoalCommandHandler(IGoalRepository goalRepository, ISt
         await goalRepository.UpdateAsync(goal, cancellationToken);
 
         var sessions = await sessionRepository.GetAllAsync(command.UserId, cancellationToken);
-        return GoalProgressProjection.ToDto(goal, sessions.ToList());
+        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(command.UserId, cancellationToken);
+        return GoalProgressProjection.ToDto(goal, sessions.ToList(), timeProvider, timeZoneId);
     }
 }

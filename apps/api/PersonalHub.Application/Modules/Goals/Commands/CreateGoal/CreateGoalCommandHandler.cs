@@ -5,7 +5,7 @@ using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 
-public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository)
+public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
 {
     private static readonly IReadOnlyDictionary<string, string> ModuleNames = new Dictionary<string, string>
     {
@@ -30,6 +30,7 @@ public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, ISt
 
         await goalRepository.AddAsync(goal, cancellationToken);
         var sessions = await sessionRepository.GetAllAsync(command.UserId, cancellationToken);
-        return GoalProgressProjection.ToDto(goal, sessions.ToList());
+        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(command.UserId, cancellationToken);
+        return GoalProgressProjection.ToDto(goal, sessions.ToList(), timeProvider, timeZoneId);
     }
 }

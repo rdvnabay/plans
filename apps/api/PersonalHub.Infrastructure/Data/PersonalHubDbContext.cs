@@ -37,6 +37,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
         modelBuilder.Entity<PersonalHubUser>(entity =>
         {
             entity.ToTable("Users");
+            entity.Property(user => user.TimeZoneId).HasMaxLength(100).HasDefaultValue("Europe/Istanbul");
         });
 
         // StudySession

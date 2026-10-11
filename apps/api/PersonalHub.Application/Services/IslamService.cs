@@ -2,6 +2,7 @@ using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Services;
 
@@ -9,11 +10,17 @@ public class IslamService : IIslamService
 {
     private readonly IIslamRepository _islamRepository;
     private readonly IStudySessionRepository _sessionRepository;
+    private readonly TimeProvider _timeProvider;
+    private readonly ITransactionRunner _transactionRunner;
+    private readonly IUserTimeZoneProvider _timeZoneProvider;
 
-    public IslamService(IIslamRepository islamRepository, IStudySessionRepository sessionRepository)
+    public IslamService(IIslamRepository islamRepository, IStudySessionRepository sessionRepository, TimeProvider timeProvider, ITransactionRunner transactionRunner, IUserTimeZoneProvider timeZoneProvider)
     {
         _islamRepository = islamRepository;
         _sessionRepository = sessionRepository;
+        _timeProvider = timeProvider;
+        _transactionRunner = transactionRunner;
+        _timeZoneProvider = timeZoneProvider;
     }
 
     public async Task<IslamSummaryDto> GetSummaryAsync(string userId, CancellationToken cancellationToken = default)
@@ -30,7 +37,8 @@ public class IslamService : IIslamService
         var categoryProgresses = new List<IslamCategoryProgressDto>();
         var dueReviewTopics = new List<IslamTopicProgressDto>();
 
-        var now = DateTime.UtcNow;
+        var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(userId, cancellationToken);
+        var now = PersonalHubTime.LocalNow(_timeProvider, timeZoneId);
 
         foreach (var cat in categories)
         {
@@ -46,8 +54,8 @@ public class IslamService : IIslamService
                 int topicMins = sessions.Sum(s => s.DurationMinutes);
                 catTotalMins += topicMins;
 
-                DateTime? lastStudied = sessions.Any() ? sessions.Max(s => s.CreatedAt) : null;
-                int daysSince = lastStudied.HasValue ? (int)(now - lastStudied.Value).TotalDays : 999;
+                DateTime? lastStudied = sessions.Any() ? sessions.Max(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId)) : null;
+                int daysSince = lastStudied.HasValue ? (int)(now.Date - lastStudied.Value).TotalDays : 999;
 
                 // Spaced Repetition Kuralı: Çalışılmış ve üstünden 7 günden fazla geçmişse tekrar zamanı gelmiştir
                 bool needsReview = lastStudied.HasValue && daysSince >= 7;
@@ -126,19 +134,22 @@ public class IslamService : IIslamService
             Notes = request.Notes
         };
 
-        await _sessionRepository.AddAsync(session, cancellationToken);
-
-        if (!string.IsNullOrWhiteSpace(request.Notes))
+        await _transactionRunner.ExecuteAsync(async token =>
         {
-            await _islamRepository.AddNoteAsync(new IslamStudyNote
+            await _sessionRepository.AddAsync(session, token);
+
+            if (!string.IsNullOrWhiteSpace(request.Notes))
             {
-                UserId = userId,
-                TopicId = request.TopicId,
-                Title = $"{request.TopicTitle} - Çalışma Notu",
-                Content = request.Notes,
-                ReferenceSource = request.ReferenceSource
-            }, cancellationToken);
-        }
+                await _islamRepository.AddNoteAsync(new IslamStudyNote
+                {
+                    UserId = userId,
+                    TopicId = request.TopicId,
+                    Title = $"{request.TopicTitle} - Çalışma Notu",
+                    Content = request.Notes,
+                    ReferenceSource = request.ReferenceSource
+                }, token);
+            }
+        }, cancellationToken);
     }
 
     public async Task<IslamTopic> AddTopicAsync(string categoryId, string title, string description, int order, CancellationToken cancellationToken = default)

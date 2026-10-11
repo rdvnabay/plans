@@ -12,6 +12,7 @@ The solution already has a useful project split (`Domain`, `Application`, `Infra
 
 - **Caller-controlled ownership identity (first slice implemented):** controllers now derive IDs from authenticated Identity bearer-token claims; MVC controller endpoints use a fallback authorization policy, and `userId` query parameters were removed. Books, Goals, Sports, sessions, export, dashboard, and personal module routes use the current principal.
 - **Ownership constraints (partially implemented):** Language card mutations, Islam note deletion, Goal/Sport session lookup/delete, and Tech project delete are owner-scoped in repositories. Audit every remaining ID-based repository operation before calling multi-user isolation complete. Shared Tech progress remains global and needs a per-user progress model.
+- **Sprint 1 is still open:** the current guest option deliberately maps to shared `demo_user` data in Development/Testing. Do not use it as private multi-user storage. Tech progress ownership, first-admin bootstrap, remaining ID-based ownership audit, deployment auth configuration, and isolation regression coverage remain outstanding.
 
 #### Sprint 1 identity migration inventory (11 October 2026)
 
@@ -25,7 +26,7 @@ ASP.NET Core Identity first-party bearer auth is now configured with EF stores, 
 | Tech | Principal ID is used for projects/sessions; shared roadmap progress remains global | Add per-user topic/resource progress model; admin-only shared-content mutations |
 | Exams | Personal summary uses principal; subject/topic definitions are shared | CRUD is Administrator-only; define secure first-admin provisioning |
 
-Implementation gate: the initial vertical slice is in place, but multi-user rollout remains incomplete until the ownership audit, first-admin bootstrap, legacy `demo_user` data transfer, persistent production Data Protection keys, email verification/recovery, and cross-user regression coverage are addressed. `TransferLegacyDemoData.sql` and `GrantPersonalHubAdministrator.sql` are explicit one-time scripts and were not run; no existing user data was read or transferred.
+Implementation gate: the initial vertical slice is in place, but multi-user rollout remains incomplete until the ownership audit, first-admin bootstrap, legacy `demo_user` data transfer decision, persistent production Data Protection keys, email verification/recovery, and cross-user regression coverage are addressed. `TransferLegacyDemoData.sql` and `GrantPersonalHubAdministrator.sql` are explicit one-time scripts; database changes are tracked in the roadmap. Guest sessions share a single demo identity and can modify its data.
 
 ### High priority architecture and correctness
 
@@ -46,7 +47,8 @@ Implementation gate: the initial vertical slice is in place, but multi-user roll
 - **Cancellation tokens are inconsistent:** several services and repositories do not accept or forward cancellation tokens. Make the full HTTP-to-EF call chain cancellable.
 - **Queries materialize broad data sets:** analytics services often fetch all user records then group/filter in memory. Push filtering, aggregation, and projection into EF Core for growing datasets.
 - **Mapping is explicit but scattered:** direct DTO construction is easy to audit and adequate at current scale. Consolidate only repeated module-specific projections; do not add AutoMapper.
-- **Time rules are implicit:** `DateTime.UtcNow` is repeated and calendar/date grouping is based on server UTC. Inject `TimeProvider` and adopt explicit UTC instants versus user-local date boundaries as features are updated.
+- **Time rules (preference and migration complete):** stored instants remain UTC; Dashboard, exam analytics, goal periods, sports calendar/summary, and Islam review intervals use each account's IANA zone through `PersonalHubTime`. Settings can read/update the preference and `Europe/Istanbul` is the DB default. The `AddUserTimeZonePreference` migration is applied to the local DB and verified. Vocabulary due/SM-2 scheduling remains UTC.
+- **Cross-module write atomicity (first slice complete):** `ITransactionRunner`/EF implementation now encloses book progress + Activity + optional note; sport session + Activity + optional record; and Islam Activity + optional note. Extend the audit to any future multi-aggregate write paths; current repository `SaveChangesAsync` calls participate in the ambient context transaction.
 - **No backend tests were found in the inspected solution paths.** Add focused unit/integration coverage when the test project and database strategy are established; this review did not add or run tests.
 
 ## Changes made in this review
@@ -70,9 +72,10 @@ Implementation gate: the initial vertical slice is in place, but multi-user roll
 
 ## Recommended sequence
 
-1. Rehearse the generated EF migration on a clean database and complete a backup/schema comparison before adopting it for the existing database.
-2. Add authenticated identity and enforce user ownership in every repository predicate and mutation.
+1. Finish Sprint 1 ownership: move Tech progress to per-user records, audit all ID-based repository operations, and add isolation regression coverage.
+2. Complete deployment identity setup: first-admin bootstrap, production Data Protection/HTTPS settings, and account verification/recovery decisions.
 3. Define a shared Activity application port and an explicit transaction boundary for cross-module writes.
-4. Finish cancellation propagation and remove remaining endpoint-specific error handling; actual readiness health checks and validation Problem Details are now in place.
-5. Add focused tests and architecture checks, then optimize analytics queries with projections/aggregates.
-6. Introduce feature folders incrementally; avoid a large mechanical rewrite.
+4. Finish timezone standardization with a persisted user preference; current `Europe/Istanbul` behavior is the transitional default.
+5. Finish cancellation propagation and remove remaining endpoint-specific error handling; actual readiness health checks and validation Problem Details are now in place.
+6. Add focused tests and architecture checks, then optimize analytics queries with projections/aggregates.
+7. Introduce feature folders incrementally; avoid a large mechanical rewrite.

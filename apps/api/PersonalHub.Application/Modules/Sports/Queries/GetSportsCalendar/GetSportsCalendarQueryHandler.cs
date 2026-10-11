@@ -1,10 +1,11 @@
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Time;
 using PersonalHub.Application.Modules.Sports;
 
 namespace PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 
-public sealed class GetSportsCalendarQueryHandler(ISportRepository sportRepository)
+public sealed class GetSportsCalendarQueryHandler(ISportRepository sportRepository, IUserTimeZoneProvider timeZoneProvider)
 {
     public async Task<SportsCalendarResponse> HandleAsync(GetSportsCalendarQuery query, CancellationToken cancellationToken = default)
     {
@@ -12,14 +13,19 @@ public sealed class GetSportsCalendarQueryHandler(ISportRepository sportReposito
             throw new ArgumentOutOfRangeException(nameof(query.Month), "Month must be from 1 to 12.");
 
         var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
+        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var monthStart = new DateTime(query.Year, query.Month, 1);
         var monthEnd = monthStart.AddMonths(1);
-        var monthSessions = sessions.Where(session => session.SessionDate >= monthStart && session.SessionDate < monthEnd).ToList();
+        var monthSessions = sessions.Where(session =>
+        {
+            var localDate = PersonalHubTime.LocalDate(session.SessionDate, timeZoneId);
+            return localDate >= monthStart && localDate < monthEnd;
+        }).ToList();
         var days = Enumerable.Range(1, DateTime.DaysInMonth(query.Year, query.Month))
             .Select(dayNumber =>
             {
                 var date = new DateTime(query.Year, query.Month, dayNumber);
-                var daySessions = monthSessions.Where(session => session.SessionDate.Date == date)
+                var daySessions = monthSessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) == date)
                     .OrderBy(session => session.SessionDate).ToList();
                 return new SportsCalendarDayDto(
                     date.ToString("yyyy-MM-dd"),

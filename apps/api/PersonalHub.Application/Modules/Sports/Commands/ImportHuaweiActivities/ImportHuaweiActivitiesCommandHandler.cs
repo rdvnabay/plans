@@ -1,9 +1,13 @@
 using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 
 namespace PersonalHub.Application.Modules.Sports.Commands.ImportHuaweiActivities;
 
-public sealed class ImportHuaweiActivitiesCommandHandler(RecordSportSessionCommandHandler recordSessionHandler)
+public sealed class ImportHuaweiActivitiesCommandHandler(
+    RecordSportSessionCommandHandler recordSessionHandler,
+    ITransactionRunner transactionRunner,
+    TimeProvider timeProvider)
 {
     public async Task<List<SportSessionDto>> HandleAsync(
         ImportHuaweiActivitiesCommand command,
@@ -13,23 +17,26 @@ public sealed class ImportHuaweiActivitiesCommandHandler(RecordSportSessionComma
             throw new ArgumentException("At least one activity is required.", nameof(command));
 
         var imported = new List<SportSessionDto>(command.Request.Activities.Count);
-        foreach (var activity in command.Request.Activities)
+        await transactionRunner.ExecuteAsync(async token =>
         {
-            var duration = activity.DurationMinutes ??
-                (activity.DurationSeconds.HasValue ? Math.Max(1, activity.DurationSeconds.Value / 60) : 30);
-            var distance = activity.DistanceKm ??
-                (activity.DistanceMeters.HasValue ? Math.Round(activity.DistanceMeters.Value / 1000.0, 2) : null);
-            var request = new CreateSportSessionRequest(
-                NormalizeBranch(activity.ActivityType),
-                duration,
-                distance,
-                activity.Calories,
-                activity.Note ?? "Huawei Fit 3 Akıllı Saat Verisi",
-                activity.StartTime ?? DateTime.UtcNow);
+            foreach (var activity in command.Request.Activities)
+            {
+                var duration = activity.DurationMinutes ??
+                    (activity.DurationSeconds.HasValue ? Math.Max(1, activity.DurationSeconds.Value / 60) : 30);
+                var distance = activity.DistanceKm ??
+                    (activity.DistanceMeters.HasValue ? Math.Round(activity.DistanceMeters.Value / 1000.0, 2) : null);
+                var request = new CreateSportSessionRequest(
+                    NormalizeBranch(activity.ActivityType),
+                    duration,
+                    distance,
+                    activity.Calories,
+                    activity.Note ?? "Huawei Fit 3 Akıllı Saat Verisi",
+                    activity.StartTime ?? timeProvider.GetUtcNow().UtcDateTime);
 
-            imported.Add(await recordSessionHandler.HandleAsync(
-                new RecordSportSessionCommand(command.UserId, request), cancellationToken));
-        }
+                imported.Add(await recordSessionHandler.HandleAsync(
+                    new RecordSportSessionCommand(command.UserId, request), token));
+            }
+        }, cancellationToken);
 
         return imported;
     }
