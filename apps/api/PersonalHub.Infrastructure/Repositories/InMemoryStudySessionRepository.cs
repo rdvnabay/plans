@@ -20,21 +20,9 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.FromResult(result);
     }
 
-    public Task<StudySession?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        _sessions.TryGetValue(id, out var session);
-        return Task.FromResult(session);
-    }
-
     public Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
     {
         _sessions.TryAdd(session.Id, session);
-        return Task.CompletedTask;
-    }
-
-    public Task UpdateAsync(StudySession session, CancellationToken cancellationToken = default)
-    {
-        _sessions[session.Id] = session;
         return Task.CompletedTask;
     }
 

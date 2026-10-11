@@ -34,6 +34,16 @@ Development allows the Vite origins `http://localhost:3000`, `http://localhost:5
 - `GET /health/live` indicates that the API process is running.
 - `GET /health/ready` checks SQL Server connectivity and returns an unhealthy status when the database cannot be reached.
 
+## Authentication and existing local data
+
+- Register and sign in in the web app. The API exposes ASP.NET Core Identity's first-party bearer-token endpoints under `/api/v1/auth`; access and refresh tokens are held in the browser session storage.
+- In `Development` and `Testing` only, the sign-in screen also offers **Misafir olarak devam et**. Guest requests use the shared legacy `demo_user` identity, so guest sessions share and can modify the same demo data. The browser session flag is cleared on sign-out. Guest authentication is rejected in every other environment; it is intended only for local testing, not private per-user storage.
+- New account passwords require at least six characters. Character composition requirements (uppercase, lowercase, digit, or symbol) are disabled for now.
+- The API migration fallback policy requires an authenticated principal for controller endpoints. Personal data ownership comes from the token's user ID claim; callers cannot select another `userId` in the query string.
+- The existing `demo_user` data remains unchanged after migration and is not visible to a newly registered account until explicitly transferred. After registering the intended owner account, back up the database and review [`TransferLegacyDemoData.sql`](../apps/api/PersonalHub.Infrastructure/Data/Migrations/TransferLegacyDemoData.sql). Replace its email placeholder and run only if those legacy records belong to that account.
+- Shared curriculum and Tech roadmap mutation endpoints require the `Administrator` role. To grant it after registration, take a backup, review [`GrantPersonalHubAdministrator.sql`](../apps/api/PersonalHub.Infrastructure/Data/Migrations/GrantPersonalHubAdministrator.sql), replace the email placeholder, and run it once.
+- The current local DB already has both migrations applied. A clean database should use the migration command below. Production must configure persistent ASP.NET Core Data Protection keys, HTTPS, explicit CORS origins, and account recovery/email verification before public use.
+
 ## Database migrations
 
 Install the EF command-line tool at the solution's EF Core version once:
@@ -50,6 +60,8 @@ dotnet ef database update --project apps/api/PersonalHub.Infrastructure/Personal
 
 `PersonalHubDbContextFactory` reads Development settings, User Secrets, and environment variables without starting the web host. Development curriculum seeding runs after the schema exists.
 
-Do **not** run this command directly against the existing `PersonalHubDb`. A read-only schema inspection found 17 application tables, matching columns, four foreign keys, and the expected indexes, but no `__EFMigrationsHistory` table. Applying `InitialSchema` directly would try to create tables that already exist. No application data was read and no database changes were made during inspection. Before baseline adoption, take and verify a restorable backup, then use a reviewed procedure to record the existing schema as migrated. For a new empty database, the command above remains the normal setup path.
+Do **not** run this command directly against the existing `PersonalHubDb`. A read-only schema inspection found 17 application tables, matching columns, four foreign keys, and the expected indexes, but no `__EFMigrationsHistory` table. Applying `InitialSchema` directly would try to create tables that already exist. No application data was read and no database changes were made during inspection.
+
+The existing `PersonalHubDb` has both `InitialSchema` and `AddIdentityUsers` recorded. The EF migration command applies pending migrations on an existing adopted database and creates all tables in a new empty database. **Do not rerun** [`BaselineExistingPersonalHubDb.sql`](../apps/api/PersonalHub.Infrastructure/Data/Migrations/BaselineExistingPersonalHubDb.sql); it is retained as an auditable one-time adoption script and refuses to run when migration history exists.
 
 Production schema changes must be applied by a reviewed, explicit migration/deployment step. The application no longer creates or migrates the schema during startup.

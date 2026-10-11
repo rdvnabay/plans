@@ -5,7 +5,5 @@ namespace PersonalHub.Application.Interfaces;
 public interface IStudySessionRepository
 {
     Task<IEnumerable<StudySession>> GetAllAsync(string userId, CancellationToken cancellationToken = default);
-    Task<StudySession?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task AddAsync(StudySession session, CancellationToken cancellationToken = default);
-    Task UpdateAsync(StudySession session, CancellationToken cancellationToken = default);
 }

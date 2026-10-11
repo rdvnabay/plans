@@ -197,9 +197,9 @@ public class IslamService : IIslamService
         );
     }
 
-    public async Task DeleteNoteAsync(Guid noteId, CancellationToken cancellationToken = default)
+    public async Task DeleteNoteAsync(string userId, Guid noteId, CancellationToken cancellationToken = default)
     {
-        await _islamRepository.DeleteNoteAsync(noteId, cancellationToken);
+        await _islamRepository.DeleteNoteAsync(userId, noteId, cancellationToken);
     }
 
     public async Task<IEnumerable<IslamNoteDto>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default)

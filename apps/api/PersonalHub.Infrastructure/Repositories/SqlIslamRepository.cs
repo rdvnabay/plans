@@ -79,9 +79,9 @@ public class SqlIslamRepository : IIslamRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteNoteAsync(Guid noteId, CancellationToken cancellationToken = default)
+    public async Task DeleteNoteAsync(string userId, Guid noteId, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.IslamStudyNotes.FirstOrDefaultAsync(n => n.Id == noteId, cancellationToken);
+        var existing = await _context.IslamStudyNotes.FirstOrDefaultAsync(n => n.Id == noteId && n.UserId == userId, cancellationToken);
         if (existing != null)
         {
             _context.IslamStudyNotes.Remove(existing);

@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Routes, Route, NavLink, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   GraduationCap,
@@ -11,7 +12,10 @@ import {
   ChevronRight,
   Target,
   Settings,
+  LogOut,
 } from "lucide-react";
+import { apiClient } from "@personalhub/api-client";
+import { AuthPage } from "./shared/AuthPage";
 import { ExamModulePage } from "./modules/exams/ExamModulePage";
 import { LibraryModulePage } from "./modules/library/LibraryModulePage";
 import { LanguageModulePage } from "./modules/language/LanguageModulePage";
@@ -27,6 +31,27 @@ import { useAppearance } from "./shared/AppearanceContext";
 export default function App() {
   const { settings } = useAppearance();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const [isAuthenticated, setIsAuthenticated] = useState(() => apiClient.isAuthenticated());
+
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      queryClient.clear();
+      setIsAuthenticated(false);
+    };
+    window.addEventListener("personalhub-auth-expired", handleExpiredSession);
+    return () => window.removeEventListener("personalhub-auth-expired", handleExpiredSession);
+  }, [queryClient]);
+
+  const signOut = async () => {
+    try {
+      await apiClient.logout();
+    } catch {
+      apiClient.clearAuthentication();
+    }
+    queryClient.clear();
+    setIsAuthenticated(false);
+  };
 
   const navItems = [
     { path: "/", label: "Genel Bakış", icon: LayoutDashboard },
@@ -41,6 +66,10 @@ export default function App() {
   ];
 
   const currentNav = navItems.find((n) => n.path === location.pathname) || navItems[0];
+
+  if (!isAuthenticated) {
+    return <AuthPage onAuthenticated={() => setIsAuthenticated(true)} />;
+  }
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased font-sans">
@@ -106,10 +135,14 @@ export default function App() {
             <span className="text-zinc-200 font-semibold">{currentNav?.label || "Genel Bakış"}</span>
           </div>
 
-          <div className="text-[11px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-md flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-            <span>Çevrimiçi</span>
-          </div>
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Çıkış yap</span>
+          </button>
         </header>
 
         {/* Sayfa Gövdesi */}

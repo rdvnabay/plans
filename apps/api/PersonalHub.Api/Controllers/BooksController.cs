@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.Api.Identity;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 using PersonalHub.Application.Modules.Books.Commands.CreateBook;
@@ -7,7 +8,6 @@ using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
-
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
@@ -17,10 +17,10 @@ public sealed class BooksController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetSummary(
         [FromServices] GetLibrarySummaryQueryHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new GetLibrarySummaryQuery(userId), cancellationToken);
+        var result = await handler.HandleAsync(new GetLibrarySummaryQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = result });
     }
 
@@ -28,10 +28,10 @@ public sealed class BooksController : ControllerBase
     public async Task<IActionResult> GetById(
         Guid id,
         [FromServices] GetBookByIdQueryHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var book = await handler.HandleAsync(new GetBookByIdQuery(userId, id), cancellationToken);
+        var book = await handler.HandleAsync(new GetBookByIdQuery(currentUser.Id, id), cancellationToken);
         return Ok(new { data = book });
     }
 
@@ -39,10 +39,10 @@ public sealed class BooksController : ControllerBase
     public async Task<IActionResult> Create(
         [FromBody] CreateBookRequest request,
         [FromServices] CreateBookCommandHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var created = await handler.HandleAsync(new CreateBookCommand(userId, request), cancellationToken);
+        var created = await handler.HandleAsync(new CreateBookCommand(currentUser.Id, request), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, new { data = created });
     }
 
@@ -51,10 +51,10 @@ public sealed class BooksController : ControllerBase
         Guid id,
         [FromBody] UpdateBookProgressRequest request,
         [FromServices] RecordReadingSessionCommandHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var updated = await handler.HandleAsync(new RecordReadingSessionCommand(userId, id, request), cancellationToken);
+        var updated = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request), cancellationToken);
         return Ok(new { data = updated });
     }
 
@@ -63,10 +63,10 @@ public sealed class BooksController : ControllerBase
         Guid id,
         [FromBody] UpdateBookRequest request,
         [FromServices] UpdateBookCommandHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var updated = await handler.HandleAsync(new UpdateBookCommand(userId, id, request), cancellationToken);
+        var updated = await handler.HandleAsync(new UpdateBookCommand(currentUser.Id, id, request), cancellationToken);
         return Ok(new { data = updated });
     }
 
@@ -74,10 +74,10 @@ public sealed class BooksController : ControllerBase
     public async Task<IActionResult> Delete(
         Guid id,
         [FromServices] DeleteBookCommandHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        await handler.HandleAsync(new DeleteBookCommand(userId, id), cancellationToken);
+        await handler.HandleAsync(new DeleteBookCommand(currentUser.Id, id), cancellationToken);
         return NoContent();
     }
 
@@ -86,10 +86,10 @@ public sealed class BooksController : ControllerBase
         Guid id,
         [FromBody] AddBookNoteRequest request,
         [FromServices] AddBookNoteCommandHandler handler,
-        [FromQuery] string userId = "demo_user",
+        [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        await handler.HandleAsync(new AddBookNoteCommand(userId, id, request.Content, request.PageNumber), cancellationToken);
+        await handler.HandleAsync(new AddBookNoteCommand(currentUser.Id, id, request.Content, request.PageNumber), cancellationToken);
         return NoContent();
     }
 }

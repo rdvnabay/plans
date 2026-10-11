@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using PersonalHub.Api.Identity;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Enums;
 using PersonalHub.Application.DTOs;
-
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
@@ -29,33 +30,34 @@ public class ExamsController : ControllerBase
     }
 
     [HttpGet("{type}/summary")]
-    public async Task<IActionResult> GetSummary(string type, [FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> GetSummary(string type, [FromServices] ICurrentUser currentUser)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
-        var summary = await _examService.GetExamSummaryAsync(userId, examType);
+        var summary = await _examService.GetExamSummaryAsync(currentUser.Id, examType);
         return Ok(new { data = summary });
     }
 
     [HttpGet("{type}/analytics")]
     public async Task<IActionResult> GetAnalytics(
         string type,
-        [FromQuery] string timeframe = "daily",
-        [FromQuery] string userId = "demo_user")
+        [FromServices] ICurrentUser currentUser,
+        [FromQuery] string timeframe = "daily")
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
-        var analytics = await _examService.GetExamAnalyticsAsync(userId, examType, timeframe);
+        var analytics = await _examService.GetExamAnalyticsAsync(currentUser.Id, examType, timeframe);
         return Ok(new { data = analytics });
     }
 
     [HttpPost("{type}/subjects")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> AddSubject(string type, [FromBody] CreateSubjectRequest request)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
@@ -68,6 +70,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpPut("subjects/{subjectId}")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request)
     {
         var updated = await _examService.UpdateSubjectAsync(subjectId, request.Name, request.Icon ?? "book");
@@ -75,6 +78,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpDelete("subjects/{subjectId}")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> DeleteSubject(string subjectId)
     {
         await _examService.DeleteSubjectAsync(subjectId);
@@ -82,6 +86,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpPost("subjects/{subjectId}/topics")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request)
     {
         var created = await _examService.AddTopicAsync(subjectId, request.Name, request.Order);
@@ -89,6 +94,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request)
     {
         var updated = await _examService.UpdateTopicAsync(subjectId, topicId, request.Name, request.Order);
@@ -96,6 +102,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpDelete("subjects/{subjectId}/topics/{topicId}")]
+    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> DeleteTopic(string subjectId, string topicId)
     {
         await _examService.DeleteTopicAsync(subjectId, topicId);

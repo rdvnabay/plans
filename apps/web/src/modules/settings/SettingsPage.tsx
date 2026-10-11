@@ -45,9 +45,12 @@ export function SettingsPage() {
     }
   };
 
-  const handleDownloadCsv = () => {
-    const url = apiClient.getExportCsvUrl(selectedModule || undefined);
-    window.open(url, "_blank");
+  const handleDownloadCsv = async () => {
+    try {
+      await apiClient.downloadCsv(selectedModule || undefined);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "CSV dışa aktarma başarısız oldu.");
+    }
   };
 
   const requestNotificationPermission = async () => {

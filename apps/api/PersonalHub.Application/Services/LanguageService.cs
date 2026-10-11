@@ -106,9 +106,9 @@ public class LanguageService : ILanguageService
         );
     }
 
-    public async Task<VocabularyCardDto> ReviewCardAsync(Guid cardId, ReviewCardRequest request, CancellationToken cancellationToken = default)
+    public async Task<VocabularyCardDto> ReviewCardAsync(string userId, Guid cardId, ReviewCardRequest request, CancellationToken cancellationToken = default)
     {
-        var card = await _languageRepository.GetCardByIdAsync(cardId, cancellationToken);
+        var card = await _languageRepository.GetCardByIdAsync(userId, cardId, cancellationToken);
         if (card == null) throw new KeyNotFoundException($"Card not found: {cardId}");
 
         // SuperMemo (SM-2) Algoritması
@@ -148,9 +148,9 @@ public class LanguageService : ILanguageService
         );
     }
 
-    public async Task<VocabularyCardDto> UpdateCardAsync(Guid cardId, UpdateVocabularyCardRequest request, CancellationToken cancellationToken = default)
+    public async Task<VocabularyCardDto> UpdateCardAsync(string userId, Guid cardId, UpdateVocabularyCardRequest request, CancellationToken cancellationToken = default)
     {
-        var card = await _languageRepository.GetCardByIdAsync(cardId, cancellationToken);
+        var card = await _languageRepository.GetCardByIdAsync(userId, cardId, cancellationToken);
         if (card == null) throw new KeyNotFoundException($"Card not found: {cardId}");
 
         card.Word = request.Word;
@@ -175,9 +175,9 @@ public class LanguageService : ILanguageService
         );
     }
 
-    public async Task DeleteCardAsync(Guid cardId, CancellationToken cancellationToken = default)
+    public async Task DeleteCardAsync(string userId, Guid cardId, CancellationToken cancellationToken = default)
     {
-        await _languageRepository.DeleteCardAsync(cardId, cancellationToken);
+        await _languageRepository.DeleteCardAsync(userId, cardId, cancellationToken);
     }
 
     public async Task RecordSessionAsync(string userId, string languageCode, RecordLanguageSessionRequest request, CancellationToken cancellationToken = default)

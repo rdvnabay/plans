@@ -180,9 +180,10 @@ public class InMemoryIslamRepository : IIslamRepository
         return Task.CompletedTask;
     }
 
-    public Task DeleteNoteAsync(Guid noteId, CancellationToken cancellationToken = default)
+    public Task DeleteNoteAsync(string userId, Guid noteId, CancellationToken cancellationToken = default)
     {
-        _notes.TryRemove(noteId, out _);
+        if (_notes.TryGetValue(noteId, out var note) && note.UserId == userId)
+            _notes.TryRemove(noteId, out _);
         return Task.CompletedTask;
     }
 }

@@ -12,5 +12,5 @@ public interface IIslamRepository
     Task<IEnumerable<IslamStudyNote>> GetNotesAsync(string userId, CancellationToken cancellationToken = default);
     Task<IEnumerable<IslamStudyNote>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default);
     Task AddNoteAsync(IslamStudyNote note, CancellationToken cancellationToken = default);
-    Task DeleteNoteAsync(Guid noteId, CancellationToken cancellationToken = default);
+    Task DeleteNoteAsync(string userId, Guid noteId, CancellationToken cancellationToken = default);
 }

@@ -128,9 +128,11 @@ public class InMemoryLanguageRepository : ILanguageRepository
         return Task.FromResult(result);
     }
 
-    public Task<VocabularyCard?> GetCardByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<VocabularyCard?> GetCardByIdAsync(string userId, Guid id, CancellationToken cancellationToken = default)
     {
         _cards.TryGetValue(id, out var card);
+        if (card?.UserId != userId)
+            card = null;
         return Task.FromResult(card);
     }
 
@@ -152,9 +154,10 @@ public class InMemoryLanguageRepository : ILanguageRepository
         return Task.CompletedTask;
     }
 
-    public Task DeleteCardAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task DeleteCardAsync(string userId, Guid id, CancellationToken cancellationToken = default)
     {
-        _cards.TryRemove(id, out _);
+        if (_cards.TryGetValue(id, out var card) && card.UserId == userId)
+            _cards.TryRemove(id, out _);
         return Task.CompletedTask;
     }
 }

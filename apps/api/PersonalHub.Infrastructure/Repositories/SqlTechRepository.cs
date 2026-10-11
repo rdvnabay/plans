@@ -109,7 +109,7 @@ public class SqlTechRepository : ITechRepository
 
     public async Task DeleteProjectAsync(string userId, Guid projectId, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.TechPortfolioProjects.FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken);
+        var existing = await _context.TechPortfolioProjects.FirstOrDefaultAsync(p => p.Id == projectId && p.UserId == userId, cancellationToken);
         if (existing != null)
         {
             _context.TechPortfolioProjects.Remove(existing);

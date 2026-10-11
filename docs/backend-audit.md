@@ -10,8 +10,22 @@ The solution already has a useful project split (`Domain`, `Application`, `Infra
 
 ### Critical before real multi-user release
 
-- **Caller-controlled ownership identity:** controllers use `userId=demo_user` query defaults. This is acceptable only as a local demo; it is not authentication or tenant isolation. Every read/update/delete must be scoped by the authenticated principal before multi-user use.
-- **Inconsistent ownership constraints:** several `GetById`/update/delete repository methods accept only an entity ID. For example, goal lookup and mutation paths do not consistently include `UserId`. Once identity is introduced, ownership must be enforced in the persistence predicate and application use case.
+- **Caller-controlled ownership identity (first slice implemented):** controllers now derive IDs from authenticated Identity bearer-token claims; MVC controller endpoints use a fallback authorization policy, and `userId` query parameters were removed. Books, Goals, Sports, sessions, export, dashboard, and personal module routes use the current principal.
+- **Ownership constraints (partially implemented):** Language card mutations, Islam note deletion, Goal/Sport session lookup/delete, and Tech project delete are owner-scoped in repositories. Audit every remaining ID-based repository operation before calling multi-user isolation complete. Shared Tech progress remains global and needs a per-user progress model.
+
+#### Sprint 1 identity migration inventory (11 October 2026)
+
+ASP.NET Core Identity first-party bearer auth is now configured with EF stores, registration/login/refresh endpoints, password rules, lockout, and auth-route rate limiting. Existing MVC controllers are protected by the fallback policy and derive current IDs from the authenticated principal. The next ownership audit must cover every repository method that accepts an entity ID but no owner ID.
+
+| Area | Current identity / ownership path | Required Sprint 1 change |
+|---|---|---|
+| Books, Goals, Sports | Principal ID passed through owner-filtered handlers | Audit remaining ID-based repository calls; core flows are scoped |
+| Sessions, Dashboard, Export | Principal ID flows through handlers and persistence | Add isolation checks in tests in Sprint 3 |
+| Islam, Languages | Notes/cards now use owner IDs for mutations | Audit all repository methods; add cross-user regression checks |
+| Tech | Principal ID is used for projects/sessions; shared roadmap progress remains global | Add per-user topic/resource progress model; admin-only shared-content mutations |
+| Exams | Personal summary uses principal; subject/topic definitions are shared | CRUD is Administrator-only; define secure first-admin provisioning |
+
+Implementation gate: the initial vertical slice is in place, but multi-user rollout remains incomplete until the ownership audit, first-admin bootstrap, legacy `demo_user` data transfer, persistent production Data Protection keys, email verification/recovery, and cross-user regression coverage are addressed. `TransferLegacyDemoData.sql` and `GrantPersonalHubAdministrator.sql` are explicit one-time scripts and were not run; no existing user data was read or transferred.
 
 ### High priority architecture and correctness
 

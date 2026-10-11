@@ -223,7 +223,8 @@ public class InMemoryTechRepository : ITechRepository
 
     public Task DeleteProjectAsync(string userId, Guid projectId, CancellationToken cancellationToken = default)
     {
-        _projects.TryRemove(projectId, out _);
+        if (_projects.TryGetValue(projectId, out var project) && project.UserId == userId)
+            _projects.TryRemove(projectId, out _);
         return Task.CompletedTask;
     }
 }

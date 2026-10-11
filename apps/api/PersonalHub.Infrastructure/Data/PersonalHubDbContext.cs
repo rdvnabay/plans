@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Infrastructure.Data;
 
-public class PersonalHubDbContext : DbContext
+public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityRole<Guid>, Guid>
 {
     public PersonalHubDbContext(DbContextOptions<PersonalHubDbContext> options)
         : base(options)
@@ -31,6 +33,11 @@ public class PersonalHubDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<PersonalHubUser>(entity =>
+        {
+            entity.ToTable("Users");
+        });
 
         // StudySession
         modelBuilder.Entity<StudySession>(entity =>

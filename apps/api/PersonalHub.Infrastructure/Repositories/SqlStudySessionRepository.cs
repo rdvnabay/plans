@@ -22,21 +22,10 @@ public class SqlStudySessionRepository : IStudySessionRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<StudySession?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        return await _context.StudySessions
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
-    }
-
     public async Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
     {
         await _context.StudySessions.AddAsync(session, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateAsync(StudySession session, CancellationToken cancellationToken = default)
-    {
-        _context.StudySessions.Update(session);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
 }

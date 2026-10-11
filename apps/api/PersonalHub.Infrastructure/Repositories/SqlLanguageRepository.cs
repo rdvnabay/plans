@@ -48,9 +48,9 @@ public class SqlLanguageRepository : ILanguageRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<VocabularyCard?> GetCardByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<VocabularyCard?> GetCardByIdAsync(string userId, Guid id, CancellationToken cancellationToken = default)
     {
-        return await _context.VocabularyCards.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+        return await _context.VocabularyCards.FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
     }
 
     public async Task AddCardAsync(VocabularyCard card, CancellationToken cancellationToken = default)
@@ -65,9 +65,9 @@ public class SqlLanguageRepository : ILanguageRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteCardAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteCardAsync(string userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var card = await _context.VocabularyCards.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+        var card = await _context.VocabularyCards.FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
         if (card != null)
         {
             _context.VocabularyCards.Remove(card);

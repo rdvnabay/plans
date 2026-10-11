@@ -17,6 +17,7 @@ public sealed class GlobalExceptionHandler(
         var (status, title, detail) = exception switch
         {
             ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin."),
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin."),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", exception.Message),
             ArgumentException => (StatusCodes.Status400BadRequest, "İstek geçersiz.", exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "İşlem şu anda tamamlanamıyor.")
@@ -36,7 +37,14 @@ public sealed class GlobalExceptionHandler(
                 Status = status,
                 Title = title,
                 Detail = detail,
-                Type = $"https://tools.ietf.org/html/rfc9110#section-{(status == 404 ? "15.5.5" : status == 400 ? "15.5.1" : "15.6.1")}",
+                Type = $"https://tools.ietf.org/html/rfc9110#section-{status switch
+                {
+                    StatusCodes.Status400BadRequest => "15.5.1",
+                    StatusCodes.Status401Unauthorized => "15.5.2",
+                    StatusCodes.Status403Forbidden => "15.5.4",
+                    StatusCodes.Status404NotFound => "15.5.5",
+                    _ => "15.6.1"
+                }}",
                 Instance = httpContext.Request.Path
             };
 

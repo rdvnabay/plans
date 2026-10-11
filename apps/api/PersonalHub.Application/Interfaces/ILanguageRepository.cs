@@ -10,8 +10,8 @@ public interface ILanguageRepository
     Task UpdateProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default);
 
     Task<IEnumerable<VocabularyCard>> GetCardsByLanguageAsync(string userId, string languageCode, CancellationToken cancellationToken = default);
-    Task<VocabularyCard?> GetCardByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<VocabularyCard?> GetCardByIdAsync(string userId, Guid id, CancellationToken cancellationToken = default);
     Task AddCardAsync(VocabularyCard card, CancellationToken cancellationToken = default);
     Task UpdateCardAsync(VocabularyCard card, CancellationToken cancellationToken = default);
-    Task DeleteCardAsync(Guid id, CancellationToken cancellationToken = default);
+    Task DeleteCardAsync(string userId, Guid id, CancellationToken cancellationToken = default);
 }

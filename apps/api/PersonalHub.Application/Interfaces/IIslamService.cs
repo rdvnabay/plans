@@ -11,6 +11,6 @@ public interface IIslamService
     Task DeleteTopicAsync(string categoryId, string topicId, CancellationToken cancellationToken = default);
     Task RecordSessionAsync(string userId, CreateIslamSessionRequest request, CancellationToken cancellationToken = default);
     Task<IslamNoteDto> AddNoteAsync(string userId, CreateIslamNoteRequest request, CancellationToken cancellationToken = default);
-    Task DeleteNoteAsync(Guid noteId, CancellationToken cancellationToken = default);
+    Task DeleteNoteAsync(string userId, Guid noteId, CancellationToken cancellationToken = default);
     Task<IEnumerable<IslamNoteDto>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default);
 }

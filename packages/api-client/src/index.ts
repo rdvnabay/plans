@@ -512,25 +512,169 @@ export interface RecordTechSessionPayload {
 
 class ApiClient {
   private baseUrl: string;
+  private readonly accessTokenKey = "personalhub.access-token";
+  private readonly refreshTokenKey = "personalhub.refresh-token";
+  private readonly expiresAtKey = "personalhub.token-expires-at";
+  private readonly guestSessionKey = "personalhub.guest-session";
 
   constructor(baseUrl: string = "http://localhost:5000") {
     this.baseUrl = baseUrl;
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const url = `${this.baseUrl}${endpoint}`;
-    const headers = {
-      "Content-Type": "application/json",
-      ...options.headers,
-    };
+  isAuthenticated(): boolean {
+    return Boolean(sessionStorage.getItem(this.accessTokenKey) || this.isGuestSession());
+  }
 
-    const response = await fetch(url, { ...options, headers });
+  isGuestSession(): boolean {
+    return sessionStorage.getItem(this.guestSessionKey) === "true";
+  }
+
+  startGuestSession(): void {
+    this.clearStoredCredentials();
+    sessionStorage.setItem(this.guestSessionKey, "true");
+  }
+
+  async getAuthOptions(): Promise<{ guestEnabled: boolean }> {
+    const response = await fetch(`${this.baseUrl}/api/v1/auth/options`);
+    if (!response.ok) throw new Error(await this.readError(response));
+    return response.json() as Promise<{ guestEnabled: boolean }>;
+  }
+
+  clearAuthentication(): void {
+    this.clearStoredCredentials();
+    window.dispatchEvent(new Event("personalhub-auth-expired"));
+  }
+
+  private clearStoredCredentials(): void {
+    sessionStorage.removeItem(this.accessTokenKey);
+    sessionStorage.removeItem(this.refreshTokenKey);
+    sessionStorage.removeItem(this.expiresAtKey);
+    sessionStorage.removeItem(this.guestSessionKey);
+  }
+
+  async register(email: string, password: string): Promise<void> {
+    const response = await fetch(`${this.baseUrl}/api/v1/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!response.ok) throw new Error(await this.readError(response));
+  }
+
+  async login(email: string, password: string): Promise<void> {
+    const tokens = await this.request<{
+      accessToken: string;
+      refreshToken: string;
+      expiresIn: number;
+    }>("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }, false);
+
+    sessionStorage.setItem(this.accessTokenKey, tokens.accessToken);
+    sessionStorage.setItem(this.refreshTokenKey, tokens.refreshToken);
+    sessionStorage.setItem(this.expiresAtKey, String(Date.now() + tokens.expiresIn * 1000));
+  }
+
+  async logout(): Promise<void> {
+    if (this.isGuestSession()) {
+      this.clearAuthentication();
+      return;
+    }
+    try {
+      await this.request<void>("/api/v1/auth/logout", { method: "POST" }, false);
+    } finally {
+      this.clearAuthentication();
+    }
+  }
+
+  async downloadCsv(moduleKey?: string): Promise<void> {
+    const query = moduleKey ? `?moduleKey=${encodeURIComponent(moduleKey)}` : "";
+    const endpoint = `/api/v1/export/csv${query}`;
+    const send = () => {
+      const headers = new Headers();
+      const token = sessionStorage.getItem(this.accessTokenKey);
+      if (this.isGuestSession()) headers.set("X-PersonalHub-Guest", "true");
+      else if (token) headers.set("Authorization", `Bearer ${token}`);
+      return fetch(`${this.baseUrl}${endpoint}`, { headers });
+    };
+    let response = await send();
+    if (response.status === 401 && await this.refreshAuthentication()) response = await send();
+    if (!response.ok) throw new Error(await this.readError(response));
+
+    const url = URL.createObjectURL(await response.blob());
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `personalhub-export-${moduleKey || "all"}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  private async request<T>(endpoint: string, options: RequestInit = {}, allowRefresh = true): Promise<T> {
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = new Headers(options.headers);
+    headers.set("Content-Type", "application/json");
+    const accessToken = sessionStorage.getItem(this.accessTokenKey);
+    const isGuest = this.isGuestSession();
+    const isPublicAuthEndpoint = ["/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh"].includes(endpoint);
+    if (isGuest && !isPublicAuthEndpoint)
+      headers.set("X-PersonalHub-Guest", "true");
+    else if (accessToken && !isPublicAuthEndpoint)
+      headers.set("Authorization", `Bearer ${accessToken}`);
+
+    let response = await fetch(url, { ...options, headers });
+    if (response.status === 401 && allowRefresh && await this.refreshAuthentication()) {
+      const refreshedHeaders = new Headers(options.headers);
+      refreshedHeaders.set("Content-Type", "application/json");
+      const refreshedToken = sessionStorage.getItem(this.accessTokenKey);
+      if (refreshedToken) refreshedHeaders.set("Authorization", `Bearer ${refreshedToken}`);
+      response = await fetch(url, { ...options, headers: refreshedHeaders });
+    }
     if (!response.ok) {
-      const errorBody = await response.text();
-      throw new Error(`API Error ${response.status}: ${errorBody}`);
+      throw new Error(await this.readError(response));
     }
 
+    if (response.status === 204) return undefined as T;
     return response.json();
+  }
+
+  private async refreshAuthentication(): Promise<boolean> {
+    const refreshToken = sessionStorage.getItem(this.refreshTokenKey);
+    if (!refreshToken) return false;
+
+    const response = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (!response.ok) {
+      this.clearAuthentication();
+      return false;
+    }
+
+    const tokens = await response.json() as { accessToken: string; refreshToken: string; expiresIn: number };
+    sessionStorage.setItem(this.accessTokenKey, tokens.accessToken);
+    sessionStorage.setItem(this.refreshTokenKey, tokens.refreshToken);
+    sessionStorage.setItem(this.expiresAtKey, String(Date.now() + tokens.expiresIn * 1000));
+    return true;
+  }
+
+  private async readError(response: Response): Promise<string> {
+    const body = await response.text();
+    try {
+      const problem = JSON.parse(body) as {
+        detail?: string;
+        title?: string;
+        errors?: Record<string, string[]> | { code?: string; description?: string }[];
+      };
+      const validationMessages = Array.isArray(problem.errors)
+        ? problem.errors.map(error => error.description).filter(Boolean).join(" ")
+        : Object.values(problem.errors ?? {}).flat().join(" ");
+      return problem.detail ?? problem.title ?? (validationMessages || body);
+    } catch {
+      return body || `API Error ${response.status}`;
+    }
   }
 
   // Sessions
@@ -857,11 +1001,6 @@ class ApiClient {
   async getExportJson(moduleKey?: string): Promise<{ data: ExportSummaryDto }> {
     const q = moduleKey ? `?moduleKey=${encodeURIComponent(moduleKey)}` : "";
     return this.request<{ data: ExportSummaryDto }>(`/api/v1/export/json${q}`);
-  }
-
-  getExportCsvUrl(moduleKey?: string): string {
-    const q = moduleKey ? `?moduleKey=${encodeURIComponent(moduleKey)}` : "";
-    return `${this.baseUrl}/api/v1/export/csv${q}`;
   }
 
   // Health

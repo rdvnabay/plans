@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.Api.Identity;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
-
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
@@ -16,54 +16,60 @@ public class LanguagesController : ControllerBase
     }
 
     [HttpGet("profiles")]
-    public async Task<IActionResult> GetProfiles([FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> GetProfiles([FromServices] ICurrentUser currentUser)
     {
-        var profiles = await _languageService.GetProfilesAsync(userId);
+        var profiles = await _languageService.GetProfilesAsync(currentUser.Id);
         return Ok(new { data = profiles });
     }
 
     [HttpGet("{code}/cards")]
-    public async Task<IActionResult> GetCards(string code, [FromQuery] string userId = "demo_user", [FromQuery] bool dueOnly = false)
+    public async Task<IActionResult> GetCards(string code, [FromServices] ICurrentUser currentUser, [FromQuery] bool dueOnly = false)
     {
         var cards = dueOnly
-            ? await _languageService.GetDueCardsAsync(userId, code)
-            : await _languageService.GetCardsAsync(userId, code);
+            ? await _languageService.GetDueCardsAsync(currentUser.Id, code)
+            : await _languageService.GetCardsAsync(currentUser.Id, code);
 
         return Ok(new { data = cards });
     }
 
     [HttpPost("cards")]
-    public async Task<IActionResult> CreateCard([FromBody] CreateVocabularyCardRequest request, [FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> CreateCard([FromBody] CreateVocabularyCardRequest request, [FromServices] ICurrentUser currentUser)
     {
-        var created = await _languageService.CreateCardAsync(userId, request);
+        var created = await _languageService.CreateCardAsync(currentUser.Id, request);
         return CreatedAtAction(nameof(GetCards), new { code = request.LanguageCode }, new { data = created });
     }
 
     [HttpPut("cards/{id:guid}")]
-    public async Task<IActionResult> UpdateCard(Guid id, [FromBody] UpdateVocabularyCardRequest request)
+    public async Task<IActionResult> UpdateCard(
+        Guid id,
+        [FromBody] UpdateVocabularyCardRequest request,
+        [FromServices] ICurrentUser currentUser)
     {
-        var updated = await _languageService.UpdateCardAsync(id, request);
+        var updated = await _languageService.UpdateCardAsync(currentUser.Id, id, request);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("cards/{id:guid}")]
-    public async Task<IActionResult> DeleteCard(Guid id)
+    public async Task<IActionResult> DeleteCard(Guid id, [FromServices] ICurrentUser currentUser)
     {
-        await _languageService.DeleteCardAsync(id);
+        await _languageService.DeleteCardAsync(currentUser.Id, id);
         return Ok(new { message = "Card deleted successfully" });
     }
 
     [HttpPost("cards/{id:guid}/review")]
-    public async Task<IActionResult> ReviewCard(Guid id, [FromBody] ReviewCardRequest request)
+    public async Task<IActionResult> ReviewCard(
+        Guid id,
+        [FromBody] ReviewCardRequest request,
+        [FromServices] ICurrentUser currentUser)
     {
-        var updated = await _languageService.ReviewCardAsync(id, request);
+        var updated = await _languageService.ReviewCardAsync(currentUser.Id, id, request);
         return Ok(new { data = updated });
     }
 
     [HttpPost("{code}/sessions")]
-    public async Task<IActionResult> RecordSession(string code, [FromBody] RecordLanguageSessionRequest request, [FromQuery] string userId = "demo_user")
+    public async Task<IActionResult> RecordSession(string code, [FromBody] RecordLanguageSessionRequest request, [FromServices] ICurrentUser currentUser)
     {
-        await _languageService.RecordSessionAsync(userId, code, request);
+        await _languageService.RecordSessionAsync(currentUser.Id, code, request);
         return Ok(new { message = "Session recorded successfully" });
     }
 }
