@@ -7,6 +7,7 @@ export interface StudySessionInput {
   durationMinutes: number;
   correctCount?: number;
   incorrectCount?: number;
+  emptyCount?: number;
   totalCount?: number;
   notes?: string;
 }

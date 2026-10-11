@@ -5,22 +5,26 @@ export const StudySessionSchema = z.object({
   moduleType: z.enum(["exam", "library", "sports", "islam", "language", "tech"]),
   subjectId: z.string().min(1, "Konu ID zorunlu"),
   subjectName: z.string().min(1, "Konu adı zorunlu"),
-  durationMinutes: z.number().int().min(1, "Süre en az 1 dakika olmalı").max(720),
+  durationMinutes: z.number().int().min(0).max(720),
   correctCount: z.number().int().min(0).optional(),
   incorrectCount: z.number().int().min(0).optional(),
+  emptyCount: z.number().int().min(0).optional(),
   totalCount: z.number().int().min(0).optional(),
   notes: z.string().max(2000).optional(),
   metadata: z.record(z.unknown()).optional(),
 }).refine(
+  (data) => data.moduleType === "exam" || data.durationMinutes > 0,
+  { message: "Süre girmeden yalnızca sınav çalışması kaydedilebilir" }
+).refine(
   (data) => {
     if (data.correctCount !== undefined && data.totalCount === undefined) return false
     if (data.totalCount !== undefined && data.correctCount === undefined) return false
     if (data.correctCount !== undefined && data.totalCount !== undefined) {
-      return data.correctCount <= data.totalCount
+      return data.correctCount + (data.incorrectCount ?? 0) + (data.emptyCount ?? 0) === data.totalCount
     }
     return true
   },
-  { message: "Doğru sayısı toplam sayıdan fazla olamaz" }
+  { message: "Doğru, yanlış ve boş sayılarının toplamı toplam soru sayısına eşit olmalıdır" }
 )
 
 export type StudySessionInput = z.infer<typeof StudySessionSchema>

@@ -9,6 +9,7 @@ public record CreateStudySessionRequest(
     int DurationMinutes,
     int? CorrectCount,
     int? IncorrectCount,
+    int? EmptyCount,
     int? TotalCount,
     string? Notes
 );
@@ -22,6 +23,7 @@ public record StudySessionResponse(
     int DurationMinutes,
     int? CorrectCount,
     int? IncorrectCount,
+    int? EmptyCount,
     int? TotalCount,
     string? Notes,
     DateTime CreatedAt

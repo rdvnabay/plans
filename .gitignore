@@ -2,13 +2,19 @@
 node_modules/
 .pnpm-store/
 
-# Build outputs
+# Build outputs and generated compilation artifacts
 dist/
 .next/
 out/
 build/
 **/bin/
 **/obj/
+.tmp/
+TestResults/
+**/TestResults/
+*.user
+*.suo
+*.tsbuildinfo
 
 # Turbo
 .turbo/

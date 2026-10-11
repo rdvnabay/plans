@@ -39,6 +39,7 @@ public class PersonalHubDbContext : DbContext
             entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.SubjectId).HasMaxLength(100);
             entity.Property(e => e.SubjectName).HasMaxLength(200);
+            entity.Property(e => e.EmptyCount);
             entity.HasIndex(e => new { e.UserId, e.ModuleType });
         });
 

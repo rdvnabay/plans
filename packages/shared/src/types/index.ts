@@ -31,6 +31,7 @@ export interface StudySession extends BaseEntity {
   durationMinutes: number
   correctCount?: number    // quiz ise kaç doğru
   incorrectCount?: number  // quiz ise kaç yanlış
+  emptyCount?: number      // quiz ise kaç boş
   totalCount?: number      // quiz ise kaç soru
   notes?: string
   metadata?: Record<string, unknown>  // modül özelinde ek bilgi

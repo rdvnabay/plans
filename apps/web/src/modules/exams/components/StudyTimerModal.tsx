@@ -11,6 +11,7 @@ interface StudyTimerProps {
     durationMinutes: number;
     correctCount: number;
     incorrectCount: number;
+    emptyCount: number;
     totalCount: number;
     notes: string;
   }) => Promise<void>;
@@ -29,6 +30,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
   const [entryMode, setEntryMode] = useState<"timer" | "manual">("manual");
   const [seconds, setSeconds] = useState(0);
   const [manualMinutes, setManualMinutes] = useState<number>(0);
+  const [manualDurationMode, setManualDurationMode] = useState<"untimed" | "timed">("untimed");
   const [isActive, setIsActive] = useState(false);
   const [isFinishing, setIsFinishing] = useState(true); // Default direct form view for quick input
   const [correctCount, setCorrectCount] = useState<number>(0);
@@ -68,19 +70,26 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
     setIsSubmitting(true);
     const durationMinutes = entryMode === "timer"
       ? Math.max(1, Math.round(seconds / 60))
-      : Math.max(1, manualMinutes || 30);
+      : manualDurationMode === "timed" ? manualMinutes : 0;
+
+    if (entryMode === "manual" && manualDurationMode === "timed" && durationMinutes <= 0) {
+      toast.error("Çalışma süresini dakika olarak girin.");
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       await onSaveSession({
         durationMinutes,
         correctCount,
         incorrectCount,
+        emptyCount,
         totalCount: totalQuestions,
         notes,
       });
     } catch (err) {
       console.error("Failed to save study session:", err);
-      toast.error("Net kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
+      toast.error("Çalışma kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
     } finally {
       setIsSubmitting(false);
     }
@@ -114,14 +123,15 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 }`}
               >
                 <Calculator className="w-3.5 h-3.5" />
-                <span>Net Girişi</span>
+                <span>Konu Çalışması</span>
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setEntryMode("timer");
+                  setSeconds(0);
                   setIsFinishing(false);
-                  setIsActive(true);
+                  setIsActive(false);
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                   entryMode === "timer"
@@ -130,7 +140,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 }`}
               >
                 <Timer className="w-3.5 h-3.5" />
-                <span>Sayaçla Çalış</span>
+                <span>Süreli Test</span>
               </button>
             </div>
 
@@ -147,6 +157,10 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
               {formatTime(seconds)}
             </div>
 
+            <p className="text-xs text-zinc-500">
+              {seconds === 0 && !isActive ? "Sayaç hazır. Başlat düğmesine bastığınızda süre başlayacak." : "İhtiyaç duyduğunuzda sayacı duraklatıp devam ettirebilirsiniz."}
+            </p>
+
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"
@@ -154,7 +168,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 transition-all text-white"
               >
                 {isActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                {isActive ? "Duraklat" : "Devam Et"}
+                {isActive ? "Duraklat" : seconds === 0 ? "Başlat" : "Devam Et"}
               </button>
 
               <button
@@ -163,7 +177,8 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                   setIsActive(false);
                   setIsFinishing(true);
                 }}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md"
+                disabled={seconds === 0}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40 text-white transition-all shadow-md"
               >
                 <Square className="w-3.5 h-3.5" />
                 <span>Bitir & Net Hesapla</span>
@@ -173,40 +188,57 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
         ) : (
           /* Net Hesaplama & Sonuç Kayıt Formu */
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Süre Seçimi (Manual mod ise) */}
+            {/* Konu çalışmasında süre isteğe bağlıdır. */}
             {entryMode === "manual" ? (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs text-zinc-400">Çalışılan Süre (Dakika)</label>
-                  <div className="flex gap-1">
-                    {[15, 30, 45, 60].map((mins) => (
-                      <button
-                        key={mins}
-                        type="button"
-                        onClick={() => setManualMinutes(mins)}
-                        className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
-                          manualMinutes === mins
-                            ? "bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold"
-                            : "border-zinc-800 text-zinc-400 hover:text-white"
-                        }`}
-                      >
-                        {mins} dk
-                      </button>
-                    ))}
-                  </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-3">
+                <div>
+                  <label className="text-xs font-medium text-zinc-300">Çalışma süresi</label>
+                  <p className="mt-1 text-[11px] text-zinc-500">Konu anlatımı veya süresiz soru çözümü için süre tutmayı kapalı bırakabilirsiniz.</p>
                 </div>
-                <input
-                  type="number"
-                  min="0"
-                  value={manualMinutes === 0 ? "" : manualMinutes}
-                  placeholder="0 (İsteğe bağlı, varsayılan 30 dk)"
-                  onChange={(e) => setManualMinutes(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500 font-mono"
-                />
+                <div className="flex gap-2">
+                  {([
+                    { id: "untimed", label: "Süre tutmadım" },
+                    { id: "timed", label: "Süre gireceğim" },
+                  ] as const).map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setManualDurationMode(option.id)}
+                      className={`rounded-lg border px-3 py-2 text-xs transition-colors ${manualDurationMode === option.id ? "border-amber-500/40 bg-amber-500/10 text-amber-300" : "border-zinc-800 text-zinc-400 hover:text-zinc-200"}`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                {manualDurationMode === "timed" && (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {[15, 30, 45, 60].map((mins) => (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => setManualMinutes(mins)}
+                          className={`rounded border px-2 py-1 text-[10px] transition-colors ${manualMinutes === mins ? "border-amber-500/50 bg-amber-500/20 font-bold text-amber-300" : "border-zinc-800 text-zinc-400 hover:text-white"}`}
+                        >
+                          {mins} dk
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="number"
+                      min="1"
+                      max="720"
+                      value={manualMinutes === 0 ? "" : manualMinutes}
+                      placeholder="Dakika"
+                      onChange={(e) => setManualMinutes(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
+                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-xs text-white placeholder-zinc-600 focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
             ) : (
               <div className="p-3 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between text-xs">
-                <span className="text-zinc-400">Sayaç Süresi</span>
+                <span className="text-zinc-400">Tamamlanan sayaç süresi</span>
                 <span className="font-mono font-bold text-white text-sm">
                   {Math.max(1, Math.round(seconds / 60))} Dakika
                 </span>
@@ -305,7 +337,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-colors shadow-md disabled:opacity-50"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>{isSubmitting ? "Kaydediliyor..." : "Neti Kaydet"}</span>
+                <span>{isSubmitting ? "Kaydediliyor..." : "Çalışmayı Kaydet"}</span>
               </button>
             </div>
           </form>

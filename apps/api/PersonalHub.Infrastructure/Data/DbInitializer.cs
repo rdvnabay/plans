@@ -8,6 +8,9 @@ public static class DbInitializer
     {
         await context.Database.EnsureCreatedAsync(cancellationToken);
 
+        // EnsureCreated does not evolve existing schemas, so add newly introduced columns safely.
+        await context.Database.ExecuteSqlRawAsync("IF COL_LENGTH('StudySessions', 'EmptyCount') IS NULL ALTER TABLE StudySessions ADD EmptyCount int NULL;", cancellationToken);
+
         var seededSubjects = ExamCurriculumCatalog.Create();
         var subjectIds = seededSubjects.Select(subject => subject.Id).ToHashSet(StringComparer.Ordinal);
         var existingSubjects = await context.ExamSubjects

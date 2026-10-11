@@ -12,6 +12,7 @@ public class StudySession
     public int DurationMinutes { get; set; }
     public int? CorrectCount { get; set; }
     public int? IncorrectCount { get; set; }
+    public int? EmptyCount { get; set; }
     public int? TotalCount { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

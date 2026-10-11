@@ -42,6 +42,10 @@ export const ExamModulePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"curriculum" | "analytics">("analytics"); // Öncelikli analitik/grafik ve net görünümü
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [topicSearch, setTopicSearch] = useState("");
+  const [selectedStudyDate, setSelectedStudyDate] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  });
 
   const [activeSessionTopic, setActiveSessionTopic] = useState<{
     topic: ExamTopic;
@@ -75,6 +79,11 @@ export const ExamModulePage: React.FC = () => {
     queryFn: () => apiClient.getExamAnalytics(selectedExam, timeframe),
   });
 
+  const { data: sessionsData } = useQuery({
+    queryKey: ["study-sessions"],
+    queryFn: () => apiClient.getSessions(),
+  });
+
   // Seans Kaydetme (Net, Doğru, Yanlış ile)
   const saveSessionMutation = useMutation({
     mutationFn: async (vars: {
@@ -83,6 +92,7 @@ export const ExamModulePage: React.FC = () => {
       durationMinutes: number;
       correctCount: number;
       incorrectCount: number;
+      emptyCount: number;
       totalCount: number;
       notes: string;
     }) => {
@@ -93,6 +103,7 @@ export const ExamModulePage: React.FC = () => {
         durationMinutes: vars.durationMinutes,
         correctCount: vars.correctCount,
         incorrectCount: vars.incorrectCount,
+        emptyCount: vars.emptyCount,
         totalCount: vars.totalCount,
         notes: vars.notes,
       });
@@ -101,8 +112,9 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
+      queryClient.invalidateQueries({ queryKey: ["study-sessions"] });
       setActiveSessionTopic(null);
-      toast.success("Çalışma seansı ve net başarıyla kaydedildi!");
+      toast.success("Çalışma kaydı başarıyla kaydedildi!");
     },
     onError: () => {
       toast.error("Seans kaydedilirken bir hata oluştu.");
@@ -188,6 +200,33 @@ export const ExamModulePage: React.FC = () => {
   const subjects = curriculumData?.data || [];
   const summary = summaryData?.data;
   const analytics = analyticsData?.data;
+  const sessions = sessionsData && "data" in sessionsData ? sessionsData.data : [];
+  const topicSubjects = new Map(subjects.flatMap((subject) => subject.topics.map((topic) => [topic.id, subject] as const)));
+  const selectedDaySessions = sessions.filter((session) => {
+    if (session.moduleType !== "exam" || !topicSubjects.has(session.subjectId)) return false;
+    const createdAt = new Date(session.createdAt);
+    const localDate = `${createdAt.getFullYear()}-${String(createdAt.getMonth() + 1).padStart(2, "0")}-${String(createdAt.getDate()).padStart(2, "0")}`;
+    return localDate === selectedStudyDate;
+  });
+  const dailyStudyBySubject = subjects.map((subject) => {
+    const subjectSessions = selectedDaySessions.filter((session) => topicSubjects.get(session.subjectId)?.id === subject.id);
+    return {
+      subject,
+      sessions: subjectSessions,
+      totalQuestions: subjectSessions.reduce((total, session) => total + (session.totalCount ?? 0), 0),
+      correct: subjectSessions.reduce((total, session) => total + (session.correctCount ?? 0), 0),
+      incorrect: subjectSessions.reduce((total, session) => total + (session.incorrectCount ?? 0), 0),
+      empty: subjectSessions.reduce((total, session) => total + (session.emptyCount ?? Math.max(0, (session.totalCount ?? 0) - (session.correctCount ?? 0) - (session.incorrectCount ?? 0))), 0),
+      minutes: subjectSessions.reduce((total, session) => total + session.durationMinutes, 0),
+    };
+  }).filter((row) => row.sessions.length > 0);
+  const dailyTotals = dailyStudyBySubject.reduce((totals, row) => ({
+    totalQuestions: totals.totalQuestions + row.totalQuestions,
+    minutes: totals.minutes + row.minutes,
+    correct: totals.correct + row.correct,
+    incorrect: totals.incorrect + row.incorrect,
+    empty: totals.empty + row.empty,
+  }), { totalQuestions: 0, minutes: 0, correct: 0, incorrect: 0, empty: 0 });
   const selectedSubject = subjects.find((subject) => subject.id === selectedSubjectId) ?? subjects[0];
   const selectedTopics = selectedSubject?.topics ?? [];
   const visibleTopics = selectedTopics.filter((topic) =>
@@ -230,16 +269,6 @@ export const ExamModulePage: React.FC = () => {
             ))}
           </div>
 
-          <button
-            onClick={() => {
-              setSubjectNameInput("");
-              setIsAddSubjectOpen(true);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-xs rounded-lg transition-colors border border-zinc-700"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Ders Ekle</span>
-          </button>
         </div>
       </div>
 
@@ -298,20 +327,16 @@ export const ExamModulePage: React.FC = () => {
 
       {/* METRİK ÖZET KARTLARI */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {/* Net Skoru */}
-        <div className="bg-zinc-900/60 border border-amber-500/30 rounded-xl p-4">
-          <div className="text-xs text-amber-400 flex items-center gap-1.5 font-medium">
-            <Calculator className="w-3.5 h-3.5 text-amber-400" />
-            Toplam Net
+        {/* Çözülen Soru */}
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5 text-zinc-400" />
+            Toplam Soru
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-1">
-            {activeTab === "analytics"
-              ? (analytics ? analytics.totalNet : 0)
-              : (summary ? summary.totalNet : 0)}
+            {activeTab === "analytics" ? (analytics?.totalQuestions ?? 0) : (summary?.totalQuestions ?? 0)}
           </div>
-          <span className="text-[10px] text-zinc-500 block mt-0.5">
-            {selectedExam === "lgs" ? "D - (Y / 3)" : "D - (Y / 4)"}
-          </span>
+          <span className="text-[10px] text-zinc-500 block mt-0.5">Çözülen soru sayısı</span>
         </div>
 
         {/* Doğru / Yanlış */}
@@ -334,16 +359,20 @@ export const ExamModulePage: React.FC = () => {
           </span>
         </div>
 
-        {/* Çözülen Soru */}
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
-          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-zinc-400" />
-            Toplam Soru
+        {/* Net Skoru */}
+        <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5 font-medium">
+            <Calculator className="w-3.5 h-3.5 text-zinc-400" />
+            Toplam Net
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-1">
-            {activeTab === "analytics" ? (analytics?.totalQuestions ?? 0) : (summary?.totalQuestions ?? 0)}
+            {activeTab === "analytics"
+              ? (analytics ? analytics.totalNet : 0)
+              : (summary ? summary.totalNet : 0)}
           </div>
-          <span className="text-[10px] text-zinc-500 block mt-0.5">Çözülen soru sayısı</span>
+          <span className="text-[10px] text-zinc-500 block mt-0.5">
+            {selectedExam === "lgs" ? "D - (Y / 3)" : "D - (Y / 4)"}
+          </span>
         </div>
 
         {/* Çalışma Süresi */}
@@ -385,6 +414,77 @@ export const ExamModulePage: React.FC = () => {
       {/* GRAFİK VE ANALİTİK GÖRÜNÜMÜ */}
       {activeTab === "analytics" && (
         <div className="space-y-6">
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-white">Günlük Soru Takibi</h3>
+                <p className="mt-1 text-xs text-zinc-500">Seçilen tarihte ders ve konu bazında tamamlanan çalışmalar.</p>
+              </div>
+              <input
+                aria-label="Günlük çalışma tarihi"
+                type="date"
+                value={selectedStudyDate}
+                onChange={(event) => setSelectedStudyDate(event.target.value)}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                { label: "Toplam Soru", value: dailyTotals.totalQuestions },
+                { label: "Doğru / Yanlış / Boş", value: `${dailyTotals.correct} / ${dailyTotals.incorrect} / ${dailyTotals.empty}` },
+                { label: "Çalışma Süresi", value: `${dailyTotals.minutes} dk` },
+                { label: "Çalışılan Konu", value: new Set(selectedDaySessions.map((session) => session.subjectId)).size },
+              ].map((item) => (
+                <div key={item.label} className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3">
+                  <div className="text-[10px] text-zinc-500">{item.label}</div>
+                  <div className="mt-1 text-sm font-semibold text-zinc-100">{item.value}</div>
+                </div>
+              ))}
+            </div>
+
+            {dailyStudyBySubject.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-zinc-800 px-4 py-8 text-center text-xs text-zinc-500">
+                Bu tarihte kayıtlı çalışma yok. Dersler & Konular bölümünden konuya çalışma kaydı ekleyebilirsiniz.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {dailyStudyBySubject.map((row) => {
+                  const topicRows = row.subject.topics.map((topic) => {
+                    const topicSessions = row.sessions.filter((session) => session.subjectId === topic.id);
+                    return {
+                      topic,
+                      questions: topicSessions.reduce((total, session) => total + (session.totalCount ?? 0), 0),
+                      correct: topicSessions.reduce((total, session) => total + (session.correctCount ?? 0), 0),
+                      incorrect: topicSessions.reduce((total, session) => total + (session.incorrectCount ?? 0), 0),
+                      empty: topicSessions.reduce((total, session) => total + (session.emptyCount ?? Math.max(0, (session.totalCount ?? 0) - (session.correctCount ?? 0) - (session.incorrectCount ?? 0))), 0),
+                      minutes: topicSessions.reduce((total, session) => total + session.durationMinutes, 0),
+                    };
+                  }).filter((topic) => topic.questions > 0 || topic.minutes > 0);
+
+                  return (
+                    <div key={row.subject.id} className="overflow-hidden rounded-lg border border-zinc-800">
+                      <div className="flex items-center justify-between gap-3 bg-zinc-800/40 px-3 py-2.5">
+                        <span className="text-xs font-semibold text-zinc-200">{row.subject.name}</span>
+                        <span className="text-[11px] text-zinc-400">{row.totalQuestions} soru · {row.minutes} dk</span>
+                      </div>
+                      <div className="divide-y divide-zinc-800/70">
+                        {topicRows.map((topicRow) => (
+                          <div key={topicRow.topic.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-[11px] sm:grid-cols-[minmax(0,1fr)_repeat(4,auto)]">
+                            <span className="truncate text-zinc-300">{topicRow.topic.name}</span>
+                            <span className="font-mono text-zinc-200">{topicRow.questions} soru</span>
+                            <span className="hidden font-mono text-emerald-400 sm:inline">{topicRow.correct} D</span>
+                            <span className="hidden font-mono text-red-400 sm:inline">{topicRow.incorrect} Y</span>
+                            <span className="hidden font-mono text-zinc-400 sm:inline">{topicRow.empty} B · {topicRow.minutes} dk</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
           {/* Net Skoru ve Soru Çözüm Grafikleri (Recharts) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* 1. Grafik: Net Skoru Trendi (Line Chart) */}
@@ -519,28 +619,11 @@ export const ExamModulePage: React.FC = () => {
 
           {/* Ders Bazlı Net Dağılım Tablosu */}
           <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-semibold text-sm text-white">Ders Bazlı Net & Başarı Tablosu</h4>
-                <p className="text-[11px] text-zinc-500 mt-0.5">
-                  Her ders için hesaplanan net skoru, toplam çözülen soru ve doğruluk oranı.
-                </p>
-              </div>
-
-              <button
-                onClick={() => {
-                  if (subjects[0]?.topics[0]) {
-                    setActiveSessionTopic({
-                      topic: subjects[0].topics[0],
-                      subjectName: subjects[0].name,
-                    });
-                  }
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors"
-              >
-                <Calculator className="w-3.5 h-3.5" />
-                <span>Hızlı Net Girişi</span>
-              </button>
+            <div>
+              <h4 className="font-semibold text-sm text-white">Ders Bazlı Net & Başarı Tablosu</h4>
+              <p className="text-[11px] text-zinc-500 mt-0.5">
+                Net, soru sayısı ve doğruluk oranları burada görüntülenir. Yeni çalışma kayıtlarını Dersler &amp; Konular bölümünden ekleyebilirsiniz.
+              </p>
             </div>
 
             <div className="overflow-x-auto">
@@ -548,13 +631,12 @@ export const ExamModulePage: React.FC = () => {
                 <thead>
                   <tr className="border-b border-zinc-800 text-zinc-400">
                     <th className="py-2.5 px-3 font-medium">Ders Adı</th>
-                    <th className="py-2.5 px-3 font-medium">Süre</th>
-                    <th className="py-2.5 px-3 font-medium">Doğru</th>
-                    <th className="py-2.5 px-3 font-medium">Yanlış</th>
                     <th className="py-2.5 px-3 font-medium">Toplam Soru</th>
-                    <th className="py-2.5 px-3 font-medium text-amber-400 font-bold">Net</th>
+                    <th className="py-2.5 px-3 font-medium">Doğru</th>
+                    <th className="py-2.5 px-3 font-medium">Boş</th>
+                    <th className="py-2.5 px-3 font-medium">Yanlış</th>
+                    <th className="py-2.5 px-3 font-medium">Net</th>
                     <th className="py-2.5 px-3 font-medium">Başarı (%)</th>
-                    <th className="py-2.5 px-3 text-right">İşlem</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60">
@@ -562,11 +644,13 @@ export const ExamModulePage: React.FC = () => {
                     analytics.subjectBreakdown.map((sub) => (
                       <tr key={sub.subjectId} className="hover:bg-zinc-850/40 transition-colors">
                         <td className="py-2.5 px-3 font-semibold text-white">{sub.subjectName}</td>
-                        <td className="py-2.5 px-3 text-zinc-400">{sub.totalMinutes} dk</td>
-                        <td className="py-2.5 px-3 text-emerald-400 font-mono">{sub.correctCount}</td>
-                        <td className="py-2.5 px-3 text-red-400 font-mono">{sub.incorrectCount}</td>
                         <td className="py-2.5 px-3 text-zinc-300 font-mono">{sub.totalCount}</td>
-                        <td className="py-2.5 px-3 font-bold font-mono text-amber-400 text-sm">
+                        <td className="py-2.5 px-3 text-emerald-400 font-mono">{sub.correctCount}</td>
+                        <td className="py-2.5 px-3 text-zinc-400 font-mono">
+                          {Math.max(0, sub.totalCount - sub.correctCount - sub.incorrectCount)}
+                        </td>
+                        <td className="py-2.5 px-3 text-red-400 font-mono">{sub.incorrectCount}</td>
+                        <td className="py-2.5 px-3 font-bold font-mono text-zinc-200 text-sm">
                           {sub.netScore}
                         </td>
                         <td className="py-2.5 px-3">
@@ -582,28 +666,11 @@ export const ExamModulePage: React.FC = () => {
                             %{sub.accuracyPercentage}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <button
-                            onClick={() => {
-                              const foundSubject = subjects.find((s) => s.id === sub.subjectId);
-                              const firstTopic = foundSubject?.topics?.[0];
-                              if (firstTopic && foundSubject) {
-                                setActiveSessionTopic({
-                                  topic: firstTopic,
-                                  subjectName: foundSubject.name,
-                                });
-                              }
-                            }}
-                            className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded text-[11px] transition-colors"
-                          >
-                            Net Gir
-                          </button>
-                        </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={8} className="py-6 text-center text-zinc-500">
+                      <td colSpan={7} className="py-6 text-center text-zinc-500">
                         Henüz ders istatistiği bulunmuyor.
                       </td>
                     </tr>
@@ -618,6 +685,22 @@ export const ExamModulePage: React.FC = () => {
       {/* DERSLER & KONU MÜFREDAT LİSTESİ */}
       {activeTab === "curriculum" && (
         <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-white">Ders ve Konu Yönetimi</h3>
+              <p className="text-xs text-zinc-500 mt-0.5">{selectedExam.toUpperCase()} müfredatını düzenleyin.</p>
+            </div>
+            <button
+              onClick={() => {
+                setSubjectNameInput("");
+                setIsAddSubjectOpen(true);
+              }}
+              className="flex shrink-0 items-center gap-1.5 px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-xs rounded-lg transition-colors border border-zinc-700"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Ders Ekle</span>
+            </button>
+          </div>
           {isCurriculumLoading ? (
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-12 text-center text-sm text-zinc-500">Müfredat yükleniyor...</div>
           ) : subjects.length === 0 ? (
@@ -641,7 +724,7 @@ export const ExamModulePage: React.FC = () => {
                 <div className="p-2 flex gap-2 overflow-x-auto lg:flex-col lg:overflow-y-auto lg:max-h-[min(68vh,720px)]">
                   {subjects.map((subject) => {
                     const subjectTopics = subject.topics ?? [];
-                    const studiedCount = subjectTopics.filter((topic) => (progressMap.get(topic.id)?.totalMinutes ?? 0) > 0).length;
+                    const studiedCount = subjectTopics.filter((topic) => (progressMap.get(topic.id)?.sessionCount ?? 0) > 0).length;
                     const isSelected = selectedSubject?.id === subject.id;
                     const completion = subjectTopics.length > 0 ? Math.round((studiedCount / subjectTopics.length) * 100) : 0;
 
@@ -679,7 +762,7 @@ export const ExamModulePage: React.FC = () => {
               <section className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
                 {selectedSubject && (() => {
                   const isAddingTopic = activeSubjectForTopic === selectedSubject.id;
-                  const studiedCount = selectedTopics.filter((topic) => (progressMap.get(topic.id)?.totalMinutes ?? 0) > 0).length;
+                  const studiedCount = selectedTopics.filter((topic) => (progressMap.get(topic.id)?.sessionCount ?? 0) > 0).length;
                   const totalMinutes = selectedTopics.reduce((sum, topic) => sum + (progressMap.get(topic.id)?.totalMinutes ?? 0), 0);
                   const totalNet = selectedTopics.reduce((sum, topic) => sum + (progressMap.get(topic.id)?.netScore ?? 0), 0);
 
@@ -800,6 +883,7 @@ export const ExamModulePage: React.FC = () => {
                         ) : visibleTopics.map((topic: ExamTopic, index) => {
                           const progress = progressMap.get(topic.id);
                           const duration = progress?.totalMinutes ?? 0;
+                          const hasStudyRecord = (progress?.sessionCount ?? 0) > 0;
                           const correct = progress?.correctCount ?? 0;
                           const incorrect = progress?.incorrectCount ?? 0;
                           const net = progress?.netScore ?? 0;
@@ -811,8 +895,8 @@ export const ExamModulePage: React.FC = () => {
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <h4 className="text-sm font-medium text-zinc-100">{topic.name}</h4>
-                                    <span className={`text-[10px] px-2 py-0.5 rounded-full border ${duration > 0 ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/5" : "text-zinc-500 border-zinc-700 bg-zinc-800/50"}`}>
-                                      {duration > 0 ? "Çalışıldı" : "Başlanmadı"}
+                                    <span className={`text-[10px] px-2 py-0.5 rounded-full border ${hasStudyRecord ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/5" : "text-zinc-500 border-zinc-700 bg-zinc-800/50"}`}>
+                                      {hasStudyRecord ? "Çalışıldı" : "Başlanmadı"}
                                     </span>
                                   </div>
                                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-zinc-500">
@@ -832,7 +916,7 @@ export const ExamModulePage: React.FC = () => {
                                     onClick={() => setActiveSessionTopic({ topic, subjectName: selectedSubject.name })}
                                     className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-300 hover:text-zinc-950 text-xs font-semibold transition-colors"
                                   >
-                                    <Play className="w-3 h-3 fill-current" /> Net gir
+                                    <Play className="w-3 h-3 fill-current" /> Çalışma ekle
                                   </button>
                                   <button
                                     onClick={() => {
