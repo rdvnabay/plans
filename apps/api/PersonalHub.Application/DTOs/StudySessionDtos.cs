@@ -14,6 +14,13 @@ public record CreateStudySessionRequest(
     string? Notes
 );
 
+public sealed record UpdateExamStudySessionRequest(
+    int DurationMinutes,
+    int CorrectCount,
+    int IncorrectCount,
+    int EmptyCount,
+    string? Notes);
+
 public record StudySessionResponse(
     Guid Id,
     string UserId,

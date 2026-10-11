@@ -85,6 +85,11 @@ export const ExamModulePage: React.FC = () => {
     queryFn: () => apiClient.getSessions(),
   });
 
+  const { data: userPreferences } = useQuery({
+    queryKey: ["user-preferences"],
+    queryFn: () => apiClient.getUserPreferences().then(response => response.data),
+  });
+
   // Seans Kaydetme (Net, Doğru, Yanlış ile)
   const saveSessionMutation = useMutation({
     mutationFn: async (vars: {
@@ -120,6 +125,33 @@ export const ExamModulePage: React.FC = () => {
     onError: () => {
       toast.error("Seans kaydedilirken bir hata oluştu.");
     },
+  });
+
+  const updateStudySessionMutation = useMutation({
+    mutationFn: ({ sessionId, input }: {
+      sessionId: string;
+      input: { durationMinutes: number; correctCount: number; incorrectCount: number; emptyCount: number; notes?: string };
+    }) => apiClient.updateExamSession(sessionId, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["study-sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
+      queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
+      queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
+      toast.success("Çalışma kaydı güncellendi.");
+    },
+    onError: () => toast.error("Çalışma kaydı güncellenemedi."),
+  });
+
+  const deleteStudySessionMutation = useMutation({
+    mutationFn: (sessionId: string) => apiClient.deleteExamSession(sessionId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["study-sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
+      queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
+      queryClient.invalidateQueries({ queryKey: ["curriculum", selectedExam] });
+      toast.success("Çalışma kaydı silindi.");
+    },
+    onError: () => toast.error("Çalışma kaydı silinemedi."),
   });
 
   // Ders CRUD
@@ -701,6 +733,15 @@ export const ExamModulePage: React.FC = () => {
           examType={selectedExam}
           subjects={subjects}
           sessions={sessions}
+          timeZoneId={userPreferences?.timeZoneId ?? "Europe/Istanbul"}
+          onUpdateSession={(sessionId, input) => updateStudySessionMutation.mutateAsync({ sessionId, input })}
+          onDeleteSession={async (sessionId) => {
+            if (await confirmWithToast("Bu çalışma kaydı silinsin mi?")) {
+              try {
+                await deleteStudySessionMutation.mutateAsync(sessionId);
+              } catch { /* The mutation reports the error through a toast. */ }
+            }
+          }}
         />
       )}
 

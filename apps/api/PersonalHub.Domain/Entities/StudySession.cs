@@ -17,4 +17,28 @@ public class StudySession
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public void UpdateExamResults(
+        int durationMinutes,
+        int correctCount,
+        int incorrectCount,
+        int emptyCount,
+        string? notes,
+        DateTime updatedAt)
+    {
+        if (ModuleType != ModuleType.Exam)
+            throw new InvalidOperationException("Only exam study sessions can update question results.");
+        if (durationMinutes < 0)
+            throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+        if (correctCount < 0 || incorrectCount < 0 || emptyCount < 0)
+            throw new ArgumentOutOfRangeException(nameof(correctCount), "Question counts cannot be negative.");
+
+        DurationMinutes = durationMinutes;
+        CorrectCount = correctCount;
+        IncorrectCount = incorrectCount;
+        EmptyCount = emptyCount;
+        TotalCount = correctCount + incorrectCount + emptyCount;
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        UpdatedAt = updatedAt;
+    }
 }

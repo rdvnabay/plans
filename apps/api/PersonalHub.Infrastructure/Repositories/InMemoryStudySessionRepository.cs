@@ -26,6 +26,27 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.CompletedTask;
     }
 
+    public Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
+    {
+        var session = _sessions.TryGetValue(id, out var found) && found.UserId == userId ? found : null;
+        return Task.FromResult(session);
+    }
+
+    public Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
+    {
+        if (_sessions.TryGetValue(session.Id, out var existing) && existing.UserId == userId)
+            existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
+                session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
+    {
+        if (_sessions.TryGetValue(id, out var session) && session.UserId == userId)
+            _sessions.TryRemove(id, out _);
+        return Task.CompletedTask;
+    }
+
     private void SeedSessions()
     {
         var now = DateTime.UtcNow;

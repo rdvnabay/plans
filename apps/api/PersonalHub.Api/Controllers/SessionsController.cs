@@ -3,6 +3,8 @@ using PersonalHub.Api.Identity;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
+using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
@@ -48,5 +50,28 @@ public class SessionsController : ControllerBase
 
         await _repository.AddAsync(session);
         return CreatedAtAction(nameof(GetAll), new { id = session.Id }, new { data = session });
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> UpdateExamSession(
+        Guid id,
+        [FromBody] UpdateExamStudySessionRequest request,
+        [FromServices] ICurrentUser currentUser,
+        [FromServices] UpdateExamStudySessionCommandHandler handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new UpdateExamStudySessionCommand(currentUser.Id, id, request), cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteExamSession(
+        Guid id,
+        [FromServices] ICurrentUser currentUser,
+        [FromServices] DeleteStudySessionCommandHandler handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new DeleteStudySessionCommand(currentUser.Id, id), cancellationToken);
+        return NoContent();
     }
 }

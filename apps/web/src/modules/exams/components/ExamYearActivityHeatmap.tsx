@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { BookOpen, CalendarDays } from "lucide-react";
+import { BookOpen, CalendarDays, Pencil, Save, Trash2, X } from "lucide-react";
 import { ExamSubject } from "@personalhub/api-client";
 
 interface ExamStudySession {
@@ -12,13 +12,25 @@ interface ExamStudySession {
   incorrectCount?: number | null;
   emptyCount?: number | null;
   totalCount?: number | null;
+  notes?: string | null;
   createdAt: Date | string;
+}
+
+interface ExamSessionUpdate {
+  durationMinutes: number;
+  correctCount: number;
+  incorrectCount: number;
+  emptyCount: number;
+  notes?: string;
 }
 
 interface ExamYearActivityHeatmapProps {
   examType: "tyt" | "ayt" | "kpss" | "lgs";
   subjects: ExamSubject[];
   sessions: ExamStudySession[];
+  timeZoneId: string;
+  onUpdateSession: (sessionId: string, input: ExamSessionUpdate) => Promise<void>;
+  onDeleteSession: (sessionId: string) => Promise<void>;
 }
 
 interface DayActivity {
@@ -39,6 +51,17 @@ function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+function toTimeZoneDateKey(date: Date, timeZoneId: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timeZoneId,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 function getIntensity(activity: { questions: number; hasActivity?: boolean } | undefined): string {
   if (!activity) return "bg-zinc-800/70 border-zinc-700/50";
   const volume = activity.questions || (activity.hasActivity ? 1 : 0);
@@ -49,11 +72,15 @@ function getIntensity(activity: { questions: number; hasActivity?: boolean } | u
   return "bg-emerald-400 border-emerald-300";
 }
 
-export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = ({ examType, subjects, sessions }) => {
+export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = ({
+  examType, subjects, sessions, timeZoneId, onUpdateSession, onDeleteSession,
+}) => {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
   const [subjectId, setSubjectId] = useState("all");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<ExamSessionUpdate | null>(null);
   const wrongRatio = examType === "lgs" ? 3 : 4;
 
   const topicSubjects = useMemo(
@@ -69,7 +96,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
       if (!subject || (subjectId !== "all" && subject.id !== subjectId)) continue;
       const createdAt = new Date(session.createdAt);
       if (createdAt.getFullYear() !== year) continue;
-      const dateKey = toDateKey(createdAt);
+      const dateKey = toTimeZoneDateKey(createdAt, timeZoneId);
       grouped.set(dateKey, [...(grouped.get(dateKey) ?? []), session]);
     }
 
@@ -82,7 +109,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
       const net = Math.round((correct - incorrect / wrongRatio) * 100) / 100;
       return [date, { date, sessions: daySessions, questions, correct, incorrect, empty, minutes, net } satisfies DayActivity];
     }));
-  }, [sessions, topicSubjects, subjectId, year, wrongRatio]);
+  }, [sessions, topicSubjects, subjectId, year, wrongRatio, timeZoneId]);
 
   const weeks = useMemo(() => {
     const firstDay = new Date(year, 0, 1);
@@ -129,7 +156,8 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
     : [];
 
   const formattedSelectedDate = selectedDate
-    ? new Date(`${selectedDate}T12:00:00`).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    ? new Intl.DateTimeFormat("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+        .format(new Date(`${selectedDate}T12:00:00Z`))
     : "";
 
   return (
@@ -236,9 +264,98 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
           {selectedDayBySubject.length > 0 && (
             <div className="space-y-2">
               {selectedDayBySubject.map((row) => (
-                <div key={row.subject.id} className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2 text-xs">
-                  <span className="font-medium text-zinc-200">{row.subject.name}</span>
-                  <span className="text-zinc-400">{row.questions} soru · {row.sessions.length} çalışma · {row.minutes} dk</span>
+                <div key={row.subject.id} className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-medium text-zinc-200">{row.subject.name}</span>
+                    <span className="text-zinc-400">{row.questions} soru · {row.sessions.length} çalışma · {row.minutes} dk</span>
+                  </div>
+                  {row.sessions.map((session) => (
+                    <div key={session.id} className="rounded-lg border border-zinc-800/80 bg-zinc-900/70 p-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-medium text-zinc-200">{session.subjectName}</p>
+                          <p className="mt-1 text-[11px] text-zinc-500">
+                            {session.correctCount ?? 0} doğru · {session.incorrectCount ?? 0} yanlış · {session.emptyCount ?? 0} boş · {session.durationMinutes} dk
+                          </p>
+                        </div>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            aria-label="Çalışma kaydını düzenle"
+                            onClick={() => {
+                              setEditingSessionId(session.id);
+                              setEditDraft({
+                                durationMinutes: session.durationMinutes,
+                                correctCount: session.correctCount ?? 0,
+                                incorrectCount: session.incorrectCount ?? 0,
+                                emptyCount: session.emptyCount ?? Math.max(
+                                  0,
+                                  (session.totalCount ?? 0) - (session.correctCount ?? 0) - (session.incorrectCount ?? 0),
+                                ),
+                                notes: session.notes ?? "",
+                              });
+                            }}
+                            className="rounded-md border border-zinc-700 p-1.5 text-zinc-400 hover:text-white"
+                          ><Pencil className="h-3.5 w-3.5" /></button>
+                          <button
+                            type="button"
+                            aria-label="Çalışma kaydını sil"
+                            onClick={() => void onDeleteSession(session.id)}
+                            className="rounded-md border border-zinc-700 p-1.5 text-zinc-400 hover:border-red-500/40 hover:text-red-300"
+                          ><Trash2 className="h-3.5 w-3.5" /></button>
+                        </div>
+                      </div>
+                      {editingSessionId === session.id && editDraft && (
+                        <form
+                          className="mt-3 space-y-3 border-t border-zinc-800 pt-3"
+                          onSubmit={async (event) => {
+                            event.preventDefault();
+                            try {
+                              await onUpdateSession(session.id, editDraft);
+                              setEditingSessionId(null);
+                              setEditDraft(null);
+                            } catch { /* The page mutation reports the failure. */ }
+                          }}
+                        >
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {([
+                              ["Süre (dk)", "durationMinutes"],
+                              ["Doğru", "correctCount"],
+                              ["Yanlış", "incorrectCount"],
+                              ["Boş", "emptyCount"],
+                            ] as const).map(([label, field]) => (
+                              <label key={field} className="text-[11px] text-zinc-400">
+                                {label}
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={field === "durationMinutes" ? 1440 : undefined}
+                                  required
+                                  value={editDraft[field]}
+                                  onChange={(event) => setEditDraft({ ...editDraft, [field]: Math.max(0, Number(event.target.value) || 0) })}
+                                  className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white"
+                                />
+                              </label>
+                            ))}
+                          </div>
+                          <label className="block text-[11px] text-zinc-400">
+                            Not
+                            <textarea
+                              value={editDraft.notes}
+                              maxLength={2000}
+                              rows={2}
+                              onChange={(event) => setEditDraft({ ...editDraft, notes: event.target.value })}
+                              className="mt-1 w-full resize-y rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white"
+                            />
+                          </label>
+                          <div className="flex justify-end gap-2">
+                            <button type="button" onClick={() => { setEditingSessionId(null); setEditDraft(null); }} className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs text-zinc-400 hover:text-white"><X className="h-3.5 w-3.5" /> Vazgeç</button>
+                            <button type="submit" className="flex items-center gap-1 rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-emerald-400"><Save className="h-3.5 w-3.5" /> Kaydet</button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>

@@ -28,4 +28,28 @@ public class SqlStudySessionRepository : IStudySessionRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
+        _context.StudySessions.FirstOrDefaultAsync(session => session.Id == id && session.UserId == userId, cancellationToken);
+
+    public async Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
+    {
+        var existing = await GetByIdAsync(session.Id, userId, cancellationToken);
+        if (existing is null)
+            return;
+
+        existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
+            session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
+    {
+        var session = await GetByIdAsync(id, userId, cancellationToken);
+        if (session is null)
+            return;
+
+        _context.StudySessions.Remove(session);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
 }

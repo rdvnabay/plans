@@ -24,6 +24,8 @@ using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
+using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
+using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 using PersonalHub.Application.Services;
 
 namespace PersonalHub.Api;
@@ -51,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateSportSessionCommandHandler>();
         services.AddScoped<DeleteSportSessionCommandHandler>();
         services.AddScoped<ImportHuaweiActivitiesCommandHandler>();
+        services.AddScoped<UpdateExamStudySessionCommandHandler>();
+        services.AddScoped<DeleteStudySessionCommandHandler>();
         services.AddScoped<IIslamService, IslamService>();
         services.AddScoped<ITechService, TechService>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();

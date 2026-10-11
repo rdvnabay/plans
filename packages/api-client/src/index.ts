@@ -12,6 +12,14 @@ export interface StudySessionInput {
   notes?: string;
 }
 
+export interface ExamStudySessionUpdateInput {
+  durationMinutes: number;
+  correctCount: number;
+  incorrectCount: number;
+  emptyCount: number;
+  notes?: string;
+}
+
 
 export interface ExamTopic {
   id: string;
@@ -698,6 +706,17 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(session),
     });
+  }
+
+  async updateExamSession(id: string, session: ExamStudySessionUpdateInput): Promise<void> {
+    await this.request<void>(`/api/v1/sessions/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(session),
+    });
+  }
+
+  async deleteExamSession(id: string): Promise<void> {
+    await this.request<void>(`/api/v1/sessions/${id}`, { method: "DELETE" });
   }
 
   // Exams
