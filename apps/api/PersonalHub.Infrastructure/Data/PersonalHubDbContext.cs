@@ -89,6 +89,9 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
                   .WithOne()
                   .HasForeignKey("ExamSubjectId")
                   .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(e => e.Topics)
+                  .HasField("_topics")
+                  .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
         modelBuilder.Entity<ExamTopic>(entity =>

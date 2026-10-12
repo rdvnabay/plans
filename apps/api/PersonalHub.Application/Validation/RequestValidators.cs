@@ -1,5 +1,6 @@
 using FluentValidation;
 using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Validation;
@@ -116,33 +117,6 @@ public sealed class AddBookNoteRequestValidator : AbstractValidator<AddBookNoteR
     {
         RuleFor(request => request.Content).NotEmpty().MaximumLength(2000);
         RuleFor(request => request.PageNumber).GreaterThanOrEqualTo(0).When(request => request.PageNumber.HasValue);
-    }
-}
-
-public sealed class CreateSubjectRequestValidator : AbstractValidator<CreateSubjectRequest>
-{
-    public CreateSubjectRequestValidator()
-    {
-        RuleFor(request => request.Name).NotEmpty().MaximumLength(100);
-        RuleFor(request => request.Icon).MaximumLength(50);
-    }
-}
-
-public sealed class UpdateSubjectRequestValidator : AbstractValidator<UpdateSubjectRequest>
-{
-    public UpdateSubjectRequestValidator()
-    {
-        RuleFor(request => request.Name).NotEmpty().MaximumLength(100);
-        RuleFor(request => request.Icon).MaximumLength(50);
-    }
-}
-
-public sealed class CreateTopicRequestValidator : AbstractValidator<CreateTopicRequest>
-{
-    public CreateTopicRequestValidator()
-    {
-        RuleFor(request => request.Name).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.Order).GreaterThanOrEqualTo(1);
     }
 }
 

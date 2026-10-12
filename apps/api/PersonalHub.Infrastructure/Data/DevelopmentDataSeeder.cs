@@ -23,22 +23,9 @@ public static class DevelopmentDataSeeder
                 continue;
             }
 
-            existing.ExamType = seed.ExamType;
-            existing.Name = seed.Name;
-            existing.Icon = seed.Icon;
-
-            var existingTopics = existing.Topics.ToDictionary(topic => topic.Id, StringComparer.Ordinal);
+            existing.ApplyCatalogDetails(seed.ExamType, seed.Name, seed.Icon);
             foreach (var topicSeed in seed.Topics)
-            {
-                if (existingTopics.TryGetValue(topicSeed.Id, out var topic))
-                {
-                    topic.Name = topicSeed.Name;
-                    topic.Order = topicSeed.Order;
-                    continue;
-                }
-
-                existing.Topics.Add(topicSeed);
-            }
+                existing.ApplyCatalogTopic(topicSeed.Id, topicSeed.Name, topicSeed.Order);
         }
 
         await context.SaveChangesAsync(cancellationToken);

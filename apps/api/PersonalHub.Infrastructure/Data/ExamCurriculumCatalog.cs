@@ -108,19 +108,11 @@ public static class ExamCurriculumCatalog
 
     private static void Add(List<ExamSubject> subjects, ExamType examType, string id, string name, string icon, params string[] topicNames)
     {
-        var subject = new ExamSubject
+        var subject = ExamSubject.Create(id, examType, name, icon);
+        foreach (var (topicName, index) in topicNames.Select((topicName, index) => (topicName, index)))
         {
-            Id = id,
-            ExamType = examType,
-            Name = name,
-            Icon = icon,
-            Topics = topicNames.Select((topicName, index) => new ExamTopic
-            {
-                Id = GetTopicId(id, topicName, index + 1),
-                Name = topicName,
-                Order = index + 1
-            }).ToList()
-        };
+            subject.AddSeedTopic(ExamTopic.Create(GetTopicId(id, topicName, index + 1), topicName, index + 1));
+        }
 
         subjects.Add(subject);
     }

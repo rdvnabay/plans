@@ -1,43 +1,76 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Enums;
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Exams.Contracts;
+using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
+using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
+using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
+using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
+using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
+using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
+using PersonalHub.Application.Modules.Exams.Commands.AddTopic;
+using PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
+using PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/exams")]
 public class ExamsController : ControllerBase
 {
-    private readonly IExamService _examService;
+    private readonly GetExamCurriculumQueryHandler _getCurriculum;
+    private readonly GetExamSummaryQueryHandler _getSummary;
+    private readonly GetExamAnalyticsQueryHandler _getAnalytics;
+    private readonly AddExamSubjectCommandHandler _addSubject;
+    private readonly UpdateExamSubjectCommandHandler _updateSubject;
+    private readonly DeleteExamSubjectCommandHandler _deleteSubject;
+    private readonly AddExamTopicCommandHandler _addTopic;
+    private readonly UpdateExamTopicCommandHandler _updateTopic;
+    private readonly DeleteExamTopicCommandHandler _deleteTopic;
 
-    public ExamsController(IExamService examService)
+    public ExamsController(
+        GetExamCurriculumQueryHandler getCurriculum,
+        GetExamSummaryQueryHandler getSummary,
+        GetExamAnalyticsQueryHandler getAnalytics,
+        AddExamSubjectCommandHandler addSubject,
+        UpdateExamSubjectCommandHandler updateSubject,
+        DeleteExamSubjectCommandHandler deleteSubject,
+        AddExamTopicCommandHandler addTopic,
+        UpdateExamTopicCommandHandler updateTopic,
+        DeleteExamTopicCommandHandler deleteTopic)
     {
-        _examService = examService;
+        _getCurriculum = getCurriculum;
+        _getSummary = getSummary;
+        _getAnalytics = getAnalytics;
+        _addSubject = addSubject;
+        _updateSubject = updateSubject;
+        _deleteSubject = deleteSubject;
+        _addTopic = addTopic;
+        _updateTopic = updateTopic;
+        _deleteTopic = deleteTopic;
     }
 
     [HttpGet("{type}/curriculum")]
-    public async Task<IActionResult> GetCurriculum(string type)
+    public async Task<IActionResult> GetCurriculum(string type, CancellationToken cancellationToken)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
-        var curriculum = await _examService.GetCurriculumAsync(examType);
+        var curriculum = await _getCurriculum.HandleAsync(new GetExamCurriculumQuery(examType), cancellationToken);
         return Ok(new { data = curriculum });
     }
 
     [HttpGet("{type}/summary")]
-    public async Task<IActionResult> GetSummary(string type, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> GetSummary(string type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
-        var summary = await _examService.GetExamSummaryAsync(currentUser.Id, examType);
+        var summary = await _getSummary.HandleAsync(new GetExamSummaryQuery(currentUser.Id, examType), cancellationToken);
         return Ok(new { data = summary });
     }
 
@@ -45,67 +78,68 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> GetAnalytics(
         string type,
         [FromServices] ICurrentUser currentUser,
-        [FromQuery] string timeframe = "daily")
+        [FromQuery] string timeframe = "daily",
+        CancellationToken cancellationToken = default)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
-        var analytics = await _examService.GetExamAnalyticsAsync(currentUser.Id, examType, timeframe);
+        var analytics = await _getAnalytics.HandleAsync(new GetExamAnalyticsQuery(currentUser.Id, examType, timeframe), cancellationToken);
         return Ok(new { data = analytics });
     }
 
     [HttpPost("{type}/subjects")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> AddSubject(string type, [FromBody] CreateSubjectRequest request)
+    public async Task<IActionResult> AddSubject(string type, [FromBody] CreateSubjectRequest request, CancellationToken cancellationToken)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}.", nameof(type));
         }
 
-        var created = await _examService.AddSubjectAsync(examType, request.Name, request.Icon ?? "book");
+        var created = await _addSubject.HandleAsync(new AddExamSubjectCommand(examType, request.Name, request.Icon), cancellationToken);
         return Ok(new { data = created });
     }
 
     [HttpPut("subjects/{subjectId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request)
+    public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request, CancellationToken cancellationToken)
     {
-        var updated = await _examService.UpdateSubjectAsync(subjectId, request.Name, request.Icon ?? "book");
+        var updated = await _updateSubject.HandleAsync(new UpdateExamSubjectCommand(subjectId, request.Name, request.Icon), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("subjects/{subjectId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> DeleteSubject(string subjectId)
+    public async Task<IActionResult> DeleteSubject(string subjectId, CancellationToken cancellationToken)
     {
-        await _examService.DeleteSubjectAsync(subjectId);
+        await _deleteSubject.HandleAsync(new DeleteExamSubjectCommand(subjectId), cancellationToken);
         return Ok(new { message = "Subject deleted successfully" });
     }
 
     [HttpPost("subjects/{subjectId}/topics")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request)
+    public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request, CancellationToken cancellationToken)
     {
-        var created = await _examService.AddTopicAsync(subjectId, request.Name, request.Order);
+        var created = await _addTopic.HandleAsync(new AddExamTopicCommand(subjectId, request.Name, request.Order), cancellationToken);
         return Ok(new { data = created });
     }
 
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request)
+    public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request, CancellationToken cancellationToken)
     {
-        var updated = await _examService.UpdateTopicAsync(subjectId, topicId, request.Name, request.Order);
+        var updated = await _updateTopic.HandleAsync(new UpdateExamTopicCommand(subjectId, topicId, request.Name, request.Order), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("subjects/{subjectId}/topics/{topicId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> DeleteTopic(string subjectId, string topicId)
+    public async Task<IActionResult> DeleteTopic(string subjectId, string topicId, CancellationToken cancellationToken)
     {
-        await _examService.DeleteTopicAsync(subjectId, topicId);
+        await _deleteTopic.HandleAsync(new DeleteExamTopicCommand(subjectId, topicId), cancellationToken);
         return Ok(new { message = "Topic deleted successfully" });
     }
 }
