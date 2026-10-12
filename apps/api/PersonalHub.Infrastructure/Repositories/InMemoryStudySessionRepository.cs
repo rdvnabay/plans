@@ -1,3 +1,4 @@
+using PersonalHub.Application.Modules.Activity;
 using System.Collections.Concurrent;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;

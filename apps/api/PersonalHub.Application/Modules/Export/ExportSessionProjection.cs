@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 

@@ -1,5 +1,7 @@
+using PersonalHub.Application.Modules.Activity;
 using System.Text;
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Application.Modules.Export;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 
@@ -16,12 +18,26 @@ public sealed class ExportAsCsvQueryHandler(IStudySessionRepository sessionRepos
 
         foreach (var session in data.Sessions)
         {
-            var notes = session.Notes?.Replace(",", ";").Replace("\n", " ") ?? "";
-            csv.AppendLine($"{session.Id},{session.ModuleKey},{session.ModuleName},{session.SubjectName}," +
-                $"{session.DurationMinutes},{session.CorrectCount},{session.IncorrectCount}," +
-                $"{session.TotalCount},{session.NetScore},{notes},{session.CreatedAt}");
+            var values = new[]
+            {
+                session.Id,
+                session.ModuleKey,
+                session.ModuleName,
+                session.SubjectName,
+                session.DurationMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                session.CorrectCount?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                session.IncorrectCount?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                session.TotalCount?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                session.NetScore?.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                session.Notes,
+                session.CreatedAt
+            };
+            csv.AppendLine(string.Join(',', values.Select(EscapeCsvField)));
         }
 
         return csv.ToString();
     }
+
+    private static string EscapeCsvField(string? value) =>
+        $"\"{(value ?? string.Empty).Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ")}\"";
 }

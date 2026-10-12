@@ -1,4 +1,5 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Export;
 

@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.Modules.Export.Contracts;
 
 public record ExportSessionDto(
     string Id,
@@ -11,11 +11,6 @@ public record ExportSessionDto(
     int? TotalCount,
     double? NetScore,
     string? Notes,
-    string CreatedAt
-);
+    string CreatedAt);
 
-public record ExportSummaryDto(
-    int TotalSessions,
-    int TotalMinutes,
-    List<ExportSessionDto> Sessions
-);
+public record ExportSummaryDto(int TotalSessions, int TotalMinutes, List<ExportSessionDto> Sessions);

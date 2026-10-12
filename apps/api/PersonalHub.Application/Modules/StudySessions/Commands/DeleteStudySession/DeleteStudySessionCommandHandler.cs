@@ -1,3 +1,4 @@
+using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Application.Interfaces;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;

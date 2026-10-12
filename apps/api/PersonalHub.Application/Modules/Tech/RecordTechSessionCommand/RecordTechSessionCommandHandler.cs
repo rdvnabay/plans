@@ -1,3 +1,4 @@
+using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Application.Modules.Tech.Contracts;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Application.Interfaces;

@@ -1,3 +1,4 @@
+using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Books;

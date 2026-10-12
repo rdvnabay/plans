@@ -1,3 +1,4 @@
+using PersonalHub.Application.Modules.Activity;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;

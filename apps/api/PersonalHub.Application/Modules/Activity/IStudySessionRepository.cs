@@ -1,7 +1,10 @@
-﻿using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Entities;
 
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Modules.Activity;
 
+/// <summary>
+/// Shared activity boundary for session use cases and module read models.
+/// </summary>
 public interface IStudySessionRepository
 {
     Task<IEnumerable<StudySession>> GetAllAsync(string userId, CancellationToken cancellationToken = default);
