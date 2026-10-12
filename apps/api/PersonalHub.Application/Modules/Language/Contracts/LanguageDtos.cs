@@ -1,27 +1,23 @@
 using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.Modules.Language.Contracts;
 
-public record CreateVocabularyCardRequest(
+public sealed record CreateVocabularyCardRequest(
     string LanguageCode,
     string Word,
     string Meaning,
     string? ExampleSentence,
-    string? Phonetic
-);
+    string? Phonetic);
 
-public record UpdateVocabularyCardRequest(
+public sealed record UpdateVocabularyCardRequest(
     string Word,
     string Meaning,
     string? ExampleSentence,
-    string? Phonetic
-);
+    string? Phonetic);
 
-public record ReviewCardRequest(
-    ReviewResult Result
-);
+public sealed record ReviewCardRequest(ReviewResult Result);
 
-public record VocabularyCardDto(
+public sealed record VocabularyCardDto(
     Guid Id,
     string LanguageCode,
     string Word,
@@ -32,10 +28,9 @@ public record VocabularyCardDto(
     int IntervalDays,
     int Repetitions,
     DateTime NextReviewAt,
-    bool IsDue
-);
+    bool IsDue);
 
-public record LanguageProfileDto(
+public sealed record LanguageProfileDto(
     Guid Id,
     string LanguageCode,
     string LanguageName,
@@ -47,11 +42,9 @@ public record LanguageProfileDto(
     int SpeakingScore,
     int TotalWords,
     int DueWordsCount,
-    int TotalStudyMinutes
-);
+    int TotalStudyMinutes);
 
-public record RecordLanguageSessionRequest(
+public sealed record RecordLanguageSessionRequest(
     int DurationMinutes,
-    string ActivityType, // reading, listening, speaking, flashcards
-    string? Notes
-);
+    string ActivityType,
+    string? Notes);

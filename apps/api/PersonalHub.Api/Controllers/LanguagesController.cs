@@ -1,41 +1,50 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Language.Contracts;
+using PersonalHub.Application.Modules.Language.CreateCard;
+using PersonalHub.Application.Modules.Language.DeleteCard;
+using PersonalHub.Application.Modules.Language.GetCards;
+using PersonalHub.Application.Modules.Language.GetProfiles;
+using PersonalHub.Application.Modules.Language.RecordSession;
+using PersonalHub.Application.Modules.Language.ReviewCard;
+using PersonalHub.Application.Modules.Language.UpdateCard;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/languages")]
 public class LanguagesController : ControllerBase
 {
-    private readonly ILanguageService _languageService;
-
-    public LanguagesController(ILanguageService languageService)
-    {
-        _languageService = languageService;
-    }
-
     [HttpGet("profiles")]
-    public async Task<IActionResult> GetProfiles([FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> GetProfiles(
+        [FromServices] GetLanguageProfilesQueryHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var profiles = await _languageService.GetProfilesAsync(currentUser.Id);
+        var profiles = await handler.HandleAsync(new GetLanguageProfilesQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = profiles });
     }
 
     [HttpGet("{code}/cards")]
-    public async Task<IActionResult> GetCards(string code, [FromServices] ICurrentUser currentUser, [FromQuery] bool dueOnly = false)
+    public async Task<IActionResult> GetCards(
+        string code,
+        [FromServices] GetVocabularyCardsQueryHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        [FromQuery] bool dueOnly = false,
+        CancellationToken cancellationToken = default)
     {
-        var cards = dueOnly
-            ? await _languageService.GetDueCardsAsync(currentUser.Id, code)
-            : await _languageService.GetCardsAsync(currentUser.Id, code);
-
+        var cards = await handler.HandleAsync(
+            new GetVocabularyCardsQuery(currentUser.Id, code, dueOnly), cancellationToken);
         return Ok(new { data = cards });
     }
 
     [HttpPost("cards")]
-    public async Task<IActionResult> CreateCard([FromBody] CreateVocabularyCardRequest request, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> CreateCard(
+        [FromBody] CreateVocabularyCardRequest request,
+        [FromServices] CreateVocabularyCardCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var created = await _languageService.CreateCardAsync(currentUser.Id, request);
+        var created = await handler.HandleAsync(new CreateVocabularyCardCommand(currentUser.Id, request), cancellationToken);
         return CreatedAtAction(nameof(GetCards), new { code = request.LanguageCode }, new { data = created });
     }
 
@@ -43,16 +52,23 @@ public class LanguagesController : ControllerBase
     public async Task<IActionResult> UpdateCard(
         Guid id,
         [FromBody] UpdateVocabularyCardRequest request,
-        [FromServices] ICurrentUser currentUser)
+        [FromServices] UpdateVocabularyCardCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var updated = await _languageService.UpdateCardAsync(currentUser.Id, id, request);
+        var updated = await handler.HandleAsync(
+            new UpdateVocabularyCardCommand(currentUser.Id, id, request), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("cards/{id:guid}")]
-    public async Task<IActionResult> DeleteCard(Guid id, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> DeleteCard(
+        Guid id,
+        [FromServices] DeleteVocabularyCardCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        await _languageService.DeleteCardAsync(currentUser.Id, id);
+        await handler.HandleAsync(new DeleteVocabularyCardCommand(currentUser.Id, id), cancellationToken);
         return Ok(new { message = "Card deleted successfully" });
     }
 
@@ -60,16 +76,24 @@ public class LanguagesController : ControllerBase
     public async Task<IActionResult> ReviewCard(
         Guid id,
         [FromBody] ReviewCardRequest request,
-        [FromServices] ICurrentUser currentUser)
+        [FromServices] ReviewVocabularyCardCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var updated = await _languageService.ReviewCardAsync(currentUser.Id, id, request);
+        var updated = await handler.HandleAsync(
+            new ReviewVocabularyCardCommand(currentUser.Id, id, request.Result), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpPost("{code}/sessions")]
-    public async Task<IActionResult> RecordSession(string code, [FromBody] RecordLanguageSessionRequest request, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> RecordSession(
+        string code,
+        [FromBody] RecordLanguageSessionRequest request,
+        [FromServices] RecordLanguageSessionCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        await _languageService.RecordSessionAsync(currentUser.Id, code, request);
+        await handler.HandleAsync(new RecordLanguageSessionCommand(currentUser.Id, code, request), cancellationToken);
         return Ok(new { message = "Session recorded successfully" });
     }
 }

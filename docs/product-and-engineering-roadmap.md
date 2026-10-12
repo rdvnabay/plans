@@ -55,6 +55,7 @@ En yüksek öncelik ürün çeşidi eklemek değil, kullanıcı verisini güvenc
 - Web uygulaması modül tabanlı sayfalar ve paylaşılan paketler içeriyor. Tema tercihleri yerel saklamayla korunuyor.
 - Bazı iş akışları (Books, Goals, Sports, Dashboard/Export) ayrı command/query handler'larına taşınmış. Elle eşleme ve doğrudan DI, mevcut kod boyutunda izlenebilir ve ücretsiz çözümler.
 - DDD geçişinin ilk dikey dilimi Bütçe modülünde tamamlandı: bütçe kaydı kendi kurallarını koruyor, repository portu modül içinde, create/update ayrı handler'larda. Diğer modüller aynı sınırları izleyerek kullanım senaryosu bazında taşınacak.
+- Dil Öğrenme modülünde kelime kartı işlemleri modül içi request/handler/repository yapısına taşındı; SM-2 tekrar davranışı `VocabularyCard` aggregate'inde tutuluyor. API yolları ve kart veri şeması korunuyor.
 
 ### Kritik: güvenlik ve yayın hazırlığı
 

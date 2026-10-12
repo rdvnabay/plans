@@ -119,46 +119,6 @@ public sealed class AddBookNoteRequestValidator : AbstractValidator<AddBookNoteR
     }
 }
 
-public sealed class CreateVocabularyCardRequestValidator : AbstractValidator<CreateVocabularyCardRequest>
-{
-    public CreateVocabularyCardRequestValidator()
-    {
-        RuleFor(request => request.LanguageCode).NotEmpty().MaximumLength(10);
-        RuleFor(request => request.Word).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.Meaning).NotEmpty().MaximumLength(1000);
-        RuleFor(request => request.ExampleSentence).MaximumLength(2000);
-        RuleFor(request => request.Phonetic).MaximumLength(100);
-    }
-}
-
-public sealed class UpdateVocabularyCardRequestValidator : AbstractValidator<UpdateVocabularyCardRequest>
-{
-    public UpdateVocabularyCardRequestValidator()
-    {
-        RuleFor(request => request.Word).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.Meaning).NotEmpty().MaximumLength(1000);
-        RuleFor(request => request.ExampleSentence).MaximumLength(2000);
-        RuleFor(request => request.Phonetic).MaximumLength(100);
-    }
-}
-
-public sealed class ReviewCardRequestValidator : AbstractValidator<ReviewCardRequest>
-{
-    public ReviewCardRequestValidator() => RuleFor(request => request.Result).IsInEnum();
-}
-
-public sealed class RecordLanguageSessionRequestValidator : AbstractValidator<RecordLanguageSessionRequest>
-{
-    private static readonly string[] ActivityTypes = ["reading", "listening", "speaking", "flashcards"];
-
-    public RecordLanguageSessionRequestValidator()
-    {
-        RuleFor(request => request.DurationMinutes).InclusiveBetween(1, 1440);
-        RuleFor(request => request.ActivityType).Must(value => ActivityTypes.Contains(value, StringComparer.OrdinalIgnoreCase));
-        RuleFor(request => request.Notes).MaximumLength(2000);
-    }
-}
-
 public sealed class CreateIslamSessionRequestValidator : AbstractValidator<CreateIslamSessionRequest>
 {
     public CreateIslamSessionRequestValidator()
