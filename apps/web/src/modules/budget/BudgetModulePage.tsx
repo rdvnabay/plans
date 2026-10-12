@@ -17,7 +17,7 @@ const EXPENSE = 2;
 const PERSONAL = 1;
 const HOUSEHOLD = 2;
 const INCOME_CATEGORIES = ["Maaş", "Ek gelir", "Serbest çalışma", "Kira geliri", "Yatırım geliri", "Diğer"];
-const EXPENSE_CATEGORIES = ["Konut", "Faturalar", "Market", "Ulaşım", "Yeme-içme", "Sağlık", "Eğitim", "Giyim", "Eğlence", "Borç / kredi", "Birikim", "Diğer"];
+const EXPENSE_CATEGORIES = ["Konut", "Faturalar", "Telefon", "Elektrik", "Su", "Doğalgaz", "Market", "Ulaşım", "Yeme-içme", "Sağlık", "Eğitim", "Giyim", "Eğlence", "Borç / kredi", "Birikim", "Diğer"];
 const CHART_COLORS = ["#2dd4bf", "#60a5fa", "#a78bfa", "#fbbf24", "#fb7185", "#34d399", "#c084fc", "#38bdf8", "#f97316", "#94a3b8"];
 
 const currency = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2 });

@@ -21,6 +21,7 @@ public sealed class RecordReadingSessionCommandHandler(
         {
             var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, token)
                 ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
+            var startPage = command.Request.StartPage ?? book.CurrentPage;
             book.RecordProgress(command.Request.NewCurrentPage);
             await bookRepository.UpdateAsync(book, token);
             recordedBookId = book.Id;
@@ -32,6 +33,9 @@ public sealed class RecordReadingSessionCommandHandler(
                 SubjectId = book.Id.ToString(),
                 SubjectName = book.Title,
                 DurationMinutes = command.Request.DurationMinutes,
+                StartPage = startPage,
+                EndPage = command.Request.EndPage ?? command.Request.NewCurrentPage,
+                ReadingCycleNumber = book.ReadingCycleNumber,
                 Notes = command.Request.Notes,
                 CreatedAt = command.Request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime
             }, token);

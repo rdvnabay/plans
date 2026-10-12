@@ -237,6 +237,31 @@ export interface BookDetailDto {
   summary: string | null;
   lastReadAt: string | null;
   notes: BookNoteDto[];
+  currentReadingCycle: number;
+  readingCycles: ReadingCycleDto[];
+  readingSessions: ReadingSessionDto[];
+}
+
+export interface ReadingSessionDto {
+  id: string;
+  createdAt: string;
+  durationMinutes: number;
+  startPage: number | null;
+  endPage: number | null;
+  pagesRead: number | null;
+  readingCycleNumber: number;
+  notes: string | null;
+}
+
+export interface ReadingCycleDto {
+  cycleNumber: number;
+  startedAt: string;
+  completedAt: string | null;
+  pagesRead: number;
+  activeReadingDays: number;
+  daysToComplete: number | null;
+  totalMinutesRead: number;
+  sessionCount: number;
 }
 
 export interface LibrarySummaryDto {
@@ -287,6 +312,8 @@ export interface RecordReadingSessionPayload {
   durationMinutes: number;
   notes?: string;
   sessionDate?: string;
+  startPage: number;
+  endPage: number;
 }
 
 export interface BudgetEntryDto {
@@ -931,6 +958,13 @@ class ApiClient {
     const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}/sessions`, {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+    return { data: normalizeBook(response.data) };
+  }
+
+  async startNewReadingCycle(id: string): Promise<{ data: BookDetailDto }> {
+    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}/reading-cycles`, {
+      method: "POST",
     });
     return { data: normalizeBook(response.data) };
   }

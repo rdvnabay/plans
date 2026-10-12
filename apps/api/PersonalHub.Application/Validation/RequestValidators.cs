@@ -55,7 +55,7 @@ public sealed class CreateBookRequestValidator : AbstractValidator<CreateBookReq
         RuleFor(request => request.Title).NotEmpty().MaximumLength(250);
         RuleFor(request => request.Author).NotEmpty().MaximumLength(150);
         RuleFor(request => request.Isbn).MaximumLength(20);
-        RuleFor(request => request.Category).MaximumLength(100);
+        RuleFor(request => request.Category).MaximumLength(500);
         RuleFor(request => request.TotalPages).InclusiveBetween(1, 100000);
         RuleFor(request => request.Status).IsInEnum();
     }
@@ -68,7 +68,7 @@ public sealed class UpdateBookRequestValidator : AbstractValidator<UpdateBookReq
         RuleFor(request => request.Title).NotEmpty().MaximumLength(250);
         RuleFor(request => request.Author).NotEmpty().MaximumLength(150);
         RuleFor(request => request.Isbn).MaximumLength(20);
-        RuleFor(request => request.Category).MaximumLength(100);
+        RuleFor(request => request.Category).MaximumLength(500);
         RuleFor(request => request.TotalPages).InclusiveBetween(1, 100000);
         RuleFor(request => request.CurrentPage).InclusiveBetween(0, 100000)
             .LessThanOrEqualTo(request => request.TotalPages);
@@ -83,6 +83,14 @@ public sealed class UpdateBookProgressRequestValidator : AbstractValidator<Updat
         RuleFor(request => request.NewCurrentPage).GreaterThanOrEqualTo(0);
         RuleFor(request => request.DurationMinutes).InclusiveBetween(1, 1440);
         RuleFor(request => request.Notes).MaximumLength(2000);
+        RuleFor(request => request.StartPage).GreaterThanOrEqualTo(0).When(request => request.StartPage.HasValue);
+        RuleFor(request => request.EndPage).GreaterThanOrEqualTo(0).When(request => request.EndPage.HasValue);
+        RuleFor(request => request.EndPage)
+            .GreaterThanOrEqualTo(request => request.StartPage!.Value)
+            .When(request => request.StartPage.HasValue && request.EndPage.HasValue);
+        RuleFor(request => request.EndPage)
+            .LessThanOrEqualTo(request => request.NewCurrentPage)
+            .When(request => request.EndPage.HasValue);
     }
 }
 

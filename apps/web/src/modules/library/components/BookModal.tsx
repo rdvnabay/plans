@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { X, BookPlus, Edit3 } from "lucide-react";
+import { X, BookPlus, Edit3, Check, Bookmark, BookOpen, CheckCircle2, PauseCircle } from "lucide-react";
 import { BookDetailDto } from "@personalhub/api-client";
+import { parseBookCategories, serializeBookCategories } from "../categoryUtils";
 
 interface BookModalProps {
   initialBook?: BookDetailDto | null;
@@ -9,7 +10,6 @@ interface BookModalProps {
     author: string;
     category?: string;
     totalPages: number;
-    currentPage?: number;
     status: number;
   }) => Promise<void>;
   onClose: () => void;
@@ -39,12 +39,9 @@ export const BookModal: React.FC<BookModalProps> = ({
 }) => {
   const [title, setTitle] = useState(initialBook?.title || "");
   const [author, setAuthor] = useState(initialBook?.author || "");
-  const [category, setCategory] = useState(initialBook?.category || "");
+  const [categories, setCategories] = useState<string[]>(parseBookCategories(initialBook?.category));
   const [totalPages, setTotalPages] = useState<number>(
     initialBook?.totalPages || 300
-  );
-  const [currentPage, setCurrentPage] = useState<number>(
-    initialBook?.currentPage || 0
   );
   const [status, setStatus] = useState<number>(initialBook?.status || 1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -58,9 +55,8 @@ export const BookModal: React.FC<BookModalProps> = ({
       await onSaveBook({
         title,
         author,
-        category: category.trim() || undefined,
+        category: serializeBookCategories(categories),
         totalPages,
-        currentPage,
         status,
       });
       onClose();
@@ -116,38 +112,49 @@ export const BookModal: React.FC<BookModalProps> = ({
 
           {/* Kategori */}
           <div>
-            <label className="text-xs text-zinc-400 block mb-1.5">Kategori</label>
-            {/* Hazır seçenekler */}
-            <div className="flex flex-wrap gap-1.5 mb-2">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label className="text-xs text-zinc-400">Kategoriler</label>
+              <span className="text-[10px] text-zinc-500">Birden fazla seçebilirsiniz</span>
+            </div>
+            {categories.some((category) => !PRESET_CATEGORIES.includes(category)) && (
+              <div className="mb-2 flex flex-wrap gap-2">
+                {categories.filter((category) => !PRESET_CATEGORIES.includes(category)).map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-label={`${category} özel kategorisini kaldır`}
+                    onClick={() => setCategories((selected) => selected.filter((item) => item !== category))}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/40 bg-indigo-600/20 px-2.5 py-1.5 text-xs text-indigo-200"
+                  >
+                    <Check className="h-3 w-3" />{category}<X className="h-3 w-3" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2">
               {PRESET_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() =>
-                    setCategory((prev) => (prev === cat ? "" : cat))
-                  }
-                  className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${
-                    category === cat
+                  aria-pressed={categories.includes(cat)}
+                  onClick={() => setCategories((selected) =>
+                    selected.includes(cat) ? selected.filter((item) => item !== cat) : [...selected, cat]
+                  )}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-full border transition-colors ${
+                    categories.includes(cat)
                       ? "bg-indigo-600 border-indigo-500 text-white"
                       : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
                   }`}
                 >
+                  {categories.includes(cat) && <Check className="h-3 w-3" />}
                   {cat}
                 </button>
               ))}
             </div>
-            {/* Serbest giriş */}
-            <input
-              type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="veya özel kategori yaz..."
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
-            />
           </div>
 
-          {/* Sayfa & Durum */}
-          <div className="grid grid-cols-2 gap-3">
+          {/* Sayfa sayısı */}
+          <div>
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Toplam Sayfa *</label>
               <input
@@ -158,46 +165,45 @@ export const BookModal: React.FC<BookModalProps> = ({
                 onChange={(e) => setTotalPages(parseInt(e.target.value, 10) || 1)}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
               />
+              {initialBook && (
+                <p className="mt-1.5 text-[10px] leading-relaxed text-zinc-500">
+                  Okuma ilerlemesini ve tarihçeyi kitap kartındaki “Seans Ekle” seçeneğinden kaydedin.
+                </p>
+              )}
             </div>
 
-            {initialBook && (
-              <div>
-                <label className="text-xs text-zinc-400 block mb-1">Mevcut Sayfa</label>
-                <input
-                  type="number"
-                  min="0"
-                  max={totalPages}
-                  value={currentPage}
-                  onChange={(e) =>
-                    setCurrentPage(parseInt(e.target.value, 10) || 0)
-                  }
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
-                />
-              </div>
-            )}
           </div>
 
           {/* Durum */}
           <div>
-            <label className="text-xs text-zinc-400 block mb-1">Durum</label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="mb-2">
+              <label className="text-xs text-zinc-300 font-medium">Okuma durumu</label>
+              <p className="mt-0.5 text-[10px] text-zinc-500">Kitabın şu anki aşamasını seçin.</p>
+            </div>
+            <div role="group" aria-label="Kitabın okuma durumu" className="grid grid-cols-2 gap-2">
               {[
-                { value: 1, label: "📋 Planlandı" },
-                { value: 2, label: "📖 Okunuyor" },
-                { value: 3, label: "✅ Tamamlandı" },
-                { value: 4, label: "⏸️ Askıda" },
+                { value: 1, label: "Okunacak", description: "Daha başlamadım", Icon: Bookmark, active: "border-zinc-500 bg-zinc-800/80 text-zinc-100", icon: "text-zinc-300" },
+                { value: 2, label: "Okunuyor", description: "Şu an okuyorum", Icon: BookOpen, active: "border-indigo-400/60 bg-indigo-500/10 text-indigo-100", icon: "text-indigo-300" },
+                { value: 3, label: "Tamamlandı", description: "Bitirdim", Icon: CheckCircle2, active: "border-emerald-400/60 bg-emerald-500/10 text-emerald-100", icon: "text-emerald-300" },
+                { value: 4, label: "Ara verildi", description: "Şimdilik duraklattım", Icon: PauseCircle, active: "border-amber-400/60 bg-amber-500/10 text-amber-100", icon: "text-amber-300" },
               ].map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setStatus(opt.value)}
-                  className={`px-3 py-2 text-xs rounded-lg border text-left transition-colors ${
+                  aria-pressed={status === opt.value}
+                  className={`flex min-h-[68px] items-start gap-2.5 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                     status === opt.value
-                      ? "bg-indigo-600/20 border-indigo-500 text-indigo-300"
-                      : "border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                      ? opt.active
+                      : "border-zinc-800 bg-zinc-950/50 text-zinc-400 hover:border-zinc-700 hover:bg-zinc-800/50 hover:text-zinc-200"
                   }`}
                 >
-                  {opt.label}
+                  <opt.Icon className={`mt-0.5 h-4 w-4 shrink-0 ${status === opt.value ? opt.icon : "text-zinc-500"}`} />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-medium">{opt.label}</span>
+                    <span className="mt-1 block text-[10px] leading-tight text-zinc-500">{opt.description}</span>
+                  </span>
+                  {status === opt.value && <Check className="ml-auto mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                 </button>
               ))}
             </div>

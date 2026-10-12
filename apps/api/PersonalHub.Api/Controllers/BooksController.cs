@@ -5,6 +5,7 @@ using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 using PersonalHub.Application.Modules.Books.Commands.CreateBook;
 using PersonalHub.Application.Modules.Books.Commands.DeleteBook;
 using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
+using PersonalHub.Application.Modules.Books.Commands.StartNewReadingCycle;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
@@ -55,6 +56,18 @@ public sealed class BooksController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var updated = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request), cancellationToken);
+        return Ok(new { data = updated });
+    }
+
+    [HttpPost("{id:guid}/reading-cycles")]
+    public async Task<IActionResult> StartNewReadingCycle(
+        Guid id,
+        [FromServices] StartNewReadingCycleCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken = default)
+    {
+        var updated = await handler.HandleAsync(
+            new StartNewReadingCycleCommand(currentUser.Id, id), cancellationToken);
         return Ok(new { data = updated });
     }
 

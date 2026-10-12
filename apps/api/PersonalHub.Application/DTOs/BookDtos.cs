@@ -25,7 +25,9 @@ public record UpdateBookProgressRequest(
     int NewCurrentPage,
     int DurationMinutes,
     string? Notes,
-    DateTimeOffset? SessionDate = null
+    DateTimeOffset? SessionDate = null,
+    int? StartPage = null,
+    int? EndPage = null
 );
 
 public record AddBookNoteRequest(
@@ -39,6 +41,28 @@ public record BookNoteDto(
     string Content,
     int? PageNumber,
     DateTime CreatedAt
+);
+
+public record ReadingSessionDto(
+    Guid Id,
+    DateTime CreatedAt,
+    int DurationMinutes,
+    int? StartPage,
+    int? EndPage,
+    int? PagesRead,
+    int ReadingCycleNumber,
+    string? Notes
+);
+
+public record ReadingCycleDto(
+    int CycleNumber,
+    DateTime StartedAt,
+    DateTime? CompletedAt,
+    int PagesRead,
+    int ActiveReadingDays,
+    int? DaysToComplete,
+    int TotalMinutesRead,
+    int SessionCount
 );
 
 public record BookDetailDto(
@@ -56,7 +80,10 @@ public record BookDetailDto(
     int? Rating,
     string? Summary,
     DateTime? LastReadAt,
-    List<BookNoteDto> Notes
+    List<BookNoteDto> Notes,
+    int CurrentReadingCycle,
+    List<ReadingCycleDto> ReadingCycles,
+    List<ReadingSessionDto> ReadingSessions
 );
 
 public record LibrarySummaryDto(

@@ -14,6 +14,9 @@ public class StudySession
     public int? IncorrectCount { get; set; }
     public int? EmptyCount { get; set; }
     public int? TotalCount { get; set; }
+    public int? StartPage { get; set; }
+    public int? EndPage { get; set; }
+    public int? ReadingCycleNumber { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

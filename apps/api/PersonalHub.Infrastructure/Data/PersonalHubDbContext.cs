@@ -72,6 +72,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Title).HasMaxLength(250).IsRequired();
             entity.Property(e => e.Author).HasMaxLength(150);
+            entity.Property(e => e.ReadingCycleNumber).HasDefaultValue(1);
         });
 
         modelBuilder.Entity<BookNote>(entity =>

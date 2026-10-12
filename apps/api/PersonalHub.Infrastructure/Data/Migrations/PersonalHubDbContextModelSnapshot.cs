@@ -173,6 +173,11 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<int>("CurrentPage")
                         .HasColumnType("int");
 
+                    b.Property<int>("ReadingCycleNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("Isbn")
                         .HasColumnType("nvarchar(max)");
 
@@ -713,6 +718,9 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<int?>("EmptyCount")
                         .HasColumnType("int");
 
+                    b.Property<int?>("EndPage")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncorrectCount")
                         .HasColumnType("int");
 
@@ -721,6 +729,12 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ReadingCycleNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StartPage")
+                        .HasColumnType("int");
 
                     b.Property<string>("SubjectId")
                         .IsRequired()

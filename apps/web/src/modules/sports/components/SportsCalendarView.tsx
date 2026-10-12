@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient, SportSessionDto } from "@personalhub/api-client";
 import {
@@ -8,13 +8,13 @@ import {
   Navigation,
   Flame,
   Calendar as CalendarIcon,
-  X,
   Dumbbell,
   Plus,
   Edit2,
   Trash2
 } from "lucide-react";
 import { confirmWithToast } from "../../../shared/confirmWithToast";
+import { SportBranchIcon } from "./SportBranchIcon";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;
@@ -54,6 +54,15 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
   const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth() + 1);
 
+  useEffect(() => {
+    if (!selectedDate) return;
+    const [year, month] = selectedDate.split("-").map(Number);
+    if (year && month) {
+      setCurrentYear(year);
+      setCurrentMonth(month);
+    }
+  }, [selectedDate]);
+
   const { data: calendarData, isLoading } = useQuery({
     queryKey: ["sports-calendar", currentYear, currentMonth],
     queryFn: () => apiClient.getSportsCalendar(currentYear, currentMonth).then((r) => r.data),
@@ -80,7 +89,19 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
   };
 
   const days = calendarData?.days || [];
-  const selectedDay = days.find((day) => day.date === selectedDate) ?? null;
+  const fallbackDay = currentYear === today.getFullYear() && currentMonth === today.getMonth() + 1
+    ? today.getDate()
+    : 1;
+  const fallbackDate = [currentYear, String(currentMonth).padStart(2, "0"), String(fallbackDay).padStart(2, "0")].join("-");
+  const activeDate = selectedDate ?? fallbackDate;
+  const selectedDay = days.find((day) => day.date === activeDate) ?? {
+    date: activeDate,
+    totalMinutes: 0,
+    sessionCount: 0,
+    totalDistanceKm: 0,
+    totalCalories: 0,
+    sessions: [],
+  };
   
   // Ayın ilk gününün haftanın hangi günü olduğu (0 = Pazar, 1 = Pazartesi ... -> Pazartesi bazlı: 0..6)
   const firstDayOfMonth = new Date(currentYear, currentMonth - 1, 1);
@@ -163,8 +184,9 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
         </div>
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
       {/* Takvim Grid Tablosu */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+      <div className="min-w-0 bg-zinc-900 border border-zinc-800 rounded-xl p-4">
         {isLoading && (
           <p className="mb-2 text-center text-xs text-zinc-500" role="status">
             Takvim yükleniyor…
@@ -202,12 +224,12 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
                 key={day.date}
                 onClick={() => onSelectDate(day.date)}
                 aria-label={`${dayNum} ${MONTH_NAMES[currentMonth - 1]}${hasActivity ? `, ${day.sessionCount} antrenman` : ", dinlenme günü"}`}
-                aria-pressed={selectedDate === day.date}
+                aria-pressed={activeDate === day.date}
                 className={`w-full h-20 sm:h-24 p-1.5 sm:p-2 rounded-lg border flex flex-col justify-between transition-all select-none text-left ${
                   hasActivity
                     ? "bg-zinc-800/60 hover:bg-zinc-800 border-zinc-700/80 shadow-xs hover:border-emerald-500/50"
                     : "bg-zinc-900/50 border-zinc-800/60 text-zinc-600 hover:bg-zinc-800/40 hover:border-zinc-700"
-                } ${isToday ? "ring-1 ring-emerald-500/60" : ""}`}
+                } ${isToday ? "ring-1 ring-emerald-500/60" : ""} ${activeDate === day.date ? "border-emerald-400 ring-2 ring-emerald-400/40" : ""}`}
               >
                 <div className="flex items-center justify-between">
                   <span
@@ -262,16 +284,14 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
         </div>
       </div>
 
-      {/* Seçilen Gün Detay Modalı / Popover */}
-      {selectedDay && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+      {/* Seçilen gün bilgileri takvimin yanında görünür. */}
+          <aside aria-labelledby="sports-day-detail-title" className="min-w-0 space-y-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+            <div className="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
               <div>
                 <span className="text-[11px] uppercase font-semibold text-emerald-400 tracking-wider">
-                  Günlük Antrenman Detayı
+                  Günlük antrenman
                 </span>
-                <h3 className="text-base font-bold text-white mt-0.5">
+                <h3 id="sports-day-detail-title" className="mt-1 text-sm font-semibold capitalize text-white">
                   {parseCalendarDate(selectedDay.date).toLocaleDateString("tr-TR", {
                     day: "numeric",
                     month: "long",
@@ -283,17 +303,11 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onAddSession(selectedDay.date)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-400"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Antrenman ekle
-                </button>
-                <button
-                  onClick={() => onSelectDate(null)}
-                  aria-label="Gün detayını kapat"
-                  className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
-                >
-                  <X className="w-4 h-4" />
+                  <span className="hidden sm:inline">Antrenman ekle</span>
+                  <span className="sm:hidden">Ekle</span>
                 </button>
               </div>
             </div>
@@ -326,8 +340,8 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
                   className="p-3 rounded-xl bg-zinc-800/60 border border-zinc-700/60 flex items-center justify-between text-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-                      🏃
+                    <span aria-hidden="true" className="p-1.5 rounded-lg bg-emerald-500/10 text-lg leading-none text-emerald-300 border border-emerald-500/20">
+                      <SportBranchIcon branch={s.branch} />
                     </span>
                     <div>
                       <p className="font-semibold text-white">{s.branch}</p>
@@ -375,15 +389,8 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
               )}
             </div>
 
-            <button
-              onClick={() => onSelectDate(null)}
-              className="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition-colors"
-            >
-              Kapat
-            </button>
-          </div>
-        </div>
-      )}
+          </aside>
+      </div>
     </div>
   );
 };

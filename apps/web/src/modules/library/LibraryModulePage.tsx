@@ -5,13 +5,11 @@ import {
   BookOpen,
   Plus,
   Clock,
-  CheckCircle,
   Search,
   Edit2,
   Trash2,
   FileText,
   X,
-  Tag,
   CalendarDays,
 } from "lucide-react";
 import { ReadingSessionModal } from "./components/ReadingSessionModal";
@@ -19,24 +17,7 @@ import { ReadingCalendar } from "./components/ReadingCalendar";
 import { BookModal } from "./components/BookModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-
-// Önerilen sabit kategoriler — mevcut kitaplardan türetilen kategorilerle birleştirilir
-const SUGGESTED_CATEGORIES = [
-  "Roman",
-  "Kişisel Gelişim",
-  "Tarih",
-  "Felsefe",
-  "Bilim",
-  "Teknoloji",
-  "Din & Maneviyat",
-  "Biyografi",
-  "Ekonomi",
-  "Psikoloji",
-  "Edebiyat",
-  "Çocuk",
-  "Akademik",
-  "Genel",
-];
+import { parseBookCategories } from "./categoryUtils";
 
 export const LibraryModulePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -63,12 +44,16 @@ export const LibraryModulePage: React.FC = () => {
       bookId: string;
       durationMinutes: number;
       newPage: number;
+      startPage: number;
+      endPage: number;
       notes: string;
       sessionDate: string;
     }) =>
       apiClient.recordReadingSession(vars.bookId, {
         durationMinutes: vars.durationMinutes,
         newCurrentPage: vars.newPage,
+        startPage: vars.startPage,
+        endPage: vars.endPage,
         notes: vars.notes,
         sessionDate: vars.sessionDate,
       }),
@@ -82,6 +67,17 @@ export const LibraryModulePage: React.FC = () => {
     onError: () => toast.error("Seans kaydedilemedi."),
   });
 
+  const startNewCycleMutation = useMutation({
+    mutationFn: (bookId: string) => apiClient.startNewReadingCycle(bookId),
+    onSuccess: (result) => {
+      queryClient.setQueryData(["library-summary"], (current: typeof libraryData) => current
+        ? { ...current, data: { ...current.data, books: current.data.books.map((book) => book.id === result.data.id ? result.data : book) } }
+        : current);
+      toast.success(`${result.data.currentReadingCycle}. okuma turu başladı. Önceki okuma geçmişi korundu.`);
+    },
+    onError: () => toast.error("Yeni okuma turu başlatılamadı."),
+  });
+
   const saveBookMutation = useMutation({
     mutationFn: async (vars: {
       id?: string;
@@ -89,7 +85,6 @@ export const LibraryModulePage: React.FC = () => {
       author: string;
       category?: string;
       totalPages: number;
-      currentPage?: number;
       status: number;
     }) => {
       if (vars.id) {
@@ -98,7 +93,7 @@ export const LibraryModulePage: React.FC = () => {
           author: vars.author,
           category: vars.category,
           totalPages: vars.totalPages,
-          currentPage: vars.currentPage || 0,
+          currentPage: books.find((book) => book.id === vars.id)?.currentPage ?? 0,
           status: vars.status,
         });
       } else {
@@ -134,8 +129,9 @@ export const LibraryModulePage: React.FC = () => {
   // Kitaplarda var olan benzersiz kategoriler
   const existingCategories = useMemo(() => {
     const cats = new Set<string>();
-    books.forEach((b) => {
-      if (b.category?.trim()) cats.add(b.category.trim());
+    books.forEach((book) => {
+      const categories = parseBookCategories(book.category);
+      (categories.length ? categories : ["Genel"]).forEach((category) => cats.add(category));
     });
     return Array.from(cats).sort();
   }, [books]);
@@ -145,9 +141,10 @@ export const LibraryModulePage: React.FC = () => {
       b.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       b.author.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || b.status === statusFilter;
+    const categories = parseBookCategories(b.category);
     const matchesCategory =
       categoryFilter === "all" ||
-      (b.category?.trim() || "Genel") === categoryFilter;
+      (categories.length ? categories : ["Genel"]).includes(categoryFilter);
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
@@ -201,7 +198,7 @@ export const LibraryModulePage: React.FC = () => {
             <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Kategoriler</p>
             <div className="mt-2 space-y-1">
               <button onClick={() => setCategoryFilter("all")} aria-pressed={categoryFilter === "all"} className={`w-full rounded-lg px-3 py-2 text-left text-xs ${categoryFilter === "all" ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60"}`}>Tüm kategoriler</button>
-              {existingCategories.map((category) => <button key={category} onClick={() => setCategoryFilter(categoryFilter === category ? "all" : category)} aria-pressed={categoryFilter === category} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs ${categoryFilter === category ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60"}`}><span className="truncate">{category}</span><span className="text-[10px] text-zinc-500">{books.filter((book) => (book.category?.trim() || "Genel") === category).length}</span></button>)}
+              {existingCategories.map((category) => <button key={category} onClick={() => setCategoryFilter(categoryFilter === category ? "all" : category)} aria-pressed={categoryFilter === category} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs ${categoryFilter === category ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60"}`}><span className="truncate">{category}</span><span className="text-[10px] text-zinc-500">{books.filter((book) => { const categories = parseBookCategories(book.category); return (categories.length ? categories : ["Genel"]).includes(category); }).length}</span></button>)}
             </div>
           </div>}
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-zinc-800 pt-4">
@@ -245,6 +242,7 @@ export const LibraryModulePage: React.FC = () => {
               book.totalPages > 0
                 ? Math.round((book.currentPage / book.totalPages) * 100)
                 : 0;
+            const currentCycle = book.readingCycles?.find((cycle) => cycle.cycleNumber === book.currentReadingCycle);
 
             const statusBadge = isCompleted
               ? { label: "Bitti", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" }
@@ -264,17 +262,16 @@ export const LibraryModulePage: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       {/* Kategori & Durum satırı */}
                       <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                        <button
-                          onClick={() =>
-                            setCategoryFilter(
-                              book.category?.trim() || "Genel"
-                            )
-                          }
-                          className="text-[10px] uppercase font-bold text-indigo-400 hover:text-indigo-300 transition-colors"
-                          title="Bu kategoriye göre filtrele"
-                        >
-                          {book.category || "Genel"}
-                        </button>
+                        {(parseBookCategories(book.category).length ? parseBookCategories(book.category) : ["Genel"]).map((category) => (
+                          <button
+                            key={category}
+                            onClick={() => setCategoryFilter(category)}
+                            className="text-[10px] uppercase font-bold text-indigo-400 hover:text-indigo-300 transition-colors"
+                            title="Bu kategoriye göre filtrele"
+                          >
+                            {category}
+                          </button>
+                        ))}
                         <span
                           className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${statusBadge.color}`}
                         >
@@ -332,6 +329,20 @@ export const LibraryModulePage: React.FC = () => {
                       />
                     </div>
                   </div>
+
+                  <div className="mb-3 rounded-lg border border-zinc-800/80 bg-zinc-950/50 px-3 py-2">
+                    <p className="text-[10px] font-medium text-zinc-300">{book.currentReadingCycle ?? 1}. okuma turu</p>
+                    <p className="mt-1 text-[10px] text-zinc-500">
+                      {currentCycle?.activeReadingDays ?? 0} aktif gün
+                      {currentCycle?.pagesRead ? ` · ${currentCycle.pagesRead} sayfa` : " · Sayfa takibi yeni seanslarla başlayacak"}
+                      {currentCycle?.daysToComplete ? ` · ${currentCycle.daysToComplete} günde tamamlandı` : ""}
+                    </p>
+                    {book.readingCycles?.length > 1 && (
+                      <p className="mt-1 text-[10px] text-zinc-600">
+                        Önceki turlar: {book.readingCycles.filter((cycle) => cycle.cycleNumber !== book.currentReadingCycle).map((cycle) => `${cycle.cycleNumber}. tur (${cycle.pagesRead} sayfa)`).join(" · ")}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Alt bar */}
@@ -351,6 +362,17 @@ export const LibraryModulePage: React.FC = () => {
                     >
                       <BookOpen className="w-3 h-3" />
                       <span>Seans Ekle</span>
+                    </button>
+                  )}
+                  {isCompleted && (
+                    <button
+                      type="button"
+                      disabled={startNewCycleMutation.isPending}
+                      onClick={() => startNewCycleMutation.mutate(book.id)}
+                      className="flex items-center gap-1.5 rounded-lg border border-indigo-500/30 px-3 py-1.5 text-[11px] font-medium text-indigo-300 transition-colors hover:bg-indigo-500/10 disabled:opacity-50"
+                    >
+                      <BookOpen className="h-3 w-3" />
+                      <span>{startNewCycleMutation.isPending ? "Başlatılıyor..." : "Tekrar oku"}</span>
                     </button>
                   )}
                 </div>

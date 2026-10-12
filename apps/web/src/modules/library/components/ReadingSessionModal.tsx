@@ -10,6 +10,8 @@ interface ReadingSessionModalProps {
   onSaveSession: (data: {
     durationMinutes: number;
     newPage: number;
+    startPage: number;
+    endPage: number;
     notes: string;
     sessionDate: string;
   }) => Promise<void>;
@@ -25,6 +27,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
   onCancel,
 }) => {
   const [durationMinutes, setDurationMinutes] = useState<number>(30);
+  const [startPage, setStartPage] = useState<number>(currentPage);
   const [newPage, setNewPage] = useState<number>(currentPage);
   const [notes, setNotes] = useState("");
   const [sessionDate, setSessionDate] = useState(() => initialDate ?? (() => {
@@ -33,7 +36,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
   })());
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const pagesRead = Math.max(0, newPage - currentPage);
+  const pagesRead = Math.max(0, newPage - startPage);
   const progress = totalPages > 0 ? Math.round((newPage / totalPages) * 100) : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -41,7 +44,14 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
     if (durationMinutes <= 0) return;
     setIsSubmitting(true);
     try {
-      await onSaveSession({ durationMinutes, newPage, notes, sessionDate: new Date(`${sessionDate}T12:00:00`).toISOString() });
+      await onSaveSession({
+        durationMinutes,
+        newPage,
+        startPage,
+        endPage: newPage,
+        notes,
+        sessionDate: new Date(`${sessionDate}T12:00:00`).toISOString(),
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -110,23 +120,38 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
             />
           </div>
 
-          {/* Mevcut sayfa */}
-          <div>
-            <label className="text-xs text-zinc-400 block mb-1">
-              Kaldığın Sayfa *
+          {/* Sayfa aralığı */}
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-xs text-zinc-400">
+              <span className="mb-1 block">Başlangıç sayfası</span>
+              <input
+                type="number"
+                min={0}
+                max={totalPages}
+                value={startPage}
+                onChange={(event) => {
+                  const value = Math.min(totalPages, Math.max(0, Number(event.target.value) || 0));
+                  setStartPage(value);
+                  if (newPage < value) setNewPage(value);
+                }}
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-mono text-white focus:border-indigo-500 focus:outline-none"
+              />
             </label>
-            <input
-              type="number"
-              min={currentPage}
-              max={totalPages}
-              value={newPage}
-              onChange={(e) => setNewPage(parseInt(e.target.value, 10) || currentPage)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
-            />
+            <label className="block text-xs text-zinc-400">
+              <span className="mb-1 block">Seans sonu sayfası</span>
+              <input
+                type="number"
+                min={startPage}
+                max={totalPages}
+                value={newPage}
+                onChange={(event) => setNewPage(Math.min(totalPages, Math.max(startPage, Number(event.target.value) || startPage)))}
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-mono text-white focus:border-indigo-500 focus:outline-none"
+              />
+            </label>
             {pagesRead > 0 && (
-              <div className="mt-1.5 space-y-1">
+              <div className="col-span-2 space-y-1">
                 <p className="text-[11px] text-zinc-500">
-                  Bu seansta okunan: <span className="text-indigo-400 font-mono">{pagesRead} sayfa</span>
+                  Bu seansta okunan: <span className="font-mono text-indigo-400">{pagesRead} sayfa</span>
                 </p>
                 {/* Mini progress */}
                 <div className="h-1 bg-zinc-800 rounded-full overflow-hidden">

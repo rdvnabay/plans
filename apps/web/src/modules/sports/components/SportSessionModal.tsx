@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { CreateSportSessionPayload, SportSessionDto } from "@personalhub/api-client";
 import { X, Dumbbell, Calendar, Clock, Flame, Navigation, FileText } from "lucide-react";
+import { SportBranchIcon } from "./SportBranchIcon";
 
 interface SportSessionModalProps {
   onSaveSession: (data: CreateSportSessionPayload) => Promise<void>;
@@ -18,16 +19,16 @@ function toLocalDateInput(value?: string): string {
 }
 
 const BRANCHES = [
-  { name: "Koşu", icon: "🏃" },
-  { name: "Yürüyüş", icon: "🚶" },
-  { name: "Fitness / Ağırlık", icon: "💪" },
-  { name: "İp Atlama", icon: "🪢" },
-  { name: "Yüzme", icon: "🏊" },
-  { name: "Bisiklet", icon: "🚴" },
-  { name: "Yoga / Esneme", icon: "🧘" },
-  { name: "Dövüş Sanatları", icon: "🥋" },
-  { name: "Basketbol", icon: "🏀" },
-  { name: "Futbol", icon: "⚽" },
+  { name: "Koşu" },
+  { name: "Yürüyüş" },
+  { name: "Fitness / Ağırlık" },
+  { name: "İp Atlama" },
+  { name: "Yüzme" },
+  { name: "Bisiklet" },
+  { name: "Yoga / Esneme" },
+  { name: "Dövüş Sanatları" },
+  { name: "Basketbol" },
+  { name: "Futbol" },
 ];
 
 export const SportSessionModal: React.FC<SportSessionModalProps> = ({
@@ -102,7 +103,7 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
                         : "bg-zinc-800/40 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                     }`}
                   >
-                    <span>{b.icon}</span>
+                    <span className="shrink-0"><SportBranchIcon branch={b.name} className="h-4 w-4" /></span>
                     <span className="truncate">{b.name}</span>
                   </button>
                 );

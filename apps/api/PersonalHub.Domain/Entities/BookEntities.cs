@@ -12,6 +12,7 @@ public class Book
     public string? Category { get; set; }
     public int TotalPages { get; set; }
     public int CurrentPage { get; set; }
+    public int ReadingCycleNumber { get; private set; } = 1;
     public BookStatus Status { get; set; } = BookStatus.Planned;
     public int? Rating { get; set; }
     public string? Summary { get; set; }
@@ -26,6 +27,17 @@ public class Book
         else if (CurrentPage > 0 && Status == BookStatus.Planned)
             Status = BookStatus.Reading;
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void StartNewReadingCycle(DateTime startedAt)
+    {
+        if (Status != BookStatus.Done)
+            throw new InvalidOperationException("A new reading cycle can only start after the book is completed.");
+
+        ReadingCycleNumber++;
+        CurrentPage = 0;
+        Status = BookStatus.Reading;
+        UpdatedAt = startedAt;
     }
 
     public void UpdateDetails(string title, string author, string? isbn, string? category,
