@@ -52,7 +52,16 @@ using PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
-using PersonalHub.Application.Services;
+using PersonalHub.Application.Modules.Tech.GetTechRoadmapSummaryQuery;
+using PersonalHub.Application.Modules.Tech.UpdateTechTopicStatusCommand;
+using PersonalHub.Application.Modules.Tech.AddTechResourceCommand;
+using PersonalHub.Application.Modules.Tech.ToggleTechResourceCommand;
+using PersonalHub.Application.Modules.Tech.AddTechProjectCommand;
+using PersonalHub.Application.Modules.Tech.DeleteTechProjectCommand;
+using PersonalHub.Application.Modules.Tech.AddTechTopicCommand;
+using PersonalHub.Application.Modules.Tech.UpdateTechTopicCommand;
+using PersonalHub.Application.Modules.Tech.DeleteTechTopicCommand;
+using PersonalHub.Application.Modules.Tech.RecordTechSessionCommand;
 
 namespace PersonalHub.Api;
 
@@ -105,7 +114,16 @@ public static class DependencyInjection
         services.AddScoped<AddIslamTopicCommandHandler>();
         services.AddScoped<UpdateIslamTopicCommandHandler>();
         services.AddScoped<DeleteIslamTopicCommandHandler>();
-        services.AddScoped<ITechService, TechService>();
+        services.AddScoped<GetTechRoadmapSummaryQueryHandler>();
+        services.AddScoped<UpdateTechTopicStatusCommandHandler>();
+        services.AddScoped<AddTechResourceCommandHandler>();
+        services.AddScoped<ToggleTechResourceCommandHandler>();
+        services.AddScoped<AddTechProjectCommandHandler>();
+        services.AddScoped<DeleteTechProjectCommandHandler>();
+        services.AddScoped<AddTechTopicCommandHandler>();
+        services.AddScoped<UpdateTechTopicCommandHandler>();
+        services.AddScoped<DeleteTechTopicCommandHandler>();
+        services.AddScoped<RecordTechSessionCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();

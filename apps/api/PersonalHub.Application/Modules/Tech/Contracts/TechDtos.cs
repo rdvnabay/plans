@@ -1,6 +1,6 @@
 ﻿using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.Modules.Tech.Contracts;
 
 public record CreateTechTopicRequest(string Title, string? Tag = "dev", int Order = 1);
 

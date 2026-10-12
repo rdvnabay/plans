@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Tech;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 using PersonalHub.Infrastructure.Data;
@@ -36,61 +36,59 @@ public class SqlTechRepository : ITechRepository
         var phase = await _context.TechPhases
             .Include(p => p.Topics)
             .FirstOrDefaultAsync(p => p.Id == phaseId, cancellationToken);
-
-        if (phase != null)
-        {
-            topic.PhaseId = phaseId;
-            phase.Topics.Add(topic);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+        if (phase is null) throw new KeyNotFoundException($"Phase not found: {phaseId}");
+        phase.AddTopic(topic);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateTopicAsync(string userId, string phaseId, TechTopic topic, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.TechTopics.FirstOrDefaultAsync(t => t.Id == topic.Id, cancellationToken);
-        if (existing != null)
-        {
-            existing.Title = topic.Title;
-            existing.Tag = topic.Tag;
-            existing.Order = topic.Order;
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+        var phase = await _context.TechPhases
+            .Include(item => item.Topics)
+            .FirstOrDefaultAsync(item => item.Id == phaseId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Phase not found: {phaseId}");
+        phase.ReviseTopic(topic.Id, topic.Title, topic.Tag, topic.Order);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task DeleteTopicAsync(string userId, string phaseId, string topicId, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.TechTopics.FirstOrDefaultAsync(t => t.Id == topicId, cancellationToken);
-        if (existing != null)
-        {
-            _context.TechTopics.Remove(existing);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+        var phase = await _context.TechPhases
+            .Include(item => item.Topics)
+            .FirstOrDefaultAsync(item => item.Id == phaseId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Phase not found: {phaseId}");
+        phase.RemoveTopic(topicId);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateTopicStatusAsync(string userId, string topicId, TechTopicStatus status, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.TechTopics.FirstOrDefaultAsync(t => t.Id == topicId, cancellationToken);
-        if (existing != null)
-        {
-            existing.Status = status;
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+        var phase = await _context.TechPhases
+            .Include(item => item.Topics)
+            .FirstOrDefaultAsync(item => item.Topics.Any(topic => topic.Id == topicId), cancellationToken)
+            ?? throw new KeyNotFoundException($"Topic not found: {topicId}");
+        phase.UpdateTopicStatus(topicId, status);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task AddResourceAsync(string userId, TechResource resource, CancellationToken cancellationToken = default)
     {
-        await _context.TechResources.AddAsync(resource, cancellationToken);
+        var topic = await _context.TechTopics
+            .Include(item => item.Resources)
+            .FirstOrDefaultAsync(item => item.Id == resource.TopicId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Topic not found: {resource.TopicId}");
+        topic.AddResource(resource);
         await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task ToggleResourceAsync(string userId, Guid resourceId, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.TechResources.FirstOrDefaultAsync(r => r.Id == resourceId, cancellationToken);
-        if (existing != null)
-        {
-            existing.IsCompleted = !existing.IsCompleted;
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+        var topic = await _context.TechTopics
+            .Include(item => item.Resources)
+            .FirstOrDefaultAsync(item => item.Resources.Any(resource => resource.Id == resourceId), cancellationToken)
+            ?? throw new KeyNotFoundException($"Resource not found: {resourceId}");
+        topic.ToggleResource(resourceId);
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<IEnumerable<TechPortfolioProject>> GetProjectsAsync(string userId, CancellationToken cancellationToken = default)

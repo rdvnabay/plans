@@ -1,7 +1,7 @@
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Modules.Tech;
 
 public interface ITechRepository
 {
