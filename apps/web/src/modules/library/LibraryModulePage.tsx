@@ -12,8 +12,10 @@ import {
   FileText,
   X,
   Tag,
+  CalendarDays,
 } from "lucide-react";
 import { ReadingSessionModal } from "./components/ReadingSessionModal";
+import { ReadingCalendar } from "./components/ReadingCalendar";
 import { BookModal } from "./components/BookModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
@@ -41,6 +43,8 @@ export const LibraryModulePage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<number | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedBookForSession, setSelectedBookForSession] = useState<BookDetailDto | null>(null);
+  const [selectedSessionDate, setSelectedSessionDate] = useState<string | undefined>();
+  const [activeView, setActiveView] = useState<"books" | "calendar">("books");
   const [bookModalState, setBookModalState] = useState<{
     isOpen: boolean;
     editingBook: BookDetailDto | null;
@@ -60,15 +64,19 @@ export const LibraryModulePage: React.FC = () => {
       durationMinutes: number;
       newPage: number;
       notes: string;
+      sessionDate: string;
     }) =>
       apiClient.recordReadingSession(vars.bookId, {
         durationMinutes: vars.durationMinutes,
         newCurrentPage: vars.newPage,
         notes: vars.notes,
+        sessionDate: vars.sessionDate,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["library-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["study-sessions"] });
       setSelectedBookForSession(null);
+      setSelectedSessionDate(undefined);
       toast.success("Okuma seansı kaydedildi!");
     },
     onError: () => toast.error("Seans kaydedilemedi."),
@@ -175,6 +183,11 @@ export const LibraryModulePage: React.FC = () => {
 
       <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+          <nav aria-label="Kitap rafı görünümü" className="mb-4 space-y-1 border-b border-zinc-800 pb-4">
+            <button type="button" onClick={() => setActiveView("books")} aria-current={activeView === "books" ? "page" : undefined} className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs ${activeView === "books" ? "bg-indigo-500/10 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><BookOpen className="h-4 w-4" />Kitaplığım</button>
+            <button type="button" onClick={() => setActiveView("calendar")} aria-current={activeView === "calendar" ? "page" : undefined} className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs ${activeView === "calendar" ? "bg-indigo-500/10 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><CalendarDays className="h-4 w-4" />Okuma Takvimi</button>
+          </nav>
+          {activeView === "books" && <>
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Kitaplığım</p>
           <nav aria-label="Kitap durumu" className="mt-2 space-y-1">
             {STATUS_TABS.map((tab) => (
@@ -196,8 +209,18 @@ export const LibraryModulePage: React.FC = () => {
             <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Biten</p><p className="mt-1 text-lg font-semibold text-emerald-400">{summary?.completedBooks || 0}</p></div>
             <div className="col-span-2 rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Okuma süresi</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary ? Math.round((summary.totalMinutesRead / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span></p></div>
           </div>
+          </>}
         </aside>
         <section aria-label="Kitap listesi" className="min-w-0 space-y-4">
+          {activeView === "calendar" ? (
+            <ReadingCalendar
+              books={books}
+              onAddSession={(book, date) => {
+                setSelectedSessionDate(date);
+                setSelectedBookForSession(book);
+              }}
+            />
+          ) : <>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
             <input type="text" placeholder="Kitap veya yazar ara..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-zinc-900/80 border border-zinc-800 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
@@ -336,6 +359,7 @@ export const LibraryModulePage: React.FC = () => {
           })}
         </div>
       )}
+          </>}
 
         </section>
       </div>
@@ -361,13 +385,14 @@ export const LibraryModulePage: React.FC = () => {
           bookTitle={selectedBookForSession.title}
           currentPage={selectedBookForSession.currentPage}
           totalPages={selectedBookForSession.totalPages}
+          initialDate={selectedSessionDate}
           onSaveSession={async (data) => {
             await recordSessionMutation.mutateAsync({
               bookId: selectedBookForSession.id,
               ...data,
             });
           }}
-          onCancel={() => setSelectedBookForSession(null)}
+          onCancel={() => { setSelectedBookForSession(null); setSelectedSessionDate(undefined); }}
         />
       )}
 

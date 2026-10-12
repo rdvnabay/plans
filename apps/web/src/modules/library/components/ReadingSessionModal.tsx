@@ -1,15 +1,17 @@
 import React, { useState } from "react";
-import { X, BookOpen, CheckCircle2 } from "lucide-react";
+import { X, BookOpen, Calendar, CheckCircle2 } from "lucide-react";
 
 interface ReadingSessionModalProps {
   bookId: string;
   bookTitle: string;
   currentPage: number;
   totalPages: number;
+  initialDate?: string;
   onSaveSession: (data: {
     durationMinutes: number;
     newPage: number;
     notes: string;
+    sessionDate: string;
   }) => Promise<void>;
   onCancel: () => void;
 }
@@ -18,12 +20,17 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
   bookTitle,
   currentPage,
   totalPages,
+  initialDate,
   onSaveSession,
   onCancel,
 }) => {
   const [durationMinutes, setDurationMinutes] = useState<number>(30);
   const [newPage, setNewPage] = useState<number>(currentPage);
   const [notes, setNotes] = useState("");
+  const [sessionDate, setSessionDate] = useState(() => initialDate ?? (() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  })());
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const pagesRead = Math.max(0, newPage - currentPage);
@@ -34,7 +41,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
     if (durationMinutes <= 0) return;
     setIsSubmitting(true);
     try {
-      await onSaveSession({ durationMinutes, newPage, notes });
+      await onSaveSession({ durationMinutes, newPage, notes, sessionDate: new Date(`${sessionDate}T12:00:00`).toISOString() });
     } finally {
       setIsSubmitting(false);
     }
@@ -64,6 +71,11 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
               · Sayfa {currentPage} / {totalPages}
             </span>
           </p>
+
+          <label className="block text-xs text-zinc-400">
+            <span className="mb-1 flex items-center gap-1"><Calendar className="h-3 w-3 text-zinc-500" />Okuma tarihi</span>
+            <input type="date" required value={sessionDate} onChange={(event) => setSessionDate(event.target.value)} className="min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" />
+          </label>
 
           {/* Süre */}
           <div>

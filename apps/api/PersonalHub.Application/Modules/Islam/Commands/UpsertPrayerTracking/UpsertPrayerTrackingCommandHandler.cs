@@ -1,0 +1,45 @@
+using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Islam.Commands.UpsertPrayerTracking;
+
+public sealed class UpsertPrayerTrackingCommandHandler(
+    IPrayerTrackingRepository repository,
+    TimeProvider timeProvider)
+{
+    public async Task<PrayerTrackingDayDto> HandleAsync(
+        UpsertPrayerTrackingCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var request = command.Request;
+        var day = await repository.GetByDateAsync(command.UserId, request.Date, cancellationToken);
+        var isNew = day is null;
+        day ??= PrayerTrackingDay.Create(command.UserId, request.Date);
+        day.Update(
+            request.FajrSunnahBefore, request.FajrFard,
+            request.DhuhrSunnahBefore, request.DhuhrFard, request.DhuhrSunnahAfter,
+            request.AsrSunnahBefore, request.AsrFard,
+            request.MaghribFard, request.MaghribSunnahAfter,
+            request.IshaSunnahBefore, request.IshaFard, request.IshaSunnahAfter, request.IshaWitr,
+            timeProvider.GetUtcNow().UtcDateTime);
+        await repository.SaveAsync(day, isNew, cancellationToken);
+
+        return new PrayerTrackingDayDto(
+            day.Date,
+            day.FajrSunnahBefore,
+            day.FajrFard,
+            day.DhuhrSunnahBefore,
+            day.DhuhrFard,
+            day.DhuhrSunnahAfter,
+            day.AsrSunnahBefore,
+            day.AsrFard,
+            day.MaghribFard,
+            day.MaghribSunnahAfter,
+            day.IshaSunnahBefore,
+            day.IshaFard,
+            day.IshaSunnahAfter,
+            day.IshaWitr,
+            day.UpdatedAt);
+    }
+}

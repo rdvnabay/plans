@@ -10,6 +10,13 @@ export interface StudySessionInput {
   emptyCount?: number;
   totalCount?: number;
   notes?: string;
+  sessionDate?: string;
+}
+
+export interface ExamPreparationPreferences {
+  examType: "tyt" | "ayt" | "kpss" | "lgs";
+  targetNet: number | null;
+  examDate: string | null;
 }
 
 export interface ExamStudySessionUpdateInput {
@@ -241,10 +248,59 @@ export interface UpdateBookPayload {
   status: number;
 }
 
+function normalizeBookStatus(status: number | string): number {
+  if (typeof status === "number") return status;
+  const statusByName: Record<string, number> = {
+    planned: 1,
+    reading: 2,
+    done: 3,
+    paused: 4,
+  };
+  return statusByName[status.toLowerCase()] ?? Number(status);
+}
+
+function normalizeBook(book: BookDetailDto): BookDetailDto {
+  return { ...book, status: normalizeBookStatus(book.status) };
+}
+
 export interface RecordReadingSessionPayload {
   newCurrentPage: number;
   durationMinutes: number;
   notes?: string;
+  sessionDate?: string;
+}
+
+export interface BudgetEntryDto {
+  id: string;
+  scope: number;
+  type: number;
+  amount: number;
+  category: string;
+  description: string | null;
+  entryDate: string;
+  memberName: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetEntryPayload {
+  scope: number;
+  type: number;
+  amount: number;
+  category: string;
+  description?: string;
+  entryDate: string;
+  memberName?: string;
+}
+
+function normalizeBudgetEntry(entry: BudgetEntryDto): BudgetEntryDto {
+  const enumValue = (value: number | string, names: Record<string, number>) =>
+    typeof value === "number" ? value : names[value.toLowerCase()] ?? Number(value);
+  return {
+    ...entry,
+    scope: enumValue(entry.scope, { personal: 1, household: 2 }),
+    type: enumValue(entry.type, { income: 1, expense: 2 }),
+  };
 }
 
 export interface VocabularyCardDto {
@@ -441,6 +497,26 @@ export interface IslamSummaryDto {
   recentNotes: IslamNoteDto[];
 }
 
+export interface PrayerTrackingDayDto {
+  date: string;
+  fajrSunnahBefore: boolean;
+  fajrFard: boolean;
+  dhuhrSunnahBefore: boolean;
+  dhuhrFard: boolean;
+  dhuhrSunnahAfter: boolean;
+  asrSunnahBefore: boolean;
+  asrFard: boolean;
+  maghribFard: boolean;
+  maghribSunnahAfter: boolean;
+  ishaSunnahBefore: boolean;
+  ishaFard: boolean;
+  ishaSunnahAfter: boolean;
+  ishaWitr: boolean;
+  updatedAt: string;
+}
+
+export type UpsertPrayerTrackingPayload = Omit<PrayerTrackingDayDto, "updatedAt">;
+
 export interface CreateIslamSessionPayload {
   topicId: string;
   topicTitle: string;
@@ -518,6 +594,13 @@ export interface RecordTechSessionPayload {
   notes?: string;
 }
 
+export class ApiRequestError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 class ApiClient {
   private baseUrl: string;
   private readonly accessTokenKey = "personalhub.access-token";
@@ -556,6 +639,17 @@ class ApiClient {
     return this.request<{ data: { timeZoneId: string } }>("/api/v1/user-preferences/time-zone", {
       method: "PUT",
       body: JSON.stringify({ timeZoneId }),
+    });
+  }
+
+  async getExamPreparationPreferences(): Promise<{ data: ExamPreparationPreferences }> {
+    return this.request<{ data: ExamPreparationPreferences }>("/api/v1/user-preferences/exam-preparation");
+  }
+
+  async updateExamPreparationPreferences(preferences: ExamPreparationPreferences): Promise<{ data: ExamPreparationPreferences }> {
+    return this.request<{ data: ExamPreparationPreferences }>("/api/v1/user-preferences/exam-preparation", {
+      method: "PUT",
+      body: JSON.stringify(preferences),
     });
   }
 
@@ -650,9 +744,7 @@ class ApiClient {
       if (refreshedToken) refreshedHeaders.set("Authorization", `Bearer ${refreshedToken}`);
       response = await fetch(url, { ...options, headers: refreshedHeaders });
     }
-    if (!response.ok) {
-      throw new Error(await this.readError(response));
-    }
+    if (!response.ok) throw new ApiRequestError(response.status, await this.readError(response));
 
     if (response.status === 204) return undefined as T;
     return response.json();
@@ -774,25 +866,29 @@ class ApiClient {
 
   // Books
   async getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
-    return this.request<{ data: LibrarySummaryDto }>("/api/v1/books");
+    const response = await this.request<{ data: LibrarySummaryDto }>("/api/v1/books");
+    return { data: { ...response.data, books: response.data.books.map(normalizeBook) } };
   }
 
   async getBookById(id: string): Promise<{ data: BookDetailDto }> {
-    return this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}`);
+    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}`);
+    return { data: normalizeBook(response.data) };
   }
 
   async createBook(payload: CreateBookPayload): Promise<{ data: BookDetailDto }> {
-    return this.request<{ data: BookDetailDto }>("/api/v1/books", {
+    const response = await this.request<{ data: BookDetailDto }>("/api/v1/books", {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    return { data: normalizeBook(response.data) };
   }
 
   async updateBook(id: string, payload: UpdateBookPayload): Promise<{ data: BookDetailDto }> {
-    return this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}`, {
+    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}`, {
       method: "PUT",
       body: JSON.stringify(payload),
     });
+    return { data: normalizeBook(response.data) };
   }
 
   async deleteBook(id: string): Promise<{ message: string }> {
@@ -802,10 +898,11 @@ class ApiClient {
   }
 
   async recordReadingSession(id: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
-    return this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}/sessions`, {
+    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}/sessions`, {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    return { data: normalizeBook(response.data) };
   }
 
   async addBookNote(id: string, content: string, pageNumber?: number): Promise<{ message: string }> {
@@ -813,6 +910,33 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify({ content, pageNumber }),
     });
+  }
+
+  // Budget
+  async getBudgetEntries(scope: number, from: string, to: string): Promise<{ data: BudgetEntryDto[] }> {
+    const query = new URLSearchParams({ scope: String(scope), from, to });
+    const response = await this.request<{ data: BudgetEntryDto[] }>(`/api/v1/budget/entries?${query}`);
+    return { data: response.data.map(normalizeBudgetEntry) };
+  }
+
+  async createBudgetEntry(payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
+    const response = await this.request<{ data: BudgetEntryDto }>("/api/v1/budget/entries", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return { data: normalizeBudgetEntry(response.data) };
+  }
+
+  async updateBudgetEntry(id: string, payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
+    const response = await this.request<{ data: BudgetEntryDto }>(`/api/v1/budget/entries/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    return { data: normalizeBudgetEntry(response.data) };
+  }
+
+  async deleteBudgetEntry(id: string): Promise<void> {
+    await this.request<void>(`/api/v1/budget/entries/${id}`, { method: "DELETE" });
   }
 
   // Language
@@ -906,6 +1030,18 @@ class ApiClient {
   // Islam
   async getIslamSummary(): Promise<{ data: IslamSummaryDto }> {
     return this.request<{ data: IslamSummaryDto }>("/api/v1/islam/summary");
+  }
+
+  async getPrayerTracking(from: string, to: string): Promise<{ data: PrayerTrackingDayDto[] }> {
+    const query = new URLSearchParams({ from, to });
+    return this.request<{ data: PrayerTrackingDayDto[] }>(`/api/v1/islam/prayer-tracking?${query.toString()}`);
+  }
+
+  async savePrayerTracking(payload: UpsertPrayerTrackingPayload): Promise<{ data: PrayerTrackingDayDto }> {
+    return this.request<{ data: PrayerTrackingDayDto }>("/api/v1/islam/prayer-tracking", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
   }
 
   async addIslamTopic(categoryId: string, title: string, description: string = "", order: number = 1): Promise<{ data: unknown }> {

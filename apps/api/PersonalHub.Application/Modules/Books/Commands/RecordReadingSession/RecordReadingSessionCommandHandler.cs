@@ -10,7 +10,8 @@ public sealed class RecordReadingSessionCommandHandler(
     IBookRepository bookRepository,
     IStudySessionRepository sessionRepository,
     ITransactionRunner transactionRunner,
-    GetBookByIdQueryHandler getBookByIdHandler)
+    GetBookByIdQueryHandler getBookByIdHandler,
+    TimeProvider timeProvider)
 {
     public async Task<BookDetailDto> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
@@ -30,7 +31,8 @@ public sealed class RecordReadingSessionCommandHandler(
                 SubjectId = book.Id.ToString(),
                 SubjectName = book.Title,
                 DurationMinutes = command.Request.DurationMinutes,
-                Notes = command.Request.Notes
+                Notes = command.Request.Notes,
+                CreatedAt = command.Request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime
             }, token);
 
             if (!string.IsNullOrWhiteSpace(command.Request.Notes))

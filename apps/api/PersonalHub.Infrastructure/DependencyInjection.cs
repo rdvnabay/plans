@@ -26,8 +26,10 @@ public static class DependencyInjection
         services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
         services.AddScoped<ISportRepository, SqlSportRepository>();
         services.AddScoped<IIslamRepository, SqlIslamRepository>();
+        services.AddScoped<IPrayerTrackingRepository, SqlPrayerTrackingRepository>();
         services.AddScoped<ITechRepository, SqlTechRepository>();
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
+        services.AddScoped<IBudgetRepository, SqlBudgetRepository>();
 
         return services;
     }

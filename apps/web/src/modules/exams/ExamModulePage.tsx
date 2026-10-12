@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, ExamTopic, ExamSubject } from "@personalhub/api-client";
+import { apiClient, ExamTopic, ExamSubject, ExamPreparationPreferences } from "@personalhub/api-client";
 import {
   GraduationCap,
   Clock,
@@ -37,15 +37,86 @@ import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { ExamYearActivityHeatmap } from "./components/ExamYearActivityHeatmap";
 
+function localDateAtNoonToUtc(dateKey: string, timeZoneId: string): string {
+  const [year = 1970, month = 1, day = 1] = dateKey.split("-").map(Number);
+  const nominalUtc = Date.UTC(year, month - 1, day, 12);
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timeZoneId,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(nominalUtc));
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const representedUtc = Date.UTC(
+    Number(values.year), Number(values.month) - 1, Number(values.day),
+    Number(values.hour), Number(values.minute), Number(values.second),
+  );
+  return new Date(nominalUtc - (representedUtc - nominalUtc)).toISOString();
+}
+
+function dateKeyInTimeZone(date: Date, timeZoneId: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timeZoneId,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+type SupportedExam = "tyt" | "ayt" | "kpss" | "lgs";
+
+const OFFICIAL_EXAM_DATES: Record<SupportedExam, Array<{ date: string; label: string }>> = {
+  tyt: [{ date: "2026-06-20", label: "2026 TYT" }],
+  ayt: [{ date: "2026-06-21", label: "2026 AYT" }],
+  lgs: [{ date: "2026-06-13", label: "2026 LGS" }],
+  kpss: [
+    { date: "2026-10-25", label: "2026 KPSS Ortaöğretim" },
+    { date: "2026-11-01", label: "2026 KPSS DHBT" },
+  ],
+};
+
+const EXAM_CALENDAR_URLS: Record<SupportedExam, string> = {
+  tyt: "https://www.osym.gov.tr/Sayfa/SinavTakvimi/tr-TR",
+  ayt: "https://www.osym.gov.tr/Sayfa/SinavTakvimi/tr-TR",
+  kpss: "https://www.osym.gov.tr/Sayfa/SinavTakvimi/tr-TR",
+  lgs: "https://www.meb.gov.tr/meb_iys_dosyalar/2026_04/03170012_LGS_BaYvuru_ve_Uygulama_Kilavuzu_2026_.pdf",
+};
+
+function nextOfficialExam(exam: SupportedExam, today: string) {
+  return OFFICIAL_EXAM_DATES[exam].find((item) => item.date >= today) ?? null;
+}
+
+function formatExamDate(date: string): string {
+  return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${date}T12:00:00Z`));
+}
+
 export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "yearly">("analytics"); // Öncelikli analitik/grafik ve net görünümü
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
+  const [expandedSubjectId, setExpandedSubjectId] = useState<string | null | undefined>(undefined);
   const [topicSearch, setTopicSearch] = useState("");
-  const [selectedStudyDate, setSelectedStudyDate] = useState(() => {
-    const today = new Date();
-    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const [selectedStudyDate, setSelectedStudyDate] = useState(() =>
+    dateKeyInTimeZone(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Istanbul")
+  );
+  const [sessionDateForNewSession, setSessionDateForNewSession] = useState<string | null>(null);
+  const [targetNetInput, setTargetNetInput] = useState("");
+  const [examDateInput, setExamDateInput] = useState("");
+  const [guestExamPreferences, setGuestExamPreferences] = useState<ExamPreparationPreferences | null>(() => {
+    try {
+      const value = localStorage.getItem("personalhub.guest.exam-preparation");
+      return value ? JSON.parse(value) as ExamPreparationPreferences : null;
+    } catch {
+      return null;
+    }
   });
 
   const [activeSessionTopic, setActiveSessionTopic] = useState<{
@@ -64,6 +135,10 @@ export const ExamModulePage: React.FC = () => {
 
   const queryClient = useQueryClient();
 
+  useEffect(() => {
+    setExpandedSubjectId(undefined);
+  }, [selectedExam]);
+
   // Veri Sorguları
   const { data: curriculumData, isLoading: isCurriculumLoading } = useQuery({
     queryKey: ["curriculum", selectedExam],
@@ -80,7 +155,7 @@ export const ExamModulePage: React.FC = () => {
     queryFn: () => apiClient.getExamAnalytics(selectedExam, timeframe),
   });
 
-  const { data: sessionsData } = useQuery({
+  const { data: sessionsData, isLoading: isSessionsLoading, isError: isSessionsError } = useQuery({
     queryKey: ["study-sessions"],
     queryFn: () => apiClient.getSessions(),
   });
@@ -88,6 +163,41 @@ export const ExamModulePage: React.FC = () => {
   const { data: userPreferences } = useQuery({
     queryKey: ["user-preferences"],
     queryFn: () => apiClient.getUserPreferences().then(response => response.data),
+  });
+
+  useEffect(() => {
+    if (userPreferences?.timeZoneId) {
+      setSelectedStudyDate(dateKeyInTimeZone(new Date(), userPreferences.timeZoneId));
+    }
+  }, [userPreferences?.timeZoneId]);
+
+  const { data: examPreparationData, isError: isExamPreparationUnavailable } = useQuery({
+    queryKey: ["exam-preparation-preferences"],
+    queryFn: () => apiClient.getExamPreparationPreferences(),
+    enabled: !apiClient.isGuestSession(),
+  });
+  const examPreparationPreferences = apiClient.isGuestSession()
+    ? guestExamPreferences
+    : examPreparationData?.data;
+
+  useEffect(() => {
+    if (examPreparationPreferences?.examType === selectedExam) {
+      setTargetNetInput(examPreparationPreferences.targetNet?.toString() ?? "");
+      setExamDateInput(examPreparationPreferences.examDate ?? "");
+      return;
+    }
+
+    setTargetNetInput("");
+    setExamDateInput("");
+  }, [examPreparationPreferences, selectedExam]);
+
+  const saveExamPreparationMutation = useMutation({
+    mutationFn: (preferences: ExamPreparationPreferences) => apiClient.updateExamPreparationPreferences(preferences),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["exam-preparation-preferences"] });
+      toast.success("Sınav hedefi kaydedildi.");
+    },
+    onError: () => toast.error("Sınav hedefi kaydedilemedi."),
   });
 
   // Seans Kaydetme (Net, Doğru, Yanlış ile)
@@ -101,6 +211,7 @@ export const ExamModulePage: React.FC = () => {
       emptyCount: number;
       totalCount: number;
       notes: string;
+      sessionDate?: string;
     }) => {
       return apiClient.createSession({
         moduleType: "exam",
@@ -112,6 +223,7 @@ export const ExamModulePage: React.FC = () => {
         emptyCount: vars.emptyCount,
         totalCount: vars.totalCount,
         notes: vars.notes,
+        sessionDate: vars.sessionDate,
       });
     },
     onSuccess: () => {
@@ -119,6 +231,7 @@ export const ExamModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["exam-summary", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["exam-analytics", selectedExam] });
       queryClient.invalidateQueries({ queryKey: ["study-sessions"] });
+      setSessionDateForNewSession(null);
       setActiveSessionTopic(null);
       toast.success("Çalışma kaydı başarıyla kaydedildi!");
     },
@@ -237,9 +350,7 @@ export const ExamModulePage: React.FC = () => {
   const topicSubjects = new Map(subjects.flatMap((subject) => subject.topics.map((topic) => [topic.id, subject] as const)));
   const selectedDaySessions = sessions.filter((session) => {
     if (session.moduleType !== "exam" || !topicSubjects.has(session.subjectId)) return false;
-    const createdAt = new Date(session.createdAt);
-    const localDate = `${createdAt.getFullYear()}-${String(createdAt.getMonth() + 1).padStart(2, "0")}-${String(createdAt.getDate()).padStart(2, "0")}`;
-    return localDate === selectedStudyDate;
+    return dateKeyInTimeZone(new Date(session.createdAt), userPreferences?.timeZoneId ?? "Europe/Istanbul") === selectedStudyDate;
   });
   const dailyStudyBySubject = subjects.map((subject) => {
     const subjectSessions = selectedDaySessions.filter((session) => topicSubjects.get(session.subjectId)?.id === subject.id);
@@ -269,6 +380,33 @@ export const ExamModulePage: React.FC = () => {
   const progressMap = new Map(
     summary?.topicProgresses.map((p) => [p.topicId, p]) || []
   );
+  const activeExamPreferences = examPreparationPreferences?.examType === selectedExam ? examPreparationPreferences : null;
+  const currentExamNet = summary?.totalNet ?? 0;
+  const targetNetProgress = activeExamPreferences?.targetNet && activeExamPreferences.targetNet > 0
+    ? Math.min(100, Math.max(0, (currentExamNet / activeExamPreferences.targetNet) * 100))
+    : 0;
+  const currentDateKey = dateKeyInTimeZone(new Date(), userPreferences?.timeZoneId ?? "Europe/Istanbul");
+  const upcomingOfficialExam = nextOfficialExam(selectedExam, currentDateKey);
+  const countdownDate = activeExamPreferences?.examDate ?? upcomingOfficialExam?.date ?? null;
+  const daysUntilExam = countdownDate
+    ? Math.round((Date.parse(`${countdownDate}T00:00:00Z`) - Date.parse(`${currentDateKey}T00:00:00Z`)) / 86_400_000)
+    : null;
+
+  const saveExamPreparation = () => {
+    const preferences: ExamPreparationPreferences = {
+      examType: selectedExam,
+      targetNet: targetNetInput.trim() ? Number(targetNetInput) : null,
+      examDate: examDateInput || null,
+    };
+    if (apiClient.isGuestSession()) {
+      localStorage.setItem("personalhub.guest.exam-preparation", JSON.stringify(preferences));
+      setGuestExamPreferences(preferences);
+      toast.success("Bu misafir oturumu için sınav hedefi kaydedildi.");
+      return;
+    }
+
+    saveExamPreparationMutation.mutate(preferences);
+  };
 
   return (
     <div className="space-y-5">
@@ -292,6 +430,25 @@ export const ExamModulePage: React.FC = () => {
           <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-zinc-950 p-1">
             {(["tyt", "ayt", "kpss", "lgs"] as const).map((type) => <button key={type} onClick={() => setSelectedExam(type)} aria-pressed={selectedExam === type} className={`rounded-lg px-2 py-2 text-[11px] font-semibold uppercase ${selectedExam === type ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:bg-zinc-800 hover:text-white"}`}>{type}</button>)}
           </div>
+          <form onSubmit={(event) => { event.preventDefault(); saveExamPreparation(); }} className="mt-4 space-y-3 border-t border-zinc-800 pt-4">
+            <div>
+              <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Hedef & sınav tarihi</p>
+              <p className="mt-1 px-1 text-[10px] text-zinc-500">{selectedExam.toUpperCase()} için kişisel hedefiniz</p>
+            </div>
+            <label className="block text-[11px] text-zinc-400">Hedef net
+              <input type="number" min="0" max="1000" step="0.01" value={targetNetInput} onChange={(event) => setTargetNetInput(event.target.value)} placeholder="Örn. 95" className="mt-1 min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" />
+            </label>
+            <label className="block text-[11px] text-zinc-400">Sınav tarihi
+              <input type="date" value={examDateInput} onChange={(event) => setExamDateInput(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" />
+            </label>
+            <button type="submit" disabled={saveExamPreparationMutation.isPending} className="min-h-10 w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-50">Hedefi kaydet</button>
+            <div aria-live="polite" className="space-y-1 rounded-lg bg-zinc-950/70 p-3 text-[11px]">
+              {activeExamPreferences?.targetNet != null && <><p className="text-zinc-400">Mevcut net <span className="font-semibold text-zinc-100">{currentExamNet}</span> / hedef <span className="font-semibold text-amber-300">{activeExamPreferences.targetNet}</span></p><div className="h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-amber-400 transition-[width]" style={{ width: `${targetNetProgress}%` }} /></div><p className="text-[10px] text-zinc-500">{Math.max(0, activeExamPreferences.targetNet - currentExamNet).toFixed(2)} net hedefe kaldı</p></>}
+              {daysUntilExam !== null ? <><p className={daysUntilExam < 0 ? "text-zinc-500" : "font-medium text-amber-200"}>{daysUntilExam < 0 ? `${Math.abs(daysUntilExam)} gün önce gerçekleşti` : `${activeExamPreferences?.examDate ? "Sınavınıza" : upcomingOfficialExam?.label ?? "Sınava"} ${daysUntilExam} gün kaldı`}</p>{!activeExamPreferences?.examDate && upcomingOfficialExam && <p className="text-[10px] text-zinc-500">Resmî sınav tarihi: {formatExamDate(upcomingOfficialExam.date)} · <a href={EXAM_CALENDAR_URLS[selectedExam]} target="_blank" rel="noreferrer" className="text-amber-400 hover:text-amber-300">Takvimi görüntüle</a></p>}</>
+                : <p className="text-[10px] leading-relaxed text-zinc-500">Bir sonraki resmî {selectedExam.toUpperCase()} tarihi henüz açıklanmadı. Tarihi girerek kişisel geri sayımınızı başlatabilirsiniz. <a href={EXAM_CALENDAR_URLS[selectedExam]} target="_blank" rel="noreferrer" className="text-amber-400 hover:text-amber-300">Resmî takvim</a></p>}
+            </div>
+            {!apiClient.isGuestSession() && isExamPreparationUnavailable && <p role="status" className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] leading-relaxed text-amber-200">Hedef ayarları sunucudan alınamadı. Veritabanı migration’ı uygulanmamış olabilir; bu koşulda değişiklikler kaydedilemeyebilir.</p>}
+          </form>
           <nav aria-label="Sınav hazırlık bölümleri" className="mt-4 space-y-1">
             {([
               ["analytics", BarChart3, "Net & İstatistik"],
@@ -304,13 +461,15 @@ export const ExamModulePage: React.FC = () => {
               <div><p className="text-xs font-semibold text-zinc-200">{activeTab === "curriculum" ? "Dersler" : "Hızlı konu başlat"}</p><p className="mt-1 text-[10px] text-zinc-500">{activeTab === "curriculum" ? "İçeriği görüntülemek için seçin" : "Konu seçip çalışmaya başlayın"}</p></div>
             </div>
             {activeTab !== "curriculum" && <label className="relative mt-3 block"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" /><input value={topicSearch} onChange={(event) => setTopicSearch(event.target.value)} placeholder="Konu ara" className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-2 pl-8 pr-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none" /></label>}
-            <div className="mt-2 max-h-[34vh] space-y-1 overflow-y-auto xl:max-h-none xl:overflow-visible">
+            <div className="mt-2 h-[34vh] min-h-48 space-y-1 overflow-y-auto overscroll-contain pr-1">
               {subjects.map((subject) => {
-                const isExpanded = (selectedSubject?.id ?? subject.id) === subject.id;
+                const isExpanded = expandedSubjectId === undefined
+                  ? (selectedSubject?.id ?? subject.id) === subject.id
+                  : expandedSubjectId === subject.id;
                 const studiedTopicCount = (subject.topics ?? []).filter((topic) => (progressMap.get(topic.id)?.sessionCount ?? 0) > 0).length;
                 const topics = (subject.topics ?? []).filter((topic) => topic.name.toLocaleLowerCase("tr-TR").includes(topicSearch.trim().toLocaleLowerCase("tr-TR")));
                 return <div key={subject.id}>
-                  <button type="button" onClick={() => { setSelectedSubjectId(subject.id); if (activeTab === "curriculum") setTopicSearch(""); }} className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs ${isExpanded ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="truncate">{subject.name}</span><ChevronRight className={`h-3.5 w-3.5 shrink-0 transition-transform ${isExpanded ? "rotate-90 text-amber-400" : "text-zinc-600"}`} /></button>
+                  <button type="button" aria-expanded={isExpanded} onClick={() => { setSelectedSubjectId(subject.id); setExpandedSubjectId(isExpanded ? null : subject.id); if (activeTab === "curriculum") setTopicSearch(""); }} className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs ${isExpanded ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="truncate">{subject.name}</span><ChevronRight className={`h-3.5 w-3.5 shrink-0 transition-transform ${isExpanded ? "rotate-90 text-amber-400" : "text-zinc-600"}`} /></button>
                   {isExpanded && activeTab === "curriculum" && <p className="px-3 pb-2 pt-1 text-[10px] text-zinc-500">{studiedTopicCount}/{subject.topics.length} konu çalışıldı · içerik sağda</p>}
                   {isExpanded && activeTab !== "curriculum" && topics.length > 0 && <div className="ml-2 mt-1 space-y-0.5 border-l border-zinc-800 pl-2">{topics.slice(0, 8).map((topic) => <button key={topic.id} type="button" onClick={() => setActiveSessionTopic({ topic, subjectName: subject.name })} className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] text-zinc-400 hover:bg-amber-500/10 hover:text-amber-200"><span className="truncate">{topic.name}</span><Play className="h-3 w-3 shrink-0" /></button>)}{topics.length > 8 && <button type="button" onClick={() => { setActiveTab("curriculum"); setSelectedSubjectId(subject.id); }} className="px-2 py-1 text-[10px] text-amber-400">Tüm {topics.length} konuyu gör</button>}</div>}
                 </div>;
@@ -423,7 +582,7 @@ export const ExamModulePage: React.FC = () => {
                 type="date"
                 value={selectedStudyDate}
                 onChange={(event) => setSelectedStudyDate(event.target.value)}
-                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-amber-500 focus:outline-none"
+                className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               />
             </div>
 
@@ -441,7 +600,11 @@ export const ExamModulePage: React.FC = () => {
               ))}
             </div>
 
-            {dailyStudyBySubject.length === 0 ? (
+            {isSessionsLoading ? (
+              <div role="status" className="rounded-lg border border-zinc-800 px-4 py-8 text-center text-xs text-zinc-500">Günlük çalışmalar yükleniyor…</div>
+            ) : isSessionsError ? (
+              <div role="alert" className="rounded-lg border border-red-900/50 bg-red-950/20 px-4 py-8 text-center text-xs text-red-300">Çalışma kayıtları yüklenemedi. Biraz sonra yeniden deneyin.</div>
+            ) : dailyStudyBySubject.length === 0 ? (
               <div className="rounded-lg border border-dashed border-zinc-800 px-4 py-8 text-center text-xs text-zinc-500">
                 Bu tarihte kayıtlı çalışma yok. Dersler & Konular bölümünden konuya çalışma kaydı ekleyebilirsiniz.
               </div>
@@ -457,6 +620,8 @@ export const ExamModulePage: React.FC = () => {
                       incorrect: topicSessions.reduce((total, session) => total + (session.incorrectCount ?? 0), 0),
                       empty: topicSessions.reduce((total, session) => total + (session.emptyCount ?? Math.max(0, (session.totalCount ?? 0) - (session.correctCount ?? 0) - (session.incorrectCount ?? 0))), 0),
                       minutes: topicSessions.reduce((total, session) => total + session.durationMinutes, 0),
+                      hasTimedSession: topicSessions.some((session) => session.durationMinutes > 0),
+                      hasUntimedSession: topicSessions.some((session) => session.durationMinutes === 0),
                     };
                   }).filter((topic) => topic.questions > 0 || topic.minutes > 0);
 
@@ -469,7 +634,13 @@ export const ExamModulePage: React.FC = () => {
                       <div className="divide-y divide-zinc-800/70">
                         {topicRows.map((topicRow) => (
                           <div key={topicRow.topic.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-[11px] sm:grid-cols-[minmax(0,1fr)_repeat(4,auto)]">
-                            <span className="truncate text-zinc-300">{topicRow.topic.name}</span>
+                            <div className="min-w-0">
+                              <span className="block truncate text-zinc-300">{topicRow.topic.name}</span>
+                              <span className="mt-1 flex flex-wrap gap-1">
+                                {topicRow.hasTimedSession && <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[9px] text-amber-300">Süreli</span>}
+                                {topicRow.hasUntimedSession && <span className="rounded bg-sky-500/10 px-1.5 py-0.5 text-[9px] text-sky-300">Süresiz</span>}
+                              </span>
+                            </div>
                             <span className="font-mono text-zinc-200">{topicRow.questions} soru</span>
                             <span className="hidden font-mono text-emerald-400 sm:inline">{topicRow.correct} D</span>
                             <span className="hidden font-mono text-red-400 sm:inline">{topicRow.incorrect} Y</span>
@@ -694,6 +865,11 @@ export const ExamModulePage: React.FC = () => {
                 await deleteStudySessionMutation.mutateAsync(sessionId);
               } catch { /* The mutation reports the error through a toast. */ }
             }
+          }}
+          onCreateSession={(date) => {
+            setSessionDateForNewSession(date);
+            setSelectedStudyDate(date);
+            setActiveTab("curriculum");
           }}
         />
       )}
@@ -1040,10 +1216,13 @@ export const ExamModulePage: React.FC = () => {
             await saveSessionMutation.mutateAsync({
               topicId: activeSessionTopic.topic.id,
               topicName: activeSessionTopic.topic.name,
+              sessionDate: sessionDateForNewSession
+                ? localDateAtNoonToUtc(sessionDateForNewSession, userPreferences?.timeZoneId ?? "Europe/Istanbul")
+                : undefined,
               ...data,
             });
           }}
-          onCancel={() => setActiveSessionTopic(null)}
+          onCancel={() => { setActiveSessionTopic(null); setSessionDateForNewSession(null); }}
         />
       )}
         </section>

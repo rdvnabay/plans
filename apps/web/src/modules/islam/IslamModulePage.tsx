@@ -14,6 +14,7 @@ import {
   FileText
 } from "lucide-react";
 import { IslamStudyModal } from "./components/IslamStudyModal";
+import { PrayerTracker } from "./components/PrayerTracker";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 
 export const IslamModulePage: React.FC = () => {
@@ -133,6 +134,7 @@ export const IslamModulePage: React.FC = () => {
           </div>
         </aside>
         <section aria-label="İslami gelişim içeriği" className="min-w-0">
+      <PrayerTracker />
       {/* İlim Kategorileri ve Konuları */}
       {isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>

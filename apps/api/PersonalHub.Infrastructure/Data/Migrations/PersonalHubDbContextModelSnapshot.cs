@@ -230,6 +230,56 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("BookNotes");
                 });
 
+            modelBuilder.Entity("PersonalHub.Domain.Entities.BudgetEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(240)
+                        .HasColumnType("nvarchar(240)");
+
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MemberName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Scope")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Scope", "EntryDate");
+
+                    b.ToTable("BudgetEntries", (string)null);
+                });
+
             modelBuilder.Entity("PersonalHub.Domain.Entities.ExamSubject", b =>
                 {
                     b.Property<string>("Id")
@@ -490,6 +540,120 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("PersonalRecords");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.PrayerTrackingDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AsrFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AsrSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("DhuhrFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DhuhrSunnahAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DhuhrSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FajrFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FajrSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaSunnahAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaWitr")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MaghribFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MaghribSunnahAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("PrayerTrackingDays", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.BudgetEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(240)
+                        .HasColumnType("nvarchar(240)");
+
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MemberName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Scope")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Scope", "EntryDate");
+
+                    b.ToTable("BudgetEntries", (string)null);
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Entities.SportSession", b =>
@@ -791,6 +955,20 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<DateOnly?>("ExamDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal?>("ExamTargetNet")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("ExamType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("tyt");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -819,9 +997,10 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.Property<string>("TimeZoneId")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(100)
-                        .HasDefaultValue("Europe/Istanbul")
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasDefaultValue("Europe/Istanbul");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");

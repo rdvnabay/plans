@@ -11,7 +11,8 @@ public record CreateStudySessionRequest(
     int? IncorrectCount,
     int? EmptyCount,
     int? TotalCount,
-    string? Notes
+    string? Notes,
+    DateTimeOffset? SessionDate = null
 );
 
 public sealed record UpdateExamStudySessionRequest(

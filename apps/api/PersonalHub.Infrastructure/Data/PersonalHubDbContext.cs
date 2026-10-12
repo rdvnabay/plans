@@ -25,6 +25,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<IslamCategory> IslamCategories => Set<IslamCategory>();
     public DbSet<IslamTopic> IslamTopics => Set<IslamTopic>();
     public DbSet<IslamStudyNote> IslamStudyNotes => Set<IslamStudyNote>();
+    public DbSet<PrayerTrackingDay> PrayerTrackingDays => Set<PrayerTrackingDay>();
+    public DbSet<BudgetEntry> BudgetEntries => Set<BudgetEntry>();
     public DbSet<TechPhase> TechPhases => Set<TechPhase>();
     public DbSet<TechTopic> TechTopics => Set<TechTopic>();
     public DbSet<TechResource> TechResources => Set<TechResource>();
@@ -38,6 +40,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
         {
             entity.ToTable("Users");
             entity.Property(user => user.TimeZoneId).HasMaxLength(100).HasDefaultValue("Europe/Istanbul");
+            entity.Property(user => user.ExamType).HasMaxLength(10).HasDefaultValue("tyt");
+            entity.Property(user => user.ExamTargetNet).HasPrecision(6, 2);
         });
 
         // StudySession
@@ -151,6 +155,28 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasKey(e => e.Id);
             entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Title).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<PrayerTrackingDay>(entity =>
+        {
+            entity.ToTable("PrayerTrackingDays");
+            entity.HasKey(day => day.Id);
+            entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(day => day.Date).HasColumnType("date");
+            entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
+        });
+
+        modelBuilder.Entity<BudgetEntry>(entity =>
+        {
+            entity.ToTable("BudgetEntries");
+            entity.HasKey(entry => entry.Id);
+            entity.Property(entry => entry.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(entry => entry.Amount).HasPrecision(12, 2);
+            entity.Property(entry => entry.Category).HasMaxLength(80).IsRequired();
+            entity.Property(entry => entry.Description).HasMaxLength(240);
+            entity.Property(entry => entry.MemberName).HasMaxLength(100);
+            entity.Property(entry => entry.EntryDate).HasColumnType("date");
+            entity.HasIndex(entry => new { entry.UserId, entry.Scope, entry.EntryDate });
         });
 
         // Tech

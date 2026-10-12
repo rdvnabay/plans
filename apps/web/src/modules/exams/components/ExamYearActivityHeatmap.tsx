@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { BookOpen, CalendarDays, Pencil, Save, Trash2, X } from "lucide-react";
 import { ExamSubject } from "@personalhub/api-client";
+import { confirmWithToast } from "../../../shared/confirmWithToast";
 
 interface ExamStudySession {
   id: string;
@@ -31,6 +32,7 @@ interface ExamYearActivityHeatmapProps {
   timeZoneId: string;
   onUpdateSession: (sessionId: string, input: ExamSessionUpdate) => Promise<void>;
   onDeleteSession: (sessionId: string) => Promise<void>;
+  onCreateSession: (date: string) => void;
 }
 
 interface DayActivity {
@@ -73,7 +75,7 @@ function getIntensity(activity: { questions: number; hasActivity?: boolean } | u
 }
 
 export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = ({
-  examType, subjects, sessions, timeZoneId, onUpdateSession, onDeleteSession,
+  examType, subjects, sessions, timeZoneId, onUpdateSession, onDeleteSession, onCreateSession,
 }) => {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
@@ -95,8 +97,8 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
       const subject = topicSubjects.get(session.subjectId);
       if (!subject || (subjectId !== "all" && subject.id !== subjectId)) continue;
       const createdAt = new Date(session.createdAt);
-      if (createdAt.getFullYear() !== year) continue;
       const dateKey = toTimeZoneDateKey(createdAt, timeZoneId);
+      if (!dateKey.startsWith(`${year}-`)) continue;
       grouped.set(dateKey, [...(grouped.get(dateKey) ?? []), session]);
     }
 
@@ -180,7 +182,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
             </label>
             <label className="flex items-center gap-2 text-xs text-zinc-400">
               Yıl
-              <select value={year} onChange={(event) => { setYear(Number(event.target.value)); setSelectedDate(null); }} className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none">
+              <select value={year} onChange={(event) => { setYear(Number(event.target.value)); setSelectedDate(null); }} className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                 {Array.from({ length: 8 }, (_, index) => currentYear - index).map((optionYear) => <option key={optionYear} value={optionYear}>{optionYear}</option>)}
               </select>
             </label>
@@ -191,12 +193,18 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
           <label className="flex items-center gap-2 text-xs text-zinc-400">
             <BookOpen className="h-3.5 w-3.5" />
             Ders filtresi
-            <select value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setSelectedDate(null); }} className="min-w-44 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none">
+            <select value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setSelectedDate(null); }} className="min-h-10 min-w-44 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
               <option value="all">Tüm dersler</option>
               {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
             </select>
           </label>
-          <span className="text-[11px] text-zinc-500">Kare yoğunluğu günlük çözülen soru sayısına göre artar.</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-xs text-zinc-400">
+              Tarihe git
+              <input type="date" value={selectedDate ?? ""} min={`${year}-01-01`} max={`${year}-12-31`} onChange={(event) => setSelectedDate(event.target.value || null)} className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" />
+            </label>
+            <span className="text-[11px] text-zinc-500">Kare yoğunluğu çözülen soru sayısına göre artar.</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -235,7 +243,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
                         ? `${day.date}: ${activity.questions} soru, ${activity.sessions.length} çalışma, ${activity.minutes} dakika, ${activity.net} net`
                         : `${day.date}: çalışma yok`;
                       return (
-                        <button key={weekIndex} type="button" disabled={!day.inYear} title={label} aria-label={label} onClick={() => setSelectedDate(day.date)} className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-125 disabled:cursor-default ${getIntensity(activity ? { questions: activity.questions, hasActivity: true } : undefined)} ${selectedDate === day.date ? "ring-2 ring-white ring-offset-1 ring-offset-zinc-900" : ""}`} />
+                        <button key={weekIndex} type="button" disabled={!day.inYear} title={label} aria-label={label} aria-pressed={selectedDate === day.date} onClick={() => setSelectedDate(day.date)} className={`h-3 w-3 rounded-[3px] border transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-default ${getIntensity(activity ? { questions: activity.questions, hasActivity: true } : undefined)} ${selectedDate === day.date ? "ring-2 ring-white ring-offset-1 ring-offset-zinc-900" : ""}`} />
                       );
                     })}
                   </React.Fragment>
@@ -257,9 +265,15 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
 
       {selectedDate && (
         <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-3">
-          <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
             <h4 className="text-sm font-semibold text-white">{formattedSelectedDate}</h4>
             {selectedDay ? <p className="mt-1 text-xs text-zinc-400">{selectedDay.questions} soru · {selectedDay.sessions.length} çalışma · {selectedDay.minutes} dk · {selectedDay.net} net</p> : <p className="mt-1 text-xs text-zinc-500">Bu gün için çalışma kaydı yok.</p>}
+            </div>
+            <button type="button" onClick={() => onCreateSession(selectedDate)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+              <CalendarDays className="h-4 w-4" />
+              {selectedDay ? "Bu güne çalışma ekle" : "Bu güne çalışma kaydet"}
+            </button>
           </div>
           {selectedDayBySubject.length > 0 && (
             <div className="space-y-2">
@@ -295,13 +309,17 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
                                 notes: session.notes ?? "",
                               });
                             }}
-                            className="rounded-md border border-zinc-700 p-1.5 text-zinc-400 hover:text-white"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-zinc-700 text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                           ><Pencil className="h-3.5 w-3.5" /></button>
                           <button
                             type="button"
                             aria-label="Çalışma kaydını sil"
-                            onClick={() => void onDeleteSession(session.id)}
-                            className="rounded-md border border-zinc-700 p-1.5 text-zinc-400 hover:border-red-500/40 hover:text-red-300"
+                            onClick={async () => {
+                              if (await confirmWithToast("Bu çalışma kaydını silmek istiyor musunuz?")) {
+                                await onDeleteSession(session.id);
+                              }
+                            }}
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-zinc-700 text-zinc-400 transition-colors hover:border-red-500/40 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                           ><Trash2 className="h-3.5 w-3.5" /></button>
                         </div>
                       </div>
@@ -333,7 +351,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
                                   required
                                   value={editDraft[field]}
                                   onChange={(event) => setEditDraft({ ...editDraft, [field]: Math.max(0, Number(event.target.value) || 0) })}
-                                  className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white"
+                                  className="mt-1 min-h-10 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                 />
                               </label>
                             ))}
@@ -345,12 +363,12 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
                               maxLength={2000}
                               rows={2}
                               onChange={(event) => setEditDraft({ ...editDraft, notes: event.target.value })}
-                              className="mt-1 w-full resize-y rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white"
+                              className="mt-1 w-full resize-y rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                             />
                           </label>
                           <div className="flex justify-end gap-2">
-                            <button type="button" onClick={() => { setEditingSessionId(null); setEditDraft(null); }} className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs text-zinc-400 hover:text-white"><X className="h-3.5 w-3.5" /> Vazgeç</button>
-                            <button type="submit" className="flex items-center gap-1 rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-emerald-400"><Save className="h-3.5 w-3.5" /> Kaydet</button>
+                            <button type="button" onClick={() => { setEditingSessionId(null); setEditDraft(null); }} className="inline-flex min-h-10 items-center gap-1 rounded-md px-3 text-xs text-zinc-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"><X className="h-3.5 w-3.5" /> Vazgeç</button>
+                            <button type="submit" className="inline-flex min-h-10 items-center gap-1 rounded-md bg-emerald-500 px-3 text-xs font-medium text-zinc-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"><Save className="h-3.5 w-3.5" /> Kaydet</button>
                           </div>
                         </form>
                       )}

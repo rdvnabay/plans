@@ -24,7 +24,8 @@ public record UpdateBookRequest(
 public record UpdateBookProgressRequest(
     int NewCurrentPage,
     int DurationMinutes,
-    string? Notes
+    string? Notes,
+    DateTimeOffset? SessionDate = null
 );
 
 public record AddBookNoteRequest(

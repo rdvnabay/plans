@@ -5,4 +5,7 @@ namespace PersonalHub.Infrastructure.Data;
 public sealed class PersonalHubUser : IdentityUser<Guid>
 {
     public string TimeZoneId { get; set; } = "Europe/Istanbul";
+    public string ExamType { get; set; } = "tyt";
+    public decimal? ExamTargetNet { get; set; }
+    public DateOnly? ExamDate { get; set; }
 }

@@ -21,6 +21,7 @@ const BRANCHES = [
   { name: "Koşu", icon: "🏃" },
   { name: "Yürüyüş", icon: "🚶" },
   { name: "Fitness / Ağırlık", icon: "💪" },
+  { name: "İp Atlama", icon: "🪢" },
   { name: "Yüzme", icon: "🏊" },
   { name: "Bisiklet", icon: "🚴" },
   { name: "Yoga / Esneme", icon: "🧘" },

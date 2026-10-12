@@ -28,7 +28,8 @@ public class SessionsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CreateStudySessionRequest request,
-        [FromServices] ICurrentUser currentUser)
+        [FromServices] ICurrentUser currentUser,
+        [FromServices] TimeProvider timeProvider)
     {
         var emptyCount = request.EmptyCount ?? (request.TotalCount.HasValue
             ? Math.Max(0, request.TotalCount.Value - (request.CorrectCount ?? 0) - (request.IncorrectCount ?? 0))
@@ -45,7 +46,8 @@ public class SessionsController : ControllerBase
             IncorrectCount = request.IncorrectCount,
             EmptyCount = emptyCount,
             TotalCount = request.TotalCount,
-            Notes = request.Notes
+            Notes = request.Notes,
+            CreatedAt = request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime
         };
 
         await _repository.AddAsync(session);

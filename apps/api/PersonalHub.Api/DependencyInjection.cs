@@ -24,6 +24,11 @@ using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
+using PersonalHub.Application.Modules.Islam.Queries.GetPrayerTracking;
+using PersonalHub.Application.Modules.Islam.Commands.UpsertPrayerTracking;
+using PersonalHub.Application.Modules.Budget.DeleteEntry;
+using PersonalHub.Application.Modules.Budget.GetEntries;
+using PersonalHub.Application.Modules.Budget.SaveEntry;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 using PersonalHub.Application.Services;
@@ -53,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateSportSessionCommandHandler>();
         services.AddScoped<DeleteSportSessionCommandHandler>();
         services.AddScoped<ImportHuaweiActivitiesCommandHandler>();
+        services.AddScoped<GetPrayerTrackingQueryHandler>();
+        services.AddScoped<UpsertPrayerTrackingCommandHandler>();
         services.AddScoped<UpdateExamStudySessionCommandHandler>();
         services.AddScoped<DeleteStudySessionCommandHandler>();
         services.AddScoped<IIslamService, IslamService>();
@@ -63,6 +70,9 @@ public static class DependencyInjection
         services.AddScoped<CreateGoalCommandHandler>();
         services.AddScoped<UpdateGoalCommandHandler>();
         services.AddScoped<DeleteGoalCommandHandler>();
+        services.AddScoped<GetBudgetEntriesQueryHandler>();
+        services.AddScoped<SaveBudgetEntryCommandHandler>();
+        services.AddScoped<DeleteBudgetEntryCommandHandler>();
         services.AddScoped<GetExportDataQueryHandler>();
         services.AddScoped<ExportAsCsvQueryHandler>();
 
