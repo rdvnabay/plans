@@ -1,0 +1,46 @@
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Islam.Contracts;
+using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Enums;
+
+namespace PersonalHub.Application.Modules.Islam.RecordSession;
+
+public sealed class RecordIslamSessionCommandHandler(
+    IIslamRepository islamRepository,
+    IStudySessionRepository sessionRepository,
+    ITransactionRunner transactionRunner,
+    TimeProvider timeProvider)
+{
+    public async Task HandleAsync(
+        RecordIslamSessionCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var request = command.Request;
+        var session = new StudySession
+        {
+            UserId = command.UserId,
+            ModuleType = ModuleType.Islam,
+            SubjectId = request.TopicId,
+            SubjectName = request.TopicTitle,
+            DurationMinutes = request.DurationMinutes,
+            Notes = request.Notes,
+            CreatedAt = timeProvider.GetUtcNow().UtcDateTime
+        };
+
+        await transactionRunner.ExecuteAsync(async token =>
+        {
+            await sessionRepository.AddAsync(session, token);
+            if (!string.IsNullOrWhiteSpace(request.Notes))
+            {
+                var note = IslamStudyNote.Create(
+                    command.UserId,
+                    request.TopicId,
+                    $"{request.TopicTitle} - Çalışma Notu",
+                    request.Notes,
+                    request.ReferenceSource,
+                    timeProvider.GetUtcNow().UtcDateTime);
+                await islamRepository.AddNoteAsync(note, token);
+            }
+        }, cancellationToken);
+    }
+}

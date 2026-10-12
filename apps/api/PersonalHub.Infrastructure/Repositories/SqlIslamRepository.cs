@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Infrastructure.Data;
 
@@ -14,62 +14,34 @@ public class SqlIslamRepository : IIslamRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<IslamCategory>> GetCurriculumAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IslamCategory>> GetCurriculumAsync(CancellationToken cancellationToken = default)
     {
         return await _context.IslamCategories
             .Include(c => c.Topics.OrderBy(t => t.Order))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task AddTopicAsync(string categoryId, IslamTopic topic, CancellationToken cancellationToken = default)
-    {
-        var category = await _context.IslamCategories
-            .Include(c => c.Topics)
-            .FirstOrDefaultAsync(c => c.Id == categoryId, cancellationToken);
+    public Task<IslamCategory?> GetCategoryWithTopicsAsync(string categoryId, CancellationToken cancellationToken = default) =>
+        _context.IslamCategories
+            .Include(category => category.Topics)
+            .FirstOrDefaultAsync(category => category.Id == categoryId, cancellationToken);
 
-        if (category != null)
-        {
-            topic.CategoryId = categoryId;
-            category.Topics.Add(topic);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-    }
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 
-    public async Task UpdateTopicAsync(string categoryId, IslamTopic topic, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IslamStudyNote>> GetNotesAsync(string userId, CancellationToken cancellationToken = default)
     {
-        var existing = await _context.IslamTopics.FirstOrDefaultAsync(t => t.Id == topic.Id, cancellationToken);
-        if (existing != null)
-        {
-            existing.Title = topic.Title;
-            existing.Description = topic.Description;
-            existing.Order = topic.Order;
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-    }
-
-    public async Task DeleteTopicAsync(string categoryId, string topicId, CancellationToken cancellationToken = default)
-    {
-        var existing = await _context.IslamTopics.FirstOrDefaultAsync(t => t.Id == topicId, cancellationToken);
-        if (existing != null)
-        {
-            _context.IslamTopics.Remove(existing);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-    }
-
-    public async Task<IEnumerable<IslamStudyNote>> GetNotesAsync(string userId, CancellationToken cancellationToken = default)
-    {
-        return await _context.IslamStudyNotes
-            .Where(n => n.UserId == userId)
-            .OrderByDescending(n => n.CreatedAt)
+        return await _context.IslamStudyNotes.AsNoTracking()
+            .Where(note => note.UserId == userId)
+            .OrderByDescending(note => note.CreatedAt)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<IslamStudyNote>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IslamStudyNote>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default)
     {
-        return await _context.IslamStudyNotes
-            .Where(n => n.UserId == userId && n.TopicId == topicId)
-            .OrderByDescending(n => n.CreatedAt)
+        return await _context.IslamStudyNotes.AsNoTracking()
+            .Where(note => note.UserId == userId && note.TopicId == topicId)
+            .OrderByDescending(note => note.CreatedAt)
             .ToListAsync(cancellationToken);
     }
 

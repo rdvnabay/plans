@@ -56,6 +56,7 @@ En yüksek öncelik ürün çeşidi eklemek değil, kullanıcı verisini güvenc
 - Bazı iş akışları (Books, Goals, Sports, Dashboard/Export) ayrı command/query handler'larına taşınmış. Elle eşleme ve doğrudan DI, mevcut kod boyutunda izlenebilir ve ücretsiz çözümler.
 - DDD geçişinin ilk dikey dilimi Bütçe modülünde tamamlandı: bütçe kaydı kendi kurallarını koruyor, repository portu modül içinde, create/update ayrı handler'larda. Diğer modüller aynı sınırları izleyerek kullanım senaryosu bazında taşınacak.
 - Dil Öğrenme modülünde kelime kartı işlemleri modül içi request/handler/repository yapısına taşındı; SM-2 tekrar davranışı `VocabularyCard` aggregate'inde tutuluyor. API yolları ve kart veri şeması korunuyor.
+- İslami Gelişim modülünde konu yönetimi `IslamCategory` aggregate köküne bağlandı; not, çalışma ve özet use case'leri ayrı handler'lara taşındı. Konu güncelleme/silme işlemleri artık route'taki kategoriyle konu ilişkisini doğruluyor.
 
 ### Kritik: güvenlik ve yayın hazırlığı
 

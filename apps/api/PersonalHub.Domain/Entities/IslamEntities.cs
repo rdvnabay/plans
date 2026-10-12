@@ -2,31 +2,108 @@
 
 public class IslamTopic
 {
-    public string Id { get; set; } = string.Empty;
-    public string CategoryId { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public int Order { get; set; }
+    public string Id { get; private set; } = string.Empty;
+    public string CategoryId { get; private set; } = string.Empty;
+    public string Title { get; private set; } = string.Empty;
+    public string Description { get; private set; } = string.Empty;
+    public int Order { get; private set; }
+
+    private IslamTopic() { }
+
+    internal static IslamTopic Create(string id, string categoryId, string title, string description, int order)
+    {
+        var topic = new IslamTopic { Id = id, CategoryId = categoryId };
+        topic.UpdateDetails(title, description, order);
+        return topic;
+    }
+
+    internal void UpdateDetails(string title, string description, int order)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("A topic title is required.", nameof(title));
+        if (order < 1)
+            throw new ArgumentOutOfRangeException(nameof(order), "Topic order must be positive.");
+
+        Title = title.Trim();
+        Description = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
+        Order = order;
+    }
 }
 
 public class IslamCategory
 {
-    public string Id { get; set; } = string.Empty; // quran, fiqh, aqidah, sirah, ahlak, hadith
-    public string Name { get; set; } = string.Empty;
-    public string Icon { get; set; } = string.Empty;
-    public string Color { get; set; } = string.Empty;
+    public string Id { get; private set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
+    public string Icon { get; private set; } = string.Empty;
+    public string Color { get; private set; } = string.Empty;
     public List<IslamTopic> Topics { get; set; } = new();
+
+    private IslamCategory() { }
+
+    public IslamTopic AddTopic(string title, string description, int order)
+    {
+        var topicId = $"{Id}_{Guid.NewGuid():N}";
+        topicId = topicId[..(Id.Length + 9)];
+        var topic = IslamTopic.Create(topicId, Id, title, description, order);
+        Topics.Add(topic);
+        return topic;
+    }
+
+    public IslamTopic UpdateTopic(string topicId, string title, string description, int order)
+    {
+        var topic = Topics.FirstOrDefault(item => item.Id == topicId)
+            ?? throw new KeyNotFoundException($"Topic not found: {topicId}");
+        topic.UpdateDetails(title, description, order);
+        return topic;
+    }
+
+    public void RemoveTopic(string topicId)
+    {
+        var topic = Topics.FirstOrDefault(item => item.Id == topicId)
+            ?? throw new KeyNotFoundException($"Topic not found: {topicId}");
+        Topics.Remove(topic);
+    }
 }
 
 public class IslamStudyNote
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
-    public string TopicId { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
-    public string Content { get; set; } = string.Empty; // Markdown
-    public string? ReferenceSource { get; set; }        // Kitap, ayet, hadis no
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public Guid Id { get; private set; } = Guid.NewGuid();
+    public string UserId { get; private set; } = string.Empty;
+    public string TopicId { get; private set; } = string.Empty;
+    public string Title { get; private set; } = string.Empty;
+    public string Content { get; private set; } = string.Empty;
+    public string? ReferenceSource { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+
+    private IslamStudyNote() { }
+
+    public static IslamStudyNote Create(
+        string userId,
+        string topicId,
+        string title,
+        string content,
+        string? referenceSource,
+        DateTime createdAt)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new ArgumentException("A note must belong to a user.", nameof(userId));
+        if (string.IsNullOrWhiteSpace(topicId))
+            throw new ArgumentException("A topic is required for a note.", nameof(topicId));
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("A note title is required.", nameof(title));
+        if (string.IsNullOrWhiteSpace(content))
+            throw new ArgumentException("Note content is required.", nameof(content));
+
+        return new IslamStudyNote
+        {
+            UserId = userId,
+            TopicId = topicId,
+            Title = title.Trim(),
+            Content = content.Trim(),
+            ReferenceSource = string.IsNullOrWhiteSpace(referenceSource) ? null : referenceSource.Trim(),
+            CreatedAt = createdAt
+        };
+    }
 }
 
 public sealed class PrayerTrackingDay

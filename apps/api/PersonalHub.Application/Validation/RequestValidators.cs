@@ -119,29 +119,6 @@ public sealed class AddBookNoteRequestValidator : AbstractValidator<AddBookNoteR
     }
 }
 
-public sealed class CreateIslamSessionRequestValidator : AbstractValidator<CreateIslamSessionRequest>
-{
-    public CreateIslamSessionRequestValidator()
-    {
-        RuleFor(request => request.TopicId).NotEmpty().MaximumLength(100);
-        RuleFor(request => request.TopicTitle).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.DurationMinutes).InclusiveBetween(1, 1440);
-        RuleFor(request => request.Notes).MaximumLength(2000);
-        RuleFor(request => request.ReferenceSource).MaximumLength(500);
-    }
-}
-
-public sealed class CreateIslamNoteRequestValidator : AbstractValidator<CreateIslamNoteRequest>
-{
-    public CreateIslamNoteRequestValidator()
-    {
-        RuleFor(request => request.TopicId).NotEmpty().MaximumLength(100);
-        RuleFor(request => request.Title).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.Content).NotEmpty().MaximumLength(10000);
-        RuleFor(request => request.ReferenceSource).MaximumLength(500);
-    }
-}
-
 public sealed class CreateSubjectRequestValidator : AbstractValidator<CreateSubjectRequest>
 {
     public CreateSubjectRequestValidator()
@@ -165,16 +142,6 @@ public sealed class CreateTopicRequestValidator : AbstractValidator<CreateTopicR
     public CreateTopicRequestValidator()
     {
         RuleFor(request => request.Name).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.Order).GreaterThanOrEqualTo(1);
-    }
-}
-
-public sealed class CreateIslamTopicRequestValidator : AbstractValidator<CreateIslamTopicRequest>
-{
-    public CreateIslamTopicRequestValidator()
-    {
-        RuleFor(request => request.Title).NotEmpty().MaximumLength(200);
-        RuleFor(request => request.Description).MaximumLength(1000);
         RuleFor(request => request.Order).GreaterThanOrEqualTo(1);
     }
 }

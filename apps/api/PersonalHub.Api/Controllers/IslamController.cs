@@ -1,77 +1,106 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Islam.Contracts;
+using PersonalHub.Application.Modules.Islam.Notes;
+using PersonalHub.Application.Modules.Islam.RecordSession;
+using PersonalHub.Application.Modules.Islam.Summary;
+using PersonalHub.Application.Modules.Islam.Topics;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/islam")]
 public class IslamController : ControllerBase
 {
-    private readonly IIslamService _islamService;
-
-    public IslamController(IIslamService islamService)
-    {
-        _islamService = islamService;
-    }
-
     [HttpGet("summary")]
-    public async Task<IActionResult> GetSummary([FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> GetSummary(
+        [FromServices] GetIslamSummaryQueryHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var summary = await _islamService.GetSummaryAsync(currentUser.Id);
+        var summary = await handler.HandleAsync(new GetIslamSummaryQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = summary });
     }
 
     [HttpPost("sessions")]
-    public async Task<IActionResult> RecordSession([FromBody] CreateIslamSessionRequest request, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> RecordSession(
+        [FromBody] CreateIslamSessionRequest request,
+        [FromServices] RecordIslamSessionCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        await _islamService.RecordSessionAsync(currentUser.Id, request);
+        await handler.HandleAsync(new RecordIslamSessionCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { message = "Islam study session recorded successfully" });
     }
 
     [HttpPost("notes")]
-    public async Task<IActionResult> AddNote([FromBody] CreateIslamNoteRequest request, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> AddNote(
+        [FromBody] CreateIslamNoteRequest request,
+        [FromServices] AddIslamNoteCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var created = await _islamService.AddNoteAsync(currentUser.Id, request);
+        var created = await handler.HandleAsync(new AddIslamNoteCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { data = created });
     }
 
     [HttpDelete("notes/{noteId:guid}")]
-    public async Task<IActionResult> DeleteNote(Guid noteId, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> DeleteNote(
+        Guid noteId,
+        [FromServices] DeleteIslamNoteCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        await _islamService.DeleteNoteAsync(currentUser.Id, noteId);
+        await handler.HandleAsync(new DeleteIslamNoteCommand(currentUser.Id, noteId), cancellationToken);
         return Ok(new { message = "Note deleted successfully" });
     }
 
     [HttpGet("topics/{topicId}/notes")]
-    public async Task<IActionResult> GetTopicNotes(string topicId, [FromServices] ICurrentUser currentUser)
+    public async Task<IActionResult> GetTopicNotes(
+        string topicId,
+        [FromServices] GetTopicNotesQueryHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
     {
-        var notes = await _islamService.GetNotesByTopicAsync(currentUser.Id, topicId);
+        var notes = await handler.HandleAsync(new GetTopicNotesQuery(currentUser.Id, topicId), cancellationToken);
         return Ok(new { data = notes });
     }
 
     [HttpPost("categories/{categoryId}/topics")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> AddTopic(string categoryId, [FromBody] CreateIslamTopicRequest request)
+    public async Task<IActionResult> AddTopic(
+        string categoryId,
+        [FromBody] CreateIslamTopicRequest request,
+        [FromServices] AddIslamTopicCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        var created = await _islamService.AddTopicAsync(categoryId, request.Title, request.Description ?? "", request.Order);
+        var created = await handler.HandleAsync(new AddIslamTopicCommand(categoryId, request), cancellationToken);
         return Ok(new { data = created });
     }
 
     [HttpPut("categories/{categoryId}/topics/{topicId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> UpdateTopic(string categoryId, string topicId, [FromBody] CreateIslamTopicRequest request)
+    public async Task<IActionResult> UpdateTopic(
+        string categoryId,
+        string topicId,
+        [FromBody] CreateIslamTopicRequest request,
+        [FromServices] UpdateIslamTopicCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        var updated = await _islamService.UpdateTopicAsync(categoryId, topicId, request.Title, request.Description ?? "", request.Order);
+        var updated = await handler.HandleAsync(
+            new UpdateIslamTopicCommand(categoryId, topicId, request), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("categories/{categoryId}/topics/{topicId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> DeleteTopic(string categoryId, string topicId)
+    public async Task<IActionResult> DeleteTopic(
+        string categoryId,
+        string topicId,
+        [FromServices] DeleteIslamTopicCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        await _islamService.DeleteTopicAsync(categoryId, topicId);
+        await handler.HandleAsync(new DeleteIslamTopicCommand(categoryId, topicId), cancellationToken);
         return Ok(new { message = "Topic deleted successfully" });
     }
 }
