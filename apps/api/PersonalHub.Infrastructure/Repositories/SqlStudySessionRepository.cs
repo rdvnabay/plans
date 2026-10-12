@@ -2,6 +2,7 @@ using PersonalHub.Application.Modules.Activity;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Enums;
 using PersonalHub.Infrastructure.Data;
 
 namespace PersonalHub.Infrastructure.Repositories;
@@ -20,6 +21,15 @@ public class SqlStudySessionRepository : IStudySessionRepository
         return await _context.StudySessions
             .Where(s => s.UserId == userId)
             .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, ModuleType moduleType, CancellationToken cancellationToken = default)
+    {
+        return await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId && session.ModuleType == moduleType)
+            .OrderByDescending(session => session.CreatedAt)
             .ToListAsync(cancellationToken);
     }
 

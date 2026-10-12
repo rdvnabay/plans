@@ -1,0 +1,38 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
+using PersonalHub.Application.Modules.UserModules;
+
+namespace PersonalHub.Infrastructure.Data;
+
+public sealed class SqlUserModulesRepository(UserManager<PersonalHubUser> userManager) : IUserModulesRepository
+{
+    public async Task<IReadOnlyCollection<string>?> GetEnabledModuleKeysAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null) return null;
+        if (string.IsNullOrWhiteSpace(user.EnabledModuleKeysJson)) return null;
+
+        try
+        {
+            return JsonSerializer.Deserialize<string[]>(user.EnabledModuleKeysJson) ?? [];
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> UpdateEnabledModuleKeysAsync(Guid userId, IReadOnlyCollection<string> enabledModuleKeys, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null) return false;
+
+        user.EnabledModuleKeysJson = JsonSerializer.Serialize(enabledModuleKeys.Order(StringComparer.OrdinalIgnoreCase));
+        var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+            throw new InvalidOperationException("Kullanıcı modül tercihleri kaydedilemedi.");
+        return true;
+    }
+}

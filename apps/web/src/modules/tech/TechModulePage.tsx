@@ -112,7 +112,7 @@ export const TechModulePage: React.FC = () => {
 
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Yol haritası</p>
           <nav aria-label="Teknoloji etiketleri" className="mt-2 space-y-1">

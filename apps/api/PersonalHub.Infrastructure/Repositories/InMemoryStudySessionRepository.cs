@@ -21,6 +21,9 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.FromResult(result);
     }
 
+    public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, PersonalHub.Domain.Enums.ModuleType moduleType, CancellationToken cancellationToken = default) =>
+        (await GetAllAsync(userId, cancellationToken)).Where(session => session.ModuleType == moduleType);
+
     public Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
     {
         _sessions.TryAdd(session.Id, session);

@@ -11,15 +11,18 @@ import {
   Check,
   Sun,
   Moon,
-  Type
+  Type,
+  Layers,
 } from "lucide-react";
 import { apiClient } from "@personalhub/api-client";
 import { toast } from "sonner";
 import { useAppearance, type FontFamily, type FontSize, type ThemeMode } from "../../shared/AppearanceContext";
+import { useModulePreferences } from "../../shared/ModulePreferencesContext";
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
   const { settings, updateSettings } = useAppearance();
+  const { catalog, enabledKeys, setEnabled } = useModulePreferences();
   const [downloadingJson, setDownloadingJson] = useState(false);
   const [selectedModule, setSelectedModule] = useState<string>("");
   const { data: preferences } = useQuery({
@@ -35,7 +38,7 @@ export function SettingsPage() {
     onError: error => toast.error(error instanceof Error ? error.message : "Tercih kaydedilemedi."),
   });
 
-  const { data: exportData, isLoading } = useQuery({
+  const { data: exportData, isLoading, isError: isExportStatsError } = useQuery({
     queryKey: ["export-stats"],
     queryFn: () => apiClient.getExportJson().then((r) => r.data),
   });
@@ -93,15 +96,37 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Tercih alanları</p>
           <nav aria-label="Ayarlar bölümleri" className="mt-2 space-y-1">
-            {([ ["settings-export", "Yedekleme & dışa aktarma"], ["settings-reminders", "Hatırlatıcılar"], ["settings-timezone", "Saat dilimi"], ["settings-appearance", "Görünüm & okunabilirlik"], ["settings-system", "Altyapı & mimari"] ] as const).map(([id, label]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="w-full rounded-lg px-3 py-2.5 text-left text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100">{label}</button>)}
+            {([ ["settings-modules", "Modüllerim"], ["settings-export", "Yedekleme & dışa aktarma"], ["settings-reminders", "Hatırlatıcılar"], ["settings-timezone", "Saat dilimi"], ["settings-appearance", "Görünüm & okunabilirlik"], ["settings-system", "Altyapı & mimari"] ] as const).map(([id, label]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="w-full rounded-lg px-3 py-2.5 text-left text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100">{label}</button>)}
           </nav>
         </aside>
         <section aria-label="Uygulama ayarları" className="min-w-0">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="settings-modules" className="scroll-mt-20 md:col-span-2 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <div className="mb-4">
+            <h3 className="text-sm font-semibold text-white">Çalışma alanı modülleri</h3>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-400">İhtiyacınız olmayan modülleri kapatabilirsiniz. Bu işlem kayıtlı verileri silmez; modülü istediğiniz zaman yeniden açabilirsiniz.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            {catalog.filter(module => !module.isCore).map(module => {
+              const enabled = enabledKeys.has(module.key);
+              return <label key={module.key} className={`relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border p-4 text-center transition-colors focus-within:ring-2 focus-within:ring-teal-500 ${enabled ? "border-teal-500/30 bg-teal-500/[0.04] hover:border-teal-500/50" : "border-zinc-800 bg-zinc-950/40 hover:border-zinc-700"}`}>
+                <input type="checkbox" checked={enabled} onChange={event => setEnabled(module.key, event.target.checked)} className="peer sr-only" />
+                <span className={`absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-md border transition-colors ${enabled ? "border-teal-400 bg-teal-500 text-zinc-950" : "border-zinc-600 bg-zinc-900 text-transparent"}`} aria-hidden="true"><Check className="h-3.5 w-3.5" /></span>
+                <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${enabled ? "bg-teal-500/10 text-teal-300" : "bg-zinc-800 text-zinc-500"}`}><Layers className="h-5 w-5" /></span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold leading-snug text-zinc-100">{module.name}</span>
+                  <span className="mt-1.5 line-clamp-2 block text-[11px] leading-relaxed text-zinc-500">{module.description}</span>
+                </span>
+                <span className={`text-[10px] font-medium ${enabled ? "text-teal-300" : "text-zinc-500"}`}>{enabled ? "Etkin" : "Kapalı · veriler korunur"}</span>
+              </label>;
+            })}
+          </div>
+          <p className="mt-4 text-[11px] text-zinc-500">Genel Bakış, Hedefler ve Ayarlar çalışma alanının temel parçaları olduğu için her zaman açık kalır.</p>
+        </div>
         {/* 1. Veri Dışa Aktarma Kartı */}
         <div id="settings-export" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
@@ -136,9 +161,10 @@ export function SettingsPage() {
               <div className="p-3 bg-zinc-800/40 rounded-lg border border-zinc-800 text-[11px] text-zinc-400 flex items-center justify-between">
                 <span>Kayıtlı Toplam Seans:</span>
                 <span className="font-semibold text-white">
-                  {isLoading ? "..." : exportData?.totalSessions ?? 0} Seans
+                  {isLoading ? "..." : isExportStatsError ? "Veri alınamadı" : exportData?.totalSessions ?? 0} {isExportStatsError ? "" : "Seans"}
                 </span>
               </div>
+              {isExportStatsError && <p role="status" className="mt-2 text-[11px] leading-relaxed text-amber-300">Kayıtlar silinmedi. Veritabanı bağlantısı kurulamadığı için seans sayısı şu anda gösterilemiyor.</p>}
             </div>
           </div>
 

@@ -962,6 +962,9 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");
 
+                    b.Property<string>("EnabledModuleKeysJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ExamType")
                         .IsRequired()
                         .ValueGeneratedOnAdd()

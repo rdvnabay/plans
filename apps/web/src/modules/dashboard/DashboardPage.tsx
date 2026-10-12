@@ -34,6 +34,7 @@ import {
   Code2,
 } from "lucide-react";
 import { apiClient } from "@personalhub/api-client";
+import { useModulePreferences } from "../../shared/ModulePreferencesContext";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -109,6 +110,7 @@ function PieTooltip({ active, payload }: { active?: boolean; payload?: { name: s
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function DashboardPage() {
+  const { catalog, enabledKeys } = useModulePreferences();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["dashboard-summary"],
     queryFn: () => apiClient.getDashboardSummary().then((r) => r.data),
@@ -165,18 +167,14 @@ export function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Modüller</p>
           <nav aria-label="Modüllere hızlı erişim" className="mt-2 space-y-1">
-            {([
-              ["/exams", "Sınav Hazırlık", GraduationCap],
-              ["/library", "Kitap Rafı", BookOpen],
-              ["/language", "Dil Öğrenme", Languages],
-              ["/sports", "Spor Takibi", Dumbbell],
-              ["/islam", "İslami Gelişim", Moon],
-              ["/tech", "Yazılım & YZ", Code2],
-            ] as const).map(([path, label, Icon]) => <NavLink key={path} to={path} className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100"><Icon className="h-4 w-4" />{label}</NavLink>)}
+            {catalog.filter(module => !module.isCore && enabledKeys.has(module.key)).map(module => {
+              const Icon = MODULE_ICONS[module.key] ?? Layers;
+              return <NavLink key={module.key} to={module.route} className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100"><Icon className="h-4 w-4" />{module.name}</NavLink>;
+            })}
           </nav>
         </aside>
         <section aria-label="Genel bakış panosu" className="min-w-0 space-y-5">

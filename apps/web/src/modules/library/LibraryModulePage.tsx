@@ -181,7 +181,7 @@ export const LibraryModulePage: React.FC = () => {
         </button>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <nav aria-label="Kitap rafı görünümü" className="mb-4 space-y-1 border-b border-zinc-800 pb-4">
             <button type="button" onClick={() => setActiveView("books")} aria-current={activeView === "books" ? "page" : undefined} className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs ${activeView === "books" ? "bg-indigo-500/10 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><BookOpen className="h-4 w-4" />Kitaplığım</button>

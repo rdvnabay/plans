@@ -13,9 +13,7 @@ public sealed class GetTechRoadmapSummaryQueryHandler(ITechRepository _techRepos
     {
         var phases = (await _techRepository.GetPhasesAsync(userId, cancellationToken)).ToList();
         var projects = (await _techRepository.GetProjectsAsync(userId, cancellationToken)).ToList();
-        var allSessions = (await _sessionRepository.GetAllAsync(userId, cancellationToken))
-            .Where(s => s.ModuleType == ModuleType.Tech)
-            .ToList();
+        var allSessions = (await _sessionRepository.GetByModuleAsync(userId, ModuleType.Tech, cancellationToken)).ToList();
 
         int totalMinutes = allSessions.Sum(s => s.DurationMinutes);
         int totalTopicsCount = 0;

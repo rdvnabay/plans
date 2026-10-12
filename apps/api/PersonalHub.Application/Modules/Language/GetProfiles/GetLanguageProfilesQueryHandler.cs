@@ -16,9 +16,7 @@ public sealed class GetLanguageProfilesQueryHandler(
         CancellationToken cancellationToken = default)
     {
         var profiles = await languageRepository.GetProfilesAsync(query.UserId, cancellationToken);
-        var sessions = (await sessionRepository.GetAllAsync(query.UserId, cancellationToken))
-            .Where(session => session.ModuleType == ModuleType.Language)
-            .ToArray();
+        var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Language, cancellationToken)).ToArray();
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var result = new List<LanguageProfileDto>(profiles.Count);
 

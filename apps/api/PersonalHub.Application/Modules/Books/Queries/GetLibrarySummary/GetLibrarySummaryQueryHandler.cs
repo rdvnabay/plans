@@ -11,8 +11,7 @@ public sealed class GetLibrarySummaryQueryHandler(IBookRepository bookRepository
     public async Task<LibrarySummaryDto> HandleAsync(GetLibrarySummaryQuery query, CancellationToken cancellationToken = default)
     {
         var books = (await bookRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
-        var sessions = (await sessionRepository.GetAllAsync(query.UserId, cancellationToken))
-            .Where(session => session.ModuleType == ModuleType.Library).ToList();
+        var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Library, cancellationToken)).ToList();
         var details = new List<BookDetailDto>(books.Count);
 
         foreach (var book in books)

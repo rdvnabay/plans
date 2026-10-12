@@ -12,8 +12,7 @@ public sealed class GetBookByIdQueryHandler(IBookRepository bookRepository, IStu
     {
         var book = await bookRepository.GetByIdAsync(query.BookId, query.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Book not found: {query.BookId}");
-        var sessions = (await sessionRepository.GetAllAsync(query.UserId, cancellationToken))
-            .Where(session => session.ModuleType == ModuleType.Library).ToList();
+        var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Library, cancellationToken)).ToList();
         var notes = await bookRepository.GetNotesByBookIdAsync(book.Id, cancellationToken);
         return BookDetailProjection.Create(book, sessions, notes);
     }

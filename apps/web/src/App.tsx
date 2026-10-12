@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Routes, Route, NavLink, useLocation } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Routes, Route, NavLink, useLocation, Navigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard,
@@ -31,9 +31,11 @@ import { SettingsPage } from "./modules/settings/SettingsPage";
 import { BudgetModulePage } from "./modules/budget/BudgetModulePage";
 import { Toaster } from "sonner";
 import { useAppearance } from "./shared/AppearanceContext";
+import { useModulePreferences } from "./shared/ModulePreferencesContext";
 
 export default function App() {
   const { settings } = useAppearance();
+  const { catalog, enabledKeys } = useModulePreferences();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [isAuthenticated, setIsAuthenticated] = useState(() => apiClient.isAuthenticated());
@@ -60,20 +62,10 @@ export default function App() {
     setIsAuthenticated(false);
   };
 
-  const navItems = [
-    { path: "/", label: "Genel Bakış", icon: LayoutDashboard },
-    { path: "/goals", label: "Hedefler", icon: Target },
-    { path: "/exams", label: "Sınav Hazırlık", icon: GraduationCap },
-    { path: "/library", label: "Kitap Rafı", icon: BookOpen },
-    { path: "/language", label: "Dil Öğrenme", icon: Languages },
-    { path: "/sports", label: "Spor Takibi", icon: Dumbbell },
-    { path: "/budget", label: "Bütçe & Harcamalar", icon: Wallet },
-    { path: "/islam", label: "İslami Gelişim", icon: Moon },
-    { path: "/tech", label: "Yazılım & YZ", icon: Code2 },
-    { path: "/settings", label: "Ayarlar & Dışa Aktar", icon: Settings },
-  ];
+  const icons = { dashboard: LayoutDashboard, goals: Target, settings: Settings, exams: GraduationCap, library: BookOpen, language: Languages, sports: Dumbbell, budget: Wallet, islam: Moon, tech: Code2 };
+  const navItems = useMemo(() => catalog.filter(item => enabledKeys.has(item.key)).map(item => ({ ...item, path: item.route, label: item.key === "settings" ? "Ayarlar & Dışa Aktar" : item.name, icon: icons[item.key as keyof typeof icons] })), [catalog, enabledKeys]);
 
-  const currentNav = navItems.find((n) => n.path === location.pathname) || navItems[0];
+  const isModuleEnabled = (key: string) => enabledKeys.has(key);
 
   if (!isAuthenticated) {
     return <AuthPage onAuthenticated={() => setIsAuthenticated(true)} />;
@@ -148,7 +140,7 @@ export default function App() {
             </button>
             <span className="hidden sm:inline">PersonalHub</span>
             <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-zinc-600 sm:block" />
-            <span className="truncate text-zinc-200">{currentNav?.label || "Genel Bakış"}</span>
+            <span className="truncate text-zinc-200">{catalog.find(item => item.route === location.pathname)?.name || "Genel Bakış"}</span>
           </div>
 
           <button
@@ -172,13 +164,13 @@ export default function App() {
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/goals" element={<GoalsPage />} />
-            <Route path="/exams" element={<ExamModulePage />} />
-            <Route path="/library" element={<LibraryModulePage />} />
-            <Route path="/language" element={<LanguageModulePage />} />
-            <Route path="/sports" element={<SportsModulePage />} />
-            <Route path="/budget" element={<BudgetModulePage />} />
-            <Route path="/islam" element={<IslamModulePage />} />
-            <Route path="/tech" element={<TechModulePage />} />
+            <Route path="/exams" element={isModuleEnabled("exams") ? <ExamModulePage /> : <Navigate to="/" replace />} />
+            <Route path="/library" element={isModuleEnabled("library") ? <LibraryModulePage /> : <Navigate to="/" replace />} />
+            <Route path="/language" element={isModuleEnabled("language") ? <LanguageModulePage /> : <Navigate to="/" replace />} />
+            <Route path="/sports" element={isModuleEnabled("sports") ? <SportsModulePage /> : <Navigate to="/" replace />} />
+            <Route path="/budget" element={isModuleEnabled("budget") ? <BudgetModulePage /> : <Navigate to="/" replace />} />
+            <Route path="/islam" element={isModuleEnabled("islam") ? <IslamModulePage /> : <Navigate to="/" replace />} />
+            <Route path="/tech" element={isModuleEnabled("tech") ? <TechModulePage /> : <Navigate to="/" replace />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<DashboardPage />} />
           </Routes>

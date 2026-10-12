@@ -10,6 +10,7 @@ using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Modules.Tech;
 using PersonalHub.Application.Modules.Goals;
 using PersonalHub.Application.Modules.UserPreferences;
+using PersonalHub.Application.Modules.UserModules;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 
@@ -28,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
         services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();
+        services.AddScoped<IUserModulesRepository, SqlUserModulesRepository>();
 
         services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
         services.AddScoped<IExamRepository, SqlExamRepository>();

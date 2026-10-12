@@ -424,7 +424,7 @@ export const ExamModulePage: React.FC = () => {
 
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sınav türü</p>
           <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-zinc-950 p-1">

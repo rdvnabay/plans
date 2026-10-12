@@ -19,6 +19,25 @@ export interface ExamPreparationPreferences {
   examDate: string | null;
 }
 
+export interface AppModuleDefinition {
+  key: string;
+  name: string;
+  description: string;
+  route: string;
+  isCore: boolean;
+  enabledByDefault: boolean;
+}
+
+export interface AppModulePreference {
+  key: string;
+  isEnabled: boolean;
+}
+
+export interface UserModulesResponse {
+  catalog: AppModuleDefinition[];
+  preferences: AppModulePreference[];
+}
+
 export interface ExamStudySessionUpdateInput {
   durationMinutes: number;
   correctCount: number;
@@ -633,6 +652,17 @@ class ApiClient {
 
   async getUserPreferences(): Promise<{ data: { timeZoneId: string } }> {
     return this.request<{ data: { timeZoneId: string } }>("/api/v1/user-preferences");
+  }
+
+  async getUserModules(): Promise<{ data: UserModulesResponse }> {
+    return this.request<{ data: UserModulesResponse }>("/api/v1/user-modules");
+  }
+
+  async updateUserModules(enabledModuleKeys: string[]): Promise<{ data: AppModulePreference[] }> {
+    return this.request<{ data: AppModulePreference[] }>("/api/v1/user-modules", {
+      method: "PUT",
+      body: JSON.stringify({ enabledModuleKeys }),
+    });
   }
 
   async updateTimeZone(timeZoneId: string): Promise<{ data: { timeZoneId: string } }> {

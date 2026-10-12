@@ -46,6 +46,7 @@ using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 using PersonalHub.Application.Modules.StudySessions.Queries.GetStudySessions;
+using PersonalHub.Application.Modules.UserModules;
 using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
 using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
 using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
@@ -137,6 +138,8 @@ public static class DependencyInjection
         services.AddScoped<GetExamPreparationPreferencesQueryHandler>();
         services.AddScoped<UpdateExamPreparationPreferencesCommandHandler>();
         services.AddScoped<UpdateUserTimeZoneCommandHandler>();
+        services.AddScoped<GetUserModulesQueryHandler>();
+        services.AddScoped<UpdateUserModulesCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();

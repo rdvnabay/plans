@@ -19,9 +19,7 @@ public sealed class GetIslamSummaryQueryHandler(
     {
         var categories = await islamRepository.GetCurriculumAsync(cancellationToken);
         var notes = await islamRepository.GetNotesAsync(query.UserId, cancellationToken);
-        var sessions = (await sessionRepository.GetAllAsync(query.UserId, cancellationToken))
-            .Where(session => session.ModuleType == ModuleType.Islam)
-            .ToArray();
+        var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Islam, cancellationToken)).ToArray();
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var today = PersonalHubTime.LocalNow(timeProvider, timeZoneId).Date;
 

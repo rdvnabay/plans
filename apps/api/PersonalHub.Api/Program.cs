@@ -131,7 +131,14 @@ if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>();
-    await DevelopmentDataSeeder.SeedCurriculumAsync(dbContext);
+    if (await dbContext.Database.CanConnectAsync())
+    {
+        await DevelopmentDataSeeder.SeedCurriculumAsync(dbContext);
+    }
+    else
+    {
+        Console.WriteLine("SQL Server is unavailable; development curriculum seeding was skipped.");
+    }
 }
 
 if (app.Environment.IsDevelopment())
