@@ -1,7 +1,6 @@
 using FluentValidation;
-using PersonalHub.Application.DTOs;
 
-namespace PersonalHub.Application.Validation;
+namespace PersonalHub.Application.Modules.StudySessions.Contracts;
 
 public sealed class UpdateExamStudySessionRequestValidator : AbstractValidator<UpdateExamStudySessionRequest>
 {

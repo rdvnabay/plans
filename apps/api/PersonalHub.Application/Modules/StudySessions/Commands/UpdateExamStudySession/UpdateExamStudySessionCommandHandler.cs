@@ -1,4 +1,5 @@
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.StudySessions.Contracts;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 

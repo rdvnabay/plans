@@ -1,8 +1,8 @@
 using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.Modules.StudySessions.Contracts;
 
-public record CreateStudySessionRequest(
+public sealed record CreateStudySessionRequest(
     ModuleType ModuleType,
     string SubjectId,
     string SubjectName,
@@ -12,8 +12,7 @@ public record CreateStudySessionRequest(
     int? EmptyCount,
     int? TotalCount,
     string? Notes,
-    DateTimeOffset? SessionDate = null
-);
+    DateTimeOffset? SessionDate = null);
 
 public sealed record UpdateExamStudySessionRequest(
     int DurationMinutes,
@@ -22,7 +21,7 @@ public sealed record UpdateExamStudySessionRequest(
     int EmptyCount,
     string? Notes);
 
-public record StudySessionResponse(
+public sealed record StudySessionResponse(
     Guid Id,
     string UserId,
     ModuleType ModuleType,
@@ -34,5 +33,4 @@ public record StudySessionResponse(
     int? EmptyCount,
     int? TotalCount,
     string? Notes,
-    DateTime CreatedAt
-);
+    DateTime CreatedAt);

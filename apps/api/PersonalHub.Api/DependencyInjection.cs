@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using FluentValidation;
 using PersonalHub.Application.Validation;
+using PersonalHub.Application.Modules.StudySessions.Contracts;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
@@ -42,7 +43,9 @@ using PersonalHub.Application.Modules.Islam.RecordSession;
 using PersonalHub.Application.Modules.Islam.Summary;
 using PersonalHub.Application.Modules.Islam.Topics;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
+using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
+using PersonalHub.Application.Modules.StudySessions.Queries.GetStudySessions;
 using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
 using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
 using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
@@ -110,6 +113,8 @@ public static class DependencyInjection
         services.AddScoped<UpsertPrayerTrackingCommandHandler>();
         services.AddScoped<UpdateExamStudySessionCommandHandler>();
         services.AddScoped<DeleteStudySessionCommandHandler>();
+        services.AddScoped<CreateStudySessionCommandHandler>();
+        services.AddScoped<GetStudySessionsQueryHandler>();
         services.AddScoped<GetIslamSummaryQueryHandler>();
         services.AddScoped<GetTopicNotesQueryHandler>();
         services.AddScoped<AddIslamNoteCommandHandler>();

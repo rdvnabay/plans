@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.StudySessions.Contracts;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 
