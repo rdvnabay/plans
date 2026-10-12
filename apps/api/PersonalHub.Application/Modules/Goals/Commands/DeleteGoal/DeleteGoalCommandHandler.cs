@@ -1,4 +1,4 @@
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Goals;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
 

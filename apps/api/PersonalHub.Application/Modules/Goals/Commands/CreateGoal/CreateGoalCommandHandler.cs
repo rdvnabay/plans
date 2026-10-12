@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Goals;
 using PersonalHub.Domain.Entities;

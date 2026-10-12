@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Goals;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Infrastructure.Data;
 

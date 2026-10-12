@@ -7,6 +7,7 @@ using PersonalHub.Application.Modules.Language;
 using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Modules.Tech;
+using PersonalHub.Application.Modules.Goals;
 using PersonalHub.Application.Modules.UserPreferences;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;

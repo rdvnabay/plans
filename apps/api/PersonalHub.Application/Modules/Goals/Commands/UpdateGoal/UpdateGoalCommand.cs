@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Goals.Contracts;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
 

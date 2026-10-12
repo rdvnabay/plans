@@ -1,6 +1,6 @@
 using PersonalHub.Domain.Entities;
 
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Modules.Goals;
 
 public interface IGoalRepository
 {
