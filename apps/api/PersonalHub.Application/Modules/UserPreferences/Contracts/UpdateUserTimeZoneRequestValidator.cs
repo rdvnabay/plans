@@ -1,7 +1,6 @@
 using FluentValidation;
-using PersonalHub.Application.DTOs;
 
-namespace PersonalHub.Application.Validation;
+namespace PersonalHub.Application.Modules.UserPreferences.Contracts;
 
 public sealed class UpdateUserTimeZoneRequestValidator : AbstractValidator<UpdateUserTimeZoneRequest>
 {
@@ -18,19 +17,11 @@ public sealed class UpdateUserTimeZoneRequestValidator : AbstractValidator<Updat
     {
         try
         {
-            if (!TimeZoneInfo.TryConvertIanaIdToWindowsId(timeZoneId, out _))
-                return false;
-
+            if (!TimeZoneInfo.TryConvertIanaIdToWindowsId(timeZoneId, out _)) return false;
             _ = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
             return true;
         }
-        catch (TimeZoneNotFoundException)
-        {
-            return false;
-        }
-        catch (InvalidTimeZoneException)
-        {
-            return false;
-        }
+        catch (TimeZoneNotFoundException) { return false; }
+        catch (InvalidTimeZoneException) { return false; }
     }
 }

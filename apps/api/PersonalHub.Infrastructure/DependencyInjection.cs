@@ -7,6 +7,7 @@ using PersonalHub.Application.Modules.Language;
 using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Modules.Tech;
+using PersonalHub.Application.Modules.UserPreferences;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddDbContext<PersonalHubDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
+        services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();
 
         services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
         services.AddScoped<IExamRepository, SqlExamRepository>();

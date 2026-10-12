@@ -1,7 +1,6 @@
 using FluentValidation;
-using PersonalHub.Application.DTOs;
 
-namespace PersonalHub.Application.Validation;
+namespace PersonalHub.Application.Modules.UserPreferences.Contracts;
 
 public sealed class UpdateExamPreparationPreferencesRequestValidator : AbstractValidator<UpdateExamPreparationPreferencesRequest>
 {

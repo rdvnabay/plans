@@ -62,6 +62,10 @@ using PersonalHub.Application.Modules.Tech.AddTechTopicCommand;
 using PersonalHub.Application.Modules.Tech.UpdateTechTopicCommand;
 using PersonalHub.Application.Modules.Tech.DeleteTechTopicCommand;
 using PersonalHub.Application.Modules.Tech.RecordTechSessionCommand;
+using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
+using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
+using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
+using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 
 namespace PersonalHub.Api;
 
@@ -124,6 +128,10 @@ public static class DependencyInjection
         services.AddScoped<UpdateTechTopicCommandHandler>();
         services.AddScoped<DeleteTechTopicCommandHandler>();
         services.AddScoped<RecordTechSessionCommandHandler>();
+        services.AddScoped<GetUserTimeZoneQueryHandler>();
+        services.AddScoped<GetExamPreparationPreferencesQueryHandler>();
+        services.AddScoped<UpdateExamPreparationPreferencesCommandHandler>();
+        services.AddScoped<UpdateUserTimeZoneCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();

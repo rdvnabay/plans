@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.Modules.UserPreferences.Contracts;
 
 public sealed record UpdateUserTimeZoneRequest(string TimeZoneId);
 public sealed record UserPreferencesResponse(string TimeZoneId);

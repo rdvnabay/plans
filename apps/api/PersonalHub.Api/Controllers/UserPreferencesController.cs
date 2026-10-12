@@ -1,62 +1,47 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
+using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
+using PersonalHub.Application.Modules.UserPreferences.Contracts;
+using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
+using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
 
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/user-preferences")]
 public sealed class UserPreferencesController(
-    UserManager<PersonalHubUser> userManager,
     ICurrentUser currentUser,
-    IUserTimeZoneProvider timeZoneProvider) : ControllerBase
+    GetUserTimeZoneQueryHandler getTimeZone,
+    GetExamPreparationPreferencesQueryHandler getExamPreparation,
+    UpdateExamPreparationPreferencesCommandHandler updateExamPreparation,
+    UpdateUserTimeZoneCommandHandler updateTimeZone) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
-        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(currentUser.Id, cancellationToken);
-        return Ok(new { data = new UserPreferencesResponse(timeZoneId) });
+        var result = await getTimeZone.HandleAsync(new GetUserTimeZoneQuery(currentUser.Id), cancellationToken);
+        return Ok(new { data = result });
     }
 
     [HttpGet("exam-preparation")]
     public async Task<IActionResult> GetExamPreparation(CancellationToken cancellationToken)
     {
-        if (!Guid.TryParse(currentUser.Id, out var userId))
-            return Ok(new { data = new ExamPreparationPreferencesResponse("tyt", null, null) });
-
-        var user = await userManager.FindByIdAsync(userId.ToString());
-        if (user is null)
-            return Unauthorized();
-
-        return Ok(new { data = new ExamPreparationPreferencesResponse(user.ExamType, user.ExamTargetNet, user.ExamDate) });
+        var result = await getExamPreparation.HandleAsync(new GetExamPreparationPreferencesQuery(currentUser.Id), cancellationToken);
+        return result is null ? Unauthorized() : Ok(new { data = result });
     }
 
     [HttpPut("exam-preparation")]
     public async Task<IActionResult> UpdateExamPreparation(
-        [FromBody] UpdateExamPreparationPreferencesRequest request)
+        [FromBody] UpdateExamPreparationPreferencesRequest request,
+        CancellationToken cancellationToken)
     {
-        if (!Guid.TryParse(currentUser.Id, out var userId))
-            return Forbid();
-
-        var user = await userManager.FindByIdAsync(userId.ToString());
-        if (user is null)
-            return Unauthorized();
-
-        user.ExamType = request.ExamType;
-        user.ExamTargetNet = request.TargetNet;
-        user.ExamDate = request.ExamDate;
-        var result = await userManager.UpdateAsync(user);
-        if (!result.Succeeded)
-        {
-            return Problem(
-                title: "Sınav hedefi kaydedilemedi.",
-                statusCode: StatusCodes.Status500InternalServerError);
-        }
-
-        return Ok(new { data = new ExamPreparationPreferencesResponse(user.ExamType, user.ExamTargetNet, user.ExamDate) });
+        if (!Guid.TryParse(currentUser.Id, out _)) return Forbid();
+        var result = await updateExamPreparation.HandleAsync(
+            new UpdateExamPreparationPreferencesCommand(currentUser.Id, request), cancellationToken);
+        return result is null
+            ? Unauthorized()
+            : Ok(new { data = result });
     }
 
     [HttpPut("time-zone")]
@@ -64,22 +49,9 @@ public sealed class UserPreferencesController(
         [FromBody] UpdateUserTimeZoneRequest request,
         CancellationToken cancellationToken)
     {
-        if (!Guid.TryParse(currentUser.Id, out var userId))
-            return Unauthorized();
-
-        var user = await userManager.FindByIdAsync(userId.ToString());
-        if (user is null)
-            return Unauthorized();
-
-        user.TimeZoneId = request.TimeZoneId;
-        var result = await userManager.UpdateAsync(user);
-        if (!result.Succeeded)
-        {
-            return Problem(
-                title: "Saat dilimi tercihi kaydedilemedi.",
-                statusCode: StatusCodes.Status500InternalServerError);
-        }
-
-        return Ok(new { data = new UserPreferencesResponse(user.TimeZoneId) });
+        if (!Guid.TryParse(currentUser.Id, out _)) return Unauthorized();
+        var result = await updateTimeZone.HandleAsync(
+            new UpdateUserTimeZoneCommand(currentUser.Id, request), cancellationToken);
+        return result is null ? Unauthorized() : Ok(new { data = result });
     }
 }

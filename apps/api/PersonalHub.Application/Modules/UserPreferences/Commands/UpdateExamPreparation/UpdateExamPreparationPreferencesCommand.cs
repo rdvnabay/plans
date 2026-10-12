@@ -1,0 +1,5 @@
+using PersonalHub.Application.Modules.UserPreferences.Contracts;
+
+namespace PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
+
+public sealed record UpdateExamPreparationPreferencesCommand(string UserId, UpdateExamPreparationPreferencesRequest Request);
