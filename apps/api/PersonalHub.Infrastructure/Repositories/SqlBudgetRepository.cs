@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Budget;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 using PersonalHub.Infrastructure.Data;
@@ -16,14 +16,17 @@ public sealed class SqlBudgetRepository(PersonalHubDbContext context) : IBudgetR
             .ThenByDescending(entry => entry.CreatedAt)
             .ToListAsync(cancellationToken);
 
-    public Task<BudgetEntry?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
-        context.BudgetEntries.FirstOrDefaultAsync(entry => entry.Id == id && entry.UserId == userId, cancellationToken);
+    public Task<BudgetEntry?> GetOwnedAsync(Guid entryId, string userId, CancellationToken cancellationToken = default) =>
+        context.BudgetEntries.FirstOrDefaultAsync(entry => entry.Id == entryId && entry.UserId == userId, cancellationToken);
 
-    public async Task SaveAsync(BudgetEntry entry, bool isNew, CancellationToken cancellationToken = default)
+    public async Task AddAsync(BudgetEntry entry, CancellationToken cancellationToken = default)
     {
-        if (isNew) await context.BudgetEntries.AddAsync(entry, cancellationToken);
+        await context.BudgetEntries.AddAsync(entry, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        context.SaveChangesAsync(cancellationToken);
 
     public async Task DeleteAsync(BudgetEntry entry, CancellationToken cancellationToken = default)
     {

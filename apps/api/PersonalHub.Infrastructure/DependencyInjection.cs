@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Budget;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 

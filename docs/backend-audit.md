@@ -4,7 +4,7 @@ Review date: 2026-10-11
 
 ## Summary
 
-The solution already has a useful project split (`Domain`, `Application`, `Infrastructure`, `Api`) and SQL/InMemory adapters. It is a sound starting point for a modular monolith, but its actual dependency direction did not match the names: use-case services lived in Infrastructure, while modules and cross-module persistence responsibilities were not consistently isolated. This review establishes the rules in [backend-architecture.md](backend-architecture.md) and begins correcting the project dependency direction without adding a mediator or mapping package.
+The solution already has a useful project split (`Domain`, `Application`, `Infrastructure`, `Api`) and SQL adapters. It is a sound starting point for a modular monolith, but its actual dependency direction did not match the names: use-case services lived in Infrastructure, while modules and cross-module persistence responsibilities were not consistently isolated. This review establishes the rules in [backend-architecture.md](backend-architecture.md) and begins correcting the project dependency direction without adding a mediator or mapping package.
 
 ## Findings
 
@@ -31,7 +31,7 @@ Implementation gate: the initial vertical slice is in place, but multi-user roll
 ### High priority architecture and correctness
 
 - **Application services were placed in Infrastructure:** all nine use-case services depended on application ports and domain types, not infrastructure details. They are now under `PersonalHub.Application/Services`; Infrastructure is being narrowed to adapters.
-- **One application port lived in an adapter folder:** `IGoalRepository` was declared in `Infrastructure/Repositories/InMemoryGoalRepository.cs`, and `GoalService` imported the Infrastructure namespace. The port now lives in `Application/Interfaces` and both SQL and in-memory adapters implement it.
+- **One application port lived in an adapter folder:** `IGoalRepository` was declared in `Infrastructure/Repositories/InMemoryGoalRepository.cs`, and `GoalService` imported the Infrastructure namespace. The port now lives in `Application/Interfaces`; the SQL repository is the registered adapter.
 - **Use cases are grouped into multi-operation services:** service classes expose several unrelated query/command methods and have no explicit per-request validator boundary. Adopt one request + handler per operation, with a handler exposing only `HandleAsync`; direct ASP.NET Core DI is preferred over adding a mediator package. Migration should be by module to keep routes and persistence semantics reviewable.
 - **Composition was centralized in `Program.cs`:** service/repository mapping and SQL configuration were mixed into the host startup. Registrations are now grouped by layer through extension methods.
 - **Persistence commits inside repositories:** each repository method calls `SaveChangesAsync`. A workflow writing both a module record and the shared activity record can persist one half if the second write fails. Move commit ownership to a use-case/unit-of-work boundary when changing these workflows; do not add a generic transaction framework prematurely.

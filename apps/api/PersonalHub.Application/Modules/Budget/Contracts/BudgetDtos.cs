@@ -1,6 +1,6 @@
 using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Application.DTOs;
+namespace PersonalHub.Application.Modules.Budget.Contracts;
 
 public sealed record BudgetEntryRequest(
     BudgetScope Scope,

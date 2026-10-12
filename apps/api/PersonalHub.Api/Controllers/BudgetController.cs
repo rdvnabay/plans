@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Budget.Contracts;
 using PersonalHub.Application.Modules.Budget.DeleteEntry;
 using PersonalHub.Application.Modules.Budget.GetEntries;
-using PersonalHub.Application.Modules.Budget.SaveEntry;
+using PersonalHub.Application.Modules.Budget.CreateEntry;
+using PersonalHub.Application.Modules.Budget.UpdateEntry;
 using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Api.Controllers;
@@ -30,11 +31,11 @@ public sealed class BudgetController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] BudgetEntryRequest request,
-        [FromServices] SaveBudgetEntryCommandHandler handler,
+        [FromServices] CreateBudgetEntryCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var entry = await handler.HandleAsync(new SaveBudgetEntryCommand(currentUser.Id, null, request), cancellationToken);
+        var entry = await handler.HandleAsync(new CreateBudgetEntryCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { data = entry });
     }
 
@@ -42,11 +43,11 @@ public sealed class BudgetController : ControllerBase
     public async Task<IActionResult> Update(
         Guid id,
         [FromBody] BudgetEntryRequest request,
-        [FromServices] SaveBudgetEntryCommandHandler handler,
+        [FromServices] UpdateBudgetEntryCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var entry = await handler.HandleAsync(new SaveBudgetEntryCommand(currentUser.Id, id, request), cancellationToken);
+        var entry = await handler.HandleAsync(new UpdateBudgetEntryCommand(currentUser.Id, id, request), cancellationToken);
         return Ok(new { data = entry });
     }
 

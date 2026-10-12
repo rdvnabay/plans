@@ -50,10 +50,11 @@ En yüksek öncelik ürün çeşidi eklemek değil, kullanıcı verisini güvenc
 ### Güçlü temel
 
 - API, Application, Domain ve Infrastructure projeleri ayrılmış; bağımlılık yönü için [backend-architecture.md](backend-architecture.md) kuralları mevcut.
-- SQL Server repository adaptörleri DI ile seçiliyor. Arayüzler ve in-memory adaptörler yerel geliştirme/alternatif adaptör için var.
+- SQL Server repository adaptörleri DI ile seçiliyor. In-memory spor ve çalışma oturumu adaptörleri yalnızca testlerde kullanılan sahte bağımlılıklardır; diğer modüller için uygulama içi veri deposu/fallback yoktur.
 - FluentValidation ve Problem Details API başlangıcında yapılandırılmış. Doğrulama kuralları validator sınıflarına taşınabilir; DTO'lara DataAnnotations eklemek gerekmiyor.
 - Web uygulaması modül tabanlı sayfalar ve paylaşılan paketler içeriyor. Tema tercihleri yerel saklamayla korunuyor.
 - Bazı iş akışları (Books, Goals, Sports, Dashboard/Export) ayrı command/query handler'larına taşınmış. Elle eşleme ve doğrudan DI, mevcut kod boyutunda izlenebilir ve ücretsiz çözümler.
+- DDD geçişinin ilk dikey dilimi Bütçe modülünde tamamlandı: bütçe kaydı kendi kurallarını koruyor, repository portu modül içinde, create/update ayrı handler'larda. Diğer modüller aynı sınırları izleyerek kullanım senaryosu bazında taşınacak.
 
 ### Kritik: güvenlik ve yayın hazırlığı
 
@@ -70,7 +71,7 @@ En yüksek öncelik ürün çeşidi eklemek değil, kullanıcı verisini güvenc
 - ID ile bulunan bazı kayıtların kullanıcı sahipliği repository predicate'inde her yerde garanti edilmiyor. Bu kontrol sadece controller'a bırakılmamalı; veri erişim sınırında da uygulanmalı.
 - `DateTime.UtcNow` ve yerel takvim sınırları için ortak politika yok. UTC instant saklama, kullanıcı zaman dilimi tercihi ve gün başlangıç/bitiş hesaplarını ayrı ele alma kararı alınmalı. Sınav çalışma günü gibi tarih-only değerleri instant olarak saklanmamalı.
 - Validator yaklaşımı ile eski dokümanlar çelişiyor; bu yol haritası ve mimari kural dokümanı, FluentValidation'ın ücretsiz kullanımı ve DTO'larda attribute olmaması yönünde tekleştirilmeli.
-- Eski in-memory repository'ler ve gerçek EF adaptörleri beraber bulunuyor. Bunların hangi profile göre kayıt edildiği, seed içerikleri ve production'da test/demo verisinin devre dışı olduğu açıkça belgelenmeli.
+- In-memory test doubles yalnızca Spor ve Çalışma Oturumları modüllerinde bulunuyor; uygulama DI kayıtlarına eklenmiyor. Test yardımcılarını çalışma zamanı kalıcılığından ayrı tutun ve seed verili in-memory repository'leri production fallback'i olarak eklemeyin.
 
 ### Performans ve işletilebilirlik
 

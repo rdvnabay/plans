@@ -1,5 +1,5 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Budget;
+using PersonalHub.Application.Modules.Budget.Contracts;
 
 namespace PersonalHub.Application.Modules.Budget.GetEntries;
 

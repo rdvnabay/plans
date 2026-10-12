@@ -102,3 +102,10 @@ PersonalHub.Infrastructure -> PersonalHub.Application -> PersonalHub.Domain
 ## 9. Current migration policy
 
 Apply these rules incrementally. Do not rewrite stable modules just to make folders look uniform. New code follows this standard immediately; old code is changed when touched or when a concrete correctness, security, or operability issue is found. Keep API behavior and data compatibility explicit during every move.
+
+## 10. Incremental DDD adoption
+
+- The Budget module is the first migrated vertical slice: `BudgetEntry` owns its creation and revision rules, the module owns `IBudgetRepository`, and create/update are separate commands and handlers. SQL persistence remains an Infrastructure adapter; HTTP contracts and routes stay stable.
+- For each next module, first identify its bounded context, aggregate roots, invariants, and cross-module dependencies. Migrate one use case at a time, retain existing routes and data, and only change schema through a reviewed migration when the domain model requires it.
+- Prefer modules with active changes or concrete correctness/security risk. Do not perform namespace-only moves or introduce value objects/events without a business rule that benefits from them.
+- Remaining modules are mixed: Books and Sports have domain behavior and per-use-case handlers; Exams, Islam, Language, and Tech still contain multi-operation application services. Their migration remains incremental work, not a claim of DDD completion.

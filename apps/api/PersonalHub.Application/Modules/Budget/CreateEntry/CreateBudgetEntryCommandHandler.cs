@@ -1,0 +1,41 @@
+using PersonalHub.Application.Modules.Budget.Contracts;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Budget.CreateEntry;
+
+public sealed class CreateBudgetEntryCommandHandler(
+    IBudgetRepository repository,
+    TimeProvider timeProvider)
+{
+    public async Task<BudgetEntryDto> HandleAsync(
+        CreateBudgetEntryCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var request = command.Request;
+        var entry = BudgetEntry.Create(
+            command.UserId,
+            request.Scope,
+            request.Type,
+            request.Amount,
+            request.Category,
+            request.Description,
+            request.EntryDate,
+            request.MemberName,
+            timeProvider.GetUtcNow().UtcDateTime);
+
+        await repository.AddAsync(entry, cancellationToken);
+        return ToDto(entry);
+    }
+
+    private static BudgetEntryDto ToDto(BudgetEntry entry) => new(
+        entry.Id,
+        entry.Scope,
+        entry.Type,
+        entry.Amount,
+        entry.Category,
+        entry.Description,
+        entry.EntryDate,
+        entry.MemberName,
+        entry.CreatedAt,
+        entry.UpdatedAt);
+}

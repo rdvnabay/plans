@@ -1,0 +1,43 @@
+using PersonalHub.Application.Modules.Budget.Contracts;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Budget.UpdateEntry;
+
+public sealed class UpdateBudgetEntryCommandHandler(
+    IBudgetRepository repository,
+    TimeProvider timeProvider)
+{
+    public async Task<BudgetEntryDto> HandleAsync(
+        UpdateBudgetEntryCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var entry = await repository.GetOwnedAsync(command.EntryId, command.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException("Budget entry was not found.");
+
+        var request = command.Request;
+        entry.UpdateDetails(
+            request.Scope,
+            request.Type,
+            request.Amount,
+            request.Category,
+            request.Description,
+            request.EntryDate,
+            request.MemberName,
+            timeProvider.GetUtcNow().UtcDateTime);
+
+        await repository.SaveChangesAsync(cancellationToken);
+        return ToDto(entry);
+    }
+
+    private static BudgetEntryDto ToDto(BudgetEntry entry) => new(
+        entry.Id,
+        entry.Scope,
+        entry.Type,
+        entry.Amount,
+        entry.Category,
+        entry.Description,
+        entry.EntryDate,
+        entry.MemberName,
+        entry.CreatedAt,
+        entry.UpdatedAt);
+}
