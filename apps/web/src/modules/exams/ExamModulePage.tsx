@@ -409,7 +409,7 @@ export const ExamModulePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Kontroller */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -424,7 +424,7 @@ export const ExamModulePage: React.FC = () => {
 
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sınav türü</p>
           <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-zinc-950 p-1">
@@ -478,7 +478,7 @@ export const ExamModulePage: React.FC = () => {
             </div>
           </div>
         </aside>
-        <section aria-label="Sınav içeriği" className="min-w-0 space-y-5">
+        <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
           {activeTab === "analytics" && <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Net & İstatistik Grafikleri</h3><p className="mt-1 text-xs text-zinc-500">Gelişiminizi seçtiğiniz zaman aralığında inceleyin.</p></div><div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">{([["daily", "Günlük"], ["weekly", "Haftalık"], ["monthly", "Aylık"], ["yearly", "Yıllık"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-md px-3 py-1.5 ${timeframe === value ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div></div>}
           {activeTab === "yearly" && <div><h3 className="text-sm font-semibold text-white">Yıllık Aktivite</h3><p className="mt-1 text-xs text-zinc-500">Günlük soru çözüm yoğunluğunu ve devamlılığınızı izleyin.</p></div>}
 

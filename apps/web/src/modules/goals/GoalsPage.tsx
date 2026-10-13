@@ -111,7 +111,7 @@ export function GoalsPage() {
   const filteredGoals = selectedModuleFilter === "all" ? goals : goals.filter((goal) => goal.moduleKey === selectedModuleFilter);
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Ekle Butonu */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -133,7 +133,7 @@ export function GoalsPage() {
         </button>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Hedef alanı</p>
           <nav aria-label="Hedef modülü filtresi" className="mt-2 space-y-1">
@@ -147,7 +147,7 @@ export function GoalsPage() {
             <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Başarı oranı</p><p className="mt-1 text-lg font-semibold text-teal-300">{totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0}%</p></div>
           </div>
         </aside>
-        <section aria-label="Hedef listesi" className="min-w-0">
+        <section aria-label="Hedef listesi" className="min-h-0 min-w-0 xl:overflow-y-auto">
       {/* Hedef Kartları Listesi */}
       {filteredGoals.length === 0 ? (
         <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-10 text-center space-y-3">

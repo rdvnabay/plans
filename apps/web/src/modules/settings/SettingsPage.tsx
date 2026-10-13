@@ -85,7 +85,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık */}
       <div>
         <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
         <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Ayarlar menüsü</p>
         <nav aria-label="Ayarlar sekmeleri" role="tablist" className="mt-2 flex gap-1 overflow-x-auto xl:flex-col">
@@ -110,7 +110,7 @@ export function SettingsPage() {
           </button>)}
         </nav>
       </aside>
-      <section id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeTab}`} aria-label="Uygulama ayarları" className="min-w-0">
+      <section id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeTab}`} aria-label="Uygulama ayarları" className="min-h-0 min-w-0 xl:overflow-y-auto">
       <div className="mt-4">
         {activeTab === "modules" && <div id="settings-modules" className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
           <div className="mb-4">

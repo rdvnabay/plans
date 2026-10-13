@@ -116,6 +116,7 @@ function EntryModal({
 export const BudgetModulePage: React.FC = () => {
   const now = new Date();
   const [scope, setScope] = useState(PERSONAL);
+  const [activeView, setActiveView] = useState<"overview" | "entries">("overview");
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const [entryEditor, setEntryEditor] = useState<{ isOpen: boolean; entry: BudgetEntryDto | null }>({ isOpen: false, entry: null });
   const queryClient = useQueryClient();
@@ -168,13 +169,20 @@ export const BudgetModulePage: React.FC = () => {
     await saveMutation.mutateAsync({ id: entryEditor.entry?.id, payload });
   };
 
-  return <div className="space-y-5 pb-8">
+  return <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
     <header className="flex flex-col gap-4 border-b border-zinc-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
       <div><h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-white"><Wallet className="h-5 w-5 text-teal-400" />Bütçe & Harcamalar</h1><p className="mt-1 text-sm text-zinc-400">Gelir ve giderlerinizi sade bir aylık görünümde takip edin.</p></div>
       <button onClick={openNewEntry} className="flex min-h-10 items-center justify-center gap-2 self-start rounded-lg bg-teal-500 px-4 text-xs font-semibold text-zinc-950 hover:bg-teal-400 sm:self-auto"><Plus className="h-4 w-4" />Kayıt ekle</button>
     </header>
 
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
+    <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:overflow-y-auto">
+    <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Bütçe menüsü</p>
+    <nav aria-label="Bütçe bölümleri" className="mt-2 space-y-1">
+      <button onClick={() => setActiveView("overview")} aria-current={activeView === "overview" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${activeView === "overview" ? "bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Wallet className="h-4 w-4" />Genel Bakış</button>
+      <button onClick={() => setActiveView("entries")} aria-current={activeView === "entries" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${activeView === "entries" ? "bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><ReceiptText className="h-4 w-4" />Gelir & Gider Kayıtları</button>
+    </nav>
+    <div className="mt-4 space-y-3 border-t border-zinc-800 pt-4">
       <div className="inline-flex w-fit rounded-xl border border-zinc-800 bg-zinc-900 p-1" aria-label="Bütçe görünümü">
         {[{ id: PERSONAL, label: "Kişisel", Icon: Wallet }, { id: HOUSEHOLD, label: "Aile bütçesi", Icon: Users }].map(({ id, label, Icon }) => <button key={id} onClick={() => setScope(id)} aria-pressed={scope === id} className={`flex min-h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors ${scope === id ? "bg-zinc-800 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-200"}`}><Icon className="h-3.5 w-3.5" />{label}</button>)}
       </div>
@@ -184,10 +192,12 @@ export const BudgetModulePage: React.FC = () => {
         <button aria-label="Sonraki ay" disabled={month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth()} onClick={() => setMonth((value) => new Date(value.getFullYear(), value.getMonth() + 1, 1))} className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"><ArrowRight className="h-4 w-4" /></button>
       </div>
     </div>
-
-    {scope === HOUSEHOLD && <p className="rounded-xl border border-sky-500/15 bg-sky-500/[0.04] px-4 py-3 text-[11px] leading-relaxed text-sky-200/80"><Users className="mr-2 inline h-3.5 w-3.5" />Hane gelir ve giderlerini bu görünümde bir arada takip edin; isterseniz kayıtlara aile üyesi adı ekleyebilirsiniz. Kayıtlar bu hesaba özeldir.</p>}
+    </aside>
+    <section className="min-h-0 min-w-0 space-y-4 xl:overflow-y-auto" aria-label="Bütçe içeriği">
 
     {isError ? <div role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-8 text-center text-sm text-rose-200">{budgetErrorMessage(error)}</div> : <>
+      {activeView === "overview" && <>
+      {scope === HOUSEHOLD && <p className="rounded-xl border border-sky-500/15 bg-sky-500/[0.04] px-4 py-3 text-[11px] leading-relaxed text-sky-200/80"><Users className="mr-2 inline h-3.5 w-3.5" />Hane gelir ve giderlerini bu görünümde bir arada takip edin; isterseniz kayıtlara aile üyesi adı ekleyebilirsiniz. Kayıtlar bu hesaba özeldir.</p>}
       <section aria-label="Aylık bütçe özeti" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard label="Toplam gelir" value={currency.format(totals.income)} hint={`${monthEntries.filter((entry) => entry.type === INCOME).length} gelir kaydı`} icon={<TrendingUp className="h-4 w-4" />} tone="teal" loading={isLoading} />
         <SummaryCard label="Toplam gider" value={currency.format(totals.expense)} hint={`${monthEntries.filter((entry) => entry.type === EXPENSE).length} gider kaydı`} icon={<TrendingDown className="h-4 w-4" />} tone="rose" loading={isLoading} />
@@ -211,7 +221,8 @@ export const BudgetModulePage: React.FC = () => {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60">
+      </>}
+      {activeView === "entries" && <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-4 py-4 sm:px-5"><div><h2 className="text-sm font-semibold text-zinc-100">Gelir ve gider kayıtları</h2><p className="mt-1 text-[11px] text-zinc-500">{monthEntries.length} kayıt · {monthLabel(month.getFullYear(), month.getMonth())}</p></div><button onClick={openNewEntry} className="flex min-h-9 items-center gap-2 rounded-lg border border-zinc-700 px-3 text-[11px] font-medium text-zinc-200 hover:border-teal-500/40 hover:text-teal-200"><Plus className="h-3.5 w-3.5" />Kayıt ekle</button></div>
         {isLoading ? <div className="p-10 text-center text-xs text-zinc-500">Kayıtlar yükleniyor…</div> : monthEntries.length === 0 ? <div className="flex flex-col items-center px-6 py-12 text-center"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-800 text-zinc-500"><ReceiptText className="h-5 w-5" /></div><h3 className="mt-3 text-sm font-medium text-zinc-200">Bu ay henüz kayıt yok</h3><p className="mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">İlk gelir veya giderinizi ekleyin; aylık özet ve raporlar otomatik güncellensin.</p><button onClick={openNewEntry} className="mt-4 flex min-h-9 items-center gap-2 rounded-lg bg-teal-500 px-3 text-xs font-semibold text-zinc-950 hover:bg-teal-400"><Plus className="h-3.5 w-3.5" />İlk kaydı ekle</button></div> : <div className="divide-y divide-zinc-800/80">{monthEntries.map((entry) => <div key={entry.id} className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-800/25 sm:px-5">
           <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${entry.type === INCOME ? "bg-teal-400/10 text-teal-300" : "bg-rose-400/10 text-rose-300"}`}>{entry.type === INCOME ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}</div>
@@ -219,8 +230,10 @@ export const BudgetModulePage: React.FC = () => {
           <p className={`shrink-0 text-xs font-semibold tabular-nums sm:text-sm ${entry.type === INCOME ? "text-teal-300" : "text-zinc-200"}`}>{entry.type === INCOME ? "+" : "−"}{currency.format(entry.amount)}</p>
           <div className="flex shrink-0 gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"><button aria-label="Kaydı düzenle" onClick={() => setEntryEditor({ isOpen: true, entry })} className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-700 hover:text-white"><Edit2 className="h-3.5 w-3.5" /></button><button aria-label="Kaydı sil" onClick={async () => { if (await confirmWithToast("Bu bütçe kaydı silinsin mi?")) deleteMutation.mutate(entry.id); }} className="rounded-lg p-2 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-300"><Trash2 className="h-3.5 w-3.5" /></button></div>
         </div>)}</div>}
-      </section>
+      </section>}
     </>}
+    </section>
+    </div>
 
     {entryEditor.isOpen && <EntryModal key={entryEditor.entry?.id ?? "new"} scope={scope} initialEntry={entryEditor.entry} defaultDate={month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth() ? dateKey(now) : dateKey(new Date(month.getFullYear(), month.getMonth(), 1))} onClose={() => setEntryEditor({ isOpen: false, entry: null })} onSave={submitEntry} />}
   </div>;

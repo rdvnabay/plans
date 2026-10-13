@@ -97,7 +97,7 @@ export const TechModulePage: React.FC = () => {
   const phases = summary?.phases || [];
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Etiket Filtresi */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -112,7 +112,7 @@ export const TechModulePage: React.FC = () => {
 
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Yol haritası</p>
           <nav aria-label="Teknoloji etiketleri" className="mt-2 space-y-1">
@@ -125,7 +125,7 @@ export const TechModulePage: React.FC = () => {
             <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Aşamalar</p><p className="mt-1 text-lg font-semibold text-zinc-100">{phases.length}</p></div><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">İlerleme</p><p className="mt-1 text-lg font-semibold text-zinc-100">%{summary?.overallProgressPercentage || 0}</p></div></div>
           </div>
         </aside>
-        <section aria-label="Yazılım yol haritası" className="min-w-0">
+        <section aria-label="Yazılım yol haritası" className="min-h-0 min-w-0 xl:overflow-y-auto">
       {/* Aşamalar ve Konular Listesi */}
       {isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">Yol haritası yükleniyor...</div>

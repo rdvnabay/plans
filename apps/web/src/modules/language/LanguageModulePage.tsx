@@ -180,7 +180,7 @@ export const LanguageModulePage: React.FC = () => {
   }, [profiles, selectedLang]);
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Dil Seçimi */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -211,7 +211,7 @@ export const LanguageModulePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Öğrenme alanı</p>
           <nav aria-label="Dil seçimi" className="mt-2 space-y-1">
@@ -233,7 +233,7 @@ export const LanguageModulePage: React.FC = () => {
             </button>
           </div>
         </aside>
-        <section aria-label="Kelime havuzu" className="min-w-0 space-y-4">
+        <section aria-label="Kelime havuzu" className="min-h-0 min-w-0 space-y-4 xl:overflow-y-auto">
       {isProfilesLoading ? <p role="status" className="py-12 text-center text-xs text-zinc-500">Dil alanları yükleniyor…</p> : !activeProfile ? <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 px-6 py-12 text-center"><Languages className="mx-auto h-8 w-8 text-purple-300" /><h3 className="mt-3 text-sm font-semibold text-zinc-100">Öğrenme alanınızı oluşturun</h3><p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-400">İngilizce, Japonca, Arapça veya öğrenmek istediğiniz başka bir dili ekleyin. Kelime kartları ve çalışma geçmişi her dil için ayrı tutulur.</p><button type="button" onClick={() => setIsLanguageModalOpen(true)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-xs font-semibold text-white hover:bg-purple-500"><Plus className="h-3.5 w-3.5" />İlk dili ekle</button></div> : <>
       <LanguageStudyTimer onComplete={async (activityType, durationMinutes) => {
         await recordStudySessionMutation.mutateAsync({ activityType, durationMinutes });

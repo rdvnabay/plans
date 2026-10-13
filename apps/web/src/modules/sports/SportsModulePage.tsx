@@ -146,7 +146,7 @@ export const SportsModulePage: React.FC = () => {
   const branchTotal = branchRows.reduce((total, branch) => total + branch.value, 0);
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Aksiyon Butonları */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -185,7 +185,7 @@ export const SportsModulePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Antrenman alanı</p>
           <nav aria-label="Spor takibi bölümleri" className="mt-2 space-y-1">
@@ -213,7 +213,7 @@ export const SportsModulePage: React.FC = () => {
             </div>
           </div>}
         </aside>
-        <section aria-label="Spor takibi içeriği" className="min-w-0 space-y-5">
+        <section aria-label="Spor takibi içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
 
       {/* Özet Metrik Kartları (Seçili Döneme Göre) */}
       {activeTab === "analytics" && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

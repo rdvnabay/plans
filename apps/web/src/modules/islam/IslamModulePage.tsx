@@ -117,7 +117,7 @@ export const IslamModulePage: React.FC = () => {
 
       </div>
 
-      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="flex min-h-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Çalışma alanları</p>
           <nav aria-label="İslami gelişim bölümleri" className="mt-2 min-h-0 space-y-1 overflow-y-auto">
