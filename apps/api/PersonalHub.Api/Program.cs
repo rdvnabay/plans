@@ -12,6 +12,12 @@ using System.Threading.RateLimiting;
 using PersonalHub.Api.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
+// The built-in Windows Event Log provider can throw when the API runs under a
+// non-interactive or unprivileged account, masking the original request error.
+// Keep API diagnostics on stdout so global exception handling can return its
+// Problem Details response reliably in both local and service environments.
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 builder.Services.AddSingleton(TimeProvider.System);
 
 var dataProtection = builder.Services

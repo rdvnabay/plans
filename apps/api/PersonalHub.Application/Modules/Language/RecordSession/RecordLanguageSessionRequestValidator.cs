@@ -5,7 +5,7 @@ namespace PersonalHub.Application.Modules.Language.RecordSession;
 
 public sealed class RecordLanguageSessionRequestValidator : AbstractValidator<RecordLanguageSessionRequest>
 {
-    private static readonly string[] ActivityTypes = ["reading", "listening", "speaking", "flashcards"];
+    private static readonly string[] ActivityTypes = ["reading", "listening", "speaking", "writing", "flashcards"];
 
     public RecordLanguageSessionRequestValidator()
     {

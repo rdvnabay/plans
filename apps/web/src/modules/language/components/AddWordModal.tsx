@@ -73,7 +73,7 @@ export const AddWordModal: React.FC<AddWordModalProps> = ({
 
           <div>
             <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
-              Türkçe Anlamı *
+              Anlamı / çevirisi *
             </label>
             <input
               type="text"

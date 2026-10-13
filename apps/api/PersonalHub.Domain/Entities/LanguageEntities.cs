@@ -16,6 +16,36 @@ public class LanguageProfile
     public int SpeakingScore { get; set; } = 10;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    private LanguageProfile() { }
+
+    public static LanguageProfile Create(
+        string userId,
+        string languageCode,
+        string languageName,
+        string flag,
+        string currentLevel,
+        DateTime createdAt)
+    {
+        if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("A language profile must belong to a user.", nameof(userId));
+        if (string.IsNullOrWhiteSpace(languageCode)) throw new ArgumentException("A language code is required.", nameof(languageCode));
+        if (string.IsNullOrWhiteSpace(languageName)) throw new ArgumentException("A language name is required.", nameof(languageName));
+
+        return new LanguageProfile
+        {
+            UserId = userId,
+            LanguageCode = languageCode.Trim(),
+            LanguageName = languageName.Trim(),
+            Flag = string.IsNullOrWhiteSpace(flag) ? "🌐" : flag.Trim(),
+            CurrentLevel = string.IsNullOrWhiteSpace(currentLevel)
+                ? "A1"
+                : currentLevel.Trim().Equals("native", StringComparison.OrdinalIgnoreCase)
+                    ? "Native"
+                    : currentLevel.Trim().ToUpperInvariant(),
+            CreatedAt = createdAt,
+            UpdatedAt = createdAt
+        };
+    }
 }
 
 public sealed class VocabularyCard

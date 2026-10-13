@@ -39,6 +39,7 @@ import { useModulePreferences } from "../../shared/ModulePreferencesContext";
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 const MODULE_ICONS: Record<string, React.ElementType> = {
+  "daily-flow": CalendarDays,
   exam: GraduationCap,
   library: BookOpen,
   language: Languages,
@@ -136,8 +137,10 @@ export function DashboardPage() {
 
   if (isError || !data) {
     return (
-      <div className="flex items-center justify-center h-64 text-zinc-500 text-sm">
-        Dashboard verisi yüklenemedi. API çalışıyor mu?
+      <div className="space-y-4">
+        <div className="flex min-h-24 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-500 text-sm">
+          Dashboard verisi yüklenemedi. API çalışıyor mu?
+        </div>
       </div>
     );
   }

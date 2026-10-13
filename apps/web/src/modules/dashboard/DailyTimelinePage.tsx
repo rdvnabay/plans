@@ -1,0 +1,20 @@
+import { CalendarDays } from "lucide-react";
+import { useModulePreferences } from "../../shared/ModulePreferencesContext";
+import { DailyTimeline } from "./DailyTimeline";
+
+export function DailyTimelinePage() {
+  const { enabledKeys } = useModulePreferences();
+
+  return (
+    <div className="space-y-4">
+      <header className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-500/20 bg-teal-500/10 text-teal-300"><CalendarDays className="h-5 w-5" /></span>
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-100">Günlük Akış</h1>
+          <p className="mt-1 text-xs text-zinc-500">Gününüzü planlayın, modüllerdeki gerçekleşen kayıtları birlikte izleyin.</p>
+        </div>
+      </header>
+      <DailyTimeline enabledModules={Array.from(enabledKeys)} />
+    </div>
+  );
+}

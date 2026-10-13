@@ -1,35 +1,60 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { VocabularyCardDto } from "@personalhub/api-client";
-import { X, RotateCw, Check, Sparkles, Brain, ArrowRight, Volume2 } from "lucide-react";
+import { X, RotateCw, Check, Brain, ArrowRight, Volume2 } from "lucide-react";
 
 interface FlashcardReviewModalProps {
   cards: VocabularyCardDto[];
   onReviewCard: (cardId: string, result: number) => Promise<void>;
+  onSessionComplete: (reviewedCount: number, durationMinutes: number) => Promise<void>;
+  languageCode: string;
   onClose: () => void;
 }
 
 export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
   cards,
   onReviewCard,
+  onSessionComplete,
+  languageCode,
   onClose,
 }) => {
+  const [reviewCards] = useState(cards);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reviewedCount, setReviewedCount] = useState(0);
+  const sessionStartedAt = useRef(Date.now());
+  const sessionSaved = useRef(false);
 
-  const currentCard = cards[currentIndex];
-  const isFinished = currentIndex >= cards.length;
+  const currentCard = reviewCards[currentIndex];
+  const isFinished = currentIndex >= reviewCards.length;
+  const isReversePrompt = currentIndex % 2 === 1;
 
   const handleRating = async (rating: number) => {
     if (!currentCard || isSubmitting) return;
     setIsSubmitting(true);
     try {
       await onReviewCard(currentCard.id, rating);
+      setReviewedCount((count) => count + 1);
       setIsFlipped(false);
       setCurrentIndex((prev) => prev + 1);
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const closeSession = async () => {
+    if (sessionSaved.current) return;
+    sessionSaved.current = true;
+    try {
+      if (reviewedCount > 0) {
+        const durationMinutes = Math.max(1, Math.ceil((Date.now() - sessionStartedAt.current) / 60_000));
+        await onSessionComplete(reviewedCount, durationMinutes);
+      }
+    } catch {
+      sessionSaved.current = false;
+      return;
+    }
+    onClose();
   };
 
   if (isFinished || !currentCard) {
@@ -42,11 +67,11 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
           <div>
             <h3 className="text-xl font-bold text-white">Harika İş Çıkardın!</h3>
             <p className="text-xs text-[#71717a] mt-1">
-              Bugün için planlanan tüm aralıklı tekrar (SM-2) kelimelerini tamamladın.
+              Bu çalışma turundaki kelime kartlarını tamamladın. Tekrar aralığı verdiğin yanıtlara göre güncellendi.
             </p>
           </div>
           <button
-            onClick={onClose}
+            onClick={() => void closeSession()}
             className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-lg shadow-indigo-900/30"
           >
             Modüle Dön
@@ -67,9 +92,9 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs font-mono text-[#71717a]">
-              {currentIndex + 1} / {cards.length}
+              {currentIndex + 1} / {reviewCards.length}
             </span>
-            <button onClick={onClose} className="text-[#71717a] hover:text-white p-1">
+            <button onClick={() => void closeSession()} className="text-[#71717a] hover:text-white p-1">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -85,7 +110,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
           }`}
         >
           <div className="flex items-center justify-between text-[11px] text-[#71717a]">
-            <span>{isFlipped ? "Anlamı & Örnek" : "Hedef Kelime"}</span>
+            <span>{isFlipped ? "Yanıt" : isReversePrompt ? "Çeviriden kelimeyi hatırla" : "Kelimeyi hatırla"}</span>
             <span className="flex items-center gap-1 text-purple-400 text-[10px]">
               <RotateCw className="w-3 h-3" />
               Çevirmek için dokun
@@ -96,16 +121,17 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
             {!isFlipped ? (
               <>
                 <div className="flex items-center justify-center gap-2">
-                  <div className="text-3xl font-extrabold text-white tracking-tight">
-                    {currentCard.word}
+                    <div className="text-3xl font-extrabold text-white tracking-tight">
+                    {isReversePrompt ? currentCard.meaning : currentCard.word}
                   </div>
-                  <button
+                  {!isReversePrompt && <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       if ("speechSynthesis" in window) {
                         window.speechSynthesis.cancel();
                         const utterance = new SpeechSynthesisUtterance(currentCard.word);
+                        utterance.lang = languageCode;
                         utterance.rate = 0.9;
                         window.speechSynthesis.speak(utterance);
                       }
@@ -114,9 +140,9 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
                     title="Sesli Dinle"
                   >
                     <Volume2 className="w-5 h-5" />
-                  </button>
+                  </button>}
                 </div>
-                {currentCard.phonetic && (
+                {!isReversePrompt && currentCard.phonetic && (
                   <div className="text-xs font-mono text-indigo-400">
                     {currentCard.phonetic}
                   </div>
@@ -125,7 +151,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
             ) : (
               <>
                 <div className="text-2xl font-bold text-emerald-400">
-                  {currentCard.meaning}
+                  {isReversePrompt ? currentCard.word : currentCard.meaning}
                 </div>
                 {currentCard.exampleSentence && (
                   <p className="text-xs text-[#a1a1aa] italic max-w-sm mx-auto mt-2">

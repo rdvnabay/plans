@@ -2,6 +2,12 @@ using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Modules.Language.Contracts;
 
+public sealed record CreateLanguageProfileRequest(
+    string LanguageCode,
+    string LanguageName,
+    string CurrentLevel,
+    string? Flag);
+
 public sealed record CreateVocabularyCardRequest(
     string LanguageCode,
     string Word,

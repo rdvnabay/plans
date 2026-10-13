@@ -8,6 +8,7 @@ const defaultCatalog: AppModuleDefinition[] = [
   { key: "dashboard", name: "Genel Bakış", description: "Günlük ilerlemenizi tek ekranda görün.", route: "/", isCore: true, enabledByDefault: true },
   { key: "goals", name: "Hedefler", description: "Kişisel hedeflerinizi ve ilerlemenizi takip edin.", route: "/goals", isCore: true, enabledByDefault: true },
   { key: "settings", name: "Ayarlar", description: "Uygulama ve modül tercihlerinizi yönetin.", route: "/settings", isCore: true, enabledByDefault: true },
+  { key: "daily-flow", name: "Günlük Akış", description: "Gün içi planınızı ve modül kayıtlarınızı zaman çizelgesinde görün.", route: "/daily-flow", isCore: false, enabledByDefault: true },
   { key: "exams", name: "Sınav Hazırlık", description: "Ders, konu ve deneme performansınızı izleyin.", route: "/exams", isCore: false, enabledByDefault: true },
   { key: "library", name: "Kitap Rafı", description: "Okuma listenizi ve kitap ilerlemenizi yönetin.", route: "/library", isCore: false, enabledByDefault: true },
   { key: "language", name: "Dil Öğrenme", description: "Kelime çalışmalarınızı ve tekrarlarınızı takip edin.", route: "/language", isCore: false, enabledByDefault: true },
@@ -28,6 +29,12 @@ function readGuestModules() {
     const available = new Set(defaultCatalog.map(module => module.key));
     const selected = new Set(keys.filter((key: string) => available.has(key)));
     defaultCatalog.filter(module => module.isCore).forEach(module => selected.add(module.key));
+    const catalogVersionKey = `${STORAGE_KEY}.catalog-version`;
+    if (stored && localStorage.getItem(catalogVersionKey) !== "2") {
+      selected.add("daily-flow");
+      localStorage.setItem(catalogVersionKey, "2");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...selected]));
+    }
     return [...selected];
   } catch {
     return defaults;
@@ -67,7 +74,7 @@ export function ModulePreferencesProvider({ children }: { children: React.ReactN
     const next = [...keys];
     if (guest) {
       setGuestKeys(next);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { toast.error("Tarayıcı tercihleri saklayamadı."); }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); localStorage.setItem(`${STORAGE_KEY}.catalog-version`, "2"); } catch { toast.error("Tarayıcı tercihleri saklayamadı."); }
       toast.success("Modül tercihi bu cihazda kaydedildi.");
     } else {
       mutation.mutate(next);

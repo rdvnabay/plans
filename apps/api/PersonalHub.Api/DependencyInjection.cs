@@ -33,6 +33,7 @@ using PersonalHub.Application.Modules.Budget.GetEntries;
 using PersonalHub.Application.Modules.Budget.CreateEntry;
 using PersonalHub.Application.Modules.Budget.UpdateEntry;
 using PersonalHub.Application.Modules.Language.CreateCard;
+using PersonalHub.Application.Modules.Language.CreateProfile;
 using PersonalHub.Application.Modules.Language.DeleteCard;
 using PersonalHub.Application.Modules.Language.GetCards;
 using PersonalHub.Application.Modules.Language.GetProfiles;
@@ -99,6 +100,7 @@ public static class DependencyInjection
         services.AddScoped<DeleteBookCommandHandler>();
         services.AddScoped<AddBookNoteCommandHandler>();
         services.AddScoped<GetLanguageProfilesQueryHandler>();
+        services.AddScoped<CreateLanguageProfileCommandHandler>();
         services.AddScoped<GetVocabularyCardsQueryHandler>();
         services.AddScoped<CreateVocabularyCardCommandHandler>();
         services.AddScoped<UpdateVocabularyCardCommandHandler>();

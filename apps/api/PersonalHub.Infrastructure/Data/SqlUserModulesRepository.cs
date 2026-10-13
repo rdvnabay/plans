@@ -29,7 +29,10 @@ public sealed class SqlUserModulesRepository(UserManager<PersonalHubUser> userMa
         var user = await userManager.FindByIdAsync(userId.ToString());
         if (user is null) return false;
 
-        user.EnabledModuleKeysJson = JsonSerializer.Serialize(enabledModuleKeys.Order(StringComparer.OrdinalIgnoreCase));
+        user.EnabledModuleKeysJson = JsonSerializer.Serialize(enabledModuleKeys
+            .Append(ModuleCatalog.PreferenceVersionMarker)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.OrdinalIgnoreCase));
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
             throw new InvalidOperationException("Kullanıcı modül tercihleri kaydedilemedi.");

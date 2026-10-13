@@ -378,6 +378,13 @@ export interface LanguageProfileDto {
   totalStudyMinutes: number;
 }
 
+export interface CreateLanguageProfilePayload {
+  languageCode: string;
+  languageName: string;
+  currentLevel: string;
+  flag?: string;
+}
+
 export interface CreateVocabularyCardPayload {
   languageCode: string;
   word: string;
@@ -1006,6 +1013,13 @@ class ApiClient {
   // Language
   async getLanguageProfiles(): Promise<{ data: LanguageProfileDto[] }> {
     return this.request<{ data: LanguageProfileDto[] }>("/api/v1/languages/profiles");
+  }
+
+  async createLanguageProfile(payload: CreateLanguageProfilePayload): Promise<{ data: LanguageProfileDto }> {
+    return this.request<{ data: LanguageProfileDto }>("/api/v1/languages/profiles", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   }
 
   async getLanguageCards(languageCode: string, dueOnly: boolean = false): Promise<{ data: VocabularyCardDto[] }> {

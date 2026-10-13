@@ -8,6 +8,9 @@ public interface ILanguageRepository
         string userId,
         CancellationToken cancellationToken = default);
 
+    Task<bool> ProfileExistsAsync(string userId, string languageCode, CancellationToken cancellationToken = default);
+    Task AddProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(
         string userId,
         string languageCode,

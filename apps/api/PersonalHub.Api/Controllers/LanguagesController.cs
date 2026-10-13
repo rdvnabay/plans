@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.Language.CreateCard;
+using PersonalHub.Application.Modules.Language.CreateProfile;
 using PersonalHub.Application.Modules.Language.DeleteCard;
 using PersonalHub.Application.Modules.Language.GetCards;
 using PersonalHub.Application.Modules.Language.GetProfiles;
@@ -14,6 +15,18 @@ namespace PersonalHub.Api.Controllers;
 [Route("api/v1/languages")]
 public class LanguagesController : ControllerBase
 {
+    [HttpPost("profiles")]
+    public async Task<IActionResult> CreateProfile(
+        [FromBody] CreateLanguageProfileRequest request,
+        [FromServices] CreateLanguageProfileCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
+    {
+        var profile = await handler.HandleAsync(
+            new CreateLanguageProfileCommand(currentUser.Id, request), cancellationToken);
+        return Ok(new { data = profile });
+    }
+
     [HttpGet("profiles")]
     public async Task<IActionResult> GetProfiles(
         [FromServices] GetLanguageProfilesQueryHandler handler,

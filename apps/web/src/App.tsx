@@ -3,6 +3,7 @@ import { Routes, Route, NavLink, useLocation, Navigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard,
+  CalendarDays,
   GraduationCap,
   BookOpen,
   Dumbbell,
@@ -26,6 +27,7 @@ import { SportsModulePage } from "./modules/sports/SportsModulePage";
 import { IslamModulePage } from "./modules/islam/IslamModulePage";
 import { TechModulePage } from "./modules/tech/TechModulePage";
 import { DashboardPage } from "./modules/dashboard/DashboardPage";
+import { DailyTimelinePage } from "./modules/dashboard/DailyTimelinePage";
 import { GoalsPage } from "./modules/goals/GoalsPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { BudgetModulePage } from "./modules/budget/BudgetModulePage";
@@ -62,7 +64,7 @@ export default function App() {
     setIsAuthenticated(false);
   };
 
-  const icons = { dashboard: LayoutDashboard, goals: Target, settings: Settings, exams: GraduationCap, library: BookOpen, language: Languages, sports: Dumbbell, budget: Wallet, islam: Moon, tech: Code2 };
+  const icons = { dashboard: LayoutDashboard, "daily-flow": CalendarDays, goals: Target, settings: Settings, exams: GraduationCap, library: BookOpen, language: Languages, sports: Dumbbell, budget: Wallet, islam: Moon, tech: Code2 };
   const navItems = useMemo(() => catalog.filter(item => enabledKeys.has(item.key)).map(item => ({ ...item, path: item.route, label: item.key === "settings" ? "Ayarlar & Dışa Aktar" : item.name, icon: icons[item.key as keyof typeof icons] })), [catalog, enabledKeys]);
 
   const isModuleEnabled = (key: string) => enabledKeys.has(key);
@@ -156,13 +158,14 @@ export default function App() {
         {/* Sayfa Gövdesi */}
         <div
           className={
-            ["/exams", "/language", "/sports", "/library", "/islam", "/tech", "/goals", "/budget", "/", "/settings"].includes(location.pathname)
+            ["/exams", "/language", "/sports", "/library", "/islam", "/tech", "/goals", "/budget", "/daily-flow", "/", "/settings"].includes(location.pathname)
               ? "w-full max-w-none px-4 py-4 lg:px-5"
               : "p-6 max-w-5xl mx-auto w-full"
           }
         >
           <Routes>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/daily-flow" element={isModuleEnabled("daily-flow") ? <DailyTimelinePage /> : <Navigate to="/" replace />} />
             <Route path="/goals" element={<GoalsPage />} />
             <Route path="/exams" element={isModuleEnabled("exams") ? <ExamModulePage /> : <Navigate to="/" replace />} />
             <Route path="/library" element={isModuleEnabled("library") ? <LibraryModulePage /> : <Navigate to="/" replace />} />

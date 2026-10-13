@@ -74,13 +74,13 @@ export const WordModal: React.FC<WordModalProps> = ({
           </div>
 
           <div>
-            <label className="text-xs text-zinc-400 block mb-1">Türkçe Anlamı *</label>
+            <label className="text-xs text-zinc-400 block mb-1">Anlamı / çevirisi *</label>
             <input
               type="text"
               required
               value={meaning}
               onChange={(e) => setMeaning(e.target.value)}
-              placeholder="Örn: Her yerde bulunan, yaygın"
+              placeholder="Kelimenin Türkçe karşılığı"
               className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500"
             />
           </div>
@@ -97,7 +97,7 @@ export const WordModal: React.FC<WordModalProps> = ({
           </div>
 
           <div>
-            <label className="text-xs text-zinc-400 block mb-1">Örnek Cümle (İsteğe bağlı)</label>
+            <label className="text-xs text-zinc-400 block mb-1">Örnek cümle (öğrenilen dilde)</label>
             <textarea
               value={exampleSentence}
               onChange={(e) => setExampleSentence(e.target.value)}
