@@ -1,3 +1,4 @@
+import { Input as SharedInput } from "../../shared/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, ExamTopic, ExamSubject, ExamPreparationPreferences } from "@personalhub/api-client";
@@ -461,7 +462,7 @@ export const ExamModulePage: React.FC = () => {
             <div className="flex items-center justify-between px-1">
               <div><p className="text-xs font-semibold text-zinc-200">{activeTab === "curriculum" ? "Dersler" : "Hızlı konu başlat"}</p><p className="mt-1 text-[10px] text-zinc-500">{activeTab === "curriculum" ? "İçeriği görüntülemek için seçin" : "Konu seçip çalışmaya başlayın"}</p></div>
             </div>
-            {activeTab !== "curriculum" && <label className="relative mt-3 block"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" /><input value={topicSearch} onChange={(event) => setTopicSearch(event.target.value)} placeholder="Konu ara" className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-2 pl-8 pr-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none" /></label>}
+            {activeTab !== "curriculum" && <label className="relative mt-3 block"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" /><SharedInput value={topicSearch} onChange={(event) => setTopicSearch(event.target.value)} placeholder="Konu ara" className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-2 pl-8 pr-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none" /></label>}
             <div className="mt-2 h-[34vh] min-h-48 space-y-1 overflow-y-auto overscroll-contain pr-1">
               {subjects.map((subject) => {
                 const isExpanded = expandedSubjectId === undefined
@@ -976,7 +977,7 @@ export const ExamModulePage: React.FC = () => {
                         <div className="flex flex-col sm:flex-row gap-2 mt-4">
                           <label className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                            <input
+                            <SharedInput
                               type="search"
                               value={topicSearch}
                               onChange={(event) => setTopicSearch(event.target.value)}
@@ -991,7 +992,7 @@ export const ExamModulePage: React.FC = () => {
 
                         {isAddingTopic && (
                           <div className="mt-3 p-3 rounded-xl bg-zinc-950/60 border border-amber-500/20 flex flex-col sm:flex-row gap-2">
-                            <input
+                            <SharedInput
                               type="text"
                               placeholder="Yeni konu başlığı"
                               value={topicNameInput}
@@ -1122,7 +1123,7 @@ export const ExamModulePage: React.FC = () => {
 
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Ders Adı</label>
-              <input
+              <SharedInput
                 type="text"
                 placeholder="Örn: Geometri, Coğrafya..."
                 value={subjectNameInput}
@@ -1173,7 +1174,7 @@ export const ExamModulePage: React.FC = () => {
 
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Konu Adı</label>
-              <input
+              <SharedInput
                 type="text"
                 value={topicNameInput}
                 onChange={(e) => setTopicNameInput(e.target.value)}

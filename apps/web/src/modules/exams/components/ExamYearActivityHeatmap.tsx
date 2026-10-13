@@ -1,3 +1,4 @@
+import { DateInput as SharedDateInput, Input as SharedInput, Select as SharedSelect, TextArea as SharedTextArea } from "../../../shared/ui";
 import React, { useMemo, useState } from "react";
 import { BookOpen, CalendarDays, Pencil, Save, Trash2, X } from "lucide-react";
 import { ExamSubject } from "@personalhub/api-client";
@@ -182,9 +183,9 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
             </label>
             <label className="flex items-center gap-2 text-xs text-zinc-400">
               Yıl
-              <select value={year} onChange={(event) => { setYear(Number(event.target.value)); setSelectedDate(null); }} className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              <SharedSelect value={year} onChange={(event) => { setYear(Number(event.target.value)); setSelectedDate(null); }} className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                 {Array.from({ length: 8 }, (_, index) => currentYear - index).map((optionYear) => <option key={optionYear} value={optionYear}>{optionYear}</option>)}
-              </select>
+              </SharedSelect>
             </label>
           </div>
         </div>
@@ -193,15 +194,15 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
           <label className="flex items-center gap-2 text-xs text-zinc-400">
             <BookOpen className="h-3.5 w-3.5" />
             Ders filtresi
-            <select value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setSelectedDate(null); }} className="min-h-10 min-w-44 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            <SharedSelect value={subjectId} onChange={(event) => { setSubjectId(event.target.value); setSelectedDate(null); }} className="min-h-10 min-w-44 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
               <option value="all">Tüm dersler</option>
               {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
-            </select>
+            </SharedSelect>
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-xs text-zinc-400">
               Tarihe git
-              <input type="date" value={selectedDate ?? ""} min={`${year}-01-01`} max={`${year}-12-31`} onChange={(event) => setSelectedDate(event.target.value || null)} className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" />
+              <SharedDateInput value={selectedDate ?? ""} min={`${year}-01-01`} max={`${year}-12-31`} onChange={(event) => setSelectedDate(event.target.value || null)} className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" />
             </label>
             <span className="text-[11px] text-zinc-500">Kare yoğunluğu çözülen soru sayısına göre artar.</span>
           </div>
@@ -344,7 +345,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
                             ] as const).map(([label, field]) => (
                               <label key={field} className="text-[11px] text-zinc-400">
                                 {label}
-                                <input
+                                <SharedInput
                                   type="number"
                                   min={0}
                                   max={field === "durationMinutes" ? 1440 : undefined}
@@ -358,7 +359,7 @@ export const ExamYearActivityHeatmap: React.FC<ExamYearActivityHeatmapProps> = (
                           </div>
                           <label className="block text-[11px] text-zinc-400">
                             Not
-                            <textarea
+                            <SharedTextArea
                               value={editDraft.notes}
                               maxLength={2000}
                               rows={2}

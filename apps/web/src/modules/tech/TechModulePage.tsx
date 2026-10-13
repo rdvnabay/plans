@@ -1,3 +1,4 @@
+import { Input as SharedInput, Select as SharedSelect } from "../../shared/ui";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, TechTopicDto } from "@personalhub/api-client";
@@ -172,7 +173,7 @@ export const TechModulePage: React.FC = () => {
                 {/* Hızlı Konu Ekleme */}
                 {isAdding && (
                   <div className="p-3 bg-zinc-950/50 border-b border-zinc-800 flex flex-wrap items-center gap-2">
-                    <input
+                    <SharedInput
                       type="text"
                       placeholder="Yeni teknoloji/konu başlığı..."
                       value={topicTitleInput}
@@ -180,7 +181,7 @@ export const TechModulePage: React.FC = () => {
                       className="flex-1 min-w-[180px] bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-teal-500"
                       autoFocus
                     />
-                    <select
+                    <SharedSelect
                       value={topicTagInput}
                       onChange={(e) => setTopicTagInput(e.target.value)}
                       className="bg-zinc-900 border border-zinc-700 px-2 py-1.5 rounded-lg text-xs text-white focus:outline-none"
@@ -188,7 +189,7 @@ export const TechModulePage: React.FC = () => {
                       <option value="dev">Mühendislik</option>
                       <option value="ai">Yapay Zeka</option>
                       <option value="math">Matematik</option>
-                    </select>
+                    </SharedSelect>
                     <button
                       disabled={!topicTitleInput.trim()}
                       onClick={() =>
@@ -333,7 +334,7 @@ export const TechModulePage: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="text-xs text-zinc-400 block mb-1">Konu Başlığı</label>
-                <input
+                <SharedInput
                   type="text"
                   value={topicTitleInput}
                   onChange={(e) => setTopicTitleInput(e.target.value)}
@@ -344,7 +345,7 @@ export const TechModulePage: React.FC = () => {
 
               <div>
                 <label className="text-xs text-zinc-400 block mb-1">Kategori / Etiket</label>
-                <select
+                <SharedSelect
                   value={topicTagInput}
                   onChange={(e) => setTopicTagInput(e.target.value)}
                   className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-lg text-xs text-white focus:outline-none focus:border-teal-500"
@@ -352,7 +353,7 @@ export const TechModulePage: React.FC = () => {
                   <option value="dev">Mühendislik</option>
                   <option value="ai">Yapay Zeka</option>
                   <option value="math">Matematik</option>
-                </select>
+                </SharedSelect>
               </div>
             </div>
 

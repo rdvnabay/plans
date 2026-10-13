@@ -1,3 +1,4 @@
+import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
 import React, { useState } from "react";
 import { X, Watch, Upload, FileText, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { HuaweiSportImportItem } from "@personalhub/api-client";
@@ -173,7 +174,7 @@ export const HuaweiImportModal: React.FC<HuaweiImportModalProps> = ({
             <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs cursor-pointer transition-colors">
               <Upload className="w-3.5 h-3.5" />
               <span>Dosya Gözat</span>
-              <input
+              <SharedInput
                 type="file"
                 accept=".json,.csv,text/csv,application/json"
                 onChange={handleFileUpload}
@@ -183,7 +184,7 @@ export const HuaweiImportModal: React.FC<HuaweiImportModalProps> = ({
           </div>
         ) : (
           <div className="space-y-2">
-            <textarea
+            <SharedTextArea
               value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder={`Örnek JSON:\n[\n  {\n    "activityType": "Koşu",\n    "durationMinutes": 45,\n    "distanceKm": 5.4,\n    "calories": 380,\n    "startTime": "2026-10-10T08:30:00Z"\n  }\n]`}

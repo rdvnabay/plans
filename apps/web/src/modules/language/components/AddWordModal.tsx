@@ -1,3 +1,4 @@
+import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
 ﻿import React, { useState } from "react";
 import { X, PlusCircle } from "lucide-react";
 
@@ -45,69 +46,69 @@ export const AddWordModal: React.FC<AddWordModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#18181b] border border-[#2a2a30] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-purple-400 font-bold text-base">
             <PlusCircle className="w-5 h-5" />
             <span>Yeni Kelime Kartı Ekle</span>
           </div>
-          <button onClick={onClose} className="text-[#71717a] hover:text-white p-1">
+          <button onClick={onClose} className="text-zinc-500 hover:text-white p-1">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
+            <label className="text-xs font-medium text-zinc-400 block mb-1">
               Kelime / Deyim *
             </label>
-            <input
+            <SharedInput
               type="text"
               required
               value={word}
               onChange={(e) => setWord(e.target.value)}
               placeholder="Örn: Ubiquitous"
-              className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
+            <label className="text-xs font-medium text-zinc-400 block mb-1">
               Anlamı / çevirisi *
             </label>
-            <input
+            <SharedInput
               type="text"
               required
               value={meaning}
               onChange={(e) => setMeaning(e.target.value)}
               placeholder="Örn: Her yerde bulunan, yaygın"
-              className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
+            <label className="text-xs font-medium text-zinc-400 block mb-1">
               Okunuş / Fonetik (İsteğe bağlı)
             </label>
-            <input
+            <SharedInput
               type="text"
               value={phonetic}
               onChange={(e) => setPhonetic(e.target.value)}
               placeholder="Örn: /juːˈbɪk.wə.təs/"
-              className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500 font-mono"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500 font-mono"
             />
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
+            <label className="text-xs font-medium text-zinc-400 block mb-1">
               Örnek Cümle (İsteğe bağlı)
             </label>
-            <textarea
+            <SharedTextArea
               value={exampleSentence}
               onChange={(e) => setExampleSentence(e.target.value)}
               placeholder="Örn: Smartphones have become ubiquitous in daily life."
               rows={2}
-              className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg p-3 text-xs text-white focus:outline-none focus:border-purple-500 resize-none"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-purple-500 resize-none"
             />
           </div>
 
@@ -115,7 +116,7 @@ export const AddWordModal: React.FC<AddWordModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#1f1f23] text-[#a1a1aa] hover:bg-[#27272a]"
+              className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold bg-zinc-850 text-zinc-400 hover:bg-zinc-800"
             >
               İptal
             </button>

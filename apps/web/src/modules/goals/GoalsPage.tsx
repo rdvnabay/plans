@@ -1,3 +1,4 @@
+import { Input as SharedInput, Select as SharedSelect } from "../../shared/ui";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -292,7 +293,7 @@ export function GoalsPage() {
 
               <div>
                 <label className="text-[11px] font-medium text-zinc-400 block mb-1">Hedef Başlığı</label>
-                <input
+                <SharedInput
                   type="text"
                   required
                   placeholder="Örn: Haftalık 10 Saat Matematik & Fizik"
@@ -305,19 +306,19 @@ export function GoalsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[11px] font-medium text-zinc-400 block mb-1">Dönem</label>
-                  <select
+                  <SharedSelect
                     value={periodType}
                     onChange={(e) => setPeriodType(e.target.value as "weekly" | "monthly")}
                     className="w-full px-3 py-2 rounded-lg bg-zinc-800/80 border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-teal-500"
                   >
                     <option value="weekly">Haftalık</option>
                     <option value="monthly">Aylık</option>
-                  </select>
+                  </SharedSelect>
                 </div>
 
                 <div>
                   <label className="text-[11px] font-medium text-zinc-400 block mb-1">Hedef Süre (Saat)</label>
-                  <input
+                  <SharedInput
                     type="number"
                     min="1"
                     max="200"

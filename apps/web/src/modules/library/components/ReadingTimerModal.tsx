@@ -1,3 +1,4 @@
+import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
 ﻿import React, { useState, useEffect } from "react";
 import { Play, Pause, Square, CheckCircle2 } from "lucide-react";
 
@@ -70,20 +71,20 @@ export const ReadingTimerModal: React.FC<ReadingTimerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#18181b] border border-[#2a2a30] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-6">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-6">
         <div>
           <span className="text-xs uppercase font-semibold text-indigo-400 tracking-wider">
             Okuma Seansı
           </span>
-          <h3 className="text-xl font-bold text-[#e4e4e7] mt-1">{bookTitle}</h3>
-          <p className="text-xs text-[#71717a]">
+          <h3 className="text-xl font-bold text-zinc-200 mt-1">{bookTitle}</h3>
+          <p className="text-xs text-zinc-500">
             Şu anki sayfa: {currentPage} / {totalPages}
           </p>
         </div>
 
         {!isFinishing ? (
           <div className="text-center py-6 space-y-6">
-            <div className="text-6xl font-mono font-bold tracking-tight text-white bg-[#0f0f10] border border-[#2a2a30] rounded-2xl py-8">
+            <div className="text-6xl font-mono font-bold tracking-tight text-white bg-zinc-950 border border-zinc-800 rounded-2xl py-8">
               {formatTime(seconds)}
             </div>
 
@@ -91,7 +92,7 @@ export const ReadingTimerModal: React.FC<ReadingTimerModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsActive(!isActive)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1f1f23] border border-[#2a2a30] hover:bg-[#27272a] transition-all text-[#e4e4e7]"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-850 border border-zinc-800 hover:bg-zinc-800 transition-all text-zinc-200"
               >
                 {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {isActive ? "Duraklat" : "Devam Et"}
@@ -110,47 +111,47 @@ export const ReadingTimerModal: React.FC<ReadingTimerModalProps> = ({
             <button
               type="button"
               onClick={onCancel}
-              className="text-xs text-[#71717a] hover:text-[#a1a1aa] transition-colors"
+              className="text-xs text-zinc-500 hover:text-zinc-400 transition-colors"
             >
               Seansı İptal Et
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-3 bg-[#0f0f10] border border-[#2a2a30] rounded-xl text-center">
-              <span className="text-xs text-[#71717a]">Okuma Süresi</span>
+            <div className="p-3 bg-zinc-950 border border-zinc-800 rounded-xl text-center">
+              <span className="text-xs text-zinc-500">Okuma Süresi</span>
               <div className="text-xl font-bold text-white font-mono">
                 {Math.max(1, Math.round(seconds / 60))} Dakika
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
+              <label className="text-xs font-medium text-zinc-400 block mb-1">
                 Kaldığın Yeni Sayfa Numarası
               </label>
-              <input
+              <SharedInput
                 type="number"
                 min={currentPage}
                 max={totalPages}
                 value={newPage}
                 onChange={(e) => setNewPage(parseInt(e.target.value, 10) || currentPage)}
-                className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 font-mono"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 font-mono"
               />
-              <span className="text-[11px] text-[#71717a] mt-1 block">
+              <span className="text-[11px] text-zinc-500 mt-1 block">
                 Bu seansta okunan: {Math.max(0, newPage - currentPage)} sayfa
               </span>
             </div>
 
             <div>
-              <label className="text-xs font-medium text-[#a1a1aa] block mb-1">
+              <label className="text-xs font-medium text-zinc-400 block mb-1">
                 Alıntı veya Not (İsteğe bağlı)
               </label>
-              <textarea
+              <SharedTextArea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Bu bölümde altını çizdiğin bir cümle veya ana fikir..."
                 rows={3}
-                className="w-full bg-[#0f0f10] border border-[#2a2a30] rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500 resize-none"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500 resize-none"
               />
             </div>
 
@@ -158,7 +159,7 @@ export const ReadingTimerModal: React.FC<ReadingTimerModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFinishing(false)}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1f1f23] text-[#a1a1aa] hover:bg-[#27272a]"
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-850 text-zinc-400 hover:bg-zinc-800"
               >
                 Geri Dön
               </button>

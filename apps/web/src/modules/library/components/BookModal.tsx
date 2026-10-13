@@ -1,3 +1,4 @@
+import { Input as SharedInput } from "../../../shared/ui";
 import React, { useState } from "react";
 import { X, BookPlus, Edit3, Check, Bookmark, BookOpen, CheckCircle2, PauseCircle } from "lucide-react";
 import { BookDetailDto } from "@personalhub/api-client";
@@ -87,7 +88,7 @@ export const BookModal: React.FC<BookModalProps> = ({
           {/* Kitap Adı */}
           <div>
             <label className="text-xs text-zinc-400 block mb-1">Kitap Adı *</label>
-            <input
+            <SharedInput
               type="text"
               required
               value={title}
@@ -100,7 +101,7 @@ export const BookModal: React.FC<BookModalProps> = ({
           {/* Yazar */}
           <div>
             <label className="text-xs text-zinc-400 block mb-1">Yazar *</label>
-            <input
+            <SharedInput
               type="text"
               required
               value={author}
@@ -157,7 +158,7 @@ export const BookModal: React.FC<BookModalProps> = ({
           <div>
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Toplam Sayfa *</label>
-              <input
+              <SharedInput
                 type="number"
                 min="1"
                 required

@@ -1,3 +1,4 @@
+import { Select as SharedSelect } from "../../../shared/ui";
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient, SportsCalendarDayDto } from "@personalhub/api-client";
@@ -97,7 +98,7 @@ export const SportsYearHeatmap: React.FC<SportsYearHeatmapProps> = ({ onOpenCale
           </div>
           <label className="flex items-center gap-2 text-xs text-zinc-400">
             Yıl
-            <select
+            <SharedSelect
               value={selectedYear}
               onChange={(event) => { setSelectedYear(Number(event.target.value)); setSelectedDate(null); }}
               className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
@@ -105,7 +106,7 @@ export const SportsYearHeatmap: React.FC<SportsYearHeatmapProps> = ({ onOpenCale
               {Array.from({ length: 8 }, (_, index) => currentYear - index).map((year) => (
                 <option key={year} value={year}>{year}</option>
               ))}
-            </select>
+            </SharedSelect>
           </label>
         </div>
 

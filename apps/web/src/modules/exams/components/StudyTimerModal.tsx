@@ -1,3 +1,4 @@
+import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
 import React, { useState, useEffect } from "react";
 import { Play, Pause, Square, CheckCircle2, Calculator, Timer, X } from "lucide-react";
 import { toast } from "sonner";
@@ -224,7 +225,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                         </button>
                       ))}
                     </div>
-                    <input
+                    <SharedInput
                       type="number"
                       min="1"
                       max="720"
@@ -251,7 +252,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <label className="text-xs font-medium text-emerald-400 block mb-1">
                   Doğru (D)
                 </label>
-                <input
+                <SharedInput
                   type="number"
                   min="0"
                   value={correctCount === 0 ? "" : correctCount}
@@ -265,7 +266,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <label className="text-xs font-medium text-red-400 block mb-1">
                   Yanlış (Y)
                 </label>
-                <input
+                <SharedInput
                   type="number"
                   min="0"
                   value={incorrectCount === 0 ? "" : incorrectCount}
@@ -279,7 +280,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 <label className="text-xs font-medium text-zinc-400 block mb-1">
                   Boş (B)
                 </label>
-                <input
+                <SharedInput
                   type="number"
                   min="0"
                   value={emptyCount === 0 ? "" : emptyCount}
@@ -313,7 +314,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
             {/* Seans Notu */}
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Çalışma / Test Notu (İsteğe bağlı)</label>
-              <textarea
+              <SharedTextArea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Yanlış yapılan soruların nedenleri, dikkat edilecek püf noktalar..."

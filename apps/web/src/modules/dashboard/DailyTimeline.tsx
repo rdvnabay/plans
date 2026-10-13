@@ -1,3 +1,4 @@
+import { Input as SharedInput } from "../../shared/ui";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink } from "react-router-dom";
@@ -447,7 +448,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
         </div>
         <div className="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-1">
           <button type="button" aria-label="Önceki gün" onClick={() => moveDate(-1)} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white"><ChevronLeft className="h-4 w-4" /></button>
-          <DateInput aria-label="Çizelge tarihi" value={selectedDate} onChange={(event) => adjustDateInput(event.target.value)} controlSize="sm" className="h-8 w-[132px] min-h-0 border-0 bg-transparent px-1 text-[11px] text-zinc-200 [color-scheme:dark]" />
+          <DateInput aria-label="Çizelge tarihi" value={selectedDate} onChange={(event) => adjustDateInput(event.target.value)} controlSize="sm" className="h-8 w-[132px] min-h-0 border-0 bg-transparent px-1 text-[11px] text-zinc-200" />
           <button type="button" aria-label="Sonraki gün" onClick={() => moveDate(1)} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white"><ChevronRight className="h-4 w-4" /></button>
           <button type="button" onClick={() => setSelectedDate(localDateKey(new Date()))} className="mr-1 rounded-md px-2 py-1.5 text-[10px] font-medium text-teal-300 hover:bg-teal-400/10">Bugün</button>
         </div>
@@ -580,8 +581,8 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
 
         <aside className="grid grid-cols-2 gap-2 xl:grid-cols-1 xl:content-start">
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günlük özet</p><p className="mt-2 text-lg font-semibold text-zinc-100">{plannedActivities.length + moduleRecords.length} <span className="text-xs font-normal text-zinc-500">kayıt</span></p><p className="mt-0.5 text-[11px] text-zinc-500">{formatDuration(plannedMinutes)} plan · {formatDuration(moduleMinutes)} modül kaydı</p></div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Güne başlama</p><div className="mt-2 flex items-center gap-2"><Sunrise className="h-4 w-4 text-amber-300" /><TimeInput aria-label="Uyanma saati" value={day.wakeTime} onChange={(event) => updateDay((current) => ({ ...current, wakeTime: event.target.value }))} accent="amber" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-amber-200 [color-scheme:dark]" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Uyanış</p></div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günü tamamlama</p><div className="mt-2 flex items-center gap-2"><Sunset className="h-4 w-4 text-indigo-300" /><TimeInput aria-label="Yatış saati" value={day.sleepTime} onChange={(event) => updateDay((current) => ({ ...current, sleepTime: event.target.value }))} accent="indigo" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-indigo-200 [color-scheme:dark]" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Yatış saati</p></div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Güne başlama</p><div className="mt-2 flex items-center gap-2"><Sunrise className="h-4 w-4 text-amber-300" /><TimeInput aria-label="Uyanma saati" value={day.wakeTime} onChange={(event) => updateDay((current) => ({ ...current, wakeTime: event.target.value }))} accent="amber" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-amber-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Uyanış</p></div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günü tamamlama</p><div className="mt-2 flex items-center gap-2"><Sunset className="h-4 w-4 text-indigo-300" /><TimeInput aria-label="Yatış saati" value={day.sleepTime} onChange={(event) => updateDay((current) => ({ ...current, sleepTime: event.target.value }))} accent="indigo" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-indigo-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Yatış saati</p></div>
           <p className="col-span-2 text-[10px] leading-relaxed text-zinc-600 xl:col-span-1">Gün planınız bu tarayıcıda saklanır; tamamlanan modül kayıtları kendi modülleriyle senkronize kalır.</p>
         </aside>
       </div>
@@ -606,7 +607,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
             </fieldset>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="space-y-1 text-[10px] text-zinc-500 sm:col-span-2">Etkinlik adı<input autoFocus required maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={type === "reading" ? "Kitap veya okuma hedefi" : "Etkinliğin adı"} className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-teal-500" /></label>
+              <label className="space-y-1 text-[10px] text-zinc-500 sm:col-span-2">Etkinlik adı<SharedInput autoFocus required maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={type === "reading" ? "Kitap veya okuma hedefi" : "Etkinliğin adı"} className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-teal-500" /></label>
               {type === "reading" && <div className="space-y-2 sm:col-span-2">
                 <label htmlFor="timeline-book-select" className="block text-[10px] text-zinc-500">Kitap Rafı’ndan kitap seçin</label>
                 <Select id="timeline-book-select" value={selectedBookId} onChange={(event) => { const bookId = event.target.value; setSelectedBookId(bookId); setPagesRead(0); const book = libraryBooks.find((item) => item.id === bookId); if (book) setTitle(book.title); }} disabled={libraryQuery.isLoading || libraryQuery.isError || !enabledModules.includes("library")} accent="purple" controlSize="sm" className="h-10 text-xs"><option value="">Kitap seçmeden devam et</option>{libraryBooks.map((book) => <option key={book.id} value={book.id}>{book.title} · son sayfa {book.currentPage}/{book.totalPages}</option>)}</Select>
@@ -626,8 +627,8 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
                   </div>}
                 </div>}
               </div>}
-              <label className="space-y-1 text-[10px] text-zinc-500">Başlangıç<TimeInput required value={start} onChange={(event) => setStart(event.target.value)} accent="teal" controlSize="sm" className="h-10 text-xs [color-scheme:dark]" /></label>
-              <label className="space-y-1 text-[10px] text-zinc-500">Bitiş<TimeInput required value={end} onChange={(event) => setEnd(event.target.value)} accent="teal" controlSize="sm" className="h-10 text-xs [color-scheme:dark]" /></label>
+              <label className="space-y-1 text-[10px] text-zinc-500">Başlangıç<TimeInput required value={start} onChange={(event) => setStart(event.target.value)} accent="teal" controlSize="sm" className="h-10 text-xs" /></label>
+              <label className="space-y-1 text-[10px] text-zinc-500">Bitiş<TimeInput required value={end} onChange={(event) => setEnd(event.target.value)} accent="teal" controlSize="sm" className="h-10 text-xs" /></label>
               <label className="space-y-1 text-[10px] text-zinc-500 sm:col-span-2">Not <span className="text-zinc-600">(isteğe bağlı)</span><TextArea maxLength={180} rows={2} value={note} onChange={(event) => setNote(event.target.value)} placeholder={type === "reading" ? "Okuma notu veya hatırlatıcı" : "Bu etkinlikle ilgili kısa not"} className="min-h-0 py-2 text-xs" /></label>
             </div>
             <footer className="flex flex-col-reverse gap-2 border-t border-zinc-800 pt-3 sm:flex-row sm:justify-end">

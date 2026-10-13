@@ -60,13 +60,13 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
   if (isFinished || !currentCard) {
     return (
       <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div className="bg-[#18181b] border border-[#2a2a30] rounded-2xl w-full max-w-md p-8 text-center space-y-5 shadow-2xl">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-8 text-center space-y-5 shadow-2xl">
           <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto text-2xl font-bold">
             🎉
           </div>
           <div>
             <h3 className="text-xl font-bold text-white">Harika İş Çıkardın!</h3>
-            <p className="text-xs text-[#71717a] mt-1">
+            <p className="text-xs text-zinc-500 mt-1">
               Bu çalışma turundaki kelime kartlarını tamamladın. Tekrar aralığı verdiğin yanıtlara göre güncellendi.
             </p>
           </div>
@@ -83,7 +83,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#18181b] border border-[#2a2a30] rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-6 flex flex-col">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-6 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-purple-400 font-bold text-sm">
@@ -91,10 +91,10 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
             <span>Spaced Repetition (SuperMemo-2)</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono text-[#71717a]">
+            <span className="text-xs font-mono text-zinc-500">
               {currentIndex + 1} / {reviewCards.length}
             </span>
-            <button onClick={() => void closeSession()} className="text-[#71717a] hover:text-white p-1">
+            <button onClick={() => void closeSession()} className="text-zinc-500 hover:text-white p-1">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -106,10 +106,10 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
           className={`h-64 rounded-2xl border transition-all cursor-pointer p-8 flex flex-col justify-between select-none relative ${
             isFlipped
               ? "bg-gradient-to-br from-indigo-950/40 via-[#18181b] to-[#18181b] border-indigo-500/40"
-              : "bg-[#0f0f10] border-[#2a2a30] hover:border-[#3f3f46]"
+              : "bg-zinc-950 border-zinc-800 hover:border-zinc-700"
           }`}
         >
-          <div className="flex items-center justify-between text-[11px] text-[#71717a]">
+          <div className="flex items-center justify-between text-[11px] text-zinc-500">
             <span>{isFlipped ? "Yanıt" : isReversePrompt ? "Çeviriden kelimeyi hatırla" : "Kelimeyi hatırla"}</span>
             <span className="flex items-center gap-1 text-purple-400 text-[10px]">
               <RotateCw className="w-3 h-3" />
@@ -154,7 +154,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
                   {isReversePrompt ? currentCard.word : currentCard.meaning}
                 </div>
                 {currentCard.exampleSentence && (
-                  <p className="text-xs text-[#a1a1aa] italic max-w-sm mx-auto mt-2">
+                  <p className="text-xs text-zinc-400 italic max-w-sm mx-auto mt-2">
                     "{currentCard.exampleSentence}"
                   </p>
                 )}
@@ -162,7 +162,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
             )}
           </div>
 
-          <div className="text-[10px] text-[#71717a] text-center">
+          <div className="text-[10px] text-zinc-500 text-center">
             {currentCard.repetitions > 0
               ? `Tekrar serisi: ${currentCard.repetitions} · Aralık: ${currentCard.intervalDays} gün`
               : "Yeni Kelime"}
@@ -178,7 +178,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
               className="p-3 rounded-xl bg-red-950/30 border border-red-500/30 hover:bg-red-900/40 text-red-400 text-xs font-bold flex flex-col items-center gap-1 transition-all"
             >
               <span>Tekrar</span>
-              <span className="text-[10px] font-normal text-[#71717a]">1 gün</span>
+              <span className="text-[10px] font-normal text-zinc-500">1 gün</span>
             </button>
 
             <button
@@ -187,7 +187,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
               className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 hover:bg-amber-900/40 text-amber-400 text-xs font-bold flex flex-col items-center gap-1 transition-all"
             >
               <span>Zor</span>
-              <span className="text-[10px] font-normal text-[#71717a]">Kısa</span>
+              <span className="text-[10px] font-normal text-zinc-500">Kısa</span>
             </button>
 
             <button
@@ -196,7 +196,7 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
               className="p-3 rounded-xl bg-indigo-950/30 border border-indigo-500/30 hover:bg-indigo-900/40 text-indigo-400 text-xs font-bold flex flex-col items-center gap-1 transition-all"
             >
               <span>İyi</span>
-              <span className="text-[10px] font-normal text-[#71717a]">Normal</span>
+              <span className="text-[10px] font-normal text-zinc-500">Normal</span>
             </button>
 
             <button
@@ -205,13 +205,13 @@ export const FlashcardReviewModal: React.FC<FlashcardReviewModalProps> = ({
               className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 hover:bg-emerald-900/40 text-emerald-400 text-xs font-bold flex flex-col items-center gap-1 transition-all"
             >
               <span>Kolay</span>
-              <span className="text-[10px] font-normal text-[#71717a]">Uzun</span>
+              <span className="text-[10px] font-normal text-zinc-500">Uzun</span>
             </button>
           </div>
         ) : (
           <button
             onClick={() => setIsFlipped(true)}
-            className="w-full py-3 rounded-xl bg-[#1f1f23] hover:bg-[#27272a] text-[#e4e4e7] text-xs font-bold transition-all border border-[#2a2a30] flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-zinc-850 hover:bg-zinc-800 text-zinc-200 text-xs font-bold transition-all border border-zinc-800 flex items-center justify-center gap-2"
           >
             <span>Cevabı Göster</span>
             <ArrowRight className="w-4 h-4" />

@@ -1,3 +1,4 @@
+import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
 import React, { useState } from "react";
 import { X, PlusCircle, Edit3 } from "lucide-react";
 import { VocabularyCardDto } from "@personalhub/api-client";
@@ -62,7 +63,7 @@ export const WordModal: React.FC<WordModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="text-xs text-zinc-400 block mb-1">Kelime / Deyim *</label>
-            <input
+            <SharedInput
               type="text"
               required
               value={word}
@@ -75,7 +76,7 @@ export const WordModal: React.FC<WordModalProps> = ({
 
           <div>
             <label className="text-xs text-zinc-400 block mb-1">Anlamı / çevirisi *</label>
-            <input
+            <SharedInput
               type="text"
               required
               value={meaning}
@@ -87,7 +88,7 @@ export const WordModal: React.FC<WordModalProps> = ({
 
           <div>
             <label className="text-xs text-zinc-400 block mb-1">Okunuş / Fonetik (İsteğe bağlı)</label>
-            <input
+            <SharedInput
               type="text"
               value={phonetic}
               onChange={(e) => setPhonetic(e.target.value)}
@@ -98,7 +99,7 @@ export const WordModal: React.FC<WordModalProps> = ({
 
           <div>
             <label className="text-xs text-zinc-400 block mb-1">Örnek cümle (öğrenilen dilde)</label>
-            <textarea
+            <SharedTextArea
               value={exampleSentence}
               onChange={(e) => setExampleSentence(e.target.value)}
               placeholder="Örn: The phrase is ubiquitous in literature."

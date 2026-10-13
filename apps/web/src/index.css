@@ -6,6 +6,7 @@
   color-scheme: dark;
   --font-scale: 1;
   --font-family: Inter, "Segoe UI", sans-serif;
+  --focus-color: #14b8a6;
   --zinc-50: 250 250 250;
   --zinc-100: 244 244 245;
   --zinc-200: 228 228 231;
@@ -24,6 +25,8 @@
   --chart-tooltip-border: #3f3f46;
   --chart-foreground: #ffffff;
   --chart-cursor: #3f3f46;
+  --chart-income: #2dd4bf;
+  --chart-expense: #fb7185;
 }
 
 :root[data-theme="light"] {
@@ -46,6 +49,8 @@
   --chart-tooltip-border: #cbd5e1;
   --chart-foreground: #1f2937;
   --chart-cursor: #e2e8f0;
+  --chart-income: #0f766e;
+  --chart-expense: #be123c;
 }
 
 html {
@@ -78,7 +83,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #14b8a6;
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 
@@ -141,41 +146,23 @@ textarea:focus-visible {
   color: #c2410c;
 }
 
-:root[data-theme="light"] [class~="bg-[#18181b]"] {
-  background-color: #ffffff !important;
-}
-
-:root[data-theme="light"] [class~="bg-[#0f0f10]"] {
-  background-color: #f1f4f8 !important;
-}
-
-:root[data-theme="light"] [class~="bg-[#1f1f23]"] {
-  background-color: #e8edf3 !important;
-}
-
-:root[data-theme="light"] [class~="bg-[#27272a]"] {
-  background-color: #dce3eb !important;
-}
-
-:root[data-theme="light"] [class~="border-[#2a2a30]"] {
-  border-color: #d5dde7 !important;
-}
-
-:root[data-theme="light"] [class~="border-[#3f3f46]"] {
-  border-color: #c5ced9 !important;
-}
-
-:root[data-theme="light"] [class~="text-[#71717a]"],
-:root[data-theme="light"] [class~="text-[#a1a1aa]"] {
-  color: #58677a !important;
-}
-
-:root[data-theme="light"] [class~="text-[#e4e4e7]"] {
-  color: #334155 !important;
+:root [class~="text-[8px]"] {
+  font-size: calc(8px * var(--font-scale));
 }
 
 :root [class~="text-[9px]"] {
   font-size: calc(9px * var(--font-scale));
+}
+
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text {
+  font-size: calc(11px * var(--font-scale)) !important;
+  font-family: var(--font-family);
+}
+
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  font-size: calc(12px * var(--font-scale)) !important;
+  font-family: var(--font-family);
 }
 
 :root [class~="text-[10px]"] {

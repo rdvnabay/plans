@@ -1,3 +1,4 @@
+import { DateInput as SharedDateInput, Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
 import React, { useState } from "react";
 import { X, BookOpen, Calendar, CheckCircle2 } from "lucide-react";
 
@@ -84,7 +85,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
 
           <label className="block text-xs text-zinc-400">
             <span className="mb-1 flex items-center gap-1"><Calendar className="h-3 w-3 text-zinc-500" />Okuma tarihi</span>
-            <input type="date" required value={sessionDate} onChange={(event) => setSessionDate(event.target.value)} className="min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" />
+            <SharedDateInput required value={sessionDate} onChange={(event) => setSessionDate(event.target.value)} className="min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" />
           </label>
 
           {/* Süre */}
@@ -109,7 +110,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
                 </button>
               ))}
             </div>
-            <input
+            <SharedInput
               type="number"
               min="1"
               max="600"
@@ -124,7 +125,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-xs text-zinc-400">
               <span className="mb-1 block">Başlangıç sayfası</span>
-              <input
+              <SharedInput
                 type="number"
                 min={0}
                 max={totalPages}
@@ -139,7 +140,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
             </label>
             <label className="block text-xs text-zinc-400">
               <span className="mb-1 block">Seans sonu sayfası</span>
-              <input
+              <SharedInput
                 type="number"
                 min={startPage}
                 max={totalPages}
@@ -170,7 +171,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
             <label className="text-xs text-zinc-400 block mb-1">
               Alıntı veya Not <span className="text-zinc-600">(isteğe bağlı)</span>
             </label>
-            <textarea
+            <SharedTextArea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Bu bölümde altını çizdiğin bir cümle, fikir veya soru..."
