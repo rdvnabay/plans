@@ -1,7 +1,7 @@
 import { Input as SharedInput } from "../../shared/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, ExamTopic, ExamSubject, ExamPreparationPreferences } from "@personalhub/api-client";
+import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences } from "@personalhub/api-client";
 import {
   GraduationCap,
   Clock,
@@ -34,6 +34,7 @@ import {
   Legend
 } from "recharts";
 import { StudyTimerModal } from "./components/StudyTimerModal";
+import { ExamTopicStatisticsPanel } from "./components/ExamTopicStatisticsPanel";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { ExamYearActivityHeatmap } from "./components/ExamYearActivityHeatmap";
@@ -94,6 +95,22 @@ function nextOfficialExam(exam: SupportedExam, today: string) {
   return OFFICIAL_EXAM_DATES[exam].find((item) => item.date >= today) ?? null;
 }
 
+function getCurriculumTopicGroup(subjectName: string, topicName: string): string | null {
+  const prefix = topicName.match(/^([^:：]+)[:：]/)?.[1]?.trim();
+  if (prefix) return prefix;
+
+  if (subjectName.toLocaleLowerCase("tr-TR").includes("matematik")
+    && /geometri|geometrik|üçgen|dörtgen|çember|analitik/i.test(topicName)) {
+    return "Geometri";
+  }
+
+  return null;
+}
+
+function getDisplayTopicName(topicName: string): string {
+  return topicName.replace(/^[^:：]+[:：]\s*/, "");
+}
+
 function formatExamDate(date: string): string {
   return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(`${date}T12:00:00Z`));
@@ -124,6 +141,10 @@ export const ExamModulePage: React.FC = () => {
     topic: ExamTopic;
     subjectName: string;
   } | null>(null);
+  const [statisticsTopic, setStatisticsTopic] = useState<{
+    topic: ExamTopic;
+    subjectName: string;
+  } | null>(null);
 
   // Modal State'leri
   const [isAddSubjectOpen, setIsAddSubjectOpen] = useState(false);
@@ -138,6 +159,7 @@ export const ExamModulePage: React.FC = () => {
 
   useEffect(() => {
     setSelectedSubjectId(null);
+    setStatisticsTopic(null);
   }, [selectedExam]);
 
   // Veri Sorguları
@@ -377,10 +399,40 @@ export const ExamModulePage: React.FC = () => {
   const visibleTopics = selectedTopics.filter((topic) =>
     topic.name.toLocaleLowerCase("tr-TR").includes(topicSearch.trim().toLocaleLowerCase("tr-TR"))
   );
+  const visibleTopicGroups = (() => {
+    if (!selectedSubject) return [{ name: "", topics: visibleTopics }];
+    const topicsByGroup = new Map<string, ExamTopic[]>();
+    visibleTopics.forEach((topic) => {
+      const groupName = getCurriculumTopicGroup(selectedSubject.name, topic.name)
+        ?? (selectedSubject.name.toLocaleLowerCase("tr-TR").includes("matematik") ? "Matematik" : "Diğer konular");
+      topicsByGroup.set(groupName, [...(topicsByGroup.get(groupName) ?? []), topic]);
+    });
+    return topicsByGroup.size > 1
+      ? Array.from(topicsByGroup, ([name, topics]) => ({ name, topics }))
+      : [{ name: "", topics: visibleTopics }];
+  })();
+
+  useEffect(() => {
+    if (activeTab !== "curriculum" || !selectedSubject) return;
+    const selectedTopicStillExists = selectedTopics.some((topic) => topic.id === statisticsTopic?.topic.id);
+    if (selectedTopicStillExists) return;
+
+    const firstTopic = selectedTopics[0];
+    setStatisticsTopic(firstTopic ? { topic: firstTopic, subjectName: selectedSubject.name } : null);
+  }, [activeTab, selectedSubject, selectedTopics, statisticsTopic?.topic.id]);
 
   const progressMap = new Map(
     summary?.topicProgresses.map((p) => [p.topicId, p]) || []
   );
+  const selectedSubjectProgress: ExamProgressDto[] = selectedSubject
+    ? (summary?.topicProgresses ?? []).filter((progress) => progress.subjectId === selectedSubject.id)
+    : [];
+  const subjectStatistics = selectedSubjectProgress.reduce((totals, progress) => ({
+    topicsStudied: totals.topicsStudied + (progress.sessionCount > 0 ? 1 : 0),
+    questions: totals.questions + progress.totalCount,
+    net: totals.net + progress.netScore,
+    minutes: totals.minutes + progress.totalMinutes,
+  }), { topicsStudied: 0, questions: 0, net: 0, minutes: 0 });
   const activeExamPreferences = examPreparationPreferences?.examType === selectedExam ? examPreparationPreferences : null;
   const currentExamNet = summary?.totalNet ?? 0;
   const targetNetProgress = activeExamPreferences?.targetNet && activeExamPreferences.targetNet > 0
@@ -467,7 +519,7 @@ export const ExamModulePage: React.FC = () => {
               {subjects.map((subject) => {
                 const isSelected = (selectedSubject?.id ?? subject.id) === subject.id;
                 return <div key={subject.id}>
-                  <button type="button" aria-current={isSelected ? "true" : undefined} onClick={() => { setSelectedSubjectId(subject.id); setTopicSearch(""); }} className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2.5 text-left text-xs ${isSelected ? "bg-zinc-800 font-medium text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="truncate">{subject.name}</span><span className="shrink-0 text-[10px] text-zinc-500">{subject.topics.length}</span></button>
+                  <button type="button" aria-current={isSelected ? "true" : undefined} onClick={() => { setSelectedSubjectId(subject.id); setStatisticsTopic(null); setTopicSearch(""); }} className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2.5 text-left text-xs ${isSelected ? "bg-zinc-800 font-medium text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="truncate">{subject.name}</span><span className="shrink-0 text-[10px] text-zinc-500">{subject.topics.length} konu</span></button>
                 </div>;
               })}
               {!isCurriculumLoading && subjects.length === 0 && <p className="px-2 py-3 text-xs text-zinc-500">Ders bulunamadı.</p>}
@@ -949,7 +1001,19 @@ export const ExamModulePage: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {[
+                            { label: "Çözülen soru", value: subjectStatistics.questions.toLocaleString("tr-TR") },
+                            { label: "Toplam net", value: Number(subjectStatistics.net.toFixed(2)).toLocaleString("tr-TR") },
+                            { label: "Çalışılan konu", value: `${subjectStatistics.topicsStudied} / ${selectedTopics.length}` },
+                            { label: "Çalışma süresi", value: `${subjectStatistics.minutes} dk` },
+                          ].map((metric) => <div key={metric.label} className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
+                            <p className="text-[10px] text-zinc-500">{metric.label}</p>
+                            <p className="mt-1 text-sm font-semibold text-zinc-100">{metric.value}</p>
+                          </div>)}
+                        </div>
+
+                        <div className="mt-4 flex flex-col gap-2 border-t border-zinc-800 pt-3 sm:flex-row">
                           <label className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                             <SharedInput
@@ -994,45 +1058,40 @@ export const ExamModulePage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="divide-y divide-zinc-800/80">
+                      <div className="grid min-w-0 grid-cols-1 xl:grid-cols-[minmax(15rem,0.38fr)_minmax(0,0.62fr)]">
+                      <div className="order-2 min-w-0 divide-y divide-zinc-800/80 border-r border-zinc-800 xl:order-1">
                         {visibleTopics.length === 0 ? (
                           <div className="py-14 px-5 text-center">
                             <Search className="w-6 h-6 mx-auto text-zinc-600 mb-2" />
                             <p className="text-sm text-zinc-400">{selectedTopics.length === 0 ? "Bu derste henüz konu yok." : "Aramanızla eşleşen konu bulunamadı."}</p>
                             {selectedTopics.length === 0 && <p className="text-xs text-zinc-600 mt-1">“Konu ekle” ile ilk konuyu oluşturabilirsiniz.</p>}
                           </div>
-                        ) : visibleTopics.map((topic: ExamTopic, index) => {
+                        ) : visibleTopicGroups.map((group) => <React.Fragment key={group.name || "topics"}>
+                          {group.name && <h4 className="border-y border-zinc-800/70 bg-zinc-900/50 px-4 py-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{group.name}</h4>}
+                          {group.topics.map((topic: ExamTopic) => {
                           const progress = progressMap.get(topic.id);
-                          const hasStudyRecord = (progress?.sessionCount ?? 0) > 0;
 
                           return (
-                            <div key={topic.id} className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-zinc-800/20 transition-colors">
-                              <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <span className="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg bg-zinc-800 text-[11px] font-semibold text-zinc-400">{String(index + 1).padStart(2, "0")}</span>
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <h4 className="text-sm font-medium text-zinc-100">{topic.name}</h4>
-                                    <span className={`text-[10px] px-2 py-0.5 rounded-full border ${hasStudyRecord ? "text-emerald-300 border-emerald-500/20 bg-emerald-500/5" : "text-zinc-500 border-zinc-700 bg-zinc-800/50"}`}>
-                                      {hasStudyRecord ? "Çalışıldı" : "Başlanmadı"}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center justify-between sm:justify-end gap-3">
-                                <div className="flex items-center gap-1.5">
+                            <div key={topic.id} className={`px-3 py-2.5 transition-colors hover:bg-zinc-800/20 sm:px-4 ${statisticsTopic?.topic.id === topic.id ? "bg-amber-400/[0.04]" : ""}`}>
+                              <div className="flex min-w-0 items-center gap-2">
+                                <button type="button" onClick={() => setStatisticsTopic({ topic, subjectName: selectedSubject.name })} aria-label={`${topic.name} istatistiklerini göster`} aria-pressed={statisticsTopic?.topic.id === topic.id} title="Konu istatistiklerini göster" className="min-w-0 flex-1 text-left text-xs font-semibold leading-snug text-zinc-100 transition-colors hover:text-amber-200 sm:text-[13px]">
+                                  {getDisplayTopicName(topic.name)}
+                                </button>
+                                <div className="flex shrink-0 items-center gap-0.5">
                                   <button
                                     onClick={() => setActiveSessionTopic({ topic, subjectName: selectedSubject.name })}
-                                    className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-300"
+                                    aria-label={`${topic.name} için çalışma başlat`}
+                                    title="Çalış"
+                                    className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-amber-400/10 hover:text-amber-300"
                                   >
-                                    <Play className="w-3 h-3 fill-current" /> Çalış
+                                    <Play className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     onClick={() => {
                                       setEditingTopic({ subjectId: selectedSubject.id, topic });
                                       setTopicNameInput(topic.name);
                                     }}
-                                    className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors"
+                                    className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-white"
                                     title="Konuyu düzenle"
                                     aria-label={`${topic.name} konusunu düzenle`}
                                   >
@@ -1044,7 +1103,7 @@ export const ExamModulePage: React.FC = () => {
                                         deleteTopicMutation.mutate({ subjectId: selectedSubject.id, topicId: topic.id });
                                       }
                                     }}
-                                    className="p-2 rounded-lg text-zinc-600 hover:text-red-400 hover:bg-red-500/5 transition-colors"
+                                    className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-red-500/5 hover:text-red-400"
                                     title="Konuyu sil"
                                     aria-label={`${topic.name} konusunu sil`}
                                   >
@@ -1054,7 +1113,29 @@ export const ExamModulePage: React.FC = () => {
                               </div>
                             </div>
                           );
-                        })}
+                          })}
+                        </React.Fragment>)}
+                      </div>
+                      <aside className="order-1 min-w-0 border-b border-zinc-800 p-3 xl:order-2 xl:border-b-0 xl:p-4">
+                        {statisticsTopic ? (
+                        <div className="rounded-xl">
+                          <ExamTopicStatisticsPanel
+                            topic={statisticsTopic.topic}
+                            subjectName={statisticsTopic.subjectName}
+                            progress={progressMap.get(statisticsTopic.topic.id)}
+                            sessions={sessions}
+                            examType={selectedExam}
+                            timeZoneId={userPreferences?.timeZoneId ?? "Europe/Istanbul"}
+                          />
+                        </div>
+                        ) : (
+                          <div className="flex min-h-36 flex-col justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-950/40 p-4 text-center xl:min-h-56">
+                            <BarChart3 className="mx-auto h-5 w-5 text-zinc-600" />
+                            <p className="mt-2 text-xs font-medium text-zinc-300">Konu istatistikleri</p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Detayları görmek için konu adına tıklayın.</p>
+                          </div>
+                        )}
+                      </aside>
                       </div>
                     </>
                   );
