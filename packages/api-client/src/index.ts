@@ -468,6 +468,7 @@ export interface SportsAnalyticsResponse {
   totalSessions: number;
   totalDistanceKm: number;
   totalCalories: number;
+  activeDays: number;
   periods: SportPeriodStatDto[];
   branchBreakdown: BranchStatDto[];
 }

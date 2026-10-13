@@ -86,6 +86,7 @@ public record SportsAnalyticsResponse(
     int TotalSessions,
     double TotalDistanceKm,
     int TotalCalories,
+    int ActiveDays,
     List<SportPeriodStatDto> Periods,
     List<BranchStatDto> BranchBreakdown
 );

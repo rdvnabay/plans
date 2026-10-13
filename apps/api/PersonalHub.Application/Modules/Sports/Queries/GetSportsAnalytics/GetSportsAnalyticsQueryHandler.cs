@@ -26,8 +26,10 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
             _ => GetYearlyPeriods(sessions, now, timeZoneId)
         };
 
-        var totalMinutes = sessions.Sum(session => session.DurationMinutes);
-        var branchBreakdown = sessions.GroupBy(session => session.Branch)
+        var selectedSessionIds = periods.SelectMany(period => period.Sessions).Select(session => session.Id).ToHashSet();
+        var selectedSessions = sessions.Where(session => selectedSessionIds.Contains(session.Id)).ToList();
+        var totalMinutes = selectedSessions.Sum(session => session.DurationMinutes);
+        var branchBreakdown = selectedSessions.GroupBy(session => session.Branch)
             .Select(group => new BranchStatDto(
                 group.Key,
                 group.Sum(session => session.DurationMinutes),
@@ -39,9 +41,10 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
         return new SportsAnalyticsResponse(
             timeframe,
             totalMinutes,
-            sessions.Count,
-            Math.Round(sessions.Sum(session => session.DistanceKm ?? 0), 2),
-            sessions.Sum(session => session.CaloriesBurned ?? 0),
+            selectedSessions.Count,
+            Math.Round(selectedSessions.Sum(session => session.DistanceKm ?? 0), 2),
+            selectedSessions.Sum(session => session.CaloriesBurned ?? 0),
+            selectedSessions.Select(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId)).Distinct().Count(),
             periods,
             branchBreakdown);
     }

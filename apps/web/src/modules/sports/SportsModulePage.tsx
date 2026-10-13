@@ -3,14 +3,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, CreateSportSessionPayload, HuaweiSportImportItem, SportSessionDto } from "@personalhub/api-client";
 import {
   Dumbbell,
-  Flame,
   Trophy,
   Clock,
   Activity,
   Calendar,
   Watch,
   BarChart3,
-  Navigation,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -40,6 +38,8 @@ export const SportsModulePage: React.FC = () => {
   const [editingSession, setEditingSession] = useState<SportSessionDto | null>(null);
   const [isHuaweiModalOpen, setIsHuaweiModalOpen] = useState(false);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
+  const [trendMetric, setTrendMetric] = useState<"duration" | "sessions" | "distance" | "calories">("duration");
+  const [branchMetric, setBranchMetric] = useState<"duration" | "sessions">("duration");
   const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "yearly">("analytics");
   const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
   const [newSessionDate, setNewSessionDate] = useState<string | undefined>();
@@ -53,7 +53,7 @@ export const SportsModulePage: React.FC = () => {
   });
 
   // Dönemsel Analitik (Günlük, Haftalık, Aylık, Yıllık)
-  const { data: analyticsData } = useQuery({
+  const { data: analyticsData, isLoading: analyticsLoading, isError: analyticsError } = useQuery({
     queryKey: ["sports-analytics", timeframe],
     queryFn: () => apiClient.getSportsAnalytics(timeframe),
   });
@@ -126,11 +126,24 @@ export const SportsModulePage: React.FC = () => {
   // Grafik verisi (Dönem bazlı dakika)
   const chartData = [...periods].reverse().map((p) => ({
     name: p.periodLabel,
+    range: p.dateRangeLabel,
     dakika: p.totalMinutes,
     seans: p.sessionCount,
     mesafe: p.totalDistanceKm,
     kalori: p.totalCalories,
   }));
+  const trendOptions = [
+    { key: "duration" as const, label: "Süre", dataKey: "dakika", unit: "dk", color: "#10b981" },
+    { key: "sessions" as const, label: "Seans", dataKey: "seans", unit: "seans", color: "#38bdf8" },
+    ...(chartData.some((item) => item.mesafe > 0) ? [{ key: "distance" as const, label: "Mesafe", dataKey: "mesafe", unit: "km", color: "#818cf8" }] : []),
+    ...(chartData.some((item) => item.kalori > 0) ? [{ key: "calories" as const, label: "Kalori", dataKey: "kalori", unit: "kcal", color: "#f59e0b" }] : []),
+  ];
+  const selectedTrend = trendOptions.find((option) => option.key === trendMetric) ?? trendOptions[0]!;
+  const branchRows = (analytics?.branchBreakdown ?? []).map((branch) => ({
+    ...branch,
+    value: branchMetric === "duration" ? branch.totalMinutes : branch.sessionCount,
+  })).sort((a, b) => b.value - a.value);
+  const branchTotal = branchRows.reduce((total, branch) => total + branch.value, 0);
 
   return (
     <div className="space-y-5">
@@ -210,7 +223,7 @@ export const SportsModulePage: React.FC = () => {
             Toplam Süre
           </div>
           <div className="text-xl font-bold text-white mt-1">
-            {fmt(analytics?.totalMinutes ?? 0)}
+            {analyticsLoading ? "…" : fmt(analytics?.totalMinutes ?? 0)}
           </div>
           <p className="text-[11px] text-zinc-500 mt-0.5">Seçili dönem toplamı</p>
         </div>
@@ -221,55 +234,58 @@ export const SportsModulePage: React.FC = () => {
             Antrenman Sayısı
           </div>
           <div className="text-xl font-bold text-white mt-1">
-            {analytics?.totalSessions ?? 0} <span className="text-xs text-zinc-500 font-normal">seans</span>
+            {analyticsLoading ? "…" : analytics?.totalSessions ?? 0} <span className="text-xs text-zinc-500 font-normal">seans</span>
           </div>
           <p className="text-[11px] text-zinc-500 mt-0.5">Ort. {analytics?.totalSessions ? Math.round((analytics.totalMinutes / analytics.totalSessions)) : 0} dk/seans</p>
         </div>
 
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
           <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
-            <Navigation className="w-3.5 h-3.5 text-indigo-400" />
-            Toplam Mesafe
+            <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+            Aktif Gün
           </div>
           <div className="text-xl font-bold text-white mt-1">
-            {analytics?.totalDistanceKm ?? 0} <span className="text-xs text-zinc-500 font-normal">km</span>
+            {analyticsLoading ? "…" : analytics?.activeDays ?? 0} <span className="text-xs text-zinc-500 font-normal">gün</span>
           </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5">Koşu / Bisiklet / Yürüyüş</p>
+          <p className="text-[11px] text-zinc-500 mt-0.5">En az bir antrenman yapılan gün</p>
         </div>
 
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
           <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
-            <Flame className="w-3.5 h-3.5 text-amber-500" />
-            Yakılan Kalori
+            <Clock className="w-3.5 h-3.5 text-amber-500" />
+            Seans Ortalaması
           </div>
           <div className="text-xl font-bold text-amber-400 mt-1">
-            {analytics?.totalCalories ?? 0} <span className="text-xs text-zinc-500 font-normal">kcal</span>
+            {analytics?.totalSessions ? Math.round(analytics.totalMinutes / analytics.totalSessions) : 0} <span className="text-xs text-zinc-500 font-normal">dk</span>
           </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5">Aktif enerji tüketimi</p>
+          <p className="text-[11px] text-zinc-500 mt-0.5">Seans başına ortalama süre</p>
         </div>
       </div>}
 
       {activeTab === "analytics" ? (
         <div className="space-y-6">
-          {/* Çubuk Grafik: Dönem Süre Dağılımı */}
+          {/* Dönemsel performans trendi */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-sm font-semibold text-white">
-                  {timeframe === "daily" ? "Günlük Antrenman Süreleri (Dakika)" :
-                   timeframe === "weekly" ? "Haftalık Antrenman Süreleri (Dakika)" :
-                   timeframe === "monthly" ? "Aylık Antrenman Süreleri (Dakika)" :
-                   "Yıllık Antrenman Süreleri (Dakika)"}
-                </h3>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-sm font-semibold text-white">Antrenman eğilimi</h3>
+                </div>
+                <p className="mt-1 text-[11px] text-zinc-500">Seçili inceleme aralığındaki değişimi karşılaştırın.</p>
               </div>
-              <span className="text-[11px] text-zinc-500">
-                {timeframe.toUpperCase()} İSTATİSTİK
-              </span>
+              <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-1" aria-label="Grafik metriği">
+                {trendOptions.map((option) => <button key={option.key} onClick={() => setTrendMetric(option.key)} aria-pressed={selectedTrend.key === option.key}
+                  className={`rounded-md px-2.5 py-1.5 text-[11px] transition-colors ${selectedTrend.key === option.key ? "bg-zinc-800 font-medium text-white" : "text-zinc-400 hover:text-white"}`}>{option.label}</button>)}
+              </div>
             </div>
 
             <div className="h-64 w-full">
-              {chartData.length === 0 ? (
+              {analyticsLoading ? (
+                <div className="flex h-full items-center justify-center text-xs text-zinc-500">Analitik veriler yükleniyor…</div>
+              ) : analyticsError ? (
+                <div className="flex h-full items-center justify-center text-xs text-rose-400">Analitik veriler alınamadı. Yeniden yüklemeyi deneyin.</div>
+              ) : !analytics?.totalSessions ? (
                 <div className="flex items-center justify-center h-full text-zinc-500 text-xs">
                   Henüz veri bulunmuyor.
                 </div>
@@ -277,8 +293,8 @@ export const SportsModulePage: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                    <XAxis dataKey="name" stroke="var(--chart-axis)" fontSize={11} tickLine={false} />
-                    <YAxis stroke="var(--chart-axis)" fontSize={11} tickLine={false} />
+                    <XAxis dataKey="name" stroke="var(--chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="var(--chart-axis)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "var(--chart-tooltip-bg)",
@@ -287,12 +303,10 @@ export const SportsModulePage: React.FC = () => {
                         color: "var(--chart-foreground)",
                         fontSize: "12px",
                       }}
-                      formatter={(val: number, name: string) => [
-                        name === "dakika" ? `${val} dakika` : val,
-                        name === "dakika" ? "Antrenman Süresi" : name
-                      ]}
+                      labelFormatter={(label, payload) => payload?.[0]?.payload?.range ? `${label} · ${payload[0].payload.range}` : label}
+                      formatter={(val: number) => [`${val} ${selectedTrend.unit}`, selectedTrend.label]}
                     />
-                    <Bar dataKey="dakika" fill="#10b981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={selectedTrend.dataKey} name={selectedTrend.label} fill={selectedTrend.color} radius={[5, 5, 0, 0]} maxBarSize={42} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -303,28 +317,36 @@ export const SportsModulePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Branş Bazlı Dağılım */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-              <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
-                <Dumbbell className="w-4 h-4 text-emerald-400" />
-                Branş Dağılımı ({analytics?.timeframe})
-              </h3>
+              <div className="mb-4 flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-white"><Dumbbell className="w-4 h-4 text-emerald-400" />Branş dağılımı</h3>
+                  <p className="mt-1 text-[11px] text-zinc-500">Seçili dönemin kayıtları</p>
+                </div>
+                <div className="flex gap-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-1">
+                  {([ ["duration", "Süre"], ["sessions", "Seans"] ] as const).map(([key, label]) => <button key={key} onClick={() => setBranchMetric(key)} aria-pressed={branchMetric === key}
+                    className={`rounded-md px-2 py-1 text-[10px] ${branchMetric === key ? "bg-zinc-800 text-white" : "text-zinc-500 hover:text-zinc-200"}`}>{label}</button>)}
+                </div>
+              </div>
               <div className="space-y-3">
-                {(analytics?.branchBreakdown || []).map((b) => (
+                {branchRows.map((b) => {
+                  const percentage = branchTotal ? (b.value / branchTotal) * 100 : 0;
+                  return (
                   <div key={b.branch} className="space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-zinc-300 font-medium">{b.branch}</span>
                       <span className="text-zinc-400 font-mono">
-                        {fmt(b.totalMinutes)} (%{b.percentage})
+                        {branchMetric === "duration" ? fmt(b.totalMinutes) : `${b.sessionCount} seans`} <span className="text-zinc-600">· %{Math.round(percentage)}</span>
                       </span>
                     </div>
                     <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                       <div
                         className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-                        style={{ width: `${Math.min(b.percentage, 100)}%` }}
+                        style={{ width: `${Math.min(percentage, 100)}%` }}
                       />
                     </div>
                   </div>
-                ))}
-                {(!analytics?.branchBreakdown || analytics.branchBreakdown.length === 0) && (
+                );})}
+                {branchRows.length === 0 && (
                   <p className="text-xs text-zinc-500 text-center py-4">Bu dönemde branş kaydı yok.</p>
                 )}
               </div>
@@ -332,10 +354,10 @@ export const SportsModulePage: React.FC = () => {
 
             {/* Kişisel Rekorlar */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-              <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-400" />
-                Kişisel Rekorlar & Zirve Dereceler
-              </h3>
+              <div className="mb-3">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-white"><Trophy className="w-4 h-4 text-amber-400" />Kişisel rekorlar</h3>
+                <p className="mt-1 text-[11px] text-zinc-500">Tüm zamanlardaki en iyi dereceler</p>
+              </div>
               <div className="space-y-2">
                 {records.map((r) => (
                   <div

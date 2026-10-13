@@ -20,6 +20,7 @@ import { useAppearance, type FontFamily, type FontSize, type ThemeMode } from ".
 import { useModulePreferences } from "../../shared/ModulePreferencesContext";
 
 export function SettingsPage() {
+  const [activeTab, setActiveTab] = useState<"modules" | "export" | "reminders" | "timezone" | "appearance" | "system">("modules");
   const queryClient = useQueryClient();
   const { settings, updateSettings } = useAppearance();
   const { catalog, enabledKeys, setEnabled } = useModulePreferences();
@@ -97,15 +98,21 @@ export function SettingsPage() {
       </div>
 
       <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
-          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Tercih alanları</p>
-          <nav aria-label="Ayarlar bölümleri" className="mt-2 space-y-1">
-            {([ ["settings-modules", "Modüllerim"], ["settings-export", "Yedekleme & dışa aktarma"], ["settings-reminders", "Hatırlatıcılar"], ["settings-timezone", "Saat dilimi"], ["settings-appearance", "Görünüm & okunabilirlik"], ["settings-system", "Altyapı & mimari"] ] as const).map(([id, label]) => <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="w-full rounded-lg px-3 py-2.5 text-left text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100">{label}</button>)}
-          </nav>
-        </aside>
-        <section aria-label="Uygulama ayarları" className="min-w-0">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div id="settings-modules" className="scroll-mt-20 md:col-span-2 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+      <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
+        <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Ayarlar menüsü</p>
+        <nav aria-label="Ayarlar sekmeleri" role="tablist" className="mt-2 flex gap-1 overflow-x-auto xl:flex-col">
+          {([
+            ["modules", "Modüllerim", Layers], ["export", "Yedekleme & dışa aktarma", Download], ["reminders", "Hatırlatıcılar", Bell],
+            ["timezone", "Saat dilimi", Settings], ["appearance", "Görünüm & okunabilirlik", Palette], ["system", "Altyapı & mimari", Database],
+          ] as const).map(([key, label, Icon]) => <button key={key} type="button" role="tab" id={`settings-tab-${key}`} aria-selected={activeTab === key} aria-controls="settings-panel"
+            onClick={() => setActiveTab(key)} className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors xl:w-full ${activeTab === key ? "border border-teal-500/20 bg-teal-500/10 text-teal-100" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
+            <Icon className={`h-4 w-4 ${activeTab === key ? "text-teal-400" : "text-zinc-500"}`} />{label}
+          </button>)}
+        </nav>
+      </aside>
+      <section id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeTab}`} aria-label="Uygulama ayarları" className="min-w-0">
+      <div className="mt-4">
+        {activeTab === "modules" && <div id="settings-modules" className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
           <div className="mb-4">
             <h3 className="text-sm font-semibold text-white">Çalışma alanı modülleri</h3>
             <p className="mt-1 text-xs leading-relaxed text-zinc-400">İhtiyacınız olmayan modülleri kapatabilirsiniz. Bu işlem kayıtlı verileri silmez; modülü istediğiniz zaman yeniden açabilirsiniz.</p>
@@ -126,9 +133,9 @@ export function SettingsPage() {
             })}
           </div>
           <p className="mt-4 text-[11px] text-zinc-500">Genel Bakış, Hedefler ve Ayarlar çalışma alanının temel parçaları olduğu için her zaman açık kalır.</p>
-        </div>
+        </div>}
         {/* 1. Veri Dışa Aktarma Kartı */}
-        <div id="settings-export" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
+        {activeTab === "export" && <div id="settings-export" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
               <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20">
@@ -185,10 +192,10 @@ export function SettingsPage() {
               <span>{downloadingJson ? "Hazırlanıyor..." : "JSON İndir"}</span>
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* 2. Bildirim & Tarayıcı Hatırlatmaları */}
-        <div id="settings-reminders" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
+        {activeTab === "reminders" && <div id="settings-reminders" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
               <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
@@ -228,10 +235,10 @@ export function SettingsPage() {
               <span>Bildirim İznini Etkinleştir</span>
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* 3. Görsel & Tema */}
-        <div id="settings-timezone" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        {activeTab === "timezone" && <div id="settings-timezone" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20"><span aria-hidden="true">◷</span></div>
             <h3 className="text-sm font-semibold text-white">Saat Dilimi</h3>
@@ -253,10 +260,10 @@ export function SettingsPage() {
             <option value="Asia/Tokyo">Tokyo</option>
           </select>
           {apiClient.isGuestSession() && <p className="mt-2 text-[11px] text-zinc-500">Misafir oturumunda bu tercih salt okunurdur.</p>}
-        </div>
+        </div>}
 
         {/* 4. Görsel & Tema */}
-        <div id="settings-appearance" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        {activeTab === "appearance" && <div id="settings-appearance" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Palette className="w-4 h-4" />
@@ -354,10 +361,10 @@ export function SettingsPage() {
               </p>
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* 5. Sistem & Depolama Bilgisi */}
-        <div id="settings-system" className="scroll-mt-20 bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        {activeTab === "system" && <div id="settings-system" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <Database className="w-4 h-4" />
@@ -386,10 +393,10 @@ export function SettingsPage() {
               <span className="text-teal-400 font-medium">EF Core 10 (SQL Repositories)</span>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
-        </section>
-      </div>
+      </section>
+    </div>
     </div>
   );
 }

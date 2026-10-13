@@ -65,7 +65,9 @@ export default function App() {
   };
 
   const icons = { dashboard: LayoutDashboard, "daily-flow": CalendarDays, goals: Target, settings: Settings, exams: GraduationCap, library: BookOpen, language: Languages, sports: Dumbbell, budget: Wallet, islam: Moon, tech: Code2 };
-  const navItems = useMemo(() => catalog.filter(item => enabledKeys.has(item.key)).map(item => ({ ...item, path: item.route, label: item.key === "settings" ? "Ayarlar & Dışa Aktar" : item.name, icon: icons[item.key as keyof typeof icons] })), [catalog, enabledKeys]);
+  const navItems = useMemo(() => catalog.filter(item => enabledKeys.has(item.key))
+    .map(item => ({ ...item, path: item.route, label: item.key === "settings" ? "Ayarlar & Dışa Aktar" : item.name, icon: icons[item.key as keyof typeof icons] }))
+    .sort((a, b) => Number(a.key === "settings") - Number(b.key === "settings")), [catalog, enabledKeys]);
 
   const isModuleEnabled = (key: string) => enabledKeys.has(key);
 
