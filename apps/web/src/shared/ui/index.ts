@@ -6,6 +6,8 @@ export { Field } from "./Field";
 export type { FieldProps } from "./Field";
 export { Input } from "./Input";
 export type { ControlAccent, ControlSize, InputProps } from "./Input";
+export { RangeInput } from "./RangeInput";
+export type { RangeInputProps } from "./RangeInput";
 export { Select } from "./Select";
 export type { SelectProps } from "./Select";
 export { TextArea } from "./TextArea";

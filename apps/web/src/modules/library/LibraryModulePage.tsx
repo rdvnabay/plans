@@ -11,6 +11,7 @@ import {
   FileText,
   X,
   CalendarDays,
+  History,
 } from "lucide-react";
 import { ReadingSessionModal } from "./components/ReadingSessionModal";
 import { ReadingCalendar } from "./components/ReadingCalendar";
@@ -19,6 +20,7 @@ import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { parseBookCategories } from "./categoryUtils";
 import { Input } from "../../shared/ui";
+import { BookReadingHistoryModal } from "./components/BookReadingHistoryModal";
 
 export const LibraryModulePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -32,6 +34,7 @@ export const LibraryModulePage: React.FC = () => {
     editingBook: BookDetailDto | null;
   }>({ isOpen: false, editingBook: null });
   const [viewNotesBook, setViewNotesBook] = useState<BookDetailDto | null>(null);
+  const [viewHistoryBook, setViewHistoryBook] = useState<BookDetailDto | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -347,14 +350,23 @@ export const LibraryModulePage: React.FC = () => {
                 </div>
 
                 {/* Alt bar */}
-                <div className="flex items-center justify-between pt-3 border-t border-zinc-800/60 text-xs">
-                  <button
-                    onClick={() => setViewNotesBook(book)}
-                    className="flex items-center gap-1 text-zinc-400 hover:text-white transition-colors"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>{book.notes?.length || 0} Not</span>
-                  </button>
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-zinc-800/60 text-xs">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setViewNotesBook(book)}
+                      className="flex items-center gap-1 text-zinc-400 hover:text-white transition-colors"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>{book.notes?.length || 0} Not</span>
+                    </button>
+                    <button
+                      onClick={() => setViewHistoryBook(book)}
+                      className="flex items-center gap-1 text-zinc-400 hover:text-indigo-300 transition-colors"
+                    >
+                      <History className="w-3.5 h-3.5" />
+                      <span>Geçmiş</span>
+                    </button>
+                  </div>
 
                   {!isCompleted && !isPaused && (
                     <button
@@ -416,6 +428,13 @@ export const LibraryModulePage: React.FC = () => {
             });
           }}
           onCancel={() => { setSelectedBookForSession(null); setSelectedSessionDate(undefined); }}
+        />
+      )}
+
+      {viewHistoryBook && (
+        <BookReadingHistoryModal
+          book={viewHistoryBook}
+          onClose={() => setViewHistoryBook(null)}
         />
       )}
 

@@ -4,7 +4,7 @@
 
 ## Conventions
 
-- Use `Field`, `Input`, `Select`, `TextArea`, `DateInput`, and `TimeInput` for standard form controls.
+- Use `Field`, `Input`, `Select`, `TextArea`, `DateInput`, `TimeInput`, and `RangeInput` for standard form controls.
 - Use `CalendarNavigation` and `CalendarGrid` for shared calendar navigation and weekday/cell layout.
 - Prefer semantic props (`accent`, `controlSize`, `disabled`, `aria-*`) over repeated Tailwind strings.
 - Keep feature-specific layout and content in the feature; add a shared primitive only when behavior or visual treatment is genuinely reused.

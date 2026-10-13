@@ -27,6 +27,9 @@
   --chart-cursor: #3f3f46;
   --chart-income: #2dd4bf;
   --chart-expense: #fb7185;
+  --range-read: #34d399;
+  --range-session: #818cf8;
+  --range-unread: #3f3f46;
 }
 
 :root[data-theme="light"] {
@@ -51,6 +54,9 @@
   --chart-cursor: #e2e8f0;
   --chart-income: #0f766e;
   --chart-expense: #be123c;
+  --range-read: #047857;
+  --range-session: #4f46e5;
+  --range-unread: #d5dde7;
 }
 
 html {
@@ -163,6 +169,49 @@ textarea:focus-visible {
 .recharts-tooltip-wrapper .recharts-default-tooltip {
   font-size: calc(12px * var(--font-scale)) !important;
   font-family: var(--font-family);
+}
+
+.reading-progress-range {
+  appearance: none;
+  background: transparent;
+}
+
+.reading-progress-range::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--reading-track);
+}
+
+.reading-progress-range::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--reading-track);
+}
+
+.reading-progress-range::-moz-range-progress {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.reading-progress-range::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.25rem;
+  appearance: none;
+  border: 2px solid rgb(var(--zinc-50));
+  border-radius: 9999px;
+  background: var(--range-session);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+
+.reading-progress-range::-moz-range-thumb {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid rgb(var(--zinc-50));
+  border-radius: 9999px;
+  background: var(--range-session);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
 }
 
 :root [class~="text-[10px]"] {
