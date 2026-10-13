@@ -97,64 +97,59 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6">
+      <div role="dialog" aria-modal="true" aria-labelledby="study-session-title" className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-950 shadow-2xl">
         {/* Başlık ve Mod Geçişi */}
-        <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-          <div>
-            <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider">
-              {subjectName}
-            </span>
-            <h3 className="text-base font-bold text-white mt-0.5">{topicName}</h3>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex bg-zinc-950 border border-zinc-800 p-0.5 rounded-lg">
-              <button
-                type="button"
-                onClick={() => {
-                  setEntryMode("manual");
-                  setIsFinishing(true);
-                  setIsActive(false);
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                  entryMode === "manual"
-                    ? "bg-amber-500 text-zinc-950 font-semibold"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Calculator className="w-3.5 h-3.5" />
-                <span>Konu Çalışması</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEntryMode("timer");
-                  setSeconds(0);
-                  setIsFinishing(false);
-                  setIsActive(false);
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                  entryMode === "timer"
-                    ? "bg-amber-500 text-zinc-950 font-semibold"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Timer className="w-3.5 h-3.5" />
-                <span>Süreli Test</span>
-              </button>
+        <div className="shrink-0 border-b border-zinc-800 px-5 py-4 sm:px-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                {examType.toUpperCase()} · ÇALIŞMA KAYDI
+              </span>
+              <h3 id="study-session-title" className="mt-1 text-base font-semibold text-zinc-100">Çalışma oturumu</h3>
+              <p className="mt-0.5 truncate text-xs text-zinc-400">{subjectName} <span className="text-zinc-600">·</span> {topicName}</p>
             </div>
-
-            <button onClick={onCancel} className="p-1 text-zinc-400 hover:text-white rounded-lg">
-              <X className="w-4 h-4" />
+            <button type="button" onClick={onCancel} aria-label="Çalışma kaydını kapat" className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white">
+              <X className="h-4 w-4" />
             </button>
           </div>
+
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+        <div role="group" aria-label="Çalışma türünü seçin" className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            aria-pressed={entryMode === "manual"}
+            onClick={() => {
+              setEntryMode("manual");
+              setIsFinishing(true);
+              setIsActive(false);
+            }}
+            className={`rounded-xl border p-3 text-left transition-colors ${entryMode === "manual" ? "border-amber-400/50 bg-amber-400/10" : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900"}`}
+          >
+            <span className={`flex items-center gap-2 text-xs font-semibold ${entryMode === "manual" ? "text-amber-200" : "text-zinc-200"}`}><Calculator className="h-4 w-4" />Konu çalışması</span>
+            <span className="mt-1.5 block pl-6 text-[11px] leading-relaxed text-zinc-500">Süre tutmadan ilerle; doğru, yanlış ve boş sayılarını gir.</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={entryMode === "timer"}
+            onClick={() => {
+              setEntryMode("timer");
+              setSeconds(0);
+              setIsFinishing(false);
+              setIsActive(false);
+            }}
+            className={`rounded-xl border p-3 text-left transition-colors ${entryMode === "timer" ? "border-amber-400/50 bg-amber-400/10" : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900"}`}
+          >
+            <span className={`flex items-center gap-2 text-xs font-semibold ${entryMode === "timer" ? "text-amber-200" : "text-zinc-200"}`}><Timer className="h-4 w-4" />Süreli test</span>
+            <span className="mt-1.5 block pl-6 text-[11px] leading-relaxed text-zinc-500">Kronometreyi başlat; test bitince sonuçları kaydet.</span>
+          </button>
+        </div>
         {/* Canlı Sayaç Görünümü */}
         {entryMode === "timer" && !isFinishing ? (
-          <div className="text-center py-6 space-y-6">
-            <div className="text-5xl font-mono font-bold tracking-tight text-white bg-zinc-950 border border-zinc-800 rounded-xl py-8">
+          <div className="space-y-5 py-2 text-center">
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 py-8 font-mono text-5xl font-semibold tracking-tight text-zinc-100">
               {formatTime(seconds)}
             </div>
 
@@ -166,7 +161,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsActive(!isActive)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 transition-all text-white"
+                className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-xs font-semibold text-zinc-100 transition-colors hover:bg-zinc-700"
               >
                 {isActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 {isActive ? "Duraklat" : seconds === 0 ? "Başlat" : "Devam Et"}
@@ -179,7 +174,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                   setIsFinishing(true);
                 }}
                 disabled={seconds === 0}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40 text-white transition-all shadow-md"
+                className="flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Square className="w-3.5 h-3.5" />
                 <span>Bitir & Net Hesapla</span>
@@ -188,57 +183,40 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
           </div>
         ) : (
           /* Net Hesaplama & Sonuç Kayıt Formu */
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {/* Konu çalışmasında süre isteğe bağlıdır. */}
             {entryMode === "manual" ? (
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-3">
+              <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
                 <div>
                   <label className="text-xs font-medium text-zinc-300">Çalışma süresi</label>
-                  <p className="mt-1 text-[11px] text-zinc-500">Konu anlatımı veya süresiz soru çözümü için süre tutmayı kapalı bırakabilirsiniz.</p>
+              <p className="mt-1 text-[11px] text-zinc-500">Süre bilgisi eklemek isteğe bağlıdır.</p>
                 </div>
-                <div className="flex gap-2">
-                  {([
-                    { id: "untimed", label: "Süre tutmadım" },
-                    { id: "timed", label: "Süre gireceğim" },
-                  ] as const).map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setManualDurationMode(option.id)}
-                      className={`rounded-lg border px-3 py-2 text-xs transition-colors ${manualDurationMode === option.id ? "border-amber-500/40 bg-amber-500/10 text-amber-300" : "border-zinc-800 text-zinc-400 hover:text-zinc-200"}`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={manualDurationMode === "timed"}
+                    onChange={(event) => setManualDurationMode(event.target.checked ? "timed" : "untimed")}
+                    className="h-4 w-4 accent-amber-400"
+                  />
+                  Süreyi de kaydet
+                </label>
                 {manualDurationMode === "timed" && (
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {[15, 30, 45, 60].map((mins) => (
-                        <button
-                          key={mins}
-                          type="button"
-                          onClick={() => setManualMinutes(mins)}
-                          className={`rounded border px-2 py-1 text-[10px] transition-colors ${manualMinutes === mins ? "border-amber-500/50 bg-amber-500/20 font-bold text-amber-300" : "border-zinc-800 text-zinc-400 hover:text-white"}`}
-                        >
-                          {mins} dk
-                        </button>
-                      ))}
-                    </div>
+                  <div>
                     <SharedInput
                       type="number"
                       min="1"
                       max="720"
+                      aria-label="Çalışma süresi dakika"
                       value={manualMinutes === 0 ? "" : manualMinutes}
-                      placeholder="Dakika"
+                      placeholder="Dakika cinsinden süre"
                       onChange={(e) => setManualMinutes(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-xs text-white placeholder-zinc-600 focus:border-amber-500 focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 font-mono text-sm text-zinc-100 placeholder-zinc-600 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/10"
                     />
                   </div>
                 )}
               </div>
             ) : (
-              <div className="p-3 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-xs">
                 <span className="text-zinc-400">Tamamlanan sayaç süresi</span>
                 <span className="font-mono font-bold text-white text-sm">
                   {Math.max(1, Math.round(seconds / 60))} Dakika
@@ -249,7 +227,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
             {/* Doğru - Yanlış - Boş Soru Girişleri */}
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-medium text-emerald-400 block mb-1">
+                <label className="mb-1 block text-xs font-medium text-emerald-300">
                   Doğru (D)
                 </label>
                 <SharedInput
@@ -258,12 +236,12 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                   value={correctCount === 0 ? "" : correctCount}
                   placeholder="0"
                   onChange={(e) => setCorrectCount(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder-zinc-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 font-mono text-sm text-zinc-100 placeholder-zinc-600 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/10"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-red-400 block mb-1">
+                <label className="mb-1 block text-xs font-medium text-rose-300">
                   Yanlış (Y)
                 </label>
                 <SharedInput
@@ -272,12 +250,12 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                   value={incorrectCount === 0 ? "" : incorrectCount}
                   placeholder="0"
                   onChange={(e) => setIncorrectCount(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder-zinc-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 font-mono text-sm text-zinc-100 placeholder-zinc-600 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/10"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-zinc-400 block mb-1">
+                <label className="mb-1 block text-xs font-medium text-zinc-300">
                   Boş (B)
                 </label>
                 <SharedInput
@@ -286,23 +264,23 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                   value={emptyCount === 0 ? "" : emptyCount}
                   placeholder="0"
                   onChange={(e) => setEmptyCount(e.target.value === "" ? 0 : parseInt(e.target.value, 10) || 0)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder-zinc-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 font-mono text-sm text-zinc-100 placeholder-zinc-600 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/10"
                 />
               </div>
             </div>
 
             {/* Canlı Net Hesaplama Göstergesi */}
-            <div className="bg-zinc-950 border border-zinc-800/80 rounded-xl p-3.5 flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-4">
               <div>
                 <span className="text-[10px] uppercase font-bold text-zinc-500 block">Hesaplanan Net</span>
-                <div className="text-2xl font-bold font-mono text-amber-400 mt-0.5">
-                  {netScore > 0 ? netScore : 0} <span className="text-xs font-normal text-zinc-500">Net</span>
+                <div className="mt-0.5 font-mono text-2xl font-semibold text-amber-200">
+                  {netScore} <span className="text-xs font-normal text-zinc-500">net</span>
                 </div>
               </div>
 
               <div className="text-right">
                 <span className="text-[10px] text-zinc-500 block">Toplam Soru: {totalQuestions}</span>
-                <span className="text-xs font-medium text-emerald-400 block mt-0.5">
+                  <span className="mt-0.5 block text-xs font-medium text-zinc-300">
                   %{accuracy} Başarı
                 </span>
                 <span className="text-[9px] text-zinc-500 block">
@@ -319,7 +297,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Yanlış yapılan soruların nedenleri, dikkat edilecek püf noktalar..."
                 rows={2}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none"
+                className="w-full resize-none rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm text-zinc-100 placeholder-zinc-600 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/10"
               />
             </div>
 
@@ -328,14 +306,14 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white bg-zinc-800/60 hover:bg-zinc-800 transition-colors"
+                className="flex-1 rounded-xl border border-zinc-700 px-4 py-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
               >
                 İptal
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-colors shadow-md disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{isSubmitting ? "Kaydediliyor..." : "Çalışmayı Kaydet"}</span>
@@ -343,6 +321,7 @@ export const StudyTimerModal: React.FC<StudyTimerProps> = ({
             </div>
           </form>
         )}
+        </div>
       </div>
     </div>
   );
