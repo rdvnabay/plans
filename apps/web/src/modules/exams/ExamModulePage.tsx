@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { ExamYearActivityHeatmap } from "./components/ExamYearActivityHeatmap";
 import { DateInput, Input } from "../../shared/ui";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
 function localDateAtNoonToUtc(dateKey: string, timeZoneId: string): string {
   const [year = 1970, month = 1, day = 1] = dateKey.split("-").map(Number);
@@ -119,7 +120,7 @@ function formatExamDate(date: string): string {
 export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
-  const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "yearly">("curriculum");
+  const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "yearly" | "goals">("curriculum");
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [topicSearch, setTopicSearch] = useState("");
   const [selectedStudyDate, setSelectedStudyDate] = useState(() =>
@@ -511,6 +512,7 @@ export const ExamModulePage: React.FC = () => {
               ["yearly", Calendar, "Yıllık Aktivite"],
             ] as const).map(([tab, Icon, label]) => <button key={tab} onClick={() => setActiveTab(tab)} aria-current={activeTab === tab ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors ${activeTab === tab ? "border border-amber-400/20 bg-amber-400/10 font-semibold text-amber-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Icon className="h-4 w-4" />{label}</button>)}
           </nav>
+          <ModuleGoalsSection moduleKey="exam" selected={activeTab === "goals"} onSelect={() => setActiveTab("goals")} />
           {activeTab === "curriculum" ? <div className="mt-4 border-t border-zinc-800 pt-4">
             <div className="flex items-center justify-between px-1">
               <div><p className="text-xs font-semibold text-zinc-200">Dersler</p><p className="mt-1 text-[10px] text-zinc-500">Bir ders seçerek konularını görüntüleyin</p></div>
@@ -527,6 +529,7 @@ export const ExamModulePage: React.FC = () => {
           </div> : <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 text-[11px] leading-relaxed text-zinc-500">Ders ve konu çalışmalarınız burada değil, çalışma alanında kayıtlı kalır. Bu bölüm genel ilerleme görünümüdür.</div>}
         </aside>
         <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
+          {activeTab === "goals" && <ModuleGoalsPanel moduleKey="exam" />}
           {activeTab === "analytics" && <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Net & İstatistik Grafikleri</h3><p className="mt-1 text-xs text-zinc-500">Gelişiminizi seçtiğiniz zaman aralığında inceleyin.</p></div><div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">{([["daily", "Günlük"], ["weekly", "Haftalık"], ["monthly", "Aylık"], ["yearly", "Yıllık"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-md px-3 py-1.5 ${timeframe === value ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div></div>}
           {activeTab === "yearly" && <div><h3 className="text-sm font-semibold text-white">Yıllık Aktivite</h3><p className="mt-1 text-xs text-zinc-500">Günlük soru çözüm yoğunluğunu ve devamlılığınızı izleyin.</p></div>}
 

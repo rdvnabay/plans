@@ -15,9 +15,11 @@ import {
 } from "lucide-react";
 import { TechStudyModal } from "./components/TechStudyModal";
 import { confirmWithToast } from "../../shared/confirmWithToast";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
 export const TechModulePage: React.FC = () => {
   const [selectedTag, setSelectedTag] = useState<string>("all");
+  const [showGoals, setShowGoals] = useState(false);
   const [activeSessionTopic, setActiveSessionTopic] = useState<{
     topic: TechTopicDto;
     phaseTitle: string;
@@ -117,8 +119,9 @@ export const TechModulePage: React.FC = () => {
         <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Yol haritası</p>
           <nav aria-label="Teknoloji etiketleri" className="mt-2 space-y-1">
-            {([ ["all", "Tüm konular"], ["dev", "Mühendislik"], ["ai", "Yapay Zeka"], ["math", "Matematik"] ] as const).map(([tag, label]) => <button key={tag} onClick={() => setSelectedTag(tag)} aria-current={selectedTag === tag ? "page" : undefined} className={`w-full rounded-lg px-3 py-2.5 text-left text-xs ${selectedTag === tag ? "border border-teal-500/20 bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>{label}</button>)}
+            {([ ["all", "Tüm konular"], ["dev", "Mühendislik"], ["ai", "Yapay Zeka"], ["math", "Matematik"] ] as const).map(([tag, label]) => <button key={tag} onClick={() => { setShowGoals(false); setSelectedTag(tag); }} aria-current={!showGoals && selectedTag === tag ? "page" : undefined} className={`w-full rounded-lg px-3 py-2.5 text-left text-xs ${!showGoals && selectedTag === tag ? "border border-teal-500/20 bg-teal-500/10 font-semibold text-teal-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>{label}</button>)}
           </nav>
+          <ModuleGoalsSection moduleKey="tech" selected={showGoals} onSelect={() => setShowGoals(true)} />
           <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
             <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlerleme</p>
             <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Kodlama süresi</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary ? Math.round((summary.totalStudyMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span></p></div>
@@ -127,6 +130,7 @@ export const TechModulePage: React.FC = () => {
           </div>
         </aside>
         <section aria-label="Yazılım yol haritası" className="min-h-0 min-w-0 xl:overflow-y-auto">
+      {showGoals ? <ModuleGoalsPanel moduleKey="tech" /> : <>
       {/* Aşamalar ve Konular Listesi */}
       {isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">Yol haritası yükleniyor...</div>
@@ -316,6 +320,7 @@ export const TechModulePage: React.FC = () => {
           })}
         </div>
       )}
+      </>}
 
         </section>
       </div>

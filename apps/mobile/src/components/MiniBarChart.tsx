@@ -1,0 +1,8 @@
+import { StyleSheet, Text, View } from "react-native";
+import { mobileTheme } from "@/theme";
+
+export function MiniBarChart({ items, formatValue = value => `${value}` }: { items: { label: string; value: number }[]; formatValue?: (value: number) => string }) {
+  const visible = items.slice(-8); const maximum = Math.max(1, ...visible.map(item => item.value));
+  return <View style={styles.chart}>{visible.length ? visible.map((item, index) => <View key={`${item.label}-${index}`} style={styles.column}><Text style={styles.value}>{item.value ? formatValue(item.value) : ""}</Text><View style={styles.track}><View style={[styles.bar, { height: `${Math.max(5, item.value / maximum * 100)}%`, opacity: item.value ? 1 : 0.25 }]} /></View><Text numberOfLines={1} style={styles.label}>{item.label}</Text></View>) : <Text style={styles.empty}>Bu dönem için grafik verisi bulunmuyor.</Text>}</View>;
+}
+const styles = StyleSheet.create({ chart: { minHeight: 140, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-around", gap: 6, paddingTop: 8 }, column: { flex: 1, alignItems: "center", gap: 6 }, value: { height: 14, color: mobileTheme.colors.textMuted, fontSize: 8, textAlign: "center" }, track: { width: "100%", height: 82, justifyContent: "flex-end", overflow: "hidden", borderRadius: 6, backgroundColor: mobileTheme.colors.surfaceRaised }, bar: { width: "100%", minHeight: 3, borderRadius: 6, backgroundColor: mobileTheme.colors.primary }, label: { color: mobileTheme.colors.textMuted, fontSize: 9 }, empty: { alignSelf: "center", color: mobileTheme.colors.textMuted, fontSize: 11 } });

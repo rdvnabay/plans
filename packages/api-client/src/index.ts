@@ -46,7 +46,6 @@ export interface ExamStudySessionUpdateInput {
   notes?: string;
 }
 
-
 export interface ExamTopic {
   id: string;
   name: string;
@@ -160,6 +159,15 @@ export interface GoalDto {
   progressPercent: number;
   isCompleted: boolean;
   createdAt: string;
+  periodHistory: GoalPeriodHistoryDto[];
+}
+
+export interface GoalPeriodHistoryDto {
+  periodStart: string;
+  targetMinutes: number;
+  completedMinutes: number;
+  progressPercent: number;
+  isCompleted: boolean;
 }
 
 export interface CreateGoalRequest {
@@ -341,7 +349,9 @@ export interface BudgetEntryPayload {
 
 function normalizeBudgetEntry(entry: BudgetEntryDto): BudgetEntryDto {
   const enumValue = (value: number | string, names: Record<string, number>) =>
-    typeof value === "number" ? value : names[value.toLowerCase()] ?? Number(value);
+    typeof value === "number"
+      ? value
+      : (names[value.toLowerCase()] ?? Number(value));
   return {
     ...entry,
     scope: enumValue(entry.scope, { personal: 1, household: 2 }),
@@ -569,7 +579,10 @@ export interface PrayerTrackingDayDto {
   updatedAt: string;
 }
 
-export type UpsertPrayerTrackingPayload = Omit<PrayerTrackingDayDto, "updatedAt">;
+export type UpsertPrayerTrackingPayload = Omit<
+  PrayerTrackingDayDto,
+  "updatedAt"
+>;
 
 export interface CreateIslamSessionPayload {
   topicId: string;
@@ -649,7 +662,10 @@ export interface RecordTechSessionPayload {
 }
 
 export class ApiRequestError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
     super(message);
     this.name = "ApiRequestError";
   }
@@ -667,7 +683,9 @@ class ApiClient {
   }
 
   isAuthenticated(): boolean {
-    return Boolean(sessionStorage.getItem(this.accessTokenKey) || this.isGuestSession());
+    return Boolean(
+      sessionStorage.getItem(this.accessTokenKey) || this.isGuestSession(),
+    );
   }
 
   isGuestSession(): boolean {
@@ -686,36 +704,57 @@ class ApiClient {
   }
 
   async getUserPreferences(): Promise<{ data: { timeZoneId: string } }> {
-    return this.request<{ data: { timeZoneId: string } }>("/api/v1/user-preferences");
+    return this.request<{ data: { timeZoneId: string } }>(
+      "/api/v1/user-preferences",
+    );
   }
 
   async getUserModules(): Promise<{ data: UserModulesResponse }> {
     return this.request<{ data: UserModulesResponse }>("/api/v1/user-modules");
   }
 
-  async updateUserModules(enabledModuleKeys: string[]): Promise<{ data: AppModulePreference[] }> {
-    return this.request<{ data: AppModulePreference[] }>("/api/v1/user-modules", {
-      method: "PUT",
-      body: JSON.stringify({ enabledModuleKeys }),
-    });
+  async updateUserModules(
+    enabledModuleKeys: string[],
+  ): Promise<{ data: AppModulePreference[] }> {
+    return this.request<{ data: AppModulePreference[] }>(
+      "/api/v1/user-modules",
+      {
+        method: "PUT",
+        body: JSON.stringify({ enabledModuleKeys }),
+      },
+    );
   }
 
-  async updateTimeZone(timeZoneId: string): Promise<{ data: { timeZoneId: string } }> {
-    return this.request<{ data: { timeZoneId: string } }>("/api/v1/user-preferences/time-zone", {
-      method: "PUT",
-      body: JSON.stringify({ timeZoneId }),
-    });
+  async updateTimeZone(
+    timeZoneId: string,
+  ): Promise<{ data: { timeZoneId: string } }> {
+    return this.request<{ data: { timeZoneId: string } }>(
+      "/api/v1/user-preferences/time-zone",
+      {
+        method: "PUT",
+        body: JSON.stringify({ timeZoneId }),
+      },
+    );
   }
 
-  async getExamPreparationPreferences(): Promise<{ data: ExamPreparationPreferences }> {
-    return this.request<{ data: ExamPreparationPreferences }>("/api/v1/user-preferences/exam-preparation");
+  async getExamPreparationPreferences(): Promise<{
+    data: ExamPreparationPreferences;
+  }> {
+    return this.request<{ data: ExamPreparationPreferences }>(
+      "/api/v1/user-preferences/exam-preparation",
+    );
   }
 
-  async updateExamPreparationPreferences(preferences: ExamPreparationPreferences): Promise<{ data: ExamPreparationPreferences }> {
-    return this.request<{ data: ExamPreparationPreferences }>("/api/v1/user-preferences/exam-preparation", {
-      method: "PUT",
-      body: JSON.stringify(preferences),
-    });
+  async updateExamPreparationPreferences(
+    preferences: ExamPreparationPreferences,
+  ): Promise<{ data: ExamPreparationPreferences }> {
+    return this.request<{ data: ExamPreparationPreferences }>(
+      "/api/v1/user-preferences/exam-preparation",
+      {
+        method: "PUT",
+        body: JSON.stringify(preferences),
+      },
+    );
   }
 
   clearAuthentication(): void {
@@ -745,14 +784,21 @@ class ApiClient {
       accessToken: string;
       refreshToken: string;
       expiresIn: number;
-    }>("/api/v1/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    }, false);
+    }>(
+      "/api/v1/auth/login",
+      {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      },
+      false,
+    );
 
     sessionStorage.setItem(this.accessTokenKey, tokens.accessToken);
     sessionStorage.setItem(this.refreshTokenKey, tokens.refreshToken);
-    sessionStorage.setItem(this.expiresAtKey, String(Date.now() + tokens.expiresIn * 1000));
+    sessionStorage.setItem(
+      this.expiresAtKey,
+      String(Date.now() + tokens.expiresIn * 1000),
+    );
   }
 
   async logout(): Promise<void> {
@@ -761,14 +807,20 @@ class ApiClient {
       return;
     }
     try {
-      await this.request<void>("/api/v1/auth/logout", { method: "POST" }, false);
+      await this.request<void>(
+        "/api/v1/auth/logout",
+        { method: "POST" },
+        false,
+      );
     } finally {
       this.clearAuthentication();
     }
   }
 
   async downloadCsv(moduleKey?: string): Promise<void> {
-    const query = moduleKey ? `?moduleKey=${encodeURIComponent(moduleKey)}` : "";
+    const query = moduleKey
+      ? `?moduleKey=${encodeURIComponent(moduleKey)}`
+      : "";
     const endpoint = `/api/v1/export/csv${query}`;
     const send = () => {
       const headers = new Headers();
@@ -778,7 +830,8 @@ class ApiClient {
       return fetch(`${this.baseUrl}${endpoint}`, { headers });
     };
     let response = await send();
-    if (response.status === 401 && await this.refreshAuthentication()) response = await send();
+    if (response.status === 401 && (await this.refreshAuthentication()))
+      response = await send();
     if (!response.ok) throw new Error(await this.readError(response));
 
     const url = URL.createObjectURL(await response.blob());
@@ -789,27 +842,44 @@ class ApiClient {
     URL.revokeObjectURL(url);
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}, allowRefresh = true): Promise<T> {
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {},
+    allowRefresh = true,
+  ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     const headers = new Headers(options.headers);
     headers.set("Content-Type", "application/json");
     const accessToken = sessionStorage.getItem(this.accessTokenKey);
     const isGuest = this.isGuestSession();
-    const isPublicAuthEndpoint = ["/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh"].includes(endpoint);
+    const isPublicAuthEndpoint = [
+      "/api/v1/auth/register",
+      "/api/v1/auth/login",
+      "/api/v1/auth/refresh",
+    ].includes(endpoint);
     if (isGuest && !isPublicAuthEndpoint)
       headers.set("X-PersonalHub-Guest", "true");
     else if (accessToken && !isPublicAuthEndpoint)
       headers.set("Authorization", `Bearer ${accessToken}`);
 
     let response = await fetch(url, { ...options, headers });
-    if (response.status === 401 && allowRefresh && await this.refreshAuthentication()) {
+    if (
+      response.status === 401 &&
+      allowRefresh &&
+      (await this.refreshAuthentication())
+    ) {
       const refreshedHeaders = new Headers(options.headers);
       refreshedHeaders.set("Content-Type", "application/json");
       const refreshedToken = sessionStorage.getItem(this.accessTokenKey);
-      if (refreshedToken) refreshedHeaders.set("Authorization", `Bearer ${refreshedToken}`);
+      if (refreshedToken)
+        refreshedHeaders.set("Authorization", `Bearer ${refreshedToken}`);
       response = await fetch(url, { ...options, headers: refreshedHeaders });
     }
-    if (!response.ok) throw new ApiRequestError(response.status, await this.readError(response));
+    if (!response.ok)
+      throw new ApiRequestError(
+        response.status,
+        await this.readError(response),
+      );
 
     if (response.status === 204) return undefined as T;
     return response.json();
@@ -829,10 +899,17 @@ class ApiClient {
       return false;
     }
 
-    const tokens = await response.json() as { accessToken: string; refreshToken: string; expiresIn: number };
+    const tokens = (await response.json()) as {
+      accessToken: string;
+      refreshToken: string;
+      expiresIn: number;
+    };
     sessionStorage.setItem(this.accessTokenKey, tokens.accessToken);
     sessionStorage.setItem(this.refreshTokenKey, tokens.refreshToken);
-    sessionStorage.setItem(this.expiresAtKey, String(Date.now() + tokens.expiresIn * 1000));
+    sessionStorage.setItem(
+      this.expiresAtKey,
+      String(Date.now() + tokens.expiresIn * 1000),
+    );
     return true;
   }
 
@@ -842,11 +919,17 @@ class ApiClient {
       const problem = JSON.parse(body) as {
         detail?: string;
         title?: string;
-        errors?: Record<string, string[]> | { code?: string; description?: string }[];
+        errors?:
+          Record<string, string[]> | { code?: string; description?: string }[];
       };
       const validationMessages = Array.isArray(problem.errors)
-        ? problem.errors.map(error => error.description).filter(Boolean).join(" ")
-        : Object.values(problem.errors ?? {}).flat().join(" ");
+        ? problem.errors
+            .map((error) => error.description)
+            .filter(Boolean)
+            .join(" ")
+        : Object.values(problem.errors ?? {})
+            .flat()
+            .join(" ");
       return problem.detail ?? problem.title ?? (validationMessages || body);
     } catch {
       return body || `API Error ${response.status}`;
@@ -858,14 +941,19 @@ class ApiClient {
     return this.request<ApiResponse<StudySession[]>>("/api/v1/sessions");
   }
 
-  async createSession(session: StudySessionInput): Promise<ApiResponse<StudySession>> {
+  async createSession(
+    session: StudySessionInput,
+  ): Promise<ApiResponse<StudySession>> {
     return this.request<ApiResponse<StudySession>>("/api/v1/sessions", {
       method: "POST",
       body: JSON.stringify(session),
     });
   }
 
-  async updateExamSession(id: string, session: ExamStudySessionUpdateInput): Promise<void> {
+  async updateExamSession(
+    id: string,
+    session: ExamStudySessionUpdateInput,
+  ): Promise<void> {
     await this.request<void>(`/api/v1/sessions/${id}`, {
       method: "PUT",
       body: JSON.stringify(session),
@@ -878,81 +966,145 @@ class ApiClient {
 
   // Exams
   async getCurriculum(type: string): Promise<{ data: ExamSubject[] }> {
-    return this.request<{ data: ExamSubject[] }>(`/api/v1/exams/${type}/curriculum`);
+    return this.request<{ data: ExamSubject[] }>(
+      `/api/v1/exams/${type}/curriculum`,
+    );
   }
 
   async getExamSummary(type: string): Promise<{ data: ExamSummaryResponse }> {
-    return this.request<{ data: ExamSummaryResponse }>(`/api/v1/exams/${type}/summary`);
+    return this.request<{ data: ExamSummaryResponse }>(
+      `/api/v1/exams/${type}/summary`,
+    );
   }
 
-  async getExamAnalytics(type: string, timeframe: "daily" | "weekly" | "monthly" | "yearly" = "daily"): Promise<{ data: ExamAnalyticsResponse }> {
-    return this.request<{ data: ExamAnalyticsResponse }>(`/api/v1/exams/${type}/analytics?timeframe=${timeframe}`);
+  async getExamAnalytics(
+    type: string,
+    timeframe: "daily" | "weekly" | "monthly" | "yearly" = "daily",
+  ): Promise<{ data: ExamAnalyticsResponse }> {
+    return this.request<{ data: ExamAnalyticsResponse }>(
+      `/api/v1/exams/${type}/analytics?timeframe=${timeframe}`,
+    );
   }
 
-  async addExamSubject(type: string, name: string, icon: string = "book"): Promise<{ data: ExamSubject }> {
-    return this.request<{ data: ExamSubject }>(`/api/v1/exams/${type}/subjects`, {
-      method: "POST",
-      body: JSON.stringify({ name, icon }),
-    });
+  async addExamSubject(
+    type: string,
+    name: string,
+    icon: string = "book",
+  ): Promise<{ data: ExamSubject }> {
+    return this.request<{ data: ExamSubject }>(
+      `/api/v1/exams/${type}/subjects`,
+      {
+        method: "POST",
+        body: JSON.stringify({ name, icon }),
+      },
+    );
   }
 
-  async updateExamSubject(subjectId: string, name: string, icon: string = "book"): Promise<{ data: ExamSubject }> {
-    return this.request<{ data: ExamSubject }>(`/api/v1/exams/subjects/${subjectId}`, {
-      method: "PUT",
-      body: JSON.stringify({ name, icon }),
-    });
+  async updateExamSubject(
+    subjectId: string,
+    name: string,
+    icon: string = "book",
+  ): Promise<{ data: ExamSubject }> {
+    return this.request<{ data: ExamSubject }>(
+      `/api/v1/exams/subjects/${subjectId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ name, icon }),
+      },
+    );
   }
 
   async deleteExamSubject(subjectId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/exams/subjects/${subjectId}`, {
-      method: "DELETE",
-    });
+    return this.request<{ message: string }>(
+      `/api/v1/exams/subjects/${subjectId}`,
+      {
+        method: "DELETE",
+      },
+    );
   }
 
-  async addExamTopic(subjectId: string, name: string, order: number = 1): Promise<{ data: ExamTopic }> {
-    return this.request<{ data: ExamTopic }>(`/api/v1/exams/subjects/${subjectId}/topics`, {
-      method: "POST",
-      body: JSON.stringify({ name, order }),
-    });
+  async addExamTopic(
+    subjectId: string,
+    name: string,
+    order: number = 1,
+  ): Promise<{ data: ExamTopic }> {
+    return this.request<{ data: ExamTopic }>(
+      `/api/v1/exams/subjects/${subjectId}/topics`,
+      {
+        method: "POST",
+        body: JSON.stringify({ name, order }),
+      },
+    );
   }
 
-  async updateExamTopic(subjectId: string, topicId: string, name: string, order: number = 1): Promise<{ data: ExamTopic }> {
-    return this.request<{ data: ExamTopic }>(`/api/v1/exams/subjects/${subjectId}/topics/${topicId}`, {
-      method: "PUT",
-      body: JSON.stringify({ name, order }),
-    });
+  async updateExamTopic(
+    subjectId: string,
+    topicId: string,
+    name: string,
+    order: number = 1,
+  ): Promise<{ data: ExamTopic }> {
+    return this.request<{ data: ExamTopic }>(
+      `/api/v1/exams/subjects/${subjectId}/topics/${topicId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ name, order }),
+      },
+    );
   }
 
-  async deleteExamTopic(subjectId: string, topicId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/exams/subjects/${subjectId}/topics/${topicId}`, {
-      method: "DELETE",
-    });
+  async deleteExamTopic(
+    subjectId: string,
+    topicId: string,
+  ): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/api/v1/exams/subjects/${subjectId}/topics/${topicId}`,
+      {
+        method: "DELETE",
+      },
+    );
   }
 
   // Books
   async getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
-    const response = await this.request<{ data: LibrarySummaryDto }>("/api/v1/books");
-    return { data: { ...response.data, books: response.data.books.map(normalizeBook) } };
+    const response = await this.request<{ data: LibrarySummaryDto }>(
+      "/api/v1/books",
+    );
+    return {
+      data: { ...response.data, books: response.data.books.map(normalizeBook) },
+    };
   }
 
   async getBookById(id: string): Promise<{ data: BookDetailDto }> {
-    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}`);
+    const response = await this.request<{ data: BookDetailDto }>(
+      `/api/v1/books/${id}`,
+    );
     return { data: normalizeBook(response.data) };
   }
 
-  async createBook(payload: CreateBookPayload): Promise<{ data: BookDetailDto }> {
-    const response = await this.request<{ data: BookDetailDto }>("/api/v1/books", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+  async createBook(
+    payload: CreateBookPayload,
+  ): Promise<{ data: BookDetailDto }> {
+    const response = await this.request<{ data: BookDetailDto }>(
+      "/api/v1/books",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
     return { data: normalizeBook(response.data) };
   }
 
-  async updateBook(id: string, payload: UpdateBookPayload): Promise<{ data: BookDetailDto }> {
-    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    });
+  async updateBook(
+    id: string,
+    payload: UpdateBookPayload,
+  ): Promise<{ data: BookDetailDto }> {
+    const response = await this.request<{ data: BookDetailDto }>(
+      `/api/v1/books/${id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      },
+    );
     return { data: normalizeBook(response.data) };
   }
 
@@ -962,22 +1114,35 @@ class ApiClient {
     });
   }
 
-  async recordReadingSession(id: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
-    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}/sessions`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+  async recordReadingSession(
+    id: string,
+    payload: RecordReadingSessionPayload,
+  ): Promise<{ data: BookDetailDto }> {
+    const response = await this.request<{ data: BookDetailDto }>(
+      `/api/v1/books/${id}/sessions`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
     return { data: normalizeBook(response.data) };
   }
 
   async startNewReadingCycle(id: string): Promise<{ data: BookDetailDto }> {
-    const response = await this.request<{ data: BookDetailDto }>(`/api/v1/books/${id}/reading-cycles`, {
-      method: "POST",
-    });
+    const response = await this.request<{ data: BookDetailDto }>(
+      `/api/v1/books/${id}/reading-cycles`,
+      {
+        method: "POST",
+      },
+    );
     return { data: normalizeBook(response.data) };
   }
 
-  async addBookNote(id: string, content: string, pageNumber?: number): Promise<{ message: string }> {
+  async addBookNote(
+    id: string,
+    content: string,
+    pageNumber?: number,
+  ): Promise<{ message: string }> {
     return this.request<{ message: string }>(`/api/v1/books/${id}/notes`, {
       method: "POST",
       body: JSON.stringify({ content, pageNumber }),
@@ -985,80 +1150,139 @@ class ApiClient {
   }
 
   // Budget
-  async getBudgetEntries(scope: number, from: string, to: string): Promise<{ data: BudgetEntryDto[] }> {
+  async getBudgetEntries(
+    scope: number,
+    from: string,
+    to: string,
+  ): Promise<{ data: BudgetEntryDto[] }> {
     const query = new URLSearchParams({ scope: String(scope), from, to });
-    const response = await this.request<{ data: BudgetEntryDto[] }>(`/api/v1/budget/entries?${query}`);
+    const response = await this.request<{ data: BudgetEntryDto[] }>(
+      `/api/v1/budget/entries?${query}`,
+    );
     return { data: response.data.map(normalizeBudgetEntry) };
   }
 
-  async createBudgetEntry(payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
-    const response = await this.request<{ data: BudgetEntryDto }>("/api/v1/budget/entries", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+  async createBudgetEntry(
+    payload: BudgetEntryPayload,
+  ): Promise<{ data: BudgetEntryDto }> {
+    const response = await this.request<{ data: BudgetEntryDto }>(
+      "/api/v1/budget/entries",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
     return { data: normalizeBudgetEntry(response.data) };
   }
 
-  async updateBudgetEntry(id: string, payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
-    const response = await this.request<{ data: BudgetEntryDto }>(`/api/v1/budget/entries/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    });
+  async updateBudgetEntry(
+    id: string,
+    payload: BudgetEntryPayload,
+  ): Promise<{ data: BudgetEntryDto }> {
+    const response = await this.request<{ data: BudgetEntryDto }>(
+      `/api/v1/budget/entries/${id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      },
+    );
     return { data: normalizeBudgetEntry(response.data) };
   }
 
   async deleteBudgetEntry(id: string): Promise<void> {
-    await this.request<void>(`/api/v1/budget/entries/${id}`, { method: "DELETE" });
-  }
-
-  // Language
-  async getLanguageProfiles(): Promise<{ data: LanguageProfileDto[] }> {
-    return this.request<{ data: LanguageProfileDto[] }>("/api/v1/languages/profiles");
-  }
-
-  async createLanguageProfile(payload: CreateLanguageProfilePayload): Promise<{ data: LanguageProfileDto }> {
-    return this.request<{ data: LanguageProfileDto }>("/api/v1/languages/profiles", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-  }
-
-  async getLanguageCards(languageCode: string, dueOnly: boolean = false): Promise<{ data: VocabularyCardDto[] }> {
-    return this.request<{ data: VocabularyCardDto[] }>(`/api/v1/languages/${languageCode}/cards?dueOnly=${dueOnly}`);
-  }
-
-  async createVocabularyCard(payload: CreateVocabularyCardPayload): Promise<{ data: VocabularyCardDto }> {
-    return this.request<{ data: VocabularyCardDto }>("/api/v1/languages/cards", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-  }
-
-  async updateVocabularyCard(cardId: string, payload: UpdateVocabularyCardPayload): Promise<{ data: VocabularyCardDto }> {
-    return this.request<{ data: VocabularyCardDto }>(`/api/v1/languages/cards/${cardId}`, {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    });
-  }
-
-  async deleteVocabularyCard(cardId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/languages/cards/${cardId}`, {
+    await this.request<void>(`/api/v1/budget/entries/${id}`, {
       method: "DELETE",
     });
   }
 
-  async reviewVocabularyCard(cardId: string, result: number): Promise<{ data: VocabularyCardDto }> {
-    return this.request<{ data: VocabularyCardDto }>(`/api/v1/languages/cards/${cardId}/review`, {
-      method: "POST",
-      body: JSON.stringify({ result }),
-    });
+  // Language
+  async getLanguageProfiles(): Promise<{ data: LanguageProfileDto[] }> {
+    return this.request<{ data: LanguageProfileDto[] }>(
+      "/api/v1/languages/profiles",
+    );
   }
 
-  async recordLanguageSession(languageCode: string, durationMinutes: number, activityType: string, notes?: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/languages/${languageCode}/sessions`, {
-      method: "POST",
-      body: JSON.stringify({ durationMinutes, activityType, notes }),
-    });
+  async createLanguageProfile(
+    payload: CreateLanguageProfilePayload,
+  ): Promise<{ data: LanguageProfileDto }> {
+    return this.request<{ data: LanguageProfileDto }>(
+      "/api/v1/languages/profiles",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async getLanguageCards(
+    languageCode: string,
+    dueOnly: boolean = false,
+  ): Promise<{ data: VocabularyCardDto[] }> {
+    return this.request<{ data: VocabularyCardDto[] }>(
+      `/api/v1/languages/${languageCode}/cards?dueOnly=${dueOnly}`,
+    );
+  }
+
+  async createVocabularyCard(
+    payload: CreateVocabularyCardPayload,
+  ): Promise<{ data: VocabularyCardDto }> {
+    return this.request<{ data: VocabularyCardDto }>(
+      "/api/v1/languages/cards",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async updateVocabularyCard(
+    cardId: string,
+    payload: UpdateVocabularyCardPayload,
+  ): Promise<{ data: VocabularyCardDto }> {
+    return this.request<{ data: VocabularyCardDto }>(
+      `/api/v1/languages/cards/${cardId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async deleteVocabularyCard(cardId: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/api/v1/languages/cards/${cardId}`,
+      {
+        method: "DELETE",
+      },
+    );
+  }
+
+  async reviewVocabularyCard(
+    cardId: string,
+    result: number,
+  ): Promise<{ data: VocabularyCardDto }> {
+    return this.request<{ data: VocabularyCardDto }>(
+      `/api/v1/languages/cards/${cardId}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify({ result }),
+      },
+    );
+  }
+
+  async recordLanguageSession(
+    languageCode: string,
+    durationMinutes: number,
+    activityType: string,
+    notes?: string,
+  ): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/api/v1/languages/${languageCode}/sessions`,
+      {
+        method: "POST",
+        body: JSON.stringify({ durationMinutes, activityType, notes }),
+      },
+    );
   }
 
   // Sports
@@ -1066,44 +1290,72 @@ class ApiClient {
     return this.request<{ data: SportsSummaryDto }>("/api/v1/sports");
   }
 
-  async getSportsAnalytics(timeframe: string = "daily"): Promise<{ data: SportsAnalyticsResponse }> {
-    return this.request<{ data: SportsAnalyticsResponse }>(`/api/v1/sports/analytics?timeframe=${encodeURIComponent(timeframe)}`);
+  async getSportsAnalytics(
+    timeframe: string = "daily",
+  ): Promise<{ data: SportsAnalyticsResponse }> {
+    return this.request<{ data: SportsAnalyticsResponse }>(
+      `/api/v1/sports/analytics?timeframe=${encodeURIComponent(timeframe)}`,
+    );
   }
 
-  async getSportsCalendar(year?: number, month?: number): Promise<{ data: SportsCalendarResponse }> {
+  async getSportsCalendar(
+    year?: number,
+    month?: number,
+  ): Promise<{ data: SportsCalendarResponse }> {
     const q = new URLSearchParams();
     if (year) q.append("year", year.toString());
     if (month) q.append("month", month.toString());
     const query = q.toString() ? `?${q.toString()}` : "";
-    return this.request<{ data: SportsCalendarResponse }>(`/api/v1/sports/calendar${query}`);
+    return this.request<{ data: SportsCalendarResponse }>(
+      `/api/v1/sports/calendar${query}`,
+    );
   }
 
-  async recordSportSession(payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
+  async recordSportSession(
+    payload: CreateSportSessionPayload,
+  ): Promise<{ data: SportSessionDto }> {
     return this.request<{ data: SportSessionDto }>("/api/v1/sports/sessions", {
       method: "POST",
       body: JSON.stringify(payload),
     });
   }
 
-  async updateSportSession(sessionId: string, payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
-    const updatePayload = { ...payload, sessionDate: payload.sessionDate ?? new Date().toISOString() };
-    return this.request<{ data: SportSessionDto }>(`/api/v1/sports/sessions/${sessionId}`, {
-      method: "PUT",
-      body: JSON.stringify(updatePayload),
-    });
+  async updateSportSession(
+    sessionId: string,
+    payload: CreateSportSessionPayload,
+  ): Promise<{ data: SportSessionDto }> {
+    const updatePayload = {
+      ...payload,
+      sessionDate: payload.sessionDate ?? new Date().toISOString(),
+    };
+    return this.request<{ data: SportSessionDto }>(
+      `/api/v1/sports/sessions/${sessionId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(updatePayload),
+      },
+    );
   }
 
-  async importHuaweiSportActivities(payload: HuaweiSportImportPayload): Promise<{ data: SportSessionDto[]; count: number }> {
-    return this.request<{ data: SportSessionDto[]; count: number }>("/api/v1/sports/import/huawei", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+  async importHuaweiSportActivities(
+    payload: HuaweiSportImportPayload,
+  ): Promise<{ data: SportSessionDto[]; count: number }> {
+    return this.request<{ data: SportSessionDto[]; count: number }>(
+      "/api/v1/sports/import/huawei",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
   }
 
   async deleteSportSession(sessionId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/sports/sessions/${sessionId}`, {
-      method: "DELETE",
-    });
+    return this.request<{ message: string }>(
+      `/api/v1/sports/sessions/${sessionId}`,
+      {
+        method: "DELETE",
+      },
+    );
   }
 
   // Islam
@@ -1111,46 +1363,83 @@ class ApiClient {
     return this.request<{ data: IslamSummaryDto }>("/api/v1/islam/summary");
   }
 
-  async getPrayerTracking(from: string, to: string): Promise<{ data: PrayerTrackingDayDto[] }> {
+  async getPrayerTracking(
+    from: string,
+    to: string,
+  ): Promise<{ data: PrayerTrackingDayDto[] }> {
     const query = new URLSearchParams({ from, to });
-    return this.request<{ data: PrayerTrackingDayDto[] }>(`/api/v1/islam/prayer-tracking?${query.toString()}`);
+    return this.request<{ data: PrayerTrackingDayDto[] }>(
+      `/api/v1/islam/prayer-tracking?${query.toString()}`,
+    );
   }
 
-  async savePrayerTracking(payload: UpsertPrayerTrackingPayload): Promise<{ data: PrayerTrackingDayDto }> {
-    return this.request<{ data: PrayerTrackingDayDto }>("/api/v1/islam/prayer-tracking", {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    });
+  async savePrayerTracking(
+    payload: UpsertPrayerTrackingPayload,
+  ): Promise<{ data: PrayerTrackingDayDto }> {
+    return this.request<{ data: PrayerTrackingDayDto }>(
+      "/api/v1/islam/prayer-tracking",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      },
+    );
   }
 
-  async addIslamTopic(categoryId: string, title: string, description: string = "", order: number = 1): Promise<{ data: unknown }> {
-    return this.request<{ data: unknown }>(`/api/v1/islam/categories/${categoryId}/topics`, {
-      method: "POST",
-      body: JSON.stringify({ title, description, order }),
-    });
+  async addIslamTopic(
+    categoryId: string,
+    title: string,
+    description: string = "",
+    order: number = 1,
+  ): Promise<{ data: unknown }> {
+    return this.request<{ data: unknown }>(
+      `/api/v1/islam/categories/${categoryId}/topics`,
+      {
+        method: "POST",
+        body: JSON.stringify({ title, description, order }),
+      },
+    );
   }
 
-  async updateIslamTopic(categoryId: string, topicId: string, title: string, description: string = "", order: number = 1): Promise<{ data: unknown }> {
-    return this.request<{ data: unknown }>(`/api/v1/islam/categories/${categoryId}/topics/${topicId}`, {
-      method: "PUT",
-      body: JSON.stringify({ title, description, order }),
-    });
+  async updateIslamTopic(
+    categoryId: string,
+    topicId: string,
+    title: string,
+    description: string = "",
+    order: number = 1,
+  ): Promise<{ data: unknown }> {
+    return this.request<{ data: unknown }>(
+      `/api/v1/islam/categories/${categoryId}/topics/${topicId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ title, description, order }),
+      },
+    );
   }
 
-  async deleteIslamTopic(categoryId: string, topicId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/islam/categories/${categoryId}/topics/${topicId}`, {
-      method: "DELETE",
-    });
+  async deleteIslamTopic(
+    categoryId: string,
+    topicId: string,
+  ): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/api/v1/islam/categories/${categoryId}/topics/${topicId}`,
+      {
+        method: "DELETE",
+      },
+    );
   }
 
-  async recordIslamSession(payload: CreateIslamSessionPayload): Promise<{ message: string }> {
+  async recordIslamSession(
+    payload: CreateIslamSessionPayload,
+  ): Promise<{ message: string }> {
     return this.request<{ message: string }>("/api/v1/islam/sessions", {
       method: "POST",
       body: JSON.stringify(payload),
     });
   }
 
-  async addIslamNote(payload: CreateIslamNotePayload): Promise<{ data: IslamNoteDto }> {
+  async addIslamNote(
+    payload: CreateIslamNotePayload,
+  ): Promise<{ data: IslamNoteDto }> {
     return this.request<{ data: IslamNoteDto }>("/api/v1/islam/notes", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -1164,35 +1453,64 @@ class ApiClient {
   }
 
   async getIslamTopicNotes(topicId: string): Promise<{ data: IslamNoteDto[] }> {
-    return this.request<{ data: IslamNoteDto[] }>(`/api/v1/islam/topics/${topicId}/notes`);
+    return this.request<{ data: IslamNoteDto[] }>(
+      `/api/v1/islam/topics/${topicId}/notes`,
+    );
   }
 
   // Tech & AI Roadmap
   async getTechRoadmap(): Promise<{ data: TechRoadmapSummaryDto }> {
-    return this.request<{ data: TechRoadmapSummaryDto }>("/api/v1/tech/roadmap");
+    return this.request<{ data: TechRoadmapSummaryDto }>(
+      "/api/v1/tech/roadmap",
+    );
   }
 
-  async addTechTopic(phaseId: string, title: string, tag: string = "dev", order: number = 1): Promise<{ data: unknown }> {
-    return this.request<{ data: unknown }>(`/api/v1/tech/phases/${phaseId}/topics`, {
-      method: "POST",
-      body: JSON.stringify({ title, tag, order }),
-    });
+  async addTechTopic(
+    phaseId: string,
+    title: string,
+    tag: string = "dev",
+    order: number = 1,
+  ): Promise<{ data: unknown }> {
+    return this.request<{ data: unknown }>(
+      `/api/v1/tech/phases/${phaseId}/topics`,
+      {
+        method: "POST",
+        body: JSON.stringify({ title, tag, order }),
+      },
+    );
   }
 
-  async updateTechTopic(phaseId: string, topicId: string, title: string, tag: string = "dev", order: number = 1): Promise<{ data: unknown }> {
-    return this.request<{ data: unknown }>(`/api/v1/tech/phases/${phaseId}/topics/${topicId}`, {
-      method: "PUT",
-      body: JSON.stringify({ title, tag, order }),
-    });
+  async updateTechTopic(
+    phaseId: string,
+    topicId: string,
+    title: string,
+    tag: string = "dev",
+    order: number = 1,
+  ): Promise<{ data: unknown }> {
+    return this.request<{ data: unknown }>(
+      `/api/v1/tech/phases/${phaseId}/topics/${topicId}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ title, tag, order }),
+      },
+    );
   }
 
-  async deleteTechTopic(phaseId: string, topicId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/tech/phases/${phaseId}/topics/${topicId}`, {
-      method: "DELETE",
-    });
+  async deleteTechTopic(
+    phaseId: string,
+    topicId: string,
+  ): Promise<{ message: string }> {
+    return this.request<{ message: string }>(
+      `/api/v1/tech/phases/${phaseId}/topics/${topicId}`,
+      {
+        method: "DELETE",
+      },
+    );
   }
 
-  async updateTechTopicStatus(payload: UpdateTopicStatusPayload): Promise<{ message: string }> {
+  async updateTechTopicStatus(
+    payload: UpdateTopicStatusPayload,
+  ): Promise<{ message: string }> {
     return this.request<{ message: string }>("/api/v1/tech/topics/status", {
       method: "PUT",
       body: JSON.stringify(payload),
@@ -1200,12 +1518,17 @@ class ApiClient {
   }
 
   async deleteTechProject(projectId: string): Promise<{ message: string }> {
-    return this.request<{ message: string }>(`/api/v1/tech/projects/${projectId}`, {
-      method: "DELETE",
-    });
+    return this.request<{ message: string }>(
+      `/api/v1/tech/projects/${projectId}`,
+      {
+        method: "DELETE",
+      },
+    );
   }
 
-  async recordTechSession(payload: RecordTechSessionPayload): Promise<{ message: string }> {
+  async recordTechSession(
+    payload: RecordTechSessionPayload,
+  ): Promise<{ message: string }> {
     return this.request<{ message: string }>("/api/v1/tech/sessions", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -1214,7 +1537,9 @@ class ApiClient {
 
   // Dashboard
   async getDashboardSummary(): Promise<{ data: DashboardSummaryDto }> {
-    return this.request<{ data: DashboardSummaryDto }>("/api/v1/dashboard/summary");
+    return this.request<{ data: DashboardSummaryDto }>(
+      "/api/v1/dashboard/summary",
+    );
   }
 
   // Goals (Sprint 10)
@@ -1229,7 +1554,10 @@ class ApiClient {
     });
   }
 
-  async updateGoal(id: string, payload: UpdateGoalRequest): Promise<{ data: GoalDto }> {
+  async updateGoal(
+    id: string,
+    payload: UpdateGoalRequest,
+  ): Promise<{ data: GoalDto }> {
     return this.request<{ data: GoalDto }>(`/api/v1/goals/${id}`, {
       method: "PUT",
       body: JSON.stringify(payload),
@@ -1249,8 +1577,16 @@ class ApiClient {
   }
 
   // Health
-  async getHealth(): Promise<{ status: string; platform: string; timestamp: string }> {
-    return this.request<{ status: string; platform: string; timestamp: string }>("/health");
+  async getHealth(): Promise<{
+    status: string;
+    platform: string;
+    timestamp: string;
+  }> {
+    return this.request<{
+      status: string;
+      platform: string;
+      timestamp: string;
+    }>("/health");
   }
 }
 

@@ -2,20 +2,24 @@
   "expo": {
     "name": "PersonalHub",
     "slug": "personalhub",
+    "scheme": "personalhub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
+    "android": {
+      "package": "com.personalhub.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f0f10"
+      }
+    },
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#0f0f10"
     },
     "ios": {
       "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#0f0f10"
-      }
     }
   }
 }

@@ -10,7 +10,10 @@ public record GoalDto(
     int CurrentMinutes,
     double ProgressPercent,
     bool IsCompleted,
-    string CreatedAt);
+    string CreatedAt,
+    List<GoalPeriodHistoryDto> PeriodHistory);
+
+public record GoalPeriodHistoryDto(string PeriodStart, int TargetMinutes, int CompletedMinutes, double ProgressPercent, bool IsCompleted);
 
 public record CreateGoalRequest(string ModuleKey, string Title, string PeriodType, int TargetMinutes);
 public record UpdateGoalRequest(string Title, string PeriodType, int TargetMinutes);

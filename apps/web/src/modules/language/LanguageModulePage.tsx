@@ -20,9 +20,11 @@ import { LanguageStudyTimer } from "./components/LanguageStudyTimer";
 import { WordModal } from "./components/WordModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
 export const LanguageModulePage: React.FC = () => {
   const [selectedLang, setSelectedLang] = useState<string>("en");
+  const [showGoals, setShowGoals] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
@@ -217,13 +219,14 @@ export const LanguageModulePage: React.FC = () => {
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Öğrenme alanı</p>
           <nav aria-label="Dil seçimi" className="mt-2 space-y-1">
             {profiles.map((p) => (
-              <button key={p.languageCode} onClick={() => setSelectedLang(p.languageCode)} aria-current={selectedLang === p.languageCode ? "page" : undefined}
+              <button key={p.languageCode} onClick={() => { setShowGoals(false); setSelectedLang(p.languageCode); }} aria-current={!showGoals && selectedLang === p.languageCode ? "page" : undefined}
                 className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors ${selectedLang === p.languageCode ? "border border-purple-500/20 bg-purple-500/10 font-semibold text-purple-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
                 <span>{p.flag}</span><span>{p.languageName}</span><span className="ml-auto text-[10px] text-zinc-500">{p.totalWords}</span>
               </button>
             ))}
             {profiles.length === 0 && <p className="px-3 py-2 text-xs text-zinc-500">Dil profili bulunamadı.</p>}
           </nav>
+          <ModuleGoalsSection moduleKey="language" selected={showGoals} onSelect={() => setShowGoals(open => !open)} />
           <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
             <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Bu dilde ilerleme</p>
             <div className="rounded-xl bg-zinc-950/70 p-3"><div className="flex items-center justify-between"><p className="text-[10px] text-zinc-500">Günlük hedef</p><Target className="h-3.5 w-3.5 text-purple-300" /></div><p className="mt-1 text-lg font-semibold text-zinc-100">{todayMinutes}<span className="ml-1 text-xs font-normal text-zinc-500">/ 10 dk</span></p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-purple-400" style={{ width: `${Math.min(100, todayMinutes * 10)}%` }} /></div></div>
@@ -235,6 +238,7 @@ export const LanguageModulePage: React.FC = () => {
           </div>
         </aside>
         <section aria-label="Kelime havuzu" className="min-h-0 min-w-0 space-y-4 xl:overflow-y-auto">
+      {showGoals ? <ModuleGoalsPanel moduleKey="language" /> : <>
       {isProfilesLoading ? <p role="status" className="py-12 text-center text-xs text-zinc-500">Dil alanları yükleniyor…</p> : !activeProfile ? <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 px-6 py-12 text-center"><Languages className="mx-auto h-8 w-8 text-purple-300" /><h3 className="mt-3 text-sm font-semibold text-zinc-100">Öğrenme alanınızı oluşturun</h3><p className="mx-auto mt-1 max-w-md text-xs leading-5 text-zinc-400">İngilizce, Japonca, Arapça veya öğrenmek istediğiniz başka bir dili ekleyin. Kelime kartları ve çalışma geçmişi her dil için ayrı tutulur.</p><button type="button" onClick={() => setIsLanguageModalOpen(true)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-xs font-semibold text-white hover:bg-purple-500"><Plus className="h-3.5 w-3.5" />İlk dili ekle</button></div> : <>
       <LanguageStudyTimer onComplete={async (activityType, durationMinutes) => {
         await recordStudySessionMutation.mutateAsync({ activityType, durationMinutes });
@@ -326,6 +330,7 @@ export const LanguageModulePage: React.FC = () => {
           ))}
         </div>
       )}
+      </>}
       </>}
         </section>
       </div>

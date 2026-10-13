@@ -25,6 +25,7 @@ import { SportsCalendarView } from "./components/SportsCalendarView";
 import { SportsYearHeatmap } from "./components/SportsYearHeatmap";
 import { toast } from "sonner";
 import { Calendar as CalendarViewIcon } from "lucide-react";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;
@@ -40,7 +41,7 @@ export const SportsModulePage: React.FC = () => {
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [trendMetric, setTrendMetric] = useState<"duration" | "sessions" | "distance" | "calories">("duration");
   const [branchMetric, setBranchMetric] = useState<"duration" | "sessions">("duration");
-  const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "yearly">("analytics");
+  const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "yearly" | "goals">("analytics");
   const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
   const [newSessionDate, setNewSessionDate] = useState<string | undefined>();
 
@@ -200,6 +201,7 @@ export const SportsModulePage: React.FC = () => {
               </button>
             ))}
           </nav>
+          <ModuleGoalsSection moduleKey="sports" selected={activeTab === "goals"} onSelect={() => setActiveTab("goals")} />
           {activeTab === "analytics" && <div className="mt-4 border-t border-zinc-800 pt-4">
             <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İnceleme aralığı</p>
             <div className="mt-2 space-y-1">
@@ -214,6 +216,7 @@ export const SportsModulePage: React.FC = () => {
           </div>}
         </aside>
         <section aria-label="Spor takibi içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
+      {activeTab === "goals" && <ModuleGoalsPanel moduleKey="sports" />}
 
       {/* Özet Metrik Kartları (Seçili Döneme Göre) */}
       {activeTab === "analytics" && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -262,7 +265,7 @@ export const SportsModulePage: React.FC = () => {
         </div>
       </div>}
 
-      {activeTab === "analytics" ? (
+      {activeTab === "goals" ? null : activeTab === "analytics" ? (
         <div className="space-y-6">
           {/* Dönemsel performans trendi */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">

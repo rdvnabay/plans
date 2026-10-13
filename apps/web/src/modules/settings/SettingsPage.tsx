@@ -7,7 +7,6 @@ import {
   FileJson,
   Palette,
   Bell,
-  Database,
   Check,
   Sun,
   Moon,
@@ -16,12 +15,12 @@ import {
 } from "lucide-react";
 import { apiClient } from "@personalhub/api-client";
 import { toast } from "sonner";
-import { useAppearance, type FontFamily, type FontSize, type ThemeMode } from "../../shared/AppearanceContext";
+import { useAppearance, type ContrastMode, type FontFamily, type FontSize, type LineSpacing, type ThemeMode } from "../../shared/AppearanceContext";
 import { useModulePreferences } from "../../shared/ModulePreferencesContext";
 import { Select } from "../../shared/ui";
 
 export function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<"modules" | "export" | "reminders" | "timezone" | "appearance" | "system">("modules");
+  const [activeTab, setActiveTab] = useState<"modules" | "export" | "reminders" | "timezone" | "appearance">("modules");
   const queryClient = useQueryClient();
   const { settings, updateSettings } = useAppearance();
   const { catalog, enabledKeys, setEnabled } = useModulePreferences();
@@ -104,7 +103,7 @@ export function SettingsPage() {
         <nav aria-label="Ayarlar sekmeleri" role="tablist" className="mt-2 flex gap-1 overflow-x-auto xl:flex-col">
           {([
             ["modules", "Modüllerim", Layers], ["export", "Yedekleme & dışa aktarma", Download], ["reminders", "Hatırlatıcılar", Bell],
-            ["timezone", "Saat dilimi", Settings], ["appearance", "Görünüm & okunabilirlik", Palette], ["system", "Altyapı & mimari", Database],
+            ["timezone", "Saat dilimi", Settings], ["appearance", "Görünüm & okunabilirlik", Palette],
           ] as const).map(([key, label, Icon]) => <button key={key} type="button" role="tab" id={`settings-tab-${key}`} aria-selected={activeTab === key} aria-controls="settings-panel"
             onClick={() => setActiveTab(key)} className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors xl:w-full ${activeTab === key ? "border border-teal-500/20 bg-teal-500/10 text-teal-100" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
             <Icon className={`h-4 w-4 ${activeTab === key ? "text-teal-400" : "text-zinc-500"}`} />{label}
@@ -133,7 +132,7 @@ export function SettingsPage() {
               </label>;
             })}
           </div>
-          <p className="mt-4 text-[11px] text-zinc-500">Genel Bakış, Hedefler ve Ayarlar çalışma alanının temel parçaları olduğu için her zaman açık kalır.</p>
+          <p className="mt-4 text-[11px] text-zinc-500">Genel Bakış ve Ayarlar çalışma alanının temel parçaları olduğu için her zaman açık kalır. Hedefleri ilgili modülün içinden yönetin.</p>
         </div>}
         {/* 1. Veri Dışa Aktarma Kartı */}
         {activeTab === "export" && <div id="settings-export" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
@@ -317,11 +316,12 @@ export function SettingsPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <fieldset>
                 <legend className="text-xs font-medium text-zinc-300 mb-2">Yazı boyutu</legend>
-                <div className="grid grid-cols-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-1">
+              <div className="grid grid-cols-4 rounded-lg border border-zinc-800 bg-zinc-950/40 p-1">
                   {([
                     { value: "small", label: "Küçük", sample: "A" },
                     { value: "medium", label: "Standart", sample: "A" },
                     { value: "large", label: "Büyük", sample: "A" },
+                  { value: "xlarge", label: "Çok büyük", sample: "A" },
                   ] as const).map(({ value, label, sample }) => {
                     const selected = settings.fontSize === value;
                     return (
@@ -330,10 +330,10 @@ export function SettingsPage() {
                         type="button"
                         aria-pressed={selected}
                         onClick={() => updateSettings({ fontSize: value as FontSize })}
-                        className={`rounded-md px-2 py-2 text-center transition-colors ${selected ? "bg-zinc-800 text-zinc-100 shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
+                        className={`rounded-md px-1 py-2 text-center transition-colors ${selected ? "bg-zinc-800 text-zinc-100 shadow-sm" : "text-zinc-400 hover:text-zinc-200"}`}
                       >
-                        <span className={`block font-semibold ${value === "small" ? "text-xs" : value === "large" ? "text-lg" : "text-sm"}`}>{sample}</span>
-                        <span className="mt-0.5 block text-[11px]">{label}</span>
+                        <span className={`block font-semibold ${value === "small" ? "text-xs" : value === "large" ? "text-lg" : value === "xlarge" ? "text-xl" : "text-sm"}`}>{sample}</span>
+                        <span className="mt-0.5 block text-[10px]">{label}</span>
                       </button>
                     );
                   })}
@@ -359,6 +359,59 @@ export function SettingsPage() {
               </div>
             </div>
 
+            <div className="grid gap-4 border-t border-zinc-800 pt-4 sm:grid-cols-2">
+              <fieldset>
+                <legend className="mb-2 text-xs font-medium text-zinc-300">Metin karşıtlığı</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ["standard", "Standart"],
+                    ["high", "Yüksek"],
+                  ] as const).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={settings.contrast === value}
+                      onClick={() => updateSettings({ contrast: value as ContrastMode })}
+                      className={`min-h-10 rounded-lg border px-3 text-xs transition-colors ${settings.contrast === value ? "border-teal-500/40 bg-teal-500/10 text-teal-100" : "border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:text-zinc-200"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="mb-2 text-xs font-medium text-zinc-300">Satır aralığı</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ["normal", "Standart"],
+                    ["relaxed", "Rahat"],
+                  ] as const).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={settings.lineSpacing === value}
+                      onClick={() => updateSettings({ lineSpacing: value as LineSpacing })}
+                      className={`min-h-10 rounded-lg border px-3 text-xs transition-colors ${settings.lineSpacing === value ? "border-teal-500/40 bg-teal-500/10 text-teal-100" : "border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:text-zinc-200"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950/30 p-3 sm:col-span-2">
+                <span>
+                  <span className="block text-xs font-medium text-zinc-200">Hareketleri azalt</span>
+                  <span className="mt-0.5 block text-[11px] text-zinc-500">Animasyon ve geçişleri en aza indirir.</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={settings.reduceMotion}
+                  onChange={(event) => updateSettings({ reduceMotion: event.target.checked })}
+                  className="h-4 w-4 accent-teal-500"
+                />
+              </label>
+            </div>
+
             <div className="rounded-lg border border-zinc-800/80 bg-zinc-950/30 p-3">
               <p className="text-sm font-medium text-zinc-100">Önizleme</p>
               <p className="mt-1 text-sm leading-relaxed text-zinc-400">
@@ -368,37 +421,6 @@ export function SettingsPage() {
           </div>
         </div>}
 
-        {/* 5. Sistem & Depolama Bilgisi */}
-        {activeTab === "system" && <div id="settings-system" className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <div className="flex items-center gap-2.5 mb-2">
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Database className="w-4 h-4" />
-            </div>
-            <h3 className="text-sm font-semibold text-white">Altyapı & Mimari</h3>
-          </div>
-          <p className="text-xs text-zinc-400 mb-4 leading-relaxed">
-            Sistem .NET 10 Clean Architecture mimarisi ve React 18 ile çalışır.
-          </p>
-
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between py-1 border-b border-zinc-800/80">
-              <span className="text-zinc-500">Backend Servisi:</span>
-              <span className="text-zinc-200 font-mono text-[11px]">ASP.NET Core 10</span>
-            </div>
-            <div className="flex items-center justify-between py-1 border-b border-zinc-800/80">
-              <span className="text-zinc-500">Mimari Prensip:</span>
-              <span className="text-zinc-200">Clean Architecture (DIP & SOLID)</span>
-            </div>
-            <div className="flex items-center justify-between py-1 border-b border-zinc-800/80">
-              <span className="text-zinc-500">Veritabanı:</span>
-              <span className="text-emerald-400 font-medium">Microsoft SQL Server 2025</span>
-            </div>
-            <div className="flex items-center justify-between py-1">
-              <span className="text-zinc-500">ORM / Veri Katmanı:</span>
-              <span className="text-teal-400 font-medium">EF Core 10 (SQL Repositories)</span>
-            </div>
-          </div>
-        </div>}
       </div>
       </section>
     </div>

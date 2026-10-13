@@ -6,7 +6,6 @@ import { toast } from "sonner";
 const STORAGE_KEY = "personalhub.enabled-modules";
 const defaultCatalog: AppModuleDefinition[] = [
   { key: "dashboard", name: "Genel Bakış", description: "Günlük ilerlemenizi tek ekranda görün.", route: "/", isCore: true, enabledByDefault: true },
-  { key: "goals", name: "Hedefler", description: "Kişisel hedeflerinizi ve ilerlemenizi takip edin.", route: "/goals", isCore: true, enabledByDefault: true },
   { key: "settings", name: "Ayarlar", description: "Uygulama ve modül tercihlerinizi yönetin.", route: "/settings", isCore: true, enabledByDefault: true },
   { key: "daily-flow", name: "Günlük Akış", description: "Gün içi planınızı ve modül kayıtlarınızı zaman çizelgesinde görün.", route: "/daily-flow", isCore: false, enabledByDefault: true },
   { key: "exams", name: "Sınav Hazırlık", description: "Ders, konu ve deneme performansınızı izleyin.", route: "/exams", isCore: false, enabledByDefault: true },
@@ -60,12 +59,12 @@ export function ModulePreferencesProvider({ children }: { children: React.ReactN
   });
 
   const enabledKeys = useMemo(() => {
-    const keys = guest ? guestKeys : data?.preferences.filter((item: AppModulePreference) => item.isEnabled).map((item: AppModulePreference) => item.key) ?? defaults;
+    const keys = guest ? guestKeys : data?.preferences.filter((item: AppModulePreference) => item.isEnabled && item.key !== "goals").map((item: AppModulePreference) => item.key) ?? defaults;
     const selected = new Set(keys);
     defaultCatalog.filter(module => module.isCore).forEach(module => selected.add(module.key));
     return selected;
   }, [data?.preferences, guest, guestKeys]);
-  const catalog = data?.catalog ?? defaultCatalog;
+  const catalog = (data?.catalog ?? defaultCatalog).filter(module => module.key !== "goals");
   const setEnabled = useCallback((key: string, enabled: boolean) => {
     const module = catalog.find(item => item.key === key);
     if (!module || module.isCore) return;

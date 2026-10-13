@@ -18,6 +18,7 @@ import { IslamStudyModal } from "./components/IslamStudyModal";
 import { PrayerTracker } from "./components/PrayerTracker";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { Input } from "../../shared/ui";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
 export const IslamModulePage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("prayer");
@@ -126,6 +127,7 @@ export const IslamModulePage: React.FC = () => {
             <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlimler</p>
             {categories.map((category) => <button key={category.categoryId} onClick={() => setSelectedCategory(category.categoryId)} aria-current={selectedCategory === category.categoryId ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === category.categoryId ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><span className="truncate">{category.categoryName}</span><span className="text-[10px] text-zinc-500">{category.topics.length}</span></button>)}
           </nav>
+          <ModuleGoalsSection moduleKey="islam" selected={selectedCategory === "__goals"} onSelect={() => setSelectedCategory("__goals")} />
           <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
             <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlerleme</p>
             <div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Mütalaa süresi</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary ? Math.round((summary.totalMinutes / 60) * 10) / 10 : 0} <span className="text-xs font-normal text-zinc-500">saat</span></p></div>
@@ -134,11 +136,12 @@ export const IslamModulePage: React.FC = () => {
           </div>
         </aside>
         <section aria-label="İslami gelişim içeriği" className="min-h-0 min-w-0 overflow-y-auto">
+      {selectedCategory === "__goals" && <ModuleGoalsPanel moduleKey="islam" />}
       {selectedCategory === "prayer" ? <PrayerTracker /> : null}
       {/* İlim Kategorileri ve Konuları */}
-      {selectedCategory !== "prayer" && isLoading ? (
+      {selectedCategory !== "prayer" && selectedCategory !== "__goals" && isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>
-      ) : selectedCategory !== "prayer" && selectedCurriculum ? (
+      ) : selectedCategory !== "prayer" && selectedCategory !== "__goals" && selectedCurriculum ? (
         <div className="grid grid-cols-1 gap-4">
           {[selectedCurriculum].map((cat) => {
             const isAdding = activeCategoryForAdd === cat.categoryId;
