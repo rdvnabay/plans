@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { CreateSportSessionPayload, SportSessionDto } from "@personalhub/api-client";
 import { X, Dumbbell, Calendar, Clock, Flame, Navigation, FileText } from "lucide-react";
 import { SportBranchIcon } from "./SportBranchIcon";
+import { DateInput, Input, TextArea } from "../../../shared/ui";
 
 interface SportSessionModalProps {
   onSaveSession: (data: CreateSportSessionPayload) => Promise<void>;
@@ -118,12 +119,13 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
                 <Calendar className="w-3 h-3 text-zinc-500" />
                 Tarih
               </label>
-              <input
-                type="date"
+              <DateInput
                 required
                 value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                accent="emerald"
+                controlSize="sm"
+                className="rounded-lg border-zinc-700/80 bg-zinc-800/80 text-xs"
               />
             </div>
 
@@ -132,7 +134,7 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
                 <Clock className="w-3 h-3 text-emerald-400" />
                 Süre (Dakika)
               </label>
-              <input
+              <Input
                 type="number"
                 min="1"
                 max="600"
@@ -140,7 +142,9 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(parseInt(e.target.value, 10) || 0)}
                 placeholder="Örn: 45"
-                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 font-semibold"
+                accent="emerald"
+                controlSize="sm"
+                className="rounded-lg border-zinc-700/80 bg-zinc-800/80 text-xs font-semibold"
               />
             </div>
           </div>
@@ -152,14 +156,16 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
                 <Navigation className="w-3 h-3 text-zinc-500" />
                 Mesafe (km) <span className="text-zinc-600 font-normal">(İsteğe bağlı)</span>
               </label>
-              <input
+              <Input
                 type="number"
                 step="0.01"
                 min="0"
                 value={distanceKm}
                 onChange={(e) => setDistanceKm(e.target.value)}
                 placeholder="Örn: 5.2"
-                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                accent="emerald"
+                controlSize="sm"
+                className="rounded-lg border-zinc-700/80 bg-zinc-800/80 text-xs"
               />
             </div>
 
@@ -168,13 +174,15 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
                 <Flame className="w-3 h-3 text-amber-500" />
                 Yakılan Kalori (kcal) <span className="text-zinc-600 font-normal">(İsteğe bağlı)</span>
               </label>
-              <input
+              <Input
                 type="number"
                 min="0"
                 value={caloriesBurned}
                 onChange={(e) => setCaloriesBurned(e.target.value)}
                 placeholder="Örn: 350"
-                className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                accent="emerald"
+                controlSize="sm"
+                className="rounded-lg border-zinc-700/80 bg-zinc-800/80 text-xs"
               />
             </div>
           </div>
@@ -185,12 +193,13 @@ export const SportSessionModal: React.FC<SportSessionModalProps> = ({
               <FileText className="w-3 h-3 text-zinc-500" />
               Antrenman Notu <span className="text-zinc-600 font-normal">(İsteğe bağlı)</span>
             </label>
-            <textarea
+            <TextArea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Antrenman yoğunluğu, setler veya parkur bilgisi..."
               rows={2}
-              className="w-full bg-zinc-800/80 border border-zinc-700/80 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+              accent="emerald"
+              className="min-h-16 resize-none rounded-lg border-zinc-700/80 bg-zinc-800/80 text-xs"
             />
           </div>
 

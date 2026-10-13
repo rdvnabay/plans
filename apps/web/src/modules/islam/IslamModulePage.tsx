@@ -17,6 +17,7 @@ import {
 import { IslamStudyModal } from "./components/IslamStudyModal";
 import { PrayerTracker } from "./components/PrayerTracker";
 import { confirmWithToast } from "../../shared/confirmWithToast";
+import { Input } from "../../shared/ui";
 
 export const IslamModulePage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("prayer");
@@ -172,12 +173,14 @@ export const IslamModulePage: React.FC = () => {
                   {/* Hızlı Konu Ekleme */}
                   {isAdding && (
                     <div className="p-3 bg-zinc-950/50 border-b border-zinc-800 flex items-center gap-2">
-                      <input
+                      <Input
                         type="text"
                         placeholder="Yeni ilim konusu..."
                         value={topicTitleInput}
                         onChange={(e) => setTopicTitleInput(e.target.value)}
-                        className="flex-1 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"
+                        accent="pink"
+                        controlSize="sm"
+                        className="flex-1 rounded-lg border-zinc-700 bg-zinc-900 text-xs"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && topicTitleInput.trim()) {
@@ -300,11 +303,13 @@ export const IslamModulePage: React.FC = () => {
 
             <div>
               <label className="text-xs text-zinc-400 block mb-1">Konu Başlığı</label>
-              <input
+              <Input
                 type="text"
                 value={topicTitleInput}
                 onChange={(e) => setTopicTitleInput(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"
+                accent="pink"
+                controlSize="sm"
+                className="rounded-lg bg-zinc-950 text-xs"
                 autoFocus
               />
             </div>

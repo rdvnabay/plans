@@ -36,6 +36,7 @@ import { StudyTimerModal } from "./components/StudyTimerModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { ExamYearActivityHeatmap } from "./components/ExamYearActivityHeatmap";
+import { DateInput, Input } from "../../shared/ui";
 
 function localDateAtNoonToUtc(dateKey: string, timeZoneId: string): string {
   const [year = 1970, month = 1, day = 1] = dateKey.split("-").map(Number);
@@ -436,10 +437,10 @@ export const ExamModulePage: React.FC = () => {
               <p className="mt-1 px-1 text-[10px] text-zinc-500">{selectedExam.toUpperCase()} için kişisel hedefiniz</p>
             </div>
             <label className="block text-[11px] text-zinc-400">Hedef net
-              <input type="number" min="0" max="1000" step="0.01" value={targetNetInput} onChange={(event) => setTargetNetInput(event.target.value)} placeholder="Örn. 95" className="mt-1 min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" />
+              <Input type="number" min="0" max="1000" step="0.01" value={targetNetInput} onChange={(event) => setTargetNetInput(event.target.value)} placeholder="Örn. 95" accent="amber" controlSize="sm" className="mt-1 rounded-lg bg-zinc-950 text-xs" />
             </label>
             <label className="block text-[11px] text-zinc-400">Sınav tarihi
-              <input type="date" value={examDateInput} onChange={(event) => setExamDateInput(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" />
+              <DateInput value={examDateInput} onChange={(event) => setExamDateInput(event.target.value)} accent="amber" controlSize="sm" className="mt-1 rounded-lg bg-zinc-950 text-xs" />
             </label>
             <button type="submit" disabled={saveExamPreparationMutation.isPending} className="min-h-10 w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-50">Hedefi kaydet</button>
             <div aria-live="polite" className="space-y-1 rounded-lg bg-zinc-950/70 p-3 text-[11px]">
@@ -577,12 +578,13 @@ export const ExamModulePage: React.FC = () => {
                 <h3 className="text-sm font-semibold text-white">Günlük Soru Takibi</h3>
                 <p className="mt-1 text-xs text-zinc-500">Seçilen tarihte ders ve konu bazında tamamlanan çalışmalar.</p>
               </div>
-              <input
+              <DateInput
                 aria-label="Günlük çalışma tarihi"
-                type="date"
                 value={selectedStudyDate}
                 onChange={(event) => setSelectedStudyDate(event.target.value)}
-                className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-200 focus:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                accent="amber"
+                controlSize="sm"
+                className="rounded-lg border-zinc-700 bg-zinc-950 text-xs"
               />
             </div>
 

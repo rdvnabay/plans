@@ -18,6 +18,7 @@ import { apiClient } from "@personalhub/api-client";
 import { toast } from "sonner";
 import { useAppearance, type FontFamily, type FontSize, type ThemeMode } from "../../shared/AppearanceContext";
 import { useModulePreferences } from "../../shared/ModulePreferencesContext";
+import { Select } from "../../shared/ui";
 
 export function SettingsPage() {
   const [activeTab, setActiveTab] = useState<"modules" | "export" | "reminders" | "timezone" | "appearance" | "system">("modules");
@@ -150,10 +151,12 @@ export function SettingsPage() {
             <div className="space-y-3 mb-5">
               <div>
                 <label className="text-[11px] font-medium text-zinc-400 block mb-1">Modül Filtresi</label>
-                <select
+                <Select
                   value={selectedModule}
                   onChange={(e) => setSelectedModule(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-800/80 border border-zinc-700/80 text-white text-xs focus:outline-none focus:border-teal-500"
+                  accent="teal"
+                  controlSize="sm"
+                  className="rounded-lg bg-zinc-800/80 border-zinc-700/80 text-xs"
                 >
                   <option value="">Tüm Modüller (Genel Yedek)</option>
                   <option value="exam">Sınav Hazırlık</option>
@@ -162,7 +165,7 @@ export function SettingsPage() {
                   <option value="sports">Spor Takibi</option>
                   <option value="islam">İslami Gelişim</option>
                   <option value="tech">Yazılım & YZ</option>
-                </select>
+                </Select>
               </div>
 
               <div className="p-3 bg-zinc-800/40 rounded-lg border border-zinc-800 text-[11px] text-zinc-400 flex items-center justify-between">
@@ -245,12 +248,13 @@ export function SettingsPage() {
           </div>
           <p className="text-xs text-zinc-400 mb-4 leading-relaxed">Günlük ve haftalık ilerleme, bu saat dilimine göre hesaplanır.</p>
           <label htmlFor="time-zone" className="mb-1.5 block text-xs font-medium text-zinc-300">Hesap saat dilimi</label>
-          <select
+          <Select
             id="time-zone"
             value={preferences?.timeZoneId ?? "Europe/Istanbul"}
             disabled={!preferences || timeZoneMutation.isPending || apiClient.isGuestSession()}
             onChange={event => timeZoneMutation.mutate(event.target.value)}
-            className="w-full rounded-lg border border-zinc-800 bg-zinc-950/40 px-3 py-2.5 text-sm text-zinc-100 focus:border-teal-500 focus:outline-none disabled:opacity-60"
+            accent="teal"
+            className="rounded-lg bg-zinc-950/40 text-sm disabled:opacity-60"
           >
             <option value="Europe/Istanbul">İstanbul (UTC+03:00)</option>
             <option value="UTC">UTC</option>
@@ -258,7 +262,7 @@ export function SettingsPage() {
             <option value="Europe/Berlin">Berlin</option>
             <option value="America/New_York">New York</option>
             <option value="Asia/Tokyo">Tokyo</option>
-          </select>
+          </Select>
           {apiClient.isGuestSession() && <p className="mt-2 text-[11px] text-zinc-500">Misafir oturumunda bu tercih salt okunurdur.</p>}
         </div>}
 
@@ -340,16 +344,17 @@ export function SettingsPage() {
                 <label htmlFor="font-family" className="mb-2 block text-xs font-medium text-zinc-300">Yazı tipi</label>
                 <div className="relative">
                   <Type className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-                  <select
+                  <Select
                     id="font-family"
                     value={settings.fontFamily}
                     onChange={(event) => updateSettings({ fontFamily: event.target.value as FontFamily })}
-                    className="w-full appearance-none rounded-lg border border-zinc-800 bg-zinc-950/40 py-2.5 pl-9 pr-3 text-sm text-zinc-100 focus:border-teal-500 focus:outline-none"
+                    accent="teal"
+                    className="appearance-none rounded-lg bg-zinc-950/40 py-2.5 pl-9 pr-3 text-sm"
                   >
                     <option value="inter">Inter — modern ve sade</option>
                     <option value="system">Sistem yazı tipi</option>
                     <option value="serif">Serif — klasik</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
             </div>

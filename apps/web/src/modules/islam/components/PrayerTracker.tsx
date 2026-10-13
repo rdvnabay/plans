@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, LoaderCircle, Moon, Sun } from "lucide-react";
+import { CalendarDays, Check, LoaderCircle, Moon, Sun } from "lucide-react";
 import { apiClient, ApiRequestError, PrayerTrackingDayDto, UpsertPrayerTrackingPayload } from "@personalhub/api-client";
 import { toast } from "sonner";
+import { CalendarGrid, CalendarNavigation, DateInput } from "../../../shared/ui";
 
 type PrayerPeriod = "daily" | "weekly" | "monthly" | "yearly";
 type PrayerField = keyof Omit<PrayerTrackingDayDto, "date" | "updatedAt">;
@@ -167,11 +168,9 @@ export const PrayerTracker: React.FC = () => {
           <div role="group" aria-label="Namaz takibi dönemi" className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-1">
             {PERIODS.map((item) => <button key={item.key} type="button" onClick={() => setPeriod(item.key)} aria-pressed={period === item.key} className={`min-h-9 rounded-md px-2.5 text-[11px] ${period === item.key ? "bg-pink-500/15 font-semibold text-pink-200" : "text-zinc-400 hover:text-white"}`}>{item.label}</button>)}
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
-            <button type="button" aria-label="Önceki dönem" onClick={() => setSelectedDate((date) => shiftDate(date, period, -1))} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"><ChevronLeft className="h-4 w-4" /></button>
-            <label className="flex items-center gap-2 px-1 text-xs text-zinc-200"><span className="max-w-36 truncate capitalize">{header}</span><input type="date" aria-label="Takip tarihi" value={selectedDate} onChange={(event) => event.target.value && setSelectedDate(event.target.value)} className="h-8 w-8 cursor-pointer opacity-70" /></label>
-            <button type="button" aria-label="Sonraki dönem" onClick={() => setSelectedDate((date) => shiftDate(date, period, 1))} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"><ChevronRight className="h-4 w-4" /></button>
-          </div>
+          <CalendarNavigation accent="pink" title={header} onPrevious={() => setSelectedDate((date) => shiftDate(date, period, -1))} onNext={() => setSelectedDate((date) => shiftDate(date, period, 1))}>
+            <DateInput aria-label="Takip tarihi" value={selectedDate} onChange={(event) => event.target.value && setSelectedDate(event.target.value)} controlSize="sm" className="h-8 w-8 cursor-pointer rounded-md border-0 bg-transparent p-0 opacity-70" />
+          </CalendarNavigation>
         </div>
       </header>
 
@@ -185,7 +184,7 @@ export const PrayerTracker: React.FC = () => {
           : period === "monthly" ? <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(19rem,0.8fr)]">
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-2"><div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3"><p className="text-[10px] text-zinc-500">Takip edilen gün</p><p className="mt-1 text-sm font-semibold text-zinc-100">{trackingQuery.data?.filter((day) => completedCount(day) > 0).length ?? 0}</p></div><div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3"><p className="text-[10px] text-zinc-500">İşaretlenen bölüm</p><p className="mt-1 text-sm font-semibold text-zinc-100">{trackingQuery.data?.reduce((sum, day) => sum + completedCount(day), 0) ?? 0}</p></div><div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3"><p className="text-[10px] text-zinc-500">Günlük ortalama</p><p className="mt-1 text-sm font-semibold text-zinc-100">{Math.round(((trackingQuery.data?.reduce((sum, day) => sum + completedCount(day), 0) ?? 0) / (new Date(Date.UTC(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)), 0)).getUTCDate() * TOTAL_PARTS)) * 100)}%</p></div></div>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 sm:p-4"><div className="mb-2 grid grid-cols-7 gap-1">{WEEKDAYS.map((weekday) => <span key={weekday} className="py-2 text-center text-[10px] font-medium text-zinc-500">{weekday}</span>)}</div><div className="grid grid-cols-7 gap-1.5">{daysForMonth(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)) - 1).map((date, index) => date ? renderDayButton(date) : <span key={`blank-${index}`} />)}</div><div className="mt-3 flex flex-wrap gap-3 border-t border-zinc-800 pt-3 text-[10px] text-zinc-500"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" />Kısmi takip</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />Tüm bölümler</span></div></div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 sm:p-4"><CalendarGrid weekdays={WEEKDAYS} weekdayClassName="py-2">{daysForMonth(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)) - 1).map((date, index) => date ? renderDayButton(date) : <span key={`blank-${index}`} />)}</CalendarGrid><div className="mt-3 flex flex-wrap gap-3 border-t border-zinc-800 pt-3 text-[10px] text-zinc-500"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" />Kısmi takip</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />Tüm bölümler</span></div></div>
             </div>
             {renderSelectedDayDetails()}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { apiClient } from "@personalhub/api-client";
+import { Input } from "./ui";
 import { LockKeyhole, Mail, Sparkles } from "lucide-react";
 
 type AuthPageProps = {
@@ -76,13 +77,13 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             E-posta
             <span className="relative block">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-              <input
+              <Input
                 autoComplete="email"
                 type="email"
                 required
                 value={email}
                 onChange={event => setEmail(event.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-10 py-2.5 text-sm text-white outline-none transition focus:border-teal-500"
+                className="rounded-lg border-zinc-700 bg-zinc-950 px-10 text-sm"
               />
             </span>
           </label>
@@ -91,14 +92,14 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             Parola
             <span className="relative block">
               <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-              <input
+              <Input
                 autoComplete={isRegistering ? "new-password" : "current-password"}
                 type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={event => setPassword(event.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-10 py-2.5 text-sm text-white outline-none transition focus:border-teal-500"
+                className="rounded-lg border-zinc-700 bg-zinc-950 px-10 text-sm"
               />
             </span>
           </label>
@@ -106,14 +107,14 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           {isRegistering && (
             <label className="block space-y-1.5 text-xs font-medium text-zinc-300">
               Parolayı doğrula
-              <input
+              <Input
                 autoComplete="new-password"
                 type="password"
                 required
                 minLength={6}
                 value={confirmPassword}
                 onChange={event => setConfirmPassword(event.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white outline-none transition focus:border-teal-500"
+                className="rounded-lg border-zinc-700 bg-zinc-950 text-sm"
               />
             </label>
           )}

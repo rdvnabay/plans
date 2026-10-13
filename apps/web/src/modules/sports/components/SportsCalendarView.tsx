@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient, SportSessionDto } from "@personalhub/api-client";
 import {
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Navigation,
   Flame,
@@ -15,6 +13,7 @@ import {
 } from "lucide-react";
 import { confirmWithToast } from "../../../shared/confirmWithToast";
 import { SportBranchIcon } from "./SportBranchIcon";
+import { CalendarGrid, CalendarNavigation } from "../../../shared/ui";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;
@@ -117,16 +116,14 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
             <CalendarIcon className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">
-              {MONTH_NAMES[currentMonth - 1]} {currentYear}
-            </h3>
+            <h3 className="text-base font-semibold text-white">Spor takvimi</h3>
             <p className="text-xs text-zinc-400">
-              Aylık spor takvimi ve antrenman yoğunluğu
+              Aylık antrenman yoğunluğu ve günlük kayıtlar
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Ay Özeti Rozetleri */}
           <div className="hidden md:flex items-center gap-3 text-xs bg-zinc-800/60 border border-zinc-700/60 px-3 py-1.5 rounded-lg">
             <span className="text-zinc-300">
@@ -155,32 +152,9 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
           </div>
 
           {/* İleri / Geri Ay Butonları */}
-          <div className="flex items-center gap-1 bg-zinc-800/80 rounded-lg p-0.5 border border-zinc-700">
-            <button
-              onClick={handlePrevMonth}
-              className="p-1 rounded text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors"
-              title="Önceki Ay"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                setCurrentYear(today.getFullYear());
-                setCurrentMonth(today.getMonth() + 1);
-                onSelectDate(null);
-              }}
-              className="px-2 py-0.5 text-xs text-zinc-300 hover:text-white font-medium"
-            >
-              Bugün
-            </button>
-            <button
-              onClick={handleNextMonth}
-              className="p-1 rounded text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors"
-              title="Sonraki Ay"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+          <CalendarNavigation accent="emerald" title={`${MONTH_NAMES[currentMonth - 1]} ${currentYear}`} onPrevious={handlePrevMonth} onNext={handleNextMonth}>
+            <button type="button" onClick={() => { setCurrentYear(today.getFullYear()); setCurrentMonth(today.getMonth() + 1); onSelectDate(null); }} className="min-h-9 shrink-0 rounded-md px-2 text-[11px] font-medium text-emerald-200 hover:bg-emerald-500/10">Bugün</button>
+          </CalendarNavigation>
         </div>
       </div>
 
@@ -193,16 +167,7 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
           </p>
         )}
         {/* Gün İsimleri Başlıkları */}
-        <div className="grid grid-cols-7 gap-1.5 mb-2 text-center">
-          {WEEK_DAYS.map((wd) => (
-            <div key={wd} className="text-xs font-semibold text-zinc-500 py-1 uppercase tracking-wider">
-              {wd}
-            </div>
-          ))}
-        </div>
-
-        {/* Gün Hücreleri */}
-        <div className="grid grid-cols-7 gap-1.5">
+        <CalendarGrid weekdays={WEEK_DAYS} weekdayClassName="py-1 text-xs uppercase tracking-wider" className="space-y-0">
           {/* Ay başı boşlukları */}
           {Array.from({ length: startOffset }).map((_, i) => (
             <div key={`empty-${i}`} className="h-20 sm:h-24 bg-zinc-900/30 rounded-lg border border-transparent opacity-30" />
@@ -281,7 +246,7 @@ export const SportsCalendarView: React.FC<SportsCalendarViewProps> = ({
               </button>
             );
           })}
-        </div>
+        </CalendarGrid>
       </div>
 
       {/* Seçilen gün bilgileri takvimin yanında görünür. */}

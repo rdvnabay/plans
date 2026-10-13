@@ -18,6 +18,7 @@ import { BookModal } from "./components/BookModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { parseBookCategories } from "./categoryUtils";
+import { Input } from "../../shared/ui";
 
 export const LibraryModulePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -220,7 +221,7 @@ export const LibraryModulePage: React.FC = () => {
           ) : <>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-            <input type="text" placeholder="Kitap veya yazar ara..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-zinc-900/80 border border-zinc-800 rounded-lg pl-9 pr-3 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+            <Input type="text" placeholder="Kitap veya yazar ara..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} accent="indigo" controlSize="sm" className="rounded-lg bg-zinc-900/80 pl-9 pr-3" />
           </div>
       {/* Kitap Listesi */}
       {isLoading ? (
