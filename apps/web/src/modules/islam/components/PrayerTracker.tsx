@@ -133,32 +133,32 @@ export const PrayerTracker: React.FC = () => {
   };
 
   const renderSelectedDayDetails = () => (
-    <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 sm:p-4">
+    <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/40 p-2.5">
       <div className="flex items-center justify-between gap-2"><div><h4 className="text-xs font-semibold capitalize text-zinc-100">{formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</h4><p className="mt-1 text-[10px] text-zinc-500">{doneCount}/{TOTAL_PARTS} bölüm işaretli</p></div><span className="rounded-full bg-pink-500/10 px-2.5 py-1 text-[10px] font-medium text-pink-200">{Math.round(doneCount / TOTAL_PARTS * 100)}%</span></div>
       {trackingQuery.isLoading && <p role="status" className="text-[11px] text-zinc-500">Günlük kayıt yükleniyor…</p>}
       <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-pink-400 transition-[width]" style={{ width: `${doneCount / TOTAL_PARTS * 100}%` }} /></div>
-      {trackingQuery.isError ? <div role="alert" className="rounded-lg border border-red-900/50 bg-red-950/20 p-4 text-center text-xs text-red-300"><p>{getLoadErrorMessage(trackingQuery.error)}</p><button type="button" onClick={retryLoading} className="mt-2 rounded-md border border-red-800/60 px-3 py-1.5 text-red-200 hover:bg-red-900/30">Yeniden dene</button></div> : <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        {PRAYERS.map((prayer, index) => <article key={prayer.label} className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3"><div className="mb-2 flex items-center gap-2 text-xs font-semibold text-zinc-100">{index < 2 ? <Sun className="h-3.5 w-3.5 text-amber-300" /> : <Moon className="h-3.5 w-3.5 text-indigo-300" />}{prayer.label}</div><div className="space-y-1.5">{prayer.parts.map((part) => {
+      {trackingQuery.isError ? <div role="alert" className="rounded-lg border border-red-900/50 bg-red-950/20 p-4 text-center text-xs text-red-300"><p>{getLoadErrorMessage(trackingQuery.error)}</p><button type="button" onClick={retryLoading} className="mt-2 rounded-md border border-red-800/60 px-3 py-1.5 text-red-200 hover:bg-red-900/30">Yeniden dene</button></div> : <div className="grid grid-cols-2 gap-2">
+        {PRAYERS.map((prayer, index) => <article key={prayer.label} className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-2"><div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-zinc-100">{index < 2 ? <Sun className="h-3 w-3 text-amber-300" /> : <Moon className="h-3 w-3 text-indigo-300" />}{prayer.label}</div><div className="space-y-1">{prayer.parts.map((part) => {
           const checked = selectedDay?.[part.field] ?? false;
-          return <label key={part.field} className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 transition-colors ${checked ? "border-emerald-500/25 bg-emerald-500/5" : "border-zinc-800/80 bg-zinc-950/50 hover:border-zinc-700"}`}><input type="checkbox" checked={checked} disabled={trackingQuery.isLoading || saveMutation.isPending} onChange={(event) => saveField(part.field, event.target.checked)} className="peer sr-only" /><span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked ? "border-emerald-400 bg-emerald-500 text-white" : "border-zinc-600 bg-zinc-900"}`}>{checked && <Check className="h-3 w-3" />}</span><span className={`min-w-0 flex-1 text-[11px] ${checked ? "text-emerald-100" : "text-zinc-300"}`}>{part.title}<span className="ml-1 text-[10px] text-zinc-500">{part.rakah} rekât</span></span><span className="text-[9px] text-zinc-500">{checked ? "Tamam" : "İşaretle"}</span></label>;
+          return <label key={part.field} className={`flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md border px-1.5 transition-colors ${checked ? "border-emerald-500/25 bg-emerald-500/5" : "border-zinc-800/80 bg-zinc-950/50 hover:border-zinc-700"}`}><input type="checkbox" checked={checked} disabled={trackingQuery.isLoading || saveMutation.isPending} onChange={(event) => saveField(part.field, event.target.checked)} className="peer sr-only" /><span aria-hidden="true" className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${checked ? "border-emerald-400 bg-emerald-500 text-white" : "border-zinc-600 bg-zinc-900"}`}>{checked && <Check className="h-2.5 w-2.5" />}</span><span className={`min-w-0 flex-1 text-[10px] leading-tight ${checked ? "text-emerald-100" : "text-zinc-300"}`}>{part.title}<span className="ml-1 whitespace-nowrap text-[9px] text-zinc-500">{part.rakah}r</span></span></label>;
         })}</div></article>)}
       </div>}
       {saveMutation.isPending && <p role="status" className="text-[10px] text-zinc-500">Kaydediliyor…</p>}
     </div>
   );
 
-  const renderDayButton = (date: string, compact = false) => {
+  const renderDayButton = (date: string, compact = false, onSelect?: () => void) => {
     const count = completedCount(daysByDate.get(date));
     const active = date === selectedDate;
-    return <button key={date} type="button" onClick={() => setSelectedDate(date)} aria-pressed={active} aria-label={`${formatDate(date, { weekday: "long", day: "numeric", month: "long" })}: ${count}/${TOTAL_PARTS} işaretli`} className={`flex min-h-12 flex-col items-center justify-center rounded-lg border px-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${active ? "border-pink-400 bg-pink-500/15 text-pink-100" : count === TOTAL_PARTS ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : count > 0 ? "border-amber-500/20 bg-amber-500/5 text-amber-100" : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700"}`}>
+    return <button key={date} type="button" onClick={() => { setSelectedDate(date); onSelect?.(); }} aria-pressed={active} aria-label={`${formatDate(date, { weekday: "long", day: "numeric", month: "long" })}: ${count}/${TOTAL_PARTS} işaretli`} className={`flex ${compact ? "min-h-6 rounded-sm" : "min-h-12 rounded-lg"} flex-col items-center justify-center border px-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${active ? "border-pink-400 bg-pink-500/15 text-pink-100" : count === TOTAL_PARTS ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : count > 0 ? "border-amber-500/20 bg-amber-500/5 text-amber-100" : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700"}`}>
       <span className={compact ? "text-[10px]" : "text-xs"}>{Number(date.slice(-2))}</span>
       <span className="text-[9px] opacity-70">{count}/{TOTAL_PARTS}</span>
     </button>;
   };
 
   return (
-      <section aria-labelledby="prayer-tracker-title" className="mb-5 space-y-4 rounded-2xl border border-pink-500/15 bg-zinc-900/80 p-4 sm:p-5">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <section aria-labelledby="prayer-tracker-title" className="space-y-3 rounded-2xl border border-pink-500/15 bg-zinc-900/80 p-3">
+      <header className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <span className="rounded-xl border border-pink-500/20 bg-pink-500/10 p-2.5 text-pink-300"><Moon className="h-5 w-5" /></span>
           <div><h3 id="prayer-tracker-title" className="text-sm font-semibold text-white">Namaz Takibi</h3><p className="mt-0.5 text-xs text-zinc-500">Beş vakit için sünnet ve farzları kişisel olarak işaretleyin.</p></div>
@@ -178,9 +178,9 @@ export const PrayerTracker: React.FC = () => {
       {period !== "daily" && <div className="space-y-2">
         {trackingQuery.isLoading ? <div role="status" className="flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-500"><LoaderCircle className="h-4 w-4 animate-spin" />Takvim yükleniyor…</div>
           : trackingQuery.isError ? <div role="alert" className="rounded-lg border border-red-900/50 bg-red-950/20 p-4 text-center text-xs text-red-300"><p>{getLoadErrorMessage(trackingQuery.error)}</p><button type="button" onClick={retryLoading} className="mt-2 rounded-md border border-red-800/60 px-3 py-1.5 text-red-200 hover:bg-red-900/30">Yeniden dene</button></div>
-          : period === "yearly" ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{MONTHS.map((month, monthIndex) => {
+          : period === "yearly" ? <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">{MONTHS.map((month, monthIndex) => {
             const days = daysForMonth(Number(selectedDate.slice(0, 4)), monthIndex);
-            return <div key={month} className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3"><h4 className="mb-2 text-xs font-semibold text-zinc-300">{month}</h4><div className="mb-1 grid grid-cols-7 gap-1">{WEEKDAYS.map((weekday) => <span key={weekday} className="text-center text-[9px] text-zinc-600">{weekday.slice(0, 1)}</span>)}</div><div className="grid grid-cols-7 gap-1">{days.map((date, index) => date ? renderDayButton(date, true) : <span key={`blank-${monthIndex}-${index}`} />)}</div></div>;
+            return <div key={month} className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-1.5"><h4 className="mb-1 text-[10px] font-semibold text-zinc-300">{month}</h4><div className="mb-0.5 grid grid-cols-7 gap-0.5">{WEEKDAYS.map((weekday) => <span key={weekday} className="text-center text-[8px] text-zinc-600">{weekday.slice(0, 1)}</span>)}</div><div className="grid grid-cols-7 gap-0.5">{days.map((date, index) => date ? renderDayButton(date, true, () => setPeriod("daily")) : <span key={`blank-${monthIndex}-${index}`} />)}</div></div>;
           })}</div>
           : period === "monthly" ? <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(19rem,0.8fr)]">
             <div className="space-y-3">
@@ -192,7 +192,7 @@ export const PrayerTracker: React.FC = () => {
           : <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3"><div className="mb-2 grid grid-cols-7 gap-1">{WEEKDAYS.map((weekday) => <span key={weekday} className="py-1 text-center text-[10px] text-zinc-500">{weekday}</span>)}</div><div className="grid grid-cols-7 gap-1">{Array.from({ length: 7 }, (_, index) => dateKey(new Date(Date.parse(`${range.from}T00:00:00Z`) + index * 86_400_000))).map((date) => renderDayButton(date))}</div></div>}
       </div>}
 
-      {period !== "monthly" && renderSelectedDayDetails()}
+      {(period === "daily" || period === "weekly") && renderSelectedDayDetails()}
       <div className="flex items-center justify-between gap-3 text-[10px] text-zinc-500"><span><CalendarDays className="mr-1 inline h-3.5 w-3.5" />Seçilen günlere dokunarak geçmiş kayıtları düzenleyebilirsiniz.</span>{saveMutation.isPending && <span role="status">Kaydediliyor…</span>}</div>
     </section>
   );

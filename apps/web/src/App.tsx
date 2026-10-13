@@ -11,6 +11,7 @@ import {
   Languages,
   Code2,
   ChevronRight,
+  ChevronDown,
   Target,
   Settings,
   Wallet,
@@ -42,6 +43,7 @@ export default function App() {
   const queryClient = useQueryClient();
   const [isAuthenticated, setIsAuthenticated] = useState(() => apiClient.isAuthenticated());
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [collapsedNavGroups, setCollapsedNavGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => setIsMobileNavOpen(false), [location.pathname]);
 
@@ -66,8 +68,15 @@ export default function App() {
 
   const icons = { dashboard: LayoutDashboard, "daily-flow": CalendarDays, goals: Target, settings: Settings, exams: GraduationCap, library: BookOpen, language: Languages, sports: Dumbbell, budget: Wallet, islam: Moon, tech: Code2 };
   const navItems = useMemo(() => catalog.filter(item => enabledKeys.has(item.key))
-    .map(item => ({ ...item, path: item.route, label: item.key === "settings" ? "Ayarlar & Dışa Aktar" : item.name, icon: icons[item.key as keyof typeof icons] }))
-    .sort((a, b) => Number(a.key === "settings") - Number(b.key === "settings")), [catalog, enabledKeys]);
+    .map(item => ({ ...item, path: item.route, label: item.key === "settings" ? "Ayarlar & Dışa Aktar" : item.name, icon: icons[item.key as keyof typeof icons] })), [catalog, enabledKeys]);
+  const navGroups = [
+    { key: "overview", title: "Genel", itemKeys: ["dashboard", "daily-flow", "goals"] },
+    { key: "growth", title: "Öğrenme & Gelişim", itemKeys: ["exams", "library", "language", "islam", "tech"] },
+    { key: "life", title: "Yaşam", itemKeys: ["sports", "budget"] },
+  ];
+  const groupedNavKeys = new Set(navGroups.flatMap(group => group.itemKeys));
+  const otherNavItems = navItems.filter(item => item.key !== "settings" && !groupedNavKeys.has(item.key));
+  const settingsItem = navItems.find(item => item.key === "settings");
 
   const isModuleEnabled = (key: string) => enabledKeys.has(key);
 
@@ -79,8 +88,8 @@ export default function App() {
     <div className="flex h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-100 antialiased font-sans">
       {isMobileNavOpen && <button type="button" aria-label="Menüyü kapat" onClick={() => setIsMobileNavOpen(false)} className="fixed inset-0 z-20 bg-black/60 lg:hidden" />}
       {/* Sol Sidebar */}
-      <aside className={`${isMobileNavOpen ? "fixed inset-y-0 left-0 z-30 flex w-60" : "hidden"} flex-col justify-between border-r border-zinc-800/80 bg-zinc-900/50 shrink-0 lg:static lg:z-auto lg:flex lg:w-60`}>
-        <div>
+      <aside className={`${isMobileNavOpen ? "fixed inset-y-0 left-0 z-30 flex w-60" : "hidden"} min-h-0 flex-col border-r border-zinc-800/80 bg-zinc-900/50 shrink-0 lg:static lg:z-auto lg:flex lg:w-60`}>
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* Logo / Marka */}
           <div className="h-14 px-5 border-b border-zinc-800/80 flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
@@ -100,37 +109,47 @@ export default function App() {
           </div>
 
           {/* Menü Öğeleri */}
-          <nav className="p-3 space-y-1">
-            <span className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase px-3 py-1.5 block">
-              Modüller
-            </span>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setIsMobileNavOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                    isActive
-                      ? "bg-zinc-800 text-white font-semibold shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-teal-400" : "text-zinc-500"}`} />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
+          <nav aria-label="Ana menü" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+            {navGroups.map(group => {
+              const groupItems = navItems.filter(item => group.itemKeys.includes(item.key));
+              if (groupItems.length === 0) return null;
+              const isCollapsed = collapsedNavGroups[group.key] ?? false;
+              return <section key={group.key} aria-label={group.title}>
+                <button type="button" aria-expanded={!isCollapsed} onClick={() => setCollapsedNavGroups(current => ({ ...current, [group.key]: !isCollapsed }))}
+                  className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300">
+                  <span>{group.title}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                </button>
+                {!isCollapsed && <div className="mt-1 space-y-1">{groupItems.map(item => {
+                  const Icon = item.icon;
+                  const isActive = location.pathname === item.path;
+                  return <NavLink key={item.path} to={item.path} onClick={() => setIsMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${isActive ? "bg-zinc-800 font-semibold text-white shadow-sm" : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"}`}>
+                    <Icon className={`h-4 w-4 ${isActive ? "text-teal-400" : "text-zinc-500"}`} /><span>{item.label}</span>
+                  </NavLink>;
+                })}</div>}
+              </section>;
             })}
+            {otherNavItems.length > 0 && <section aria-label="Diğer modüller">
+              <span className="block px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Diğer</span>
+              <div className="space-y-1">{otherNavItems.map(item => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.path;
+                return <NavLink key={item.path} to={item.path} onClick={() => setIsMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${isActive ? "bg-zinc-800 font-semibold text-white shadow-sm" : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"}`}>
+                  <Icon className={`h-4 w-4 ${isActive ? "text-teal-400" : "text-zinc-500"}`} /><span>{item.label}</span>
+                </NavLink>;
+              })}</div>
+            </section>}
           </nav>
         </div>
 
+        <div className="shrink-0 border-t border-zinc-800/80 p-3">
+          {settingsItem && <NavLink to={settingsItem.path} onClick={() => setIsMobileNavOpen(false)} className={`mb-2 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium transition-colors ${location.pathname === settingsItem.path ? "bg-zinc-800 font-semibold text-white shadow-sm" : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"}`}>
+            <Settings className={`h-4 w-4 ${location.pathname === settingsItem.path ? "text-teal-400" : "text-zinc-500"}`} /><span>{settingsItem.label}</span>
+          </NavLink>}
         {/* Alt Bilgi */}
-        <div className="p-3 border-t border-zinc-800/80 text-[11px] text-zinc-500 flex items-center justify-between">
+        <div className="text-[11px] text-zinc-500 flex items-center justify-between">
           <span>.NET 10 & React</span>
           <span className="flex h-1.5 w-1.5 rounded-full bg-teal-500"></span>
+        </div>
         </div>
       </aside>
 

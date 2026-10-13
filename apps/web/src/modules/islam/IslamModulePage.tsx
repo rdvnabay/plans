@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, IslamTopicProgressDto, IslamNoteDto } from "@personalhub/api-client";
 import {
   Moon,
+  Sun,
   BookOpen,
   Clock,
   Play,
@@ -18,7 +19,7 @@ import { PrayerTracker } from "./components/PrayerTracker";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 
 export const IslamModulePage: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>("prayer");
   const [activeSessionTopic, setActiveSessionTopic] = useState<{
     topic: IslamTopicProgressDto;
     categoryName: string;
@@ -98,13 +99,10 @@ export const IslamModulePage: React.FC = () => {
   const dueTopics = summary?.dueReviewTopics || [];
   const recentNotes = summary?.recentNotes || [];
 
-  const filteredCategories =
-    selectedCategory === "all"
-      ? categories
-      : categories.filter((c) => c.categoryId === selectedCategory);
+  const selectedCurriculum = categories.find((category) => category.categoryId === selectedCategory);
 
   return (
-    <div className="space-y-5">
+    <div className="flex h-[calc(100dvh-7rem)] min-h-0 flex-col gap-3 overflow-hidden">
       {/* Üst Başlık & Kontroller */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
@@ -119,12 +117,13 @@ export const IslamModulePage: React.FC = () => {
 
       </div>
 
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
-          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlim alanları</p>
-          <nav aria-label="İlim kategorileri" className="mt-2 space-y-1">
-            <button onClick={() => setSelectedCategory("all")} aria-current={selectedCategory === "all" ? "page" : undefined} className={`w-full rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "all" ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>Tüm kategoriler</button>
-            {categories.map((category) => <button key={category.categoryId} onClick={() => setSelectedCategory(category.categoryId)} aria-current={selectedCategory === category.categoryId ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === category.categoryId ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><span className="truncate">{(category.categoryName || "").split("&")[0]?.trim() || category.categoryId}</span><span className="text-[10px] text-zinc-500">{category.topics.length}</span></button>)}
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="flex min-h-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3">
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Çalışma alanları</p>
+          <nav aria-label="İslami gelişim bölümleri" className="mt-2 min-h-0 space-y-1 overflow-y-auto">
+            <button onClick={() => setSelectedCategory("prayer")} aria-current={selectedCategory === "prayer" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "prayer" ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Moon className="h-4 w-4" />Namaz takibi</button>
+            <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlimler</p>
+            {categories.map((category) => <button key={category.categoryId} onClick={() => setSelectedCategory(category.categoryId)} aria-current={selectedCategory === category.categoryId ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === category.categoryId ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><span className="truncate">{category.categoryName}</span><span className="text-[10px] text-zinc-500">{category.topics.length}</span></button>)}
           </nav>
           <div className="mt-4 space-y-2 border-t border-zinc-800 pt-4">
             <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlerleme</p>
@@ -133,14 +132,14 @@ export const IslamModulePage: React.FC = () => {
             <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Notlar</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary?.totalNotes || 0}</p></div><div className="rounded-xl bg-zinc-950/70 p-3"><p className="text-[10px] text-zinc-500">Seans</p><p className="mt-1 text-lg font-semibold text-zinc-100">{summary?.totalSessions || 0}</p></div></div>
           </div>
         </aside>
-        <section aria-label="İslami gelişim içeriği" className="min-w-0">
-      <PrayerTracker />
+        <section aria-label="İslami gelişim içeriği" className="min-h-0 min-w-0 overflow-y-auto">
+      {selectedCategory === "prayer" ? <PrayerTracker /> : null}
       {/* İlim Kategorileri ve Konuları */}
-      {isLoading ? (
+      {selectedCategory !== "prayer" && isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredCategories.map((cat) => {
+      ) : selectedCategory !== "prayer" && selectedCurriculum ? (
+        <div className="grid grid-cols-1 gap-4">
+          {[selectedCurriculum].map((cat) => {
             const isAdding = activeCategoryForAdd === cat.categoryId;
 
             return (
@@ -211,7 +210,7 @@ export const IslamModulePage: React.FC = () => {
                   )}
 
                   {/* Konu Listesi */}
-                  <div className="p-3 space-y-2">
+                  <div className="grid grid-cols-1 gap-2 p-3 md:grid-cols-2 2xl:grid-cols-3">
                     {cat.topics.length === 0 ? (
                       <div className="text-center py-4 text-xs text-zinc-600">Bu ilme henüz konu eklenmedi.</div>
                     ) : (
@@ -283,7 +282,7 @@ export const IslamModulePage: React.FC = () => {
             );
           })}
         </div>
-      )}
+      ) : null}
 
         </section>
       </div>
