@@ -12,6 +12,10 @@ public sealed class GetTechRoadmapSummaryQueryHandler(ITechRepository _techRepos
     public async Task<TechRoadmapSummaryDto> HandleAsync(string userId, CancellationToken cancellationToken = default)
     {
         var phases = (await _techRepository.GetPhasesAsync(userId, cancellationToken)).ToList();
+        var topicProgress = (await _techRepository.GetTopicProgressAsync(userId, cancellationToken))
+            .ToDictionary(progress => progress.TopicId);
+        var resourceProgress = (await _techRepository.GetResourceProgressAsync(userId, cancellationToken))
+            .ToDictionary(progress => progress.ResourceId);
         var projects = (await _techRepository.GetProjectsAsync(userId, cancellationToken)).ToList();
         var allSessions = (await _sessionRepository.GetByModuleAsync(userId, ModuleType.Tech, cancellationToken)).ToList();
 
@@ -28,8 +32,11 @@ public sealed class GetTechRoadmapSummaryQueryHandler(ITechRepository _techRepos
 
             foreach (var t in p.Topics)
             {
+                var topicStatus = topicProgress.TryGetValue(t.Id, out var savedTopicProgress)
+                    ? savedTopicProgress.Status
+                    : TechTopicStatus.Planned;
                 totalTopicsCount++;
-                if (t.Status == TechTopicStatus.Completed)
+                if (topicStatus == TechTopicStatus.Completed)
                 {
                     completedTopicsCount++;
                     phaseCompleted++;
@@ -44,7 +51,7 @@ public sealed class GetTechRoadmapSummaryQueryHandler(ITechRepository _techRepos
                     r.Title,
                     r.Url,
                     r.Type,
-                    r.IsCompleted
+                    resourceProgress.TryGetValue(r.Id, out var savedResourceProgress) && savedResourceProgress.IsCompleted
                 )).ToList();
 
                 topicDtos.Add(new TechTopicDto(
@@ -52,7 +59,7 @@ public sealed class GetTechRoadmapSummaryQueryHandler(ITechRepository _techRepos
                     t.PhaseId,
                     t.Title,
                     t.Tag,
-                    t.Status,
+                    topicStatus,
                     topicMins,
                     sessions.Count,
                     resourceDtos

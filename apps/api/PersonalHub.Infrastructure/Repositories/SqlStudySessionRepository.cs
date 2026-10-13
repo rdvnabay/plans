@@ -48,8 +48,15 @@ public class SqlStudySessionRepository : IStudySessionRepository
         if (existing is null)
             return;
 
-        existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
-            session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
+        if (existing.ModuleType == ModuleType.Library)
+        {
+            existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
+        }
+        else
+        {
+            existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
+                session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
+        }
         await _context.SaveChangesAsync(cancellationToken);
     }
 

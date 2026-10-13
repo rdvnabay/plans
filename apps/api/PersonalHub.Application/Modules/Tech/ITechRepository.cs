@@ -6,6 +6,8 @@ namespace PersonalHub.Application.Modules.Tech;
 public interface ITechRepository
 {
     Task<IEnumerable<TechPhase>> GetPhasesAsync(string userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<TechTopicProgress>> GetTopicProgressAsync(string userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<TechResourceProgress>> GetResourceProgressAsync(string userId, CancellationToken cancellationToken = default);
     Task<TechTopic?> GetTopicByIdAsync(string userId, string topicId, CancellationToken cancellationToken = default);
     Task AddTopicAsync(string userId, string phaseId, TechTopic topic, CancellationToken cancellationToken = default);
     Task UpdateTopicAsync(string userId, string phaseId, TechTopic topic, CancellationToken cancellationToken = default);

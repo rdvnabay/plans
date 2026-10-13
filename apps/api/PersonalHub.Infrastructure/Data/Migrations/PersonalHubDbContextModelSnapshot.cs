@@ -173,16 +173,16 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<int>("CurrentPage")
                         .HasColumnType("int");
 
-                    b.Property<int>("ReadingCycleNumber")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(1);
-
                     b.Property<string>("Isbn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Rating")
                         .HasColumnType("int");
+
+                    b.Property<int>("ReadingCycleNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -611,43 +611,20 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("PrayerTrackingDays", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.BudgetEntry", b =>
+            modelBuilder.Entity("PersonalHub.Domain.Entities.QuranJuzCompletion", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("decimal(12,2)");
-
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(240)
-                        .HasColumnType("nvarchar(240)");
-
-                    b.Property<DateOnly>("EntryDate")
+                    b.Property<DateOnly>("CompletedOn")
                         .HasColumnType("date");
 
-                    b.Property<string>("MemberName")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("Scope")
+                    b.Property<int>("JuzNumber")
                         .HasColumnType("int");
 
-                    b.Property<int>("Type")
+                    b.Property<int>("KhatmNumber")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -656,9 +633,41 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "Scope", "EntryDate");
+                    b.HasIndex("UserId", "KhatmNumber", "JuzNumber")
+                        .IsUnique();
 
-                    b.ToTable("BudgetEntries", (string)null);
+                    b.ToTable("QuranJuzCompletions", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.QuranReadingProgressDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("KhatmNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastPage")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StartPage")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("QuranReadingProgressDays", (string)null);
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Entities.SportSession", b =>
@@ -839,9 +848,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("IsCompleted")
-                        .HasColumnType("bit");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(250)
@@ -865,6 +871,36 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("TechResources");
                 });
 
+            modelBuilder.Entity("PersonalHub.Domain.Entities.TechResourceProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResourceId");
+
+                    b.HasIndex("UserId", "ResourceId")
+                        .IsUnique();
+
+                    b.ToTable("TechResourceProgress", (string)null);
+                });
+
             modelBuilder.Entity("PersonalHub.Domain.Entities.TechTopic", b =>
                 {
                     b.Property<string>("Id")
@@ -877,9 +913,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<string>("PhaseId")
                         .IsRequired()
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
 
                     b.Property<string>("Tag")
                         .IsRequired()
@@ -895,6 +928,38 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("PhaseId");
 
                     b.ToTable("TechTopics");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.TechTopicProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TopicId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("UserId", "TopicId")
+                        .IsUnique();
+
+                    b.ToTable("TechTopicProgress", (string)null);
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Entities.VocabularyCard", b =>
@@ -969,15 +1034,15 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("EnabledModuleKeysJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateOnly?>("ExamDate")
                         .HasColumnType("date");
 
                     b.Property<decimal?>("ExamTargetNet")
                         .HasPrecision(6, 2)
                         .HasColumnType("decimal(6,2)");
-
-                    b.Property<string>("EnabledModuleKeysJson")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ExamType")
                         .IsRequired()
@@ -1116,11 +1181,29 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PersonalHub.Domain.Entities.TechResourceProgress", b =>
+                {
+                    b.HasOne("PersonalHub.Domain.Entities.TechResource", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PersonalHub.Domain.Entities.TechTopic", b =>
                 {
                     b.HasOne("PersonalHub.Domain.Entities.TechPhase", null)
                         .WithMany("Topics")
                         .HasForeignKey("PhaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.TechTopicProgress", b =>
+                {
+                    b.HasOne("PersonalHub.Domain.Entities.TechTopic", null)
+                        .WithMany()
+                        .HasForeignKey("TopicId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

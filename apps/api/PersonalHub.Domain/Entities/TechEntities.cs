@@ -31,8 +31,6 @@ public class TechPhase
 
     public void RemoveTopic(string topicId) => Topics.Remove(FindTopic(topicId));
 
-    public void UpdateTopicStatus(string topicId, TechTopicStatus status) => FindTopic(topicId).SetStatus(status);
-
     private TechTopic FindTopic(string topicId) => Topics.FirstOrDefault(topic => topic.Id == topicId)
         ?? throw new KeyNotFoundException($"Topic not found in phase: {topicId}");
 }
@@ -43,7 +41,6 @@ public class TechTopic
     public string PhaseId { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Tag { get; set; } = "dev"; // dev, ai, math
-    public TechTopicStatus Status { get; set; } = TechTopicStatus.Planned;
     public int Order { get; set; }
     public List<TechResource> Resources { get; set; } = new();
 
@@ -56,12 +53,6 @@ public class TechTopic
         Order = order;
     }
 
-    public void SetStatus(TechTopicStatus status)
-    {
-        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
-        Status = status;
-    }
-
     public void AddResource(TechResource resource)
     {
         ArgumentNullException.ThrowIfNull(resource);
@@ -71,12 +62,6 @@ public class TechTopic
         Resources.Add(resource);
     }
 
-    public void ToggleResource(Guid resourceId)
-    {
-        var resource = Resources.FirstOrDefault(item => item.Id == resourceId)
-            ?? throw new KeyNotFoundException($"Resource not found in topic: {resourceId}");
-        resource.IsCompleted = !resource.IsCompleted;
-    }
 }
 
 public class TechResource
@@ -86,8 +71,72 @@ public class TechResource
     public string Title { get; set; } = string.Empty;
     public string Url { get; set; } = string.Empty;
     public ResourceType Type { get; set; } = ResourceType.Article;
-    public bool IsCompleted { get; set; } = false;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public sealed class TechTopicProgress
+{
+    private TechTopicProgress() { }
+
+    public Guid Id { get; private set; }
+    public string UserId { get; private set; } = string.Empty;
+    public string TopicId { get; private set; } = string.Empty;
+    public TechTopicStatus Status { get; private set; }
+    public DateTime UpdatedAt { get; private set; }
+
+    public static TechTopicProgress Create(string userId, string topicId, TechTopicStatus status, DateTime updatedAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
+        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+
+        return new TechTopicProgress
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            TopicId = topicId,
+            Status = status,
+            UpdatedAt = updatedAt
+        };
+    }
+
+    public void ChangeStatus(TechTopicStatus status, DateTime updatedAt)
+    {
+        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+        Status = status;
+        UpdatedAt = updatedAt;
+    }
+}
+
+public sealed class TechResourceProgress
+{
+    private TechResourceProgress() { }
+
+    public Guid Id { get; private set; }
+    public string UserId { get; private set; } = string.Empty;
+    public Guid ResourceId { get; private set; }
+    public bool IsCompleted { get; private set; }
+    public DateTime UpdatedAt { get; private set; }
+
+    public static TechResourceProgress Create(string userId, Guid resourceId, DateTime updatedAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        if (resourceId == Guid.Empty) throw new ArgumentException("A resource is required.", nameof(resourceId));
+
+        return new TechResourceProgress
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            ResourceId = resourceId,
+            UpdatedAt = updatedAt
+        };
+    }
+
+    public void Toggle(DateTime updatedAt)
+    {
+        IsCompleted = !IsCompleted;
+        UpdatedAt = updatedAt;
+    }
 }
 
 public class TechPortfolioProject

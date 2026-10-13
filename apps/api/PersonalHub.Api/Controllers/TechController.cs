@@ -37,7 +37,6 @@ public class TechController(
     }
 
     [HttpPut("topics/status")]
-    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> UpdateTopicStatus([FromBody] UpdateTopicStatusRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         await updateTopicStatus.HandleAsync(currentUser.Id, request, cancellationToken);
@@ -53,7 +52,6 @@ public class TechController(
     }
 
     [HttpPatch("resources/{resourceId:guid}/toggle")]
-    [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> ToggleResource(Guid resourceId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         await toggleResource.HandleAsync(currentUser.Id, resourceId, cancellationToken);

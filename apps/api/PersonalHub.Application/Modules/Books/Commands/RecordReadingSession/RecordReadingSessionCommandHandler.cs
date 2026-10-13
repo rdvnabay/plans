@@ -22,23 +22,43 @@ public sealed class RecordReadingSessionCommandHandler(
             var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, token)
                 ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
             var startPage = command.Request.StartPage ?? book.CurrentPage;
-            book.RecordProgress(command.Request.NewCurrentPage);
-            await bookRepository.UpdateAsync(book, token);
             recordedBookId = book.Id;
 
-            await sessionRepository.AddAsync(new StudySession
+            var readingSessions = (await sessionRepository.GetByModuleAsync(command.UserId, ModuleType.Library, token))
+                .Where(session => session.SubjectId == book.Id.ToString() && (session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
+                .OrderBy(session => session.CreatedAt)
+                .ToList();
+            var sessionDate = command.Request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime;
+            var dailyRecord = readingSessions.FirstOrDefault(session => session.CreatedAt.Date == sessionDate.Date);
+            if (dailyRecord is null)
             {
-                UserId = command.UserId,
-                ModuleType = ModuleType.Library,
-                SubjectId = book.Id.ToString(),
-                SubjectName = book.Title,
-                DurationMinutes = command.Request.DurationMinutes,
-                StartPage = startPage,
-                EndPage = command.Request.EndPage ?? command.Request.NewCurrentPage,
-                ReadingCycleNumber = book.ReadingCycleNumber,
-                Notes = command.Request.Notes,
-                CreatedAt = command.Request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime
-            }, token);
+                dailyRecord = new StudySession
+                {
+                    UserId = command.UserId,
+                    ModuleType = ModuleType.Library,
+                    SubjectId = book.Id.ToString(),
+                    SubjectName = book.Title,
+                    DurationMinutes = 0,
+                    StartPage = startPage,
+                    EndPage = command.Request.EndPage ?? command.Request.NewCurrentPage,
+                    ReadingCycleNumber = book.ReadingCycleNumber,
+                    Notes = command.Request.Notes,
+                    CreatedAt = sessionDate
+                };
+                await sessionRepository.AddAsync(dailyRecord, token);
+                readingSessions.Add(dailyRecord);
+            }
+            else
+            {
+                dailyRecord.UpdateReadingProgress(startPage, command.Request.EndPage ?? command.Request.NewCurrentPage, command.Request.Notes, timeProvider.GetUtcNow().UtcDateTime);
+                await sessionRepository.UpdateAsync(dailyRecord, command.UserId, token);
+            }
+
+            var latestPage = readingSessions
+                .OrderBy(session => session.CreatedAt)
+                .LastOrDefault()?.EndPage ?? 0;
+            book.RecordProgress(latestPage);
+            await bookRepository.UpdateAsync(book, token);
 
             if (!string.IsNullOrWhiteSpace(command.Request.Notes))
             {

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { IslamStudyModal } from "./components/IslamStudyModal";
 import { PrayerTracker } from "./components/PrayerTracker";
+import { QuranReadingTracker } from "./components/QuranReadingTracker";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { Input } from "../../shared/ui";
 import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
@@ -123,7 +124,8 @@ export const IslamModulePage: React.FC = () => {
         <aside className="flex min-h-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Çalışma alanları</p>
           <nav aria-label="İslami gelişim bölümleri" className="mt-2 min-h-0 space-y-1 overflow-y-auto">
-            <button onClick={() => setSelectedCategory("prayer")} aria-current={selectedCategory === "prayer" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "prayer" ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Moon className="h-4 w-4" />Namaz takibi</button>
+            <button onClick={() => setSelectedCategory("prayer")} aria-current={selectedCategory === "prayer" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "prayer" ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Moon className="h-4 w-4" />Namaz takibi</button>
+            <button onClick={() => setSelectedCategory("quran-reading")} aria-current={selectedCategory === "quran-reading" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "quran-reading" ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><BookOpen className="h-4 w-4" />Kur’an okuma takibi</button>
             <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlimler</p>
             {categories.map((category) => <button key={category.categoryId} onClick={() => setSelectedCategory(category.categoryId)} aria-current={selectedCategory === category.categoryId ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === category.categoryId ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><span className="truncate">{category.categoryName}</span><span className="text-[10px] text-zinc-500">{category.topics.length}</span></button>)}
           </nav>
@@ -138,10 +140,11 @@ export const IslamModulePage: React.FC = () => {
         <section aria-label="İslami gelişim içeriği" className="min-h-0 min-w-0 overflow-y-auto">
       {selectedCategory === "__goals" && <ModuleGoalsPanel moduleKey="islam" />}
       {selectedCategory === "prayer" ? <PrayerTracker /> : null}
+      {selectedCategory === "quran-reading" ? <QuranReadingTracker /> : null}
       {/* İlim Kategorileri ve Konuları */}
-      {selectedCategory !== "prayer" && selectedCategory !== "__goals" && isLoading ? (
+      {selectedCategory !== "prayer" && selectedCategory !== "quran-reading" && selectedCategory !== "__goals" && isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>
-      ) : selectedCategory !== "prayer" && selectedCategory !== "__goals" && selectedCurriculum ? (
+      ) : selectedCategory !== "prayer" && selectedCategory !== "quran-reading" && selectedCategory !== "__goals" && selectedCurriculum ? (
         <div className="grid grid-cols-1 gap-4">
           {[selectedCurriculum].map((cat) => {
             const isAdding = activeCategoryForAdd === cat.categoryId;

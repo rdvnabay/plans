@@ -39,8 +39,13 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
     public Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
     {
         if (_sessions.TryGetValue(session.Id, out var existing) && existing.UserId == userId)
-            existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
-                session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
+        {
+            if (existing.ModuleType == ModuleType.Library)
+                existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
+            else
+                existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
+                    session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
+        }
         return Task.CompletedTask;
     }
 

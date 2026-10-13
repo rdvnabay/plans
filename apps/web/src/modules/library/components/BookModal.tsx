@@ -168,7 +168,7 @@ export const BookModal: React.FC<BookModalProps> = ({
               />
               {initialBook && (
                 <p className="mt-1.5 text-[10px] leading-relaxed text-zinc-500">
-                  Okuma ilerlemesini ve tarihçeyi kitap kartındaki “Seans Ekle” seçeneğinden kaydedin.
+                  Günlük okuma ilerlemesini ve tarihçeyi kitap kartındaki “İlerleme ekle” seçeneğinden kaydedin.
                 </p>
               )}
             </div>

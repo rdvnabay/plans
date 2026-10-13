@@ -9,11 +9,23 @@ namespace PersonalHub.Infrastructure.Repositories;
 public class SqlTechRepository : ITechRepository
 {
     private readonly PersonalHubDbContext _context;
+    private readonly TimeProvider _timeProvider;
 
-    public SqlTechRepository(PersonalHubDbContext context)
+    public SqlTechRepository(PersonalHubDbContext context, TimeProvider timeProvider)
     {
         _context = context;
+        _timeProvider = timeProvider;
     }
+
+    public async Task<IReadOnlyList<TechTopicProgress>> GetTopicProgressAsync(string userId, CancellationToken cancellationToken = default) =>
+        await _context.TechTopicProgress.AsNoTracking()
+            .Where(progress => progress.UserId == userId)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<TechResourceProgress>> GetResourceProgressAsync(string userId, CancellationToken cancellationToken = default) =>
+        await _context.TechResourceProgress.AsNoTracking()
+            .Where(progress => progress.UserId == userId)
+            .ToListAsync(cancellationToken);
 
     public async Task<IEnumerable<TechPhase>> GetPhasesAsync(string userId, CancellationToken cancellationToken = default)
     {
@@ -63,11 +75,21 @@ public class SqlTechRepository : ITechRepository
 
     public async Task UpdateTopicStatusAsync(string userId, string topicId, TechTopicStatus status, CancellationToken cancellationToken = default)
     {
-        var phase = await _context.TechPhases
-            .Include(item => item.Topics)
-            .FirstOrDefaultAsync(item => item.Topics.Any(topic => topic.Id == topicId), cancellationToken)
-            ?? throw new KeyNotFoundException($"Topic not found: {topicId}");
-        phase.UpdateTopicStatus(topicId, status);
+        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+        if (!await _context.TechTopics.AnyAsync(topic => topic.Id == topicId, cancellationToken))
+            throw new KeyNotFoundException($"Topic not found: {topicId}");
+
+        var progress = await _context.TechTopicProgress
+            .FirstOrDefaultAsync(item => item.UserId == userId && item.TopicId == topicId, cancellationToken);
+        if (progress is null)
+        {
+            progress = TechTopicProgress.Create(userId, topicId, status, _timeProvider.GetUtcNow().UtcDateTime);
+            await _context.TechTopicProgress.AddAsync(progress, cancellationToken);
+        }
+        else
+        {
+            progress.ChangeStatus(status, _timeProvider.GetUtcNow().UtcDateTime);
+        }
         await _context.SaveChangesAsync(cancellationToken);
     }
 
@@ -83,11 +105,20 @@ public class SqlTechRepository : ITechRepository
 
     public async Task ToggleResourceAsync(string userId, Guid resourceId, CancellationToken cancellationToken = default)
     {
-        var topic = await _context.TechTopics
-            .Include(item => item.Resources)
-            .FirstOrDefaultAsync(item => item.Resources.Any(resource => resource.Id == resourceId), cancellationToken)
-            ?? throw new KeyNotFoundException($"Resource not found: {resourceId}");
-        topic.ToggleResource(resourceId);
+        if (!await _context.TechResources.AnyAsync(resource => resource.Id == resourceId, cancellationToken))
+            throw new KeyNotFoundException($"Resource not found: {resourceId}");
+
+        var progress = await _context.TechResourceProgress
+            .FirstOrDefaultAsync(item => item.UserId == userId && item.ResourceId == resourceId, cancellationToken);
+        if (progress is null)
+        {
+            progress = TechResourceProgress.Create(userId, resourceId, _timeProvider.GetUtcNow().UtcDateTime);
+            await _context.TechResourceProgress.AddAsync(progress, cancellationToken);
+        }
+        else
+        {
+            progress.Toggle(_timeProvider.GetUtcNow().UtcDateTime);
+        }
         await _context.SaveChangesAsync(cancellationToken);
     }
 

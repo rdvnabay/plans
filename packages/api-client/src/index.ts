@@ -584,6 +584,33 @@ export type UpsertPrayerTrackingPayload = Omit<
   "updatedAt"
 >;
 
+export interface QuranReadingProgressDayDto {
+  id: string;
+  date: string;
+  khatmNumber: number;
+  startPage: number;
+  lastPage: number;
+}
+
+export interface QuranReadingProgressDto {
+  currentKhatmNumber: number;
+  completedKhatms: number;
+  lastPage: number;
+  currentJuzNumber: number;
+  completedJuzNumbers: number[];
+  totalPages: number;
+}
+
+export interface QuranReadingStartDto {
+  khatmNumber: number;
+  startPage: number;
+}
+
+export interface RecordQuranReadingPayload {
+  date: string;
+  lastPage: number;
+}
+
 export interface CreateIslamSessionPayload {
   topicId: string;
   topicTitle: string;
@@ -1383,6 +1410,33 @@ class ApiClient {
         body: JSON.stringify(payload),
       },
     );
+  }
+
+  async getQuranReading(from: string, to: string): Promise<{ data: QuranReadingProgressDayDto[] }> {
+    const query = new URLSearchParams({ from, to });
+    return this.request<{ data: QuranReadingProgressDayDto[] }>(
+      `/api/v1/islam/quran-reading?${query.toString()}`,
+    );
+  }
+
+  async getQuranReadingProgress(): Promise<{ data: QuranReadingProgressDto }> {
+    return this.request<{ data: QuranReadingProgressDto }>("/api/v1/islam/quran-reading/progress");
+  }
+
+  async getQuranReadingStart(date: string): Promise<{ data: QuranReadingStartDto }> {
+    const query = new URLSearchParams({ date });
+    return this.request<{ data: QuranReadingStartDto }>(`/api/v1/islam/quran-reading/start?${query.toString()}`);
+  }
+
+  async recordQuranReading(payload: RecordQuranReadingPayload): Promise<{ data: QuranReadingProgressDayDto }> {
+    return this.request<{ data: QuranReadingProgressDayDto }>(
+      "/api/v1/islam/quran-reading",
+      { method: "PUT", body: JSON.stringify(payload) },
+    );
+  }
+
+  async deleteQuranReading(id: string): Promise<void> {
+    await this.request<void>(`/api/v1/islam/quran-reading/${id}`, { method: "DELETE" });
   }
 
   async addIslamTopic(

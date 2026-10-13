@@ -4,7 +4,6 @@ import { apiClient, BookDetailDto } from "@personalhub/api-client";
 import {
   BookOpen,
   Plus,
-  Clock,
   Search,
   Edit2,
   Trash2,
@@ -35,6 +34,7 @@ export const LibraryModulePage: React.FC = () => {
   const [selectedSessionDate, setSelectedSessionDate] = useState<
     string | undefined
   >();
+  const [selectedReadingStartPage, setSelectedReadingStartPage] = useState<number | undefined>();
   const [activeView, setActiveView] = useState<"books" | "calendar" | "goals">(
     "books",
   );
@@ -59,7 +59,6 @@ export const LibraryModulePage: React.FC = () => {
   const recordSessionMutation = useMutation({
     mutationFn: async (vars: {
       bookId: string;
-      durationMinutes: number;
       newPage: number;
       startPage: number;
       endPage: number;
@@ -67,7 +66,7 @@ export const LibraryModulePage: React.FC = () => {
       sessionDate: string;
     }) =>
       apiClient.recordReadingSession(vars.bookId, {
-        durationMinutes: vars.durationMinutes,
+        durationMinutes: 0,
         newCurrentPage: vars.newPage,
         startPage: vars.startPage,
         endPage: vars.endPage,
@@ -79,9 +78,10 @@ export const LibraryModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["study-sessions"] });
       setSelectedBookForSession(null);
       setSelectedSessionDate(undefined);
-      toast.success("Okuma seansı kaydedildi!");
+      setSelectedReadingStartPage(undefined);
+      toast.success("Günlük okuma ilerlemesi kaydedildi.");
     },
-    onError: () => toast.error("Seans kaydedilemedi."),
+    onError: () => toast.error("Günlük okuma ilerlemesi kaydedilemedi."),
   });
 
   const startNewCycleMutation = useMutation({
@@ -200,7 +200,7 @@ export const LibraryModulePage: React.FC = () => {
             Kitap Rafı
           </h2>
           <p className="text-sm text-zinc-400 mt-0.5">
-            Okuma seanslarını kaydedin, alıntılarınızı toplayın ve kitaplığınızı
+            Günlük okuma ilerlemenizi kaydedin, alıntılarınızı toplayın ve kitaplığınızı
             yönetin.
           </p>
         </div>
@@ -345,8 +345,9 @@ export const LibraryModulePage: React.FC = () => {
           ) : activeView === "calendar" ? (
             <ReadingCalendar
               books={books}
-              onAddSession={(book, date) => {
+              onAddSession={(book, date, startPage) => {
                 setSelectedSessionDate(date);
+                setSelectedReadingStartPage(startPage);
                 setSelectedBookForSession(book);
               }}
             />
@@ -512,7 +513,7 @@ export const LibraryModulePage: React.FC = () => {
                               {currentCycle?.activeReadingDays ?? 0} aktif gün
                               {currentCycle?.pagesRead
                                 ? ` · ${currentCycle.pagesRead} sayfa`
-                                : " · Sayfa takibi yeni seanslarla başlayacak"}
+                                : " · Günlük ilerleme kaydı bekleniyor"}
                               {currentCycle?.daysToComplete
                                 ? ` · ${currentCycle.daysToComplete} günde tamamlandı`
                                 : ""}
@@ -557,11 +558,11 @@ export const LibraryModulePage: React.FC = () => {
 
                           {!isCompleted && !isPaused && (
                             <button
-                              onClick={() => setSelectedBookForSession(book)}
+                              onClick={() => { setSelectedSessionDate(undefined); setSelectedReadingStartPage(book.currentPage); setSelectedBookForSession(book); }}
                               className="flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition-colors"
                             >
                               <BookOpen className="w-3 h-3" />
-                              <span>Seans Ekle</span>
+                              <span>İlerleme ekle</span>
                             </button>
                           )}
                           {isCompleted && (
@@ -608,12 +609,13 @@ export const LibraryModulePage: React.FC = () => {
         />
       )}
 
-      {/* Okuma Seansı Modalı (sayaçsız) */}
+      {/* Günlük okuma ilerlemesi */}
       {selectedBookForSession && (
         <ReadingSessionModal
           bookId={selectedBookForSession.id}
           bookTitle={selectedBookForSession.title}
           currentPage={selectedBookForSession.currentPage}
+          initialPage={selectedReadingStartPage}
           totalPages={selectedBookForSession.totalPages}
           initialDate={selectedSessionDate}
           onSaveSession={async (data) => {
@@ -625,6 +627,7 @@ export const LibraryModulePage: React.FC = () => {
           onCancel={() => {
             setSelectedBookForSession(null);
             setSelectedSessionDate(undefined);
+            setSelectedReadingStartPage(undefined);
           }}
         />
       )}

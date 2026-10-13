@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { BookDetailDto, ReadingSessionDto } from "@personalhub/api-client";
-import { BookOpen, CalendarDays, CheckCircle2, Clock3, History, X } from "lucide-react";
+import { BookOpen, CalendarDays, CheckCircle2, History, X } from "lucide-react";
 
 interface BookReadingHistoryModalProps {
   book: BookDetailDto;
@@ -11,7 +11,6 @@ interface DailyReading {
   dateKey: string;
   sessions: ReadingSessionDto[];
   pagesRead: number;
-  minutesRead: number;
 }
 
 const dateKeyOf = (value: string): string => {
@@ -47,10 +46,9 @@ export const BookReadingHistoryModal: React.FC<BookReadingHistoryModalProps> = (
         const daily = new Map<string, DailyReading>();
         cycleSessions.forEach((session) => {
           const dateKey = dateKeyOf(session.createdAt);
-          const day = daily.get(dateKey) ?? { dateKey, sessions: [], pagesRead: 0, minutesRead: 0 };
+          const day = daily.get(dateKey) ?? { dateKey, sessions: [], pagesRead: 0 };
           day.sessions.push(session);
           day.pagesRead += pagesInSession(session);
-          day.minutesRead += session.durationMinutes ?? 0;
           daily.set(dateKey, day);
         });
         const days = Array.from(daily.values()).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
@@ -60,8 +58,6 @@ export const BookReadingHistoryModal: React.FC<BookReadingHistoryModalProps> = (
           cycle,
           days,
           pagesRead: days.reduce((total, day) => total + day.pagesRead, 0),
-          minutesRead: days.reduce((total, day) => total + day.minutesRead, 0),
-          sessionCount: cycleSessions.length,
           startedAt: cycle?.startedAt ?? cycleSessions[0]?.createdAt,
         };
       });
@@ -92,14 +88,14 @@ export const BookReadingHistoryModal: React.FC<BookReadingHistoryModalProps> = (
             <SummaryCard icon={<CalendarDays className="h-4 w-4" />} label="İlk okuma" value={firstReadAt ? formatDate(firstReadAt, { day: "numeric", month: "short", year: "numeric" }) : "Henüz yok"} />
             <SummaryCard icon={<BookOpen className="h-4 w-4" />} label="Okuma turu" value={`${book.currentReadingCycle ?? 1} tur`} />
             <SummaryCard icon={<CheckCircle2 className="h-4 w-4" />} label="Tamamlanan tur" value={`${completedCycles}`} />
-            <SummaryCard icon={<Clock3 className="h-4 w-4" />} label="Okunan sayfa" value={`${totalPagesRead}`} />
+            <SummaryCard icon={<BookOpen className="h-4 w-4" />} label="Okunan sayfa" value={`${totalPagesRead}`} />
           </div>
 
           {cycles.length === 0 ? (
             <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 px-5 py-10 text-center">
               <BookOpen className="mx-auto h-8 w-8 text-zinc-600" />
-              <p className="mt-3 text-sm font-medium text-zinc-300">Henüz okuma seansı yok</p>
-              <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">İlk seansı kaydettiğinizde başlangıç tarihi, gün gün okuduğunuz sayfalar ve tur bilgileri burada görünür.</p>
+              <p className="mt-3 text-sm font-medium text-zinc-300">Henüz günlük okuma kaydı yok</p>
+              <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">İlk ilerlemenizi kaydettiğinizde başlangıç tarihi, gün gün okuduğunuz sayfalar ve okuma turları burada görünür.</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -116,8 +112,7 @@ export const BookReadingHistoryModal: React.FC<BookReadingHistoryModalProps> = (
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-400">
                       <span><strong className="text-zinc-200">{cycle.pagesRead}</strong> sayfa</span>
                       <span><strong className="text-zinc-200">{cycle.days.length}</strong> okuma günü</span>
-                      <span><strong className="text-zinc-200">{cycle.sessionCount}</strong> seans</span>
-                      {cycle.minutesRead > 0 && <span><strong className="text-zinc-200">{cycle.minutesRead}</strong> dk</span>}
+                      <span><strong className="text-zinc-200">{cycle.days.length}</strong> günlük kayıt</span>
                     </div>
                   </div>
 
@@ -132,8 +127,6 @@ export const BookReadingHistoryModal: React.FC<BookReadingHistoryModalProps> = (
                           <span className="text-xs font-semibold text-indigo-200">{day.pagesRead} sayfa</span>
                         </div>
                         <div className="flex flex-wrap gap-x-3 gap-y-1 pl-[7.75rem] text-[11px] text-zinc-500 sm:pl-0">
-                          <span>{day.sessions.length} seans</span>
-                          {day.minutesRead > 0 && <span>{day.minutesRead} dk</span>}
                           {day.sessions.some((session) => session.startPage != null && session.endPage != null) && (
                             <span>{Array.from(new Set(day.sessions.filter((session) => session.startPage != null && session.endPage != null).map((session) => `${session.startPage}–${session.endPage}`))).join(", ")}</span>
                           )}

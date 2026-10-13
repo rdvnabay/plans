@@ -26,10 +26,14 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<IslamTopic> IslamTopics => Set<IslamTopic>();
     public DbSet<IslamStudyNote> IslamStudyNotes => Set<IslamStudyNote>();
     public DbSet<PrayerTrackingDay> PrayerTrackingDays => Set<PrayerTrackingDay>();
+    public DbSet<QuranJuzCompletion> QuranJuzCompletions => Set<QuranJuzCompletion>();
+    public DbSet<QuranReadingProgressDay> QuranReadingProgressDays => Set<QuranReadingProgressDay>();
     public DbSet<BudgetEntry> BudgetEntries => Set<BudgetEntry>();
     public DbSet<TechPhase> TechPhases => Set<TechPhase>();
     public DbSet<TechTopic> TechTopics => Set<TechTopic>();
     public DbSet<TechResource> TechResources => Set<TechResource>();
+    public DbSet<TechTopicProgress> TechTopicProgress => Set<TechTopicProgress>();
+    public DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -171,6 +175,24 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
         });
 
+        modelBuilder.Entity<QuranJuzCompletion>(entity =>
+        {
+            entity.ToTable("QuranJuzCompletions");
+            entity.HasKey(completion => completion.Id);
+            entity.Property(completion => completion.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(completion => completion.CompletedOn).HasColumnType("date");
+            entity.HasIndex(completion => new { completion.UserId, completion.KhatmNumber, completion.JuzNumber }).IsUnique();
+        });
+
+        modelBuilder.Entity<QuranReadingProgressDay>(entity =>
+        {
+            entity.ToTable("QuranReadingProgressDays");
+            entity.HasKey(day => day.Id);
+            entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(day => day.Date).HasColumnType("date");
+            entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
+        });
+
         modelBuilder.Entity<BudgetEntry>(entity =>
         {
             entity.ToTable("BudgetEntries");
@@ -211,6 +233,31 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).HasMaxLength(250).IsRequired();
+        });
+
+        modelBuilder.Entity<TechTopicProgress>(entity =>
+        {
+            entity.ToTable("TechTopicProgress");
+            entity.HasKey(progress => progress.Id);
+            entity.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(progress => progress.TopicId).HasMaxLength(100).IsRequired();
+            entity.HasIndex(progress => new { progress.UserId, progress.TopicId }).IsUnique();
+            entity.HasOne<TechTopic>()
+                .WithMany()
+                .HasForeignKey(progress => progress.TopicId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TechResourceProgress>(entity =>
+        {
+            entity.ToTable("TechResourceProgress");
+            entity.HasKey(progress => progress.Id);
+            entity.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
+            entity.HasIndex(progress => new { progress.UserId, progress.ResourceId }).IsUnique();
+            entity.HasOne<TechResource>()
+                .WithMany()
+                .HasForeignKey(progress => progress.ResourceId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<TechPortfolioProject>(entity =>

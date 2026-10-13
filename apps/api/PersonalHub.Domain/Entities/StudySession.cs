@@ -44,4 +44,18 @@ public class StudySession
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
         UpdatedAt = updatedAt;
     }
+
+    public void UpdateReadingProgress(int startPage, int endPage, string? notes, DateTime updatedAt)
+    {
+        if (ModuleType != ModuleType.Library)
+            throw new InvalidOperationException("Only library sessions can update reading progress.");
+        if (startPage < 0 || endPage < startPage)
+            throw new ArgumentOutOfRangeException(nameof(endPage), "Reading page range is invalid.");
+
+        DurationMinutes = 0;
+        StartPage = startPage;
+        EndPage = endPage;
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        UpdatedAt = updatedAt;
+    }
 }

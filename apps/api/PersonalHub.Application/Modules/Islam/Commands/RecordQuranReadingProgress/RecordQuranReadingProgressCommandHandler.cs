@@ -1,0 +1,33 @@
+using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Islam.Commands.RecordQuranReadingProgress;
+
+public sealed class RecordQuranReadingProgressCommandHandler(IQuranReadingProgressRepository repository)
+{
+    public async Task<QuranReadingProgressDayDto> HandleAsync(RecordQuranReadingProgressCommand command, CancellationToken cancellationToken = default)
+    {
+        var records = await repository.GetAllAsync(command.UserId, cancellationToken);
+        var existing = await repository.GetByDateAsync(command.UserId, command.Request.Date, cancellationToken);
+        var previous = records.Where(item => item.Date < command.Request.Date).OrderBy(item => item.Date).LastOrDefault();
+        if (existing is not null)
+        {
+            var startPage = previous is null || previous.LastPage == QuranReadingProgressDay.TotalPages || previous.KhatmNumber != existing.KhatmNumber
+                ? 0
+                : previous.LastPage;
+            existing.UpdateProgress(startPage, command.Request.LastPage);
+        }
+        else
+        {
+            var startsNewKhatm = previous?.LastPage == QuranReadingProgressDay.TotalPages;
+            var khatmNumber = previous is null ? 1 : startsNewKhatm ? previous.KhatmNumber + 1 : previous.KhatmNumber;
+            var startPage = previous is null || startsNewKhatm ? 0 : previous.LastPage;
+            existing = QuranReadingProgressDay.Create(command.UserId, khatmNumber, command.Request.Date, startPage, command.Request.LastPage);
+            await repository.AddAsync(existing, cancellationToken);
+        }
+
+        await repository.SaveAsync(cancellationToken);
+        return new QuranReadingProgressDayDto(existing.Id, existing.Date, existing.KhatmNumber, existing.StartPage, existing.LastPage);
+    }
+}

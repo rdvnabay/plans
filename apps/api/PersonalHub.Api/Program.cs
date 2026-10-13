@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 using System.Threading.RateLimiting;
 using PersonalHub.Api.Observability;
 
@@ -132,18 +133,19 @@ app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-// Automatic schema creation and curriculum seeding are restricted to local development.
+// Schema migration and curriculum seeding are restricted to local development.
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>();
     if (await dbContext.Database.CanConnectAsync())
     {
+        await dbContext.Database.MigrateAsync();
         await DevelopmentDataSeeder.SeedCurriculumAsync(dbContext);
     }
     else
     {
-        Console.WriteLine("SQL Server is unavailable; development curriculum seeding was skipped.");
+        Console.WriteLine("SQL Server is unavailable; development migrations and curriculum seeding were skipped.");
     }
 }
 

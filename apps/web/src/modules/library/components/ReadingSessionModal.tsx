@@ -7,9 +7,9 @@ interface ReadingSessionModalProps {
   bookTitle: string;
   currentPage: number;
   totalPages: number;
+  initialPage?: number;
   initialDate?: string;
   onSaveSession: (data: {
-    durationMinutes: number;
     newPage: number;
     startPage: number;
     endPage: number;
@@ -23,12 +23,13 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
   bookTitle,
   currentPage,
   totalPages,
+  initialPage,
   initialDate,
   onSaveSession,
   onCancel,
 }) => {
-  const [durationMinutes, setDurationMinutes] = useState<number>(30);
-  const [newPage, setNewPage] = useState<number>(currentPage);
+  const startPage = initialPage ?? currentPage;
+  const [newPage, setNewPage] = useState<number>(startPage);
   const [notes, setNotes] = useState("");
   const [sessionDate, setSessionDate] = useState(() => initialDate ?? (() => {
     const today = new Date();
@@ -36,9 +37,9 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
   })());
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const pagesRead = Math.max(0, newPage - currentPage);
+  const pagesRead = Math.max(0, newPage - startPage);
   const progress = totalPages > 0 ? Math.round((newPage / totalPages) * 100) : 0;
-  const readProgress = totalPages > 0 ? Math.min(100, (currentPage / totalPages) * 100) : 0;
+  const readProgress = totalPages > 0 ? Math.min(100, (startPage / totalPages) * 100) : 0;
   const selectedProgress = totalPages > 0 ? Math.min(100, (newPage / totalPages) * 100) : 0;
   const readingTrackStyle = {
     "--reading-track": `linear-gradient(to right, var(--range-read) 0%, var(--range-read) ${readProgress}%, var(--range-session) ${readProgress}%, var(--range-session) ${selectedProgress}%, var(--range-unread) ${selectedProgress}%, var(--range-unread) 100%)`,
@@ -46,13 +47,11 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (durationMinutes <= 0) return;
     setIsSubmitting(true);
     try {
       await onSaveSession({
-        durationMinutes,
         newPage,
-        startPage: currentPage,
+        startPage,
         endPage: newPage,
         notes,
         sessionDate: new Date(`${sessionDate}T12:00:00`).toISOString(),
@@ -62,8 +61,6 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
     }
   };
 
-  const QUICK_DURATIONS = [15, 30, 45, 60, 90];
-
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl w-full max-w-md shadow-2xl">
@@ -71,7 +68,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
           <div className="flex items-center gap-2 text-indigo-400 font-semibold text-sm">
             <BookOpen className="w-4 h-4" />
-            <span>Okuma Seansı Kaydet</span>
+            <span>Günlük İlerleme Kaydet</span>
           </div>
           <button onClick={onCancel} className="text-zinc-500 hover:text-white">
             <X className="w-4 h-4" />
@@ -83,7 +80,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
           <p className="text-xs text-zinc-400">
             <span className="text-white font-medium">{bookTitle}</span>
             <span className="ml-1.5 text-zinc-500">
-              · Sayfa {currentPage} / {totalPages}
+              · Sayfa {startPage} / {totalPages}
             </span>
           </p>
 
@@ -92,51 +89,18 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
             <SharedDateInput required value={sessionDate} onChange={(event) => setSessionDate(event.target.value)} className="min-h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" />
           </label>
 
-          {/* Süre */}
-          <div>
-            <label className="text-xs text-zinc-400 block mb-2">
-              Okuma Süresi (dakika) *
-            </label>
-            {/* Hızlı seçim chip'leri */}
-            <div className="flex gap-1.5 mb-2 flex-wrap">
-              {QUICK_DURATIONS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDurationMinutes(d)}
-                  className={`px-2.5 py-1 text-xs rounded-lg border transition-colors ${
-                    durationMinutes === d
-                      ? "bg-indigo-600 border-indigo-500 text-white"
-                      : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white"
-                  }`}
-                >
-                  {d} dk
-                </button>
-              ))}
-            </div>
-            <SharedInput
-              type="number"
-              min="1"
-              max="600"
-              required
-              value={durationMinutes}
-              onChange={(e) => setDurationMinutes(parseInt(e.target.value, 10) || 1)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 font-mono"
-            />
-          </div>
-
-          {/* Başlangıç sayfası kitap ilerlemesinden gelir; seans sonu kaydırıcıyla seçilir. */}
+          {/* Başlangıç sayfası önceki günlük ilerlemeden gelir. */}
           <section aria-labelledby="reading-page-range-title" className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 id="reading-page-range-title" className="text-xs font-semibold text-zinc-200">Okuma aralığı</h3>
-                <p className="mt-1 text-[10px] text-zinc-500">Kitabın başından seçtiğiniz son sayfaya kadar olan ilerleme.</p>
+                <p className="mt-1 text-[10px] text-zinc-500">Önceki ilerlemeden bugünkü son sayfaya kadar.</p>
               </div>
               <span className="shrink-0 rounded-md bg-indigo-500/10 px-2 py-1 text-[10px] font-medium tabular-nums text-indigo-300">{pagesRead} sayfa</span>
             </div>
 
             <div className="flex items-center justify-between gap-3 text-[10px] text-zinc-500">
-              <span>0 <span className="ml-1 text-emerald-300">· Okunmuş {currentPage}</span></span>
+              <span>0 <span className="ml-1 text-emerald-300">· Önceki {startPage}</span></span>
               <span>Kitap sonu <strong className="ml-1 font-mono text-zinc-200">{totalPages}</strong></span>
             </div>
             <SharedRangeInput
@@ -146,8 +110,8 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
               max={totalPages}
               step={1}
               value={newPage}
-              disabled={currentPage >= totalPages}
-              onChange={(event) => setNewPage(Math.min(totalPages, Math.max(currentPage, Number(event.target.value))))}
+              disabled={startPage >= totalPages}
+              onChange={(event) => setNewPage(Math.min(totalPages, Math.max(startPage, Number(event.target.value))))}
               accent="indigo"
               className="reading-progress-range"
               style={readingTrackStyle}
@@ -155,19 +119,19 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2">
-                <span className="block text-[10px] text-zinc-500">Mevcut sayfa</span>
-                <span className="mt-1 block font-mono text-sm font-semibold tabular-nums text-zinc-100">{currentPage}</span>
+                <span className="block text-[10px] text-zinc-500">Başlangıç sayfası</span>
+                <span className="mt-1 block font-mono text-sm font-semibold tabular-nums text-zinc-100">{startPage}</span>
               </div>
               <label className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-3 py-2 text-[10px] text-indigo-200">
                 <span className="block">Son sayfa</span>
                 <SharedInput
-                  aria-label="Seans sonunda ulaşılan sayfa"
+                  aria-label="Gün sonunda ulaşılan sayfa"
                   type="number"
-                  min={currentPage}
+                  min={startPage}
                   max={totalPages}
                   value={newPage}
-                  disabled={currentPage >= totalPages}
-                  onChange={(event) => setNewPage(Math.min(totalPages, Math.max(currentPage, Number(event.target.value) || currentPage)))}
+                  disabled={startPage >= totalPages}
+                  onChange={(event) => setNewPage(Math.min(totalPages, Math.max(startPage, Number(event.target.value) || startPage)))}
                   accent="indigo"
                   controlSize="sm"
                   className="mt-1 h-8 min-h-0 border-indigo-500/20 bg-zinc-950/80 font-mono text-sm font-semibold tabular-nums"
@@ -177,14 +141,14 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
 
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-zinc-500">
-                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-400" />Önceden okunan {currentPage} sayfa</span>
-                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-indigo-400" />Bu seans {pagesRead} sayfa</span>
+                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-400" />Önceden okunan {startPage} sayfa</span>
+                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-indigo-400" />Bu gün {pagesRead} sayfa</span>
                 <span className="ml-auto">Toplam %{progress}</span>
               </div>
             </div>
           </section>
 
-          {/* Not/Alıntı */}
+          {/* Günlük not */}
           <div>
             <label className="text-xs text-zinc-400 block mb-1">
               Alıntı veya Not <span className="text-zinc-600">(isteğe bağlı)</span>
@@ -192,7 +156,7 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
             <SharedTextArea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Bu bölümde altını çizdiğin bir cümle, fikir veya soru..."
+              placeholder="Bugünkü okumanızla ilgili kısa bir not (isteğe bağlı)"
               rows={3}
               className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 resize-none"
             />
@@ -209,11 +173,11 @@ export const ReadingSessionModal: React.FC<ReadingSessionModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || durationMinutes <= 0}
+              disabled={isSubmitting || newPage <= startPage}
               className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-xs rounded-lg transition-colors"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {isSubmitting ? "Kaydediliyor..." : "Seansı Kaydet"}
+              {isSubmitting ? "Kaydediliyor..." : "Günlük ilerlemeyi kaydet"}
             </button>
           </div>
         </form>
