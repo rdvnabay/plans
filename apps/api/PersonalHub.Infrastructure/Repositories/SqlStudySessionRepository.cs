@@ -33,6 +33,63 @@ public class SqlStudySessionRepository : IStudySessionRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IEnumerable<StudySession>> GetByModuleSinceAsync(
+        string userId,
+        ModuleType moduleType,
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId
+                && session.ModuleType == moduleType
+                && session.CreatedAt >= sinceUtc)
+            .OrderByDescending(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<StudySessionDashboardData> GetDashboardDataAsync(
+        string userId,
+        DateTime weekStartUtc,
+        DateTime trendStartUtc,
+        DateTime trendEndUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var userSessions = _context.StudySessions.AsNoTracking().Where(session => session.UserId == userId);
+        var moduleSummaries = await userSessions
+            .GroupBy(session => session.ModuleType)
+            .Select(group => new StudySessionModuleSummary(
+                group.Key,
+                group.Sum(session => session.DurationMinutes),
+                group.Count()))
+            .ToListAsync(cancellationToken);
+
+        var recentSessions = await userSessions
+            .OrderByDescending(session => session.CreatedAt)
+            .Take(10)
+            .ToListAsync(cancellationToken);
+
+        var trendSessions = await userSessions
+            .Where(session => session.CreatedAt >= trendStartUtc && session.CreatedAt < trendEndUtc)
+            .OrderByDescending(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        var activityInstants = await userSessions
+            .Select(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        var currentWeekMinutes = await userSessions
+            .Where(session => session.CreatedAt >= weekStartUtc)
+            .SumAsync(session => (int?)session.DurationMinutes, cancellationToken) ?? 0;
+
+        return new StudySessionDashboardData(
+            moduleSummaries,
+            recentSessions,
+            trendSessions,
+            activityInstants,
+            currentWeekMinutes);
+    }
+
     public async Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
     {
         await _context.StudySessions.AddAsync(session, cancellationToken);

@@ -13,10 +13,69 @@ export interface StudySessionInput {
   sessionDate?: string;
 }
 
+export type DailyTimelineActivityType =
+  | "study"
+  | "reading"
+  | "sport"
+  | "language"
+  | "worship"
+  | "work"
+  | "break"
+  | "other";
+
+export type DailyTimelineActivityStatus = "planned" | "completed";
+
+export interface DailyTimelineActivity {
+  id: string;
+  title: string;
+  type: DailyTimelineActivityType;
+  start: string;
+  end: string;
+  note: string;
+  linkedBookId?: string;
+  linkedBookTitle?: string;
+  status: DailyTimelineActivityStatus;
+  pagesRead?: number;
+}
+
+export interface DailyTimelineDay {
+  date: string;
+  wakeTime: string;
+  sleepTime: string;
+  activities: DailyTimelineActivity[];
+  updatedAt: string;
+}
+
+export interface SaveDailyTimelineDayInput {
+  wakeTime: string;
+  sleepTime: string;
+  activities: DailyTimelineActivity[];
+}
+
 export interface ExamPreparationPreferences {
   examType: "tyt" | "ayt" | "kpss" | "lgs";
   targetNet: number | null;
   examDate: string | null;
+}
+
+export type MockExamScope = "subject" | "topic" | "fullExam";
+export interface MockExamResultInput {
+  subjectId: string; subjectName: string; topicId?: string | null; topicName?: string | null;
+  correctCount: number; incorrectCount: number; emptyCount: number; durationMinutes: number; notes?: string;
+}
+export interface CreateMockExamInput {
+  examType: "tyt" | "ayt" | "kpss" | "lgs"; scope: MockExamScope; title: string; takenAt: string;
+  durationMinutes: number; notes?: string; studyNotes?: string; reviewTopics?: string; results: MockExamResultInput[];
+}
+export interface MockExamResultDto {
+  id: string; subjectId: string; subjectName: string; topicId: string | null; topicName: string | null;
+  correctCount: number; incorrectCount: number; emptyCount: number; totalCount: number; netScore: number;
+  durationMinutes: number; notes: string | null;
+}
+export interface MockExamDto {
+  id: string; examType: "tyt" | "ayt" | "kpss" | "lgs"; scope: MockExamScope; title: string; takenAt: string; durationMinutes: number;
+  totalQuestions: number; correctCount: number; incorrectCount: number; emptyCount: number; totalNet: number;
+  notes: string | null; studyNotes: string | null; reviewTopics: string | null; results: MockExamResultDto[];
 }
 
 export interface AppModuleDefinition {
@@ -50,6 +109,7 @@ export interface ExamTopic {
   id: string;
   name: string;
   order: number;
+  isPersonal?: boolean;
 }
 
 export interface ExamSubject {
@@ -991,6 +1051,22 @@ class ApiClient {
     await this.request<void>(`/api/v1/sessions/${id}`, { method: "DELETE" });
   }
 
+  async getDailyTimelineDay(date: string): Promise<{ data: DailyTimelineDay | null }> {
+    return this.request<{ data: DailyTimelineDay | null }>(
+      `/api/v1/daily-timeline/${date}`,
+    );
+  }
+
+  async saveDailyTimelineDay(
+    date: string,
+    day: SaveDailyTimelineDayInput,
+  ): Promise<{ data: DailyTimelineDay }> {
+    return this.request<{ data: DailyTimelineDay }>(
+      `/api/v1/daily-timeline/${date}`,
+      { method: "PUT", body: JSON.stringify(day) },
+    );
+  }
+
   // Exams
   async getCurriculum(type: string): Promise<{ data: ExamSubject[] }> {
     return this.request<{ data: ExamSubject[] }>(
@@ -1011,6 +1087,14 @@ class ApiClient {
     return this.request<{ data: ExamAnalyticsResponse }>(
       `/api/v1/exams/${type}/analytics?timeframe=${timeframe}`,
     );
+  }
+
+  async getMockExams(type: string): Promise<{ data: MockExamDto[] }> {
+    return this.request<{ data: MockExamDto[] }>(`/api/v1/exams/${type}/mock-exams`);
+  }
+
+  async createMockExam(input: CreateMockExamInput): Promise<{ data: MockExamDto }> {
+    return this.request<{ data: MockExamDto }>("/api/v1/exams/mock-exams", { method: "POST", body: JSON.stringify(input) });
   }
 
   async addExamSubject(

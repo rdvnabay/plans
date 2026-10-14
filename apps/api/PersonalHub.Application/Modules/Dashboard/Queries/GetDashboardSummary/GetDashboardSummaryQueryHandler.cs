@@ -1,7 +1,6 @@
 using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 using PersonalHub.Application.Time;
 
@@ -25,22 +24,27 @@ public sealed class GetDashboardSummaryQueryHandler
         GetDashboardSummaryQuery query,
         CancellationToken cancellationToken = default)
     {
-        var allSessions = (await _sessionRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
         var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var today = PersonalHubTime.LocalNow(_timeProvider, timeZoneId).Date;
+        var trendStart = today.AddDays(-6);
+        var dashboardData = await _sessionRepository.GetDashboardDataAsync(
+            query.UserId,
+            PersonalHubTime.LocalStartOfDayUtc(trendStart, timeZoneId),
+            PersonalHubTime.LocalStartOfDayUtc(trendStart, timeZoneId),
+            PersonalHubTime.LocalStartOfDayUtc(today.AddDays(1), timeZoneId),
+            cancellationToken);
+        var moduleTotals = dashboardData.ModuleSummaries.ToDictionary(summary => summary.ModuleType);
+        int totalMinutesOverall = dashboardData.ModuleSummaries.Sum(summary => summary.TotalMinutes);
+        int totalSessionsOverall = dashboardData.ModuleSummaries.Sum(summary => summary.SessionCount);
 
-        int totalMinutesOverall = allSessions.Sum(s => s.DurationMinutes);
-        int totalSessionsOverall = allSessions.Count;
-
-        var todaySessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == today).ToList();
+        var todaySessions = dashboardData.TrendSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == today).ToList();
         int todayMinutes = todaySessions.Sum(s => s.DurationMinutes);
-
-        var weekStartDate = today.AddDays(-6);
-        var weekSessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) >= weekStartDate).ToList();
-        int currentWeekMinutes = weekSessions.Sum(s => s.DurationMinutes);
+        int currentWeekMinutes = dashboardData.CurrentWeekMinutes;
 
         int streakDays = 0;
-        var activityDates = allSessions.Select(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId)).Distinct().OrderByDescending(d => d).ToHashSet();
+        var activityDates = dashboardData.ActivityInstants
+            .Select(instant => PersonalHubTime.LocalDate(instant, timeZoneId))
+            .ToHashSet();
 
         var checkDate = today;
         if (!activityDates.Contains(checkDate))
@@ -65,8 +69,8 @@ public sealed class GetDashboardSummaryQueryHandler
         var moduleBreakdown = new List<ModuleTimeDistributionDto>();
         foreach (var (moduleType, metadata) in moduleMeta)
         {
-            var moduleSessions = allSessions.Where(s => s.ModuleType == moduleType).ToList();
-            int minutes = moduleSessions.Sum(s => s.DurationMinutes);
+            moduleTotals.TryGetValue(moduleType, out var moduleSummary);
+            int minutes = moduleSummary?.TotalMinutes ?? 0;
             double percentage = totalMinutesOverall > 0
                 ? Math.Round((double)minutes / totalMinutesOverall * 100, 1)
                 : 0;
@@ -76,7 +80,7 @@ public sealed class GetDashboardSummaryQueryHandler
                 metadata.Key,
                 metadata.Color,
                 minutes,
-                moduleSessions.Count,
+                moduleSummary?.SessionCount ?? 0,
                 percentage));
         }
 
@@ -90,7 +94,7 @@ public sealed class GetDashboardSummaryQueryHandler
         for (int offset = 6; offset >= 0; offset--)
         {
             var date = today.AddDays(-offset);
-            var daySessions = allSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == date).ToList();
+            var daySessions = dashboardData.TrendSessions.Where(s => PersonalHubTime.LocalDate(s.CreatedAt, timeZoneId) == date).ToList();
             int minutes = daySessions.Sum(s => s.DurationMinutes);
 
             last7DaysTrend.Add(new DailyActivityDistributionDto(
@@ -102,15 +106,15 @@ public sealed class GetDashboardSummaryQueryHandler
 
         var radar = new List<LifeBalanceRadarDto>
         {
-            new("Akademik (Sınav)", CalculateDimensionScore(allSessions, ModuleType.Exam, 180), SumMinutes(ModuleType.Exam)),
-            new("Entelektüel (Kitap)", CalculateDimensionScore(allSessions, ModuleType.Library, 120), SumMinutes(ModuleType.Library)),
-            new("Dil & Hafıza", CalculateDimensionScore(allSessions, ModuleType.Language, 90), SumMinutes(ModuleType.Language)),
-            new("Fiziksel (Spor)", CalculateDimensionScore(allSessions, ModuleType.Sports, 120), SumMinutes(ModuleType.Sports)),
-            new("Manevi (İslam)", CalculateDimensionScore(allSessions, ModuleType.Islam, 90), SumMinutes(ModuleType.Islam)),
-            new("Mesleki (Yazılım)", CalculateDimensionScore(allSessions, ModuleType.Tech, 180), SumMinutes(ModuleType.Tech))
+            new("Akademik (Sınav)", CalculateDimensionScore(SumMinutes(ModuleType.Exam), 180), SumMinutes(ModuleType.Exam)),
+            new("Entelektüel (Kitap)", CalculateDimensionScore(SumMinutes(ModuleType.Library), 120), SumMinutes(ModuleType.Library)),
+            new("Dil & Hafıza", CalculateDimensionScore(SumMinutes(ModuleType.Language), 90), SumMinutes(ModuleType.Language)),
+            new("Fiziksel (Spor)", CalculateDimensionScore(SumMinutes(ModuleType.Sports), 120), SumMinutes(ModuleType.Sports)),
+            new("Manevi (İslam)", CalculateDimensionScore(SumMinutes(ModuleType.Islam), 90), SumMinutes(ModuleType.Islam)),
+            new("Mesleki (Yazılım)", CalculateDimensionScore(SumMinutes(ModuleType.Tech), 180), SumMinutes(ModuleType.Tech))
         };
 
-        var recentActivities = allSessions.Take(10).Select(session =>
+        var recentActivities = dashboardData.RecentSessions.Select(session =>
         {
             var (moduleName, moduleKey, _) = moduleMeta.TryGetValue(session.ModuleType, out var metadata)
                 ? metadata
@@ -146,14 +150,13 @@ public sealed class GetDashboardSummaryQueryHandler
             radar,
             recentActivities);
 
-        int SumMinutes(ModuleType type) => allSessions
-            .Where(session => session.ModuleType == type)
-            .Sum(session => session.DurationMinutes);
+        int SumMinutes(ModuleType type) => moduleTotals.TryGetValue(type, out var summary)
+            ? summary.TotalMinutes
+            : 0;
     }
 
-    private static int CalculateDimensionScore(List<StudySession> sessions, ModuleType type, int targetMinutes)
+    private static int CalculateDimensionScore(int minutes, int targetMinutes)
     {
-        int minutes = sessions.Where(s => s.ModuleType == type).Sum(s => s.DurationMinutes);
         if (targetMinutes <= 0)
             return 0;
 

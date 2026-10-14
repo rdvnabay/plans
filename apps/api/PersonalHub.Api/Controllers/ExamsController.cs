@@ -6,6 +6,7 @@ using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
+using PersonalHub.Application.Modules.Exams.Commands;
 using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
 using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
 using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
@@ -18,6 +19,7 @@ namespace PersonalHub.Api.Controllers;
 [Route("api/v1/exams")]
 public class ExamsController : ControllerBase
 {
+    private readonly PersonalHub.Application.Modules.Exams.IExamRepository _examRepository;
     private readonly GetExamCurriculumQueryHandler _getCurriculum;
     private readonly GetExamSummaryQueryHandler _getSummary;
     private readonly GetExamAnalyticsQueryHandler _getAnalytics;
@@ -27,6 +29,7 @@ public class ExamsController : ControllerBase
     private readonly AddExamTopicCommandHandler _addTopic;
     private readonly UpdateExamTopicCommandHandler _updateTopic;
     private readonly DeleteExamTopicCommandHandler _deleteTopic;
+    private readonly CreateMockExamCommandHandler _createMockExam;
 
     public ExamsController(
         GetExamCurriculumQueryHandler getCurriculum,
@@ -37,7 +40,9 @@ public class ExamsController : ControllerBase
         DeleteExamSubjectCommandHandler deleteSubject,
         AddExamTopicCommandHandler addTopic,
         UpdateExamTopicCommandHandler updateTopic,
-        DeleteExamTopicCommandHandler deleteTopic)
+        DeleteExamTopicCommandHandler deleteTopic,
+        CreateMockExamCommandHandler createMockExam,
+        PersonalHub.Application.Modules.Exams.IExamRepository examRepository)
     {
         _getCurriculum = getCurriculum;
         _getSummary = getSummary;
@@ -48,17 +53,19 @@ public class ExamsController : ControllerBase
         _addTopic = addTopic;
         _updateTopic = updateTopic;
         _deleteTopic = deleteTopic;
+        _createMockExam = createMockExam;
+        _examRepository = examRepository;
     }
 
     [HttpGet("{type}/curriculum")]
-    public async Task<IActionResult> GetCurriculum(string type, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetCurriculum(string type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
         {
             throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
         }
 
-        var curriculum = await _getCurriculum.HandleAsync(new GetExamCurriculumQuery(examType), cancellationToken);
+        var curriculum = await _getCurriculum.HandleAsync(new GetExamCurriculumQuery(examType, currentUser.Id), cancellationToken);
         return Ok(new { data = curriculum });
     }
 
@@ -88,6 +95,21 @@ public class ExamsController : ControllerBase
 
         var analytics = await _getAnalytics.HandleAsync(new GetExamAnalyticsQuery(currentUser.Id, examType, timeframe), cancellationToken);
         return Ok(new { data = analytics });
+    }
+
+    [HttpGet("{type}/mock-exams")]
+    public async Task<IActionResult> GetMockExams(string type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    {
+        if (!Enum.TryParse<ExamType>(type, true, out var examType)) throw new ArgumentException($"Geçersiz sınav türü: {type}.", nameof(type));
+        var exams = await _examRepository.GetMockExamsAsync(currentUser.Id, examType, cancellationToken);
+        return Ok(new { data = exams.Select(PersonalHub.Application.Modules.Exams.Contracts.MockExamDtoFactory.From) });
+    }
+
+    [HttpPost("mock-exams")]
+    public async Task<IActionResult> CreateMockExam([FromBody] CreateMockExamRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    {
+        var created = await _createMockExam.HandleAsync(currentUser.Id, request, cancellationToken);
+        return Ok(new { data = created });
     }
 
     [HttpPost("{type}/subjects")]
@@ -120,26 +142,23 @@ public class ExamsController : ControllerBase
     }
 
     [HttpPost("subjects/{subjectId}/topics")]
-    [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var created = await _addTopic.HandleAsync(new AddExamTopicCommand(subjectId, request.Name, request.Order), cancellationToken);
+        var created = await _addTopic.HandleAsync(new AddExamTopicCommand(subjectId, currentUser.Id, request.Name, request.Order), cancellationToken);
         return Ok(new { data = created });
     }
 
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
-    [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var updated = await _updateTopic.HandleAsync(new UpdateExamTopicCommand(subjectId, topicId, request.Name, request.Order), cancellationToken);
+        var updated = await _updateTopic.HandleAsync(new UpdateExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole("Administrator"), request.Name, request.Order), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("subjects/{subjectId}/topics/{topicId}")]
-    [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> DeleteTopic(string subjectId, string topicId, CancellationToken cancellationToken)
+    public async Task<IActionResult> DeleteTopic(string subjectId, string topicId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await _deleteTopic.HandleAsync(new DeleteExamTopicCommand(subjectId, topicId), cancellationToken);
+        await _deleteTopic.HandleAsync(new DeleteExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole("Administrator")), cancellationToken);
         return Ok(new { message = "Topic deleted successfully" });
     }
 }

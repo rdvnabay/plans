@@ -9,13 +9,16 @@ public class ExamTopic
     public string Id { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
     public int Order { get; private set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? OwnerUserId { get; private set; }
+    public bool IsPersonal => OwnerUserId is not null;
 
-    public static ExamTopic Create(string id, string name, int order)
+    public static ExamTopic Create(string id, string name, int order, string? ownerUserId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (order < 1) throw new ArgumentOutOfRangeException(nameof(order));
-        return new ExamTopic { Id = id, Name = name.Trim(), Order = order };
+        return new ExamTopic { Id = id, Name = name.Trim(), Order = order, OwnerUserId = ownerUserId };
     }
 
     internal void Revise(string name, int order)
@@ -58,11 +61,11 @@ public class ExamSubject
         if (!string.IsNullOrWhiteSpace(icon)) Icon = icon.Trim();
     }
 
-    public ExamTopic AddTopic(string id, string name, int order)
+    public ExamTopic AddTopic(string id, string name, int order, string? ownerUserId = null)
     {
         if (_topics.Any(topic => topic.Id == id))
             throw new InvalidOperationException($"Topic already exists: {id}");
-        var topic = ExamTopic.Create(id, name, order);
+        var topic = ExamTopic.Create(id, name, order, ownerUserId);
         _topics.Add(topic);
         return topic;
     }

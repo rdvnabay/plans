@@ -5,9 +5,13 @@ namespace PersonalHub.Application.Modules.Exams;
 
 public interface IExamRepository
 {
-    Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(ExamType examType, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(ExamType examType, string userId, CancellationToken cancellationToken = default);
     Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, CancellationToken cancellationToken = default);
     Task AddSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default);
     Task UpdateSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default);
     Task DeleteSubjectAsync(string subjectId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MockExam>> GetMockExamsAsync(string userId, ExamType examType, CancellationToken cancellationToken = default);
+    Task<MockExam?> GetMockExamAsync(string userId, Guid id, CancellationToken cancellationToken = default);
+    Task AddMockExamAsync(MockExam exam, CancellationToken cancellationToken = default);
+    Task<ExamTopic> AddPersonalTopicAsync(string subjectId, string userId, string name, int order, CancellationToken cancellationToken = default);
 }

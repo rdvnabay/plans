@@ -24,6 +24,38 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
     public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, PersonalHub.Domain.Enums.ModuleType moduleType, CancellationToken cancellationToken = default) =>
         (await GetAllAsync(userId, cancellationToken)).Where(session => session.ModuleType == moduleType);
 
+    public async Task<IEnumerable<StudySession>> GetByModuleSinceAsync(
+        string userId,
+        PersonalHub.Domain.Enums.ModuleType moduleType,
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default) =>
+        (await GetByModuleAsync(userId, moduleType, cancellationToken))
+            .Where(session => session.CreatedAt >= sinceUtc);
+
+    public async Task<StudySessionDashboardData> GetDashboardDataAsync(
+        string userId,
+        DateTime weekStartUtc,
+        DateTime trendStartUtc,
+        DateTime trendEndUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var sessions = (await GetAllAsync(userId, cancellationToken)).ToList();
+        var moduleSummaries = sessions
+            .GroupBy(session => session.ModuleType)
+            .Select(group => new StudySessionModuleSummary(
+                group.Key,
+                group.Sum(session => session.DurationMinutes),
+                group.Count()))
+            .ToList();
+
+        return new StudySessionDashboardData(
+            moduleSummaries,
+            sessions.Take(10).ToList(),
+            sessions.Where(session => session.CreatedAt >= trendStartUtc && session.CreatedAt < trendEndUtc).ToList(),
+            sessions.Select(session => session.CreatedAt).ToList(),
+            sessions.Where(session => session.CreatedAt >= weekStartUtc).Sum(session => session.DurationMinutes));
+    }
+
     public Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
     {
         _sessions.TryAdd(session.Id, session);

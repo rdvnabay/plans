@@ -63,6 +63,7 @@ using PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
+using PersonalHub.Application.Modules.Exams.Commands;
 using PersonalHub.Application.Modules.Tech.GetTechRoadmapSummaryQuery;
 using PersonalHub.Application.Modules.Tech.UpdateTechTopicStatusCommand;
 using PersonalHub.Application.Modules.Tech.AddTechResourceCommand;
@@ -77,6 +78,8 @@ using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
+using PersonalHub.Application.Modules.DailyTimeline.Queries;
+using PersonalHub.Application.Modules.DailyTimeline.Commands;
 
 namespace PersonalHub.Api;
 
@@ -90,6 +93,7 @@ public static class DependencyInjection
         services.AddScoped<GetExamCurriculumQueryHandler>();
         services.AddScoped<GetExamSummaryQueryHandler>();
         services.AddScoped<GetExamAnalyticsQueryHandler>();
+        services.AddScoped<CreateMockExamCommandHandler>();
         services.AddScoped<AddExamSubjectCommandHandler>();
         services.AddScoped<UpdateExamSubjectCommandHandler>();
         services.AddScoped<DeleteExamSubjectCommandHandler>();
@@ -154,6 +158,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateUserTimeZoneCommandHandler>();
         services.AddScoped<GetUserModulesQueryHandler>();
         services.AddScoped<UpdateUserModulesCommandHandler>();
+        services.AddScoped<GetDailyTimelineDayQueryHandler>();
+        services.AddScoped<SaveDailyTimelineDayCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();

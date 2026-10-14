@@ -35,6 +35,10 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<TechTopicProgress> TechTopicProgress => Set<TechTopicProgress>();
     public DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
+    public DbSet<DailyTimelineDay> DailyTimelineDays => Set<DailyTimelineDay>();
+    public DbSet<DailyTimelineActivity> DailyTimelineActivities => Set<DailyTimelineActivity>();
+    public DbSet<MockExam> MockExams => Set<MockExam>();
+    public DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -58,6 +62,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(e => e.SubjectName).HasMaxLength(200);
             entity.Property(e => e.EmptyCount);
             entity.HasIndex(e => new { e.UserId, e.ModuleType });
+            entity.HasIndex(e => new { e.UserId, e.ModuleType, e.CreatedAt });
+            entity.HasIndex(e => new { e.UserId, e.CreatedAt });
         });
 
         // Goal
@@ -105,6 +111,9 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasMaxLength(100);
             entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.OwnerUserId).HasMaxLength(100);
+            entity.HasIndex(e => e.OwnerUserId);
+            entity.Ignore(e => e.IsPersonal);
         });
 
         // Sports
@@ -266,6 +275,62 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
             entity.PrimitiveCollection(e => e.TechStack);
+        });
+
+        modelBuilder.Entity<DailyTimelineDay>(entity =>
+        {
+            entity.ToTable("DailyTimelineDays");
+            entity.HasKey(day => day.Id);
+            entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(day => day.Date).HasColumnType("date");
+            entity.Property(day => day.WakeTime).HasColumnType("time");
+            entity.Property(day => day.SleepTime).HasColumnType("time");
+            entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
+            entity.HasMany(day => day.Activities)
+                .WithOne()
+                .HasForeignKey(activity => activity.DayId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DailyTimelineActivity>(entity =>
+        {
+            entity.ToTable("DailyTimelineActivities");
+            entity.HasKey(activity => activity.Id);
+            entity.Property(activity => activity.Title).HasMaxLength(120).IsRequired();
+            entity.Property(activity => activity.Type).HasConversion<string>().HasMaxLength(20);
+            entity.Property(activity => activity.Start).HasColumnType("time");
+            entity.Property(activity => activity.End).HasColumnType("time");
+            entity.Property(activity => activity.Note).HasMaxLength(180);
+            entity.Property(activity => activity.LinkedBookTitle).HasMaxLength(250);
+            entity.Property(activity => activity.Status).HasConversion<string>().HasMaxLength(20);
+        });
+
+        modelBuilder.Entity<MockExam>(entity =>
+        {
+            entity.ToTable("MockExams");
+            entity.HasKey(exam => exam.Id);
+            entity.Property(exam => exam.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(exam => exam.ExamType).HasConversion<string>().HasMaxLength(20);
+            entity.Property(exam => exam.Scope).HasConversion<string>().HasMaxLength(20);
+            entity.Property(exam => exam.Title).HasMaxLength(160).IsRequired();
+            entity.Property(exam => exam.Notes).HasMaxLength(2000);
+            entity.Property(exam => exam.StudyNotes).HasMaxLength(2000);
+            entity.Property(exam => exam.ReviewTopics).HasMaxLength(2000);
+            entity.HasIndex(exam => new { exam.UserId, exam.ExamType, exam.TakenAt });
+            entity.HasMany(exam => exam.Results).WithOne().HasForeignKey(result => result.MockExamId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MockExamResult>(entity =>
+        {
+            entity.ToTable("MockExamResults");
+            entity.HasKey(result => result.Id);
+            entity.Property(result => result.SubjectId).HasMaxLength(100).IsRequired();
+            entity.Property(result => result.SubjectName).HasMaxLength(150).IsRequired();
+            entity.Property(result => result.TopicId).HasMaxLength(100);
+            entity.Property(result => result.TopicName).HasMaxLength(150);
+            entity.Property(result => result.Notes).HasMaxLength(1000);
+            entity.Property(result => result.NetScore).HasPrecision(8, 2);
+            entity.Ignore(result => result.TotalCount);
         });
     }
 }

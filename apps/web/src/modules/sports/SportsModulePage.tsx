@@ -5,10 +5,12 @@ import {
   Dumbbell,
   Trophy,
   Clock,
-  Activity,
   Calendar,
   Watch,
   BarChart3,
+  Flame,
+  Route,
+  Target,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -22,7 +24,6 @@ import {
 import { SportSessionModal } from "./components/SportSessionModal";
 import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
-import { SportsYearHeatmap } from "./components/SportsYearHeatmap";
 import { toast } from "sonner";
 import { Calendar as CalendarViewIcon } from "lucide-react";
 import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
@@ -41,7 +42,7 @@ export const SportsModulePage: React.FC = () => {
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [trendMetric, setTrendMetric] = useState<"duration" | "sessions" | "distance" | "calories">("duration");
   const [branchMetric, setBranchMetric] = useState<"duration" | "sessions">("duration");
-  const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "yearly" | "goals">("analytics");
+  const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "goals">("analytics");
   const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
   const [newSessionDate, setNewSessionDate] = useState<string | undefined>();
 
@@ -145,6 +146,10 @@ export const SportsModulePage: React.FC = () => {
     value: branchMetric === "duration" ? branch.totalMinutes : branch.sessionCount,
   })).sort((a, b) => b.value - a.value);
   const branchTotal = branchRows.reduce((total, branch) => total + branch.value, 0);
+  const activeDays = analytics?.activeDays ?? 0;
+  const sessionCount = analytics?.totalSessions ?? 0;
+  const activeRate = timeframe === "daily" ? Math.round((activeDays / 14) * 100) : timeframe === "weekly" ? Math.round((activeDays / 56) * 100) : timeframe === "monthly" ? Math.round((activeDays / 180) * 100) : Math.round((activeDays / 1095) * 100);
+  const topBranch = branchRows[0];
 
   return (
     <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
@@ -156,7 +161,7 @@ export const SportsModulePage: React.FC = () => {
             Spor & Antrenman Takibi
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Günlük, haftalık, aylık ve yıllık performansınızı analiz edin; Huawei Fit 3 verilerinizi aktarın.
+            Antrenman sıklığınızı, yükünüzü ve gelişiminizi takip edin; Huawei Fit 3 verilerinizi aktarın.
           </p>
         </div>
 
@@ -193,7 +198,6 @@ export const SportsModulePage: React.FC = () => {
             {([
               ["analytics", BarChart3, "Genel Bakış"],
               ["calendar", CalendarViewIcon, "Takvim"],
-              ["yearly", Activity, "Yıllık Aktivite"],
             ] as const).map(([tab, Icon, label]) => (
               <button key={tab} onClick={() => setActiveTab(tab)} aria-current={activeTab === tab ? "page" : undefined}
                 className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors ${activeTab === tab ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}>
@@ -218,50 +222,26 @@ export const SportsModulePage: React.FC = () => {
         <section aria-label="Spor takibi içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
       {activeTab === "goals" && <ModuleGoalsPanel moduleKey="sports" />}
 
-      {/* Özet Metrik Kartları (Seçili Döneme Göre) */}
-      {activeTab === "analytics" && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-emerald-400" />
-            Toplam Süre
-          </div>
-          <div className="text-xl font-bold text-white mt-1">
-            {analyticsLoading ? "…" : fmt(analytics?.totalMinutes ?? 0)}
-          </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5">Seçili dönem toplamı</p>
+      {/* Dönem özeti: sporcuların takip ettiği temel yük ve devamlılık metrikleri */}
+      {activeTab === "analytics" && <div className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div><h3 className="text-sm font-semibold text-white">Antrenman özeti</h3><p className="mt-1 text-xs text-zinc-500">{analytics?.periods?.[0]?.dateRangeLabel ?? "Seçili dönem"} · verilerinizden hesaplandı</p></div>
+          {analyticsError && <p role="status" className="text-xs text-rose-300">İstatistikler yüklenemedi.</p>}
         </div>
-
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-teal-400" />
-            Antrenman Sayısı
-          </div>
-          <div className="text-xl font-bold text-white mt-1">
-            {analyticsLoading ? "…" : analytics?.totalSessions ?? 0} <span className="text-xs text-zinc-500 font-normal">seans</span>
-          </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5">Ort. {analytics?.totalSessions ? Math.round((analytics.totalMinutes / analytics.totalSessions)) : 0} dk/seans</p>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[
+            { label: "Antrenman süresi", value: analyticsLoading ? "…" : fmt(analytics?.totalMinutes ?? 0), detail: "Seçili dönemde toplam", icon: Clock, tone: "text-emerald-300", tint: "bg-emerald-400/10" },
+            { label: "Antrenman", value: analyticsLoading ? "…" : `${sessionCount} seans`, detail: `Seans başına ${sessionCount ? fmt(Math.round((analytics?.totalMinutes ?? 0) / sessionCount)) : "—"}`, icon: Dumbbell, tone: "text-sky-300", tint: "bg-sky-400/10" },
+            { label: "Devamlılık", value: analyticsLoading ? "…" : `${activeDays} gün`, detail: `Dönemin %${Math.min(100, activeRate)}’inde aktif`, icon: Target, tone: "text-violet-300", tint: "bg-violet-400/10" },
+            { label: "Mesafe / enerji", value: analyticsLoading ? "…" : `${(analytics?.totalDistanceKm ?? 0).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km`, detail: `${(analytics?.totalCalories ?? 0).toLocaleString("tr-TR")} kcal kayıtlı`, icon: Route, tone: "text-amber-300", tint: "bg-amber-400/10" },
+          ].map(({ label, value, detail, icon: Icon, tone, tint }) => <article key={label} className="rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-900/60 p-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-zinc-400">{label}</p><span className={`rounded-lg p-2 ${tint} ${tone}`}><Icon className="h-4 w-4" /></span></div>
+            <p className="mt-3 text-xl font-semibold tracking-tight text-white tabular-nums">{value}</p><p className="mt-1 text-[11px] text-zinc-500">{detail}</p>
+          </article>)}
         </div>
-
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-indigo-400" />
-            Aktif Gün
-          </div>
-          <div className="text-xl font-bold text-white mt-1">
-            {analyticsLoading ? "…" : analytics?.activeDays ?? 0} <span className="text-xs text-zinc-500 font-normal">gün</span>
-          </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5">En az bir antrenman yapılan gün</p>
-        </div>
-
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <div className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-amber-500" />
-            Seans Ortalaması
-          </div>
-          <div className="text-xl font-bold text-amber-400 mt-1">
-            {analytics?.totalSessions ? Math.round(analytics.totalMinutes / analytics.totalSessions) : 0} <span className="text-xs text-zinc-500 font-normal">dk</span>
-          </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5">Seans başına ortalama süre</p>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3"><span className="rounded-lg bg-emerald-400/10 p-2 text-emerald-300"><Calendar className="h-4 w-4" /></span><div><p className="text-xs font-medium text-zinc-200">Haftalık antrenman süresi</p><p className="mt-0.5 text-[11px] text-zinc-500">{fmt(summary?.currentWeekMinutes ?? 0)} bu hafta · {summary?.streakDays ?? 0} günlük seri</p></div></div>
+          <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3"><span className="rounded-lg bg-amber-400/10 p-2 text-amber-300"><Trophy className="h-4 w-4" /></span><div><p className="text-xs font-medium text-zinc-200">En sık çalışılan branş</p><p className="mt-0.5 text-[11px] text-zinc-500">{topBranch ? `${topBranch.branch} · ${topBranch.sessionCount} seans` : "Henüz branş verisi yok"}</p></div></div>
         </div>
       </div>}
 
@@ -396,14 +376,7 @@ export const SportsModulePage: React.FC = () => {
           onEditSession={(session) => { setEditingSession(session); setIsSessionModalOpen(false); }}
           onDeleteSession={(id) => deleteSessionMutation.mutate(id)}
         />
-      ) : (
-        <SportsYearHeatmap
-          onOpenCalendar={(date) => {
-            setCalendarSelectedDate(date);
-            setActiveTab("calendar");
-          }}
-        />
-      )}
+      ) : null}
         </section>
       </div>
 

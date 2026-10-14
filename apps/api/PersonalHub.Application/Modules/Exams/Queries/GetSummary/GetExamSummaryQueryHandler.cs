@@ -11,7 +11,7 @@ public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IStudySess
 {
     public async Task<ExamSummaryResponse> HandleAsync(GetExamSummaryQuery query, CancellationToken cancellationToken = default)
     {
-        var subjects = await exams.GetCurriculumAsync(query.ExamType, cancellationToken);
+        var subjects = await exams.GetCurriculumAsync(query.ExamType, query.UserId, cancellationToken);
         var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
         var examSessions = (await sessions.GetAllAsync(query.UserId, cancellationToken))
             .Where(session => session.ModuleType == ModuleType.Exam && topicIds.Contains(session.SubjectId))

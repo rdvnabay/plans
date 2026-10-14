@@ -18,10 +18,8 @@ public sealed class GetExamAnalyticsQueryHandler(
     public async Task<ExamAnalyticsResponse> HandleAsync(GetExamAnalyticsQuery query, CancellationToken cancellationToken = default)
     {
         var timeframe = NormalizeTimeframe(query.Timeframe);
-        var subjects = await exams.GetCurriculumAsync(query.ExamType, cancellationToken);
+        var subjects = await exams.GetCurriculumAsync(query.ExamType, query.UserId, cancellationToken);
         var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
-        var allSessions = (await sessions.GetAllAsync(query.UserId, cancellationToken))
-            .Where(session => session.ModuleType == ModuleType.Exam && topicIds.Contains(session.SubjectId)).ToList();
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
         var startDate = timeframe switch
@@ -31,7 +29,14 @@ public sealed class GetExamAnalyticsQueryHandler(
             "yearly" => now.Date.AddMonths(-11),
             _ => now.Date.AddDays(-6)
         };
-        var selectedSessions = allSessions.Where(session => PersonalHubTime.LocalDate(session.CreatedAt, timeZoneId) >= startDate).ToList();
+        var sinceUtc = PersonalHubTime.LocalStartOfDayUtc(startDate, timeZoneId);
+        var selectedSessions = (await sessions.GetByModuleSinceAsync(
+                query.UserId,
+                ModuleType.Exam,
+                sinceUtc,
+                cancellationToken))
+            .Where(session => topicIds.Contains(session.SubjectId))
+            .ToList();
         var wrongRatio = query.ExamType == ExamType.Lgs ? 3d : 4d;
         var timeline = BuildTimeline(timeframe, now, selectedSessions, timeZoneId, wrongRatio);
         var totalMinutes = selectedSessions.Sum(session => session.DurationMinutes);

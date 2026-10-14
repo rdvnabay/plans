@@ -2,7 +2,7 @@ import { Input as SharedInput } from "../../shared/ui";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink } from "react-router-dom";
-import { apiClient, type PrayerTrackingDayDto, type SportSessionDto } from "@personalhub/api-client";
+import { apiClient, type DailyTimelineActivity as ApiTimelineActivity, type DailyTimelineDay, type PrayerTrackingDayDto, type SaveDailyTimelineDayInput, type SportSessionDto } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 import { toast } from "sonner";
 import { DateInput, Input, Select, TextArea, TimeInput } from "../../shared/ui";
@@ -55,7 +55,7 @@ const activityTypes = [
 ] as const;
 
 type ActivityType = (typeof activityTypes)[number]["value"];
-type TimelineActivity = { id: string; title: string; type: ActivityType; start: string; end: string; note: string; linkedBookId?: string; linkedBookTitle?: string; status?: "planned" | "completed"; pagesRead?: number };
+type TimelineActivity = ApiTimelineActivity;
 type DayRecord = { wakeTime: string; sleepTime: string; activities: TimelineActivity[] };
 type DayRecords = Record<string, DayRecord>;
 type ActivityRange = { activity: TimelineActivity; start: number; end: number; lane: number; laneCount: number };
@@ -82,10 +82,48 @@ function localDateKey(date: Date) {
 function readRecords(): DayRecords {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(getStorageKey()) ?? "{}");
-    return value && typeof value === "object" && !Array.isArray(value) ? (value as DayRecords) : {};
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value).map(([date, record]) => [date, normalizeDayRecord(record)]));
   } catch {
     return {};
   }
+}
+
+function normalizeDayRecord(value: unknown): DayRecord {
+  if (!value || typeof value !== "object") return emptyDay();
+  const record = value as Partial<DayRecord>;
+  const activities = Array.isArray(record.activities) ? record.activities : [];
+  return {
+    wakeTime: typeof record.wakeTime === "string" ? record.wakeTime.slice(0, 5) : "07:00",
+    sleepTime: typeof record.sleepTime === "string" ? record.sleepTime.slice(0, 5) : "23:00",
+    activities: activities.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const activity = item as Partial<TimelineActivity>;
+      const allowedTypes = activityTypes.map((option) => option.value) as readonly string[];
+      if (typeof activity.id !== "string" || typeof activity.title !== "string" ||
+          typeof activity.start !== "string" || typeof activity.end !== "string") return [];
+      return [{
+        id: activity.id,
+        title: activity.title,
+        type: allowedTypes.includes(activity.type ?? "") ? activity.type! : "other",
+        start: activity.start.slice(0, 5),
+        end: activity.end.slice(0, 5),
+        note: typeof activity.note === "string" ? activity.note : "",
+        ...(typeof activity.linkedBookId === "string" ? { linkedBookId: activity.linkedBookId } : {}),
+        ...(typeof activity.linkedBookTitle === "string" ? { linkedBookTitle: activity.linkedBookTitle } : {}),
+        status: activity.status === "completed" ? "completed" : "planned",
+        ...(typeof activity.pagesRead === "number" ? { pagesRead: activity.pagesRead } : {}),
+      }];
+    }),
+  };
+}
+
+function toDayRecord(day: DailyTimelineDay): DayRecord {
+  return normalizeDayRecord(day);
+}
+
+function toSaveInput(day: DayRecord): SaveDailyTimelineDayInput {
+  return { wakeTime: day.wakeTime, sleepTime: day.sleepTime, activities: day.activities };
 }
 
 function toMinutes(time: string) {
@@ -147,7 +185,13 @@ function layoutActivities(activities: TimelineActivity[], wakeMinutes: number, s
 }
 
 export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) {
+  const storageKey = getStorageKey();
   const [records, setRecords] = useState<DayRecords>(readRecords);
+  const recordsRef = useRef(records);
+  const storageScopeRef = useRef(storageKey);
+  const dirtyDatesRef = useRef(new Set<string>());
+  const migratedDatesRef = useRef(new Set<string>());
+  const saveQueueRef = useRef(new Map<string, Promise<{ data: DailyTimelineDay }>>());
   const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
   const [isAdding, setIsAdding] = useState(false);
   const [dragEnabled, setDragEnabled] = useState(false);
@@ -168,6 +212,46 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   const formRef = useRef<HTMLFormElement>(null);
   const interactionRef = useRef<PointerInteraction | null>(null);
   const queryClient = useQueryClient();
+
+  const timelineQueryKey = ["daily-timeline-day", storageKey, selectedDate] as const;
+  const dailyTimelineQuery = useQuery({
+    queryKey: timelineQueryKey,
+    queryFn: () => apiClient.getDailyTimelineDay(selectedDate),
+    staleTime: 30_000,
+  });
+
+  const saveTimelineMutation = useMutation({
+    mutationFn: async (input: { date: string; day: DayRecord; suppressErrorToast?: boolean }) => {
+      const previousSave = saveQueueRef.current.get(input.date);
+      const nextSave = (previousSave ? previousSave.catch(() => undefined) : Promise.resolve(undefined))
+        .then(() => apiClient.saveDailyTimelineDay(input.date, toSaveInput(input.day)));
+      saveQueueRef.current.set(input.date, nextSave);
+      try {
+        return await nextSave;
+      } finally {
+        if (saveQueueRef.current.get(input.date) === nextSave) saveQueueRef.current.delete(input.date);
+      }
+    },
+    onSuccess: (response, input) => {
+      if (JSON.stringify(recordsRef.current[input.date]) !== JSON.stringify(input.day)) return;
+      const savedDay = toDayRecord(response.data);
+      dirtyDatesRef.current.delete(input.date);
+      migratedDatesRef.current.add(input.date);
+      const next = { ...recordsRef.current, [input.date]: savedDay };
+      recordsRef.current = next;
+      setRecords(next);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        toast.error("Gün çizelgesi sunucuya kaydedildi ancak bu cihazda önbelleğe alınamadı.");
+      }
+      queryClient.setQueryData(["daily-timeline-day", storageKey, input.date], response);
+    },
+    onError: (_error, input) => {
+      if (!input.suppressErrorToast) toast.error("Gün çizelgesi sunucuya kaydedilemedi. Bu cihazdaki kopya korunuyor.");
+    },
+  });
+  const saveTimelineDay = saveTimelineMutation.mutate;
 
   const sessionsQuery = useQuery({
     queryKey: ["daily-timeline-module-sessions"],
@@ -197,9 +281,26 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   const libraryBooks = libraryQuery.data?.data.books ?? [];
   const selectedBook = libraryBooks.find((book) => book.id === selectedBookId);
 
-  const day = records[selectedDate] ?? emptyDay();
+  useEffect(() => {
+    if (storageScopeRef.current === storageKey) return;
+    storageScopeRef.current = storageKey;
+    dirtyDatesRef.current.clear();
+    migratedDatesRef.current.clear();
+    const scopedRecords = readRecords();
+    recordsRef.current = scopedRecords;
+    setRecords(scopedRecords);
+  }, [storageKey]);
+
+  const serverDay = dailyTimelineQuery.data?.data;
+  const day = storageScopeRef.current !== storageKey
+    ? emptyDay()
+    : serverDay && !dirtyDatesRef.current.has(selectedDate)
+    ? toDayRecord(serverDay)
+    : records[selectedDate] ?? emptyDay();
   const wakeMinutes = toMinutes(day.wakeTime);
   const sleepMinutes = toMinutes(day.sleepTime) + (toMinutes(day.sleepTime) <= wakeMinutes ? 1440 : 0);
+  const sleepDurationMinutes = (wakeMinutes - toMinutes(day.sleepTime) + 1440) % 1440;
+  const dayDurationMinutes = sleepMinutes - wakeMinutes;
   const positionedActivities = useMemo(
     () => layoutActivities(day.activities, wakeMinutes, toMinutes(day.sleepTime)),
     [day.activities, day.sleepTime, wakeMinutes],
@@ -247,6 +348,37 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   const moduleRecordsFailed = sessionsQuery.isError || sportsQuery.isError || prayerQuery.isError || libraryQuery.isError;
 
   useEffect(() => {
+    if (dailyTimelineQuery.isLoading || dailyTimelineQuery.isError) return;
+
+    const date = selectedDate;
+    const legacyDay = recordsRef.current[date];
+    const remoteDay = dailyTimelineQuery.data?.data;
+    if (remoteDay) {
+      if (dirtyDatesRef.current.has(date)) return;
+      const syncedDay = toDayRecord(remoteDay);
+      if (JSON.stringify(recordsRef.current[date]) === JSON.stringify(syncedDay)) {
+        migratedDatesRef.current.add(date);
+        return;
+      }
+      const next = { ...recordsRef.current, [date]: syncedDay };
+      recordsRef.current = next;
+      setRecords(next);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // The API remains the source of truth when the browser cache is unavailable.
+      }
+      migratedDatesRef.current.add(date);
+      return;
+    }
+
+    if (legacyDay && !dirtyDatesRef.current.has(date) && !migratedDatesRef.current.has(date)) {
+      migratedDatesRef.current.add(date);
+      saveTimelineDay({ date, day: legacyDay });
+    }
+  }, [dailyTimelineQuery.data, dailyTimelineQuery.isError, dailyTimelineQuery.isLoading, saveTimelineDay, selectedDate, storageKey]);
+
+  useEffect(() => {
     if (!isAdding) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !isSavingActivity) setIsAdding(false);
@@ -255,16 +387,26 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isAdding, isSavingActivity]);
 
-  const updateDay = (updater: (current: DayRecord) => DayRecord) => {
-    setRecords((current) => {
-      const next = { ...current, [selectedDate]: updater(current[selectedDate] ?? emptyDay()) };
-      try {
-        localStorage.setItem(getStorageKey(), JSON.stringify(next));
-      } catch {
-        toast.error("Gün çizelgesi bu cihazda saklanamadı.");
-      }
-      return next;
-    });
+  const updateDay = (updater: (current: DayRecord) => DayRecord, persist = true) => {
+    if (storageScopeRef.current !== storageKey || dailyTimelineQuery.isLoading) return recordsRef.current[selectedDate] ?? emptyDay();
+    const currentDay = recordsRef.current[selectedDate] ?? (serverDay ? toDayRecord(serverDay) : emptyDay());
+    const updatedDay = updater(currentDay);
+    const next = { ...recordsRef.current, [selectedDate]: updatedDay };
+    recordsRef.current = next;
+    setRecords(next);
+    dirtyDatesRef.current.add(selectedDate);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      toast.error("Gün çizelgesi bu cihazda önbelleğe alınamadı.");
+    }
+    if (persist) saveTimelineDay({ date: selectedDate, day: updatedDay });
+    return updatedDay;
+  };
+
+  const persistCurrentDay = () => {
+    const currentDay = recordsRef.current[selectedDate];
+    if (currentDay) saveTimelineDay({ date: selectedDate, day: currentDay });
   };
 
   const minuteAt = (clientX: number) => {
@@ -274,6 +416,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   };
 
   const openAddForm = (rangeStartMinute: number, rangeEndMinute: number) => {
+    if (dailyTimelineQuery.isLoading || storageScopeRef.current !== storageKey) return;
     setStart(toClock(rangeStartMinute));
     setEnd(toClock(rangeEndMinute));
     setTitle("");
@@ -286,7 +429,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !dragEnabled) return;
+    if (event.button !== 0 || !dragEnabled || dailyTimelineQuery.isLoading || storageScopeRef.current !== storageKey) return;
     const target = event.target;
     if (!(target instanceof Element) || target.closest("[data-ignore-drag]")) return;
 
@@ -396,6 +539,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     }
 
     setIsSavingActivity(true);
+    let readingSessionSaved = false;
     try {
       if (linkedBook && readingStatus === "completed") {
         const durationMinutes = Math.max(1, endMinutes - startMinutes);
@@ -407,6 +551,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
           notes: note.trim() || undefined,
           sessionDate: new Date(`${selectedDate}T12:00:00`).toISOString(),
         });
+        readingSessionSaved = true;
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["library-summary"] }),
           queryClient.invalidateQueries({ queryKey: ["study-sessions"] }),
@@ -414,14 +559,27 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
         ]);
       }
 
-      updateDay((current) => ({
+    } catch {
+      toast.error("Kitap okuma seansı kaydedilemedi; gün çizelgesi değiştirilmedi.");
+      setIsSavingActivity(false);
+      return;
+    }
+
+    const updatedDay = updateDay((current) => ({
         ...current,
         activities: [...current.activities, { id: crypto.randomUUID(), title: title.trim(), type, start, end, note: note.trim(), status: linkedBook && readingStatus === "completed" ? "completed" : "planned", ...(linkedBook ? { linkedBookId: linkedBook.id, linkedBookTitle: linkedBook.title } : {}), ...(linkedBook && readingStatus === "completed" ? { pagesRead } : {}) }],
-      }));
+      }), false);
+    try {
+      await saveTimelineMutation.mutateAsync({ date: selectedDate, day: updatedDay, suppressErrorToast: true });
       setIsAdding(false);
       toast.success(linkedBook && readingStatus === "completed" ? `Okuma seansı kaydedildi: ${pagesRead} sayfa.` : linkedBook ? `“${linkedBook.title}” okuma planı çizelgeye eklendi.` : "Etkinlik çizelgeye eklendi.");
     } catch {
-      toast.error("Okuma seansı kaydedilemedi. Çizelgeye eklenmedi; yeniden deneyebilirsiniz.");
+      if (readingSessionSaved) {
+        setIsAdding(false);
+        toast.error("Kitap seansı kaydedildi; zaman çizelgesi bu cihazda tutuluyor ve tekrar açıldığında eşitlenecek.");
+      } else {
+        toast.error("Gün çizelgesi kaydedilemedi. Bu cihazdaki kopya korunuyor; tekrar deneyebilirsiniz.");
+      }
     } finally {
       setIsSavingActivity(false);
     }
@@ -443,7 +601,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-300"><Activity className="h-5 w-5" /></span>
           <div className="min-w-0">
             <h2 id="daily-timeline-title" className="text-sm font-semibold text-zinc-100">Günüm nasıl geçti?</h2>
-            <p className="mt-0.5 text-[11px] text-zinc-500">Saat çizelgesinde gün içindeki akışınızı görün ve düzenleyin.</p>
+            <p className="mt-0.5 text-[11px] text-zinc-500">Saat çizelgesinde gün içindeki akışınızı görün ve düzenleyin. {dailyTimelineQuery.isLoading ? "Yükleniyor…" : dailyTimelineQuery.isError ? "Sunucuya erişilemiyor; cihaz kopyası kullanılıyor." : saveTimelineMutation.isPending ? "Kaydediliyor…" : saveTimelineMutation.isError ? "Eşitleme başarısız; cihaz kopyası korundu." : "Hesabınıza kaydedilir."}</p>
           </div>
         </div>
         <div className="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-1">
@@ -576,14 +734,14 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
             </ul>}
           </section>
 
-          {!isAdding && <button type="button" onClick={() => openAddForm(toMinutes("09:00"), toMinutes("10:00"))} className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-800 px-3 text-xs font-medium text-zinc-300 transition hover:border-teal-500/40 hover:bg-teal-500/5 hover:text-teal-200"><Plus className="h-3.5 w-3.5" />Etkinlik ekle</button>}
+          {!isAdding && <button type="button" disabled={dailyTimelineQuery.isLoading} onClick={() => openAddForm(toMinutes("09:00"), toMinutes("10:00"))} className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-800 px-3 text-xs font-medium text-zinc-300 transition hover:border-teal-500/40 hover:bg-teal-500/5 hover:text-teal-200 disabled:cursor-wait disabled:opacity-50"><Plus className="h-3.5 w-3.5" />Etkinlik ekle</button>}
         </div>
 
         <aside className="grid grid-cols-2 gap-2 xl:grid-cols-1 xl:content-start">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günlük özet</p><p className="mt-2 text-lg font-semibold text-zinc-100">{plannedActivities.length + moduleRecords.length} <span className="text-xs font-normal text-zinc-500">kayıt</span></p><p className="mt-0.5 text-[11px] text-zinc-500">{formatDuration(plannedMinutes)} plan · {formatDuration(moduleMinutes)} modül kaydı</p></div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Güne başlama</p><div className="mt-2 flex items-center gap-2"><Sunrise className="h-4 w-4 text-amber-300" /><TimeInput aria-label="Uyanma saati" value={day.wakeTime} onChange={(event) => updateDay((current) => ({ ...current, wakeTime: event.target.value }))} accent="amber" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-amber-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Uyanış</p></div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günü tamamlama</p><div className="mt-2 flex items-center gap-2"><Sunset className="h-4 w-4 text-indigo-300" /><TimeInput aria-label="Yatış saati" value={day.sleepTime} onChange={(event) => updateDay((current) => ({ ...current, sleepTime: event.target.value }))} accent="indigo" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-indigo-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Yatış saati</p></div>
-          <p className="col-span-2 text-[10px] leading-relaxed text-zinc-600 xl:col-span-1">Gün planınız bu tarayıcıda saklanır; tamamlanan modül kayıtları kendi modülleriyle senkronize kalır.</p>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günlük özet</p><p className="mt-2 text-lg font-semibold text-zinc-100">{plannedActivities.length + moduleRecords.length} <span className="text-xs font-normal text-zinc-500">kayıt</span></p><p className="mt-0.5 text-[11px] text-zinc-500">{formatDuration(plannedMinutes)} plan · {formatDuration(moduleMinutes)} modül kaydı</p><p className="mt-1 text-[11px] text-zinc-400">Günün süresi {formatDuration(dayDurationMinutes)}</p></div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Güne başlama</p><div className="mt-2 flex items-center gap-2"><Sunrise className="h-4 w-4 text-amber-300" /><TimeInput aria-label="Uyanma saati" disabled={dailyTimelineQuery.isLoading} value={day.wakeTime} onChange={(event) => updateDay((current) => ({ ...current, wakeTime: event.target.value }), false)} onBlur={persistCurrentDay} accent="amber" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-amber-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Uyanış</p></div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günü tamamlama</p><div className="mt-2 flex items-center gap-2"><Sunset className="h-4 w-4 text-indigo-300" /><TimeInput aria-label="Günü tamamlama saati" disabled={dailyTimelineQuery.isLoading} value={day.sleepTime} onChange={(event) => updateDay((current) => ({ ...current, sleepTime: event.target.value }), false)} onBlur={persistCurrentDay} accent="indigo" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-indigo-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Yatış · uyku {formatDuration(sleepDurationMinutes)}</p></div>
+          <p className="col-span-2 text-[10px] leading-relaxed text-zinc-600 xl:col-span-1">Gün planı hesabınızda saklanır. Tamamlanan modül kayıtları kendi modüllerinden alınır.</p>
         </aside>
       </div>
 

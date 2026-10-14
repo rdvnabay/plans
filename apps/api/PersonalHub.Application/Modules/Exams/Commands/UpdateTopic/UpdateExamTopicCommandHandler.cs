@@ -1,4 +1,5 @@
 using PersonalHub.Application.Modules.Exams;
+using PersonalHub.Application.Exceptions;
 using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
@@ -9,6 +10,10 @@ public sealed class UpdateExamTopicCommandHandler(IExamRepository repository)
     {
         var subject = await repository.GetSubjectByIdAsync(command.SubjectId, cancellationToken)
             ?? throw new KeyNotFoundException($"Subject not found: {command.SubjectId}");
+        var existingTopic = subject.Topics.FirstOrDefault(item => item.Id == command.TopicId)
+            ?? throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
+        if (existingTopic.OwnerUserId != command.UserId && !command.CanManageSharedTopics)
+            throw new ForbiddenAccessException("Yalnızca kendi eklediğiniz konuları düzenleyebilirsiniz.");
         var topic = subject.ReviseTopic(command.TopicId, command.Name, command.Order);
         await repository.UpdateSubjectAsync(subject, cancellationToken);
         return topic;

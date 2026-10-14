@@ -182,7 +182,11 @@ export const QuranReadingTracker: React.FC = () => {
   const selectedPage = Number(lastPageInput || selectedEntry?.lastPage || selectedStartPage);
   const pagesRead = Math.max(0, selectedPage - selectedStartPage);
   const pagesReadInPeriod = entries.reduce((total, entry) => total + Math.max(0, entry.lastPage - entry.startPage), 0);
-  const selectedCompletedJuz = JUZ_START_PAGES.filter((start, index) => selectedPage >= (index === JUZ_START_PAGES.length - 1 ? TOTAL_PAGES : JUZ_START_PAGES[index + 1] - 1)).length;
+  const selectedCompletedJuz = JUZ_START_PAGES.filter((_, index) => {
+    const nextJuzStart = JUZ_START_PAGES[index + 1];
+    const lastPageOfJuz = nextJuzStart === undefined ? TOTAL_PAGES : nextJuzStart - 1;
+    return selectedPage >= lastPageOfJuz;
+  }).length;
   const selectedJuz = selectedPage > 0 ? Math.max(JUZ_START_PAGES.reduce((result, page, index) => page <= selectedPage ? index + 1 : result, 0), selectedCompletedJuz + 1) : 0;
 
   useEffect(() => {

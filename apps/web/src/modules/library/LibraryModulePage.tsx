@@ -81,7 +81,12 @@ export const LibraryModulePage: React.FC = () => {
       setSelectedReadingStartPage(undefined);
       toast.success("Günlük okuma ilerlemesi kaydedildi.");
     },
-    onError: () => toast.error("Günlük okuma ilerlemesi kaydedilemedi."),
+    onError: (error) => {
+      const message = error && typeof error === "object" && "message" in error
+        ? String(error.message)
+        : "Beklenmeyen bir hata oluştu.";
+      toast.error(`Günlük okuma ilerlemesi kaydedilemedi: ${message}`);
+    },
   });
 
   const startNewCycleMutation = useMutation({
@@ -236,7 +241,7 @@ export const LibraryModulePage: React.FC = () => {
               className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs ${activeView === "calendar" ? "bg-indigo-500/10 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}
             >
               <CalendarDays className="h-4 w-4" />
-              Okuma Takvimi
+              Takvim
             </button>
             <ModuleGoalsSection
               moduleKey="library"
@@ -343,14 +348,7 @@ export const LibraryModulePage: React.FC = () => {
           {activeView === "goals" ? (
             <ModuleGoalsPanel moduleKey="library" />
           ) : activeView === "calendar" ? (
-            <ReadingCalendar
-              books={books}
-              onAddSession={(book, date, startPage) => {
-                setSelectedSessionDate(date);
-                setSelectedReadingStartPage(startPage);
-                setSelectedBookForSession(book);
-              }}
-            />
+            <ReadingCalendar books={books} />
           ) : (
             <>
               <div className="relative">
@@ -609,7 +607,6 @@ export const LibraryModulePage: React.FC = () => {
         />
       )}
 
-      {/* Günlük okuma ilerlemesi */}
       {selectedBookForSession && (
         <ReadingSessionModal
           bookId={selectedBookForSession.id}

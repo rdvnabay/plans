@@ -1,0 +1,34 @@
+using PersonalHub.Application.Modules.Exams.Contracts;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Exams.Commands;
+
+public sealed class CreateMockExamCommandHandler(IExamRepository repository, TimeProvider timeProvider)
+{
+    public async Task<MockExamDto> HandleAsync(string userId, CreateMockExamRequest request, CancellationToken cancellationToken = default)
+    {
+        var results = new List<MockExamResult>();
+        foreach (var result in request.Results)
+        {
+            var subject = await repository.GetSubjectByIdAsync(result.SubjectId, cancellationToken)
+                ?? throw new KeyNotFoundException($"Ders bulunamadı: {result.SubjectId}");
+            if (subject.ExamType != request.ExamType)
+                throw new ArgumentException("Deneme dersi seçilen sınav türüne ait değil.");
+
+            var topicName = result.TopicName;
+            if (!string.IsNullOrWhiteSpace(result.TopicId))
+            {
+                var topic = subject.Topics.FirstOrDefault(item => item.Id == result.TopicId)
+                    ?? throw new KeyNotFoundException($"Konu bu derse ait değil: {result.TopicId}");
+                topicName = topic.Name;
+            }
+            results.Add(MockExamResult.Create(subject.Id, subject.Name, result.TopicId, topicName,
+                result.CorrectCount, result.IncorrectCount, result.EmptyCount, result.DurationMinutes, result.Notes,
+                request.ExamType == PersonalHub.Domain.Enums.ExamType.Lgs ? 3d : 4d));
+        }
+        var exam = MockExam.Create(userId, request.ExamType, request.Scope, request.Title, request.TakenAt,
+            request.DurationMinutes, request.Notes, request.StudyNotes, request.ReviewTopics, results, timeProvider.GetUtcNow().UtcDateTime);
+        await repository.AddMockExamAsync(exam, cancellationToken);
+        return MockExamDtoFactory.From(exam);
+    }
+}

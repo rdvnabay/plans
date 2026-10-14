@@ -22,7 +22,7 @@ public sealed class UpdateSportSessionRequestValidator : AbstractValidator<Updat
     public UpdateSportSessionRequestValidator()
     {
         RuleFor(request => request.Branch).NotEmpty().MaximumLength(100);
-        RuleFor(request => request.DurationMinutes).InclusiveBetween(1, 1440);
+        RuleFor(request => request.DurationMinutes).InclusiveBetween(0, 1440);
         RuleFor(request => request.DistanceKm).GreaterThanOrEqualTo(0).When(request => request.DistanceKm.HasValue);
         RuleFor(request => request.CaloriesBurned).GreaterThanOrEqualTo(0).When(request => request.CaloriesBurned.HasValue);
         RuleFor(request => request.Notes).MaximumLength(2000);
@@ -81,7 +81,7 @@ public sealed class UpdateBookProgressRequestValidator : AbstractValidator<Updat
     public UpdateBookProgressRequestValidator()
     {
         RuleFor(request => request.NewCurrentPage).GreaterThanOrEqualTo(0);
-        RuleFor(request => request.DurationMinutes).InclusiveBetween(1, 1440);
+        RuleFor(request => request.DurationMinutes).InclusiveBetween(0, 1440);
         RuleFor(request => request.Notes).MaximumLength(2000);
         RuleFor(request => request.StartPage).GreaterThanOrEqualTo(0).When(request => request.StartPage.HasValue);
         RuleFor(request => request.EndPage).GreaterThanOrEqualTo(0).When(request => request.EndPage.HasValue);

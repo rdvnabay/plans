@@ -1,14 +1,12 @@
-import { Select as SharedSelect } from "../../../shared/ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Plus, BookOpen } from "lucide-react";
+import { CalendarDays, BookOpen } from "lucide-react";
 import { apiClient, BookDetailDto } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 import { CalendarGrid, CalendarNavigation, DateInput, Select } from "../../../shared/ui";
 
 interface ReadingCalendarProps {
   books: BookDetailDto[];
-  onAddSession: (book: BookDetailDto, date: string, startPage?: number) => void;
 }
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -27,9 +25,8 @@ function formatDate(value: string, options: Intl.DateTimeFormatOptions): string 
   return new Intl.DateTimeFormat("tr-TR", { ...options, timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
 }
 
-export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books, onAddSession }) => {
+export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Istanbul"));
-  const [selectedBookId, setSelectedBookId] = useState("");
   const [filterBookId, setFilterBookId] = useState("all");
   const { data: sessionsData, isLoading, isError } = useQuery({ queryKey: ["study-sessions"], queryFn: () => apiClient.getSessions() });
   const { data: userPreferences } = useQuery({
@@ -90,7 +87,7 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books, onAddSe
   return (
     <section aria-labelledby="reading-calendar-title" className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 sm:p-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3"><span className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-2.5 text-indigo-300"><CalendarDays className="h-5 w-5" /></span><div><h3 id="reading-calendar-title" className="text-sm font-semibold text-white">Okuma Takvimi</h3><p className="mt-0.5 text-xs text-zinc-500">Kitaplara göre günlük sayfa ilerlemenizi takip edin.</p></div></div>
+        <div className="flex items-center gap-3"><span className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-2.5 text-indigo-300"><CalendarDays className="h-5 w-5" /></span><div><h3 id="reading-calendar-title" className="text-sm font-semibold text-white">Takvim</h3><p className="mt-0.5 text-xs text-zinc-500">Kitaplara göre okuma geçmişinizi takip edin.</p></div></div>
         <CalendarNavigation accent="indigo" title={formatDate(localDate(year, month, 15), { month: "long", year: "numeric" })} onPrevious={() => shiftMonth(-1)} onNext={() => shiftMonth(1)}>
           <DateInput aria-label="Takvim tarihi seç" value={selectedDate} onChange={(event) => event.target.value && setSelectedDate(event.target.value)} controlSize="sm" className="h-9 w-9 cursor-pointer rounded-md border-0 bg-transparent p-0 opacity-80" />
         </CalendarNavigation>
@@ -125,7 +122,6 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books, onAddSe
           <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 sm:p-4">
             <div className="flex items-center justify-between gap-2"><div><h4 className="text-xs font-semibold capitalize text-zinc-100">{formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long" })}</h4><p className="mt-1 text-[10px] text-zinc-500">{new Set(dateSessions.map((session) => session.subjectId)).size} kitap · {selectedDatePagesRead} sayfa</p></div><BookOpen className="h-4 w-4 text-indigo-300" /></div>
             <div className="max-h-64 space-y-2 overflow-y-auto">{dailyBookEntries.length === 0 ? <p className="rounded-lg border border-dashed border-zinc-800 p-5 text-center text-xs text-zinc-500">Bu gün için okuma kaydı yok.</p> : dailyBookEntries.map((entry) => <article key={entry.subjectId} className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h5 className="truncate text-xs font-medium text-zinc-100">{entry.title}</h5>{entry.startPage != null && entry.endPage != null && <p className="mt-1 text-xs text-indigo-300">Sayfa {entry.startPage + 1}–{entry.endPage} · {entry.pagesRead} sayfa</p>}</div></div>{entry.notes.length > 0 && <p className="mt-2 line-clamp-3 text-[11px] leading-relaxed text-zinc-400">{Array.from(new Set(entry.notes)).join(" · ")}</p>}</article>)}</div>
-            <div className="border-t border-zinc-800 pt-3"><label className="mb-2 block text-[10px] text-zinc-500">Günlük ilerleme ekle</label>{books.length === 0 ? <p className="text-xs text-zinc-500">Önce kitaplığınıza bir kitap ekleyin.</p> : <div className="flex gap-2"><SharedSelect value={selectedBookId} onChange={(event) => setSelectedBookId(event.target.value)} className="min-h-10 min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"><option value="">Kitap seçin</option>{books.map((book) => <option key={book.id} value={book.id}>{book.title}</option>)}</SharedSelect><button type="button" disabled={!selectedBookId} onClick={() => { const book = bookById.get(selectedBookId); if (book) { const bookEntries = sessions.filter((session) => session.subjectId === selectedBookId && (session.readingCycleNumber ?? 1) === book.currentReadingCycle).sort((left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime()); const sameDay = bookEntries.filter((session) => dateKey(new Date(session.createdAt), timeZoneId) === selectedDate); const earlier = bookEntries.filter((session) => dateKey(new Date(session.createdAt), timeZoneId) < selectedDate); const priorPage = sameDay.length ? Math.min(...sameDay.map((session) => session.startPage ?? 0)) : earlier.length ? earlier.reduce((lastPage, session) => Math.max(lastPage, session.endPage ?? 0), 0) : selectedDate >= dateKey(new Date(), timeZoneId) ? book.currentPage : 0; onAddSession(book, selectedDate, priorPage); } }} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"><Plus className="h-3.5 w-3.5" /><span className="hidden sm:inline">İlerleme ekle</span></button></div>}</div>
           </div>
         </div>}
     </section>

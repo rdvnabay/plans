@@ -2,7 +2,7 @@
 
 **İnceleme tarihi:** 13 Ekim 2026  
 **Kapsam:** Web uygulaması, API, veri katmanı, ortak paketler, CI ve ürün kapsamı. Mobil uygulama bu incelemenin dışındadır.  
-**Yöntem:** Kaynak kodu ve depo dokümantasyonunun statik incelemesi. Bu turda build, test, canlı veritabanı veya tarayıcı doğrulaması yapılmadı. Çalışma ağacında önceki özelliklerden gelen değişiklikler bulunduğundan mevcut değişiklikler korunmuştur.
+**Yöntem:** Kaynak kodu ve depo dokümantasyonunun statik incelemesi. Devam çalışmasında API Release build ve web production bundle build alındı; test, canlı veritabanı veya tarayıcı doğrulaması yapılmadı. Çalışma ağacında önceki özelliklerden gelen değişiklikler bulunduğundan mevcut değişiklikler korunmuştur.
 
 ## Yönetici özeti
 
@@ -30,11 +30,11 @@ PersonalHub, geniş ürün kapsamına rağmen temeli iyi kurulmuş bir kişisel 
 | Öncelik | Bulgu | Etki | Önerilen yön |
 |---|---|---|---|
 | P0 | Tech topic/kaynak ilerlemesi ortak katalogdan ayrılmalı | Önceki modelde konu ve kaynak durumu ortak katalog sütunlarındaydı; güncelleme uçları yönetici rolüyle sınırlı olsa da değerler tüm kullanıcıların görünümünde ortaktı. Bu incelemenin devamında kişisel durum tabloları ve kullanıcı bazlı API akışı eklendi; migration henüz veritabanına uygulanmadı. | Migration uygulandıktan sonra kullanıcı bazlı okuma/yazma devreye girer. Legacy ortak durum sütunları korunur ama uygulama artık bunları kişisel ilerleme olarak kullanmaz. |
-| P1 | Günlük zaman akışı yalnızca tarayıcıda saklanıyor | Veri başka cihazda yok; tarayıcı verisi temizlenince kaybolur; yedek ve dışa aktarma kapsamı dışında kalır | Kalıcı, kullanıcıya ait API kaynağına taşı. Geçiş süresince bu verinin cihazda tutulduğunu kullanıcıya açıkça belirt ve veri kaybını önleyen içe aktarma yolu sun. |
-| P1 | Dashboard ve sınav analitiği tüm seansları çekiyor | Büyük geçmişte yavaşlık ve bellek artışı; API tarafında sınırsız sonuç | Tarih aralıklı repository sorgusu, sayfalama ve DB'de toplulaştırma ekle; kullanıcıdan gelen aralık için üst sınır koy. Sık filtrelenen `UserId + CreatedAt` ve modül kombinasyonlarının indekslerini gerçek sorgu planıyla doğrula. |
+| P1 | Günlük zaman akışı API kalıcılığına geçiriliyor | Eski uygulama sürümünde kayıtlar tarayıcıya bağlıydı; API migration uygulanana kadar yeni kalıcılık etkinleşmez | `DailyTimelineDays` / `DailyTimelineActivities` ile kullanıcı-tarih bazlı API kaynağı eklendi. Eski localStorage günleri açıldıkça sunucuda kayıt yoksa içe aktarılır; sunucu kaydı varsa önceliklidir. Migration uygulanmalı, ardından çoklu kullanıcı/cihaz davranışı doğrulanmalı. |
+| P1 | Dashboard ve sınav analitiğinde geçmiş sorguları | Sınırsız entity yükü bellek ve ağ maliyetini büyütüyordu | Sınav analitiği seçilen en fazla 12 aylık dönemi SQL'de filtreliyor. Dashboard ömür boyu toplamları SQL'de grupluyor; son 7 günlük grafik verisi ve son 10 etkinlik ayrı, sınırlı sorgularla geliyor. `UserId + ModuleType + CreatedAt` ve `UserId + CreatedAt` indeksleri eklendi. Tam doğruluklu seri hesabı hâlâ geçmişteki yalnızca `CreatedAt` değerlerini alıyor; canlı sorgu planı ve büyük geçmişte seri maliyeti ayrıca ölçülmeli. |
 | P1 | Kimlik tokenları `sessionStorage` içinde | Aynı origin'deki XSS, erişim ve refresh tokenlarını okuyabilir | Kısa vadede CSP, çıktı güvenliği, bağımlılık güncelleme ve XSS önleme kontrollerini güçlendir. Dağıtım modeline göre BFF/HttpOnly Secure cookie seçeneğini değerlendir; cookie tercihinde CSRF savunmasını da tasarla. |
 | P1 | Gün/tarih standardı tüm domain nesnelerinde tek biçimde değil | UTC anı, yerel takvim günü ve kullanıcı tarafından seçilen geçmiş gün farklı modüllerde kayabilir | Sözleşmede ayrımı netleştir: olay anı için UTC `DateTimeOffset`, takvim günü için `DateOnly`, saat dilimi dönüşümü için merkezi servis. Domain entity içindeki `DateTime.UtcNow` varsayılanlarını `TimeProvider` ile tek noktadan besle. |
-| P1 | Web CI lint/test adımları uygulama kapsamını garanti etmiyor | Kontrollerin yeşil olması web kodunun lint/test edildiği anlamına gelmeyebilir | Web paketi için gerçek lint ve test scriptlerini tanımla; henüz altyapı yoksa CI'da bu adımları “yapıldı” gibi göstermeden kapsamı raporla. Type-check ve production build ayrı, açık adımlar olsun. |
+| P1 | Web CI lint/test adımları uygulama kapsamını garanti etmiyor | Kontrollerin yeşil olması web kodunun lint/test edildiği anlamına gelmeyebilir | Yerel web type-check React 18/19 tür çözümlemesi ayrıştırıldıktan sonra başarılı. Web paketi için gerçek lint ve test scriptleri hâlâ tanımlanmalı; henüz altyapı yoksa CI'da bu adımları “yapıldı” gibi göstermeden kapsamı raporla. Type-check ve production build ayrı, açık adımlar olsun. Production bundle ayrıca 500 kB uyarısı veriyor; route bazlı code-splitting ölçülmeli. |
 | P1 | Büyük modül sayfaları tek bileşende yoğunlaşıyor | Değişiklikler zor izlenir, hata yüzeyi büyür, ortak davranışlar kopyalanabilir | Dosya boyutunu tek başına hedef yapma; veri erişimi, form/command, sunum ve saf hesaplamaları gerçek sorumluluk sınırlarına göre kademeli ayır. |
 | P2 | Tüm modüller tek başlangıç bundle'ında statik yükleniyor | İlk açılış maliyeti modül sayısıyla artıyor | Route bazlı `React.lazy`/dynamic import ve bundle analizini uygula; ortak vendor parçalarını ölçerek böl. |
 | P2 | Modül tercihleri cihaz/tarayıcı bazlı | Kullanıcı modül ayarlarını başka web oturumunda bulamaz | Bunun cihaz tercihi mi hesap tercihi mi olduğuna karar ver. Hesap tercihi ise API profiline taşı; cihaz tercihi kalacaksa ayarda kapsamını açıkça adlandır. |
@@ -83,7 +83,8 @@ Bu öneri özelliklerin kalıcı olarak reddedilmesi değil; temel güvenilirlik
 
 ### Aşama 2 — Kalıcılık ve sözleşme tutarlılığı
 
-- Günlük zaman akışını API'ye al ve mevcut localStorage kayıtları için güvenli geçiş sağla.
+- Günlük zaman akışı API'si ve kademeli localStorage içe aktarımı eklendi; migration uygulama ve canlı veritabanı doğrulaması bekliyor.
+- Sınav analitiği seçilen dönem için SQL'de sınırlandı. Dashboard toplamları modül bazında SQL'de toplanıyor; son 7 günlük grafik ve son 10 etkinlik sınırlı sorgulanıyor. Kesintisiz seri hesabı için geçmişin yalnızca `CreatedAt` alanı okunuyor.
 - Cihaz tercihi ile kullanıcı tercihini ayır; modül etkinleştirmeyi bu kararla uyumlu sakla.
 - Tarih/saat türleri, `TimeProvider`, saat dilimi ve geçmiş tarih girişini API sözleşmelerinde standardize et.
 - Kitap ilerlemesi, sınav neti ve modül Activity bağlantılarında tek doğruluk kaynağını yazılı hale getir.

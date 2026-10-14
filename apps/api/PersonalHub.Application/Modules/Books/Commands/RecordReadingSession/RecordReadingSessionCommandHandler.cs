@@ -50,7 +50,10 @@ public sealed class RecordReadingSessionCommandHandler(
             }
             else
             {
-                dailyRecord.UpdateReadingProgress(startPage, command.Request.EndPage ?? command.Request.NewCurrentPage, command.Request.Notes, timeProvider.GetUtcNow().UtcDateTime);
+                // Keep one cumulative page range per book and day. Repeated saves
+                // for that date must retain the first starting page.
+                var cumulativeStartPage = dailyRecord.StartPage ?? startPage;
+                dailyRecord.UpdateReadingProgress(cumulativeStartPage, command.Request.EndPage ?? command.Request.NewCurrentPage, command.Request.Notes, timeProvider.GetUtcNow().UtcDateTime);
                 await sessionRepository.UpdateAsync(dailyRecord, command.UserId, token);
             }
 

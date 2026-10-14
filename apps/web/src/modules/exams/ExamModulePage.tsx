@@ -1,7 +1,7 @@
 import { Input as SharedInput } from "../../shared/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences } from "@personalhub/api-client";
+import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences, MockExamScope, CreateMockExamInput } from "@personalhub/api-client";
 import {
   GraduationCap,
   Clock,
@@ -19,7 +19,8 @@ import {
   Layers,
   ChevronRight,
   Sparkles,
-  Search
+  Search,
+  ClipboardList
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -35,9 +36,9 @@ import {
 } from "recharts";
 import { StudyTimerModal } from "./components/StudyTimerModal";
 import { ExamTopicStatisticsPanel } from "./components/ExamTopicStatisticsPanel";
+import { ExamMockCalendar } from "./components/ExamMockCalendar";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { ExamYearActivityHeatmap } from "./components/ExamYearActivityHeatmap";
 import { DateInput, Input } from "../../shared/ui";
 import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
@@ -120,12 +121,19 @@ function formatExamDate(date: string): string {
 export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
-  const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "yearly" | "goals">("curriculum");
+  const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "mocks" | "calendar" | "goals">("analytics");
+  const [mockScope, setMockScope] = useState<MockExamScope>("fullExam");
+  const [mockTitle, setMockTitle] = useState("");
+  const [mockDate, setMockDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [mockDuration, setMockDuration] = useState("165");
+  const [mockSubjectId, setMockSubjectId] = useState("");
+  const [mockTopicId, setMockTopicId] = useState("");
+  const [mockNotes, setMockNotes] = useState("");
+  const [mockStudyNotes, setMockStudyNotes] = useState("");
+  const [mockReviewTopics, setMockReviewTopics] = useState("");
+  const [mockResults, setMockResults] = useState<Record<string, { correct: string; incorrect: string; empty: string; minutes: string }>>({});
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [topicSearch, setTopicSearch] = useState("");
-  const [selectedStudyDate, setSelectedStudyDate] = useState(() =>
-    dateKeyInTimeZone(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Istanbul")
-  );
   const [sessionDateForNewSession, setSessionDateForNewSession] = useState<string | null>(null);
   const [targetNetInput, setTargetNetInput] = useState("");
   const [examDateInput, setExamDateInput] = useState("");
@@ -179,7 +187,21 @@ export const ExamModulePage: React.FC = () => {
     queryFn: () => apiClient.getExamAnalytics(selectedExam, timeframe),
   });
 
-  const { data: sessionsData, isLoading: isSessionsLoading, isError: isSessionsError } = useQuery({
+  const { data: mockExamsData, isLoading: isMockExamsLoading, isError: isMockExamsError } = useQuery({
+    queryKey: ["mock-exams", selectedExam],
+    queryFn: () => apiClient.getMockExams(selectedExam),
+  });
+  const mockExamMutation = useMutation({
+    mutationFn: (input: CreateMockExamInput) => apiClient.createMockExam(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mock-exams", selectedExam] });
+      setMockTitle(""); setMockNotes(""); setMockStudyNotes(""); setMockReviewTopics(""); setMockResults({});
+      toast.success("Deneme ve analiz bilgileri kaydedildi.");
+    },
+    onError: () => toast.error("Deneme kaydedilemedi."),
+  });
+
+  const { data: sessionsData } = useQuery({
     queryKey: ["study-sessions"],
     queryFn: () => apiClient.getSessions(),
   });
@@ -188,12 +210,6 @@ export const ExamModulePage: React.FC = () => {
     queryKey: ["user-preferences"],
     queryFn: () => apiClient.getUserPreferences().then(response => response.data),
   });
-
-  useEffect(() => {
-    if (userPreferences?.timeZoneId) {
-      setSelectedStudyDate(dateKeyInTimeZone(new Date(), userPreferences.timeZoneId));
-    }
-  }, [userPreferences?.timeZoneId]);
 
   const { data: examPreparationData, isError: isExamPreparationUnavailable } = useQuery({
     queryKey: ["exam-preparation-preferences"],
@@ -371,30 +387,24 @@ export const ExamModulePage: React.FC = () => {
   const summary = summaryData?.data;
   const analytics = analyticsData?.data;
   const sessions = sessionsData && "data" in sessionsData ? sessionsData.data : [];
-  const topicSubjects = new Map(subjects.flatMap((subject) => subject.topics.map((topic) => [topic.id, subject] as const)));
-  const selectedDaySessions = sessions.filter((session) => {
-    if (session.moduleType !== "exam" || !topicSubjects.has(session.subjectId)) return false;
-    return dateKeyInTimeZone(new Date(session.createdAt), userPreferences?.timeZoneId ?? "Europe/Istanbul") === selectedStudyDate;
-  });
-  const dailyStudyBySubject = subjects.map((subject) => {
-    const subjectSessions = selectedDaySessions.filter((session) => topicSubjects.get(session.subjectId)?.id === subject.id);
-    return {
-      subject,
-      sessions: subjectSessions,
-      totalQuestions: subjectSessions.reduce((total, session) => total + (session.totalCount ?? 0), 0),
-      correct: subjectSessions.reduce((total, session) => total + (session.correctCount ?? 0), 0),
-      incorrect: subjectSessions.reduce((total, session) => total + (session.incorrectCount ?? 0), 0),
-      empty: subjectSessions.reduce((total, session) => total + (session.emptyCount ?? Math.max(0, (session.totalCount ?? 0) - (session.correctCount ?? 0) - (session.incorrectCount ?? 0))), 0),
-      minutes: subjectSessions.reduce((total, session) => total + session.durationMinutes, 0),
-    };
-  }).filter((row) => row.sessions.length > 0);
-  const dailyTotals = dailyStudyBySubject.reduce((totals, row) => ({
-    totalQuestions: totals.totalQuestions + row.totalQuestions,
-    minutes: totals.minutes + row.minutes,
-    correct: totals.correct + row.correct,
-    incorrect: totals.incorrect + row.incorrect,
-    empty: totals.empty + row.empty,
-  }), { totalQuestions: 0, minutes: 0, correct: 0, incorrect: 0, empty: 0 });
+  const mockExams = mockExamsData?.data ?? [];
+  const mockSubject = subjects.find((subject) => subject.id === mockSubjectId) ?? subjects[0];
+  const mockTopic = mockSubject?.topics.find((topic) => topic.id === mockTopicId) ?? mockSubject?.topics[0];
+  const mockResultSubjects = mockScope === "subject" ? (mockSubject ? [mockSubject] : [])
+    : mockScope === "topic" ? (mockSubject && mockTopic ? [mockSubject] : []) : subjects;
+  const handleCreateMockExam = (event: React.FormEvent) => {
+    event.preventDefault();
+    const results = mockResultSubjects.flatMap((subject) => {
+      const topicRows = mockScope === "topic" ? (mockTopic ? [mockTopic] : []) : mockScope === "subject" ? [null] : [null];
+      return topicRows.map((topic) => {
+        const key = topic?.id ?? subject.id;
+        const row = mockResults[key] ?? { correct: "0", incorrect: "0", empty: "0", minutes: "0" };
+        return { subjectId: subject.id, subjectName: subject.name, ...(topic ? { topicId: topic.id, topicName: topic.name } : {}), correctCount: Number(row.correct) || 0, incorrectCount: Number(row.incorrect) || 0, emptyCount: Number(row.empty) || 0, durationMinutes: Number(row.minutes) || 0 };
+      });
+    });
+    if (!mockTitle.trim() || results.length === 0) { toast.error("Deneme adı ve en az bir ders/konu sonucu girin."); return; }
+    mockExamMutation.mutate({ examType: selectedExam, scope: mockScope, title: mockTitle.trim(), takenAt: new Date(`${mockDate}T12:00:00`).toISOString(), durationMinutes: Number(mockDuration) || 0, notes: mockNotes, studyNotes: mockStudyNotes, reviewTopics: mockReviewTopics, results });
+  };
   const selectedSubject = subjects.find((subject) => subject.id === selectedSubjectId) ?? subjects[0];
   const selectedTopics = selectedSubject?.topics ?? [];
   const visibleTopics = selectedTopics.filter((topic) =>
@@ -507,9 +517,10 @@ export const ExamModulePage: React.FC = () => {
           </details>
           <nav aria-label="Sınav hazırlık bölümleri" className="mt-4 space-y-1">
             {([
+              ["analytics", BarChart3, "Genel Bakış"],
               ["curriculum", Layers, "Çalışma Alanı"],
-              ["analytics", BarChart3, "İstatistikler"],
-              ["yearly", Calendar, "Yıllık Aktivite"],
+              ["mocks", ClipboardList, "Denemeler"],
+              ["calendar", Calendar, "Takvim"],
             ] as const).map(([tab, Icon, label]) => <button key={tab} onClick={() => setActiveTab(tab)} aria-current={activeTab === tab ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors ${activeTab === tab ? "border border-amber-400/20 bg-amber-400/10 font-semibold text-amber-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Icon className="h-4 w-4" />{label}</button>)}
           </nav>
           <ModuleGoalsSection moduleKey="exam" selected={activeTab === "goals"} onSelect={() => setActiveTab("goals")} />
@@ -530,8 +541,7 @@ export const ExamModulePage: React.FC = () => {
         </aside>
         <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
           {activeTab === "goals" && <ModuleGoalsPanel moduleKey="exam" />}
-          {activeTab === "analytics" && <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Net & İstatistik Grafikleri</h3><p className="mt-1 text-xs text-zinc-500">Gelişiminizi seçtiğiniz zaman aralığında inceleyin.</p></div><div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">{([["daily", "Günlük"], ["weekly", "Haftalık"], ["monthly", "Aylık"], ["yearly", "Yıllık"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-md px-3 py-1.5 ${timeframe === value ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div></div>}
-          {activeTab === "yearly" && <div><h3 className="text-sm font-semibold text-white">Yıllık Aktivite</h3><p className="mt-1 text-xs text-zinc-500">Günlük soru çözüm yoğunluğunu ve devamlılığınızı izleyin.</p></div>}
+          {activeTab === "analytics" && <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Genel Bakış</h3><p className="mt-1 text-xs text-zinc-500">Gelişiminizi seçtiğiniz zaman aralığında inceleyin.</p></div><div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">{([["daily", "Günlük"], ["weekly", "Haftalık"], ["monthly", "Aylık"], ["yearly", "Yıllık"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-md px-3 py-1.5 ${timeframe === value ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div></div>}
 
       {/* METRİK ÖZET KARTLARI */}
       {activeTab === "analytics" && <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -622,90 +632,6 @@ export const ExamModulePage: React.FC = () => {
       {/* GRAFİK VE ANALİTİK GÖRÜNÜMÜ */}
       {activeTab === "analytics" && (
         <div className="space-y-6">
-          <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Günlük Soru Takibi</h3>
-                <p className="mt-1 text-xs text-zinc-500">Seçilen tarihte ders ve konu bazında tamamlanan çalışmalar.</p>
-              </div>
-              <DateInput
-                aria-label="Günlük çalışma tarihi"
-                value={selectedStudyDate}
-                onChange={(event) => setSelectedStudyDate(event.target.value)}
-                accent="amber"
-                controlSize="sm"
-                className="rounded-lg border-zinc-700 bg-zinc-950 text-xs"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {[
-                { label: "Toplam Soru", value: dailyTotals.totalQuestions },
-                { label: "Doğru / Yanlış / Boş", value: `${dailyTotals.correct} / ${dailyTotals.incorrect} / ${dailyTotals.empty}` },
-                { label: "Çalışma Süresi", value: `${dailyTotals.minutes} dk` },
-                { label: "Çalışılan Konu", value: new Set(selectedDaySessions.map((session) => session.subjectId)).size },
-              ].map((item) => (
-                <div key={item.label} className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3">
-                  <div className="text-[10px] text-zinc-500">{item.label}</div>
-                  <div className="mt-1 text-sm font-semibold text-zinc-100">{item.value}</div>
-                </div>
-              ))}
-            </div>
-
-            {isSessionsLoading ? (
-              <div role="status" className="rounded-lg border border-zinc-800 px-4 py-8 text-center text-xs text-zinc-500">Günlük çalışmalar yükleniyor…</div>
-            ) : isSessionsError ? (
-              <div role="alert" className="rounded-lg border border-red-900/50 bg-red-950/20 px-4 py-8 text-center text-xs text-red-300">Çalışma kayıtları yüklenemedi. Biraz sonra yeniden deneyin.</div>
-            ) : dailyStudyBySubject.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-zinc-800 px-4 py-8 text-center text-xs text-zinc-500">
-                Bu tarihte kayıtlı çalışma yok. Dersler & Konular bölümünden konuya çalışma kaydı ekleyebilirsiniz.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {dailyStudyBySubject.map((row) => {
-                  const topicRows = row.subject.topics.map((topic) => {
-                    const topicSessions = row.sessions.filter((session) => session.subjectId === topic.id);
-                    return {
-                      topic,
-                      questions: topicSessions.reduce((total, session) => total + (session.totalCount ?? 0), 0),
-                      correct: topicSessions.reduce((total, session) => total + (session.correctCount ?? 0), 0),
-                      incorrect: topicSessions.reduce((total, session) => total + (session.incorrectCount ?? 0), 0),
-                      empty: topicSessions.reduce((total, session) => total + (session.emptyCount ?? Math.max(0, (session.totalCount ?? 0) - (session.correctCount ?? 0) - (session.incorrectCount ?? 0))), 0),
-                      minutes: topicSessions.reduce((total, session) => total + session.durationMinutes, 0),
-                      hasTimedSession: topicSessions.some((session) => session.durationMinutes > 0),
-                      hasUntimedSession: topicSessions.some((session) => session.durationMinutes === 0),
-                    };
-                  }).filter((topic) => topic.questions > 0 || topic.minutes > 0);
-
-                  return (
-                    <div key={row.subject.id} className="overflow-hidden rounded-lg border border-zinc-800">
-                      <div className="flex items-center justify-between gap-3 bg-zinc-800/40 px-3 py-2.5">
-                        <span className="text-xs font-semibold text-zinc-200">{row.subject.name}</span>
-                        <span className="text-[11px] text-zinc-400">{row.totalQuestions} soru · {row.minutes} dk</span>
-                      </div>
-                      <div className="divide-y divide-zinc-800/70">
-                        {topicRows.map((topicRow) => (
-                          <div key={topicRow.topic.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-[11px] sm:grid-cols-[minmax(0,1fr)_repeat(4,auto)]">
-                            <div className="min-w-0">
-                              <span className="block truncate text-zinc-300">{topicRow.topic.name}</span>
-                              <span className="mt-1 flex flex-wrap gap-1">
-                                {topicRow.hasTimedSession && <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[9px] text-amber-300">Süreli</span>}
-                                {topicRow.hasUntimedSession && <span className="rounded bg-sky-500/10 px-1.5 py-0.5 text-[9px] text-sky-300">Süresiz</span>}
-                              </span>
-                            </div>
-                            <span className="font-mono text-zinc-200">{topicRow.questions} soru</span>
-                            <span className="hidden font-mono text-emerald-400 sm:inline">{topicRow.correct} D</span>
-                            <span className="hidden font-mono text-red-400 sm:inline">{topicRow.incorrect} Y</span>
-                            <span className="hidden font-mono text-zinc-400 sm:inline">{topicRow.empty} B · {topicRow.minutes} dk</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
           {/* Net Skoru ve Soru Çözüm Grafikleri (Recharts) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* 1. Grafik: Net Skoru Trendi (Line Chart) */}
@@ -903,28 +829,40 @@ export const ExamModulePage: React.FC = () => {
         </div>
       )}
 
-      {activeTab === "yearly" && (
-        <ExamYearActivityHeatmap
-          key={selectedExam}
-          examType={selectedExam}
-          subjects={subjects}
-          sessions={sessions}
-          timeZoneId={userPreferences?.timeZoneId ?? "Europe/Istanbul"}
-          onUpdateSession={(sessionId, input) => updateStudySessionMutation.mutateAsync({ sessionId, input })}
-          onDeleteSession={async (sessionId) => {
-            if (await confirmWithToast("Bu çalışma kaydı silinsin mi?")) {
-              try {
-                await deleteStudySessionMutation.mutateAsync(sessionId);
-              } catch { /* The mutation reports the error through a toast. */ }
-            }
-          }}
-          onCreateSession={(date) => {
-            setSessionDateForNewSession(date);
-            setSelectedStudyDate(date);
-            setActiveTab("curriculum");
-          }}
-        />
-      )}
+      {activeTab === "mocks" && <div className="space-y-5">
+        <header><h3 className="text-sm font-semibold text-white">Deneme takibi</h3><p className="mt-1 text-xs text-zinc-500">Ders, konu veya tam sınav denemelerini sonuçları ve tekrar planıyla birlikte kaydedin.</p></header>
+        <form onSubmit={handleCreateMockExam} className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="text-[11px] text-zinc-400">Deneme türü<select value={mockScope} onChange={(event) => { setMockScope(event.target.value as MockExamScope); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100"><option value="fullExam">Tam deneme · {selectedExam.toUpperCase()}</option><option value="subject">Ders denemesi</option><option value="topic">Konu denemesi</option></select></label>
+            <label className="text-[11px] text-zinc-400">Deneme adı<Input required maxLength={160} value={mockTitle} onChange={(event) => setMockTitle(event.target.value)} placeholder={mockScope === "fullExam" ? `${selectedExam.toUpperCase()} Türkiye geneli 1` : "Örn. Branş denemesi 1"} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
+            <label className="text-[11px] text-zinc-400">Tarih<DateInput required value={mockDate} onChange={(event) => setMockDate(event.target.value)} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
+            <label className="text-[11px] text-zinc-400">Toplam süre (dk)<Input type="number" min={0} max={1440} value={mockDuration} onChange={(event) => setMockDuration(event.target.value)} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
+          </div>
+          {mockScope !== "fullExam" && <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-[11px] text-zinc-400">Ders<select value={mockSubject?.id ?? ""} onChange={(event) => { setMockSubjectId(event.target.value); setMockTopicId(""); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100">{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+            {mockScope === "topic" && <label className="text-[11px] text-zinc-400">Konu<select value={mockTopic?.id ?? ""} onChange={(event) => { setMockTopicId(event.target.value); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100">{mockSubject?.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></label>}
+          </div>}
+          <div className="overflow-x-auto rounded-xl border border-zinc-800"><div className="min-w-[620px]">
+            <div className="grid grid-cols-[minmax(180px,1fr)_repeat(4,minmax(80px,110px))] gap-2 bg-zinc-800/70 px-3 py-2 text-[10px] font-medium text-zinc-400"><span>{mockScope === "topic" ? "Konu" : "Ders"}</span><span>Doğru</span><span>Yanlış</span><span>Boş</span><span>Süre (dk)</span></div>
+            {mockResultSubjects.map((subject) => (mockScope === "topic" && mockTopic ? [mockTopic] : [null]).map((topic) => {
+              const key = topic?.id ?? subject.id;
+              const row = mockResults[key] ?? { correct: "", incorrect: "", empty: "", minutes: "" };
+              return <div key={key} className="grid grid-cols-[minmax(180px,1fr)_repeat(4,minmax(80px,110px))] items-center gap-2 border-t border-zinc-800 px-3 py-2"><span className="truncate text-xs text-zinc-200">{topic?.name ?? subject.name}</span>{(["correct", "incorrect", "empty", "minutes"] as const).map((field) => <Input key={field} aria-label={`${topic?.name ?? subject.name} ${field}`} type="number" min={0} max={1440} value={row[field]} onChange={(event) => setMockResults((current) => ({ ...current, [key]: { ...(current[key] ?? { correct: "", incorrect: "", empty: "", minutes: "" }), [field]: event.target.value } }))} accent="amber" controlSize="sm" className="h-9 text-xs tabular-nums" />)}</div>;
+            }))}
+            {mockResultSubjects.length === 0 && <p className="p-4 text-xs text-zinc-500">Önce bu sınav türü için müfredat dersleri oluşturun.</p>}
+          </div></div>
+          <div className="grid gap-3 md:grid-cols-3"><label className="text-[11px] text-zinc-400">Deneme notu<Input maxLength={2000} value={mockNotes} onChange={(event) => setMockNotes(event.target.value)} placeholder="Genel değerlendirme" accent="amber" controlSize="sm" className="mt-1 h-10" /></label><label className="text-[11px] text-zinc-400">Deneme sonrası çalışma planı<Input maxLength={2000} value={mockStudyNotes} onChange={(event) => setMockStudyNotes(event.target.value)} placeholder="Yanlış analizi, kaynak, çalışma süresi…" accent="amber" controlSize="sm" className="mt-1 h-10" /></label><label className="text-[11px] text-zinc-400">Tekrar edilecek konular<Input maxLength={2000} value={mockReviewTopics} onChange={(event) => setMockReviewTopics(event.target.value)} placeholder="Örn. problemler, ekoloji" accent="amber" controlSize="sm" className="mt-1 h-10" /></label></div>
+          <div className="flex justify-end"><button type="submit" disabled={mockExamMutation.isPending || mockResultSubjects.length === 0} className="inline-flex h-10 items-center gap-2 rounded-lg bg-amber-400 px-4 text-xs font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" />{mockExamMutation.isPending ? "Kaydediliyor…" : "Denemeyi kaydet"}</button></div>
+        </form>
+        <section className="space-y-3"><div className="flex items-center justify-between"><h4 className="text-sm font-semibold text-zinc-200">{selectedExam.toUpperCase()} deneme geçmişi</h4><span className="text-[11px] text-zinc-500">{mockExams.length} deneme</span></div>
+          {isMockExamsLoading ? <p className="rounded-xl border border-zinc-800 p-6 text-center text-xs text-zinc-500">Denemeler yükleniyor…</p> : mockExams.length === 0 ? <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">Henüz deneme kaydı yok. İlk denemenizi yukarıdan ekleyin.</p> : mockExams.map((exam) => <article key={exam.id} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h5 className="text-sm font-semibold text-zinc-100">{exam.title}</h5><span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] text-amber-200">{exam.scope === "fullExam" ? "Tam deneme" : exam.scope === "subject" ? "Ders denemesi" : "Konu denemesi"}</span></div><p className="mt-1 text-[11px] text-zinc-500">{new Date(exam.takenAt).toLocaleDateString("tr-TR")} · {exam.durationMinutes} dk · {exam.totalQuestions} soru</p></div><div className="text-right"><p className="text-xl font-semibold tabular-nums text-emerald-300">{exam.totalNet.toFixed(2)} net</p><p className="text-[10px] text-zinc-500">{exam.correctCount} D · {exam.incorrectCount} Y · {exam.emptyCount} B</p></div></div>
+            <div className="mt-3 flex flex-wrap gap-2">{exam.results.map((result) => <span key={result.id} className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-2.5 py-1.5 text-[10px] text-zinc-300">{result.topicName ?? result.subjectName}: <b className="text-emerald-300">{result.netScore.toFixed(2)} net</b> · {result.correctCount}D/{result.incorrectCount}Y/{result.emptyCount}B</span>)}</div>
+            {(exam.notes || exam.studyNotes || exam.reviewTopics) && <div className="mt-3 grid gap-2 border-t border-zinc-800 pt-3 text-[11px] sm:grid-cols-3">{exam.notes && <p><span className="text-zinc-500">Not: </span><span className="text-zinc-300">{exam.notes}</span></p>}{exam.studyNotes && <p><span className="text-zinc-500">Çalışma planı: </span><span className="text-zinc-300">{exam.studyNotes}</span></p>}{exam.reviewTopics && <p><span className="text-zinc-500">Tekrar: </span><span className="text-zinc-300">{exam.reviewTopics}</span></p>}</div>}
+          </article>)}
+        </section>
+      </div>}
+
+      {activeTab === "calendar" && <ExamMockCalendar key={selectedExam} exams={mockExams} subjects={subjects} isLoading={isMockExamsLoading} isError={isMockExamsError} onAdd={(date) => { setMockDate(date); setActiveTab("mocks"); }} />}
 
       {/* DERSLER & KONU MÜFREDAT LİSTESİ */}
       {activeTab === "curriculum" && (
@@ -1103,7 +1041,7 @@ export const ExamModulePage: React.FC = () => {
                                   <button
                                     onClick={async () => {
                                       if (await confirmWithToast(`"${topic.name}" konusunu silmek istiyor musunuz?`)) {
-                                        deleteTopicMutation.mutate({ subjectId: selectedSubject.id, topicId: topic.id });
+                                         deleteTopicMutation.mutate({ subjectId: selectedSubject.id, topicId: topic.id });
                                       }
                                     }}
                                     className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-red-500/5 hover:text-red-400"

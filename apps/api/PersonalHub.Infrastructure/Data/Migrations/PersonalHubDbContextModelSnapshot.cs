@@ -285,6 +285,88 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("BudgetEntries", (string)null);
                 });
 
+            modelBuilder.Entity("PersonalHub.Domain.Entities.DailyTimelineActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DayId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeOnly>("End")
+                        .HasColumnType("time");
+
+                    b.Property<Guid?>("LinkedBookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LinkedBookTitle")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(180)
+                        .HasColumnType("nvarchar(180)");
+
+                    b.Property<int?>("PagesRead")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("Start")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayId");
+
+                    b.ToTable("DailyTimelineActivities", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.DailyTimelineDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("SleepTime")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<TimeOnly>("WakeTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("DailyTimelineDays", (string)null);
+                });
+
             modelBuilder.Entity("PersonalHub.Domain.Entities.ExamSubject", b =>
                 {
                     b.Property<string>("Id")
@@ -325,9 +407,15 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<int>("Order")
                         .HasColumnType("int");
 
+                    b.Property<string>("OwnerUserId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ExamSubjectId");
+
+                    b.HasIndex("OwnerUserId");
 
                     b.ToTable("ExamTopics");
                 });
@@ -509,6 +597,117 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("LanguageProfiles");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.MockExam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExamType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ReviewTopics")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("StudyNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("TakenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<double>("TotalNet")
+                        .HasColumnType("float");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ExamType", "TakenAt");
+
+                    b.ToTable("MockExams", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.MockExamResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EmptyCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IncorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("MockExamId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("NetScore")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("float(8)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SubjectName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("TopicId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TopicName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MockExamId");
+
+                    b.ToTable("MockExamResults", (string)null);
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Entities.PersonalRecord", b =>
@@ -768,7 +967,11 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId", "CreatedAt");
+
                     b.HasIndex("UserId", "ModuleType");
+
+                    b.HasIndex("UserId", "ModuleType", "CreatedAt");
 
                     b.ToTable("StudySessions");
                 });
@@ -1155,6 +1358,15 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PersonalHub.Domain.Entities.DailyTimelineActivity", b =>
+                {
+                    b.HasOne("PersonalHub.Domain.Entities.DailyTimelineDay", null)
+                        .WithMany("Activities")
+                        .HasForeignKey("DayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PersonalHub.Domain.Entities.ExamTopic", b =>
                 {
                     b.HasOne("PersonalHub.Domain.Entities.ExamSubject", null)
@@ -1168,6 +1380,15 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasOne("PersonalHub.Domain.Entities.IslamCategory", null)
                         .WithMany("Topics")
                         .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.MockExamResult", b =>
+                {
+                    b.HasOne("PersonalHub.Domain.Entities.MockExam", null)
+                        .WithMany("Results")
+                        .HasForeignKey("MockExamId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1208,6 +1429,11 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PersonalHub.Domain.Entities.DailyTimelineDay", b =>
+                {
+                    b.Navigation("Activities");
+                });
+
             modelBuilder.Entity("PersonalHub.Domain.Entities.ExamSubject", b =>
                 {
                     b.Navigation("Topics");
@@ -1216,6 +1442,11 @@ namespace PersonalHub.Infrastructure.Data.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Entities.IslamCategory", b =>
                 {
                     b.Navigation("Topics");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Entities.MockExam", b =>
+                {
+                    b.Navigation("Results");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Entities.TechPhase", b =>
