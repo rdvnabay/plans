@@ -20,6 +20,7 @@ import {
   ChevronDown,
   Settings,
   Wallet,
+  HeartPulse,
   LogOut,
   Menu,
   X,
@@ -36,6 +37,7 @@ import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { DailyTimelinePage } from "./modules/dashboard/DailyTimelinePage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { BudgetModulePage } from "./modules/budget/BudgetModulePage";
+import { HealthModulePage } from "./modules/health/HealthModulePage";
 import { Toaster } from "sonner";
 import { useAppearance } from "./shared/AppearanceContext";
 import { useModulePreferences } from "./shared/ModulePreferencesContext";
@@ -87,6 +89,7 @@ export default function App() {
     language: Languages,
     sports: Dumbbell,
     budget: Wallet,
+    health: HeartPulse,
     islam: Moon,
     tech: Code2,
   };
@@ -109,7 +112,7 @@ export default function App() {
       title: "Öğrenme & Gelişim",
       itemKeys: ["exams", "library", "language", "islam", "tech"],
     },
-    { key: "life", title: "Yaşam", itemKeys: ["sports", "budget"] },
+    { key: "life", title: "Yaşam", itemKeys: ["sports", "health", "budget"] },
   ];
   const groupedNavKeys = new Set(navGroups.flatMap((group) => group.itemKeys));
   const otherNavItems = navItems.filter(
@@ -308,6 +311,7 @@ export default function App() {
               "/islam",
               "/tech",
               "/budget",
+              "/health",
               "/daily-flow",
               "/",
               "/settings",
@@ -379,6 +383,7 @@ export default function App() {
                 )
               }
             />
+            <Route path="/health" element={isModuleEnabled("health") ? <HealthModulePage /> : <Navigate to="/" replace />} />
             <Route
               path="/islam"
               element={

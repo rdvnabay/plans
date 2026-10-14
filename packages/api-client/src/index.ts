@@ -1,5 +1,9 @@
 import type { StudySession, ApiResponse } from "@personalhub/shared";
 
+export interface HealthStepEntry { id: string; userId: string; date: string; steps: number }
+export interface HealthWeightEntry { id: string; measuredAt: string; weightKg: number; note?: string | null }
+export interface HealthSummary { steps: HealthStepEntry[]; weights: HealthWeightEntry[]; stepGoal: number }
+
 export interface StudySessionInput {
   moduleType: string;
   subjectId: string;
@@ -1681,6 +1685,30 @@ class ApiClient {
   }
 
   // Dashboard
+  async getHealthSummary(from?: string, to?: string): Promise<{ data: HealthSummary }> {
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    const suffix = params.size ? `?${params}` : "";
+    return this.request<{ data: HealthSummary }>(`/api/v1/health${suffix}`);
+  }
+
+  async saveDailySteps(date: string, steps: number): Promise<void> {
+    await this.request("/api/v1/health/steps", { method: "PUT", body: JSON.stringify({ date, steps }) });
+  }
+
+  async updateHealthStepGoal(stepGoal: number): Promise<void> {
+    await this.request("/api/v1/health/settings/step-goal", { method: "PUT", body: JSON.stringify(stepGoal) });
+  }
+
+  async addWeightMeasurement(measuredAt: string, weightKg: number, note?: string): Promise<void> {
+    await this.request("/api/v1/health/weights", { method: "POST", body: JSON.stringify({ measuredAt, weightKg, note }) });
+  }
+
+  async deleteWeightMeasurement(id: string): Promise<void> {
+    await this.request(`/api/v1/health/weights/${id}`, { method: "DELETE" });
+  }
+
   async getDashboardSummary(): Promise<{ data: DashboardSummaryDto }> {
     return this.request<{ data: DashboardSummaryDto }>(
       "/api/v1/dashboard/summary",

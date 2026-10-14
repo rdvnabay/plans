@@ -12,6 +12,7 @@ const defaultCatalog: AppModuleDefinition[] = [
   { key: "library", name: "Kitap Rafı", description: "Okuma listenizi ve kitap ilerlemenizi yönetin.", route: "/library", isCore: false, enabledByDefault: true },
   { key: "language", name: "Dil Öğrenme", description: "Kelime çalışmalarınızı ve tekrarlarınızı takip edin.", route: "/language", isCore: false, enabledByDefault: true },
   { key: "sports", name: "Spor Takibi", description: "Antrenman ve aktivite kayıtlarınızı izleyin.", route: "/sports", isCore: false, enabledByDefault: true },
+  { key: "health", name: "Sağlık & Aktivite", description: "Günlük adım ve kilo takibinizi yönetin.", route: "/health", isCore: false, enabledByDefault: true },
   { key: "budget", name: "Bütçe & Harcamalar", description: "Gelir ve giderlerinizi düzenleyin.", route: "/budget", isCore: false, enabledByDefault: true },
   { key: "islam", name: "İslami Gelişim", description: "İbadet ve öğrenme takibinizi yönetin.", route: "/islam", isCore: false, enabledByDefault: true },
   { key: "tech", name: "Yazılım & YZ", description: "Teknoloji öğrenme yol haritanızı izleyin.", route: "/tech", isCore: false, enabledByDefault: true },

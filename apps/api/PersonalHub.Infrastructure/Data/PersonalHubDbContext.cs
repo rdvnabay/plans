@@ -39,10 +39,36 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<DailyTimelineActivity> DailyTimelineActivities => Set<DailyTimelineActivity>();
     public DbSet<MockExam> MockExams => Set<MockExam>();
     public DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
+    public DbSet<DailyStepCount> DailyStepCounts => Set<DailyStepCount>();
+    public DbSet<WeightMeasurement> WeightMeasurements => Set<WeightMeasurement>();
+    public DbSet<HealthSettings> HealthSettings => Set<HealthSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<DailyStepCount>(entity =>
+        {
+            entity.ToTable("DailyStepCounts"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Date).HasColumnType("date");
+            entity.HasIndex(x => new { x.UserId, x.Date }).IsUnique();
+        });
+        modelBuilder.Entity<WeightMeasurement>(entity =>
+        {
+            entity.ToTable("WeightMeasurements"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.WeightKg).HasPrecision(5, 2);
+            entity.Property(x => x.Note).HasMaxLength(240);
+            entity.HasIndex(x => new { x.UserId, x.MeasuredAt });
+        });
+        modelBuilder.Entity<HealthSettings>(entity =>
+        {
+            entity.ToTable("HealthSettings"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.StepGoal).HasDefaultValue(8000);
+            entity.HasIndex(x => x.UserId).IsUnique();
+        });
 
         modelBuilder.Entity<PersonalHubUser>(entity =>
         {
