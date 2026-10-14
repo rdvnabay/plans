@@ -34,6 +34,8 @@ export interface DailyTimelineActivity {
   note: string;
   linkedBookId?: string;
   linkedBookTitle?: string;
+  sourceRecordId?: string;
+  sourceModuleKey?: string;
   status: DailyTimelineActivityStatus;
   pagesRead?: number;
 }
@@ -752,6 +754,7 @@ export class ApiRequestError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly traceId?: string,
   ) {
     super(message);
     this.name = "ApiRequestError";
@@ -765,7 +768,7 @@ class ApiClient {
   private readonly expiresAtKey = "personalhub.token-expires-at";
   private readonly guestSessionKey = "personalhub.guest-session";
 
-  constructor(baseUrl: string = "http://localhost:5000") {
+  constructor(baseUrl: string = import.meta.env.VITE_API_URL || "http://localhost:5000") {
     this.baseUrl = baseUrl;
   }
 
@@ -786,7 +789,7 @@ class ApiClient {
 
   async getAuthOptions(): Promise<{ guestEnabled: boolean }> {
     const response = await fetch(`${this.baseUrl}/api/v1/auth/options`);
-    if (!response.ok) throw new Error(await this.readError(response));
+    if (!response.ok) throw new Error((await this.readError(response)).message);
     return response.json() as Promise<{ guestEnabled: boolean }>;
   }
 
@@ -863,7 +866,7 @@ class ApiClient {
       body: JSON.stringify({ email, password }),
     });
 
-    if (!response.ok) throw new Error(await this.readError(response));
+    if (!response.ok) throw new Error((await this.readError(response)).message);
   }
 
   async login(email: string, password: string): Promise<void> {
@@ -919,7 +922,7 @@ class ApiClient {
     let response = await send();
     if (response.status === 401 && (await this.refreshAuthentication()))
       response = await send();
-    if (!response.ok) throw new Error(await this.readError(response));
+    if (!response.ok) throw new Error((await this.readError(response)).message);
 
     const url = URL.createObjectURL(await response.blob());
     const anchor = document.createElement("a");
@@ -962,11 +965,10 @@ class ApiClient {
         refreshedHeaders.set("Authorization", `Bearer ${refreshedToken}`);
       response = await fetch(url, { ...options, headers: refreshedHeaders });
     }
-    if (!response.ok)
-      throw new ApiRequestError(
-        response.status,
-        await this.readError(response),
-      );
+    if (!response.ok) {
+      const error = await this.readError(response);
+      throw new ApiRequestError(response.status, error.message, error.traceId);
+    }
 
     if (response.status === 204) return undefined as T;
     return response.json();
@@ -1000,12 +1002,13 @@ class ApiClient {
     return true;
   }
 
-  private async readError(response: Response): Promise<string> {
+  private async readError(response: Response): Promise<{ message: string; traceId?: string }> {
     const body = await response.text();
     try {
       const problem = JSON.parse(body) as {
         detail?: string;
         title?: string;
+        traceId?: string;
         errors?:
           Record<string, string[]> | { code?: string; description?: string }[];
       };
@@ -1017,9 +1020,13 @@ class ApiClient {
         : Object.values(problem.errors ?? {})
             .flat()
             .join(" ");
-      return problem.detail ?? problem.title ?? (validationMessages || body);
+      const message = problem.detail ?? problem.title ?? (validationMessages || body);
+      return {
+        message: problem.traceId ? `${message} (İstek kodu: ${problem.traceId})` : message,
+        ...(problem.traceId ? { traceId: problem.traceId } : {}),
+      };
     } catch {
-      return body || `API Error ${response.status}`;
+      return { message: body || `API Error ${response.status}` };
     }
   }
 

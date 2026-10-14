@@ -1,5 +1,5 @@
 import { Input as SharedInput } from "../../shared/ui";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink } from "react-router-dom";
 import { apiClient, type DailyTimelineActivity as ApiTimelineActivity, type DailyTimelineDay, type PrayerTrackingDayDto, type SaveDailyTimelineDayInput, type SportSessionDto } from "@personalhub/api-client";
@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Clock3,
   Dumbbell,
+  GripVertical,
   Languages,
   Moon,
   MoveHorizontal,
@@ -43,6 +44,24 @@ function getStorageKey() {
   }
 }
 
+function readPendingSyncDates(storageKey: string): Set<string> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(`${storageKey}.pending-sync`) ?? "[]");
+    return Array.isArray(value) ? new Set(value.filter((item): item is string => typeof item === "string")) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function writePendingSyncDates(storageKey: string, dates: Set<string>) {
+  try {
+    if (dates.size === 0) localStorage.removeItem(`${storageKey}.pending-sync`);
+    else localStorage.setItem(`${storageKey}.pending-sync`, JSON.stringify([...dates]));
+  } catch {
+    // The visible local day remains available for the current session.
+  }
+}
+
 const activityTypes = [
   { value: "study", label: "Ders / Çalışma", icon: BookOpen, color: "#2dd4bf" },
   { value: "reading", label: "Okuma", icon: BookOpen, color: "#a78bfa" },
@@ -62,7 +81,7 @@ type ActivityRange = { activity: TimelineActivity; start: number; end: number; l
 type PointerInteraction =
   | { mode: "create"; anchor: number }
   | { mode: "move" | "resize-start" | "resize-end"; id: string; anchor: number; start: number; end: number };
-type ModuleRecord = { id: string; moduleKey: string; moduleName: string; title: string; detail: string; durationMinutes: number; href: string; color: string };
+type ModuleRecord = { id: string; moduleKey: string; moduleName: string; title: string; detail: string; durationMinutes: number; href: string; color: string; linkedBookId?: string; pagesRead?: number };
 
 const moduleMeta: Record<string, { name: string; href: string; color: string }> = {
   exam: { name: "Sınav Hazırlık", href: "/exams", color: "#2dd4bf" },
@@ -111,6 +130,8 @@ function normalizeDayRecord(value: unknown): DayRecord {
         note: typeof activity.note === "string" ? activity.note : "",
         ...(typeof activity.linkedBookId === "string" ? { linkedBookId: activity.linkedBookId } : {}),
         ...(typeof activity.linkedBookTitle === "string" ? { linkedBookTitle: activity.linkedBookTitle } : {}),
+        ...(typeof activity.sourceRecordId === "string" ? { sourceRecordId: activity.sourceRecordId } : {}),
+        ...(typeof activity.sourceModuleKey === "string" ? { sourceModuleKey: activity.sourceModuleKey } : {}),
         status: activity.status === "completed" ? "completed" : "planned",
         ...(typeof activity.pagesRead === "number" ? { pagesRead: activity.pagesRead } : {}),
       }];
@@ -189,7 +210,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   const [records, setRecords] = useState<DayRecords>(readRecords);
   const recordsRef = useRef(records);
   const storageScopeRef = useRef(storageKey);
-  const dirtyDatesRef = useRef(new Set<string>());
+  const dirtyDatesRef = useRef(readPendingSyncDates(storageKey));
   const migratedDatesRef = useRef(new Set<string>());
   const saveQueueRef = useRef(new Map<string, Promise<{ data: DailyTimelineDay }>>());
   const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
@@ -208,9 +229,14 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   const [preview, setPreview] = useState<{ id: string; start: number; end: number } | null>(null);
   const [dragMoved, setDragMoved] = useState(false);
   const [recordFilter, setRecordFilter] = useState("all");
+  const [isModuleRecordOverTimeline, setIsModuleRecordOverTimeline] = useState(false);
+  const [moduleDropPreview, setModuleDropPreview] = useState<{ title: string; start: number; end: number } | null>(null);
+  const [saveFailedDate, setSaveFailedDate] = useState<string | null>(null);
+  const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const interactionRef = useRef<PointerInteraction | null>(null);
+  const draggedModuleRecordIdRef = useRef<string | null>(null);
   const queryClient = useQueryClient();
 
   const timelineQueryKey = ["daily-timeline-day", storageKey, selectedDate] as const;
@@ -221,7 +247,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   });
 
   const saveTimelineMutation = useMutation({
-    mutationFn: async (input: { date: string; day: DayRecord; suppressErrorToast?: boolean }) => {
+    mutationFn: async (input: { date: string; day: DayRecord; suppressErrorToast?: boolean; successMessage?: string }) => {
       const previousSave = saveQueueRef.current.get(input.date);
       const nextSave = (previousSave ? previousSave.catch(() => undefined) : Promise.resolve(undefined))
         .then(() => apiClient.saveDailyTimelineDay(input.date, toSaveInput(input.day)));
@@ -234,8 +260,12 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     },
     onSuccess: (response, input) => {
       if (JSON.stringify(recordsRef.current[input.date]) !== JSON.stringify(input.day)) return;
+      setSaveFailedDate((failedDate) => failedDate === input.date ? null : failedDate);
+      setSaveErrorMessage(null);
+      if (input.successMessage) toast.success(input.successMessage);
       const savedDay = toDayRecord(response.data);
       dirtyDatesRef.current.delete(input.date);
+      writePendingSyncDates(storageKey, dirtyDatesRef.current);
       migratedDatesRef.current.add(input.date);
       const next = { ...recordsRef.current, [input.date]: savedDay };
       recordsRef.current = next;
@@ -247,8 +277,13 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
       }
       queryClient.setQueryData(["daily-timeline-day", storageKey, input.date], response);
     },
-    onError: (_error, input) => {
-      if (!input.suppressErrorToast) toast.error("Gün çizelgesi sunucuya kaydedilemedi. Bu cihazdaki kopya korunuyor.");
+    onError: (error, input) => {
+      setSaveFailedDate(input.date);
+      setSaveErrorMessage(error instanceof Error ? error.message : "Beklenmeyen bir hata oluştu.");
+      if (!input.suppressErrorToast) {
+        const message = error instanceof Error ? error.message : "Beklenmeyen bir hata oluştu.";
+        toast.error(`Gün çizelgesi sunucuya kaydedilemedi: ${message}`);
+      }
     },
   });
   const saveTimelineDay = saveTimelineMutation.mutate;
@@ -284,7 +319,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
   useEffect(() => {
     if (storageScopeRef.current === storageKey) return;
     storageScopeRef.current = storageKey;
-    dirtyDatesRef.current.clear();
+    dirtyDatesRef.current = readPendingSyncDates(storageKey);
     migratedDatesRef.current.clear();
     const scopedRecords = readRecords();
     recordsRef.current = scopedRecords;
@@ -305,6 +340,26 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     () => layoutActivities(day.activities, wakeMinutes, toMinutes(day.sleepTime)),
     [day.activities, day.sleepTime, wakeMinutes],
   );
+  const availableTimeRanges = useMemo(() => {
+    const ranges = positionedActivities
+      .map(({ start, end }) => ({ start: Math.max(wakeMinutes, start), end: Math.min(sleepMinutes, end) }))
+      .filter((range) => range.end > range.start)
+      .sort((first, second) => first.start - second.start);
+    const merged = ranges.reduce<Array<{ start: number; end: number }>>((result, range) => {
+      const last = result[result.length - 1];
+      if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
+      else result.push({ ...range });
+      return result;
+    }, []);
+    const free: Array<{ start: number; end: number }> = [];
+    let cursor = wakeMinutes;
+    for (const range of merged) {
+      if (range.start - cursor >= SNAP_MINUTES) free.push({ start: cursor, end: range.start });
+      cursor = Math.max(cursor, range.end);
+    }
+    if (sleepMinutes - cursor >= SNAP_MINUTES) free.push({ start: cursor, end: sleepMinutes });
+    return free;
+  }, [positionedActivities, sleepMinutes, wakeMinutes]);
   const plannedActivities = positionedActivities.filter((item) => item.activity.status !== "completed");
   const plannedMinutes = plannedActivities.reduce((total, item) => total + item.end - item.start, 0);
   const rangeStart = Math.max(0, Math.floor(Math.min(wakeMinutes, ...positionedActivities.map((item) => item.start)) / 60) * 60);
@@ -326,7 +381,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
         : session.moduleType === "library" && session.endPage != null
           ? `${session.startPage ?? "?"}–${session.endPage}. sayfa`
           : "Modül seansı";
-      result.push({ id: `session-${session.id}`, moduleKey: session.moduleType, moduleName: module.name, title: session.subjectName, detail, durationMinutes: session.durationMinutes, href: module.href, color: module.color });
+      result.push({ id: `session-${session.id}`, moduleKey: session.moduleType, moduleName: module.name, title: session.subjectName, detail, durationMinutes: session.durationMinutes, href: module.href, color: module.color, ...(session.moduleType === "library" ? { linkedBookId: session.subjectId, pagesRead: session.startPage != null && session.endPage != null ? Math.max(0, session.endPage - session.startPage) : undefined } : {}) });
     }
 
     const sportsDay = sportsQuery.data?.days.find((item) => item.date === selectedDate);
@@ -343,7 +398,9 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     }
     return result.sort((first, second) => first.moduleName.localeCompare(second.moduleName, "tr"));
   }, [enabledModules, prayerQuery.data, selectedDate, sessionsQuery.data, sportsQuery.data]);
-  const filteredModuleRecords = recordFilter === "all" ? moduleRecords : moduleRecords.filter((item) => item.moduleKey === recordFilter);
+  const linkedSourceIds = new Set(day.activities.flatMap((activity) => activity.sourceRecordId ? [activity.sourceRecordId] : []));
+  const availableModuleRecords = moduleRecords.filter((record) => !linkedSourceIds.has(record.id));
+  const filteredModuleRecords = recordFilter === "all" ? availableModuleRecords : availableModuleRecords.filter((item) => item.moduleKey === recordFilter);
   const moduleMinutes = moduleRecords.reduce((total, item) => total + item.durationMinutes, 0);
   const moduleRecordsFailed = sessionsQuery.isError || sportsQuery.isError || prayerQuery.isError || libraryQuery.isError;
 
@@ -353,8 +410,15 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     const date = selectedDate;
     const legacyDay = recordsRef.current[date];
     const remoteDay = dailyTimelineQuery.data?.data;
+    if (dirtyDatesRef.current.has(date)) {
+      const pendingDay = recordsRef.current[date];
+      if (pendingDay) {
+        migratedDatesRef.current.add(date);
+        saveTimelineDay({ date, day: pendingDay, suppressErrorToast: true });
+      }
+      return;
+    }
     if (remoteDay) {
-      if (dirtyDatesRef.current.has(date)) return;
       const syncedDay = toDayRecord(remoteDay);
       if (JSON.stringify(recordsRef.current[date]) === JSON.stringify(syncedDay)) {
         migratedDatesRef.current.add(date);
@@ -395,6 +459,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     recordsRef.current = next;
     setRecords(next);
     dirtyDatesRef.current.add(selectedDate);
+    writePendingSyncDates(storageKey, dirtyDatesRef.current);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
@@ -413,6 +478,53 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return timelineStart;
     return Math.max(timelineStart, Math.min(timelineEnd, snapMinutes(timelineStart + ((clientX - rect.left) / PIXELS_PER_HOUR) * 60)));
+  };
+
+  const handleModuleRecordDrop = (event: ReactDragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsModuleRecordOverTimeline(false);
+    setModuleDropPreview(null);
+    draggedModuleRecordIdRef.current = null;
+    if (dailyTimelineQuery.isLoading || storageScopeRef.current !== storageKey) return;
+    const recordId = event.dataTransfer.getData("application/x-personalhub-module-record");
+    const record = moduleRecords.find((item) => item.id === recordId);
+    if (!record || linkedSourceIds.has(record.id)) return;
+
+    const duration = record.durationMinutes > 0
+      ? Math.min(1440, Math.max(SNAP_MINUTES, Math.ceil(record.durationMinutes / SNAP_MINUTES) * SNAP_MINUTES))
+      : 30;
+    const startMinute = Math.min(2880 - duration, minuteAt(event.clientX));
+    const typeByModule: Record<string, ActivityType> = {
+      exam: "study", library: "reading", sports: "sport", language: "language", islam: "worship", tech: "study",
+    };
+    const activity: TimelineActivity = {
+      id: crypto.randomUUID(),
+      title: record.title,
+      type: typeByModule[record.moduleKey] ?? "other",
+      start: toClock(startMinute),
+      end: toClock(startMinute + duration),
+      note: record.detail,
+      status: "completed",
+      sourceRecordId: record.id,
+      sourceModuleKey: record.moduleKey,
+      ...(record.linkedBookId ? { linkedBookId: record.linkedBookId, linkedBookTitle: record.title } : {}),
+      ...(record.pagesRead != null ? { pagesRead: record.pagesRead } : {}),
+    };
+    const updatedDay = updateDay((current) => ({ ...current, activities: [...current.activities, activity] }), false);
+    saveTimelineMutation.mutate({ date: selectedDate, day: updatedDay, successMessage: `${record.title} günlük akışa eklendi.` });
+  };
+
+  const handleModuleRecordDragOver = (event: ReactDragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setIsModuleRecordOverTimeline(true);
+    const record = moduleRecords.find((item) => item.id === draggedModuleRecordIdRef.current);
+    if (!record) return;
+    const duration = record.durationMinutes > 0
+      ? Math.min(1440, Math.max(SNAP_MINUTES, Math.ceil(record.durationMinutes / SNAP_MINUTES) * SNAP_MINUTES))
+      : 30;
+    const startMinute = Math.min(2880 - duration, minuteAt(event.clientX));
+    setModuleDropPreview({ title: record.title, start: startMinute, end: startMinute + duration });
   };
 
   const openAddForm = (rangeStartMinute: number, rangeEndMinute: number) => {
@@ -559,8 +671,9 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
         ]);
       }
 
-    } catch {
-      toast.error("Kitap okuma seansı kaydedilemedi; gün çizelgesi değiştirilmedi.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Beklenmeyen bir hata oluştu.";
+      toast.error(`Kitap okuma seansı kaydedilemedi: ${message}`);
       setIsSavingActivity(false);
       return;
     }
@@ -620,18 +733,22 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
               <MoveHorizontal className="h-3.5 w-3.5" />{dragEnabled ? "Düzenleme açık" : "Zamanı sürükleyerek düzenle"}
             </button>
           </div>
+          {saveFailedDate === selectedDate && <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2"><p className="text-[11px] text-amber-200">Sunucu kaydı başarısız; cihaz kopyası saklandı.{saveErrorMessage ? ` ${saveErrorMessage}` : ""}</p><button type="button" onClick={persistCurrentDay} disabled={saveTimelineMutation.isPending} className="rounded-md border border-amber-500/30 px-2.5 py-1 text-[10px] font-medium text-amber-100 hover:bg-amber-500/10 disabled:opacity-50">{saveTimelineMutation.isPending ? "Kaydediliyor…" : "Tekrar dene"}</button></div>}
 
           <div className="overflow-x-auto rounded-xl border border-zinc-800/90 bg-zinc-950/30">
             <div
               ref={canvasRef}
               role="group"
               aria-label="Yatay günlük zaman çizelgesi. Boş alanda soldan sağa sürükleyerek etkinlik saati seçin."
-              className="relative select-none"
+              className={`relative select-none transition-colors ${isModuleRecordOverTimeline ? "bg-teal-500/5 ring-2 ring-inset ring-teal-400/60" : ""}`}
               style={{ width: timelineWidth, height: timelineHeight, touchAction: dragEnabled ? "none" : "pan-x", cursor: selection ? "ew-resize" : undefined }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerCancel}
+              onDragOver={handleModuleRecordDragOver}
+              onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setIsModuleRecordOverTimeline(false); setModuleDropPreview(null); } }}
+              onDrop={handleModuleRecordDrop}
             >
               <div className="absolute inset-x-0 top-0 flex h-8 border-b border-zinc-800 bg-zinc-950/90">
                 {hourMarks.map((minute) => (
@@ -674,13 +791,14 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
                         <p className="truncate text-[10px] font-semibold leading-tight">{item.activity.title}</p>
                         {width >= 105 && <p className="mt-0.5 whitespace-nowrap text-[9px] opacity-75">{toClock(visibleStart)}–{toClock(visibleEnd)}</p>}
                       </div>
-                      {width >= 130 && <button type="button" data-ignore-drag aria-label={`${item.activity.title} etkinliğini sil`} onPointerDown={(event) => event.stopPropagation()} onClick={() => updateDay((current) => ({ ...current, activities: current.activities.filter((activity) => activity.id !== item.activity.id) }))} className="relative z-[4] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-current/60 hover:bg-black/20 hover:text-current"><Trash2 className="h-3 w-3" /></button>}
+                      {width >= 130 && <button type="button" data-ignore-drag title="Akıştan kaldır" aria-label={`${item.activity.title} kaydını akıştan kaldır`} onPointerDown={(event) => event.stopPropagation()} onClick={() => updateDay((current) => ({ ...current, activities: current.activities.filter((activity) => activity.id !== item.activity.id) }))} className="relative z-[4] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-current/60 hover:bg-black/20 hover:text-current"><Trash2 className="h-3 w-3" /></button>}
                     </div> : <Icon className="ml-1 mt-1 h-3 w-3" />}
                     {width >= 64 && <span data-resize-mode="end" aria-label="Etkinlik bitişini sürükleyerek değiştir" className="absolute inset-y-0 right-0 z-[3] w-2 cursor-ew-resize" />}
                   </div>
                 );
               })}
 
+              {moduleDropPreview && <div className="pointer-events-none absolute bottom-1 top-8 z-[6] overflow-hidden rounded-lg border-2 border-dashed border-violet-300 bg-violet-400/25 shadow-[0_0_0_2px_rgba(0,0,0,0.35)]" style={{ left: ((moduleDropPreview.start - timelineStart) / 60) * PIXELS_PER_HOUR + 2, width: Math.max(24, ((moduleDropPreview.end - moduleDropPreview.start) / 60) * PIXELS_PER_HOUR - 4) }}><span className="absolute left-1 top-1 rounded bg-zinc-950/90 px-1.5 py-1 text-[10px] font-semibold tabular-nums text-violet-100">{moduleDropPreview.title} · {toClock(moduleDropPreview.start)}–{toClock(moduleDropPreview.end)}</span></div>}
               {selection && <div className="pointer-events-none absolute bottom-1 top-8 z-[5] rounded-lg border border-dashed border-teal-300 bg-teal-400/20" style={{ left: selectionLeft, width: selectionWidth }}><span className="absolute left-1 top-1 rounded bg-zinc-950/80 px-1.5 py-0.5 text-[9px] font-medium text-teal-100">{toClock(selection.start)}–{toClock(selection.end)}</span></div>}
               {positionedActivities.length === 0 && !selection && <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/80 px-4 py-3 text-center"><p className="whitespace-nowrap text-xs font-medium text-zinc-400">Henüz etkinlik eklenmedi</p><p className="mt-1 whitespace-nowrap text-[10px] text-zinc-600">Saat aralığı seçmek için yatayda sürükleyin.</p></div>}
             </div>
@@ -703,7 +821,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
                   <span className="shrink-0 text-right text-[10px] tabular-nums text-zinc-400">{toClock(startMinute)}–{toClock(endMinute)}<span className="block text-zinc-600">{formatDuration(endMinute - startMinute)}</span></span>
                   {activity.status === "completed" && <span className="shrink-0 rounded-md bg-emerald-500/10 px-1.5 py-1 text-[9px] font-medium text-emerald-300">Tamamlandı{activity.pagesRead ? ` · ${activity.pagesRead} syf.` : ""}</span>}
                   {activity.linkedBookId && <NavLink to="/library" aria-label={`${activity.linkedBookTitle} kitabını Kitap Rafı'nda aç`} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-[10px] text-violet-300 hover:bg-violet-500/10"><BookOpen className="h-3 w-3" /><span className="hidden sm:inline">Kitap</span></NavLink>}
-                  <button type="button" aria-label={`${activity.title} planını sil`} onClick={() => updateDay((current) => ({ ...current, activities: current.activities.filter((item) => item.id !== activity.id) }))} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-zinc-600 transition hover:bg-rose-500/10 hover:text-rose-300"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button type="button" title={activity.sourceRecordId ? "Akıştan kaldır" : "Planı sil"} aria-label={activity.sourceRecordId ? `${activity.title} kaydını akıştan kaldır` : `${activity.title} planını sil`} onClick={() => updateDay((current) => ({ ...current, activities: current.activities.filter((item) => item.id !== activity.id) }))} className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 transition ${activity.sourceRecordId ? "text-rose-300 hover:bg-rose-500/10" : "w-8 text-zinc-600 hover:bg-rose-500/10 hover:text-rose-300"}`}><Trash2 className="h-3.5 w-3.5" />{activity.sourceRecordId && <span className="text-[10px]">Akıştan kaldır</span>}</button>
                 </li>;
               })}
             </ul>
@@ -713,7 +831,7 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 id="module-records-title" className="text-xs font-semibold text-zinc-200">Modül kayıtları</h3>
-            <p className="mt-1 text-[10px] leading-relaxed text-zinc-500">Sınav, kitap, spor, dil ve namaz kayıtları modüllerden alınır. Saat bilgisi tutulmayan kayıtlar için tahmini saat eklenmez.</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-zinc-500">Bir kaydı sürükleyip saat çizelgesine bırakın. Kayıt, bıraktığınız saatte tamamlanmış etkinlik olarak görünür.</p>
               </div>
               {moduleRecords.length > 0 && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Modül kaydı filtresi">
                 <button type="button" onClick={() => setRecordFilter("all")} className={`rounded-md px-2 py-1 text-[10px] ${recordFilter === "all" ? "bg-zinc-700 text-white" : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"}`}>Tümü</button>
@@ -721,15 +839,16 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
               </div>}
             </div>
             {moduleRecordsFailed && <p role="status" className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[10px] text-amber-200">Bazı modül kayıtları alınamadı. İlgili modül sayfasını açarak bağlantıyı kontrol edin.</p>}
-            {sessionsQuery.isLoading || sportsQuery.isLoading || prayerQuery.isLoading ? <p className="mt-3 text-[11px] text-zinc-500">Modül kayıtları yükleniyor…</p> : filteredModuleRecords.length === 0 ? <div className="mt-3 rounded-lg border border-dashed border-zinc-800 px-3 py-4 text-center"><p className="text-[11px] font-medium text-zinc-400">Bu gün için modül kaydı yok</p><p className="mt-1 text-[10px] text-zinc-600">Bir modülde seans veya günlük namaz kaydı eklediğinizde burada görünür.</p></div> : <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {sessionsQuery.isLoading || sportsQuery.isLoading || prayerQuery.isLoading ? <p className="mt-3 text-[11px] text-zinc-500">Modül kayıtları yükleniyor…</p> : filteredModuleRecords.length === 0 ? <div className="mt-3 rounded-lg border border-dashed border-zinc-800 px-3 py-4 text-center"><p className="text-[11px] font-medium text-zinc-400">{moduleRecords.length > 0 ? "Günün modül kayıtları akışa eklendi" : "Bu gün için modül kaydı yok"}</p><p className="mt-1 text-[10px] text-zinc-600">{moduleRecords.length > 0 ? "Başka bir kayıt eklemek için modülde yeni kayıt oluşturun." : "Bir modülde seans veya günlük namaz kaydı eklediğinizde burada görünür."}</p></div> : <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {filteredModuleRecords.map((record) => {
                 const Icon = moduleMeta[record.moduleKey]?.name === "Kitap Rafı" ? BookOpen : record.moduleKey === "sports" ? Dumbbell : record.moduleKey === "islam" ? Moon : record.moduleKey === "language" ? Languages : Activity;
-                return <li key={record.id}><NavLink to={record.href} className="group flex min-w-0 items-center gap-2.5 rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-2.5 transition hover:border-zinc-700 hover:bg-zinc-900">
+                return <li key={record.id} draggable onDragStart={(event) => { draggedModuleRecordIdRef.current = record.id; event.dataTransfer.setData("application/x-personalhub-module-record", record.id); event.dataTransfer.effectAllowed = "copy"; }} onDragEnd={() => { draggedModuleRecordIdRef.current = null; setIsModuleRecordOverTimeline(false); setModuleDropPreview(null); }} className="group flex min-w-0 cursor-grab items-center gap-2.5 rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-2.5 transition hover:border-teal-500/40 hover:bg-zinc-900 active:cursor-grabbing">
+                  <GripVertical className="h-4 w-4 shrink-0 text-zinc-600" />
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ color: record.color, backgroundColor: `${record.color}18` }}><Icon className="h-4 w-4" /></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-medium text-zinc-200">{record.title}</span><span className="mt-0.5 block truncate text-[10px] text-zinc-500">{record.moduleName} · {record.detail}</span></span>
                   {record.durationMinutes > 0 && <span className="shrink-0 text-[10px] tabular-nums text-zinc-400">{formatDuration(record.durationMinutes)}</span>}
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-600 transition group-hover:text-zinc-300" />
-                </NavLink></li>;
+                  <NavLink to={record.href} aria-label={`${record.moduleName} kaydını aç`} draggable={false} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-600 transition hover:bg-zinc-800 hover:text-zinc-300"><ArrowUpRight className="h-3.5 w-3.5" /></NavLink>
+                </li>;
               })}
             </ul>}
           </section>
@@ -741,6 +860,13 @@ export function DailyTimeline({ enabledModules }: { enabledModules: string[] }) 
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günlük özet</p><p className="mt-2 text-lg font-semibold text-zinc-100">{plannedActivities.length + moduleRecords.length} <span className="text-xs font-normal text-zinc-500">kayıt</span></p><p className="mt-0.5 text-[11px] text-zinc-500">{formatDuration(plannedMinutes)} plan · {formatDuration(moduleMinutes)} modül kaydı</p><p className="mt-1 text-[11px] text-zinc-400">Günün süresi {formatDuration(dayDurationMinutes)}</p></div>
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Güne başlama</p><div className="mt-2 flex items-center gap-2"><Sunrise className="h-4 w-4 text-amber-300" /><TimeInput aria-label="Uyanma saati" disabled={dailyTimelineQuery.isLoading} value={day.wakeTime} onChange={(event) => updateDay((current) => ({ ...current, wakeTime: event.target.value }), false)} onBlur={persistCurrentDay} accent="amber" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-amber-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Uyanış</p></div>
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5"><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Günü tamamlama</p><div className="mt-2 flex items-center gap-2"><Sunset className="h-4 w-4 text-indigo-300" /><TimeInput aria-label="Günü tamamlama saati" disabled={dailyTimelineQuery.isLoading} value={day.sleepTime} onChange={(event) => updateDay((current) => ({ ...current, sleepTime: event.target.value }), false)} onBlur={persistCurrentDay} accent="indigo" controlSize="sm" className="h-8 min-h-0 min-w-0 w-auto border-0 bg-transparent px-1 text-lg font-semibold tabular-nums text-indigo-200" /></div><p className="mt-0.5 text-[11px] text-zinc-500">Yatış · uyku {formatDuration(sleepDurationMinutes)}</p></div>
+          <div className="col-span-2 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5 xl:col-span-1">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Boş zaman aralıkları</p>
+            <p className="mt-1 text-[10px] text-zinc-600">Boşluğu seçin; 1 saatlik öneri formda düzenlenebilir.</p>
+            <div className="mt-2 flex flex-wrap gap-1.5 xl:flex-col">
+              {availableTimeRanges.length === 0 ? <span className="text-[10px] text-zinc-500">15 dakikadan uzun boş aralık yok.</span> : availableTimeRanges.map((range) => <button key={`${range.start}-${range.end}`} type="button" onClick={() => openAddForm(range.start, Math.min(range.start + 60, range.end))} className="rounded-md border border-zinc-800 px-2 py-1.5 text-left text-[10px] tabular-nums text-teal-200 transition hover:border-teal-500/40 hover:bg-teal-500/5">{toClock(range.start)}{range.start >= 1440 ? " (+1)" : ""}–{toClock(range.end)}{range.end >= 1440 ? " (+1)" : ""} · {formatDuration(range.end - range.start)} boş</button>)}
+            </div>
+          </div>
           <p className="col-span-2 text-[10px] leading-relaxed text-zinc-600 xl:col-span-1">Gün planı hesabınızda saklanır. Tamamlanan modül kayıtları kendi modüllerinden alınır.</p>
         </aside>
       </div>

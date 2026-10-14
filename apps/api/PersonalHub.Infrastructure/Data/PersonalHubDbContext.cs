@@ -302,6 +302,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(activity => activity.End).HasColumnType("time");
             entity.Property(activity => activity.Note).HasMaxLength(180);
             entity.Property(activity => activity.LinkedBookTitle).HasMaxLength(250);
+            entity.Property(activity => activity.SourceRecordId).HasMaxLength(150);
+            entity.Property(activity => activity.SourceModuleKey).HasMaxLength(50);
             entity.Property(activity => activity.Status).HasConversion<string>().HasMaxLength(20);
         });
 

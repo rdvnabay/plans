@@ -48,6 +48,8 @@ public sealed class SaveDailyTimelineDayCommandHandler(
         request.Note,
         request.LinkedBookId,
         request.LinkedBookTitle,
+        request.SourceRecordId,
+        request.SourceModuleKey,
         string.Equals(request.Status, "completed", StringComparison.OrdinalIgnoreCase)
             ? DailyTimelineActivityStatus.Completed
             : DailyTimelineActivityStatus.Planned,

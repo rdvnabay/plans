@@ -5,8 +5,8 @@ Expo tabanlı Android/iOS istemcisidir. Mevcut web arayüzünden bağımsız ola
 ## Yerel Android geliştirme
 
 1. `apps/mobile/.env.example` dosyasını `apps/mobile/.env` olarak kopyalayın.
-2. `EXPO_PUBLIC_API_BASE_URL` değerine bilgisayarın yerel ağ IP adresini ve API portunu girin. Örnek: `http://192.168.1.25:5206`. Telefonda `localhost` kullanmayın.
-3. API'yi proje kökünden erişilebilir başlatın: `dotnet run --urls "http://0.0.0.0:5206"`.
+2. `EXPO_PUBLIC_API_BASE_URL` değerine bilgisayarın yerel ağ IP adresini ve API portunu girin. Örnek: `http://192.168.1.25:5000`. Telefonda `localhost` kullanmayın.
+3. API'yi proje kökünden erişilebilir başlatın: `dotnet run --urls "http://0.0.0.0:5000"`.
 4. Bilgisayar ile Android telefonun aynı ağa bağlı olduğundan emin olun; Windows Güvenlik Duvarı'nda API ve Expo geliştirme portlarına yerel ağ izni verin.
 5. Monorepo kökünde paketleri kurduktan sonra `pnpm --filter @personalhub/mobile start` komutunu çalıştırın ve terminaldeki QR kodunu Android Expo Go ile tarayın.
 

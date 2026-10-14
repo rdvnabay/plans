@@ -41,6 +41,8 @@ public sealed class DailyTimelineActivityRequestValidator : AbstractValidator<Da
             .WithMessage("Bitiş saati HH:mm biçiminde olmalıdır.");
         RuleFor(activity => activity.Note).MaximumLength(180);
         RuleFor(activity => activity.LinkedBookTitle).MaximumLength(250);
+        RuleFor(activity => activity.SourceRecordId).MaximumLength(150);
+        RuleFor(activity => activity.SourceModuleKey).MaximumLength(50);
         RuleFor(activity => activity.Status).Must(status => status is null || status.Equals("planned", StringComparison.OrdinalIgnoreCase) || status.Equals("completed", StringComparison.OrdinalIgnoreCase))
             .WithMessage("Etkinlik durumu geçerli değil.");
         RuleFor(activity => activity.PagesRead).GreaterThanOrEqualTo(0).When(activity => activity.PagesRead.HasValue);

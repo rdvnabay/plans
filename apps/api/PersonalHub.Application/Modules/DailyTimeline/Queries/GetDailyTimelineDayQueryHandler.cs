@@ -24,6 +24,8 @@ public sealed class GetDailyTimelineDayQueryHandler(IDailyTimelineRepository rep
             activity.Note ?? string.Empty,
             activity.LinkedBookId,
             activity.LinkedBookTitle,
+            activity.SourceRecordId,
+            activity.SourceModuleKey,
             activity.Status.ToString().ToLowerInvariant(),
             activity.PagesRead)).ToList(),
         day.UpdatedAt);

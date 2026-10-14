@@ -76,6 +76,8 @@ public sealed class DailyTimelineActivity
     public string? Note { get; private set; }
     public Guid? LinkedBookId { get; private set; }
     public string? LinkedBookTitle { get; private set; }
+    public string? SourceRecordId { get; private set; }
+    public string? SourceModuleKey { get; private set; }
     public DailyTimelineActivityStatus Status { get; private set; }
     public int? PagesRead { get; private set; }
 
@@ -88,6 +90,8 @@ public sealed class DailyTimelineActivity
         string? note,
         Guid? linkedBookId,
         string? linkedBookTitle,
+        string? sourceRecordId,
+        string? sourceModuleKey,
         DailyTimelineActivityStatus status,
         int? pagesRead)
     {
@@ -106,6 +110,8 @@ public sealed class DailyTimelineActivity
             Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
             LinkedBookId = linkedBookId,
             LinkedBookTitle = string.IsNullOrWhiteSpace(linkedBookTitle) ? null : linkedBookTitle.Trim(),
+            SourceRecordId = string.IsNullOrWhiteSpace(sourceRecordId) ? null : sourceRecordId.Trim(),
+            SourceModuleKey = string.IsNullOrWhiteSpace(sourceModuleKey) ? null : sourceModuleKey.Trim(),
             Status = status,
             PagesRead = pagesRead
         };
@@ -122,6 +128,8 @@ public sealed class DailyTimelineActivity
         Note = activity.Note;
         LinkedBookId = activity.LinkedBookId;
         LinkedBookTitle = activity.LinkedBookTitle;
+        SourceRecordId = activity.SourceRecordId;
+        SourceModuleKey = activity.SourceModuleKey;
         Status = activity.Status;
         PagesRead = activity.PagesRead;
     }

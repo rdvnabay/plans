@@ -9,6 +9,7 @@ out/
 build/
 **/bin/
 **/obj/
+.codex-build/
 .tmp/
 TestResults/
 **/TestResults/

@@ -9,6 +9,8 @@ public sealed record DailyTimelineActivityRequest(
     string? Note,
     Guid? LinkedBookId,
     string? LinkedBookTitle,
+    string? SourceRecordId,
+    string? SourceModuleKey,
     string? Status,
     int? PagesRead);
 
@@ -26,6 +28,8 @@ public sealed record DailyTimelineActivityDto(
     string Note,
     Guid? LinkedBookId,
     string? LinkedBookTitle,
+    string? SourceRecordId,
+    string? SourceModuleKey,
     string Status,
     int? PagesRead);
 
