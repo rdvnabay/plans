@@ -148,7 +148,7 @@ export const IslamModulePage: React.FC = () => {
         </aside>
         <section aria-label="İslami gelişim içeriği" className="min-h-0 min-w-0 overflow-y-auto">
       {selectedCategory === "__goals" && <ModuleGoalsPanel moduleKey="islam" />}
-      {selectedCategory === "__daily" && <IslamDailyFlow dueTopics={dueTopics} onPrayer={() => setSelectedCategory("prayer")} onQuran={() => setSelectedCategory("quran-reading")} onTopic={(topic) => { const category = categories.find((item) => item.categoryId === topic.categoryId); setSelectedCategory(topic.categoryId); setActiveSessionTopic({ topic, categoryName: category?.categoryName ?? "İlim çalışması" }); }} />}
+      {selectedCategory === "__daily" && <IslamDailyFlow dueTopics={dueTopics} onPrayer={() => setSelectedCategory("prayer")} onQuran={() => setSelectedCategory("quran-reading")} onDhikr={() => setSelectedCategory("__dhikr")} onTopic={(topic) => { const category = categories.find((item) => item.categoryId === topic.categoryId); setSelectedCategory(topic.categoryId); setActiveSessionTopic({ topic, categoryName: category?.categoryName ?? "İlim çalışması" }); }} />}
       {selectedCategory === "__dhikr" && <DhikrGoalTracker />}
       {selectedCategory === "__map" && <IslamKnowledgeMap />}
       {selectedCategory === "prayer" ? <PrayerTracker /> : null}
