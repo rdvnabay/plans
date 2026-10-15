@@ -1,7 +1,7 @@
 import { Input as SharedInput } from "../../shared/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences, MockExamScope, CreateMockExamInput } from "@personalhub/api-client";
+import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences } from "@personalhub/api-client";
 import {
   GraduationCap,
   Clock,
@@ -24,6 +24,7 @@ import {
 import { StudyTimerModal } from "./components/StudyTimerModal";
 import { ExamTopicStatisticsPanel } from "./components/ExamTopicStatisticsPanel";
 import { ExamMockCalendar } from "./components/ExamMockCalendar";
+import { ExamMockExamsPanel } from "./components/ExamMockExamsPanel";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { DateInput, Input } from "../../shared/ui";
@@ -117,16 +118,7 @@ export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "mocks" | "calendar" | "goals">("analytics");
-  const [mockScope, setMockScope] = useState<MockExamScope>("fullExam");
-  const [mockTitle, setMockTitle] = useState("");
-  const [mockDate, setMockDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [mockDuration, setMockDuration] = useState("165");
-  const [mockSubjectId, setMockSubjectId] = useState("");
-  const [mockTopicId, setMockTopicId] = useState("");
-  const [mockNotes, setMockNotes] = useState("");
-  const [mockStudyNotes, setMockStudyNotes] = useState("");
-  const [mockReviewTopics, setMockReviewTopics] = useState("");
-  const [mockResults, setMockResults] = useState<Record<string, { correct: string; incorrect: string; empty: string; minutes: string }>>({});
+  const [requestedMockDate, setRequestedMockDate] = useState<string | null>(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [topicSearch, setTopicSearch] = useState("");
   const [sessionDateForNewSession, setSessionDateForNewSession] = useState<string | null>(null);
@@ -184,16 +176,6 @@ export const ExamModulePage: React.FC = () => {
     queryKey: ["mock-exams", selectedExam],
     queryFn: () => apiClient.getMockExams(selectedExam),
   });
-  const mockExamMutation = useMutation({
-    mutationFn: (input: CreateMockExamInput) => apiClient.createMockExam(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mock-exams", selectedExam] });
-      setMockTitle(""); setMockNotes(""); setMockStudyNotes(""); setMockReviewTopics(""); setMockResults({});
-      toast.success("Deneme ve analiz bilgileri kaydedildi.");
-    },
-    onError: () => toast.error("Deneme kaydedilemedi."),
-  });
-
   const { data: sessionsData } = useQuery({
     queryKey: ["study-sessions"],
     queryFn: () => apiClient.getSessions(),
@@ -361,23 +343,6 @@ export const ExamModulePage: React.FC = () => {
   const analytics = analyticsData?.data;
   const sessions = sessionsData && "data" in sessionsData ? sessionsData.data : [];
   const mockExams = mockExamsData?.data ?? [];
-  const mockSubject = subjects.find((subject) => subject.id === mockSubjectId) ?? subjects[0];
-  const mockTopic = mockSubject?.topics.find((topic) => topic.id === mockTopicId) ?? mockSubject?.topics[0];
-  const mockResultSubjects = mockScope === "subject" ? (mockSubject ? [mockSubject] : [])
-    : mockScope === "topic" ? (mockSubject && mockTopic ? [mockSubject] : []) : subjects;
-  const handleCreateMockExam = (event: React.FormEvent) => {
-    event.preventDefault();
-    const results = mockResultSubjects.flatMap((subject) => {
-      const topicRows = mockScope === "topic" ? (mockTopic ? [mockTopic] : []) : mockScope === "subject" ? [null] : [null];
-      return topicRows.map((topic) => {
-        const key = topic?.id ?? subject.id;
-        const row = mockResults[key] ?? { correct: "0", incorrect: "0", empty: "0", minutes: "0" };
-        return { subjectId: subject.id, subjectName: subject.name, ...(topic ? { topicId: topic.id, topicName: topic.name } : {}), correctCount: Number(row.correct) || 0, incorrectCount: Number(row.incorrect) || 0, emptyCount: Number(row.empty) || 0, durationMinutes: Number(row.minutes) || 0 };
-      });
-    });
-    if (!mockTitle.trim() || results.length === 0) { toast.error("Deneme adı ve en az bir ders/konu sonucu girin."); return; }
-    mockExamMutation.mutate({ examType: selectedExam, scope: mockScope, title: mockTitle.trim(), takenAt: new Date(`${mockDate}T12:00:00`).toISOString(), durationMinutes: Number(mockDuration) || 0, notes: mockNotes, studyNotes: mockStudyNotes, reviewTopics: mockReviewTopics, results });
-  };
   const selectedSubject = subjects.find((subject) => subject.id === selectedSubjectId) ?? subjects[0];
   const selectedTopics = selectedSubject?.topics ?? [];
   const visibleTopics = selectedTopics.filter((topic) =>
@@ -502,7 +467,7 @@ export const ExamModulePage: React.FC = () => {
             </div>
           </div> : <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 text-[11px] leading-relaxed text-zinc-500">Ders ve konu çalışmalarınız burada değil, çalışma alanında kayıtlı kalır. Bu bölüm genel ilerleme görünümüdür.</div>}
         </aside>
-        <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
+        <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto xl:[scrollbar-gutter:stable]">
           {activeTab === "goals" && <ModuleGoalsPanel moduleKey="exam" />}
           {activeTab === "analytics" && <>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -695,40 +660,9 @@ export const ExamModulePage: React.FC = () => {
         </div>
       )}
 
-      {activeTab === "mocks" && <div className="space-y-5">
-        <header><h3 className="text-sm font-semibold text-white">Deneme takibi</h3><p className="mt-1 text-xs text-zinc-500">Ders, konu veya tam sınav denemelerini sonuçları ve tekrar planıyla birlikte kaydedin.</p></header>
-        <form onSubmit={handleCreateMockExam} className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-[11px] text-zinc-400">Deneme türü<select value={mockScope} onChange={(event) => { setMockScope(event.target.value as MockExamScope); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100"><option value="fullExam">Tam deneme · {selectedExam.toUpperCase()}</option><option value="subject">Ders denemesi</option><option value="topic">Konu denemesi</option></select></label>
-            <label className="text-[11px] text-zinc-400">Deneme adı<Input required maxLength={160} value={mockTitle} onChange={(event) => setMockTitle(event.target.value)} placeholder={mockScope === "fullExam" ? `${selectedExam.toUpperCase()} Türkiye geneli 1` : "Örn. Branş denemesi 1"} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
-            <label className="text-[11px] text-zinc-400">Tarih<DateInput required value={mockDate} onChange={(event) => setMockDate(event.target.value)} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
-            <label className="text-[11px] text-zinc-400">Toplam süre (dk)<Input type="number" min={0} max={1440} value={mockDuration} onChange={(event) => setMockDuration(event.target.value)} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
-          </div>
-          {mockScope !== "fullExam" && <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-[11px] text-zinc-400">Ders<select value={mockSubject?.id ?? ""} onChange={(event) => { setMockSubjectId(event.target.value); setMockTopicId(""); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100">{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
-            {mockScope === "topic" && <label className="text-[11px] text-zinc-400">Konu<select value={mockTopic?.id ?? ""} onChange={(event) => { setMockTopicId(event.target.value); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100">{mockSubject?.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></label>}
-          </div>}
-          <div className="overflow-x-auto rounded-xl border border-zinc-800"><div className="min-w-[620px]">
-            <div className="grid grid-cols-[minmax(180px,1fr)_repeat(4,minmax(80px,110px))] gap-2 bg-zinc-800/70 px-3 py-2 text-[10px] font-medium text-zinc-400"><span>{mockScope === "topic" ? "Konu" : "Ders"}</span><span>Doğru</span><span>Yanlış</span><span>Boş</span><span>Süre (dk)</span></div>
-            {mockResultSubjects.map((subject) => (mockScope === "topic" && mockTopic ? [mockTopic] : [null]).map((topic) => {
-              const key = topic?.id ?? subject.id;
-              const row = mockResults[key] ?? { correct: "", incorrect: "", empty: "", minutes: "" };
-              return <div key={key} className="grid grid-cols-[minmax(180px,1fr)_repeat(4,minmax(80px,110px))] items-center gap-2 border-t border-zinc-800 px-3 py-2"><span className="truncate text-xs text-zinc-200">{topic?.name ?? subject.name}</span>{(["correct", "incorrect", "empty", "minutes"] as const).map((field) => <Input key={field} aria-label={`${topic?.name ?? subject.name} ${field}`} type="number" min={0} max={1440} value={row[field]} onChange={(event) => setMockResults((current) => ({ ...current, [key]: { ...(current[key] ?? { correct: "", incorrect: "", empty: "", minutes: "" }), [field]: event.target.value } }))} accent="amber" controlSize="sm" className="h-9 text-xs tabular-nums" />)}</div>;
-            }))}
-            {mockResultSubjects.length === 0 && <p className="p-4 text-xs text-zinc-500">Önce bu sınav türü için müfredat dersleri oluşturun.</p>}
-          </div></div>
-          <div className="grid gap-3 md:grid-cols-3"><label className="text-[11px] text-zinc-400">Deneme notu<Input maxLength={2000} value={mockNotes} onChange={(event) => setMockNotes(event.target.value)} placeholder="Genel değerlendirme" accent="amber" controlSize="sm" className="mt-1 h-10" /></label><label className="text-[11px] text-zinc-400">Deneme sonrası çalışma planı<Input maxLength={2000} value={mockStudyNotes} onChange={(event) => setMockStudyNotes(event.target.value)} placeholder="Yanlış analizi, kaynak, çalışma süresi…" accent="amber" controlSize="sm" className="mt-1 h-10" /></label><label className="text-[11px] text-zinc-400">Tekrar edilecek konular<Input maxLength={2000} value={mockReviewTopics} onChange={(event) => setMockReviewTopics(event.target.value)} placeholder="Örn. problemler, ekoloji" accent="amber" controlSize="sm" className="mt-1 h-10" /></label></div>
-          <div className="flex justify-end"><button type="submit" disabled={mockExamMutation.isPending || mockResultSubjects.length === 0} className="inline-flex h-10 items-center gap-2 rounded-lg bg-amber-400 px-4 text-xs font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" />{mockExamMutation.isPending ? "Kaydediliyor…" : "Denemeyi kaydet"}</button></div>
-        </form>
-        <section className="space-y-3"><div className="flex items-center justify-between"><h4 className="text-sm font-semibold text-zinc-200">{selectedExam.toUpperCase()} deneme geçmişi</h4><span className="text-[11px] text-zinc-500">{mockExams.length} deneme</span></div>
-          {isMockExamsLoading ? <p className="rounded-xl border border-zinc-800 p-6 text-center text-xs text-zinc-500">Denemeler yükleniyor…</p> : mockExams.length === 0 ? <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">Henüz deneme kaydı yok. İlk denemenizi yukarıdan ekleyin.</p> : mockExams.map((exam) => <article key={exam.id} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h5 className="text-sm font-semibold text-zinc-100">{exam.title}</h5><span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] text-amber-200">{exam.scope === "fullExam" ? "Tam deneme" : exam.scope === "subject" ? "Ders denemesi" : "Konu denemesi"}</span></div><p className="mt-1 text-[11px] text-zinc-500">{new Date(exam.takenAt).toLocaleDateString("tr-TR")} · {exam.durationMinutes} dk · {exam.totalQuestions} soru</p></div><div className="text-right"><p className="text-xl font-semibold tabular-nums text-emerald-300">{exam.totalNet.toFixed(2)} net</p><p className="text-[10px] text-zinc-500">{exam.correctCount} D · {exam.incorrectCount} Y · {exam.emptyCount} B</p></div></div>
-            <div className="mt-3 flex flex-wrap gap-2">{exam.results.map((result) => <span key={result.id} className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-2.5 py-1.5 text-[10px] text-zinc-300">{result.topicName ?? result.subjectName}: <b className="text-emerald-300">{result.netScore.toFixed(2)} net</b> · {result.correctCount}D/{result.incorrectCount}Y/{result.emptyCount}B</span>)}</div>
-            {(exam.notes || exam.studyNotes || exam.reviewTopics) && <div className="mt-3 grid gap-2 border-t border-zinc-800 pt-3 text-[11px] sm:grid-cols-3">{exam.notes && <p><span className="text-zinc-500">Not: </span><span className="text-zinc-300">{exam.notes}</span></p>}{exam.studyNotes && <p><span className="text-zinc-500">Çalışma planı: </span><span className="text-zinc-300">{exam.studyNotes}</span></p>}{exam.reviewTopics && <p><span className="text-zinc-500">Tekrar: </span><span className="text-zinc-300">{exam.reviewTopics}</span></p>}</div>}
-          </article>)}
-        </section>
-      </div>}
+      {activeTab === "mocks" && <ExamMockExamsPanel key={selectedExam} examType={selectedExam} subjects={subjects} exams={mockExams} isLoading={isMockExamsLoading} isError={isMockExamsError} requestedDate={requestedMockDate} onRequestHandled={() => setRequestedMockDate(null)} />}
 
-      {activeTab === "calendar" && <ExamMockCalendar key={selectedExam} exams={mockExams} subjects={subjects} isLoading={isMockExamsLoading} isError={isMockExamsError} onAdd={(date) => { setMockDate(date); setActiveTab("mocks"); }} />}
+      {activeTab === "calendar" && <ExamMockCalendar key={selectedExam} exams={mockExams} subjects={subjects} isLoading={isMockExamsLoading} isError={isMockExamsError} onAdd={(date) => { setRequestedMockDate(date); setActiveTab("mocks"); }} />}
 
       {/* DERSLER & KONU MÜFREDAT LİSTESİ */}
       {activeTab === "curriculum" && (
