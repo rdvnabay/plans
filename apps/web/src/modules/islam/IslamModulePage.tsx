@@ -12,17 +12,23 @@ import {
   Edit2,
   Trash2,
   X,
-  FileText
+  FileText,
+  CalendarCheck2,
+  Compass,
+  Sparkles
 } from "lucide-react";
 import { IslamStudyModal } from "./components/IslamStudyModal";
 import { PrayerTracker } from "./components/PrayerTracker";
 import { QuranReadingTracker } from "./components/QuranReadingTracker";
+import { IslamDailyFlow } from "./components/IslamDailyFlow";
+import { DhikrGoalTracker } from "./components/DhikrGoalTracker";
+import { IslamKnowledgeMap } from "./components/IslamKnowledgeMap";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { Input } from "../../shared/ui";
 import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
 
 export const IslamModulePage: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("prayer");
+  const [selectedCategory, setSelectedCategory] = useState<string>("__daily");
   const [activeSessionTopic, setActiveSessionTopic] = useState<{
     topic: IslamTopicProgressDto;
     categoryName: string;
@@ -124,9 +130,12 @@ export const IslamModulePage: React.FC = () => {
         <aside className="flex min-h-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Çalışma alanları</p>
           <nav aria-label="İslami gelişim bölümleri" className="mt-2 min-h-0 space-y-1 overflow-y-auto">
+            <button onClick={() => setSelectedCategory("__daily")} aria-current={selectedCategory === "__daily" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "__daily" ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><CalendarCheck2 className="h-4 w-4" />Günlük akış</button>
             <button onClick={() => setSelectedCategory("prayer")} aria-current={selectedCategory === "prayer" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "prayer" ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Moon className="h-4 w-4" />Namaz takibi</button>
             <button onClick={() => setSelectedCategory("quran-reading")} aria-current={selectedCategory === "quran-reading" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "quran-reading" ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><BookOpen className="h-4 w-4" />Kur’an okuma takibi</button>
+            <button onClick={() => setSelectedCategory("__dhikr")} aria-current={selectedCategory === "__dhikr" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "__dhikr" ? "border border-emerald-500/20 bg-emerald-500/10 font-semibold text-emerald-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Sparkles className="h-4 w-4" />Zikir hedefleri</button>
             <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlimler</p>
+            <button onClick={() => setSelectedCategory("__map")} aria-current={selectedCategory === "__map" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === "__map" ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><Compass className="h-4 w-4" />İlim haritası</button>
             {categories.map((category) => <button key={category.categoryId} onClick={() => setSelectedCategory(category.categoryId)} aria-current={selectedCategory === category.categoryId ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs ${selectedCategory === category.categoryId ? "border border-pink-500/20 bg-pink-500/10 font-semibold text-pink-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}><span className="truncate">{category.categoryName}</span><span className="text-[10px] text-zinc-500">{category.topics.length}</span></button>)}
           </nav>
           <ModuleGoalsSection moduleKey="islam" selected={selectedCategory === "__goals"} onSelect={() => setSelectedCategory("__goals")} />
@@ -139,12 +148,15 @@ export const IslamModulePage: React.FC = () => {
         </aside>
         <section aria-label="İslami gelişim içeriği" className="min-h-0 min-w-0 overflow-y-auto">
       {selectedCategory === "__goals" && <ModuleGoalsPanel moduleKey="islam" />}
+      {selectedCategory === "__daily" && <IslamDailyFlow dueTopics={dueTopics} onPrayer={() => setSelectedCategory("prayer")} onQuran={() => setSelectedCategory("quran-reading")} onTopic={(topic) => { const category = categories.find((item) => item.categoryId === topic.categoryId); setSelectedCategory(topic.categoryId); setActiveSessionTopic({ topic, categoryName: category?.categoryName ?? "İlim çalışması" }); }} />}
+      {selectedCategory === "__dhikr" && <DhikrGoalTracker />}
+      {selectedCategory === "__map" && <IslamKnowledgeMap />}
       {selectedCategory === "prayer" ? <PrayerTracker /> : null}
       {selectedCategory === "quran-reading" ? <QuranReadingTracker /> : null}
       {/* İlim Kategorileri ve Konuları */}
-      {selectedCategory !== "prayer" && selectedCategory !== "quran-reading" && selectedCategory !== "__goals" && isLoading ? (
+      {selectedCategory !== "prayer" && selectedCategory !== "quran-reading" && selectedCategory !== "__goals" && selectedCategory !== "__daily" && selectedCategory !== "__dhikr" && selectedCategory !== "__map" && isLoading ? (
         <div className="text-center py-12 text-sm text-zinc-500">İlim müfredatı yükleniyor...</div>
-      ) : selectedCategory !== "prayer" && selectedCategory !== "quran-reading" && selectedCategory !== "__goals" && selectedCurriculum ? (
+      ) : selectedCategory !== "prayer" && selectedCategory !== "quran-reading" && selectedCategory !== "__goals" && selectedCategory !== "__daily" && selectedCategory !== "__dhikr" && selectedCategory !== "__map" && selectedCurriculum ? (
         <div className="grid grid-cols-1 gap-4">
           {[selectedCurriculum].map((cat) => {
             const isAdding = activeCategoryForAdd === cat.categoryId;

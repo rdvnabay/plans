@@ -211,6 +211,46 @@ textarea:focus-visible {
   color: #92400e;
 }
 
+:root[data-theme="light"] .islam-theme-board {
+  border-color: #c7d2fe;
+  background-color: #eef2ff;
+  background-image: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 58%, #f8fafc 100%);
+}
+
+:root[data-theme="light"] .islam-theme-board-emerald {
+  border-color: #a7f3d0;
+  background-color: #ecfdf5;
+  background-image: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 55%, #f8fafc 100%);
+}
+
+:root[data-theme="light"] .islam-theme-board .text-white {
+  color: #172554;
+}
+
+:root[data-theme="light"] .islam-theme-board [class*="bg-white/"] {
+  background-color: rgb(67 56 202 / 7%);
+}
+
+:root[data-theme="light"] .islam-theme-board-emerald [class*="bg-white/"] {
+  background-color: rgb(5 150 105 / 7%);
+}
+
+:root[data-theme="light"] .islam-theme-board [class*="border-white/"] {
+  border-color: rgb(67 56 202 / 15%);
+}
+
+:root[data-theme="light"] .islam-theme-board-emerald [class*="border-white/"] {
+  border-color: rgb(5 150 105 / 15%);
+}
+
+:root[data-theme="light"] .text-emerald-200 {
+  color: #047857;
+}
+
+:root[data-theme="light"] .text-pink-200 {
+  color: #be185d;
+}
+
 :root [class~="text-[8px]"] {
   font-size: calc(8px * var(--font-scale));
 }
