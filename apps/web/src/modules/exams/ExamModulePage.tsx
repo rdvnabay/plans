@@ -418,7 +418,7 @@ export const ExamModulePage: React.FC = () => {
   });
 
   return (
-    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-4 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
+    <div className="exam-prep-page flex min-h-[calc(100dvh-7rem)] flex-col gap-4 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Kontroller */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
         <div>
@@ -474,7 +474,7 @@ export const ExamModulePage: React.FC = () => {
               <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-400">{selectedExam.toUpperCase()} hazırlık paneli</p><h3 className="mt-1 text-lg font-semibold tracking-tight text-white">Genel bakış</h3><p className="mt-1 text-xs text-zinc-500">Sınav yolculuğunuzdaki ilerleme ve çalışma özeti.</p></div>
               <div className="flex rounded-xl border border-zinc-800 bg-zinc-900/80 p-1 text-xs shadow-sm">{([["daily", "7 gün"], ["weekly", "4 hafta"], ["monthly", "6 ay"], ["yearly", "1 yıl"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-lg px-3 py-2 transition-colors ${timeframe === value ? "bg-zinc-800 font-semibold text-white shadow-sm" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div>
             </div>
-            <section aria-label={`${selectedExam.toUpperCase()} hedef özeti`} className="relative isolate overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
+            <section aria-label={`${selectedExam.toUpperCase()} hedef özeti`} className="exam-theme-board relative isolate overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
               <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
               <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                 <div className="max-w-2xl">
@@ -742,7 +742,7 @@ export const ExamModulePage: React.FC = () => {
                           </div>
                         </div>
 
-                        <section aria-label={`${selectedSubject.name} ders istatistikleri`} className="relative isolate mt-4 overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
+                        <section aria-label={`${selectedSubject.name} ders istatistikleri`} className="exam-theme-board relative isolate mt-4 overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
                           <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
                           <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                             <div className="max-w-2xl">
