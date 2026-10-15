@@ -266,16 +266,18 @@ export function ExamMockExamsPanel({ examType, subjects: curriculumSubjects, exa
   // The header (with the scope switch) never moves; only the area under it changes, and it scrolls on its own.
   return (
     <div className="flex h-[calc(100dvh-9rem)] min-h-[32rem] flex-col gap-4 xl:h-full xl:min-h-0">
-      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
+      <header className="relative isolate flex shrink-0 flex-wrap items-end justify-between gap-4 overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-4 shadow-lg shadow-black/10 sm:p-5">
+        <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-400">{examLabel} denemeleri</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-200">{examLabel} · DENEME TAKİBİ</p>
           <h3 className="mt-1 text-lg font-semibold tracking-tight text-white">{isEntryOpen ? `Yeni ${scopeLabel.toLocaleLowerCase("tr-TR")}` : "Deneme takibi"}</h3>
+          <p className="mt-1 text-xs text-slate-300">Sonuçlarını kaydet, gelişimini tek bakışta takip et.</p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="radiogroup" aria-label="Deneme türü" className="flex rounded-xl border border-zinc-800 bg-zinc-900/80 p-1">
-            {SCOPES.map(({ scope: value, label, icon: Icon }) => <button key={value} type="button" role="radio" aria-checked={scope === value} onClick={() => selectScope(value)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-medium transition-colors ${scope === value ? "bg-zinc-800 text-white shadow-sm ring-1 ring-amber-300/30" : "text-zinc-400 hover:text-white"}`}><Icon className={`h-3.5 w-3.5 ${scope === value ? "text-amber-300" : ""}`} />{label}</button>)}
+          <div role="radiogroup" aria-label="Deneme türü" className="flex rounded-xl border border-white/10 bg-slate-950/40 p-1 shadow-sm">
+            {SCOPES.map(({ scope: value, label, icon: Icon }) => <button key={value} type="button" role="radio" aria-checked={scope === value} onClick={() => selectScope(value)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-medium transition-colors ${scope === value ? "bg-white text-indigo-950 shadow-sm" : "text-slate-300 hover:bg-white/[0.08] hover:text-white"}`}><Icon className={`h-3.5 w-3.5 ${scope === value ? "text-indigo-700" : ""}`} />{label}</button>)}
           </div>
-          <button type="button" onClick={() => (isEntryOpen ? setIsEntryOpen(false) : openEntry())} className={`inline-flex h-10 w-36 items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors ${isEntryOpen ? "border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800" : "bg-amber-400 text-zinc-950 shadow-lg shadow-amber-950/20 hover:bg-amber-300"}`}>{isEntryOpen ? <><X className="h-4 w-4" />Kapat</> : <><Plus className="h-4 w-4" />Deneme ekle</>}</button>
+          <button type="button" onClick={() => (isEntryOpen ? setIsEntryOpen(false) : openEntry())} className={`inline-flex h-10 w-36 items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors ${isEntryOpen ? "border border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.12]" : "bg-white text-indigo-950 shadow-sm hover:bg-indigo-50"}`}>{isEntryOpen ? <><X className="h-4 w-4" />Kapat</> : <><Plus className="h-4 w-4" />Deneme ekle</>}</button>
         </div>
       </header>
 
