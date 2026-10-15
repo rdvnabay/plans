@@ -399,9 +399,18 @@ export const ExamModulePage: React.FC = () => {
   const subjectStatistics = selectedSubjectProgress.reduce((totals, progress) => ({
     topicsStudied: totals.topicsStudied + (progress.sessionCount > 0 ? 1 : 0),
     questions: totals.questions + progress.totalCount,
+    correct: totals.correct + progress.correctCount,
     net: totals.net + progress.netScore,
     minutes: totals.minutes + progress.totalMinutes,
-  }), { topicsStudied: 0, questions: 0, net: 0, minutes: 0 });
+  }), { topicsStudied: 0, questions: 0, correct: 0, net: 0, minutes: 0 });
+  const subjectAccuracy = subjectStatistics.questions > 0
+    ? Math.round((subjectStatistics.correct / subjectStatistics.questions) * 100)
+    : 0;
+  const nextTopicToStudy = selectedTopics.find((topic) => !selectedSubjectProgress.some((progress) => progress.topicId === topic.id && progress.sessionCount > 0))
+    ?? selectedTopics[0];
+  const subjectTopicCoverage = selectedTopics.length > 0
+    ? Math.min(100, (subjectStatistics.topicsStudied / selectedTopics.length) * 100)
+    : 0;
   const activeExamPreferences = examPreparationPreferences?.examType === selectedExam ? examPreparationPreferences : null;
   const currentExamNet = summary?.totalNet ?? 0;
   const targetNetProgress = activeExamPreferences?.targetNet && activeExamPreferences.targetNet > 0
@@ -784,17 +793,28 @@ export const ExamModulePage: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                          {[
-                            { label: "Çözülen soru", value: subjectStatistics.questions.toLocaleString("tr-TR") },
-                            { label: "Toplam net", value: Number(subjectStatistics.net.toFixed(2)).toLocaleString("tr-TR") },
-                            { label: "Çalışılan konu", value: `${subjectStatistics.topicsStudied} / ${selectedTopics.length}` },
-                            { label: "Çalışma süresi", value: `${subjectStatistics.minutes} dk` },
-                          ].map((metric) => <div key={metric.label} className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
-                            <p className="text-[10px] text-zinc-500">{metric.label}</p>
-                            <p className="mt-1 text-sm font-semibold text-zinc-100">{metric.value}</p>
-                          </div>)}
-                        </div>
+                        <section aria-label={`${selectedSubject.name} ders istatistikleri`} className="relative isolate mt-4 overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
+                          <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
+                          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                            <div className="max-w-2xl">
+                              <div className="flex flex-wrap items-center gap-2"><span className="rounded-full border border-indigo-300/20 bg-indigo-300/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-200">Ders özeti</span><span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-medium text-slate-300">{selectedExam.toUpperCase()}</span></div>
+                              <h4 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">İlerlemen, tek bakışta.</h4>
+                              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+                                {[
+                                  { label: "Soru", value: subjectStatistics.questions.toLocaleString("tr-TR"), Icon: Target },
+                                  { label: "Doğruluk", value: `%${subjectAccuracy}`, Icon: CheckCircle2 },
+                                  { label: "Süre", value: `${subjectStatistics.minutes} dk`, Icon: Clock },
+                                ].map(({ label, value, Icon }) => <div key={label} className="flex min-w-20 items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.08] text-sky-200"><Icon className="h-4 w-4" /></span><div><p className="text-[10px] text-slate-400">{label}</p><p className="text-xs font-semibold tabular-nums text-white">{value}</p></div></div>)}
+                              </div>
+                              <div className="mt-5 max-w-xl"><div className="mb-2 flex items-center justify-between gap-3 text-[11px]"><span className="text-slate-300">Konu ilerlemesi</span><span className="font-semibold tabular-nums text-white">{subjectStatistics.topicsStudied}<span className="mx-1 text-slate-500">/</span>{selectedTopics.length}</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-sky-300 transition-[width]" style={{ width: `${subjectTopicCoverage}%` }} /></div></div>
+                              <button type="button" onClick={() => { if (nextTopicToStudy) setActiveSessionTopic({ topic: nextTopicToStudy, subjectName: selectedSubject.name }); else { setActiveSubjectForTopic(selectedSubject.id); setTopicNameInput(""); } }} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><Play className="h-4 w-4" />{nextTopicToStudy ? "Çalışmaya başla" : "Konu ekle"}<ChevronRight className="h-3.5 w-3.5" /></button>
+                            </div>
+                            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:min-w-44 sm:flex-col sm:gap-2 sm:px-6 sm:py-5 sm:text-center">
+                              <div className="grid h-12 w-12 place-items-center rounded-xl bg-amber-300/10 text-amber-300"><BarChart3 className="h-5 w-5" /></div>
+                              <div><p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Net</p><p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-white">{Number(subjectStatistics.net.toFixed(2)).toLocaleString("tr-TR")}</p></div>
+                            </div>
+                          </div>
+                        </section>
 
                         <div className="mt-4 flex flex-col gap-2 border-t border-zinc-800 pt-3 sm:flex-row">
                           <label className="relative flex-1">
