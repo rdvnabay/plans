@@ -24,8 +24,8 @@ import { IslamDailyFlow } from "./components/IslamDailyFlow";
 import { DhikrGoalTracker } from "./components/DhikrGoalTracker";
 import { IslamKnowledgeMap } from "./components/IslamKnowledgeMap";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { Input } from "../../shared/ui";
-import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
+import { Input } from "@personalhub/ui";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../../shared/goals/module-goals-section";
 
 export const IslamModulePage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("__daily");

@@ -5,7 +5,7 @@ import { apiClient, type CreateMockExamInput, type ExamSubject, type MockExamDto
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowDownRight, ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, ClipboardList, Minus, Pause, Play, Plus, Square, Target, Timer, TrendingUp, Trophy, X } from "lucide-react";
 import { toast } from "sonner";
-import { DateInput, Input, Select, TextArea } from "../../../shared/ui";
+import { DateInput, Input, Select, TextArea } from "@personalhub/ui";
 
 type ExamType = MockExamDto["examType"];
 type ResultRow = { correct: string; incorrect: string; empty: string };

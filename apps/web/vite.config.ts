@@ -9,6 +9,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
       "@personalhub/api-client": path.resolve(__dirname, "../../packages/api-client/src"),
       "@personalhub/shared": path.resolve(__dirname, "../../packages/shared/src"),
+      "@personalhub/ui": path.resolve(__dirname, "../../packages/ui"),
       "@personalhub/ui-tokens": path.resolve(__dirname, "../../packages/ui-tokens/src"),
     },
   },

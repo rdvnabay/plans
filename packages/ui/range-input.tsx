@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "./cn";
-import { type ControlAccent } from "./controlStyles";
+import { type ControlAccent } from "./control-styles";
 
 const rangeAccentClasses: Record<ControlAccent, string> = {
   teal: "accent-teal-500 focus-visible:ring-teal-500/20",

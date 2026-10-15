@@ -1,7 +1,7 @@
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "./cn";
-import { type ControlAccent } from "./controlStyles";
+import { type ControlAccent } from "./control-styles";
 
 const focusRings: Record<ControlAccent, string> = {
   teal: "focus-visible:ring-teal-500",

@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "./cn";
-import { controlAccentClasses, controlSizeClasses, type ControlAccent, type ControlSize } from "./controlStyles";
+import { controlAccentClasses, controlSizeClasses, type ControlAccent, type ControlSize } from "./control-styles";
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   accent?: ControlAccent;

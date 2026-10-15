@@ -1,5 +1,5 @@
 import React from "react";
-import { Input, type InputProps } from "./Input";
+import { Input, type InputProps } from "./input";
 
 export type DateInputProps = Omit<InputProps, "type">;
 

@@ -12,16 +12,15 @@
   "dependencies": {
     "@personalhub/api-client": "workspace:*",
     "@personalhub/shared": "workspace:*",
-    "@personalhub/ui-tokens": "workspace:*",
+    "@personalhub/ui": "workspace:*",
     "@tanstack/react-query": "^5.28.0",
-    "clsx": "^2.1.0",
     "lucide-react": "^0.363.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.22.3",
     "recharts": "^2.12.3",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^2.2.2",
+    "zod": "^3.23.0",
     "zustand": "^4.5.2"
   },
   "devDependencies": {

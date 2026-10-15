@@ -13,7 +13,7 @@ import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
 import { toast } from "sonner";
 import { Calendar as CalendarViewIcon } from "lucide-react";
-import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../../shared/goals/module-goals-section";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;

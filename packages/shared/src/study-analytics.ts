@@ -1,4 +1,4 @@
-﻿import type { StudySession, SubjectProgress, DailyStats, WeeklyReport } from "../types"
+import type { StudySession, SubjectProgress, DailyStats, WeeklyReport } from "./domain-types"
 
 // ─── Progress Hesaplama ───────────────────────────────────────
 

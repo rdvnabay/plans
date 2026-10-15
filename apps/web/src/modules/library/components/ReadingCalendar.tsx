@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, BookOpen } from "lucide-react";
 import { apiClient, BookDetailDto } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
-import { CalendarGrid, CalendarNavigation, DateInput, Select } from "../../../shared/ui";
+import { CalendarGrid, CalendarNavigation, DateInput, Select } from "@personalhub/ui";
 
 interface ReadingCalendarProps {
   books: BookDetailDto[];

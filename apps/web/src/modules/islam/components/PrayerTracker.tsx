@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Check, CloudSun, LoaderCircle, Moon, Sunrise, Sun, Sunset } from "lucide-react";
 import { apiClient, ApiRequestError, PrayerTrackingDayDto, UpsertPrayerTrackingPayload } from "@personalhub/api-client";
 import { toast } from "sonner";
-import { CalendarGrid, CalendarNavigation, DateInput } from "../../../shared/ui";
+import { CalendarGrid, CalendarNavigation, DateInput } from "@personalhub/ui";
 
 type PrayerPeriod = "daily" | "weekly" | "monthly" | "yearly";
 type PrayerField = keyof Omit<PrayerTrackingDayDto, "date" | "updatedAt">;

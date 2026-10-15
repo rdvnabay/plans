@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { apiClient } from "@personalhub/api-client";
-import { Input } from "./ui";
+import { Input } from "@personalhub/ui";
 import { LockKeyhole, Mail, Sparkles } from "lucide-react";
 
 type AuthPageProps = {

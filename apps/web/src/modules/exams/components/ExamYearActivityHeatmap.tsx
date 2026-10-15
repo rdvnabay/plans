@@ -1,4 +1,4 @@
-import { DateInput as SharedDateInput, Input as SharedInput, Select as SharedSelect, TextArea as SharedTextArea } from "../../../shared/ui";
+import { DateInput as SharedDateInput, Input as SharedInput, Select as SharedSelect, TextArea as SharedTextArea } from "@personalhub/ui";
 import React, { useMemo, useState } from "react";
 import { BookOpen, CalendarDays, Pencil, Save, Trash2, X } from "lucide-react";
 import { ExamSubject } from "@personalhub/api-client";

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { CreateSportSessionPayload, SportSessionDto } from "@personalhub/api-client";
 import { X, Dumbbell, Calendar, Clock, Flame, Navigation, FileText } from "lucide-react";
 import { SportBranchIcon } from "./SportBranchIcon";
-import { DateInput, Input, TextArea } from "../../../shared/ui";
+import { DateInput, Input, TextArea } from "@personalhub/ui";
 
 interface SportSessionModalProps {
   onSaveSession: (data: CreateSportSessionPayload) => Promise<void>;

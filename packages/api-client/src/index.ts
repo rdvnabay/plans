@@ -766,14 +766,18 @@ export class ApiRequestError extends Error {
 }
 
 class ApiClient {
-  private baseUrl: string;
+  private baseUrl = "http://localhost:5000";
   private readonly accessTokenKey = "personalhub.access-token";
   private readonly refreshTokenKey = "personalhub.refresh-token";
   private readonly expiresAtKey = "personalhub.token-expires-at";
   private readonly guestSessionKey = "personalhub.guest-session";
 
-  constructor(baseUrl: string = import.meta.env.VITE_API_URL || "http://localhost:5000") {
-    this.baseUrl = baseUrl;
+  constructor(baseUrl: string = "http://localhost:5000") {
+    this.configureBaseUrl(baseUrl);
+  }
+
+  configureBaseUrl(baseUrl: string): void {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
   isAuthenticated(): boolean {
@@ -1764,3 +1768,7 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient();
+
+export function configureApiClient(baseUrl: string): void {
+  apiClient.configureBaseUrl(baseUrl);
+}

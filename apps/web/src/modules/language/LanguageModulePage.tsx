@@ -1,4 +1,4 @@
-import { Input as SharedInput } from "../../shared/ui";
+import { Input as SharedInput } from "@personalhub/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, VocabularyCardDto } from "@personalhub/api-client";
@@ -20,7 +20,7 @@ import { LanguageStudyTimer } from "./components/LanguageStudyTimer";
 import { WordModal } from "./components/WordModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../../shared/goals/module-goals-section";
 
 export const LanguageModulePage: React.FC = () => {
   const [selectedLang, setSelectedLang] = useState<string>("en");

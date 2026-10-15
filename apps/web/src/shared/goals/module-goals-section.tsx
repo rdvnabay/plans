@@ -14,8 +14,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Input, Select } from "../../shared/ui";
-import { confirmWithToast } from "../../shared/confirmWithToast";
+import { Input, Select } from "@personalhub/ui";
+import { confirmWithToast } from "../confirmWithToast";
 
 const moduleNames: Record<string, string> = {
   exam: "Sınav Hazırlık",

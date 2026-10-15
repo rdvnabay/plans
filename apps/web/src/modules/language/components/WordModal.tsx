@@ -1,4 +1,4 @@
-import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
+import { Input as SharedInput, TextArea as SharedTextArea } from "@personalhub/ui";
 import React, { useState } from "react";
 import { X, PlusCircle, Edit3 } from "lucide-react";
 import { VocabularyCardDto } from "@personalhub/api-client";

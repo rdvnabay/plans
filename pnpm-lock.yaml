@@ -46,9 +46,9 @@ importers:
       '@personalhub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@personalhub/ui-tokens':
+      '@personalhub/ui':
         specifier: workspace:*
-        version: link:../../packages/ui-tokens
+        version: link:../../packages/ui
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.86.3(@babel/core@7.29.7)(@react-native-community/cli@13.6.6)(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3))
@@ -119,15 +119,12 @@ importers:
       '@personalhub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@personalhub/ui-tokens':
+      '@personalhub/ui':
         specifier: workspace:*
-        version: link:../../packages/ui-tokens
+        version: link:../../packages/ui
       '@tanstack/react-query':
         specifier: ^5.28.0
         version: 5.104.1(react@18.2.0)
-      clsx:
-        specifier: ^2.1.0
-        version: 2.1.1
       lucide-react:
         specifier: ^0.363.0
         version: 0.363.0(react@18.2.0)
@@ -146,9 +143,9 @@ importers:
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@18.2.79)(react-dom@18.3.1(react@18.2.0))(react@18.2.0)
-      tailwind-merge:
-        specifier: ^2.2.2
-        version: 2.6.1
+      zod:
+        specifier: ^3.23.0
+        version: 3.25.76
       zustand:
         specifier: ^4.5.2
         version: 4.5.7(@types/react@18.2.79)(react@18.2.0)
@@ -206,6 +203,22 @@ importers:
       vitest:
         specifier: ^1.5.0
         version: 1.6.1(@types/node@26.6.5)(lightningcss@1.33.0)(terser@5.51.2)
+
+  packages/ui:
+    dependencies:
+      clsx:
+        specifier: ^2.1.0
+        version: 2.1.1
+      tailwind-merge:
+        specifier: ^2.2.2
+        version: 2.6.1
+    devDependencies:
+      '@types/react':
+        specifier: ^18.2.66
+        version: 18.2.79
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
 
   packages/ui-tokens:
     devDependencies:

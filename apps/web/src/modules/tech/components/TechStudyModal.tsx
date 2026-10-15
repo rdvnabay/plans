@@ -1,4 +1,4 @@
-import { TextArea as SharedTextArea } from "../../../shared/ui";
+import { TextArea as SharedTextArea } from "@personalhub/ui";
 ﻿import React, { useState, useEffect } from "react";
 import { Play, Pause, Square, CheckCircle2, Code2, Terminal } from "lucide-react";
 

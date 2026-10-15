@@ -18,12 +18,12 @@ import { BookModal } from "./components/BookModal";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
 import { parseBookCategories } from "./categoryUtils";
-import { Input } from "../../shared/ui";
+import { Input } from "@personalhub/ui";
 import { BookReadingHistoryModal } from "./components/BookReadingHistoryModal";
 import {
   ModuleGoalsPanel,
   ModuleGoalsSection,
-} from "../goals/ModuleGoalsSection";
+} from "../../shared/goals/module-goals-section";
 
 export const LibraryModulePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");

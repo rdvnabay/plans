@@ -12,7 +12,7 @@ import {
   CalendarNavigation,
   DateInput,
   RangeInput,
-} from "../../../shared/ui";
+} from "@personalhub/ui";
 
 type ReadingPeriod = "daily" | "weekly" | "monthly" | "yearly";
 const PERIODS: Array<{ key: ReadingPeriod; label: string }> = [

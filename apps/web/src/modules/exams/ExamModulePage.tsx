@@ -1,4 +1,4 @@
-import { Input as SharedInput } from "../../shared/ui";
+import { Input as SharedInput } from "@personalhub/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences } from "@personalhub/api-client";
@@ -6,7 +6,6 @@ import {
   GraduationCap,
   Clock,
   Target,
-  Play,
   Plus,
   Trash2,
   Edit2,
@@ -27,8 +26,8 @@ import { ExamMockCalendar } from "./components/ExamMockCalendar";
 import { ExamMockExamsPanel } from "./components/ExamMockExamsPanel";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { DateInput, Input } from "../../shared/ui";
-import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
+import { DateInput, Input } from "@personalhub/ui";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../../shared/goals/module-goals-section";
 
 function localDateAtNoonToUtc(dateKey: string, timeZoneId: string): string {
   const [year = 1970, month = 1, day = 1] = dateKey.split("-").map(Number);
@@ -755,7 +754,7 @@ export const ExamModulePage: React.FC = () => {
                                 ].map(({ label, value, Icon }) => <div key={label} className="flex min-w-20 items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.08] text-sky-200"><Icon className="h-4 w-4" /></span><div><p className="text-[10px] text-slate-400">{label}</p><p className="text-xs font-semibold tabular-nums text-white">{value}</p></div></div>)}
                               </div>
                               <div className="mt-5 max-w-xl"><div className="mb-2 flex items-center justify-between gap-3 text-[11px]"><span className="text-slate-300">Konu ilerlemesi</span><span className="font-semibold tabular-nums text-white">{subjectStatistics.topicsStudied}<span className="mx-1 text-slate-500">/</span>{selectedTopics.length}</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-sky-300 transition-[width]" style={{ width: `${subjectTopicCoverage}%` }} /></div></div>
-                              <button type="button" onClick={() => { if (nextTopicToStudy) setActiveSessionTopic({ topic: nextTopicToStudy, subjectName: selectedSubject.name }); else { setActiveSubjectForTopic(selectedSubject.id); setTopicNameInput(""); } }} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><Play className="h-4 w-4" />{nextTopicToStudy ? "Çalışmaya başla" : "Konu ekle"}<ChevronRight className="h-3.5 w-3.5" /></button>
+                              <button type="button" onClick={() => { if (nextTopicToStudy) setActiveSessionTopic({ topic: nextTopicToStudy, subjectName: selectedSubject.name }); else { setActiveSubjectForTopic(selectedSubject.id); setTopicNameInput(""); } }} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><GraduationCap className="h-4 w-4" />{nextTopicToStudy ? "Çalışmaya başla" : "Konu ekle"}<ChevronRight className="h-3.5 w-3.5" /></button>
                             </div>
                             <div className="flex items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:min-w-52 sm:gap-5 sm:px-6 sm:py-6">
                               <CircularAccuracy value={subjectStatistics.questions > 0 ? subjectAccuracy : null} label={`${selectedSubject.name} başarı`} size="md" />
@@ -836,7 +835,7 @@ export const ExamModulePage: React.FC = () => {
                                     title="Çalış"
                                     className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-amber-400/10 hover:text-amber-300"
                                   >
-                                    <Play className="h-3.5 w-3.5" />
+                                    <GraduationCap className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     onClick={() => {

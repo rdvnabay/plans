@@ -1,4 +1,4 @@
-﻿import type { ModuleType } from "../types"
+import type { ModuleType } from "./domain-types"
 
 export const MODULE_LABELS: Record<ModuleType, string> = {
   exam: "Sınav Hazırlık",
@@ -9,14 +9,6 @@ export const MODULE_LABELS: Record<ModuleType, string> = {
   tech: "Yazılım & YZ",
 }
 
-export const MODULE_COLORS: Record<ModuleType, string> = {
-  exam: "#f59e0b",
-  library: "#6366f1",
-  sports: "#10b981",
-  islam: "#ec4899",
-  language: "#8b5cf6",
-  tech: "#14b8a6",
-}
 
 export const SPORT_BRANCHES = [
   "Koşu", "Yüzme", "Futbol", "Basketbol",

@@ -1,4 +1,4 @@
-import { Input as SharedInput, Select as SharedSelect } from "../../../shared/ui";
+import { Input as SharedInput, Select as SharedSelect } from "@personalhub/ui";
 ﻿import React, { useState } from "react";
 import { X, BookPlus } from "lucide-react";
 

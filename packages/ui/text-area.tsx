@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "./cn";
-import { controlAccentClasses, type ControlAccent } from "./controlStyles";
+import { controlAccentClasses, type ControlAccent } from "./control-styles";
 
 export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   accent?: ControlAccent;
