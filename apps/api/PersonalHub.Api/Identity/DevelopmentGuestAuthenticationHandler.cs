@@ -17,7 +17,7 @@ public sealed class DevelopmentGuestAuthenticationHandler(
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if ((!environment.IsDevelopment() && !environment.IsEnvironment("Testing")) ||
+        if (!environment.IsDevelopment() ||
             !Request.Headers.TryGetValue(HeaderName, out var requested) ||
             !string.Equals(requested, "true", StringComparison.OrdinalIgnoreCase))
         {

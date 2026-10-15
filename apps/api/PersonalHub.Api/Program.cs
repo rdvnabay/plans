@@ -2,6 +2,7 @@ using PersonalHub.Api;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure;
 using PersonalHub.Api.Identity;
+using PersonalHub.Api.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Identity;
@@ -13,6 +14,10 @@ using System.Threading.RateLimiting;
 using PersonalHub.Api.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
+});
 // The built-in Windows Event Log provider can throw when the API runs under a
 // non-interactive or unprivileged account, masking the original request error.
 // Keep API diagnostics on stdout so global exception handling can return its
@@ -62,6 +67,15 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddRequestTimeouts(options =>
+{
+    options.DefaultPolicy = new Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutPolicy
+    {
+        Timeout = TimeSpan.FromSeconds(30),
+        TimeoutStatusCode = StatusCodes.Status504GatewayTimeout
+    };
+});
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
@@ -69,27 +83,29 @@ builder.Services
     .AddIdentityApiEndpoints<PersonalHubUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 6;
-        options.Password.RequireDigit = false;
-        options.Password.RequireLowercase = false;
-        options.Password.RequireUppercase = false;
-        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredLength = 12;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<PersonalHubDbContext>();
-builder.Services.AddAuthentication()
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevelopmentGuestAuthenticationHandler>(
+var authenticationBuilder = builder.Services.AddAuthentication();
+if (builder.Environment.IsDevelopment())
+{
+    authenticationBuilder.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevelopmentGuestAuthenticationHandler>(
         DevelopmentGuestAuthenticationHandler.SchemeName,
         _ => { });
+}
 builder.Services.AddAuthorization(options =>
 {
-    options.FallbackPolicy = new AuthorizationPolicyBuilder(
-            IdentityConstants.BearerScheme,
-            DevelopmentGuestAuthenticationHandler.SchemeName)
-        .RequireAuthenticatedUser()
-        .Build();
+    var fallbackPolicy = new AuthorizationPolicyBuilder(IdentityConstants.BearerScheme);
+    if (builder.Environment.IsDevelopment())
+        fallbackPolicy.AddAuthenticationSchemes(DevelopmentGuestAuthenticationHandler.SchemeName);
+    options.FallbackPolicy = fallbackPolicy.RequireAuthenticatedUser().Build();
 });
 builder.Services.AddRateLimiter(options =>
 {
@@ -108,6 +124,10 @@ builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
 
+builder.Services.AddOptions<FrontendCorsOptions>()
+    .Bind(builder.Configuration.GetSection(FrontendCorsOptions.SectionName))
+    .Validate(FrontendCorsOptions.AreOriginsValid, "Cors:AllowedOrigins must contain only absolute HTTP or HTTPS origins.")
+    .ValidateOnStart();
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
 builder.Services.AddCors(options =>
@@ -132,6 +152,22 @@ var app = builder.Build();
 app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+app.UseRequestTimeouts();
 
 // Schema migration and curriculum seeding are restricted to local development.
 if (app.Environment.IsDevelopment())
@@ -175,7 +211,7 @@ app.MapGroup("/api/v1/auth")
 
 app.MapGet("/api/v1/auth/options", (IHostEnvironment environment) => Results.Ok(new
 {
-    guestEnabled = environment.IsDevelopment() || environment.IsEnvironment("Testing")
+    guestEnabled = environment.IsDevelopment()
 })).AllowAnonymous();
 
 app.MapControllers();
