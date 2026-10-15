@@ -130,6 +130,7 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
   const goals =
     data?.goals.filter((goal) => goal.moduleKey === moduleKey) ?? [];
   const isLibraryGoal = moduleKey === "library";
+  const isSportsGoal = moduleKey === "sports";
   const applyReadingPreset = (period: "weekly" | "monthly", hours: number) => {
     setPeriodType(period);
     setTargetHours(hours);
@@ -177,7 +178,9 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
             <p className="mt-1 text-xs text-zinc-500">
               {isLibraryGoal
                 ? "Okuma seanslarında kaydettiğiniz süreye göre ilerlemenizi izleyin."
-                : "Haftalık ve aylık çalışma süresi hedeflerinizi belirleyin, ilerlemenizi takip edin."}
+                : isSportsGoal
+                  ? "Kaydettiğiniz antrenman sürelerine göre haftalık ve aylık hedeflerinizi takip edin."
+                  : "Haftalık ve aylık çalışma süresi hedeflerinizi belirleyin, ilerlemenizi takip edin."}
             </p>
           </div>
         </div>
@@ -219,6 +222,8 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
                 placeholder={
                   isLibraryGoal
                     ? "Örn. Her hafta düzenli okuma"
+                    : isSportsGoal
+                      ? "Örn. Haftada 3 koşu antrenmanı"
                     : "Örn. Haftalık matematik çalışması"
                 }
                 className="h-10 text-sm"
@@ -271,7 +276,7 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
                     setTargetHours(Number(event.target.value) || 0)
                   }
                   className="h-10 pr-14 text-sm"
-                  aria-label={`${isLibraryGoal ? "Okuma" : "Çalışma"} hedef süresi, saat`}
+                  aria-label={`${isLibraryGoal ? "Okuma" : isSportsGoal ? "Antrenman" : "Çalışma"} hedef süresi, saat`}
                 />
                 <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-zinc-500">
                   saat
@@ -323,7 +328,9 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
           <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-zinc-500">
             {isLibraryGoal
               ? "Bir okuma süresi hedefi ekleyin. İlerleme, kaydettiğiniz okuma seanslarından hesaplanır."
-              : "Bir çalışma süresi hedefi ekleyin. İlerleme, bu modülde kaydettiğiniz seanslardan otomatik hesaplanır."}
+              : isSportsGoal
+                ? "Bir antrenman süresi hedefi ekleyin. İlerleme, kaydettiğiniz spor antrenmanlarının süresinden hesaplanır."
+                : "Bir çalışma süresi hedefi ekleyin. İlerleme, bu modülde kaydettiğiniz seanslardan otomatik hesaplanır."}
           </p>
           <button
             type="button"
@@ -341,6 +348,7 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
               key={goal.id}
               goal={goal}
               isLibraryGoal={isLibraryGoal}
+              isSportsGoal={isSportsGoal}
               onDelete={async () => {
                 if (
                   await confirmWithToast(`“${goal.title}” hedefi silinsin mi?`)
@@ -431,12 +439,14 @@ export function ModuleGoalsPanel({ moduleKey }: { moduleKey: string }) {
 function GoalCard({
   goal,
   isLibraryGoal,
+  isSportsGoal,
   onEdit,
   onDelete,
   deleting,
 }: {
   goal: GoalDto;
   isLibraryGoal: boolean;
+  isSportsGoal: boolean;
   onEdit: () => void;
   onDelete: () => void;
   deleting: boolean;
@@ -451,7 +461,7 @@ function GoalCard({
             {goal.title}
           </h4>
           <p className="mt-1 text-xs text-zinc-500">
-            {isLibraryGoal ? "Okuma süresi" : "Çalışma süresi"} ·{" "}
+            {isLibraryGoal ? "Okuma süresi" : isSportsGoal ? "Antrenman süresi" : "Çalışma süresi"} ·{" "}
             {goal.periodType === "weekly" ? "Haftalık" : "Aylık"}
           </p>
         </div>

@@ -3,24 +3,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, CreateSportSessionPayload, HuaweiSportImportItem, SportSessionDto } from "@personalhub/api-client";
 import {
   Dumbbell,
-  Trophy,
-  Clock,
-  Calendar,
   Watch,
   BarChart3,
-  Flame,
-  Route,
   Target,
+  Plus,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid
-} from "recharts";
 import { SportSessionModal } from "./components/SportSessionModal";
 import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
@@ -40,8 +27,6 @@ export const SportsModulePage: React.FC = () => {
   const [editingSession, setEditingSession] = useState<SportSessionDto | null>(null);
   const [isHuaweiModalOpen, setIsHuaweiModalOpen] = useState(false);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
-  const [trendMetric, setTrendMetric] = useState<"duration" | "sessions" | "distance" | "calories">("duration");
-  const [branchMetric, setBranchMetric] = useState<"duration" | "sessions">("duration");
   const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "goals">("analytics");
   const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
   const [newSessionDate, setNewSessionDate] = useState<string | undefined>();
@@ -59,6 +44,10 @@ export const SportsModulePage: React.FC = () => {
     queryKey: ["sports-analytics", timeframe],
     queryFn: () => apiClient.getSportsAnalytics(timeframe),
   });
+  const { data: goalsData } = useQuery({
+    queryKey: ["goals", "sports"],
+    queryFn: () => apiClient.getGoals(),
+  });
 
   // Seans Kaydetme (Doğrudan Veri Girişi)
   const recordSessionMutation = useMutation({
@@ -70,6 +59,7 @@ export const SportsModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["sports-calendar"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
       setIsSessionModalOpen(false);
       setNewSessionDate(undefined);
       toast.success("Spor antrenmanı başarıyla kaydedildi!");
@@ -85,6 +75,7 @@ export const SportsModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["sports-calendar"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
       setEditingSession(null);
       toast.success("Antrenman bilgileri güncellendi.");
     },
@@ -100,6 +91,7 @@ export const SportsModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
       setIsHuaweiModalOpen(false);
       const count = res?.count ?? res?.data?.length ?? 0;
       toast.success(`${count} adet Huawei Fit 3 aktivitesi başarıyla aktarıldı!`);
@@ -115,6 +107,7 @@ export const SportsModulePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
       queryClient.invalidateQueries({ queryKey: ["sports-calendar"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
       toast.success("Antrenman kaydı silindi.");
     },
     onError: () => toast.error("Antrenman kaydı silinemedi."),
@@ -122,34 +115,23 @@ export const SportsModulePage: React.FC = () => {
 
   const summary = summaryData?.data;
   const analytics = analyticsData?.data;
-  const periods = analytics?.periods || [];
   const records = summary?.personalRecords || [];
-
-  // Grafik verisi (Dönem bazlı dakika)
-  const chartData = [...periods].reverse().map((p) => ({
-    name: p.periodLabel,
-    range: p.dateRangeLabel,
-    dakika: p.totalMinutes,
-    seans: p.sessionCount,
-    mesafe: p.totalDistanceKm,
-    kalori: p.totalCalories,
-  }));
-  const trendOptions = [
-    { key: "duration" as const, label: "Süre", dataKey: "dakika", unit: "dk", color: "#10b981" },
-    { key: "sessions" as const, label: "Seans", dataKey: "seans", unit: "seans", color: "#38bdf8" },
-    ...(chartData.some((item) => item.mesafe > 0) ? [{ key: "distance" as const, label: "Mesafe", dataKey: "mesafe", unit: "km", color: "#818cf8" }] : []),
-    ...(chartData.some((item) => item.kalori > 0) ? [{ key: "calories" as const, label: "Kalori", dataKey: "kalori", unit: "kcal", color: "#f59e0b" }] : []),
-  ];
-  const selectedTrend = trendOptions.find((option) => option.key === trendMetric) ?? trendOptions[0]!;
   const branchRows = (analytics?.branchBreakdown ?? []).map((branch) => ({
     ...branch,
-    value: branchMetric === "duration" ? branch.totalMinutes : branch.sessionCount,
+    value: branch.totalMinutes,
   })).sort((a, b) => b.value - a.value);
   const branchTotal = branchRows.reduce((total, branch) => total + branch.value, 0);
   const activeDays = analytics?.activeDays ?? 0;
   const sessionCount = analytics?.totalSessions ?? 0;
-  const activeRate = timeframe === "daily" ? Math.round((activeDays / 14) * 100) : timeframe === "weekly" ? Math.round((activeDays / 56) * 100) : timeframe === "monthly" ? Math.round((activeDays / 180) * 100) : Math.round((activeDays / 1095) * 100);
-  const topBranch = branchRows[0];
+  const weeklyGoal = goalsData?.data.goals.find(goal => goal.moduleKey === "sports" && goal.periodType === "weekly");
+  const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setHours(12, 0, 0, 0);
+    day.setDate(day.getDate() - (6 - index));
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    const entry = summary?.recentActivityHeatmap.find(item => item.date.slice(0, 10) === key);
+    return { key, label: new Intl.DateTimeFormat("tr-TR", { weekday: "short" }).format(day), minutes: entry?.totalMinutes ?? 0, sessions: entry?.sessionCount ?? 0 };
+  });
 
   return (
     <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
@@ -166,6 +148,7 @@ export const SportsModulePage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button onClick={() => setIsSessionModalOpen(true)} className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-emerald-400"><Plus className="h-3.5 w-3.5"/>Antrenman ekle</button>
           {/* Huawei Fit 3 Import Butonu */}
           <button
             onClick={() => setIsHuaweiModalOpen(true)}
@@ -213,7 +196,6 @@ export const SportsModulePage: React.FC = () => {
                 ["daily", "Günlük · 14 gün"],
                 ["weekly", "Haftalık · 8 hafta"],
                 ["monthly", "Aylık · 6 ay"],
-                ["yearly", "Yıllık · 3 yıl"],
               ] as const).map(([key, label]) => <button key={key} onClick={() => setTimeframe(key)} aria-pressed={timeframe === key}
                 className={`w-full rounded-lg px-3 py-2 text-left text-xs ${timeframe === key ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"}`}>{label}</button>)}
             </div>
@@ -222,153 +204,39 @@ export const SportsModulePage: React.FC = () => {
         <section aria-label="Spor takibi içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
       {activeTab === "goals" && <ModuleGoalsPanel moduleKey="sports" />}
 
-      {/* Dönem özeti: sporcuların takip ettiği temel yük ve devamlılık metrikleri */}
-      {activeTab === "analytics" && <div className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div><h3 className="text-sm font-semibold text-white">Antrenman özeti</h3><p className="mt-1 text-xs text-zinc-500">{analytics?.periods?.[0]?.dateRangeLabel ?? "Seçili dönem"} · verilerinizden hesaplandı</p></div>
-          {analyticsError && <p role="status" className="text-xs text-rose-300">İstatistikler yüklenemedi.</p>}
-        </div>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {[
-            { label: "Antrenman süresi", value: analyticsLoading ? "…" : fmt(analytics?.totalMinutes ?? 0), detail: "Seçili dönemde toplam", icon: Clock, tone: "text-emerald-300", tint: "bg-emerald-400/10" },
-            { label: "Antrenman", value: analyticsLoading ? "…" : `${sessionCount} seans`, detail: `Seans başına ${sessionCount ? fmt(Math.round((analytics?.totalMinutes ?? 0) / sessionCount)) : "—"}`, icon: Dumbbell, tone: "text-sky-300", tint: "bg-sky-400/10" },
-            { label: "Devamlılık", value: analyticsLoading ? "…" : `${activeDays} gün`, detail: `Dönemin %${Math.min(100, activeRate)}’inde aktif`, icon: Target, tone: "text-violet-300", tint: "bg-violet-400/10" },
-            { label: "Mesafe / enerji", value: analyticsLoading ? "…" : `${(analytics?.totalDistanceKm ?? 0).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km`, detail: `${(analytics?.totalCalories ?? 0).toLocaleString("tr-TR")} kcal kayıtlı`, icon: Route, tone: "text-amber-300", tint: "bg-amber-400/10" },
-          ].map(({ label, value, detail, icon: Icon, tone, tint }) => <article key={label} className="rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-900/60 p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-zinc-400">{label}</p><span className={`rounded-lg p-2 ${tint} ${tone}`}><Icon className="h-4 w-4" /></span></div>
-            <p className="mt-3 text-xl font-semibold tracking-tight text-white tabular-nums">{value}</p><p className="mt-1 text-[11px] text-zinc-500">{detail}</p>
-          </article>)}
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3"><span className="rounded-lg bg-emerald-400/10 p-2 text-emerald-300"><Calendar className="h-4 w-4" /></span><div><p className="text-xs font-medium text-zinc-200">Haftalık antrenman süresi</p><p className="mt-0.5 text-[11px] text-zinc-500">{fmt(summary?.currentWeekMinutes ?? 0)} bu hafta · {summary?.streakDays ?? 0} günlük seri</p></div></div>
-          <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3"><span className="rounded-lg bg-amber-400/10 p-2 text-amber-300"><Trophy className="h-4 w-4" /></span><div><p className="text-xs font-medium text-zinc-200">En sık çalışılan branş</p><p className="mt-0.5 text-[11px] text-zinc-500">{topBranch ? `${topBranch.branch} · ${topBranch.sessionCount} seans` : "Henüz branş verisi yok"}</p></div></div>
-        </div>
-      </div>}
-
       {activeTab === "goals" ? null : activeTab === "analytics" ? (
-        <div className="space-y-6">
-          {/* Dönemsel performans trendi */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-emerald-400" />
-                  <h3 className="text-sm font-semibold text-white">Antrenman eğilimi</h3>
-                </div>
-                <p className="mt-1 text-[11px] text-zinc-500">Seçili inceleme aralığındaki değişimi karşılaştırın.</p>
-              </div>
-              <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-1" aria-label="Grafik metriği">
-                {trendOptions.map((option) => <button key={option.key} onClick={() => setTrendMetric(option.key)} aria-pressed={selectedTrend.key === option.key}
-                  className={`rounded-md px-2.5 py-1.5 text-[11px] transition-colors ${selectedTrend.key === option.key ? "bg-zinc-800 font-medium text-white" : "text-zinc-400 hover:text-white"}`}>{option.label}</button>)}
-              </div>
-            </div>
+        <div className="space-y-4">
+          {analyticsError && <p role="alert" className="rounded-lg border border-rose-900/70 bg-rose-950/30 p-3 text-xs text-rose-200">İstatistikler alınamadı. Yeniden denemek için sayfayı yenileyin.</p>}
+          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Bu haftanın özeti">
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"><p className="text-xs text-zinc-400">Bu hafta</p><p className="mt-2 text-2xl font-semibold text-white">{fmt(summary?.currentWeekMinutes ?? 0)}</p><p className="mt-1 text-[11px] text-zinc-500">Antrenman süresi</p></article>
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"><p className="text-xs text-zinc-400">Seçili dönem</p><p className="mt-2 text-2xl font-semibold text-white">{analyticsLoading ? "…" : `${sessionCount} seans`}</p><p className="mt-1 text-[11px] text-zinc-500">{analytics?.periods?.[0]?.dateRangeLabel ?? "Antrenman sayısı"}</p></article>
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"><p className="text-xs text-zinc-400">Aktif gün</p><p className="mt-2 text-2xl font-semibold text-white">{analyticsLoading ? "…" : `${activeDays} gün`}</p><p className="mt-1 text-[11px] text-zinc-500">{summary?.streakDays ? `${summary.streakDays} günlük seri` : "Seçili dönemde"}</p></article>
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"><p className="text-xs text-zinc-400">Toplam mesafe</p><p className="mt-2 text-2xl font-semibold text-white">{analyticsLoading ? "…" : `${(analytics?.totalDistanceKm ?? 0).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} km`}</p><p className="mt-1 text-[11px] text-zinc-500">{(analytics?.totalCalories ?? 0).toLocaleString("tr-TR")} kcal kayıtlı</p></article>
+          </section>
 
-            <div className="h-64 w-full">
-              {analyticsLoading ? (
-                <div className="flex h-full items-center justify-center text-xs text-zinc-500">Analitik veriler yükleniyor…</div>
-              ) : analyticsError ? (
-                <div className="flex h-full items-center justify-center text-xs text-rose-400">Analitik veriler alınamadı. Yeniden yüklemeyi deneyin.</div>
-              ) : !analytics?.totalSessions ? (
-                <div className="flex items-center justify-center h-full text-zinc-500 text-xs">
-                  Henüz veri bulunmuyor.
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                    <XAxis dataKey="name" stroke="var(--chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis stroke="var(--chart-axis)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--chart-tooltip-bg)",
-                        borderColor: "var(--chart-tooltip-border)",
-                        borderRadius: "0.5rem",
-                        color: "var(--chart-foreground)",
-                        fontSize: "12px",
-                      }}
-                      labelFormatter={(label, payload) => payload?.[0]?.payload?.range ? `${label} · ${payload[0].payload.range}` : label}
-                      formatter={(val: number) => [`${val} ${selectedTrend.unit}`, selectedTrend.label]}
-                    />
-                    <Bar dataKey={selectedTrend.dataKey} name={selectedTrend.label} fill={selectedTrend.color} radius={[5, 5, 0, 0]} maxBarSize={42} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-          </div>
+          <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+              <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Haftalık hedef</h3><p className="mt-1 text-[11px] text-zinc-500">Bu haftaki hareket süren</p></div><Target className="h-4 w-4 text-emerald-300"/></div>
+              {weeklyGoal ? <><div className="mt-5 flex items-end justify-between gap-3"><p className="text-2xl font-semibold text-white">{fmt(summary?.currentWeekMinutes ?? 0)}</p><p className="text-xs text-zinc-400">/ {fmt(weeklyGoal.targetMinutes)}</p></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-emerald-400 transition-[width]" style={{ width: `${Math.min(100, weeklyGoal.progressPercent)}%` }}/></div><p className="mt-2 text-[11px] text-zinc-500">{weeklyGoal.progressPercent >= 100 ? "Haftalık hedef tamamlandı. Harika iş!" : `Hedefin %${Math.round(weeklyGoal.progressPercent)}’i tamamlandı · ${fmt(Math.max(0, weeklyGoal.targetMinutes - (summary?.currentWeekMinutes ?? 0)))} kaldı`}</p></> : <><p className="mt-5 text-sm text-zinc-200">Kendi haftalık antrenman hedefini belirle.</p><button onClick={() => setActiveTab("goals")} className="mt-3 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-emerald-200 transition-colors hover:bg-zinc-800">Hedef belirle</button></>}
+            </article>
 
-          {/* Branş Dağılımı & Kişisel Rekorlar */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Branş Bazlı Dağılım */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-              <div className="mb-4 flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-white"><Dumbbell className="w-4 h-4 text-emerald-400" />Branş dağılımı</h3>
-                  <p className="mt-1 text-[11px] text-zinc-500">Seçili dönemin kayıtları</p>
-                </div>
-                <div className="flex gap-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-1">
-                  {([ ["duration", "Süre"], ["sessions", "Seans"] ] as const).map(([key, label]) => <button key={key} onClick={() => setBranchMetric(key)} aria-pressed={branchMetric === key}
-                    className={`rounded-md px-2 py-1 text-[10px] ${branchMetric === key ? "bg-zinc-800 text-white" : "text-zinc-500 hover:text-zinc-200"}`}>{label}</button>)}
-                </div>
-              </div>
-              <div className="space-y-3">
-                {branchRows.map((b) => {
-                  const percentage = branchTotal ? (b.value / branchTotal) * 100 : 0;
-                  return (
-                  <div key={b.branch} className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-zinc-300 font-medium">{b.branch}</span>
-                      <span className="text-zinc-400 font-mono">
-                        {branchMetric === "duration" ? fmt(b.totalMinutes) : `${b.sessionCount} seans`} <span className="text-zinc-600">· %{Math.round(percentage)}</span>
-                      </span>
-                    </div>
-                    <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-                        style={{ width: `${Math.min(percentage, 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                );})}
-                {branchRows.length === 0 && (
-                  <p className="text-xs text-zinc-500 text-center py-4">Bu dönemde branş kaydı yok.</p>
-                )}
-              </div>
-            </div>
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+              <div className="mb-4 flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Son 7 gün</h3><p className="mt-1 text-[11px] text-zinc-500">Günlere göre aktif süre</p></div><span className="text-[11px] text-zinc-400">{fmt(weeklyActivity.reduce((sum, day) => sum + day.minutes, 0))}</span></div>
+              <div className="grid h-32 grid-cols-7 items-end gap-2">{weeklyActivity.map(day => { const maximum = Math.max(1, ...weeklyActivity.map(item => item.minutes)); const percent = day.minutes ? Math.max(8, day.minutes / maximum * 100) : 3; return <div key={day.key} className="flex h-full min-w-0 flex-col items-center justify-end gap-2" title={`${day.minutes} dakika · ${day.sessions} seans`}><span className="text-[9px] tabular-nums text-zinc-500">{day.minutes ? day.minutes : ""}</span><div className="flex h-20 w-full items-end rounded-md bg-zinc-950 p-1"><div className={`w-full rounded-sm ${day.minutes ? "bg-emerald-400" : "bg-zinc-800"}`} style={{ height: `${percent}%` }}/></div><span className="text-[10px] capitalize text-zinc-500">{day.label}</span></div>; })}</div>
+            </article>
+          </section>
 
-            {/* Kişisel Rekorlar */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-              <div className="mb-3">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-white"><Trophy className="w-4 h-4 text-amber-400" />Kişisel rekorlar</h3>
-                <p className="mt-1 text-[11px] text-zinc-500">Tüm zamanlardaki en iyi dereceler</p>
-              </div>
-              <div className="space-y-2">
-                {records.map((r) => (
-                  <div
-                    key={r.id}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-800/40 border border-zinc-800 text-xs"
-                  >
-                    <div>
-                      <p className="text-white font-medium">{r.title}</p>
-                      <p className="text-[11px] text-zinc-500">{r.branch}</p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-sm font-bold text-amber-400 font-mono">
-                        {r.value} {r.unit}
-                      </span>
-                      <p className="text-[10px] text-zinc-500">
-                        {new Date(r.achievedAt).toLocaleDateString("tr-TR")}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-                {records.length === 0 && (
-                  <p className="text-xs text-zinc-500 text-center py-4">Henüz kaydedilmiş rekor yok.</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : activeTab === "calendar" ? (
+          <section className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+            <article className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60">
+              <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3"><div><h3 className="text-sm font-semibold text-white">Son antrenmanlar</h3><p className="mt-1 text-[11px] text-zinc-500">Kayıtlı aktivite geçmişin</p></div><button onClick={() => setActiveTab("calendar")} className="text-[11px] font-medium text-emerald-300 hover:text-emerald-200">Takvim</button></div>
+              {(summary?.recentSessions ?? []).length === 0 ? <div className="p-6 text-center"><p className="text-xs text-zinc-400">Henüz antrenman kaydı yok.</p><button onClick={() => setIsSessionModalOpen(true)} className="mt-3 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950">İlk antrenmanı ekle</button></div> : <div className="divide-y divide-zinc-800/70">{summary?.recentSessions.slice(0, 5).map(session => <button key={session.id} onClick={() => setEditingSession(session)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-zinc-800/40"><div className="flex min-w-0 items-center gap-3"><span className="rounded-lg bg-emerald-400/10 p-2 text-emerald-300"><Dumbbell className="h-4 w-4"/></span><div className="min-w-0"><p className="truncate text-xs font-medium text-zinc-100">{session.branch}</p><p className="mt-1 text-[10px] text-zinc-500">{new Date(session.sessionDate).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}{session.distanceKm ? ` · ${session.distanceKm} km` : ""}{session.caloriesBurned ? ` · ${session.caloriesBurned} kcal` : ""}</p></div></div><span className="shrink-0 text-xs font-semibold tabular-nums text-zinc-200">{fmt(session.durationMinutes)}</span></button>)}</div>}
+            </article>
+
+            <article className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"><div className="mb-3 flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Branşların</h3><p className="mt-1 text-[11px] text-zinc-500">Seçili dönemde süreye göre</p></div><span className="text-[10px] text-zinc-500">{analytics?.periods?.[0]?.dateRangeLabel ?? ""}</span></div><div className="space-y-3">{branchRows.slice(0, 5).map(branch => { const percent = branchTotal ? branch.value / branchTotal * 100 : 0; return <div key={branch.branch}><div className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-zinc-200">{branch.branch}</span><span className="shrink-0 text-zinc-400">{fmt(branch.totalMinutes)} · {branch.sessionCount} seans</span></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-emerald-400" style={{ width: `${Math.max(2, percent)}%` }}/></div></div>; })}{branchRows.length === 0 && <p className="py-6 text-center text-xs text-zinc-500">Bu dönemde branş dağılımı için kayıt yok.</p>}</div>
+              {records.length > 0 && <div className="mt-4 border-t border-zinc-800 pt-3"><p className="mb-2 text-[11px] font-medium text-zinc-400">Kişisel rekor</p><div className="flex items-center justify-between gap-2"><span className="truncate text-xs text-zinc-200">{records[0]?.title} · {records[0]?.branch}</span><span className="shrink-0 text-xs font-semibold text-amber-300">{records[0]?.value} {records[0]?.unit}</span></div></div>}
+            </article>
+          </section>
+        </div>      ) : activeTab === "calendar" ? (
         <SportsCalendarView
           selectedDate={calendarSelectedDate}
           onSelectDate={setCalendarSelectedDate}
