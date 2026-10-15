@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { router } from "expo-router";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { mobileApi, MobileApiError } from "@/api/client";
@@ -39,8 +40,19 @@ export default function OverviewScreen() {
     >
       <View style={styles.header}>
         <Text style={styles.kicker}>KİŞİSEL GELİŞİM ALANIN</Text>
-        <Text style={styles.title}>Genel bakış</Text>
-        <Text style={styles.subtitle}>Günlük ilerlemeni tek bir yerde takip et.</Text>
+        <Text style={styles.title}>Bugün</Text>
+        <Text style={styles.subtitle}>{new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })} · Günlük ilerlemen bir arada.</Text>
+      </View>
+
+      <View style={styles.quickSection}>
+        <Text style={styles.quickTitle}>Hızlı erişim</Text>
+        <View style={styles.quickActions}>
+          {[["Sınav", "/exams"], ["Kitap", "/library"], ["Spor", "/sports"], ["Bütçe", "/budget"]].map(([label, route]) => (
+            <Pressable key={label} accessibilityRole="button" onPress={() => router.push(route as never)} style={styles.quickAction}>
+              <Text style={styles.quickActionText}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
       {loadState === "loading" && !summary && (
@@ -106,6 +118,11 @@ const styles = StyleSheet.create({
   kicker: { color: mobileTheme.colors.primary, fontSize: 11, fontWeight: "700", letterSpacing: 1.2 },
   title: { marginTop: 7, color: mobileTheme.colors.text, fontSize: 28, fontWeight: "700" },
   subtitle: { marginTop: 6, color: mobileTheme.colors.textSecondary, fontSize: 14, lineHeight: 21 },
+  quickSection: { gap: 9 },
+  quickTitle: { color: mobileTheme.colors.text, fontSize: 14, fontWeight: "700" },
+  quickActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  quickAction: { minHeight: 44, minWidth: "22%", flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 12, borderRadius: mobileTheme.radius.sm, borderWidth: 1, borderColor: mobileTheme.colors.border, backgroundColor: mobileTheme.colors.surface },
+  quickActionText: { color: mobileTheme.colors.textSecondary, fontSize: 12, fontWeight: "600" },
   metricsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   metricCard: { width: "48%", flexGrow: 1, minHeight: 112, justifyContent: "space-between", padding: 14, borderRadius: mobileTheme.radius.md, borderWidth: 1, borderColor: mobileTheme.colors.border, backgroundColor: mobileTheme.colors.surface },
   metricLabel: { color: mobileTheme.colors.textMuted, fontSize: 12, fontWeight: "600" },
