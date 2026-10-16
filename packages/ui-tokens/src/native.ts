@@ -39,7 +39,7 @@ export const nativeColors: { light: NativeColorScheme; dark: NativeColorScheme }
     border: "#E8E1DB",
     text: "#28242B",
     textSecondary: "#625B64",
-    textMuted: "#7B747D",
+    textMuted: "#706972",
     primary: "#C34B35",
     primaryDeep: "#2B2630",
     primarySoft: "#FBEAE4",

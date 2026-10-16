@@ -11,6 +11,23 @@ const configuredBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
 
 export const apiBaseUrl = configuredBaseUrl?.replace(/\/$/, "");
 
+/** API bazı enum alanlarını metin olarak döndürür; web istemcisiyle aynı sayısal değerlere çevrilir. */
+function enumValue(value: number | string, names: Record<string, number>): number {
+  return typeof value === "number" ? value : (names[value.toLowerCase()] ?? Number(value));
+}
+
+function normalizeBook(book: BookDetailDto): BookDetailDto {
+  return { ...book, status: enumValue(book.status, { planned: 1, reading: 2, done: 3, paused: 4 }) };
+}
+
+function normalizeBudgetEntry(entry: BudgetEntryDto): BudgetEntryDto {
+  return {
+    ...entry,
+    scope: enumValue(entry.scope, { personal: 1, household: 2 }),
+    type: enumValue(entry.type, { income: 1, expense: 2 }),
+  };
+}
+
 export class MobileApiError extends Error {
   constructor(message: string, public readonly status?: number) {
     super(message);
@@ -72,11 +89,13 @@ export const mobileApi = {
   }): Promise<unknown> {
     return request("/api/v1/sessions", { method: "POST", body: JSON.stringify(payload) });
   },
-  getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
-    return request("/api/v1/books");
+  async getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
+    const response = await request<{ data: LibrarySummaryDto }>("/api/v1/books");
+    return { data: { ...response.data, books: response.data.books.map(normalizeBook) } };
   },
-  recordReadingSession(bookId: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
-    return request(`/api/v1/books/${bookId}/sessions`, { method: "POST", body: JSON.stringify(payload) });
+  async recordReadingSession(bookId: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
+    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/sessions`, { method: "POST", body: JSON.stringify(payload) });
+    return { data: normalizeBook(response.data) };
   },
   getSportsSummary(): Promise<{ data: SportsSummaryDto }> { return request("/api/v1/sports"); },
   getSportsCalendar(year: number, month: number): Promise<{ data: SportsCalendarResponse }> {
@@ -113,12 +132,14 @@ export const mobileApi = {
   savePrayerTracking(payload: UpsertPrayerTrackingPayload): Promise<{ data: PrayerTrackingDayDto }> {
     return request("/api/v1/islam/prayer-tracking", { method: "PUT", body: JSON.stringify(payload) });
   },
-  getBudgetEntries(scope: number, from: string, to: string): Promise<{ data: BudgetEntryDto[] }> {
+  async getBudgetEntries(scope: number, from: string, to: string): Promise<{ data: BudgetEntryDto[] }> {
     const query = new URLSearchParams({ scope: String(scope), from, to });
-    return request(`/api/v1/budget/entries?${query.toString()}`);
+    const response = await request<{ data: BudgetEntryDto[] }>(`/api/v1/budget/entries?${query.toString()}`);
+    return { data: response.data.map(normalizeBudgetEntry) };
   },
-  createBudgetEntry(payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
-    return request("/api/v1/budget/entries", { method: "POST", body: JSON.stringify(payload) });
+  async createBudgetEntry(payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
+    const response = await request<{ data: BudgetEntryDto }>("/api/v1/budget/entries", { method: "POST", body: JSON.stringify(payload) });
+    return { data: normalizeBudgetEntry(response.data) };
   },
   deleteBudgetEntry(id: string): Promise<void> {
     return request(`/api/v1/budget/entries/${id}`, { method: "DELETE" });

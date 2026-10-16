@@ -28,6 +28,7 @@ pnpm --filter @personalhub/shared test   # shared değiştiyse
 - Token'lar yalnızca SecureStore'da; log/analitik/Sentry'ye kişisel içerik (görev metni, not, e-posta) gönderme.
 - Bildirim izni ilk açılışta istenmez; utandırıcı/korkutucu metin yok ("serin ölüyor!" gibi).
 - RNTL v14: `await render(...)`, `await fireEvent.press(...)`; sorgu önceliği `getByRole`.
-- `lint` script'indeki `--max-warnings` sayısını artırma; legacy dosyaya dokunuyorsan uyarıları azalt ve sayıyı düşür.
+- Lint uyarısız kalmalı (`--max-warnings=0`); kural kapatmak için satır içi `eslint-disable` yalnızca gerekçeli yorumla.
+- Yeni alan ekranı: `src/features/<alan>/` (ekran + `api.ts`), `app/<alan>.tsx` yalnızca dışa aktarır; desen için `apps/mobile/README.md` → "Alan ekranı deseni".
 - Commit mesajları Conventional Commits (`feat(mobile): …`). Kullanıcı istemeden commit/push yapma.
 - `.env` commit edilmez; ortam değerleri `eas.json` profilleri / EAS ortam değişkenleriyle verilir.

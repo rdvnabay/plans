@@ -49,7 +49,7 @@ Kurallar:
 ## 3. Kodlama kuralları (mobil)
 
 1. **TypeScript strict**, `any` yasak (ESLint hata). Dış veri (API, depolama) `unknown` olarak alınır ve zod ile doğrulanır.
-2. **Veri çekme:** TanStack Query; ekranlarda `useEffect` + `fetch` + `setState` deseni yeni kodda yasak (`react-hooks/set-state-in-effect` hata). Mevcut ekranlar "legacy baseline" listesinde, S1-5'te taşınacak.
+2. **Veri çekme:** TanStack Query; ekranlarda `useEffect` + `fetch` + `setState` deseni yeni kodda yasak (`react-hooks/set-state-in-effect` hata). Tüm ekranlar TanStack Query kullanıyor (2026-10-16).
 3. **Stil:** `StyleSheet.create`, yalnızca tema token'ları; ham hex/px sayıları yerine `nativeSpacing`, `nativeRadius`, `nativeTypography`. Satır içi stil yalnızca dinamik değerler için.
 4. **Erişilebilirlik** her etkileşimli bileşende: `accessibilityRole`, ikon-only ise `accessibilityLabel`, ≥48dp (`hitSlop`). Bkz. [06](06-ui-ux-tasarim-kurallari.md).
 5. **Metinler Türkçe**, kullanıcıya gösterilen tüm metinler S2'den itibaren `src/i18n/tr.ts` içinde (ileride çoklu dil için).
@@ -94,4 +94,4 @@ Yeni paket eklemeden önce PR açıklamasında: neden gerekli, alternatifler, ba
 - Kök `.prettierrc` kurulu olmayan `prettier-plugin-tailwindcss`'e işaret ediyor ve fiili kod stiliyle (çift tırnak, noktalı virgül) çelişiyor → kök Prettier çalışmıyor. `apps/mobile/.prettierrc.json` mobil için bunu aşıyor; web/kök kararı ayrı iş.
 - Husky hook'ları kurulu değil (`.husky/` yok, `prepare` script'i yok). Kök Prettier ve web ESLint düzelmeden `pre-commit` etkinleştirilirse commit'ler kırılır; `commit-msg` (commitlint) bağımsız olarak etkinleştirilebilir.
 - `packages/api-client/package.json` UTF-8 BOM ile başlıyor; Jest/Vite JSON okuyucuları BOM'lu `package.json`'u ayrıştıramıyor. Mobil testler bu paketten çalışma zamanı kodu import etmeden önce (S1-4) BOM kaldırılmalı. (`ui-tokens` ve `shared` için Sprint 0'da kaldırıldı.)
-- Mevcut ekranlarda 21 ESLint uyarısı (legacy baseline, `lint` script'inde `--max-warnings=21`); sayı yalnızca azaltılabilir.
+- ~~Legacy ESLint uyarıları~~ — giderildi (2026-10-16); `lint` artık `--max-warnings=0`.

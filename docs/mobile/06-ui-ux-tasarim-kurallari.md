@@ -13,8 +13,14 @@
 
 ## 2. Bilgi mimarisi ve navigasyon
 
-- Alt gezinme: **Bugün · Plan · Çalışma · Hedefler · Daha fazla** (en fazla 5; ikon + her zaman görünen etiket).
-- Tek FAB: "Hızlı ekle" (Bugün ve Plan'da). Uzun basış: görev / alışkanlık / odak seansı.
+- Alt gezinme (uygulandı): **Bugün · Plan · (+) · İlerleme · Alanlar** — ikon + her zaman görünen etiket (12sp).
+  - **Bugün:** "Şimdi ne yapmalıyım?" — odak kartı (süren/sıradaki blok, tek dokunuşla tamamla), günün 3 sayacı, bugünün blokları, alanlara hızlı kayıt kısayolları.
+  - **Plan:** haftalık gün şeridi, seçili günün blokları ve aralarındaki boş zamanlar ("Ekle" ile doğrudan doldurulur), gün aralığı (uyanış–yatış).
+  - **(+) Hızlı ekle:** her sekmeden erişilen alt panel — "Plana ekle" (başlık + saat + süre + alan, klavyesiz saat seçimi) veya "Kayıt gir" (alan ekranlarına kısa yol).
+  - **İlerleme:** son 7 gün plan tutarlılığı (%), çalışma süreleri, alan dağılımı, son kayıtlar.
+  - **Alanlar:** açık modüller iki sütunlu kartlar halinde; alan ekranları geri düğmeli yığın sayfalarıdır.
+  - **Profil ve ayarlar:** Bugün ekranının sağ üstündeki profil düğmesinden (sekme değil; seyrek kullanılır).
+- Gelecek sprintlerde Hedefler/Alışkanlıklar eklenince "Alanlar" sekmesi korunur, hedefler Bugün ve İlerleme'ye bağlanır; sekme sayısı 5'i geçmez.
 - Düzenleme ve hızlı formlar **bottom sheet** ile (başparmak bölgesi); tam ekran yalnızca çok adımlı akışlarda (hedef sihirbazı, haftalık gözden geçirme).
 - Derinlik ≤3 seviye. Her ekran derin bağlantıyla açılabilir (`personalhub://today`, bildirim/widget için).
 

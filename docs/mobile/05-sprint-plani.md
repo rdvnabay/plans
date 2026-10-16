@@ -65,7 +65,7 @@
 | S1-2 | Kullanıcı olarak e-posta ve parolamla giriş yapmak istiyorum. | Doğru bilgilerle giriş → Bugün ekranı; hatalı → alan altında Türkçe hata; 5 hatalı denemede rate-limit mesajı; parola göster/gizle; klavye "ileri/gönder" akışı. |
 | S1-3 | Kullanıcı olarak uygulamayı kapatıp açtığımda oturumumun sürmesini istiyorum. | Access token süresi dolunca refresh otomatik; refresh başarısızsa giriş ekranına yönlendirme + bilgi mesajı; token yalnız SecureStore'da. |
 | S1-4 | Geliştirici olarak tek bir platform bağımsız API çekirdeği istiyorum. | `packages/api-client` çekirdek + `tokenStore`/`baseUrl` adaptörleri; web davranışı değişmez (web type-check + manuel duman testi); mobil `client.ts` uç nokta tekrarları kaldırılır. |
-| S1-5 | Geliştirici olarak veri çekmenin TanStack Query ile yapılmasını istiyorum. | QueryClient + AsyncStorage persister; Genel ekranı Query'ye taşındı; çevrimdışıyken önbellekten gösterim + "çevrimdışı" bandı. |
+| S1-5 | Geliştirici olarak veri çekmenin TanStack Query ile yapılmasını istiyorum. | QueryClient + AsyncStorage persister; Genel ekranı Query'ye taşındı; çevrimdışıyken önbellekten gösterim + "çevrimdışı" bandı. *(2026-10-16: tüm ekranlar Query'ye taşındı; AsyncStorage persister ve çevrimdışı bandı açık.)* |
 | S1-6 | Kullanıcı olarak koyu tema ve sistem temasını takip etme istiyorum. | `theme.ts` → `ui-tokens/native`; Profil'de Sistem/Açık/Koyu; tüm metin çiftleri AA (token testi). |
 | S1-7 | Geliştirici olarak çökmeleri ve hataları görmek istiyorum. | Sentry kurulu, source map yükleniyor, test hatası panelde; kişisel veri maskeleniyor. |
 
@@ -78,7 +78,7 @@
 
 | ID | Hikâye | Kabul kriterleri |
 |---|---|---|
-| S2-1 | Kullanıcı olarak alt gezinmede **Bugün / Plan / Çalışma / Hedefler / Daha fazla** görmek istiyorum. | 5 sekme, ikon + etiket (≥12sp); diğer modüller "Daha fazla" altında; geri tuşu davranışı tutarlı. |
+| S2-1 ✅ | Kullanıcı olarak alt gezinmede **Bugün / Plan / (+) / İlerleme / Alanlar** görmek istiyorum. | 5 sekme, ikon + etiket (≥12sp); modüller "Alanlar" altında, geri düğmeli yığın sayfaları; profil sağ üstte. *(Önden tamamlandı, 2026-10-16.)* |
 | S2-2 | Kullanıcı olarak her ekrandan tek dokunuşla görev eklemek istiyorum. | Bugün'de FAB → bottom sheet, klavye otomatik açık; Enter = kaydet ve yeni satır (seri giriş); kaydedilen görev anında listede. |
 | S2-3 | Kullanıcı olarak "yarın 9'da matematik 45dk #sınav" yazınca tarih/süre/etiketin anlaşılmasını istiyorum. | `packages/shared` TR ayrıştırıcı (bugün, yarın, gün adları, sabah/öğle/akşam, SS:DD, "45dk/1sa", #etiket, !öncelik); tanınan parçalar chip olarak görünür ve dokununca kaldırılır; ≥30 birim test. |
 | S2-4 | Kullanıcı olarak Inbox'taki görevleri "Bugün / Yarın / Sonra / Sil" ile ayıklamak istiyorum. | Satırda kaydırma (sağ: tamamla, sol: ertele) + uzun basma menüsü (TalkBack alternatifi); geri al (snackbar, 5 sn). |

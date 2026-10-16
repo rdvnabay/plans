@@ -1,37 +1,3 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { BudgetEntryDto } from "@personalhub/api-client";
-import { Screen } from "@/components/Screen";
-import { Action, BodyText, Choice, Field, InlineError, Loading, Metric, ModuleHeader, Panel, Row, SectionTitle } from "@/components/ModulePrimitives";
-import { MobileApiError, mobileApi } from "@/api/client";
-import { mobileTheme } from "@/theme";
-import { MonthlyCalendar, monthDateKey } from "@/components/MonthlyCalendar";
+import { BudgetScreen } from "@/features/budget/BudgetScreen";
 
-const monthRange = (month: Date) => { const from = new Date(month.getFullYear(), month.getMonth(), 1); const to = new Date(month.getFullYear(), month.getMonth() + 1, 0); const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; return { from: key(from), to: key(to) }; };
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const money = (value: number) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(value);
-export default function BudgetScreen() {
-  const [view, setView] = useState<"entries" | "calendar" | "analytics">("entries"); const [month, setMonth] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1, 12); }); const [selectedDate, setSelectedDate] = useState(monthDateKey(new Date()));
-  const [scope, setScope] = useState(1); const [entries, setEntries] = useState<BudgetEntryDto[]>([]); const [type, setType] = useState(2); const [amount, setAmount] = useState(""); const [category, setCategory] = useState(""); const [description, setDescription] = useState(""); const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [message, setMessage] = useState("");
-  const range = useMemo(() => monthRange(month), [month]);
-  const load = useCallback(async () => { setLoading(true); setError(""); try { setEntries((await mobileApi.getBudgetEntries(scope, range.from, range.to)).data); } catch (e) { setError(e instanceof MobileApiError ? e.message : "Bütçe kayıtları yüklenemedi."); } finally { setLoading(false); } }, [scope, range]);
-  useEffect(() => { void load(); }, [load]);
-  const income = entries.filter(e => e.type === 1).reduce((sum, e) => sum + e.amount, 0); const expense = entries.filter(e => e.type === 2).reduce((sum, e) => sum + e.amount, 0);
-  const byDate = entries.reduce<Record<string, number>>((map, entry) => { const key = entry.entryDate.slice(0, 10); map[key] = (map[key] ?? 0) + entry.amount; return map; }, {});
-  const selectedEntries = entries.filter(entry => entry.entryDate.slice(0, 10) === selectedDate);
-  const categories = entries.filter(entry => entry.type === 2).reduce<Record<string, number>>((map, entry) => { map[entry.category] = (map[entry.category] ?? 0) + entry.amount; return map; }, {});
-  const save = async () => { const value = Number(amount.replace(",", ".")); if (!Number.isFinite(value) || value <= 0 || !category.trim()) { setMessage("Geçerli bir tutar ve kategori girin."); return; } setSaving(true); try { await mobileApi.createBudgetEntry({ scope, type, amount: value, category: category.trim(), description: description.trim() || undefined, entryDate: today() }); setAmount(""); setCategory(""); setDescription(""); setMessage("Kayıt eklendi."); await load(); } catch (e) { setMessage(e instanceof MobileApiError ? e.message : "Kayıt eklenemedi."); } finally { setSaving(false); } };
-  const remove = async (id: string) => { try { await mobileApi.deleteBudgetEntry(id); await load(); } catch (e) { setMessage(e instanceof MobileApiError ? e.message : "Kayıt silinemedi."); } };
-  return <Screen><ModuleHeader title="Bütçe" subtitle={`${month.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })} gelir ve giderlerin.`} />
-    <Row>{([["entries", "Kayıtlar"], ["calendar", "Takvim"], ["analytics", "İstatistik"]] as [typeof view, string][]).map(([id, label]) => <Choice key={id} label={label} selected={view === id} onPress={() => setView(id)} />)}</Row>
-    <Row><Choice label="Kişisel" selected={scope === 1} onPress={() => setScope(1)} /><Choice label="Aile" selected={scope === 2} onPress={() => setScope(2)} /></Row>
-    <Row><Metric label="Gelir" value={money(income)} /><Metric label="Gider" value={money(expense)} /><Metric label="Bakiye" value={money(income - expense)} /></Row>
-    {view === "entries" && <>
-    <Panel><SectionTitle>Yeni kayıt</SectionTitle><Row><Choice label="Gider" selected={type === 2} onPress={() => setType(2)} /><Choice label="Gelir" selected={type === 1} onPress={() => setType(1)} /></Row><Row><Field label="Tutar (₺)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" /><Field label="Kategori" value={category} onChangeText={setCategory} placeholder="Örn. Market, Maaş" /></Row><Field label="Not (isteğe bağlı)" value={description} onChangeText={setDescription} /><Action label={saving ? "Kaydediliyor…" : "Kaydı ekle"} onPress={() => void save()} disabled={saving} />{message ? <BodyText muted>{message}</BodyText> : null}</Panel>
-    </>}
-    {view === "calendar" && <><MonthlyCalendar month={month} values={byDate} selectedDate={selectedDate} onSelect={setSelectedDate} onMonthChange={setMonth} valueLabel="₺" /><Panel><SectionTitle>{new Date(`${selectedDate}T12:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} kayıtları</SectionTitle>{selectedEntries.length ? selectedEntries.map(entry => <View key={entry.id} style={styles.entry}><View style={[styles.mark, { backgroundColor: entry.type === 1 ? mobileTheme.colors.primary : mobileTheme.colors.warning }]} /><Text style={styles.category}>{entry.category}</Text><Text style={styles.amount}>{entry.type === 1 ? "+" : "−"}{money(entry.amount)}</Text></View>) : <BodyText muted>Bu tarihte gelir veya gider kaydı yok.</BodyText>}</Panel></>}
-    {view === "analytics" && <><Panel><SectionTitle>Bu ayın özeti</SectionTitle><BodyText muted>Gelir − gider = dönem bakiyesi</BodyText><Text style={[styles.balance, { color: income - expense >= 0 ? mobileTheme.colors.primary : mobileTheme.colors.danger }]}>{money(income - expense)}</Text></Panel><Panel><SectionTitle>Gider kategorileri</SectionTitle>{Object.entries(categories).length ? Object.entries(categories).sort((a, b) => b[1] - a[1]).map(([name, value]) => <View key={name} style={styles.categoryRow}><View style={styles.categoryHeader}><Text style={styles.category}>{name}</Text><Text style={styles.meta}>{money(value)}</Text></View><View style={styles.track}><View style={[styles.fill, { width: `${expense ? Math.max(2, value / expense * 100) : 0}%` }]} /></View></View>) : <BodyText muted>Bu dönem için gider kaydı yok.</BodyText>}</Panel></>}
-    {error ? <InlineError message={error} onRetry={() => void load()} /> : loading ? <Loading /> : null}
-  </Screen>;
-}
-const styles = StyleSheet.create({ entry: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, borderBottomWidth: 1, borderBottomColor: mobileTheme.colors.border }, mark: { width: 7, height: 7, borderRadius: 4 }, category: { color: mobileTheme.colors.text, fontSize: 13, fontWeight: "600" }, meta: { color: mobileTheme.colors.textMuted, fontSize: 10, marginTop: 3 }, amount: { fontSize: 12, fontWeight: "600" }, balance: { fontSize: 24, fontWeight: "700" }, categoryRow: { gap: 7, marginTop: 4 }, categoryHeader: { flexDirection: "row", justifyContent: "space-between" }, track: { height: 5, borderRadius: 3, backgroundColor: mobileTheme.colors.surfaceRaised, overflow: "hidden" }, fill: { height: "100%", backgroundColor: mobileTheme.colors.warning } });
+export default BudgetScreen;
