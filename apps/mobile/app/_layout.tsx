@@ -1,11 +1,12 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { mobileTheme } from "@/theme";
+import { MobilePreferencesProvider } from "@/state/MobilePreferences";
 
 export default function RootLayout() {
   return (
-    <>
-      <StatusBar style="light" />
+    <MobilePreferencesProvider>
+      <StatusBar style="dark" />
       <Stack screenOptions={{
         headerShown: true,
         headerStyle: { backgroundColor: mobileTheme.colors.background },
@@ -17,6 +18,6 @@ export default function RootLayout() {
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
-    </>
+    </MobilePreferencesProvider>
   );
 }

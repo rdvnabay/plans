@@ -1,6 +1,6 @@
-# PersonalHub Mobile
+# Rota
 
-Expo tabanlı Android/iOS istemcisidir. Mevcut web arayüzünden bağımsız olarak React Native ekranları içerir; PersonalHub API'sine bağlanır.
+PersonalHub'ın Expo tabanlı Android/iOS istemcisidir. React Native ekranları Rota adı ve pusula/ilerleme rotası işaretiyle sunulur; PersonalHub API'sine bağlanır.
 
 ## Yerel Android geliştirme
 
@@ -11,6 +11,16 @@ Expo tabanlı Android/iOS istemcisidir. Mevcut web arayüzünden bağımsız ola
 5. Monorepo kökünde paketleri kurduktan sonra `pnpm --filter @personalhub/mobile start` komutunu çalıştırın ve terminaldeki QR kodunu Android Expo Go ile tarayın.
 
 Telefona erişim açılan API adresi yalnızca geliştirme içindir. Üretim ortamında HTTPS kullanın ve API adresini uygulama build konfigürasyonuna göre belirleyin. `.env` dosyası gizli/ortama özel bilgi içerebilir; repoya eklemeyin.
+
+## Kalite kapıları
+
+```bash
+pnpm --filter @personalhub/mobile lint
+pnpm --filter @personalhub/mobile type-check
+pnpm --filter @personalhub/mobile test
+```
+
+Planlama, teknoloji kararları, sprintler ve kurallar: [docs/mobile/README.md](../../docs/mobile/README.md). Ajan/geliştirici kuralları: [CLAUDE.md](CLAUDE.md).
 
 ## Uygulama yapısı
 

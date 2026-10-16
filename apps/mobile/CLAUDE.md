@@ -1,0 +1,33 @@
+# apps/mobile — Ajan ve geliştirici kuralları
+
+Rota: Android öncelikli günlük planlama / hedef / çalışma uygulaması (Expo + React Native, Expo Router). Kullanıcıyla ve dokümanlarda **Türkçe** konuş/yaz.
+
+## Önce oku
+
+- Ürün ve sprint kapsamı: `docs/mobile/05-sprint-plani.md` (ürün kuralları dahil)
+- Teknoloji kararları: `docs/mobile/03-teknoloji-kararlari.md`
+- UI/UX kuralları: `docs/mobile/06-ui-ux-tasarim-kurallari.md`
+- Süreç, klasör yapısı, kodlama kuralları: `docs/mobile/07-gelistirme-sureci.md`
+
+## Kalite kapıları (değişiklikten sonra çalıştır)
+
+```bash
+pnpm --filter @personalhub/mobile lint
+pnpm --filter @personalhub/mobile type-check
+pnpm --filter @personalhub/mobile test
+pnpm --filter @personalhub/shared test   # shared değiştiyse
+```
+
+## Kesin kurallar
+
+- Bağımlılığı `npx expo install <paket>` ile ekle (apps/mobile içinde); yeni bağımlılık gerekçesini PR'a yaz.
+- Renk/boşluk/tipografi yalnızca `@personalhub/ui-tokens/native`; ham hex yazma. Yeni metin/yüzey çifti → `src/__tests__/tokens-contrast.test.ts`'e ekle.
+- Etkileşimli öğe: `accessibilityRole`, ikon-only ise `accessibilityLabel`, ≥48dp dokunma alanı. 12sp altı metin yok.
+- Yeni kodda `useEffect` içinde veri çekip `setState` yapma → TanStack Query (S1'den itibaren).
+- Platformdan bağımsız iş mantığı `packages/shared`'a (Vitest testli); `app/` dosyaları ince kalır.
+- Token'lar yalnızca SecureStore'da; log/analitik/Sentry'ye kişisel içerik (görev metni, not, e-posta) gönderme.
+- Bildirim izni ilk açılışta istenmez; utandırıcı/korkutucu metin yok ("serin ölüyor!" gibi).
+- RNTL v14: `await render(...)`, `await fireEvent.press(...)`; sorgu önceliği `getByRole`.
+- `lint` script'indeki `--max-warnings` sayısını artırma; legacy dosyaya dokunuyorsan uyarıları azalt ve sayıyı düşür.
+- Commit mesajları Conventional Commits (`feat(mobile): …`). Kullanıcı istemeden commit/push yapma.
+- `.env` commit edilmez; ortam değerleri `eas.json` profilleri / EAS ortam değişkenleriyle verilir.

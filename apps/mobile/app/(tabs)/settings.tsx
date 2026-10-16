@@ -1,23 +1,114 @@
-import { useCallback, useEffect, useState } from "react";
-import { Switch, StyleSheet, Text, View } from "react-native";
-import type { UserModulesResponse } from "@personalhub/api-client";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
-import { BodyText, InlineError, Loading, ModuleHeader, Panel, SectionTitle } from "@/components/ModulePrimitives";
-import { MobileApiError, mobileApi } from "@/api/client";
+import { BodyText, Loading, ModuleHeader, Panel, SectionTitle } from "@/components/ModulePrimitives";
+import { mobileModules, useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme } from "@/theme";
 
 export default function SettingsScreen() {
-  const [modules, setModules] = useState<UserModulesResponse | null>(null); const [timeZone, setTimeZone] = useState("Europe/Istanbul"); const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const [message, setMessage] = useState("");
-  const load = useCallback(async () => { setLoading(true); setError(""); try { const [moduleResponse, preferenceResponse] = await Promise.all([mobileApi.getUserModules(), mobileApi.getUserPreferences()]); setModules(moduleResponse.data); setTimeZone(preferenceResponse.data.timeZoneId); } catch (e) { setError(e instanceof MobileApiError ? e.message : "Ayarlar yüklenemedi."); } finally { setLoading(false); } }, []);
-  useEffect(() => { void load(); }, [load]);
-  const toggle = async (key: string, enabled: boolean) => { if (!modules) return; const previous = modules; const preferences = modules.preferences.map(p => p.key === key ? { ...p, isEnabled: enabled } : p); setModules({ ...modules, preferences }); try { await mobileApi.updateUserModules(preferences.filter(p => p.isEnabled).map(p => p.key)); setMessage("Modül tercihleri kaydedildi."); } catch (e) { setModules(previous); setMessage(e instanceof MobileApiError ? e.message : "Modül ayarı kaydedilemedi."); } };
-  const setZone = async (zone: string) => { const previous = timeZone; setTimeZone(zone); try { const response = await mobileApi.updateTimeZone(zone); setTimeZone(response.data.timeZoneId); setMessage("Saat dilimi güncellendi."); } catch (e) { setTimeZone(previous); setMessage(e instanceof MobileApiError ? e.message : "Saat dilimi kaydedilemedi."); } };
-  return <Screen><ModuleHeader title="Profil" subtitle="Çalışma alanını ve yerel saat tercihlerini yönet." />
-    {error ? <InlineError message={error} onRetry={() => void load()} /> : loading || !modules ? <Loading /> : <>
-      <Panel><SectionTitle>Çalışma alanı modülleri</SectionTitle><BodyText muted>Kullanmadığın modülleri gizleyebilir, daha sonra yeniden açabilirsin.</BodyText>{modules.catalog.map(module => { const enabled = modules.preferences.find(p => p.key === module.key)?.isEnabled ?? module.enabledByDefault; return <View style={styles.moduleRow} key={module.key}><View style={styles.copy}><Text style={styles.moduleName}>{module.name}</Text><Text style={styles.description}>{module.description}</Text></View><Switch value={enabled} onValueChange={value => void toggle(module.key, value)} trackColor={{ false: mobileTheme.colors.border, true: mobileTheme.colors.primary }} thumbColor={mobileTheme.colors.text} /></View>; })}</Panel>
-      <Panel><SectionTitle>Saat dilimi</SectionTitle><BodyText muted>Seans ve günlük rapor tarihleri için kullanılır.</BodyText>{["Europe/Istanbul", "UTC"].map(zone => <View key={zone} style={styles.zoneRow}><Text style={styles.zoneText}>{zone === "Europe/Istanbul" ? "Türkiye · UTC+3" : "UTC"}</Text><Switch value={timeZone === zone} onValueChange={value => { if (value) void setZone(zone); }} trackColor={{ false: mobileTheme.colors.border, true: mobileTheme.colors.primary }} thumbColor={mobileTheme.colors.text} /></View>)}</Panel>
-      {message ? <BodyText muted>{message}</BodyText> : null}
+  const { ready, enabledModules, timeZone, setModuleEnabled, setTimeZone } = useMobilePreferences();
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+
+  const toggleModule = async (key: string) => {
+    setMessage("");
+    setSavingKey(key);
+    try {
+      await setModuleEnabled(key, !enabledModules.has(key));
+      setMessage("Modül tercihi bu cihazda kaydedildi.");
+    } catch {
+      setMessage("Tercih kaydedilemedi. Yeniden deneyebilirsin.");
+    } finally {
+      setSavingKey(null);
+    }
+  };
+
+  const selectTimeZone = async (zone: string) => {
+    setMessage("");
+    setSavingKey("timezone");
+    try {
+      await setTimeZone(zone);
+      setMessage("Saat dilimi bu cihazda kaydedildi.");
+    } catch {
+      setMessage("Saat dilimi kaydedilemedi. Yeniden deneyebilirsin.");
+    } finally {
+      setSavingKey(null);
+    }
+  };
+
+  return <Screen>
+    <ModuleHeader title="Profil" subtitle="Uygulama alanlarını ve yerel tercihlerini düzenle." />
+    {!ready ? <Loading /> : <>
+      <Panel>
+        <View style={styles.sectionHeading}>
+          <View style={styles.sectionIcon}><Ionicons name="grid-outline" size={18} color={mobileTheme.colors.primary} /></View>
+          <View style={styles.headingCopy}><SectionTitle>Çalışma alanı modülleri</SectionTitle><BodyText muted>Kullanmadığın alanları gizleyebilirsin.</BodyText></View>
+        </View>
+        <View style={styles.moduleList}>
+          {mobileModules.map(module => {
+            const checked = enabledModules.has(module.key);
+            const saving = savingKey === module.key;
+            return <Pressable
+              key={module.key}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked, disabled: saving }}
+              accessibilityLabel={`${module.name}. ${module.description}`}
+              disabled={savingKey !== null}
+              onPress={() => void toggleModule(module.key)}
+              style={({ pressed }) => [styles.moduleRow, pressed && styles.pressed, saving && styles.saving]}
+            >
+              <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+                {saving ? <ActivityIndicator size="small" color={checked ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary} /> : checked ? <Ionicons name="checkmark" size={16} color={mobileTheme.colors.onPrimary} /> : null}
+              </View>
+              <View style={styles.moduleCopy}>
+                <Text style={styles.moduleName}>{module.name}</Text>
+                <Text style={styles.description}>{module.description}</Text>
+              </View>
+            </Pressable>;
+          })}
+        </View>
+        <BodyText muted>Seçimlerin bu telefonda saklanır. Kapattığın alanların kayıtları korunur.</BodyText>
+      </Panel>
+
+      <Panel>
+        <View style={styles.sectionHeading}>
+          <View style={styles.sectionIcon}><Ionicons name="time-outline" size={18} color={mobileTheme.colors.primary} /></View>
+          <View style={styles.headingCopy}><SectionTitle>Saat dilimi</SectionTitle><BodyText muted>Gün ve çalışma kayıtlarında kullanılır.</BodyText></View>
+        </View>
+        {[{ id: "Europe/Istanbul", label: "Türkiye · UTC+3" }, { id: "UTC", label: "UTC" }].map(zone => (
+          <View key={zone.id} style={styles.zoneRow}>
+            <Text style={styles.zoneText}>{zone.label}</Text>
+            <Switch
+              accessibilityLabel={`${zone.label} saat dilimini seç`}
+              value={timeZone === zone.id}
+              disabled={savingKey !== null}
+              onValueChange={value => { if (value) void selectTimeZone(zone.id); }}
+              trackColor={{ false: mobileTheme.colors.border, true: mobileTheme.colors.primary }}
+              thumbColor={timeZone === zone.id ? mobileTheme.colors.onPrimary : mobileTheme.colors.surface}
+            />
+          </View>
+        ))}
+      </Panel>
+      {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
     </>}
   </Screen>;
 }
-const styles = StyleSheet.create({ moduleRow: { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: mobileTheme.colors.border }, copy: { flex: 1 }, moduleName: { color: mobileTheme.colors.text, fontSize: 13, fontWeight: "600" }, description: { color: mobileTheme.colors.textMuted, fontSize: 10, marginTop: 4 }, zoneRow: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: mobileTheme.colors.border }, zoneText: { color: mobileTheme.colors.textSecondary, fontSize: 13 } });
+
+const styles = StyleSheet.create({
+  sectionHeading: { flexDirection: "row", alignItems: "center", gap: 11 },
+  sectionIcon: { width: 38, height: 38, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: mobileTheme.colors.primarySoft },
+  headingCopy: { flex: 1 },
+  moduleList: { marginTop: 2 },
+  moduleRow: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 13, borderBottomWidth: 1, borderBottomColor: mobileTheme.colors.border },
+  checkbox: { width: 25, height: 25, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1.5, borderColor: mobileTheme.colors.border, backgroundColor: mobileTheme.colors.surface },
+  checkboxChecked: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primary },
+  moduleCopy: { flex: 1, gap: 4 },
+  moduleName: { color: mobileTheme.colors.text, fontSize: 14, fontWeight: "700" },
+  description: { color: mobileTheme.colors.textMuted, fontSize: 12, lineHeight: 17 },
+  pressed: { opacity: 0.65 },
+  saving: { opacity: 0.75 },
+  zoneRow: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: mobileTheme.colors.border },
+  zoneText: { color: mobileTheme.colors.textSecondary, fontSize: 14 },
+  message: { color: mobileTheme.colors.primaryDeep, fontSize: 12, fontWeight: "600", textAlign: "center" },
+});

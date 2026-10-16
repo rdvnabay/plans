@@ -7,20 +7,25 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const screenOptions = ({ route }: { route: { name: string } }) => ({
     headerShown: false,
-    tabBarActiveTintColor: mobileTheme.colors.primary,
+    tabBarActiveTintColor: mobileTheme.colors.primaryDeep,
     tabBarInactiveTintColor: mobileTheme.colors.textMuted,
     tabBarStyle: {
       backgroundColor: mobileTheme.colors.surface,
       borderTopColor: mobileTheme.colors.border,
       borderTopWidth: 1,
-      height: 58 + insets.bottom,
-      paddingTop: 6,
-      paddingBottom: Math.max(insets.bottom, 8),
+      height: 64 + insets.bottom,
+      paddingTop: 8,
+      paddingBottom: Math.max(insets.bottom, 9),
+      shadowColor: "#153522",
+      shadowOpacity: 0.06,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: -4 },
+      elevation: 12,
     },
-    tabBarLabelStyle: { fontSize: 11, fontWeight: "600" as const, marginTop: 2 },
+    tabBarLabelStyle: { fontSize: 10, fontWeight: "600" as const, marginTop: 3 },
     tabBarIcon: ({ color, size, focused }: { color: import("react-native").ColorValue; size: number; focused: boolean }) => {
       const iconByRoute: Record<string, keyof typeof Ionicons.glyphMap> = {
-        index: focused ? "today" : "today-outline",
+        index: focused ? "compass" : "compass-outline",
         more: focused ? "albums" : "albums-outline",
         stats: focused ? "stats-chart" : "stats-chart-outline",
         timeline: focused ? "calendar" : "calendar-outline",
@@ -32,7 +37,7 @@ export default function TabLayout() {
 
   return (
     <Tabs safeAreaInsets={{ bottom: insets.bottom }} screenOptions={screenOptions}>
-      <Tabs.Screen name="index" options={{ title: "Bugün" }} />
+      <Tabs.Screen name="index" options={{ title: "Genel" }} />
       <Tabs.Screen name="more" options={{ title: "Takipler" }} />
       <Tabs.Screen name="stats" options={{ title: "İstatistik" }} />
       <Tabs.Screen name="timeline" options={{ title: "Takvim" }} />

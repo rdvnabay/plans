@@ -1,22 +1,25 @@
 ﻿{
   "expo": {
-    "name": "PersonalHub",
+    "name": "Rota",
     "slug": "personalhub",
     "scheme": "personalhub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
     "plugins": ["expo-router"],
     "experiments": { "typedRoutes": true },
     "android": {
       "package": "com.personalhub.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0f0f10"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F5F2E"
       }
     },
     "splash": {
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0f0f10"
+      "backgroundColor": "#F6F8F5"
     },
     "ios": {
       "supportsTablet": true

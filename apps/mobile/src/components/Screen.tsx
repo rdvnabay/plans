@@ -12,7 +12,7 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {scrollable ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl} showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
       ) : (
@@ -24,5 +24,5 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
-  content: { flexGrow: 1, padding: mobileTheme.spacing.md, gap: mobileTheme.spacing.md },
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 20 },
 });

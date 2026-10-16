@@ -35,6 +35,7 @@ import { IslamModulePage } from "./modules/islam/IslamModulePage";
 import { TechModulePage } from "./modules/tech/TechModulePage";
 import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { DailyTimelinePage } from "./modules/dashboard/DailyTimelinePage";
+import { DailyCheckupPage } from "./modules/dashboard/DailyCheckupPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { BudgetModulePage } from "./modules/budget/BudgetModulePage";
 import { HealthModulePage } from "./modules/health/HealthModulePage";
@@ -313,6 +314,7 @@ export default function App() {
               "/budget",
               "/health",
               "/daily-flow",
+              "/daily-flow/checkup",
               "/",
               "/settings",
             ].includes(location.pathname)
@@ -327,6 +329,16 @@ export default function App() {
               element={
                 isModuleEnabled("daily-flow") ? (
                   <DailyTimelinePage />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
+            <Route
+              path="/daily-flow/checkup"
+              element={
+                isModuleEnabled("daily-flow") ? (
+                  <DailyCheckupPage />
                 ) : (
                   <Navigate to="/" replace />
                 )

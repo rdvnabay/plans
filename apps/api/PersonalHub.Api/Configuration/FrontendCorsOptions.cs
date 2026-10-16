@@ -7,8 +7,12 @@ public sealed class FrontendCorsOptions
     public string[] AllowedOrigins { get; set; } = [];
 
     public static bool AreOriginsValid(FrontendCorsOptions options) =>
-        options.AllowedOrigins.All(origin =>
+        options.AllowedOrigins.All(static origin =>
             Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
-            uri.Scheme is Uri.UriSchemeHttp or Uri.UriSchemeHttps &&
-            origin != "*");
+            uri.Scheme is "http" or "https" &&
+            !string.Equals(origin, "*", StringComparison.Ordinal) &&
+            string.Equals(uri.AbsolutePath, "/", StringComparison.Ordinal) &&
+            string.IsNullOrEmpty(uri.UserInfo) &&
+            string.IsNullOrEmpty(uri.Query) &&
+            string.IsNullOrEmpty(uri.Fragment));
 }
