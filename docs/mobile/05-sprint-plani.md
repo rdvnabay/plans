@@ -1,6 +1,6 @@
 # 05 — Sprint Planı: MVP → Kapalı Beta
 
-> Bu plan `expo-roadmap.md`'deki modül-port planının yerini alır. Ürün çerçevesi: **"Rota: günü planla → odaklan → kapat"**. Diğer modüller (kitap, spor, dil, bütçe, İslami gelişim) mevcut halleriyle "Takipler" altında kalır; beta kapsamı planlama/hedef/çalışma akışıdır.
+> Bu plan `expo-roadmap.md`'deki modül-port planının yerini alır. Ürün çerçevesi: **"İvme: kendin için planla, farklı alanlardaki ilerlemeni takip et"**. Kişisel gelişim alanları ortak bir genel bakışta buluşur; beta ilk olarak planlama, hedef ve çalışma akışını derinleştirir.
 > Sprint süresi 2 hafta (Pzt–Cum ×2). Başlangıç: **19 Ekim 2026**. Tarihler hedeftir; kapsam sabit, tarih esnek değil — sığmayan hikâye bir sonraki sprinte taşınır.
 
 ## Ürün vizyonu ve beta hedefi

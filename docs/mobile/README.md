@@ -1,6 +1,6 @@
-# Rota (PersonalHub Mobil) — Doküman Dizini
+# İvme (PersonalHub Mobil) — Doküman Dizini
 
-Android öncelikli günlük planlama, hedef ve çalışma takibi uygulaması. Hedef: Play Store'da herkese açık yayın yerine **sınırlı süreli kapalı beta**.
+Android öncelikli kişisel gelişim uygulaması; planlama, hedefler ve farklı yaşam alanlarının takibini tek yerde toplar. Hedef: Play Store'da herkese açık yayın yerine **sınırlı süreli kapalı beta**.
 
 | # | Doküman | İçerik |
 |---|---|---|

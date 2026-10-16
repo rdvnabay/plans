@@ -7,7 +7,7 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const screenOptions = ({ route }: { route: { name: string } }) => ({
     headerShown: false,
-    tabBarActiveTintColor: mobileTheme.colors.primaryDeep,
+    tabBarActiveTintColor: mobileTheme.colors.primary,
     tabBarInactiveTintColor: mobileTheme.colors.textMuted,
     tabBarStyle: {
       backgroundColor: mobileTheme.colors.surface,
@@ -16,7 +16,7 @@ export default function TabLayout() {
       height: 64 + insets.bottom,
       paddingTop: 8,
       paddingBottom: Math.max(insets.bottom, 9),
-      shadowColor: "#153522",
+      shadowColor: mobileTheme.colors.primaryDeep,
       shadowOpacity: 0.06,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: -4 },
@@ -25,7 +25,7 @@ export default function TabLayout() {
     tabBarLabelStyle: { fontSize: 10, fontWeight: "600" as const, marginTop: 3 },
     tabBarIcon: ({ color, size, focused }: { color: import("react-native").ColorValue; size: number; focused: boolean }) => {
       const iconByRoute: Record<string, keyof typeof Ionicons.glyphMap> = {
-        index: focused ? "compass" : "compass-outline",
+        index: focused ? "home" : "home-outline",
         more: focused ? "albums" : "albums-outline",
         stats: focused ? "stats-chart" : "stats-chart-outline",
         timeline: focused ? "calendar" : "calendar-outline",

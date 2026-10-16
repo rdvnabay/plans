@@ -1,6 +1,6 @@
 ﻿{
   "expo": {
-    "name": "Rota",
+    "name": "İvme",
     "slug": "personalhub",
     "scheme": "personalhub",
     "version": "1.0.0",
@@ -13,13 +13,13 @@
       "package": "com.personalhub.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0F5F2E"
+        "backgroundColor": "#29242D"
       }
     },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F6F8F5"
+      "backgroundColor": "#F8F6F2"
     },
     "ios": {
       "supportsTablet": true

@@ -4,7 +4,7 @@
 
 ## 1. Özet
 
-`apps/mobile` ("Rota") çalışan bir Expo Router kabuğuna ve web modüllerinin büyük bölümüne karşılık gelen ilk ekranlara sahip. Ancak ürün, **günlük planlama → hedef → çalışma** akışı etrafında değil, web'deki modül listesinin mobil kopyası olarak kurgulanmış. Kimlik doğrulama, çevrimdışı çalışma, bildirim, test, hata izleme ve dağıtım altyapısı yok. Kapalı beta için en büyük engeller: **gerçek kullanıcı oturumu (yalnızca geliştirme misafir başlığı var)**, **testsiz/lint'siz kod tabanı** ve **erişilebilirlik borcu**.
+`apps/mobile` ("İvme") çalışan bir Expo Router kabuğuna ve web modüllerinin büyük bölümüne karşılık gelen ilk ekranlara sahip. Ürün; kişisel gelişimi, planlama ve hedef takibini eğitim, sağlık, finans ve diğer yaşam alanlarıyla bir araya getiriyor. Kimlik doğrulama, çevrimdışı çalışma, bildirim, test, hata izleme ve dağıtım altyapısı yok. Kapalı beta için en büyük engeller: **gerçek kullanıcı oturumu (yalnızca geliştirme misafir başlığı var)**, **testsiz/lint'siz kod tabanı** ve **erişilebilirlik borcu**.
 
 ## 2. Teknoloji (mevcut)
 

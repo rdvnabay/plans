@@ -52,7 +52,7 @@ export default function OverviewScreen() {
       <View style={styles.topRow}>
         <View style={styles.brand}>
           <BrandMark size={36} />
-          <Text style={styles.brandName}>Rota</Text>
+          <Text style={styles.brandName}>İvme</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Profil ve ayarlar" onPress={() => router.push("/settings")} style={styles.profileButton}>
           <Ionicons name="person-outline" size={20} color={mobileTheme.colors.primaryDeep} />
@@ -71,7 +71,7 @@ export default function OverviewScreen() {
             <View style={styles.heroDot} />
             <Text style={styles.heroEyebrow}>BUGÜNÜN İLERLEMESİ</Text>
           </View>
-          <View style={styles.heroIcon}><Ionicons name="sunny-outline" size={22} color="#DDF5E4" /></View>
+          <View style={styles.heroIcon}><Ionicons name="sunny-outline" size={22} color={mobileTheme.colors.primarySoft} /></View>
         </View>
         {summary ? (
           <>
@@ -79,7 +79,7 @@ export default function OverviewScreen() {
             <Text style={styles.heroCopy}>Bugün kendine ayırdığın zaman</Text>
             <View style={styles.heroDivider} />
             <View style={styles.heroFooter}>
-              <Ionicons name="sparkles-outline" size={16} color="#B8E7C5" />
+              <Ionicons name="sparkles-outline" size={16} color={mobileTheme.colors.accent} />
               <Text style={styles.heroFooterText}>Bu hafta {formatDuration(summary.currentWeekMinutes)} biriktirdin</Text>
             </View>
           </>
@@ -184,9 +184,10 @@ function SmallStat({ icon, value, unit, label }: { icon: keyof typeof Ionicons.g
 
 function BrandMark({ size }: { size: number }) {
   return <View style={[styles.brandMark, { width: size, height: size, borderRadius: size * 0.36 }]}>
-    <View style={[styles.brandRing, { width: size * 0.72, height: size * 0.72, borderRadius: size * 0.36 }]}>
-      <Ionicons name="navigate" size={size * 0.43} color={mobileTheme.colors.onPrimary} />
-    </View>
+    <View style={[styles.brandPulse, { width: size * 0.26, height: size * 0.085, left: size * 0.215, top: size * 0.585, backgroundColor: "#FF6B55" }]} />
+    <View style={[styles.brandPulse, { width: size * 0.185, height: size * 0.07, left: size * 0.42, top: size * 0.415, backgroundColor: "#FF925F" }]} />
+    <View style={[styles.brandPulse, { width: size * 0.135, height: size * 0.065, left: size * 0.575, top: size * 0.28, backgroundColor: "#FFC16E" }]} />
+    <View style={[styles.brandGoal, { width: size * 0.18, height: size * 0.18, left: size * 0.64, top: size * 0.15, borderRadius: size * 0.09 }]} />
   </View>;
 }
 
@@ -203,8 +204,9 @@ function OverviewCard({ icon, title, subtitle, children }: { icon: keyof typeof 
 const styles = StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
-  brandMark: { backgroundColor: mobileTheme.colors.primaryDeep, alignItems: "center", justifyContent: "center" },
-  brandRing: { borderWidth: 1.5, borderColor: "rgba(255,255,255,0.56)", alignItems: "center", justifyContent: "center" },
+  brandMark: { backgroundColor: "#29242D", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  brandPulse: { position: "absolute", borderRadius: mobileTheme.radius.full, transform: [{ rotate: "-45deg" }] },
+  brandGoal: { position: "absolute", backgroundColor: "#FFC16E" },
   brandName: { color: mobileTheme.colors.text, fontSize: 17, fontWeight: "800", letterSpacing: -0.3 },
   profileButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: mobileTheme.colors.surface, borderWidth: 1, borderColor: mobileTheme.colors.border },
   greeting: { gap: 4, paddingTop: 5 },
@@ -214,15 +216,15 @@ const styles = StyleSheet.create({
   hero: { minHeight: 208, overflow: "hidden", padding: 21, borderRadius: mobileTheme.radius.xl, backgroundColor: mobileTheme.colors.primaryDeep, ...mobileTheme.shadow.card },
   heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   heroLabelWrap: { flexDirection: "row", alignItems: "center", gap: 8 },
-  heroDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#A7E8B7" },
-  heroEyebrow: { color: "#D5F0DC", fontSize: 10, fontWeight: "700", letterSpacing: 1.25 },
+  heroDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: mobileTheme.colors.accent },
+  heroEyebrow: { color: mobileTheme.colors.primarySoft, fontSize: 10, fontWeight: "700", letterSpacing: 1.25 },
   heroIcon: { width: 38, height: 38, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: "rgba(255,255,255,0.12)" },
   heroValue: { marginTop: 15, color: "#FFFFFF", fontSize: 36, lineHeight: 42, fontWeight: "800", letterSpacing: -1 },
   heroMessage: { marginTop: 18, color: "#FFFFFF", fontSize: 24, lineHeight: 29, fontWeight: "800", letterSpacing: -0.4 },
-  heroCopy: { marginTop: 2, color: "#D5F0DC", fontSize: 13, lineHeight: 19 },
+  heroCopy: { marginTop: 2, color: mobileTheme.colors.primarySoft, fontSize: 13, lineHeight: 19 },
   heroDivider: { height: 1, marginTop: 16, marginBottom: 12, backgroundColor: "rgba(255,255,255,0.18)" },
   heroFooter: { flexDirection: "row", alignItems: "center", gap: 7 },
-  heroFooterText: { color: "#EAF8ED", fontSize: 12, fontWeight: "600" },
+  heroFooterText: { color: mobileTheme.colors.primarySoft, fontSize: 12, fontWeight: "600" },
   heroLoading: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 29 },
   heroRetry: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 },
   heroRetryText: { maxWidth: "90%", color: "#FFFFFF", fontSize: 12, fontWeight: "600" },

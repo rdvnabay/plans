@@ -1,6 +1,6 @@
 # apps/mobile — Ajan ve geliştirici kuralları
 
-Rota: Android öncelikli günlük planlama / hedef / çalışma uygulaması (Expo + React Native, Expo Router). Kullanıcıyla ve dokümanlarda **Türkçe** konuş/yaz.
+İvme: Android öncelikli kişisel gelişim, planlama, hedef ve çok alanlı takip uygulaması (Expo + React Native, Expo Router). Kullanıcıyla ve dokümanlarda **Türkçe** konuş/yaz.
 
 ## Önce oku
 

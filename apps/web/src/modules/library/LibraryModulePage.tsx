@@ -251,28 +251,8 @@ export const LibraryModulePage: React.FC = () => {
           </nav>
           {activeView === "books" && (
             <>
-              <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                Kitaplığım
-              </p>
-              <nav aria-label="Kitap durumu" className="mt-2 space-y-1">
-                {STATUS_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setStatusFilter(tab.id as number | "all")}
-                    aria-current={statusFilter === tab.id ? "page" : undefined}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-xs ${statusFilter === tab.id ? "border border-indigo-500/20 bg-indigo-500/10 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}
-                  >
-                    <span>{tab.label}</span>
-                    <span className="text-[10px] text-zinc-500">
-                      {tab.id === "all"
-                        ? books.length
-                        : books.filter((book) => book.status === tab.id).length}
-                    </span>
-                  </button>
-                ))}
-              </nav>
               {existingCategories.length > 0 && (
-                <div className="mt-4 border-t border-zinc-800 pt-4">
+                <div className="mt-1 border-t border-zinc-800 pt-4">
                   <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                     Kategoriler
                   </p>
@@ -351,17 +331,44 @@ export const LibraryModulePage: React.FC = () => {
             <ReadingCalendar books={books} />
           ) : (
             <>
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-                <Input
-                  type="text"
-                  placeholder="Kitap veya yazar ara..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  accent="indigo"
-                  controlSize="sm"
-                  className="rounded-lg bg-zinc-900/80 pl-9 pr-3"
-                />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative min-w-0 flex-1 sm:max-w-sm">
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                  <Input
+                    type="text"
+                    placeholder="Kitap veya yazar ara..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    accent="indigo"
+                    controlSize="sm"
+                    className="rounded-lg bg-zinc-900/80 pl-9 pr-3"
+                  />
+                </div>
+                <div
+                  role="group"
+                  aria-label="Kitap durumuna göre filtrele"
+                  className="flex max-w-full shrink-0 items-center gap-1 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/70 p-1 sm:ml-auto"
+                >
+                  {STATUS_TABS.map((tab) => {
+                    const count =
+                      tab.id === "all"
+                        ? books.length
+                        : books.filter((book) => book.status === tab.id).length;
+
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setStatusFilter(tab.id as number | "all")}
+                        aria-pressed={statusFilter === tab.id}
+                        className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs transition-colors ${statusFilter === tab.id ? "bg-indigo-500/15 font-semibold text-indigo-200" : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"}`}
+                      >
+                        <span>{tab.label}</span>
+                        <span className="text-[10px] text-zinc-500">{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               {/* Kitap Listesi */}
               {isLoading ? (

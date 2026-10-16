@@ -38,7 +38,7 @@ dev (development build) ─▶ internal (Play internal / EAS preview) ─▶ clo
 
 ## 3. Süre ve erişim sınırlama
 
-1. **Kanal düzeyi:** Closed test'e yalnızca `rota-beta@googlegroups.com` (örnek) grubu eklenir; beta sonunda grup kapatılır veya test durdurulur.
+1. **Kanal düzeyi:** Closed test'e yalnızca `ivme-beta@googlegroups.com` (örnek) grubu eklenir; beta sonunda grup kapatılır veya test durdurulur.
 2. **Uygulama düzeyi (çift güvence):** API `GET /api/v1/app-config` → `{ betaEndsAt, minSupportedVersion, feedbackUrl }`.
    - `betaEndsAt` yaklaşınca 3 gün önceden bilgilendirme kartı; sonrasında salt-okunur mod + veri dışa aktarma ekranı (veri kaybı yok).
    - `minSupportedVersion` altındaki build'ler "Güncelle" ekranı gösterir.
