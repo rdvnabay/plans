@@ -5,11 +5,14 @@ import {
   formatClock,
   formatDuration,
   formatDurationCompact,
+  formatTarget,
   getCurrentAndNextBlock,
   getPlannedMinutes,
   getWeekDateKeys,
+  isTimed,
   normalizeDayPlan,
   parseClock,
+  sortBlocks,
   suggestBlockStart,
   type DayPlanData,
   type PlanBlock,
@@ -105,5 +108,46 @@ describe("normalizeDayPlan", () => {
 
   it("geçersiz girdide boş plan döner", () => {
     expect(normalizeDayPlan(null).activities).toEqual([]);
+  });
+});
+
+describe("gün içinde planları ve hedefler", () => {
+  const reading: PlanBlock = {
+    id: "r",
+    title: "Kitap: Son İmparatorluk",
+    category: "Kitaplar",
+    link: { module: "library", refId: "book-1", label: "Son İmparatorluk" },
+    target: { unit: "pages", value: 20 },
+  };
+  const timed = block("t", "09:00", "10:00");
+
+  it("saatsiz planı en sona sıralar, süreye ve boşluklara katmaz", () => {
+    expect(sortBlocks([reading, timed]).map(item => item.id)).toEqual(["t", "r"]);
+    expect(getPlannedMinutes([reading, timed])).toBe(60);
+    expect(findOverlappingBlock([reading], 0, 1439)).toBeUndefined();
+    expect(isTimed(reading)).toBe(false);
+  });
+
+  it("tamamlanmamış ilk gün içinde planını ayrıca döndürür", () => {
+    expect(getCurrentAndNextBlock([reading, timed], 12 * 60)).toEqual({ anytime: reading });
+  });
+
+  it("hedefi Türkçe biçimlendirir", () => {
+    expect(formatTarget({ unit: "pages", value: 20 })).toBe("20 sayfa");
+    expect(formatTarget({ unit: "questions", value: 40 })).toBe("40 soru");
+  });
+
+  it("bağlantı ve hedefi korur, bozuk olanları ayıklar", () => {
+    const result = normalizeDayPlan({
+      activities: [
+        reading,
+        { ...reading, id: "bad-target", target: { unit: "pages", value: -5 }, link: { module: "unknown" } },
+        { id: "half", title: "Yarım saat", start: "09:00" },
+      ],
+    });
+    expect(result.activities.map(item => item.id)).toEqual(["r", "bad-target"]);
+    expect(result.activities[0]).toMatchObject({ link: reading.link, target: reading.target });
+    expect(result.activities[1]?.target).toBeUndefined();
+    expect(result.activities[1]?.link).toBeUndefined();
   });
 });

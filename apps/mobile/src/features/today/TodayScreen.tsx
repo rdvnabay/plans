@@ -44,7 +44,7 @@ export function TodayScreen() {
 
   const blocks = plan?.activities ?? [];
   const nowMinutes = minutesOfDay(now);
-  const { current, next } = getCurrentAndNextBlock(blocks, nowMinutes);
+  const { current, next, anytime } = getCurrentAndNextBlock(blocks, nowMinutes);
   const doneCount = blocks.filter(block => block.done).length;
   const modules = getVisibleModules(enabledModules);
 
@@ -67,16 +67,17 @@ export function TodayScreen() {
       <FocusCard
         current={current}
         next={next}
+        anytime={anytime}
         nowMinutes={nowMinutes}
         hasBlocks={blocks.length > 0}
         onComplete={block => void planActions.toggleDone(todayKey, block.id)}
-        onPlan={() => openQuickAdd("plan")}
+        onPlan={() => openQuickAdd()}
         onOpenPlan={() => router.push("/plan")}
       />
 
       <View style={styles.stats}>
         <StatTile label="Tamamlanan" value={blocks.length ? `${doneCount}/${blocks.length}` : "—"} />
-        <StatTile label="Planlı süre" value={blocks.length ? formatDurationCompact(getPlannedMinutes(blocks)) : "—"} />
+        <StatTile label="Planlı süre" value={getPlannedMinutes(blocks) ? formatDurationCompact(getPlannedMinutes(blocks)) : "—"} />
         <StatTile
           label="Çalışma"
           value={summary.data ? formatDurationCompact(summary.data.todayMinutes) : "—"}
@@ -94,8 +95,8 @@ export function TodayScreen() {
         {plan && blocks.length === 0 ? (
           <EmptyState
             icon="calendar-clear-outline"
-            title="Bugün için blok yok"
-            message="Gününü 2–3 küçük zaman bloğuna böl; başlamak kolaylaşır. Ortadaki + ile ekleyebilirsin."
+            title="Bugün için plan yok"
+            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Ortadaki + ile ekleyebilirsin."
           />
         ) : (
           <View style={styles.list}>
@@ -105,6 +106,7 @@ export function TodayScreen() {
                 block={block}
                 isCurrent={block.id === current?.id}
                 onToggleDone={() => void planActions.toggleDone(todayKey, block.id)}
+                onDelete={() => void planActions.removeBlock(todayKey, block.id)}
                 onPress={() => setEditor({ mode: "edit", dateKey: todayKey, block })}
               />
             ))}
@@ -138,7 +140,7 @@ export function TodayScreen() {
 
       {next && !current ? (
         <Text style={styles.footnote}>
-          Sıradaki bloğa {formatDuration((parseClock(next.start) ?? nowMinutes) - nowMinutes)} var.
+          Sıradaki plana {formatDuration((parseClock(next.start) ?? nowMinutes) - nowMinutes)} var.
         </Text>
       ) : null}
 

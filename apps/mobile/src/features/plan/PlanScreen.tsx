@@ -10,6 +10,7 @@ import {
   getCurrentAndNextBlock,
   getPlannedMinutes,
   getWeekDateKeys,
+  isTimed,
   parseClock,
   suggestBlockStart,
   toDateKey,
@@ -46,8 +47,9 @@ export function PlanScreen() {
   const current = isToday ? getCurrentAndNextBlock(plan.activities, nowMinutes).current : undefined;
   const plannedMinutes = getPlannedMinutes(plan.activities);
 
+  const anytimePlans = plan.activities.filter(block => !isTimed(block));
   const items: TimelineItem[] = [
-    ...plan.activities.map(block => ({ kind: "block" as const, block })),
+    ...plan.activities.filter(isTimed).map(block => ({ kind: "block" as const, block })),
     ...findFreeGaps(plan, 30)
       // Bugün için geçmişte kalan boşluklar önerilmez; kalan kısım şimdiki çeyrek saatten başlar.
       .map(gap => (isToday ? { ...gap, start: Math.max(gap.start, Math.ceil(nowMinutes / 15) * 15) } : gap))
@@ -68,7 +70,7 @@ export function PlanScreen() {
       <ScreenHeader
         eyebrow={fromDateKey(selectedKey).toLocaleDateString("tr-TR", { month: "long", year: "numeric" })}
         title="Plan"
-        trailing={<IconButton icon="add" label="Seçili güne blok ekle" variant="filled" onPress={() => openCreate()} />}
+        trailing={<IconButton icon="add" label="Seçili güne plan ekle" variant="filled" onPress={() => openCreate()} />}
       />
 
       <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />
@@ -80,8 +82,8 @@ export function PlanScreen() {
           </Text>
           <Text style={styles.summaryText}>
             {plan.activities.length
-              ? `${plan.activities.length} blok · ${formatDuration(plannedMinutes)} planlı`
-              : "Henüz blok yok"}
+              ? `${plan.activities.length} plan${plannedMinutes ? ` · ${formatDuration(plannedMinutes)} saatli` : ""}`
+              : "Henüz plan yok"}
           </Text>
         </View>
         {!isToday ? <Chip label="Bugün" icon="today-outline" onPress={() => setSelectedKey(todayKey)} /> : null}
@@ -105,11 +107,22 @@ export function PlanScreen() {
           icon="calendar-clear-outline"
           title="Bu gün boş"
           message="Önemli işini en verimli saatine yerleştir; geri kalanını boşluklara dağıt."
-          actionLabel="Blok ekle"
+          actionLabel="Plan ekle"
           onAction={() => openCreate()}
         />
       ) : (
         <View style={styles.timeline}>
+          {anytimePlans.length ? <Text style={styles.groupTitle}>Gün içinde</Text> : null}
+          {anytimePlans.map(block => (
+            <BlockRow
+              key={block.id}
+              block={block}
+              onToggleDone={() => void planActions.toggleDone(selectedKey, block.id)}
+                onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
+              onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block })}
+            />
+          ))}
+          {anytimePlans.length && items.length ? <Text style={styles.groupTitle}>Saat çizelgesi</Text> : null}
           {items.map(item =>
             item.kind === "block" ? (
               <BlockRow
@@ -117,6 +130,7 @@ export function PlanScreen() {
                 block={item.block}
                 isCurrent={item.block.id === current?.id}
                 onToggleDone={() => void planActions.toggleDone(selectedKey, item.block.id)}
+                onDelete={() => void planActions.removeBlock(selectedKey, item.block.id)}
                 onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block: item.block })}
               />
             ) : (
@@ -154,7 +168,7 @@ function GapRow({ gap, onAdd }: { gap: PlanGap; onAdd: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${formatClock(gap.start)} ile ${formatClock(gap.end)} arası boş. Blok ekle`}
+      accessibilityLabel={`${formatClock(gap.start)} ile ${formatClock(gap.end)} arası boş. Plan ekle`}
       onPress={onAdd}
       style={({ pressed }) => [styles.gap, pressed && styles.pressed]}
     >
@@ -216,6 +230,7 @@ const styles = StyleSheet.create({
   rangeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   rangeAction: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   timeline: { gap: 8 },
+  groupTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, marginTop: 4 },
   gap: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",

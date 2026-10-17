@@ -75,6 +75,12 @@ export const planActions = {
       ...plan,
       activities: plan.activities.map(block => (block.id === id ? { ...block, ...changes } : block)),
     })),
+  /** Planı formdaki haliyle tamamen değiştirir (saat/hedef kaldırılabilsin diye birleştirmez). */
+  replaceBlock: (dateKey: string, id: string, block: Omit<PlanBlock, "id">) =>
+    updatePlan(dateKey, plan => ({
+      ...plan,
+      activities: plan.activities.map(existing => (existing.id === id ? { ...block, id } : existing)),
+    })),
   removeBlock: (dateKey: string, id: string) =>
     updatePlan(dateKey, plan => ({ ...plan, activities: plan.activities.filter(block => block.id !== id) })),
   toggleDone: (dateKey: string, id: string) =>

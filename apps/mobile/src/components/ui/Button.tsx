@@ -41,15 +41,19 @@ export function Button({ label, onPress, variant = "primary", loading = false, d
   );
 }
 
+const MIN_HEIGHT = 52;
+
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
+    minHeight: MIN_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     paddingHorizontal: 20,
-    borderRadius: mobileTheme.radius.full,
+    // Android'de yükseklikten çok büyük yarıçap (999), kesirli piksel yoğunluklu ekranlarda
+    // (ör. Redmi Note 13, 2.75x) çerçevenin alt kenarını kırpıyor; yarıçap yüksekliğin yarısı.
+    borderRadius: MIN_HEIGHT / 2,
   },
   block: { alignSelf: "stretch" },
   primary: { backgroundColor: mobileTheme.colors.primary },

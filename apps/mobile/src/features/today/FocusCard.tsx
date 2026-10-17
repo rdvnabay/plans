@@ -1,11 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { formatDuration, parseClock, type PlanBlock } from "@personalhub/shared";
+import { formatDuration, formatTarget, parseClock, type PlanBlock } from "@personalhub/shared";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { mobileTheme } from "@/theme";
 
 type FocusCardProps = {
   current?: PlanBlock;
   next?: PlanBlock;
+  /** Tamamlanmamış ilk "gün içinde" planı. */
+  anytime?: PlanBlock;
   nowMinutes: number;
   hasBlocks: boolean;
   onComplete: (block: PlanBlock) => void;
@@ -14,7 +16,7 @@ type FocusCardProps = {
 };
 
 /** Bugün ekranının odağı: "Şimdi ne yapmalıyım?" sorusunun tek kart cevabı. */
-export function FocusCard({ current, next, nowMinutes, hasBlocks, onComplete, onPlan, onOpenPlan }: FocusCardProps) {
+export function FocusCard({ current, next, anytime, nowMinutes, hasBlocks, onComplete, onPlan, onOpenPlan }: FocusCardProps) {
   if (current) {
     const start = parseClock(current.start) ?? nowMinutes;
     const end = parseClock(current.end) ?? nowMinutes;
@@ -39,8 +41,10 @@ export function FocusCard({ current, next, nowMinutes, hasBlocks, onComplete, on
     );
   }
 
-  if (next) {
-    const startsIn = (parseClock(next.start) ?? nowMinutes) - nowMinutes;
+  // Sıradaki saatli plan bir saatten uzak ve yapılacak bir "gün içinde" planı varsa önce o gösterilir.
+  const nextStartsIn = next ? (parseClock(next.start) ?? nowMinutes) - nowMinutes : Infinity;
+  if (next && (!anytime || nextStartsIn <= 60)) {
+    const startsIn = nextStartsIn;
     return (
       <View style={styles.card}>
         <Text style={styles.eyebrow}>SIRADAKİ · {next.start}</Text>
@@ -48,9 +52,22 @@ export function FocusCard({ current, next, nowMinutes, hasBlocks, onComplete, on
           {next.title}
         </Text>
         <Text style={styles.meta}>
-          {formatDuration(startsIn)} sonra başlıyor · {next.category}
+          {formatDuration(startsIn)} sonra başlıyor · {next.target ? formatTarget(next.target) : next.category}
         </Text>
         <CardAction label="Planı gör" onPress={onOpenPlan} />
+      </View>
+    );
+  }
+
+  if (anytime) {
+    return (
+      <View style={styles.card}>
+        <Text style={styles.eyebrow}>GÜN İÇİNDE</Text>
+        <Text numberOfLines={2} style={styles.title}>
+          {anytime.title}
+        </Text>
+        <Text style={styles.meta}>{anytime.target ? `Hedef: ${formatTarget(anytime.target)}` : anytime.category}</Text>
+        <CardAction label="Tamamladım" onPress={() => onComplete(anytime)} />
       </View>
     );
   }
@@ -58,11 +75,11 @@ export function FocusCard({ current, next, nowMinutes, hasBlocks, onComplete, on
   return (
     <View style={styles.card}>
       <Text style={styles.eyebrow}>{hasBlocks ? "BUGÜN TAMAM" : "BAŞLAYALIM"}</Text>
-      <Text style={styles.title}>{hasBlocks ? "Bugünün bloklarını bitirdin" : "Gününü planla"}</Text>
+      <Text style={styles.title}>{hasBlocks ? "Bugünün planlarını bitirdin" : "Gününü planla"}</Text>
       <Text style={styles.meta}>
-        {hasBlocks ? "Yarın için bir blok ekleyerek güne hazır başla." : "Ne yapacağını ve ne zaman yapacağını yaz; gerisi kolay."}
+        {hasBlocks ? "Yarın için bir plan ekleyerek güne hazır başla." : "Ne yapacağını ve hedefini seç; gerisi kolay."}
       </Text>
-      <CardAction label={hasBlocks ? "Yarını planla" : "Blok ekle"} onPress={hasBlocks ? onOpenPlan : onPlan} />
+      <CardAction label={hasBlocks ? "Yarını planla" : "Plan ekle"} onPress={hasBlocks ? onOpenPlan : onPlan} />
     </View>
   );
 }

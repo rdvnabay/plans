@@ -1,7 +1,17 @@
-import type { PropsWithChildren, ReactElement } from "react";
+import { createContext, useContext, type PropsWithChildren, type ReactElement } from "react";
 import { ScrollView, StyleSheet, View, type RefreshControlProps } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { mobileTheme } from "@/theme";
+
+const CONTENT_BOTTOM = 28;
+
+/**
+ * Alt sekme çubuğunun içindeki ekranlar `true` alır: alt güvenli alanı çubuk zaten karşılar.
+ * Yığın ekranlarında (Sınav, Kitaplar…) Android kenardan kenara çizdiği için sistem gezinme çubuğu
+ * içeriğin üstüne biner; bu ekranlarda son içeriğe alt boşluk kadar pay eklenir.
+ */
+const TabBarScreenContext = createContext(false);
+export const TabBarScreenProvider = TabBarScreenContext.Provider;
 
 type ScreenProps = PropsWithChildren<{
   scrollable?: boolean;
@@ -9,14 +19,22 @@ type ScreenProps = PropsWithChildren<{
 }>;
 
 export function Screen({ children, scrollable = true, refreshControl }: ScreenProps) {
+  const insideTabBar = useContext(TabBarScreenContext);
+  const insets = useSafeAreaInsets();
+  const bottomPadding = { paddingBottom: CONTENT_BOTTOM + (insideTabBar ? 0 : insets.bottom) };
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       {scrollable ? (
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.content, bottomPadding]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={refreshControl}
+          showsVerticalScrollIndicator={false}
+        >
           {children}
         </ScrollView>
       ) : (
-        <View style={styles.content}>{children}</View>
+        <View style={[styles.content, bottomPadding]}>{children}</View>
       )}
     </SafeAreaView>
   );
@@ -24,5 +42,5 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
-  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 20 },
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, gap: 20 },
 });

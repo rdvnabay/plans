@@ -12,12 +12,16 @@ const textPairs: Pair[] = [
   ["textMuted", "background"],
   ["textMuted", "surface"],
   ["textMuted", "surfaceRaised"],
+  ["textSecondary", "surfaceRaised"],
+  ["text", "primarySoft"],
+  ["textMuted", "primarySoft"],
   ["onPrimary", "primary"],
   ["primaryDeep", "primarySoft"],
   ["primary", "surface"],
   ["danger", "surface"],
   ["danger", "dangerSoft"],
   ["warning", "surface"],
+  ["success", "surface"],
 ];
 
 // Bugün ekranındaki odak kartı açık temada koyu zemin kullanır; koyu tema karşılığı S1-6'da tasarlanacak.

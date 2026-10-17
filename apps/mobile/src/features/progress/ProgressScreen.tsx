@@ -43,7 +43,7 @@ export function ProgressScreen() {
             <View style={styles.bigNumberRow}>
               <Text style={styles.bigNumber}>%{Math.round(completion * 100)}</Text>
               <Text style={styles.bigNumberHint}>
-                {doneBlocks.length}/{weekBlocks.length} blok tamamlandı ·{" "}
+                {doneBlocks.length}/{weekBlocks.length} plan tamamlandı ·{" "}
                 {formatDuration(getPlannedMinutes(doneBlocks))}
               </Text>
             </View>
@@ -51,7 +51,7 @@ export function ProgressScreen() {
             <Text style={styles.caption}>Mükemmel olmak zorunda değil; %70 üzeri sürdürülebilir bir ritimdir.</Text>
           </>
         ) : (
-          <Text style={styles.caption}>Son 7 günde plan bloğu yok. Plan sekmesinden ilk bloğunu ekleyebilirsin.</Text>
+          <Text style={styles.caption}>Son 7 günde plan yok. Plan sekmesinden ilk planını ekleyebilirsin.</Text>
         )}
       </Card>
 

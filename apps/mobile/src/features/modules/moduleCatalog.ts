@@ -8,7 +8,7 @@ export type ModuleEntry = {
   title: string;
   /** Alanlar ekranındaki tek satırlık açıklama. */
   description: string;
-  /** Hızlı ekle menüsündeki eylem adı. */
+  /** Bugün ekranındaki "Hızlı kayıt" kısayollarında görünen eylem adı. */
   actionLabel: string;
   icon: keyof typeof Ionicons.glyphMap;
   color: string;
@@ -61,8 +61,8 @@ export const moduleCatalog: readonly ModuleEntry[] = [
   {
     key: "islam",
     title: "İslami gelişim",
-    description: "Namaz ve günlük takip",
-    actionLabel: "Namaz işaretle",
+    description: "Namaz ve Kur’an hatmi takibi",
+    actionLabel: "Namaz / Kur’an",
     icon: "moon-outline",
     color: "#8A5A12",
     tint: "#FBF2E4",

@@ -1,7 +1,8 @@
 import type {
   BookDetailDto, BudgetEntryDto, BudgetEntryPayload, CreateLanguageProfilePayload, CreateSportSessionPayload,
-  CreateVocabularyCardPayload, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto,
-  ExamAnalyticsResponse, LanguageProfileDto, LibrarySummaryDto, PrayerTrackingDayDto, RecordReadingSessionPayload,
+  CreateMockExamInput, CreateVocabularyCardPayload, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto, MockExamDto,
+  ExamAnalyticsResponse, LanguageProfileDto, LibrarySummaryDto, PrayerTrackingDayDto, QuranReadingProgressDayDto, QuranReadingProgressDto, QuranReadingStartDto,
+  RecordQuranReadingPayload, RecordReadingSessionPayload,
   SportsAnalyticsResponse, SportsCalendarResponse, SportsSummaryDto, UpsertPrayerTrackingPayload,
   UserModulesResponse, VocabularyCardDto,
 } from "@personalhub/api-client";
@@ -60,6 +61,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new MobileApiError(message, response.status);
   }
 
+  // Silme gibi uç noktalar 204 No Content döner; gövde yoksa JSON ayrıştırılmaz.
+  if (response.status === 204 || response.headers.get("content-length") === "0") return undefined as T;
   return response.json() as Promise<T>;
 }
 
@@ -75,6 +78,12 @@ export const mobileApi = {
   },
   getExamAnalytics(examType: string, timeframe: "daily" | "weekly" | "monthly" | "yearly" = "weekly"): Promise<{ data: ExamAnalyticsResponse }> {
     return request(`/api/v1/exams/${examType}/analytics?timeframe=${timeframe}`);
+  },
+  getMockExams(examType: string): Promise<{ data: MockExamDto[] }> {
+    return request(`/api/v1/exams/${examType}/mock-exams`);
+  },
+  createMockExam(payload: CreateMockExamInput): Promise<{ data: MockExamDto }> {
+    return request("/api/v1/exams/mock-exams", { method: "POST", body: JSON.stringify(payload) });
   },
   getStudySessions(): Promise<{ data: StudySession[] }> { return request("/api/v1/sessions"); },
   createExamSession(payload: {
@@ -131,6 +140,22 @@ export const mobileApi = {
   },
   savePrayerTracking(payload: UpsertPrayerTrackingPayload): Promise<{ data: PrayerTrackingDayDto }> {
     return request("/api/v1/islam/prayer-tracking", { method: "PUT", body: JSON.stringify(payload) });
+  },
+  getQuranReading(from: string, to: string): Promise<{ data: QuranReadingProgressDayDto[] }> {
+    const query = new URLSearchParams({ from, to });
+    return request(`/api/v1/islam/quran-reading?${query.toString()}`);
+  },
+  getQuranProgress(): Promise<{ data: QuranReadingProgressDto }> {
+    return request("/api/v1/islam/quran-reading/progress");
+  },
+  getQuranStart(date: string): Promise<{ data: QuranReadingStartDto }> {
+    return request(`/api/v1/islam/quran-reading/start?date=${encodeURIComponent(date)}`);
+  },
+  recordQuranReading(payload: RecordQuranReadingPayload): Promise<{ data: QuranReadingProgressDayDto }> {
+    return request("/api/v1/islam/quran-reading", { method: "PUT", body: JSON.stringify(payload) });
+  },
+  deleteQuranReading(id: string): Promise<void> {
+    return request(`/api/v1/islam/quran-reading/${id}`, { method: "DELETE" });
   },
   async getBudgetEntries(scope: number, from: string, to: string): Promise<{ data: BudgetEntryDto[] }> {
     const query = new URLSearchParams({ scope: String(scope), from, to });

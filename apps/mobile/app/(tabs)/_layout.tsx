@@ -3,6 +3,7 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TabBarScreenProvider } from "@/components/Screen";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { mobileTheme } from "@/theme";
 
@@ -21,33 +22,35 @@ export default function TabLayout() {
   const { openQuickAdd } = useQuickAdd();
 
   return (
-    <Tabs
-      safeAreaInsets={{ bottom: insets.bottom }}
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: mobileTheme.colors.primary,
-        tabBarInactiveTintColor: mobileTheme.colors.textMuted,
-        tabBarLabelStyle: styles.label,
-        tabBarStyle: [styles.bar, { height: 74 + insets.bottom, paddingBottom: insets.bottom + 8 }],
-        tabBarIcon: ({ color, focused }) => {
-          const icons = tabIcons[route.name];
-          return icons ? <Ionicons name={focused ? icons[0] : icons[1]} size={24} color={color} /> : null;
-        },
-      })}
-    >
-      <Tabs.Screen name="index" options={{ title: "Bugün" }} />
-      <Tabs.Screen name="plan" options={{ title: "Plan" }} />
-      <Tabs.Screen
-        name="add"
-        options={{
-          title: "Ekle",
-          tabBarButton: props => <QuickAddTabButton {...props} onOpen={() => openQuickAdd()} />,
-        }}
-        listeners={{ tabPress: event => event.preventDefault() }}
-      />
-      <Tabs.Screen name="progress" options={{ title: "İlerleme" }} />
-      <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
-    </Tabs>
+    <TabBarScreenProvider value>
+      <Tabs
+        safeAreaInsets={{ bottom: insets.bottom }}
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarActiveTintColor: mobileTheme.colors.primary,
+          tabBarInactiveTintColor: mobileTheme.colors.textMuted,
+          tabBarLabelStyle: styles.label,
+          tabBarStyle: [styles.bar, { height: 74 + insets.bottom, paddingBottom: insets.bottom + 8 }],
+          tabBarIcon: ({ color, focused }) => {
+            const icons = tabIcons[route.name];
+            return icons ? <Ionicons name={focused ? icons[0] : icons[1]} size={24} color={color} /> : null;
+          },
+        })}
+      >
+        <Tabs.Screen name="index" options={{ title: "Bugün" }} />
+        <Tabs.Screen name="plan" options={{ title: "Plan" }} />
+        <Tabs.Screen
+          name="add"
+          options={{
+            title: "Ekle",
+            tabBarButton: props => <QuickAddTabButton {...props} onOpen={() => openQuickAdd()} />,
+          }}
+          listeners={{ tabPress: event => event.preventDefault() }}
+        />
+        <Tabs.Screen name="progress" options={{ title: "İlerleme" }} />
+        <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
+      </Tabs>
+    </TabBarScreenProvider>
   );
 }
 
@@ -58,8 +61,8 @@ function QuickAddTabButton({ onOpen, style }: TabButtonProps) {
     <View style={[style, styles.addSlot]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Hızlı ekle"
-        accessibilityHint="Plana blok ekle veya bir alana kayıt gir"
+        accessibilityLabel="Plan ekle"
+        accessibilityHint="Bugünün planına yeni plan ekler"
         onPress={onOpen}
         style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
       >

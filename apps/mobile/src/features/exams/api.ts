@@ -1,21 +1,19 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import type { CreateMockExamInput } from "@personalhub/api-client";
+import { calculateExamNet, EXAM_DEFINITIONS, EXAM_KINDS, type ExamKind } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules/shared";
 
-export const examTypes = [
-  { value: "tyt", label: "TYT" },
-  { value: "ayt", label: "AYT" },
-  { value: "lgs", label: "LGS" },
-  { value: "kpss", label: "KPSS" },
-] as const;
+export type ExamType = ExamKind;
 
-export type ExamType = (typeof examTypes)[number]["value"];
+export const examTypes = EXAM_KINDS.map(kind => ({ value: kind, label: EXAM_DEFINITIONS[kind].label }));
 
 export const examKeys = {
   all: ["exams"] as const,
   curriculum: (type: ExamType) => ["exams", "curriculum", type] as const,
   summary: (type: ExamType) => ["exams", "summary", type] as const,
   analytics: (type: ExamType, period: StatsPeriod) => ["exams", "analytics", type, period] as const,
+  mocks: (type: ExamType) => ["exams", "mocks", type] as const,
   sessions: ["exams", "sessions"] as const,
 };
 
@@ -38,6 +36,11 @@ export function useExamAnalytics(type: ExamType, period: StatsPeriod) {
   });
 }
 
+export function useMockExams(type: ExamType) {
+  return useQuery({ queryKey: examKeys.mocks(type), queryFn: async () => (await mobileApi.getMockExams(type)).data });
+}
+
+/** Tüm sınav türlerinin konu çalışmaları; sınava göre ayırmak için `filterSessionsByCurriculum`. */
 export function useExamSessions() {
   return useQuery({
     queryKey: examKeys.sessions,
@@ -72,8 +75,19 @@ export function useCreateExamSession() {
   });
 }
 
+export function useCreateMockExam() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: async (input: CreateMockExamInput) => (await mobileApi.createMockExam(input)).data,
+    onSuccess: () => refresh([examKeys.all]),
+  });
+}
+
 /** ÖSYM'nin yanlış götürme oranı: LGS'de 3 yanlış, diğerlerinde 4 yanlış 1 doğruyu götürür. */
 export function calculateNet(type: ExamType, correct: number, incorrect: number): number {
-  const penalty = type === "lgs" ? 3 : 4;
-  return Math.max(0, correct - incorrect / penalty);
+  return calculateExamNet(type, correct, incorrect);
+}
+
+export function formatNet(value: number): string {
+  return value.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 }

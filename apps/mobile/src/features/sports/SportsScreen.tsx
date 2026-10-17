@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { formatDuration, formatDurationCompact } from "@personalhub/shared";
 import { MiniBarChart } from "@/components/MiniBarChart";
@@ -25,24 +24,9 @@ import {
   type ModuleSection,
   type StatsPeriod,
 } from "@/features/modules/shared";
+import { branches, iconFor } from "@/features/sports/branches";
 import { useRecordSportSession, useSportsAnalytics, useSportsCalendar, useSportsSummary } from "@/features/sports/api";
 import { mobileTheme } from "@/theme";
-
-type IconName = keyof typeof Ionicons.glyphMap;
-
-/** Web uygulamasıyla aynı branş adları (istatistikler branş adına göre gruplanır). */
-const branches: { name: string; icon: IconName }[] = [
-  { name: "Yürüyüş", icon: "walk-outline" },
-  { name: "Koşu", icon: "speedometer-outline" },
-  { name: "Fitness / Ağırlık", icon: "barbell-outline" },
-  { name: "Bisiklet", icon: "bicycle-outline" },
-  { name: "Yüzme", icon: "water-outline" },
-  { name: "İp Atlama", icon: "pulse-outline" },
-  { name: "Yoga / Esneme", icon: "body-outline" },
-  { name: "Dövüş Sanatları", icon: "hand-left-outline" },
-  { name: "Basketbol", icon: "basketball-outline" },
-  { name: "Futbol", icon: "football-outline" },
-];
 
 const sections = [
   { value: "log", label: "Kaydet" },
@@ -50,9 +34,6 @@ const sections = [
   { value: "stats", label: "İstatistik" },
 ] as const;
 
-function iconFor(branch: string): IconName {
-  return branches.find(item => item.name === branch)?.icon ?? "fitness-outline";
-}
 
 export function SportsScreen() {
   const [section, setSection] = useState<ModuleSection>("log");

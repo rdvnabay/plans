@@ -28,8 +28,32 @@ describe("FocusCard", () => {
     const actions = handlers();
     await render(<FocusCard nowMinutes={600} hasBlocks={false} {...actions} />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Blok ekle" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Plan ekle" }));
 
     expect(actions.onPlan).toHaveBeenCalled();
+  });
+});
+
+describe("FocusCard gün içinde planları", () => {
+  const reading: PlanBlock = {
+    id: "r",
+    title: "Kitap: Son İmparatorluk",
+    category: "Kitaplar",
+    target: { unit: "pages", value: 20 },
+  };
+
+  it("uzak bir saatli plan varken önce gün içinde planını hedefiyle gösterir", async () => {
+    const actions = handlers();
+    await render(<FocusCard next={block} anytime={reading} nowMinutes={6 * 60} hasBlocks {...actions} />);
+
+    expect(screen.getByText("GÜN İÇİNDE")).toBeOnTheScreen();
+    expect(screen.getByText("Hedef: 20 sayfa")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Tamamladım" }));
+    expect(actions.onComplete).toHaveBeenCalledWith(reading);
+  });
+
+  it("saatli plan yaklaşınca onu öne alır", async () => {
+    await render(<FocusCard next={block} anytime={reading} nowMinutes={8 * 60 + 30} hasBlocks {...handlers()} />);
+    expect(screen.getByText("SIRADAKİ · 09:00")).toBeOnTheScreen();
   });
 });

@@ -1,15 +1,38 @@
 /**
- * Günlük plan (zaman blokları) için saf yardımcılar. Mobil "Bugün" ve "Plan" ekranları kullanır.
+ * Günlük plan için saf yardımcılar. Mobil "Bugün" ve "Plan" ekranları kullanır.
  * Saatler gün içindeki dakika (0–1439) ya da "SS:DD" metni olarak tutulur.
+ *
+ * Bir plan iki biçimde olabilir:
+ * - Saatli: `start` ve `end` dolu (ör. 09:00–09:45 kitap okuma).
+ * - Gün içinde: saat yok, yalnızca hedef var (ör. bugün 20 sayfa oku).
  */
+
+/** Planın bağlı olduğu alan kaydı (ör. belirli bir kitap, ders, branş). */
+export type PlanLink = {
+  module: "library" | "exams" | "sports" | "language";
+  /** Alandaki kaydın kimliği (kitap id, ders id, dil kodu); branş gibi serbest seçimlerde ad. */
+  refId: string;
+  /** Kayıt adı (ör. kitap başlığı); kayıt silinse de plan okunabilir kalsın diye saklanır. */
+  label: string;
+  /** Sınav planlarında sınav türü (tyt, ayt…). */
+  examType?: string;
+};
+
+export type PlanTargetUnit = "pages" | "questions" | "words";
+
+/** Miktar hedefi; süre hedefi planın saat aralığıyla ifade edilir. */
+export type PlanTarget = { unit: PlanTargetUnit; value: number };
 
 export type PlanBlock = {
   id: string;
-  start: string;
-  end: string;
+  /** Saatli planlarda "SS:DD"; gün içinde planlarında yok. */
+  start?: string;
+  end?: string;
   title: string;
   category: string;
   done?: boolean;
+  link?: PlanLink;
+  target?: PlanTarget;
 };
 
 export type DayPlanData = { wake: string; sleep: string; activities: PlanBlock[] };
@@ -20,12 +43,15 @@ export const DEFAULT_WAKE = "07:00";
 export const DEFAULT_SLEEP = "23:00";
 const MINUTES_PER_DAY = 24 * 60;
 
+const targetUnitLabels: Record<PlanTargetUnit, string> = { pages: "sayfa", questions: "soru", words: "kelime" };
+
 export function createEmptyDayPlan(): DayPlanData {
   return { wake: DEFAULT_WAKE, sleep: DEFAULT_SLEEP, activities: [] };
 }
 
 /** "SS:DD" → dakika; geçersizse null. */
-export function parseClock(value: string): number | null {
+export function parseClock(value: string | undefined): number | null {
+  if (!value) return null;
   const match = /^(\d{2}):(\d{2})$/.exec(value);
   if (!match) return null;
   const hours = Number(match[1]);
@@ -57,6 +83,15 @@ export function formatDurationCompact(totalMinutes: number): string {
   return `${Number.isInteger(hours) ? hours : hours.toFixed(1).replace(".", ",")} sa`;
 }
 
+/** "20 sayfa", "40 soru". */
+export function formatTarget(target: PlanTarget): string {
+  return `${target.value} ${targetUnitLabels[target.unit]}`;
+}
+
+export function isTimed(block: Pick<PlanBlock, "start" | "end">): boolean {
+  return parseClock(block.start) !== null && parseClock(block.end) !== null;
+}
+
 export function getBlockMinutes(block: Pick<PlanBlock, "start" | "end">): number {
   const start = parseClock(block.start);
   const end = parseClock(block.end);
@@ -64,15 +99,17 @@ export function getBlockMinutes(block: Pick<PlanBlock, "start" | "end">): number
   return Math.max(0, end - start);
 }
 
+/** Saatli planlar başlangıca göre; gün içinde planları en sonda, eklenme sırasıyla. */
 export function sortBlocks(blocks: readonly PlanBlock[]): PlanBlock[] {
-  return [...blocks].sort((first, second) => (parseClock(first.start) ?? 0) - (parseClock(second.start) ?? 0));
+  const position = (block: PlanBlock) => parseClock(block.start) ?? MINUTES_PER_DAY;
+  return [...blocks].sort((first, second) => position(first) - position(second));
 }
 
 export function getPlannedMinutes(blocks: readonly PlanBlock[]): number {
   return blocks.reduce((sum, block) => sum + getBlockMinutes(block), 0);
 }
 
-/** [start, end) aralığıyla çakışan ilk blok. Düzenlenen blok `ignoreId` ile hariç tutulur. */
+/** [start, end) aralığıyla çakışan ilk saatli plan. Düzenlenen plan `ignoreId` ile hariç tutulur. */
 export function findOverlappingBlock(
   blocks: readonly PlanBlock[],
   start: number,
@@ -88,22 +125,29 @@ export function findOverlappingBlock(
   });
 }
 
-/** Şu an süren blok ve ondan sonraki ilk tamamlanmamış blok. */
+/**
+ * Şu an süren saatli plan, ondan sonraki ilk tamamlanmamış saatli plan ve
+ * tamamlanmamış ilk "gün içinde" planı.
+ */
 export function getCurrentAndNextBlock(
   blocks: readonly PlanBlock[],
   nowMinutes: number
-): { current?: PlanBlock; next?: PlanBlock } {
+): { current?: PlanBlock; next?: PlanBlock; anytime?: PlanBlock } {
   const sorted = sortBlocks(blocks);
   const current = sorted.find(block => {
-    const start = parseClock(block.start) ?? 0;
-    const end = parseClock(block.end) ?? 0;
-    return !block.done && start <= nowMinutes && nowMinutes < end;
+    const start = parseClock(block.start);
+    const end = parseClock(block.end);
+    return !block.done && start !== null && end !== null && start <= nowMinutes && nowMinutes < end;
   });
-  const next = sorted.find(block => !block.done && (parseClock(block.start) ?? 0) > nowMinutes);
-  return { current, next };
+  const next = sorted.find(block => {
+    const start = parseClock(block.start);
+    return !block.done && start !== null && start > nowMinutes;
+  });
+  const anytime = sorted.find(block => !block.done && !isTimed(block));
+  return { current, next, anytime };
 }
 
-/** Uyanış–yatış aralığında, bloklar arasındaki `minMinutes` ve üzeri boşluklar. */
+/** Uyanış–yatış aralığında, saatli planlar arasındaki `minMinutes` ve üzeri boşluklar. */
 export function findFreeGaps(plan: DayPlanData, minMinutes = 30): PlanGap[] {
   const dayStart = parseClock(plan.wake) ?? parseClock(DEFAULT_WAKE) ?? 0;
   const dayEnd = parseClock(plan.sleep) ?? parseClock(DEFAULT_SLEEP) ?? MINUTES_PER_DAY - 1;
@@ -121,8 +165,8 @@ export function findFreeGaps(plan: DayPlanData, minMinutes = 30): PlanGap[] {
 }
 
 /**
- * Yeni blok için önerilen başlangıç: şimdiden (veya uyanıştan) sonraki ilk çeyrek saat;
- * mevcut bir blokla çakışıyorsa o bloğun bitişine kaydırılır.
+ * Yeni plan için önerilen başlangıç: şimdiden (veya uyanıştan) sonraki ilk çeyrek saat;
+ * mevcut bir planla çakışıyorsa o planın bitişine kaydırılır.
  */
 export function suggestBlockStart(plan: DayPlanData, nowMinutes: number, durationMinutes = 30): number {
   const dayStart = parseClock(plan.wake) ?? 0;
@@ -159,6 +203,30 @@ export function getWeekDateKeys(dateKey: string): string[] {
   return Array.from({ length: 7 }, (_, index) => addDaysToKey(monday, index));
 }
 
+const linkModules: readonly PlanLink["module"][] = ["library", "exams", "sports", "language"];
+const targetUnits: readonly PlanTargetUnit[] = ["pages", "questions", "words"];
+
+function normalizeLink(value: unknown): PlanLink | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const link = value as Record<string, unknown>;
+  if (!linkModules.includes(link.module as PlanLink["module"])) return undefined;
+  if (typeof link.refId !== "string" || typeof link.label !== "string") return undefined;
+  return {
+    module: link.module as PlanLink["module"],
+    refId: link.refId,
+    label: link.label,
+    ...(typeof link.examType === "string" ? { examType: link.examType } : {}),
+  };
+}
+
+function normalizeTarget(value: unknown): PlanTarget | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const target = value as Record<string, unknown>;
+  if (!targetUnits.includes(target.unit as PlanTargetUnit)) return undefined;
+  if (typeof target.value !== "number" || !Number.isFinite(target.value) || target.value <= 0) return undefined;
+  return { unit: target.unit as PlanTargetUnit, value: Math.round(target.value) };
+}
+
 /** Depodan okunan bilinmeyen değeri güvenle DayPlanData'ya çevirir. */
 export function normalizeDayPlan(value: unknown): DayPlanData {
   if (!value || typeof value !== "object") return createEmptyDayPlan();
@@ -170,16 +238,22 @@ export function normalizeDayPlan(value: unknown): DayPlanData {
         if (!item || typeof item !== "object") return [];
         const block = item as Record<string, unknown>;
         if (typeof block.id !== "string" || typeof block.title !== "string") return [];
-        if (typeof block.start !== "string" || typeof block.end !== "string") return [];
-        if (parseClock(block.start) === null || parseClock(block.end) === null) return [];
+        const start = typeof block.start === "string" ? block.start : undefined;
+        const end = typeof block.end === "string" ? block.end : undefined;
+        const timed = parseClock(start) !== null && parseClock(end) !== null;
+        // Yarım veya bozuk saat bilgisi olan kayıt atılır; hiç saat yoksa "gün içinde" planıdır.
+        if (!timed && (start !== undefined || end !== undefined)) return [];
+        const link = normalizeLink(block.link);
+        const target = normalizeTarget(block.target);
         return [
           {
             id: block.id,
-            start: block.start,
-            end: block.end,
+            ...(timed ? { start, end } : {}),
             title: block.title,
             category: typeof block.category === "string" ? block.category : "Genel",
             done: block.done === true,
+            ...(link ? { link } : {}),
+            ...(target ? { target } : {}),
           },
         ];
       })

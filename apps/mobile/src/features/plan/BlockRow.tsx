@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { formatDuration, getBlockMinutes, type PlanBlock } from "@personalhub/shared";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { formatDuration, formatTarget, getBlockMinutes, isTimed, type PlanBlock } from "@personalhub/shared";
+import { IconButton } from "@/components/ui/IconButton";
 import { mobileTheme } from "@/theme";
 
 type BlockRowProps = {
@@ -8,11 +10,44 @@ type BlockRowProps = {
   isCurrent?: boolean;
   onToggleDone: () => void;
   onPress?: () => void;
+  /** Verilirse sağda çöp kutusu çıkar; silme satır içinde onaylanır. */
+  onDelete?: () => void;
 };
 
-/** Plan bloğu satırı: solda tek dokunuşla tamamla, satıra dokununca düzenle. */
-export function BlockRow({ block, isCurrent = false, onToggleDone, onPress }: BlockRowProps) {
+/** Plan satırı: solda tek dokunuşla tamamla, ortaya dokununca düzenle, sağdaki çöp kutusuyla onaylı sil. */
+export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDelete }: BlockRowProps) {
+  const [confirming, setConfirming] = useState(false);
   const done = block.done === true;
+
+  if (confirming && onDelete) {
+    return (
+      <View style={[styles.row, styles.confirmRow]} accessibilityLiveRegion="polite">
+        <Ionicons name="trash-outline" size={20} color={mobileTheme.colors.danger} style={styles.confirmIcon} />
+        <Text numberOfLines={2} style={styles.confirmText}>
+          “{block.title}” silinsin mi?
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setConfirming(false)}
+          style={({ pressed }) => [styles.confirmButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.cancelText}>Vazgeç</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${block.title} planını sil`}
+          onPress={() => {
+            onDelete();
+            AccessibilityInfo.announceForAccessibility(`${block.title} silindi`);
+          }}
+          style={({ pressed }) => [styles.confirmButton, styles.deleteButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.deleteText}>Sil</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.row, isCurrent && styles.current]}>
       <Pressable
@@ -28,7 +63,7 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress }: Bl
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityHint="Bloğu düzenle"
+        accessibilityHint="Planı düzenle"
         disabled={!onPress}
         onPress={onPress}
         style={({ pressed }) => [styles.body, pressed && styles.pressed]}
@@ -38,7 +73,7 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress }: Bl
             {block.title}
           </Text>
           <Text numberOfLines={1} style={styles.meta}>
-            {block.start}–{block.end} · {formatDuration(getBlockMinutes(block))} · {block.category}
+            {describeBlock(block)}
           </Text>
         </View>
         {isCurrent ? (
@@ -47,8 +82,28 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress }: Bl
           </View>
         ) : null}
       </Pressable>
+      {onDelete ? (
+        <IconButton
+          icon="trash-outline"
+          label={`${block.title} planını sil`}
+          variant="plain"
+          onPress={() => setConfirming(true)}
+        />
+      ) : (
+        <View style={styles.endSpacer} />
+      )}
     </View>
   );
+}
+
+/** "09:00–09:45 · 45 dk · Kitaplar" ya da "Gün içinde · 20 sayfa · Kitaplar". */
+export function describeBlock(block: PlanBlock): string {
+  const parts = isTimed(block)
+    ? [`${block.start}–${block.end}`, formatDuration(getBlockMinutes(block))]
+    : ["Gün içinde"];
+  if (block.target) parts.push(formatTarget(block.target));
+  parts.push(block.category);
+  return parts.join(" · ");
 }
 
 const styles = StyleSheet.create({
@@ -56,7 +111,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
     flexDirection: "row",
     alignItems: "center",
-    paddingRight: 12,
+    paddingRight: 4,
     borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
@@ -87,4 +142,26 @@ const styles = StyleSheet.create({
     backgroundColor: mobileTheme.colors.primaryDeep,
   },
   badgeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.onPrimary },
+  endSpacer: { width: 8 },
+  confirmRow: {
+    gap: 8,
+    paddingLeft: 16,
+    paddingRight: 8,
+    borderColor: mobileTheme.colors.danger,
+    backgroundColor: mobileTheme.colors.dangerSoft,
+  },
+  confirmIcon: { marginRight: 2 },
+  confirmText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  confirmButton: {
+    minHeight: mobileTheme.touchTarget.min,
+    minWidth: 64,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  deleteButton: { backgroundColor: mobileTheme.colors.danger },
+  cancelText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  deleteText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
 });

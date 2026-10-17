@@ -26,8 +26,8 @@ export function statusLabel(status: number): string {
   }
 }
 
-export function useLibrarySummary() {
-  return useQuery({ queryKey: libraryKeys.summary, queryFn: async () => (await mobileApi.getLibrarySummary()).data });
+export function useLibrarySummary(enabled = true) {
+  return useQuery({ queryKey: libraryKeys.summary, queryFn: async () => (await mobileApi.getLibrarySummary()).data, enabled });
 }
 
 export function useRecordReading() {

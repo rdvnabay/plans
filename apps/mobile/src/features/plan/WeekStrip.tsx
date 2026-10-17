@@ -41,7 +41,7 @@ export function WeekStrip({ selectedKey, todayKey, plans, onSelect }: WeekStripP
               key={dateKey}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${date.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}${isToday ? ", bugün" : ""}, ${blockCount} blok`}
+              accessibilityLabel={`${date.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}${isToday ? ", bugün" : ""}, ${blockCount} plan`}
               onPress={() => onSelect(dateKey)}
               style={[styles.day, selected && styles.daySelected, isToday && !selected && styles.dayToday]}
             >
