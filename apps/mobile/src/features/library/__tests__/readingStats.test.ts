@@ -1,6 +1,6 @@
 import type { BookDetailDto, ReadingSessionDto } from "@personalhub/api-client";
 import { parseLibraryPreferences } from "@/features/library/libraryPreferences";
-import { describeWeekChange, finishedInYear, weeklyReading } from "@/features/library/readingStats";
+import { dailyTarget, describeGoalStatus, describeWeekChange, finishedInYear, goalStatus, rollingWeeks, weeklyReading } from "@/features/library/readingStats";
 
 const session = (day: number, pages: number): ReadingSessionDto => ({
   id: `s${day}-${pages}`,
@@ -49,6 +49,36 @@ describe("describeWeekChange", () => {
     expect(describeWeekChange({ pages: 30, days: 1, previousPages: 50 })).toBe("Önceki haftadan 20 sayfa az; kısa bir okumayla yakalayabilirsin.");
     expect(describeWeekChange({ pages: 40, days: 2, previousPages: 0 })).toBe("Önceki hafta kayıt yoktu; güzel bir başlangıç.");
     expect(describeWeekChange({ pages: 0, days: 0, previousPages: 0 })).toBeNull();
+  });
+});
+
+describe("goalStatus", () => {
+  it("hedefin altında, tam ve üstünde durumlarını ve farkı verir", () => {
+    expect(goalStatus(84, 150)).toEqual({ kind: "below", diff: 66 });
+    expect(goalStatus(150, 150)).toEqual({ kind: "met", diff: 0 });
+    expect(goalStatus(170, 150)).toEqual({ kind: "above", diff: 20 });
+    expect(describeGoalStatus(goalStatus(84, 150))).toBe("Hedefin 66 sayfa altında");
+    expect(describeGoalStatus(goalStatus(150, 150))).toBe("Hedefe tam ulaştın");
+    expect(describeGoalStatus(goalStatus(170, 150))).toBe("Hedefin 20 sayfa üstünde");
+  });
+});
+
+describe("dailyTarget", () => {
+  it("haftalık hedefi güne böler, en az 1 sayfa", () => {
+    expect(dailyTarget(150)).toBe(21);
+    expect(dailyTarget(70)).toBe(10);
+    expect(dailyTarget(3)).toBe(1);
+  });
+});
+
+describe("rollingWeeks", () => {
+  it("bugünle biten 7 günlük dönemlere böler (en yeni başta)", () => {
+    const books = [book(2, [session(17, 30), session(11, 20), session(10, 50), session(3, 15), session(1, 99)])];
+    expect(rollingWeeks(books, "2026-10-17", 3)).toEqual([
+      { start: "2026-10-11", end: "2026-10-17", pages: 50 },
+      { start: "2026-10-04", end: "2026-10-10", pages: 50 },
+      { start: "2026-09-27", end: "2026-10-03", pages: 114 },
+    ]);
   });
 });
 

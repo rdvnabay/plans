@@ -3,7 +3,7 @@ import type {
   CreateMockExamInput, CreateVocabularyCardPayload, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto, MockExamDto,
   ExamAnalyticsResponse, LanguageProfileDto, LibrarySummaryDto, PrayerTrackingDayDto, QuranReadingProgressDayDto, QuranReadingProgressDto, QuranReadingStartDto,
   RecordQuranReadingPayload, RecordReadingSessionPayload,
-  SportsAnalyticsResponse, SportsCalendarResponse, SportsSummaryDto, UpsertPrayerTrackingPayload,
+  SportsAnalyticsResponse, SportsCalendarResponse, SportSessionDto, SportsSummaryDto, UpsertPrayerTrackingPayload,
   UserModulesResponse, VocabularyCardDto,
 } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
@@ -127,8 +127,11 @@ export const mobileApi = {
   getSportsAnalytics(timeframe: "daily" | "weekly" | "monthly" | "yearly"): Promise<{ data: SportsAnalyticsResponse }> {
     return request(`/api/v1/sports/analytics?timeframe=${timeframe}`);
   },
-  recordSportSession(payload: CreateSportSessionPayload): Promise<{ data: unknown }> {
+  recordSportSession(payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
     return request("/api/v1/sports/sessions", { method: "POST", body: JSON.stringify(payload) });
+  },
+  deleteSportSession(sessionId: string): Promise<unknown> {
+    return request(`/api/v1/sports/sessions/${sessionId}`, { method: "DELETE" });
   },
   getLanguageProfiles(): Promise<{ data: LanguageProfileDto[] }> { return request("/api/v1/languages/profiles"); },
   createLanguageProfile(payload: CreateLanguageProfilePayload): Promise<{ data: LanguageProfileDto }> {

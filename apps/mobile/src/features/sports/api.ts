@@ -1,7 +1,9 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreateSportSessionPayload } from "@personalhub/api-client";
 import { mobileApi } from "@/api/client";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules/shared";
+import type { SportPlan } from "@/features/sports/sportsStats";
 
 export const sportsKeys = {
   all: ["sports"] as const,
@@ -34,7 +36,72 @@ export function useSportsAnalytics(period: StatsPeriod, enabled: boolean) {
 export function useRecordSportSession() {
   const refresh = useRefreshAfterSave();
   return useMutation({
-    mutationFn: (payload: CreateSportSessionPayload) => mobileApi.recordSportSession(payload),
+    mutationFn: async (payload: CreateSportSessionPayload) => (await mobileApi.recordSportSession(payload)).data,
     onSuccess: () => refresh([sportsKeys.all]),
+  });
+}
+
+/** "Geri al" için kaydı siler. */
+export function useDeleteSportSession() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: (sessionId: string) => mobileApi.deleteSportSession(sessionId),
+    onSuccess: () => refresh([sportsKeys.all]),
+  });
+}
+
+// ─── Cihazda tutulan tercihler: haftalık hareket hedefi ve haftalık program ─────────────
+
+const preferencesKey = "personalhub.mobile.sports.v1";
+export const sportsPreferencesKey = ["sports-preferences"] as const;
+
+export type SportsPreferences = { weeklyMinutesGoal: number | null; plans: SportPlan[] };
+
+const emptyPreferences: SportsPreferences = { weeklyMinutesGoal: null, plans: [] };
+
+function parsePlan(value: unknown): SportPlan | null {
+  if (!value || typeof value !== "object") return null;
+  const { id, branch, weekdays, minutes } = value as Record<string, unknown>;
+  if (typeof id !== "string" || typeof branch !== "string" || !branch.trim() || !Array.isArray(weekdays)) return null;
+  const days = [...new Set(weekdays.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b);
+  if (days.length === 0) return null;
+  return { id, branch, weekdays: days, minutes: typeof minutes === "number" && minutes > 0 ? Math.round(minutes) : null };
+}
+
+export function parseSportsPreferences(raw: string | null): SportsPreferences {
+  try {
+    if (!raw) return emptyPreferences;
+    const parsed = JSON.parse(raw) as { weeklyMinutesGoal?: unknown; plans?: unknown };
+    const goal = parsed.weeklyMinutesGoal;
+    return {
+      weeklyMinutesGoal: typeof goal === "number" && Number.isFinite(goal) && goal > 0 ? Math.round(goal) : null,
+      plans: Array.isArray(parsed.plans) ? parsed.plans.map(parsePlan).filter((plan): plan is SportPlan => plan !== null) : [],
+    };
+  } catch {
+    return emptyPreferences;
+  }
+}
+
+export function useSportsPreferences() {
+  return useQuery({
+    queryKey: sportsPreferencesKey,
+    queryFn: async () => parseSportsPreferences(await AsyncStorage.getItem(preferencesKey)),
+    staleTime: Infinity,
+  });
+}
+
+export function useUpdateSportsPreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (next: SportsPreferences) => AsyncStorage.setItem(preferencesKey, JSON.stringify(next)),
+    onMutate: async (next: SportsPreferences) => {
+      await queryClient.cancelQueries({ queryKey: sportsPreferencesKey });
+      const previous = queryClient.getQueryData<SportsPreferences>(sportsPreferencesKey);
+      queryClient.setQueryData(sportsPreferencesKey, next);
+      return { previous };
+    },
+    onError: (_error, _next, context) => {
+      if (context?.previous) queryClient.setQueryData(sportsPreferencesKey, context.previous);
+    },
   });
 }
