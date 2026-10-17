@@ -9,6 +9,8 @@ using PersonalHub.Application.Modules.Language.GetProfiles;
 using PersonalHub.Application.Modules.Language.RecordSession;
 using PersonalHub.Application.Modules.Language.ReviewCard;
 using PersonalHub.Application.Modules.Language.UpdateCard;
+using PersonalHub.Application.Modules.Language.DeleteProfile;
+using PersonalHub.Application.Modules.Language.UpdateProfile;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
@@ -35,6 +37,29 @@ public class LanguagesController : ControllerBase
     {
         var profiles = await handler.HandleAsync(new GetLanguageProfilesQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = profiles });
+    }
+
+    [HttpPut("profiles/{code}")]
+    public async Task<IActionResult> UpdateProfile(
+        string code,
+        [FromBody] UpdateLanguageProfileRequest request,
+        [FromServices] UpdateLanguageProfileCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
+    {
+        var updated = await handler.HandleAsync(new UpdateLanguageProfileCommand(currentUser.Id, code, request), cancellationToken);
+        return Ok(new { data = updated });
+    }
+
+    [HttpDelete("profiles/{code}")]
+    public async Task<IActionResult> DeleteProfile(
+        string code,
+        [FromServices] DeleteLanguageProfileCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new DeleteLanguageProfileCommand(currentUser.Id, code), cancellationToken);
+        return NoContent();
     }
 
     [HttpGet("{code}/cards")]
@@ -106,7 +131,7 @@ public class LanguagesController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(new RecordLanguageSessionCommand(currentUser.Id, code, request), cancellationToken);
-        return Ok(new { message = "Session recorded successfully" });
+        var id = await handler.HandleAsync(new RecordLanguageSessionCommand(currentUser.Id, code, request), cancellationToken);
+        return Ok(new { message = "Session recorded successfully", data = new { id } });
     }
 }

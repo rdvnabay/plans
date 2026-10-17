@@ -28,9 +28,9 @@ describe("QuranSection", () => {
   it("hatim durumunu ve şu anki cüzü gösterir", async () => {
     await render(<QuranSection />, { wrapper: Providers });
 
-    expect(await screen.findByText("1 / 30 cüz")).toBeOnTheScreen();
-    expect(screen.getByText("2. Cüz")).toBeOnTheScreen();
-    expect(screen.getByText("Sayfa 22 – 41 · %45")).toBeOnTheScreen();
+    expect(await screen.findByText("2. cüz · s. 22–41")).toBeOnTheScreen();
+    expect(screen.getByText("1. hatim · 1/30 cüz · 30/604 sayfa")).toBeOnTheScreen();
+    expect(screen.getByLabelText("2. cüz ilerlemesi yüzde 45")).toBeOnTheScreen();
   });
 
   it("seçilen son sayfayı bugünün kaydı olarak gönderir", async () => {

@@ -275,7 +275,7 @@ function TextAction({ label, onPress }: { label: string; onPress: () => void }) 
 function planTitle(kind: PlanKind, link: PlanLink): string {
   if (kind === "library") return `Kitap: ${link.label}`;
   if (kind === "exams") return `${link.label} çalışması`;
-  if (kind === "language") return `${link.label} kelime tekrarı`;
+  if (kind === "language") return `${link.label} pratiği`;
   return link.label;
 }
 

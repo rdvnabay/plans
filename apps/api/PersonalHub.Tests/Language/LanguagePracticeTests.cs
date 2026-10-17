@@ -1,0 +1,74 @@
+using PersonalHub.Application.Modules.Language.Contracts;
+using PersonalHub.Application.Modules.Language.RecordSession;
+using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
+using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Enums;
+using PersonalHub.Infrastructure.Repositories;
+
+namespace PersonalHub.Tests.Language;
+
+public sealed class LanguagePracticeTests
+{
+    private const string UserId = "language-user";
+
+    [Fact]
+    public async Task RecordReturnsIdAndUsesSessionDate()
+    {
+        var repository = new InMemoryStudySessionRepository();
+        var handler = new RecordLanguageSessionCommandHandler(repository);
+        var yesterday = new DateTimeOffset(2026, 10, 16, 9, 0, 0, TimeSpan.FromHours(3));
+
+        var id = await handler.HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(25, "listening", "podcast", yesterday)));
+
+        var session = await repository.GetByIdAsync(id, UserId);
+        Assert.NotNull(session);
+        Assert.Equal(ModuleType.Language, session!.ModuleType);
+        Assert.Equal("EN - listening", session.SubjectName);
+        Assert.Equal(yesterday.UtcDateTime, session.CreatedAt);
+    }
+
+    [Fact]
+    public async Task RecordWithoutDateUsesNow()
+    {
+        var repository = new InMemoryStudySessionRepository();
+        var before = DateTime.UtcNow.AddSeconds(-1);
+
+        var id = await new RecordLanguageSessionCommandHandler(repository)
+            .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(10, "reading", null)));
+
+        Assert.True((await repository.GetByIdAsync(id, UserId))!.CreatedAt >= before);
+    }
+
+    [Fact]
+    public void ValidatorRejectsFutureDate()
+    {
+        var validator = new RecordLanguageSessionRequestValidator();
+
+        Assert.False(validator.Validate(new RecordLanguageSessionRequest(10, "speaking", null, DateTimeOffset.UtcNow.AddDays(3))).IsValid);
+        Assert.True(validator.Validate(new RecordLanguageSessionRequest(10, "speaking", null, DateTimeOffset.UtcNow.AddDays(-2))).IsValid);
+        Assert.True(validator.Validate(new RecordLanguageSessionRequest(10, "speaking", null)).IsValid);
+    }
+
+    [Fact]
+    public async Task LanguageSessionCanBeDeletedForUndo()
+    {
+        var repository = new InMemoryStudySessionRepository();
+        var id = await new RecordLanguageSessionCommandHandler(repository)
+            .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(15, "writing", null)));
+
+        await new DeleteStudySessionCommandHandler(repository).HandleAsync(new DeleteStudySessionCommand(UserId, id));
+
+        Assert.Null(await repository.GetByIdAsync(id, UserId));
+    }
+
+    [Fact]
+    public async Task SportsSessionStillCannotBeDeletedHere()
+    {
+        var repository = new InMemoryStudySessionRepository();
+        var session = new StudySession { UserId = UserId, ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 30 };
+        await repository.AddAsync(session);
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id)));
+        Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));
+    }
+}

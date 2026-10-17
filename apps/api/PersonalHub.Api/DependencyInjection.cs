@@ -45,6 +45,8 @@ using PersonalHub.Application.Modules.Language.GetProfiles;
 using PersonalHub.Application.Modules.Language.RecordSession;
 using PersonalHub.Application.Modules.Language.ReviewCard;
 using PersonalHub.Application.Modules.Language.UpdateCard;
+using PersonalHub.Application.Modules.Language.DeleteProfile;
+using PersonalHub.Application.Modules.Language.UpdateProfile;
 using PersonalHub.Application.Modules.Islam.Notes;
 using PersonalHub.Application.Modules.Islam.RecordSession;
 using PersonalHub.Application.Modules.Islam.Summary;
@@ -110,6 +112,8 @@ public static class DependencyInjection
         services.AddScoped<AddBookNoteCommandHandler>();
         services.AddScoped<GetLanguageProfilesQueryHandler>();
         services.AddScoped<CreateLanguageProfileCommandHandler>();
+        services.AddScoped<UpdateLanguageProfileCommandHandler>();
+        services.AddScoped<DeleteLanguageProfileCommandHandler>();
         services.AddScoped<GetVocabularyCardsQueryHandler>();
         services.AddScoped<CreateVocabularyCardCommandHandler>();
         services.AddScoped<UpdateVocabularyCardCommandHandler>();

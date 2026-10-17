@@ -10,7 +10,7 @@ import {
   QURAN_TOTAL_PAGES,
   toDateKey,
 } from "@personalhub/shared";
-import { MonthlyCalendar } from "@/components/MonthlyCalendar";
+import { WeekBars } from "@/components/WeekBars";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -18,8 +18,6 @@ import { IconButton } from "@/components/ui/IconButton";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getMutationError, QueryState } from "@/components/ui/QueryState";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import {
   useDeleteQuranReading,
@@ -28,20 +26,19 @@ import {
   useQuranStart,
   useRecordQuranReading,
 } from "@/features/islam/quranApi";
-import { formatDayTitle, monthRange } from "@/features/modules/shared";
+import { weekStartOf, weekTitle } from "@/features/islam/prayerStats";
+import { formatDayTitle } from "@/features/modules/shared";
 import { mobileTheme } from "@/theme";
 
 /** Kur'an hatim takibi: genel durum, şu anki cüz, günlük sayfa kaydı, cüz haritası ve okuma takvimi. */
 export function QuranSection() {
   const todayKey = toDateKey(new Date());
   const [selectedDate, setSelectedDate] = useState(todayKey);
-  const month = (() => {
-    const date = fromDateKey(selectedDate);
-    return new Date(date.getFullYear(), date.getMonth(), 1, 12);
-  })();
-  const { from, to } = monthRange(month);
+  // Hafta seçili günden türetilir: gün değişince hafta da onu izler.
+  const weekStart = weekStartOf(selectedDate);
+  const thisWeek = weekStartOf(todayKey);
   const progress = useQuranProgress();
-  const monthReadings = useQuranReadings(from, to);
+  const weekReadings = useQuranReadings(weekStart, addDaysToKey(weekStart, 6));
   const recentReadings = useQuranReadings(addDaysToKey(todayKey, -29), todayKey);
 
   return (
@@ -52,54 +49,69 @@ export function QuranSection() {
         const currentJuz = data.currentJuzNumber;
         const currentRange = getJuzRange(currentJuz);
         const estimate = estimateDaysToFinish(recentReadings.data ?? [], lastPage, todayKey);
-        const monthEntries = monthReadings.data ?? [];
-        const calendarValues = Object.fromEntries(
-          monthEntries.map(entry => [entry.date.slice(0, 10), getPagesRead(entry)])
-        );
-        const selectedEntry = monthEntries.find(entry => entry.date.slice(0, 10) === selectedDate);
+        const weekEntries = weekReadings.data ?? [];
+        const pagesByDay = new Map(weekEntries.map(entry => [entry.date.slice(0, 10), getPagesRead(entry)]));
+        const selectedEntry = weekEntries.find(entry => entry.date.slice(0, 10) === selectedDate);
+        const weekDays = Array.from({ length: 7 }, (_, index) => {
+          const key = addDaysToKey(weekStart, index);
+          const pages = pagesByDay.get(key) ?? 0;
+          return {
+            key,
+            label: fromDateKey(key).toLocaleDateString("tr-TR", { weekday: "short" }),
+            value: pages,
+            isFuture: key > todayKey,
+            accessibilityLabel: `${formatDayTitle(key)}: ${pages ? `${pages} sayfa` : "okuma yok"}`,
+          };
+        });
+        const weekPages = weekDays.reduce((sum, item) => sum + item.value, 0);
+        const percent = Math.round((lastPage / QURAN_TOTAL_PAGES) * 100);
 
         return (
           <>
+            {/* Tek özet kartı: hatim yüzdesi + şu anki cüz (Kitaplar'daki okuma kartı gibi). */}
             <Card>
               <View style={styles.overview}>
-                <Text style={styles.bigNumber}>%{Math.round((lastPage / QURAN_TOTAL_PAGES) * 100)}</Text>
+                <Text style={styles.bigNumber}>%{percent}</Text>
                 <View style={styles.overviewCopy}>
-                  <Text style={styles.overviewTitle}>{completedJuz.size} / 30 cüz</Text>
+                  <Text style={styles.overviewTitle}>
+                    {currentJuz > 0 && currentRange ? `${currentJuz}. cüz · s. ${currentRange.start}–${currentRange.end}` : "Okumaya başla"}
+                  </Text>
                   <Text style={styles.muted}>
-                    {data.currentKhatmNumber}. hatim · {data.completedKhatms} hatim tamamlandı
+                    {data.currentKhatmNumber}. hatim · {completedJuz.size}/30 cüz · {lastPage}/{QURAN_TOTAL_PAGES} sayfa
+                    {estimate !== null ? ` · ~${estimate} günde biter` : ""}
+                    {data.completedKhatms ? ` · ${data.completedKhatms} hatim tamam` : ""}
                   </Text>
                 </View>
               </View>
-              <ProgressBar
-                value={lastPage / QURAN_TOTAL_PAGES}
-                label={`Hatmin yüzde ${Math.round((lastPage / QURAN_TOTAL_PAGES) * 100)}'i tamamlandı`}
-              />
-              <StatRow>
-                <StatTile label="Bu hatimde" value={`${lastPage} / ${QURAN_TOTAL_PAGES}`} />
-                <StatTile label="Tahmini bitiş" value={estimate !== null ? `${estimate} gün` : "—"} />
-              </StatRow>
+              <ProgressBar value={lastPage / QURAN_TOTAL_PAGES} label={`Hatmin yüzde ${percent}'i tamamlandı`} />
+              {currentJuz > 0 && currentRange ? (
+                <ProgressBar
+                  value={getJuzProgress(currentJuz, lastPage)}
+                  color={mobileTheme.colors.accent}
+                  label={`${currentJuz}. cüz ilerlemesi yüzde ${Math.round(getJuzProgress(currentJuz, lastPage) * 100)}`}
+                />
+              ) : null}
             </Card>
 
-            <Card style={styles.currentCard}>
-              <Text style={styles.eyebrow}>ŞU AN OKUDUĞUN</Text>
-              <Text style={styles.currentTitle}>
-                {currentJuz > 0 && currentRange ? `${currentJuz}. Cüz` : "Okumaya başla"}
-              </Text>
-              {currentJuz > 0 && currentRange ? (
-                <>
-                  <Text style={styles.muted}>
-                    Sayfa {currentRange.start} – {currentRange.end} · %
-                    {Math.round(getJuzProgress(currentJuz, lastPage) * 100)}
-                  </Text>
-                  <ProgressBar
-                    value={getJuzProgress(currentJuz, lastPage)}
-                    color={mobileTheme.colors.accent}
-                    label={`${currentJuz}. cüz ilerlemesi`}
-                  />
-                </>
-              ) : (
-                <Text style={styles.muted}>İlk sayfa ilerlemeni aşağıdan kaydet.</Text>
-              )}
+            <Card>
+              <View style={styles.dayNav}>
+                <IconButton icon="chevron-back" label="Önceki hafta" variant="plain" onPress={() => setSelectedDate(addDaysToKey(weekStart, -7))} />
+                <View style={styles.dayTitleBox}>
+                  <Text style={styles.dayTitle}>{weekTitle(weekStart, todayKey)}</Text>
+                  <Text style={styles.muted}>{weekPages ? `${weekPages} sayfa okundu` : "Bu hafta okuma yok"}</Text>
+                </View>
+                <IconButton
+                  icon="chevron-forward"
+                  label="Sonraki hafta"
+                  variant="plain"
+                  disabled={weekStart >= thisWeek}
+                  onPress={() => {
+                    const next = addDaysToKey(weekStart, 7);
+                    setSelectedDate(next === thisWeek ? todayKey : next);
+                  }}
+                />
+              </View>
+              <WeekBars days={weekDays} maximum={Math.max(...weekDays.map(item => item.value), 1)} selected={selectedDate} onSelect={setSelectedDate} />
             </Card>
 
             <ReadingForm
@@ -110,17 +122,6 @@ export function QuranSection() {
               entry={selectedEntry}
               currentJuzEnd={currentRange && currentRange.end > lastPage ? currentRange.end : undefined}
             />
-
-            <SectionHeader title="Okuma takvimi" />
-            <MonthlyCalendar
-              month={month}
-              values={calendarValues}
-              selectedDate={selectedDate}
-              onSelect={date => date <= todayKey && setSelectedDate(date)}
-              onMonthChange={next => setSelectedDate(toDateKey(next) > todayKey ? todayKey : toDateKey(next))}
-              valueLabel="sayfa"
-            />
-            <Text style={styles.muted}>Bir güne dokununca o günün kaydı yukarıda açılır.</Text>
           </>
         );
       }}
@@ -169,26 +170,10 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
 
   return (
     <Card>
-      <View style={styles.dayNav}>
-        <IconButton
-          icon="chevron-back"
-          label="Önceki gün"
-          variant="plain"
-          onPress={() => onChangeDate(addDaysToKey(date, -1))}
-        />
-        <View style={styles.dayTitleBox}>
-          <Text style={[styles.dayTitle, !isToday && styles.capitalize]}>
-            {isToday ? "Bugünkü okuma" : formatDayTitle(date)}
-          </Text>
-          {!isToday ? <Chip label="Bugüne dön" onPress={() => onChangeDate(todayKey)} /> : null}
-        </View>
-        <IconButton
-          icon="chevron-forward"
-          label="Sonraki gün"
-          variant="plain"
-          disabled={isToday}
-          onPress={() => onChangeDate(addDaysToKey(date, 1))}
-        />
+      {/* Gün, üstteki haftalık sütunlardan seçilir; burada yalnız başlık ve bugüne dönüş. */}
+      <View style={styles.formHeader}>
+        <Text style={[styles.dayTitle, !isToday && styles.capitalize]}>{isToday ? "Bugünkü okuma" : formatDayTitle(date)}</Text>
+        {!isToday ? <Chip label="Bugüne dön" onPress={() => onChangeDate(todayKey)} /> : null}
       </View>
 
       {start.isPending && !entry ? (
@@ -269,9 +254,6 @@ const styles = StyleSheet.create({
   overviewCopy: { flex: 1, gap: 2 },
   overviewTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  currentCard: { backgroundColor: mobileTheme.colors.accentSoft, borderColor: mobileTheme.colors.accent },
-  eyebrow: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep, letterSpacing: 1 },
-  currentTitle: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
   dayNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: -8 },
   dayTitleBox: { flex: 1, alignItems: "center", gap: 6 },
   dayTitle: {
@@ -280,6 +262,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   capitalize: { textTransform: "capitalize" },
+  formHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   summary: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "center" },
   confirmRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   confirmText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },

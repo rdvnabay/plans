@@ -1,10 +1,10 @@
 import type {
   BookDetailDto, BudgetEntryDto, CreateBookPayload, UpdateBookPayload, BudgetEntryPayload, CreateLanguageProfilePayload, CreateSportSessionPayload,
-  CreateMockExamInput, CreateVocabularyCardPayload, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto, MockExamDto,
+  CreateMockExamInput, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto, MockExamDto,
   ExamAnalyticsResponse, LanguageProfileDto, LibrarySummaryDto, PrayerTrackingDayDto, QuranReadingProgressDayDto, QuranReadingProgressDto, QuranReadingStartDto,
   RecordQuranReadingPayload, RecordReadingSessionPayload,
   SportsAnalyticsResponse, SportsCalendarResponse, SportSessionDto, SportsSummaryDto, UpsertPrayerTrackingPayload,
-  UserModulesResponse, VocabularyCardDto,
+  UserModulesResponse,
 } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 
@@ -101,6 +101,7 @@ export const mobileApi = {
   }): Promise<{ data: StudySession }> {
     return request("/api/v1/sessions", { method: "POST", body: JSON.stringify(payload) });
   },
+  /** Sınav ve dil oturumunu siler (diğer modüllerin oturumları kendi uç noktalarından silinir). */
   deleteExamSession(id: string): Promise<void> {
     return request(`/api/v1/sessions/${id}`, { method: "DELETE" });
   },
@@ -137,18 +138,22 @@ export const mobileApi = {
   createLanguageProfile(payload: CreateLanguageProfilePayload): Promise<{ data: LanguageProfileDto }> {
     return request("/api/v1/languages/profiles", { method: "POST", body: JSON.stringify(payload) });
   },
-  getLanguageCards(languageCode: string): Promise<{ data: VocabularyCardDto[] }> {
-    return request(`/api/v1/languages/${encodeURIComponent(languageCode)}/cards?dueOnly=false`);
+  updateLanguageLevel(languageCode: string, currentLevel: string): Promise<unknown> {
+    return request(`/api/v1/languages/profiles/${encodeURIComponent(languageCode)}`, { method: "PUT", body: JSON.stringify({ currentLevel }) });
   },
-  createVocabularyCard(payload: CreateVocabularyCardPayload): Promise<{ data: VocabularyCardDto }> {
-    return request("/api/v1/languages/cards", { method: "POST", body: JSON.stringify(payload) });
+  deleteLanguageProfile(languageCode: string): Promise<void> {
+    return request(`/api/v1/languages/profiles/${encodeURIComponent(languageCode)}`, { method: "DELETE" });
   },
-  reviewVocabularyCard(cardId: string, result: number): Promise<{ data: VocabularyCardDto }> {
-    return request(`/api/v1/languages/cards/${cardId}/review`, { method: "POST", body: JSON.stringify({ result }) });
-  },
-  recordLanguageSession(languageCode: string, durationMinutes: number, activityType: string): Promise<unknown> {
+  recordLanguageSession(
+    languageCode: string,
+    durationMinutes: number,
+    activityType: string,
+    notes?: string,
+    sessionDate?: string
+  ): Promise<{ data?: { id: string } }> {
     return request(`/api/v1/languages/${encodeURIComponent(languageCode)}/sessions`, {
-      method: "POST", body: JSON.stringify({ durationMinutes, activityType }),
+      method: "POST",
+      body: JSON.stringify({ durationMinutes, activityType, ...(notes ? { notes } : {}), ...(sessionDate ? { sessionDate } : {}) }),
     });
   },
   getIslamSummary(): Promise<{ data: IslamSummaryDto }> { return request("/api/v1/islam/summary"); },

@@ -37,15 +37,26 @@ public class LanguageProfile
             LanguageCode = languageCode.Trim(),
             LanguageName = languageName.Trim(),
             Flag = string.IsNullOrWhiteSpace(flag) ? "🌐" : flag.Trim(),
-            CurrentLevel = string.IsNullOrWhiteSpace(currentLevel)
-                ? "A1"
-                : currentLevel.Trim().Equals("native", StringComparison.OrdinalIgnoreCase)
-                    ? "Native"
-                    : currentLevel.Trim().ToUpperInvariant(),
+            CurrentLevel = NormalizeLevel(currentLevel),
             CreatedAt = createdAt,
             UpdatedAt = createdAt
         };
     }
+
+    /// <summary>Seviye değişikliği (ör. A2 → B1); öğrenme ilerledikçe kullanıcı günceller.</summary>
+    public void ChangeLevel(string level, DateTime updatedAt)
+    {
+        if (string.IsNullOrWhiteSpace(level)) throw new ArgumentException("A level is required.", nameof(level));
+        CurrentLevel = NormalizeLevel(level);
+        UpdatedAt = updatedAt;
+    }
+
+    private static string NormalizeLevel(string? level) =>
+        string.IsNullOrWhiteSpace(level)
+            ? "A1"
+            : level.Trim().Equals("native", StringComparison.OrdinalIgnoreCase)
+                ? "Native"
+                : level.Trim().ToUpperInvariant();
 }
 
 public sealed class VocabularyCard

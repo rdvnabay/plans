@@ -33,6 +33,15 @@ public class SqlLanguageRepository : ILanguageRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<LanguageProfile?> GetOwnedProfileAsync(string userId, string languageCode, CancellationToken cancellationToken = default) =>
+        _context.LanguageProfiles.FirstOrDefaultAsync(profile => profile.UserId == userId && profile.LanguageCode == languageCode, cancellationToken);
+
+    public async Task DeleteProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default)
+    {
+        _context.LanguageProfiles.Remove(profile);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(string userId, string languageCode, CancellationToken cancellationToken = default)
     {
         return await _context.VocabularyCards.AsNoTracking()

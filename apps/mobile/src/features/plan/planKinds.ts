@@ -38,15 +38,8 @@ export const planKinds: readonly PlanKindMeta[] = [
     amountPresets: [20, 40, 60, 80],
   },
   { kind: "sports", label: "Spor", icon: "fitness-outline", module: "sports" },
-  {
-    kind: "language",
-    label: "Dil",
-    icon: "language-outline",
-    module: "language",
-    amountUnit: "words",
-    amountLabel: "Kelime",
-    amountPresets: [10, 20, 30],
-  },
+  // Dil pratiği süreyle planlanır (okuma, yazma, dinleme, konuşma); kelime hedefi yok.
+  { kind: "language", label: "Dil", icon: "language-outline", module: "language" },
 ];
 
 export function getKindMeta(kind: PlanKind): PlanKindMeta {
