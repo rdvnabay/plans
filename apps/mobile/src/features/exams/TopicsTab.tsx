@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import type { ExamProgressDto, ExamSubject } from "@personalhub/api-client";
 import {
   accuracyOf,
@@ -18,7 +18,7 @@ import { QueryState } from "@/components/ui/QueryState";
 import { useExamCurriculum, useExamSummary } from "@/features/exams/api";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { topicStatusColor } from "@/features/exams/topicStatus";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type TopicsTabProps = {
   examType: ExamKind;
@@ -230,7 +230,7 @@ function TopicRow({ name, caption, status, progress, onPress }: TopicRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   search: {
     minHeight: 52,
     flexDirection: "row",
@@ -273,4 +273,4 @@ const styles = StyleSheet.create({
   topicName: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   pressed: { opacity: 0.7 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

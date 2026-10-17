@@ -21,7 +21,7 @@ import {
   type QuickTemplate,
   type SportPlan,
 } from "@/features/sports/sportsStats";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const monthOf = (dateKey: string) => {
   const date = fromDateKey(dateKey);
@@ -247,7 +247,7 @@ export function SessionRow({ session, divided = false, planned = false }: { sess
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   nav: { flexDirection: "row", alignItems: "center", marginHorizontal: -8, marginTop: -4 },
   navCopy: { flex: 1, alignItems: "center", gap: 2 },
   navTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
@@ -293,4 +293,4 @@ const styles = StyleSheet.create({
   sessionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   sessionValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

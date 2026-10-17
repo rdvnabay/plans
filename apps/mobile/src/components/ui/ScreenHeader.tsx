@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { router } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ScreenHeaderProps = {
   title: string;
@@ -42,7 +42,7 @@ export function ScreenHeader({ title, eyebrow, subtitle, trailing, showBack = fa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 6 },
   back: { marginLeft: -12, marginBottom: -4 },
   row: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
@@ -54,4 +54,4 @@ const styles = StyleSheet.create({
   },
   title: { ...mobileTheme.type.title, color: mobileTheme.colors.text, letterSpacing: -0.5 },
   subtitle: { ...mobileTheme.type.body, color: mobileTheme.colors.textSecondary },
-});
+}));

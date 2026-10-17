@@ -1,4 +1,4 @@
-import { contrastRatio, nativeColors, type NativeColorScheme } from "@personalhub/ui-tokens/native";
+import { contrastRatio, nativeThemes, type NativeColorScheme } from "@personalhub/ui-tokens/native";
 
 type Pair = [keyof NativeColorScheme, keyof NativeColorScheme];
 
@@ -23,28 +23,23 @@ const textPairs: Pair[] = [
   ["danger", "dangerSoft"],
   ["warning", "surface"],
   ["success", "surface"],
-];
-
-// Bugün ekranındaki odak kartı açık temada koyu zemin kullanır; koyu tema karşılığı S1-6'da tasarlanacak.
-const lightOnlyPairs: Pair[] = [
+  // Koyu özet kartları (Spor, İslami gelişim, odak kartı) ve "Geri al" bildirimi primaryDeep zemin kullanır.
   ["accentSoft", "primaryDeep"],
-  ["primaryDeep", "accent"],
-  // "Geri al" bildirimi (UndoToast).
-  ["accent", "primaryDeep"],
+  ["onAccent", "accent"],
 ];
 
-describe.each(Object.entries(nativeColors))("%s tema kontrastı", (_scheme, palette) => {
+// Tüm temalar × açık/koyu: kullanıcı hangi temayı seçerse seçsin metinler okunur kalır.
+const schemes = Object.values(nativeThemes).flatMap(theme => [
+  [`${theme.name} açık`, theme.light] as const,
+  [`${theme.name} koyu`, theme.dark] as const,
+]);
+
+describe.each(schemes)("%s tema kontrastı", (_name, palette) => {
   it.each(textPairs)("%s / %s en az 4.5:1", (foreground, background) => {
     expect(contrastRatio(palette[foreground], palette[background])).toBeGreaterThanOrEqual(4.5);
   });
 
   it("odak halkası yüzeyden en az 3:1 ayrışır", () => {
     expect(contrastRatio(palette.focusRing, palette.surface)).toBeGreaterThanOrEqual(3);
-  });
-});
-
-describe("açık tema odak kartı", () => {
-  it.each(lightOnlyPairs)("%s / %s en az 4.5:1", (foreground, background) => {
-    expect(contrastRatio(nativeColors.light[foreground], nativeColors.light[background])).toBeGreaterThanOrEqual(4.5);
   });
 });

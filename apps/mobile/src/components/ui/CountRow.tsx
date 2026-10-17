@@ -1,6 +1,6 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type CountRowProps = {
   label: string;
@@ -42,7 +42,7 @@ export function CountRow({ label, value, onChange, accent, hint, max = 999 }: Co
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: {
     minHeight: 60,
     flexDirection: "row",
@@ -69,4 +69,4 @@ const styles = StyleSheet.create({
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
-});
+}));

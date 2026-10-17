@@ -1,23 +1,26 @@
 import type { ComponentProps } from "react";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBarScreenProvider } from "@/components/Screen";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
-import { mobileTheme } from "@/theme";
+import { useThemePreferences } from "@/state/ThemePreferences";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const tabIcons: Record<string, [IconName, IconName]> = {
   index: ["sunny", "sunny-outline"],
   plan: ["calendar", "calendar-outline"],
-  progress: ["stats-chart", "stats-chart-outline"],
+  activity: ["list", "list-outline"],
   areas: ["grid", "grid-outline"],
 };
 
-/** Alt gezinme: Bugün · Plan · (+) · İlerleme · Alanlar. Ortadaki düğme Hızlı ekle panelini açar. */
+/** Alt gezinme: Bugün · Plan · (+) · Aktiviteler · Alanlar. Ortadaki düğme Hızlı ekle panelini açar. */
 export default function TabLayout() {
+  // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
+  useThemePreferences();
   const insets = useSafeAreaInsets();
   const { openQuickAdd } = useQuickAdd();
 
@@ -47,7 +50,7 @@ export default function TabLayout() {
           }}
           listeners={{ tabPress: event => event.preventDefault() }}
         />
-        <Tabs.Screen name="progress" options={{ title: "İlerleme" }} />
+        <Tabs.Screen name="activity" options={{ title: "Aktiviteler" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
       </Tabs>
     </TabBarScreenProvider>
@@ -72,7 +75,7 @@ function QuickAddTabButton({ onOpen, style }: TabButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bar: {
     paddingTop: 8,
     backgroundColor: mobileTheme.colors.surface,
@@ -93,4 +96,4 @@ const styles = StyleSheet.create({
     ...mobileTheme.shadow.raised,
   },
   addPressed: { transform: [{ scale: 0.95 }] },
-});
+}));

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { SportSessionDto, SportsSummaryDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, fromDateKey, toDateKey } from "@personalhub/shared";
 import { MiniBarChart } from "@/components/MiniBarChart";
@@ -20,16 +20,18 @@ import { statsPeriods, type StatsPeriod } from "@/features/modules/shared";
 import {
   useDeleteSportSession,
   useSportsAnalytics,
+  useUpdateSportSession,
   useSportsPreferences,
   useSportsSummary,
   useUpdateSportsPreferences,
 } from "@/features/sports/api";
 import { iconFor } from "@/features/sports/branches";
 import { SportLogForm } from "@/features/sports/SportLogForm";
+import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
 import { currentWeek, dayTotalsByBranch, DEFAULT_WEEKLY_MINUTES, formatKm, type QuickTemplate } from "@/features/sports/sportsStats";
 import { SportsProgram } from "@/features/sports/SportsProgram";
 import { SportsWeek } from "@/features/sports/SportsWeek";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [
   { value: "week", label: "Haftalık" },
@@ -38,8 +40,11 @@ const tabs = [
 
 type Tab = (typeof tabs)[number]["value"];
 
-/** Kayıt paneli: boş form ya da "Tekrarla" şablonuyla önceden doldurulmuş form. */
-type LogPanel = { template?: QuickTemplate; dateKey?: string } | null;
+/**
+ * Kayıt paneli: boş form, programdan gelen şablonla dolu form ya da bugünkü kaydı güncelleyen "Tekrar"
+ * (`repeat`: o branşın bugünkü son kaydı).
+ */
+type LogPanel = { template?: QuickTemplate; dateKey?: string; repeat?: SportSessionDto } | null;
 
 /**
  * Spor: önce bu haftanın hedefe göre durumu (tek kart), sonra tek dokunuşla kayıt / tekrar,
@@ -48,6 +53,7 @@ type LogPanel = { template?: QuickTemplate; dateKey?: string } | null;
 export function SportsScreen() {
   const summary = useSportsSummary();
   const removeSession = useDeleteSportSession();
+  const updateSession = useUpdateSportSession();
   const preferences = useSportsPreferences();
   const weeklyGoal = preferences.data?.weeklyMinutesGoal ?? DEFAULT_WEEKLY_MINUTES;
   const [tab, setTab] = useState<Tab>("week");
@@ -70,7 +76,7 @@ export function SportsScreen() {
           {data => (
             <>
               <WeekHero summary={data} onEditGoal={() => setGoalOpen(true)} />
-              <QuickActions sessions={data.recentSessions} onLog={template => setLogPanel({ template })} />
+              <QuickActions sessions={data.recentSessions} onLog={() => setLogPanel({})} onRepeat={session => setLogPanel({ repeat: session })} />
               <SegmentedControl options={tabs} value={tab} onChange={setTab} />
               {tab === "week" ? <SportsWeek
                   weeklyGoal={weeklyGoal}
@@ -84,8 +90,31 @@ export function SportsScreen() {
         </QueryState>
       </Screen>
 
-      <Sheet visible={logPanel !== null} title={logPanel?.dateKey ? "Planlı antrenmanı kaydet" : logPanel?.template ? "Antrenmanı tekrarla" : "Antrenman ekle"} onClose={() => setLogPanel(null)}>
-        {logPanel ? (
+      <Sheet visible={logPanel !== null} title={logPanel?.repeat ? "Bugünkü kaydı güncelle" : logPanel?.dateKey ? "Planlı antrenmanı kaydet" : logPanel?.template ? "Antrenmanı tekrarla" : "Antrenman ekle"} onClose={() => setLogPanel(null)}>
+        {logPanel?.repeat ? (
+          <SportRepeatForm
+            session={logPanel.repeat}
+            onSaved={(session, previous) => {
+              setLogPanel(null);
+              setToast({
+                id: `${session.id}-${session.durationMinutes}`,
+                message: `${session.branch} · bugün toplam ${formatDuration(session.durationMinutes)}.`,
+                onUndo: () =>
+                  updateSession.mutate({
+                    id: previous.id,
+                    payload: {
+                      branch: previous.branch,
+                      durationMinutes: previous.durationMinutes,
+                      distanceKm: previous.distanceKm,
+                      caloriesBurned: previous.caloriesBurned,
+                      notes: previous.notes,
+                      sessionDate: previous.sessionDate,
+                    },
+                  }),
+              });
+            }}
+          />
+        ) : logPanel ? (
           <SportLogForm
             template={logPanel.template}
             initialDateKey={logPanel.dateKey}
@@ -155,12 +184,19 @@ function WeekHero({ summary, onEditGoal }: { summary: SportsSummaryDto; onEditGo
   );
 }
 
-/** Büyük "Antrenman ekle" ve son branşları tek dokunuşla tekrarlama kısayolları. */
 /**
  * "Antrenman ekle" ve altında yalnız bugün yapılanlar (branş başına toplam). Bugün kayıt yoksa liste görünmez.
- * "Tekrar" aynı branşa yeni kayıt açar; panel önceki toplam + yeni kaydı birlikte gösterir.
+ * "Tekrar" yalnız o branşı açar ve yeni kayıt yerine o branşın bugünkü son kaydını günceller.
  */
-function QuickActions({ sessions, onLog }: { sessions: SportSessionDto[]; onLog: (template?: QuickTemplate) => void }) {
+function QuickActions({
+  sessions,
+  onLog,
+  onRepeat,
+}: {
+  sessions: SportSessionDto[];
+  onLog: () => void;
+  onRepeat: (session: SportSessionDto) => void;
+}) {
   const today = dayTotalsByBranch(sessions, toDateKey(new Date()));
   return (
     <View style={styles.quick}>
@@ -186,8 +222,8 @@ function QuickActions({ sessions, onLog }: { sessions: SportSessionDto[]; onLog:
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${item.branch} tekrar ekle`}
-                onPress={() => onLog(item.last)}
+                accessibilityLabel={`${item.branch} bugünkü kaydına ekle`}
+                onPress={() => onRepeat(item.lastSession)}
                 style={({ pressed }) => [styles.template, pressed && styles.pressed]}
               >
                 <Ionicons name="refresh" size={16} color={mobileTheme.colors.primaryDeep} />
@@ -303,7 +339,7 @@ function WeeklyGoalForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
@@ -376,4 +412,4 @@ const styles = StyleSheet.create({
   value: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   goalForm: { gap: 14 },
-});
+}));

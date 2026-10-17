@@ -30,7 +30,7 @@ import { TextField } from "@/components/ui/TextField";
 import { formatNet, useCreateMockExam, useExamCurriculum, useMockExams } from "@/features/exams/api";
 import { clearMockDraft, saveMockDraft, useMockDraft, type MockDraft, type MockRowDraft } from "@/features/exams/mockDraft";
 import { formatLogDate } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const scopes = [
   { value: "fullExam", label: "Tam deneme" },
@@ -470,7 +470,7 @@ function MockResult({ examType, mock, previousNets, onAnother }: MockResultProps
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   block: { gap: 10 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   row: { flexDirection: "row" },
@@ -524,4 +524,4 @@ const styles = StyleSheet.create({
   bullet: { width: 8, height: 8, marginTop: 7, borderRadius: 4, backgroundColor: mobileTheme.colors.accent },
   subjectResult: { gap: 6, paddingVertical: 4 },
   subjectHeader: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-});
+}));

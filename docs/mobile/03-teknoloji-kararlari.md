@@ -12,11 +12,11 @@
 | Çalışma ortamı | **Development build (`expo-dev-client`)**; Expo Go yalnızca hızlı deneme | Planlı (S1) | Bildirim, SecureStore, Sentry, widget gibi native modüller Expo Go'ya bağımlı kalmamalı. |
 | Navigasyon | **Expo Router** (typed routes) | Korunur | Dosya tabanlı, derin bağlantı (`personalhub://`) ve widget/bildirimden ekran açma kolay. |
 | Sunucu durumu | **TanStack Query v5** (+ `persistQueryClient`, AsyncStorage persister) | Planlı (S1) | Web ile aynı kütüphane; `useEffect`+`fetch` tekrarlarını kaldırır; retry, iptal, stale-while-revalidate. |
-| Yerel veri / offline | **expo-sqlite + Drizzle ORM** (`useLiveQuery`), **outbox** tablosu ile senkron | Planlı (S3) | Plan/görev/alışkanlık verisi cihazda doğruluk kaynağı; outbox kayıtları idempotency key ile API'ye gönderilir, çakışmada `updatedAt` last-write-wins. WatermelonDB (bakım yavaş), Legend State v3 (beta), PowerSync (harici servis) elendi. |
+| Yerel veri / offline | **expo-sqlite + Drizzle ORM** (`useLiveQuery`), **outbox** tablosu ile senkron | Planlı (S3); günlük plan için ara çözüm uygulandı | Plan/görev/alışkanlık verisi cihazda doğruluk kaynağı; outbox kayıtları istemci kimliğiyle (UUID) API'ye gönderilir, tekrar gönderim güvenlidir. Çakışma: gün kaydında sürüm (`version`) + üç yollu birleştirme (aşağıda). WatermelonDB (bakım yavaş), Legend State v3 (beta), PowerSync (harici servis) elendi. Bu veri TanStack Query ile değil outbox'lı yerel depoyla yönetilir; TanStack Query sunucu durumu (özet, istatistik, liste) içindir. |
 | İstemci UI durumu | React context (tercihler) + gerektiğinde **Zustand** | Kısmen mevcut | Web ile aynı; global state minimumda tutulur. |
 | Formlar / doğrulama | **zod** şemaları `packages/shared`'da + `react-hook-form` | Planlı (S2) | DRY: aynı şema web ve API sözleşmesiyle hizalı. |
 | API istemcisi | `packages/api-client`'ı **platform bağımsız çekirdek + adaptör** yapısına ayır (`baseUrl`, `tokenStore`, `onAuthExpired`) | Planlı (S1) | Mobil `src/api/client.ts` içindeki uç nokta tekrarını kaldırır. |
-| Kimlik doğrulama | ASP.NET Identity **bearer + refresh token** (`/api/v1/auth/login`, `/refresh`); token'lar **expo-secure-store**'da; 401'de tek seferlik refresh, başarısızsa çıkış | Planlı (S1) | API zaten Identity bearer kullanıyor; misafir başlığı yalnız Development. Beta için davetli hesaplar (kayıt kapalı veya davet kodu). |
+| Kimlik doğrulama | ASP.NET Identity + **JWT erişim token'ı (15 dk) + her kullanımda dönen refresh token** (`/api/v1/auth/login`, `/register`, `/google`, `/refresh`, `/logout`); refresh token **expo-secure-store**'da, erişim token'ı yalnız bellekte; 401'de tek seferlik (single-flight) refresh, başarısızsa çıkış; Google ile giriş ücretsiz `@react-native-google-signin/google-signin` | Mevcut — ayrıntı `docs/security/auth.md` | API zaten Identity bearer kullanıyor; misafir başlığı yalnız Development. Beta için davetli hesaplar (kayıt kapalı veya davet kodu). |
 | Bildirimler | **expo-notifications** (yerel); kanallar: `reminders`, `habits`, `digest`; exact alarm yalnızca kullanıcı saat verdiğinde (`SCHEDULE_EXACT_ALARM` izni), aksi halde best-effort | Planlı (S4) | Android 13+ izni bağlam içinde; `USE_EXACT_ALARM` Play politikası nedeniyle kullanılmaz. Remote push beta kapsamı dışında. |
 | Widget | **expo-widgets** (SDK 58) — "Sıradaki blok", "Bugünkü alışkanlıklar" | Esnek (S6, stretch) | Rakiplerin Android'deki en büyük boşluğu. |
 | Tasarım sistemi | `StyleSheet` + **`@personalhub/ui-tokens/native`** (açık/koyu), `@expo/vector-icons`; ağır UI kiti yok | Token'lar eklendi (S0) | Bileşen kütüphanesi bağımlılığı yerine kendi primitive'lerimiz; Material 3 ilkeleri (bkz. 06). Uzun listeler için **FlashList**. Gerekirse `@expo/ui` (Jetpack Compose) bileşenleri. |
@@ -46,6 +46,17 @@ SQLite (cihaz)                            .NET API
 - Senkron tetikleyiciler: uygulama öne gelince, ağ geri gelince, 15 dk'da bir (öndeyken), elle "yenile".
 - Çakışma: kayıt bazında `updatedAt` last-write-wins; silme `deletedAt` (soft delete). Tek kullanıcı/çok cihaz senaryosu için yeterli; gerekirse alan bazlı birleştirme.
 - **Backend gereksinimi (S3):** ilgili varlıklara `UpdatedAt`/`DeletedAt`, `?since=` delta uç noktaları, `Idempotency-Key` desteği.
+
+### Günlük plan: uygulanan ara çözüm
+
+SQLite'a geçişe kadar günlük plan ve tekrarlayan planlar bu modeli AsyncStorage üzerinde uygular
+(`apps/mobile/src/features/plan/planStore.ts`, `planSync.ts`):
+
+- **Depo:** gün başına bir kayıt + tekrar kuralları; arayüz yalnız yerel depodan okur. Tekrar kuralları günlere yazılmaz, gün okunurken örneklenir.
+- **Outbox:** her yazma kalıcı kuyruğa girer (`day`, `createRule`, `updateRule`, `deleteRule`); aynı günün gönderimleri birleştirilir. Kimlikler cihazda UUID olarak üretilir (`createRule.id`, bölmede `newPlanId`), sunucu aynı kimlikle tekrar gönderimi yeni kayıt saymaz. Ağ/oturum hatasında kuyruk bekler; 4xx kalıcı redde kayıt atlanır.
+- **Tetikleyiciler:** her değişiklik, uygulama açılışı, oturum açılışı ve uygulama öne gelişi. Gün ilk açıldığında sunucudaki hali çekilir (o gün için bekleyen gönderim yoksa).
+- **Çakışma:** `DailyTimelineDays.Version` her kayıtta artar; istemci son bildiği sürümü `expectedVersion` ile gönderir (kayıt yoksa 0). Sunucu 409 dönerse istemci güncel hali çeker ve son eşitlenen hal (taban) ile **plan bazında üç yollu birleştirir** (`mergeDayPlans`): yalnız bir tarafın değiştirdiği plan o taraftan, iki taraf da değiştirdiyse bu cihazdan; eklenenler iki taraftan korunur, öbür tarafın değiştirmediği silmeler uygulanır.
+- **Çıkış:** plan verisi, kuyruk ve tabanlar cihazdan silinir; sonraki hesap görmez ve ona gönderilmez.
 
 ## Güvenlik ve gizlilik asgari şartları
 

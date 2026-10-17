@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 export type Status = { tone: "success" | "error"; text: string } | null;
 
@@ -17,7 +17,7 @@ export function StatusMessage({ status }: { status: Status }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -29,4 +29,4 @@ const styles = StyleSheet.create({
   success: { backgroundColor: mobileTheme.colors.surfaceRaised },
   error: { backgroundColor: mobileTheme.colors.dangerSoft },
   text: { flex: 1, ...mobileTheme.type.label },
-});
+}));

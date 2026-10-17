@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { addDaysToKey, EXAM_DEFINITIONS, fromDateKey, nextOfficialExamDate, toDateKey, type ExamKind } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { InlineStepper } from "@/components/ui/InlineStepper";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import type { ExamGoal } from "@/features/exams/examPreferences";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type GoalFormProps = {
   examType: ExamKind;
@@ -80,7 +80,7 @@ export function GoalForm({ examType, goal, saving, onSave }: GoalFormProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 18 },
   block: { gap: 10 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -88,4 +88,4 @@ const styles = StyleSheet.create({
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   date: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textTransform: "capitalize" },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

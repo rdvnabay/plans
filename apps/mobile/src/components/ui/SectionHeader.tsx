@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable, Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type SectionHeaderProps = {
   title: string;
@@ -22,9 +22,9 @@ export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderPro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { minHeight: 32, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   title: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   action: { minHeight: mobileTheme.touchTarget.min, justifyContent: "center", paddingLeft: 12 },
   actionText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
-});
+}));

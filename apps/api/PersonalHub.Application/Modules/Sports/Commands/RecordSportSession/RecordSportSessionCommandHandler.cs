@@ -22,16 +22,9 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
         {
             await sportRepository.AddSessionAsync(session, token);
 
-            var activity = new StudySession
-            {
-                CreatedAt = session.CreatedAt,
-                UserId = command.UserId,
-                ModuleType = ModuleType.Sports,
-                SubjectId = session.Branch,
-                SubjectName = $"{session.Branch} Seansı",
-                DurationMinutes = session.DurationMinutes,
-                Notes = session.Notes
-            };
+            // Günlükteki zaman antrenman tarihidir; geçmiş güne girilen antrenman o güne sayılır.
+            var activity = StudySession.ForSport(command.UserId, session.Id, session.Branch, session.DurationMinutes,
+                session.Notes, session.SessionDate, timeProvider.GetUtcNow().UtcDateTime);
             await activityRepository.AddAsync(activity, token);
 
             if (session.DistanceKm.HasValue)

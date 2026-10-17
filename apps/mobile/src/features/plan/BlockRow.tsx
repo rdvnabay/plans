@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import { formatDuration, formatTarget, getBlockMinutes, isTimed, type PlanBlock } from "@personalhub/shared";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type BlockRowProps = {
   block: PlanBlock;
@@ -72,9 +72,19 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDe
           <Text numberOfLines={1} style={[styles.title, done && styles.titleDone]}>
             {block.title}
           </Text>
-          <Text numberOfLines={1} style={styles.meta}>
-            {describeBlock(block)}
-          </Text>
+          <View style={styles.metaRow}>
+            {block.recurringId ? (
+              <Ionicons
+                name="repeat-outline"
+                size={14}
+                color={mobileTheme.colors.textMuted}
+                accessibilityLabel="Tekrarlanan plan"
+              />
+            ) : null}
+            <Text numberOfLines={1} style={styles.meta}>
+              {describeBlock(block)}
+            </Text>
+          </View>
         </View>
         {isCurrent ? (
           <View style={styles.badge}>
@@ -106,7 +116,7 @@ export function describeBlock(block: PlanBlock): string {
   return parts.join(" · ");
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: {
     minHeight: 64,
     flexDirection: "row",
@@ -134,7 +144,8 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: 2 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   titleDone: { color: mobileTheme.colors.textMuted, textDecorationLine: "line-through" },
-  meta: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  meta: { flexShrink: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
   badge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -164,4 +175,4 @@ const styles = StyleSheet.create({
   deleteButton: { backgroundColor: mobileTheme.colors.danger },
   cancelText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   deleteText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
-});
+}));

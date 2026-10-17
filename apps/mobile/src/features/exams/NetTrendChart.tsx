@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { formatNet } from "@/features/exams/api";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /** En yüksek sütunun yüksekliği (%); üstte net etiketine yer kalır. */
 const BAR_SCALE = 82;
@@ -46,7 +46,7 @@ export function NetTrendChart({ points, target }: NetTrendChartProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 6 },
   chart: { height: 140, flexDirection: "row", alignItems: "flex-end", gap: 6 },
   column: { flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 4 },
@@ -65,4 +65,4 @@ const styles = StyleSheet.create({
   targetText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep, alignSelf: "flex-end", marginTop: -18 },
   labels: { flexDirection: "row", gap: 6 },
   label: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
-});
+}));

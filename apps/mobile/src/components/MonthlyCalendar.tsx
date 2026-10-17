@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const weekdays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
@@ -74,7 +74,7 @@ export function MonthlyCalendar({ month, values, selectedDate, onSelect, onMonth
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     gap: 4,
     padding: 8,
@@ -106,8 +106,8 @@ const styles = StyleSheet.create({
   selectedDay: { backgroundColor: mobileTheme.colors.primaryDeep },
   dayNumber: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   activeText: { color: mobileTheme.colors.text, fontWeight: "700" },
-  selectedText: { color: "#FFFFFF" },
+  selectedText: { color: mobileTheme.colors.onPrimary },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "transparent" },
   dotVisible: { backgroundColor: mobileTheme.colors.primary },
   selectedDot: { backgroundColor: mobileTheme.colors.accent },
-});
+}));

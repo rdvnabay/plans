@@ -1,3 +1,4 @@
 import { AllBooksScreen } from "@/features/library/AllBooksScreen";
+import { withTheme } from "@/state/ThemePreferences";
 
-export default AllBooksScreen;
+export default withTheme(AllBooksScreen);

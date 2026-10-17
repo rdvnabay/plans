@@ -1,6 +1,6 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type CompactCounterProps = {
   label: string;
@@ -39,7 +39,7 @@ export function CompactCounter({ label, value, onChange, accent, max = 999 }: Co
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     alignItems: "center",
@@ -63,4 +63,4 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   buttons: { flexDirection: "row", gap: 4 },
-});
+}));

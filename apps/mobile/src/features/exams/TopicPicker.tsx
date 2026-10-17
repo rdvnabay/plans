@@ -5,7 +5,7 @@ import type { ExamSubject } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 import { Chip } from "@/components/ui/Chip";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /** Son çalışılan, birbirinden farklı en çok `limit` konu (yeniden eskiye). */
 export function recentTopics(sessions: readonly StudySession[], subjects: readonly ExamSubject[], limit = 5): TopicTarget[] {
@@ -97,7 +97,7 @@ export function TopicPicker({ subjects, sessions, onPick }: TopicPickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 14 },
   block: { gap: 8 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -125,4 +125,4 @@ const styles = StyleSheet.create({
   rowCopy: { flex: 1, gap: 2, paddingVertical: 8 },
   rowTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   pressed: { opacity: 0.7 },
-});
+}));

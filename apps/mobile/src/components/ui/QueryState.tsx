@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MobileApiError } from "@/api/client";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type QueryLike<T> = {
   data: T | undefined;
@@ -45,7 +45,7 @@ export function getMutationError(error: unknown, fallback: string): string {
   return error instanceof MobileApiError ? error.message : fallback;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   loading: { alignItems: "center", gap: 10, paddingVertical: 32 },
   text: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

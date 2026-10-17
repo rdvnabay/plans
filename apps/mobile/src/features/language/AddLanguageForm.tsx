@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { LanguageProfileDto } from "@personalhub/api-client";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -8,7 +8,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { useCreateLanguageProfile } from "@/features/language/api";
 import { LANGUAGE_CATALOG, LEVELS } from "@/features/language/languages";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type AddLanguageFormProps = {
   /** Zaten eklenmiş diller (listede "Eklendi" olarak görünür, seçilemez). */
@@ -78,7 +78,7 @@ export function AddLanguageForm({ existing, onAdded }: AddLanguageFormProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 16 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: {
@@ -104,4 +104,4 @@ const styles = StyleSheet.create({
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   levels: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   detail: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
-});
+}));

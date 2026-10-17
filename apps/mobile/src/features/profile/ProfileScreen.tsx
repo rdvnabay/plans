@@ -1,15 +1,17 @@
 import { useState } from "react";
 import Constants from "expo-constants";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { Switch, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { ListRow } from "@/components/ui/ListRow";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { AccountCard } from "@/features/profile/AccountCard";
+import { ThemePicker } from "@/features/profile/ThemePicker";
 import { moduleCatalog } from "@/features/modules/moduleCatalog";
 import { useMobilePreferences } from "@/state/MobilePreferences";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const timeZoneOptions = [
   { value: "Europe/Istanbul", label: "Türkiye (UTC+3)" },
@@ -35,6 +37,12 @@ export function ProfileScreen() {
   return (
     <Screen>
       <ScreenHeader showBack title="Profil ve ayarlar" subtitle="Uygulamayı kendi düzenine göre ayarla." />
+
+      <AccountCard />
+      <Card>
+        <SectionHeader title="Görünüm" />
+        <ThemePicker />
+      </Card>
 
       <Card>
         <SectionHeader title="Görünen alanlar" />
@@ -90,8 +98,8 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   caption: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   message: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep, textAlign: "center" },
   about: { alignItems: "center", gap: 4 },
-});
+}));

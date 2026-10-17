@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { Screen } from "@/components/Screen";
 import { Chip } from "@/components/ui/Chip";
@@ -14,7 +14,7 @@ import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/
 import { BOOK_ROW_HEIGHT, BookRow } from "@/features/library/BookRow";
 import { bookFilters, bookSorts, describeResults, filterBooks, indexBooks, type BookFilter, type BookSort } from "@/features/library/bookList";
 import { ProgressForm } from "@/features/library/ProgressForm";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const ROW_GAP = 1;
 
@@ -150,7 +150,7 @@ function Separator() {
   return <View style={styles.separator} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
@@ -175,4 +175,4 @@ const styles = StyleSheet.create({
   listContent: { paddingHorizontal: 20, paddingBottom: 24 },
   separator: { height: ROW_GAP, backgroundColor: mobileTheme.colors.border },
   muted: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

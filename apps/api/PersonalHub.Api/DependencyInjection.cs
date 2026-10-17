@@ -82,6 +82,7 @@ using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPrepara
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.DailyTimeline.Commands;
+using PersonalHub.Application.Modules.RecurringPlans;
 
 namespace PersonalHub.Api;
 
@@ -164,6 +165,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateUserModulesCommandHandler>();
         services.AddScoped<GetDailyTimelineDayQueryHandler>();
         services.AddScoped<SaveDailyTimelineDayCommandHandler>();
+        services.AddScoped<DailyTimelineActivityCommandHandler>();
+        services.AddScoped<RecurringPlanCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();

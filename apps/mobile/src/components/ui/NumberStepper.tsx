@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { Chip } from "@/components/ui/Chip";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type NumberStepperProps = {
   label: string;
@@ -150,7 +150,7 @@ function RepeatButton({ icon, label, disabled, onStep }: RepeatButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   row: {
@@ -189,4 +189,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.35 },
   presets: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-});
+}));

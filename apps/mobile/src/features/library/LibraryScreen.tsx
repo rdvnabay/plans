@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
 import { formatDuration, fromDateKey, recentDateKeys, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
@@ -24,7 +24,7 @@ import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/l
 import { ProgressForm } from "@/features/library/ProgressForm";
 import { dailyTarget, describeGoalStatus, describeWeekChange, finishedInYear, goalStatus, rollingWeeks, weeklyReading, type GoalStatus } from "@/features/library/readingStats";
 import { dayKeyOf, formatDayTitle } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type Shelf = "planned" | "done" | "paused";
 
@@ -384,10 +384,26 @@ function ReadingLog({ data }: { data: LibrarySummaryDto }) {
   );
 }
 
+// Renkler okunurken aktif temadan alınır (tema değişince yeni renk gelir).
 const goalVisual: Record<GoalStatus["kind"], { icon: keyof typeof Ionicons.glyphMap; color: string }> = {
-  below: { icon: "arrow-down-circle", color: mobileTheme.colors.textSecondary },
-  met: { icon: "checkmark-circle", color: mobileTheme.colors.success },
-  above: { icon: "arrow-up-circle", color: mobileTheme.colors.success },
+  below: {
+    icon: "arrow-down-circle",
+    get color() {
+      return mobileTheme.colors.textSecondary;
+    },
+  },
+  met: {
+    icon: "checkmark-circle",
+    get color() {
+      return mobileTheme.colors.success;
+    },
+  },
+  above: {
+    icon: "arrow-up-circle",
+    get color() {
+      return mobileTheme.colors.success;
+    },
+  },
 };
 
 /** Seçili günün günlük hedefe göre durumu (grafiğin altında, gün başlığının yanında). */
@@ -492,7 +508,7 @@ function WeeklyGoalForm({ goal, pages, onSave }: { goal: number | null; pages: n
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
@@ -566,4 +582,4 @@ const styles = StyleSheet.create({
   logValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   pressed: { opacity: 0.8 },
-});
+}));

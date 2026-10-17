@@ -7,7 +7,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { useDeleteLanguage, useUpdateLanguageLevel } from "@/features/language/api";
 import { LEVELS } from "@/features/language/languages";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ManageLanguageFormProps = {
   profile: LanguageProfileDto;
@@ -69,7 +69,7 @@ export function ManageLanguageForm({ profile, onUpdated, onRemoved }: ManageLang
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 14 },
   field: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
@@ -77,4 +77,4 @@ const styles = StyleSheet.create({
   detail: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: mobileTheme.colors.border },
   warning: { ...mobileTheme.type.body, color: mobileTheme.colors.text },
-});
+}));

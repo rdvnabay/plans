@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable, Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type EmptyStateProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -32,7 +32,7 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     alignItems: "center",
     gap: 6,
@@ -65,4 +65,4 @@ const styles = StyleSheet.create({
   },
   actionText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
   pressed: { opacity: 0.8 },
-});
+}));

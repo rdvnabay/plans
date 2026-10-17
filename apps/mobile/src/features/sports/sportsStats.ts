@@ -49,6 +49,8 @@ export type BranchDayTotal = {
   distanceKm: number;
   /** Tekrar için şablon: o branşın o günkü en son kaydı. */
   last: QuickTemplate;
+  /** O günkü en son kaydın kendisi; "Tekrar" bu kaydı günceller. */
+  lastSession: SportSessionDto;
 };
 
 /**
@@ -67,6 +69,7 @@ export function dayTotalsByBranch(sessions: readonly SportSessionDto[], dateKey:
       minutes: (current?.minutes ?? 0) + session.durationMinutes,
       distanceKm: Math.round(((current?.distanceKm ?? 0) + (session.distanceKm ?? 0)) * 100) / 100,
       last: isLatest ? { branch: session.branch, durationMinutes: session.durationMinutes, distanceKm: session.distanceKm } : current!.last,
+      lastSession: isLatest ? session : current!.lastSession,
       latest: isLatest ? session.sessionDate : current!.latest,
     });
   }

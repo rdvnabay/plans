@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { addDaysToKey, formatDuration, toDateKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -9,7 +9,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { useRecordPractice } from "@/features/language/api";
 import { SKILLS, skillMeta, type Skill } from "@/features/language/practice";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const NOTE_MAX = 200;
 
@@ -102,7 +102,7 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, onSa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 16 },
   grid: { flexDirection: "row", gap: 8 },
   tile: {
@@ -135,4 +135,4 @@ const styles = StyleSheet.create({
     color: mobileTheme.colors.text,
     ...mobileTheme.type.body,
   },
-});
+}));

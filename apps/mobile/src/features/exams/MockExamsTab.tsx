@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { MockExamDto } from "@personalhub/api-client";
 import { findExamSection, mockInsights, mockSubjectAverages, summarizeMockTrend, type ExamKind, type MockScope } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +15,7 @@ import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { formatNet, useMockExams } from "@/features/exams/api";
 import { NetTrendChart } from "@/features/exams/NetTrendChart";
 import { formatShortDate } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const scopeOptions = [
   { value: "fullExam", label: "Tam" },
@@ -170,7 +170,7 @@ function MockExamDetail({ mock, examType }: { mock: MockExamDto; examType: ExamK
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   detail: { gap: 14 },
   average: { gap: 6, paddingVertical: 4 },
   averageHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
@@ -179,4 +179,4 @@ const styles = StyleSheet.create({
   net: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   body: { ...mobileTheme.type.body, color: mobileTheme.colors.textSecondary },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

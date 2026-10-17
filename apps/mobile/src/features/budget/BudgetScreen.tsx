@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { BudgetEntryDto } from "@personalhub/api-client";
 import { toDateKey } from "@personalhub/shared";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -18,7 +18,7 @@ import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
 import { formatMoney, parseAmount, useBudgetEntries, useCreateBudgetEntry, useDeleteBudgetEntry } from "@/features/budget/api";
 import { dayKeyOf, formatDayTitle, useMonthSelection, type ModuleSection } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const INCOME = 1;
 const EXPENSE = 2;
@@ -262,7 +262,7 @@ function BreakdownSection({ entries }: { entries: readonly BudgetEntryDto[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   value: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
@@ -270,4 +270,4 @@ const styles = StyleSheet.create({
   breakdown: { gap: 6 },
   breakdownHeading: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   breakdownName: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
-});
+}));

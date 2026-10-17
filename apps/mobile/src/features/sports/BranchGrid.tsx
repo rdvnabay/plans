@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { branches } from "@/features/sports/branches";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /** Branş seçimi: satır başına 4 ikonlu döşeme (tek seçim). */
 export function BranchGrid({ value, onChange }: { value: string; onChange: (branch: string) => void }) {
@@ -29,7 +29,7 @@ export function BranchGrid({ value, onChange }: { value: string; onChange: (bran
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: {
     width: "23%",
@@ -49,4 +49,4 @@ const styles = StyleSheet.create({
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.text, textAlign: "center" },
   labelSelected: { color: mobileTheme.colors.onPrimary },
   pressed: { opacity: 0.8 },
-});
+}));

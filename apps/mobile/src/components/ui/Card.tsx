@@ -1,12 +1,12 @@
 import type { PropsWithChildren } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { mobileTheme } from "@/theme";
+import { View, type StyleProp, type ViewStyle } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     gap: 12,
     padding: 16,
@@ -15,4 +15,4 @@ const styles = StyleSheet.create({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
-});
+}));

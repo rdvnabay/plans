@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import {
   addDaysToKey,
   estimateDaysToFinish,
@@ -28,7 +28,7 @@ import {
 } from "@/features/islam/quranApi";
 import { weekStartOf, weekTitle } from "@/features/islam/prayerStats";
 import { formatDayTitle } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /** Kur'an hatim takibi: genel durum, şu anki cüz, günlük sayfa kaydı, cüz haritası ve okuma takvimi. */
 export function QuranSection() {
@@ -248,7 +248,7 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   overview: { flexDirection: "row", alignItems: "center", gap: 16 },
   bigNumber: { ...mobileTheme.type.display, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   overviewCopy: { flex: 1, gap: 2 },
@@ -266,4 +266,4 @@ const styles = StyleSheet.create({
   summary: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "center" },
   confirmRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   confirmText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
-});
+}));

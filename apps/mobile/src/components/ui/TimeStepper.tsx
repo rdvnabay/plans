@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { formatClock } from "@personalhub/shared";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type TimeStepperProps = {
   label: string;
@@ -40,7 +40,7 @@ export function TimeStepper({ label, value, onChange, step = 15, min = 0, max = 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, gap: 6 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   row: {
@@ -58,4 +58,4 @@ const styles = StyleSheet.create({
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
-});
+}));

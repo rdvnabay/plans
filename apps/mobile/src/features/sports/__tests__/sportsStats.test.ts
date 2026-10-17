@@ -82,8 +82,22 @@ describe("dayTotalsByBranch", () => {
       "2026-10-14"
     );
     expect(totals).toEqual([
-      { branch: "Koşu", count: 2, minutes: 50, distanceKm: 8.5, last: { branch: "Koşu", durationMinutes: 20, distanceKm: 3.5 } },
-      { branch: "Yoga / Esneme", count: 1, minutes: 15, distanceKm: 0, last: { branch: "Yoga / Esneme", durationMinutes: 15, distanceKm: null } },
+      {
+        branch: "Koşu",
+        count: 2,
+        minutes: 50,
+        distanceKm: 8.5,
+        last: { branch: "Koşu", durationMinutes: 20, distanceKm: 3.5 },
+        lastSession: expect.objectContaining({ id: "2" }),
+      },
+      {
+        branch: "Yoga / Esneme",
+        count: 1,
+        minutes: 15,
+        distanceKm: 0,
+        last: { branch: "Yoga / Esneme", durationMinutes: 15, distanceKm: null },
+        lastSession: expect.objectContaining({ id: "3" }),
+      },
     ]);
     expect(dayTotalsByBranch([], "2026-10-14")).toEqual([]);
   });

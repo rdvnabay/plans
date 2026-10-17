@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { formatDuration, formatTarget, parseClock, type PlanBlock } from "@personalhub/shared";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type FocusCardProps = {
   current?: PlanBlock;
@@ -34,7 +34,7 @@ export function FocusCard({ current, next, anytime, nowMinutes, hasBlocks, onCom
           value={progress}
           label={`${current.title} ilerlemesi`}
           color={mobileTheme.colors.accent}
-          trackColor="rgba(255,255,255,0.18)"
+          trackColor={mobileTheme.colors.textSecondary}
         />
         <CardAction label="Tamamladım" onPress={() => onComplete(current)} />
       </View>
@@ -96,7 +96,7 @@ function CardAction({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     gap: 10,
     padding: 20,
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     ...mobileTheme.shadow.card,
   },
   eyebrow: { ...mobileTheme.type.caption, color: mobileTheme.colors.accentSoft, letterSpacing: 1 },
-  title: { ...mobileTheme.type.title, color: "#FFFFFF" },
+  title: { ...mobileTheme.type.title, color: mobileTheme.colors.onPrimary },
   meta: { ...mobileTheme.type.body, color: mobileTheme.colors.accentSoft },
   action: {
     alignSelf: "flex-start",
@@ -118,4 +118,4 @@ const styles = StyleSheet.create({
   },
   actionText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primaryDeep },
   pressed: { opacity: 0.85 },
-});
+}));

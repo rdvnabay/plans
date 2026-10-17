@@ -1,3 +1,4 @@
 import { BudgetScreen } from "@/features/budget/BudgetScreen";
+import { withTheme } from "@/state/ThemePreferences";
 
-export default BudgetScreen;
+export default withTheme(BudgetScreen);

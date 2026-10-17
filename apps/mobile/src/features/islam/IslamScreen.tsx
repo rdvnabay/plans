@@ -16,7 +16,7 @@ import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/feature
 import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
 import { formatDayTitle } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [
   { value: "prayer", label: "Namaz" },
@@ -89,7 +89,7 @@ function TodayCard({ onOpenQuran }: { onOpenQuran: () => void }) {
               style={styles.vakit}
             >
               <View style={[styles.vakitCircle, done && styles.vakitDone]}>
-                {done ? <Ionicons name="checkmark" size={24} color={mobileTheme.colors.primaryDeep} /> : null}
+                {done ? <Ionicons name="checkmark" size={24} color={mobileTheme.colors.onAccent} /> : null}
               </View>
               <Text style={[styles.vakitLabel, done && styles.vakitLabelDone]}>{prayer.title}</Text>
             </Pressable>
@@ -179,7 +179,7 @@ function PrayerWeekSection() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   hero: { gap: 14, padding: 16, borderRadius: mobileTheme.radius.lg, backgroundColor: mobileTheme.colors.primaryDeep },
@@ -220,4 +220,4 @@ const styles = StyleSheet.create({
   prayerName: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   parts: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

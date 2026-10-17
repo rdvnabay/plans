@@ -13,15 +13,15 @@
 
 ## 2. Bilgi mimarisi ve navigasyon
 
-- Alt gezinme (uygulandı): **Bugün · Plan · (+) · İlerleme · Alanlar** — ikon + her zaman görünen etiket (12sp).
+- Alt gezinme (uygulandı): **Bugün · Plan · (+) · Aktiviteler · Alanlar** — ikon + her zaman görünen etiket (12sp).
   - **Bugün:** "Şimdi ne yapmalıyım?" — odak kartı (süren/sıradaki blok, tek dokunuşla tamamla), günün 3 sayacı, bugünün blokları, alanlara hızlı kayıt kısayolları.
   - **Plan:** haftalık gün şeridi, seçili günün blokları ve aralarındaki boş zamanlar ("Ekle" ile doğrudan doldurulur), gün aralığı (uyanış–yatış).
   - **(+) Plan ekle:** her sekmeden erişilen alt panel; yalnızca bugüne plan ekler. Alanlara kayıt, Bugün ekranındaki "Hızlı kayıt" kısayolları veya Alanlar sekmesinden girilir.
   - **Plan ekleme akışı:** *Ne planlıyorsun?* (Genel · Kitap okuma · Sınav çalışması · Spor · Dil) → alandaki kayıtlı öğe (kitap, ders, branş, dil) → *Ne zaman, ne kadar?* iki **özellik hapı**: **Saat** ("09:00–09:45" / "Gün içinde") ve **Hedef** ("20 sayfa" / "Hedef ekle"; yalnız kitap, sınav, dil). Hap değeri özetler; dokununca tek satırlık düzenleyici açılır (Başlangıç ± ve Süre ± yan yana; hedefte ± ve hazır değerler). Varsayılan: miktarı olan türlerde hedef + gün içinde, diğerlerinde saat. Ayrı özet satırı yoktur. Saatsiz planlar Bugün ve Plan'da **"Gün içinde"** grubunda görünür. Arayüzde "blok" yerine her yerde **"plan"** denir.
-  - **İlerleme:** son 7 gün plan tutarlılığı (%), çalışma süreleri, alan dağılımı, son kayıtlar.
+  - **Aktiviteler:** seçili günde yapılanlar — alan kayıtları (sınav, kitap, spor, dil, İslami…) saat sırasıyla, alan bazında süre özeti ve o gün tamamlanan planlar; gün okla değiştirilir (geleceğe gidilmez). Eski "İlerleme" sekmesinin yerini aldı (2026-10-17).
   - **Alanlar:** açık modüller iki sütunlu kartlar halinde; alan ekranları geri düğmeli yığın sayfalarıdır.
   - **Profil ve ayarlar:** Bugün ekranının sağ üstündeki profil düğmesinden (sekme değil; seyrek kullanılır).
-- Gelecek sprintlerde Hedefler/Alışkanlıklar eklenince "Alanlar" sekmesi korunur, hedefler Bugün ve İlerleme'ye bağlanır; sekme sayısı 5'i geçmez.
+- Gelecek sprintlerde Hedefler/Alışkanlıklar eklenince "Alanlar" sekmesi korunur, hedefler Bugün ve Aktiviteler'e bağlanır; sekme sayısı 5'i geçmez.
 - Düzenleme ve hızlı formlar **bottom sheet** ile (başparmak bölgesi); tam ekran yalnızca çok adımlı akışlarda (hedef sihirbazı, haftalık gözden geçirme).
 - Derinlik ≤3 seviye. Her ekran derin bağlantıyla açılabilir (`personalhub://today`, bildirim/widget için).
 

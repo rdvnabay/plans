@@ -16,10 +16,11 @@ public class SessionsController(
     UpdateExamStudySessionCommandHandler updateExamSession,
     DeleteStudySessionCommandHandler deleteExamSession) : ControllerBase
 {
+    /// <summary>Tüm kayıtlar; `date` verilirse yalnız o günün (kullanıcının saat dilimine göre) kayıtları.</summary>
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll([FromQuery] DateOnly? date, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var sessions = await getSessions.HandleAsync(new GetStudySessionsQuery(currentUser.Id), cancellationToken);
+        var sessions = await getSessions.HandleAsync(new GetStudySessionsQuery(currentUser.Id, date), cancellationToken);
         return Ok(new { data = sessions });
     }
 

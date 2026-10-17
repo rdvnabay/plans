@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { EXAM_DEFINITIONS, EXAM_KINDS, type ExamKind } from "@personalhub/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ExamPickerProps = {
   selected: readonly ExamKind[];
@@ -44,7 +44,7 @@ export function ExamPicker({ selected, onToggle }: ExamPickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   list: { gap: 10 },
   option: {
     minHeight: 72,
@@ -74,4 +74,4 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: 2 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

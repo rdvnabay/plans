@@ -1,5 +1,5 @@
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Text, TextInput, View, type TextInputProps } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type TextFieldProps = Omit<TextInputProps, "style"> & {
   label: string;
@@ -23,7 +23,7 @@ export function TextField({ label, error, emphasized = false, ...inputProps }: T
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   field: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   input: {
@@ -39,4 +39,4 @@ const styles = StyleSheet.create({
   emphasized: { minHeight: 64, textAlign: "center", ...mobileTheme.type.title, fontVariant: ["tabular-nums"] },
   inputError: { borderColor: mobileTheme.colors.danger },
   error: { ...mobileTheme.type.caption, color: mobileTheme.colors.danger },
-});
+}));

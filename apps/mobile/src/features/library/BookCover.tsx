@@ -1,14 +1,17 @@
-import { StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
-/** Kapak zemini için token renkleri; aynı kitap her zaman aynı rengi alır. */
-const palettes = [
-  { background: mobileTheme.colors.primary, text: mobileTheme.colors.onPrimary },
-  { background: mobileTheme.colors.primaryDeep, text: mobileTheme.colors.accentSoft },
-  { background: mobileTheme.colors.accent, text: mobileTheme.colors.primaryDeep },
-  { background: mobileTheme.colors.accentSoft, text: mobileTheme.colors.primaryDeep },
-  { background: mobileTheme.colors.primarySoft, text: mobileTheme.colors.primaryDeep },
-] as const;
+/** Kapak zemini için aktif temanın token renkleri; aynı kitap her zaman aynı sıradaki rengi alır. */
+function palettes() {
+  const colors = mobileTheme.colors;
+  return [
+    { background: colors.primary, text: colors.onPrimary },
+    { background: colors.primaryDeep, text: colors.accentSoft },
+    { background: colors.accent, text: colors.onAccent },
+    { background: colors.accentSoft, text: colors.primaryDeep },
+    { background: colors.primarySoft, text: colors.primaryDeep },
+  ] as const;
+}
 
 function hash(text: string): number {
   let value = 0;
@@ -29,7 +32,8 @@ type BookCoverProps = { title: string; author?: string; size?: keyof typeof size
  * Dış servise istek atmaz; dekoratiftir, ekran okuyucudan gizlenir (başlık yanında zaten yazar).
  */
 export function BookCover({ title, author, size = "md" }: BookCoverProps) {
-  const palette = palettes[hash(title) % palettes.length]!;
+  const options = palettes();
+  const palette = options[hash(title) % options.length]!;
   const dimension = sizes[size];
   return (
     <View
@@ -58,7 +62,7 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   cover: {
     justifyContent: "space-between",
     overflow: "hidden",
@@ -70,4 +74,4 @@ const styles = StyleSheet.create({
   spine: { position: "absolute", left: 3, top: 0, bottom: 0, width: 2, opacity: 0.35 },
   title: { fontWeight: "800" },
   author: { fontSize: 9, lineHeight: 11, fontWeight: "600", opacity: 0.85 },
-});
+}));

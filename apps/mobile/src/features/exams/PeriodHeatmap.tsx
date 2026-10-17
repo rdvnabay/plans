@@ -12,7 +12,7 @@ import {
 } from "@personalhub/shared";
 import { formatNet } from "@/features/exams/api";
 import { dayKeyOf, formatDayTitle } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const weekdays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 /** Seviye → birincil rengin yoğunluğu; 3. seviyede metin beyaza döner. */
@@ -137,7 +137,7 @@ export function PeriodHeatmap({ weeks, activity, sessions, mocks, selectedDate, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 4 },
   row: { flexDirection: "row", alignItems: "center" },
   weekLabel: { width: 48 },
@@ -181,4 +181,4 @@ const styles = StyleSheet.create({
   entryTitle: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
   entryValue: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

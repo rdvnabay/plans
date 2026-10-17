@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { addDaysToKey, formatAccuracy, formatDuration, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -10,7 +10,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { calculateNet, formatNet, useCreateExamSession } from "@/features/exams/api";
 import { formatLogDate } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const DURATION_STEP = 5;
 const DURATION_MAX = 720;
@@ -238,7 +238,7 @@ function TextAction({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 18 },
   subject: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, marginTop: -8 },
   field: { gap: 8 },
@@ -284,4 +284,4 @@ const styles = StyleSheet.create({
     color: mobileTheme.colors.primaryDeep,
     textDecorationLine: "underline",
   },
-});
+}));

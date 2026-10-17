@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { BOOK_STATUS, useLibrarySummary } from "@/features/library/api";
 import { examTypes, useExamCurriculum, type ExamType } from "@/features/exams/api";
 import { useLanguageProfiles } from "@/features/language/api";
@@ -6,7 +6,7 @@ import { branches } from "@/features/sports/branches";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import type { PlanKind } from "@/features/plan/planKinds";
 import type { PlanLink } from "@personalhub/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type PickerProps = {
   kind: Exclude<PlanKind, "general">;
@@ -140,11 +140,11 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   field: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   row: { gap: 8, paddingRight: 4 },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   error: { ...mobileTheme.type.caption, color: mobileTheme.colors.danger },
-});
+}));

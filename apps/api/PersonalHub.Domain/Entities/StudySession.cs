@@ -18,6 +18,11 @@ public class StudySession
     public int? EndPage { get; set; }
     public int? ReadingCycleNumber { get; set; }
     public string? Notes { get; set; }
+    /// <summary>
+    /// Bu günlük kaydının yansıttığı alan kaydı (ör. spor seansının kimliği); alan kaydı güncellenince ya da
+    /// silinince günlük kaydı bununla bulunur. Kendi başına girilen kayıtlarda (sınav, dil…) boştur.
+    /// </summary>
+    public Guid? SourceRecordId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
@@ -42,6 +47,40 @@ public class StudySession
         EmptyCount = emptyCount;
         TotalCount = correctCount + incorrectCount + emptyCount;
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        UpdatedAt = updatedAt;
+    }
+
+    /// <summary>Spor seansının günlükteki yansıması; zaman antrenman tarihidir (kaydın girildiği an değil).</summary>
+    public static StudySession ForSport(
+        string userId,
+        Guid sportSessionId,
+        string branch,
+        int durationMinutes,
+        string? notes,
+        DateTime sessionDate,
+        DateTime now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        var session = new StudySession { UserId = userId, ModuleType = ModuleType.Sports };
+        session.MirrorSport(sportSessionId, branch, durationMinutes, notes, sessionDate, now);
+        return session;
+    }
+
+    /// <summary>Spor seansı değişince günlükteki yansımasını eşitler (branş, süre, not, antrenman zamanı).</summary>
+    public void MirrorSport(Guid sportSessionId, string branch, int durationMinutes, string? notes, DateTime sessionDate, DateTime updatedAt)
+    {
+        if (ModuleType != ModuleType.Sports)
+            throw new InvalidOperationException("Only sports activity entries can mirror a sport session.");
+        if (sportSessionId == Guid.Empty) throw new ArgumentException("Sport session ID is required.", nameof(sportSessionId));
+        ArgumentException.ThrowIfNullOrWhiteSpace(branch);
+        if (durationMinutes < 0) throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+
+        SourceRecordId = sportSessionId;
+        SubjectId = branch.Trim();
+        SubjectName = $"{branch.Trim()} Seansı";
+        DurationMinutes = durationMinutes;
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        CreatedAt = sessionDate;
         UpdatedAt = updatedAt;
     }
 

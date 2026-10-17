@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable, Text } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type PropertyPillProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -43,7 +43,7 @@ export function PropertyPill({ icon, value, label, expanded, empty = false, onPr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   pill: {
     flexShrink: 1,
     minHeight: mobileTheme.touchTarget.min,
@@ -60,4 +60,4 @@ const styles = StyleSheet.create({
   expanded: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primarySoft },
   pressed: { opacity: 0.75 },
   value: { flexShrink: 1, ...mobileTheme.type.label, fontVariant: ["tabular-nums"] },
-});
+}));

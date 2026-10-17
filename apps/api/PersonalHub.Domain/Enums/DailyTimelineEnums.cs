@@ -17,3 +17,10 @@ public enum DailyTimelineActivityStatus
     Planned,
     Completed
 }
+
+public enum PlanTargetUnit
+{
+    Pages,
+    Questions,
+    Words
+}

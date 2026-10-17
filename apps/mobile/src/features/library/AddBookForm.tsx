@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
+import { themedStyles } from "@/theme";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/Chip";
@@ -59,8 +60,8 @@ export function AddBookForm({ onSaved }: { onSaved: (book: BookDetailDto) => voi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 16 },
   top: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
   fields: { flex: 1, gap: 10 },
-});
+}));

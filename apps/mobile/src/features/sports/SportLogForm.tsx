@@ -13,7 +13,7 @@ import { useRecordSportSession, useSportsCalendar } from "@/features/sports/api"
 import { BranchGrid } from "@/features/sports/BranchGrid";
 import { branches } from "@/features/sports/branches";
 import { dayTotalsByBranch, DISTANCE_BRANCHES, formatKm, paceLabel, type QuickTemplate } from "@/features/sports/sportsStats";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type Section = "date" | "duration" | "distance" | "note";
 
@@ -169,7 +169,7 @@ function TotalsRow({ label, value, strong = false }: { label: string; value: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   totals: { gap: 6, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
   totalsRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
   totalsLabel: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
@@ -201,4 +201,4 @@ const styles = StyleSheet.create({
   },
   summaryText: { flex: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   summaryPace: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-});
+}));

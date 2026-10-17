@@ -33,9 +33,17 @@ export type PlanBlock = {
   done?: boolean;
   link?: PlanLink;
   target?: PlanTarget;
+  /** Tekrarlayan bir kuraldan geliyorsa kuralın kimliği. */
+  recurringId?: string;
 };
 
-export type DayPlanData = { wake: string; sleep: string; activities: PlanBlock[] };
+export type DayPlanData = {
+  wake: string;
+  sleep: string;
+  activities: PlanBlock[];
+  /** Bu gün için işlenmiş (tamamlanmış, düzenlenmiş ya da silinmiş) tekrar kuralları; yeniden eklenmezler. */
+  handledRecurring?: string[];
+};
 
 export type PlanGap = { start: number; end: number };
 
@@ -206,7 +214,7 @@ export function getWeekDateKeys(dateKey: string): string[] {
 const linkModules: readonly PlanLink["module"][] = ["library", "exams", "sports", "language"];
 const targetUnits: readonly PlanTargetUnit[] = ["pages", "questions", "words"];
 
-function normalizeLink(value: unknown): PlanLink | undefined {
+export function normalizeLink(value: unknown): PlanLink | undefined {
   if (!value || typeof value !== "object") return undefined;
   const link = value as Record<string, unknown>;
   if (!linkModules.includes(link.module as PlanLink["module"])) return undefined;
@@ -219,7 +227,7 @@ function normalizeLink(value: unknown): PlanLink | undefined {
   };
 }
 
-function normalizeTarget(value: unknown): PlanTarget | undefined {
+export function normalizeTarget(value: unknown): PlanTarget | undefined {
   if (!value || typeof value !== "object") return undefined;
   const target = value as Record<string, unknown>;
   if (!targetUnits.includes(target.unit as PlanTargetUnit)) return undefined;
@@ -254,9 +262,18 @@ export function normalizeDayPlan(value: unknown): DayPlanData {
             done: block.done === true,
             ...(link ? { link } : {}),
             ...(target ? { target } : {}),
+            ...(typeof block.recurringId === "string" ? { recurringId: block.recurringId } : {}),
           },
         ];
       })
     : [];
-  return { wake, sleep, activities: sortBlocks(activities) };
+  const handledRecurring = Array.isArray(record.handledRecurring)
+    ? record.handledRecurring.filter((id): id is string => typeof id === "string")
+    : [];
+  return {
+    wake,
+    sleep,
+    activities: sortBlocks(activities),
+    ...(handledRecurring.length ? { handledRecurring } : {}),
+  };
 }

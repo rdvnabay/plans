@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { addDaysToKey, formatDuration, fromDateKey, toDateKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +10,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { formatLogDate } from "@/features/modules/shared";
 import { useRecordReading } from "@/features/library/api";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const PAGE_JUMPS = [10, 20, 50] as const;
 
@@ -97,9 +97,9 @@ export function ProgressForm({ book, onSaved }: ProgressFormProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 16 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
-});
+}));

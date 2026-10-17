@@ -1,5 +1,5 @@
-import { StyleSheet, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ProgressBarProps = {
   /** 0–1 arası. */
@@ -23,7 +23,7 @@ export function ProgressBar({ value, color, trackColor, label }: ProgressBarProp
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   track: { height: 8, overflow: "hidden", borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised },
   fill: { height: "100%", borderRadius: 4 },
-});
+}));

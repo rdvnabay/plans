@@ -18,12 +18,15 @@ export function periodTitle(period: StatsPeriod): string {
   return period === "weekly" ? "Haftalık" : period === "monthly" ? "Aylık" : "Yıllık";
 }
 
-/** Kayıttan sonra alanın kendi verisini ve Bugün/İlerleme özetini tazeler. */
+/** Aktiviteler sekmesinin sorgu kökü; her alan kaydından sonra tazelenir. */
+export const activityQueryKey = ["activity"] as const;
+
+/** Kayıttan sonra alanın kendi verisini, Bugün özetini ve günlük aktivite listesini tazeler. */
 export function useRefreshAfterSave() {
   const queryClient = useQueryClient();
   return useCallback(
     (keys: QueryKey[]) =>
-      Promise.all([...keys, dashboardQueryKey].map(queryKey => queryClient.invalidateQueries({ queryKey }))),
+      Promise.all([...keys, dashboardQueryKey, activityQueryKey].map(queryKey => queryClient.invalidateQueries({ queryKey }))),
     [queryClient]
   );
 }

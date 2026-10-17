@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { NumberStepper } from "@/components/ui/NumberStepper";
@@ -8,7 +8,7 @@ import { useSportsPreferences, useUpdateSportsPreferences } from "@/features/spo
 import { BranchGrid } from "@/features/sports/BranchGrid";
 import { iconFor } from "@/features/sports/branches";
 import { describeWeekdays, WEEKDAY_NAMES, WEEKDAY_SHORT, type SportPlan } from "@/features/sports/sportsStats";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const dayPresets = [
   { label: "Hafta içi", days: [0, 1, 2, 3, 4] },
@@ -145,7 +145,7 @@ function PlanEditor({ plan, saving, onSave, onCancel, onDelete }: PlanEditorProp
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 14 },
   block: { gap: 10 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
@@ -171,4 +171,4 @@ const styles = StyleSheet.create({
   planTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   summary: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "center" },
   pressed: { opacity: 0.8 },
-});
+}));

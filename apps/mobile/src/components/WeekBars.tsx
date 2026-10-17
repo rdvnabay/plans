@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable, Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 export type WeekBarDay = {
   key: string;
@@ -58,7 +58,7 @@ export function WeekBars({ days, maximum, selected, onSelect, formatValue = valu
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   week: { flexDirection: "row", gap: 8 },
   day: { flex: 1, alignItems: "center", gap: 4 },
   future: { opacity: 0.4 },
@@ -71,4 +71,4 @@ const styles = StyleSheet.create({
   fillReached: { backgroundColor: mobileTheme.colors.success },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   selectedText: { color: mobileTheme.colors.text, fontWeight: "700" },
-});
+}));

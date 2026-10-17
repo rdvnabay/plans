@@ -1,7 +1,7 @@
 import { createContext, useContext, type PropsWithChildren, type ReactElement } from "react";
-import { ScrollView, StyleSheet, View, type RefreshControlProps } from "react-native";
+import { ScrollView, View, type RefreshControlProps } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const CONTENT_BOTTOM = 28;
 
@@ -40,7 +40,7 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, gap: 20 },
-});
+}));

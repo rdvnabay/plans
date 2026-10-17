@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { addDaysToKey, fromDateKey, getWeekDateKeys, type DayPlanData } from "@personalhub/shared";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const weekdayLabels = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
@@ -56,7 +56,7 @@ export function WeekStrip({ selectedKey, todayKey, plans, onSelect }: WeekStripP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     gap: 4,
     paddingBottom: 8,
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
   dayToday: { borderWidth: 1.5, borderColor: mobileTheme.colors.primary },
   weekday: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   dayNumber: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  textSelected: { color: "#FFFFFF" },
+  textSelected: { color: mobileTheme.colors.onPrimary },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "transparent" },
   dotVisible: { backgroundColor: mobileTheme.colors.primary },
   dotSelected: { backgroundColor: mobileTheme.colors.accent },
-});
+}));

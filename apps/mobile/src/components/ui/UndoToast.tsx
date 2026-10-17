@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 export type UndoToastState = { id: string; message: string; onUndo?: () => void } | null;
 
@@ -45,7 +45,7 @@ export function UndoToast({ toast, onDismiss, duration = 5000 }: UndoToastProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   host: { position: "absolute", left: 16, right: 16 },
   toast: {
     minHeight: 56,
@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
   },
   message: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft, paddingVertical: 10 },
   action: { minHeight: mobileTheme.touchTarget.min, justifyContent: "center", paddingHorizontal: 12 },
-  actionText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.accent },
-});
+  actionText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary, textDecorationLine: "underline" },
+}));

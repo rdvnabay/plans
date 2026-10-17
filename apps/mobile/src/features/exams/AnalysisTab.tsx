@@ -25,7 +25,7 @@ import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { PeriodHeatmap } from "@/features/exams/PeriodHeatmap";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const metrics = [
   { value: "questions", label: "Soru" },
@@ -253,7 +253,7 @@ function StackedBar({ correct, incorrect, empty, label }: { correct: number; inc
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   kpis: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   kpi: {
     flexBasis: "47%",
@@ -299,4 +299,4 @@ const styles = StyleSheet.create({
   segment: { height: "100%" },
   value: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

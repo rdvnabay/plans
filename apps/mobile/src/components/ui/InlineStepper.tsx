@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type InlineStepperProps = {
   /** Ekran okuyucu ve küçük üst etiket (ör. "Başlangıç"). */
@@ -36,7 +36,7 @@ export function InlineStepper({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
     flexDirection: "row",
@@ -49,4 +49,4 @@ const styles = StyleSheet.create({
   value: { flex: 1, alignItems: "center" },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   display: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-});
+}));

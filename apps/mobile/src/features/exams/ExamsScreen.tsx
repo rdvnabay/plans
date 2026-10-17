@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { router, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +21,7 @@ import { OverviewTab } from "@/features/exams/OverviewTab";
 import { TopicLogForm, type LogCarryOver, type TopicTarget } from "@/features/exams/TopicLogForm";
 import { TopicPicker } from "@/features/exams/TopicPicker";
 import { TopicsTab } from "@/features/exams/TopicsTab";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [
   { value: "overview", label: "Özet" },
@@ -279,7 +279,7 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
   switcher: {
@@ -311,4 +311,4 @@ const styles = StyleSheet.create({
   editExams: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
   editExamsText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primaryDeep },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

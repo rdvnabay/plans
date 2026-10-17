@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import {
   formatDuration,
   formatDurationCompact,
@@ -24,7 +24,7 @@ import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { FocusCard } from "@/features/today/FocusCard";
 import { minutesOfDay, useNow } from "@/hooks/useNow";
 import { useMobilePreferences } from "@/state/MobilePreferences";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 function greetingFor(hour: number): string {
   if (hour < 5) return "İyi geceler";
@@ -162,7 +162,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   stats: { flexDirection: "row", gap: 8 },
   statTile: {
     flex: 1,
@@ -205,4 +205,4 @@ const styles = StyleSheet.create({
   shortcutLabel: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   pressed: { opacity: 0.7 },
   footnote: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
-});
+}));

@@ -2,7 +2,7 @@ import type { PropsWithChildren } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "@/components/ui/IconButton";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type SheetProps = PropsWithChildren<{
   visible: boolean;
@@ -48,7 +48,7 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, justifyContent: "flex-end" },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: mobileTheme.colors.scrim },
   avoider: { maxHeight: "92%" },
@@ -72,4 +72,4 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   content: { gap: 16, paddingBottom: 8 },
-});
+}));

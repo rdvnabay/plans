@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /** Kısa özet sayacı; 2–3 tanesi yan yana `StatRow` içinde kullanılır. */
 export function StatTile({ label, value }: { label: string; value: string }) {
@@ -19,7 +19,7 @@ export function StatRow({ children }: { children: React.ReactNode }) {
   return <View style={styles.row}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: "row", gap: 8 },
   tile: {
     flex: 1,
@@ -34,4 +34,4 @@ const styles = StyleSheet.create({
   },
   value: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

@@ -21,6 +21,7 @@ pnpm --filter @personalhub/shared test   # shared değiştiyse
 ## Kesin kurallar
 
 - Bağımlılığı `npx expo install <paket>` ile ekle (apps/mobile içinde); yeni bağımlılık gerekçesini PR'a yaz.
+- Stiller `themedStyles(() => ({ ... }))` ile yazılır (`StyleSheet.create` değil); renkler modül seviyesinde sabitlenmez (tema değişince güncellenmez). Yeni rota ekranı `withTheme(...)` ile dışa aktarılır. Yeni renk token'ı tüm temalara (`nativeThemes`) eklenir.
 - Renk/boşluk/tipografi yalnızca `@personalhub/ui-tokens/native`; ham hex yazma. Yeni metin/yüzey çifti → `src/__tests__/tokens-contrast.test.ts`'e ekle.
 - Etkileşimli öğe: `accessibilityRole`, ikon-only ise `accessibilityLabel`, ≥48dp dokunma alanı. 12sp altı metin yok.
 - Yeni kodda `useEffect` içinde veri çekip `setState` yapma → TanStack Query (S1'den itibaren).

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type IconButtonProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -34,7 +34,7 @@ export function IconButton({ icon, label, onPress, variant = "outlined", disable
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   base: {
     width: mobileTheme.touchTarget.min,
     height: mobileTheme.touchTarget.min,
@@ -50,4 +50,4 @@ const styles = StyleSheet.create({
   filled: { backgroundColor: mobileTheme.colors.primary },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
-});
+}));

@@ -4,7 +4,9 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { QuickAddProvider } from "@/features/quick-add/QuickAddProvider";
+import { AuthSessionProvider, useAuth } from "@/state/AuthSession";
 import { MobilePreferencesProvider } from "@/state/MobilePreferences";
+import { ThemePreferencesProvider, useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme } from "@/theme";
 
 function createQueryClient() {
@@ -30,29 +32,54 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MobilePreferencesProvider>
-        <QuickAddProvider>
-          <StatusBar style="dark" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: mobileTheme.colors.background },
-              animation: "slide_from_right",
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="profile" />
-            <Stack.Screen name="exams" />
-            <Stack.Screen name="exam-mock" />
-            <Stack.Screen name="library" />
-            <Stack.Screen name="library-books" />
-            <Stack.Screen name="sports" />
-            <Stack.Screen name="language" />
-            <Stack.Screen name="islam" />
-            <Stack.Screen name="budget" />
-          </Stack>
-        </QuickAddProvider>
-      </MobilePreferencesProvider>
+      <ThemePreferencesProvider>
+        <AuthSessionProvider>
+          <MobilePreferencesProvider>
+            <ThemedStack />
+          </MobilePreferencesProvider>
+        </AuthSessionProvider>
+      </ThemePreferencesProvider>
     </QueryClientProvider>
+  );
+}
+
+/**
+ * Yığın, durum çubuğu ve Hızlı ekle temaya abonedir; tema değişince yeni renklerle çizilir.
+ * Oturum yoksa yalnız giriş ekranı erişilebilir (Stack.Protected); oturum açılınca ana sekmelere geçilir.
+ */
+function ThemedStack() {
+  const { resolvedMode } = useThemePreferences();
+  const { status } = useAuth();
+  // Kayıtlı oturum SecureStore'dan okunana kadar hiçbir ekran çizilmez (giriş ekranı bir an bile yanıp sönmez).
+  if (status === "loading") return null;
+  const signedIn = status === "user" || status === "guest";
+
+  return (
+    <QuickAddProvider>
+      <StatusBar style={resolvedMode === "dark" ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: mobileTheme.colors.background },
+          animation: "slide_from_right",
+        }}
+      >
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="exams" />
+          <Stack.Screen name="exam-mock" />
+          <Stack.Screen name="library" />
+          <Stack.Screen name="library-books" />
+          <Stack.Screen name="sports" />
+          <Stack.Screen name="language" />
+          <Stack.Screen name="islam" />
+          <Stack.Screen name="budget" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="sign-in" options={{ animation: "fade" }} />
+        </Stack.Protected>
+      </Stack>
+    </QuickAddProvider>
   );
 }

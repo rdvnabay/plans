@@ -904,12 +904,18 @@ class ApiClient {
       this.clearAuthentication();
       return;
     }
+    // The server revokes the session identified by the refresh token; access tokens expire on their own.
+    const refreshToken = sessionStorage.getItem(this.refreshTokenKey);
     try {
-      await this.request<void>(
-        "/api/v1/auth/logout",
-        { method: "POST" },
-        false,
-      );
+      if (refreshToken) {
+        await fetch(`${this.baseUrl}/api/v1/auth/logout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken }),
+        });
+      }
+    } catch {
+      // Offline logout still clears local credentials.
     } finally {
       this.clearAuthentication();
     }
@@ -982,7 +988,20 @@ class ApiClient {
     return response.json();
   }
 
-  private async refreshAuthentication(): Promise<boolean> {
+  private refreshInFlight: Promise<boolean> | null = null;
+
+  /**
+   * Refresh tokens rotate on every use and replaying a used one revokes the whole session, so concurrent
+   * 401s must share a single refresh request.
+   */
+  private refreshAuthentication(): Promise<boolean> {
+    this.refreshInFlight ??= this.performRefresh().finally(() => {
+      this.refreshInFlight = null;
+    });
+    return this.refreshInFlight;
+  }
+
+  private async performRefresh(): Promise<boolean> {
     const refreshToken = sessionStorage.getItem(this.refreshTokenKey);
     if (!refreshToken) return false;
 

@@ -19,7 +19,7 @@ import { useDeletePractice, useLanguagePractices, useLanguageProfiles } from "@/
 import { leastPracticed, recentDays, SKILLS, skillMeta, weekSkills, type Practice, type Skill } from "@/features/language/practice";
 import { PracticeLogForm } from "@/features/language/PracticeLogForm";
 import { formatDayTitle } from "@/features/modules/shared";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /**
  * Dil öğrenme: dört becerinin (okuma, yazma, dinleme, konuşma) pratik kaydı ve haftalık dengesi.
@@ -258,7 +258,7 @@ function RecentPractices({ practices, onAdd }: { practices: Practice[]; onAdd: (
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
@@ -302,4 +302,4 @@ const styles = StyleSheet.create({
   practiceTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   practiceValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-});
+}));

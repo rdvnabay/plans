@@ -21,6 +21,11 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.FromResult(result);
     }
 
+    public async Task<IEnumerable<StudySession>> GetBetweenAsync(string userId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default) =>
+        (await GetAllAsync(userId, cancellationToken))
+            .Where(session => session.CreatedAt >= fromUtc && session.CreatedAt < toUtc)
+            .OrderBy(session => session.CreatedAt);
+
     public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, PersonalHub.Domain.Enums.ModuleType moduleType, CancellationToken cancellationToken = default) =>
         (await GetAllAsync(userId, cancellationToken)).Where(session => session.ModuleType == moduleType);
 
@@ -68,12 +73,18 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.FromResult(session);
     }
 
+    public Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_sessions.Values.FirstOrDefault(session => session.UserId == userId && session.SourceRecordId == sourceRecordId));
+
     public Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
     {
         if (_sessions.TryGetValue(session.Id, out var existing) && existing.UserId == userId)
         {
             if (existing.ModuleType == ModuleType.Library)
                 existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
+            else if (existing.ModuleType == ModuleType.Sports)
+                existing.MirrorSport(session.SourceRecordId ?? existing.SourceRecordId ?? Guid.Empty, session.SubjectId,
+                    session.DurationMinutes, session.Notes, session.CreatedAt, session.UpdatedAt);
             else
                 existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
                     session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);

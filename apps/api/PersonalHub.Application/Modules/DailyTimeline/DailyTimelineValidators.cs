@@ -1,12 +1,9 @@
-using System.Globalization;
 using FluentValidation;
 
 namespace PersonalHub.Application.Modules.DailyTimeline;
 
 public sealed class SaveDailyTimelineDayRequestValidator : AbstractValidator<SaveDailyTimelineDayRequest>
 {
-    private static readonly string[] ActivityTypes = ["study", "reading", "sport", "language", "worship", "work", "break", "other"];
-
     public SaveDailyTimelineDayRequestValidator()
     {
         RuleFor(request => request.WakeTime).Must(IsValidTime).WithMessage("Uyanma saati HH:mm biçiminde olmalıdır.");
@@ -16,49 +13,42 @@ public sealed class SaveDailyTimelineDayRequestValidator : AbstractValidator<Sav
             .Must(activities => activities.Count <= 100)
             .WithMessage("Bir güne en fazla 100 etkinlik eklenebilir.")
             .Must(activities => activities.Select(activity => activity.Id).Distinct().Count() == activities.Count)
-            .WithMessage("Etkinlik kimlikleri tekrar edemez.");
+            .WithMessage("Etkinlik kimlikleri tekrar edemez.")
+            .Must(activities => activities.Where(activity => activity.RecurringPlanId.HasValue)
+                .GroupBy(activity => activity.RecurringPlanId).All(group => group.Count() == 1))
+            .WithMessage("Bir tekrar kuralının bir günde yalnızca bir örneği olabilir.");
         RuleForEach(request => request.Activities).SetValidator(new DailyTimelineActivityRequestValidator());
+        RuleFor(request => request.HandledRecurringPlanIds).Must(ids => ids!.Count <= 200)
+            .When(request => request.HandledRecurringPlanIds is not null)
+            .WithMessage("En fazla 200 tekrar kuralı işlenebilir.");
     }
 
-    internal static bool IsValidTime(string? value) =>
-        !string.IsNullOrWhiteSpace(value) &&
-        TimeOnly.TryParseExact(value, "HH:mm", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _);
-
-    internal static bool IsValidActivityType(string? value) => ActivityTypes.Contains(value, StringComparer.OrdinalIgnoreCase);
+    internal static bool IsValidTime(string? value) => PlanContentRules<DailyTimelineActivityRequest>.IsValidTime(value);
 }
 
 public sealed class DailyTimelineActivityRequestValidator : AbstractValidator<DailyTimelineActivityRequest>
 {
     public DailyTimelineActivityRequestValidator()
     {
+        Include(new PlanContentRules<DailyTimelineActivityRequest>());
         RuleFor(activity => activity.Id).NotEmpty();
-        RuleFor(activity => activity.Title).NotEmpty().MaximumLength(120);
-        RuleFor(activity => activity.Type).Must(SaveDailyTimelineDayRequestValidator.IsValidActivityType)
-            .WithMessage("Etkinlik türü geçerli değil.");
-        RuleFor(activity => activity.Start).Must(SaveDailyTimelineDayRequestValidator.IsValidTime)
-            .WithMessage("Başlangıç saati HH:mm biçiminde olmalıdır.");
-        RuleFor(activity => activity.End).Must(SaveDailyTimelineDayRequestValidator.IsValidTime)
-            .WithMessage("Bitiş saati HH:mm biçiminde olmalıdır.");
-        RuleFor(activity => activity.Note).MaximumLength(180);
-        RuleFor(activity => activity.LinkedBookTitle).MaximumLength(250);
-        RuleFor(activity => activity.SourceRecordId).MaximumLength(150);
-        RuleFor(activity => activity.SourceModuleKey).MaximumLength(50);
-        RuleFor(activity => activity.Status).Must(status => status is null || status.Equals("planned", StringComparison.OrdinalIgnoreCase) || status.Equals("completed", StringComparison.OrdinalIgnoreCase))
-            .WithMessage("Etkinlik durumu geçerli değil.");
+        RuleFor(activity => activity.Status).Must(IsValidStatus).WithMessage("Etkinlik durumu geçerli değil.");
         RuleFor(activity => activity.PagesRead).GreaterThanOrEqualTo(0).When(activity => activity.PagesRead.HasValue);
-        RuleFor(activity => activity).Must(HaveValidDuration)
-            .WithMessage("Etkinlik süresi 15 dakika ile 24 saat arasında olmalıdır.");
     }
 
-    private static bool HaveValidDuration(DailyTimelineActivityRequest activity)
-    {
-        if (!SaveDailyTimelineDayRequestValidator.IsValidTime(activity.Start) ||
-            !SaveDailyTimelineDayRequestValidator.IsValidTime(activity.End)) return true;
+    internal static bool IsValidStatus(string? status) =>
+        status is null ||
+        status.Equals("planned", StringComparison.OrdinalIgnoreCase) ||
+        status.Equals("completed", StringComparison.OrdinalIgnoreCase);
+}
 
-        TimeOnly.TryParseExact(activity.Start, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start);
-        TimeOnly.TryParseExact(activity.End, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end);
-        var minutes = (int)(end - start).TotalMinutes;
-        if (minutes <= 0) minutes += 1440;
-        return minutes is >= 15 and <= 1440;
+public sealed class SaveDailyTimelineActivityRequestValidator : AbstractValidator<SaveDailyTimelineActivityRequest>
+{
+    public SaveDailyTimelineActivityRequestValidator()
+    {
+        Include(new PlanContentRules<SaveDailyTimelineActivityRequest>());
+        RuleFor(activity => activity.Status).Must(DailyTimelineActivityRequestValidator.IsValidStatus)
+            .WithMessage("Etkinlik durumu geçerli değil.");
+        RuleFor(activity => activity.PagesRead).GreaterThanOrEqualTo(0).When(activity => activity.PagesRead.HasValue);
     }
 }

@@ -1,5 +1,6 @@
 import type { Ionicons } from "@expo/vector-icons";
 import type { Href } from "expo-router";
+import { mobileTheme } from "@/theme";
 
 export type ModuleKey = "exams" | "library" | "language" | "sports" | "islam" | "budget";
 
@@ -17,7 +18,7 @@ export type ModuleEntry = {
 };
 
 /** Tüm modül listeleri (Bugün, Alanlar, Hızlı ekle, Profil) bu katalogdan beslenir. */
-export const moduleCatalog: readonly ModuleEntry[] = [
+const entries: readonly ModuleEntry[] = [
   {
     key: "exams",
     title: "Sınav hazırlığı",
@@ -79,6 +80,17 @@ export const moduleCatalog: readonly ModuleEntry[] = [
     route: "/budget",
   },
 ];
+
+/**
+ * Modül kimlik renkleri (açık temada koyu ikon + açık zemin). Koyu temada ikisi yer değiştirir: zemin koyu,
+ * ikon açık olur; kontrast oranı aynı kalır ve açık döşemeler koyu ekranda parlamaz.
+ */
+export const moduleCatalog: readonly ModuleEntry[] = entries.map(entry =>
+  Object.defineProperties({ ...entry }, {
+    color: { enumerable: true, get: () => (mobileTheme.mode === "dark" ? entry.tint : entry.color) },
+    tint: { enumerable: true, get: () => (mobileTheme.mode === "dark" ? entry.color : entry.tint) },
+  })
+);
 
 export function getVisibleModules(enabledModules: ReadonlySet<string>): readonly ModuleEntry[] {
   return moduleCatalog.filter(entry => enabledModules.has(entry.key));

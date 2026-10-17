@@ -1,14 +1,22 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import {
   findOverlappingBlock,
   formatClock,
   formatDuration,
   formatTarget,
+  formatWeekdays,
+  getWeekday,
   isTimed,
   parseClock,
+  ALL_WEEKDAYS,
+  WEEKDAYS_WEEKEND,
+  WEEKDAYS_WORKDAYS,
+  weekdayLongLabels,
+  weekdayShortLabels,
   type PlanBlock,
   type PlanLink,
+  type Weekday,
 } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -19,7 +27,7 @@ import { moduleCatalog } from "@/features/modules/moduleCatalog";
 import { getKindMeta, kindOf, planKinds, type PlanKind } from "@/features/plan/planKinds";
 import { PlanSubjectPicker } from "@/features/plan/PlanSubjectPicker";
 import { useMobilePreferences } from "@/state/MobilePreferences";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 const MINUTES_PER_DAY = 24 * 60;
 const TIME_STEP = 15;
@@ -36,9 +44,25 @@ type PlanFormProps = {
   existingBlocks: readonly PlanBlock[];
   submitLabel: string;
   autoFocus?: boolean;
-  onSubmit: (draft: PlanDraft) => void;
+  /** Verilirse "Tekrar" seçimi gösterilir; değer planın eklendiği gündür ("YYYY-AA-GG"). */
+  repeatDateKey?: string;
+  /** Düzenlenen planın tekrar günleri. */
+  initialWeekdays?: readonly Weekday[];
+  /** `weekdays` boşsa plan yalnızca o güne eklenir. */
+  onSubmit: (draft: PlanDraft, weekdays: Weekday[]) => void;
   onDelete?: () => void;
+  deleteLabel?: string;
 };
+
+const repeatPresets: readonly { label: string; days: readonly Weekday[] }[] = [
+  { label: "Her gün", days: ALL_WEEKDAYS },
+  { label: "Hafta içi", days: WEEKDAYS_WORKDAYS },
+  { label: "Hafta sonu", days: WEEKDAYS_WEEKEND },
+];
+
+function sameDays(first: readonly Weekday[], second: readonly Weekday[]): boolean {
+  return first.length === second.length && first.every(day => second.includes(day));
+}
 
 export function getInitialDuration(block: Pick<PlanBlock, "start" | "end">): number {
   const start = parseClock(block.start);
@@ -63,8 +87,11 @@ export function PlanForm({
   existingBlocks,
   submitLabel,
   autoFocus = false,
+  repeatDateKey,
+  initialWeekdays = [],
   onSubmit,
   onDelete,
+  deleteLabel = "Planı sil",
 }: PlanFormProps) {
   const { enabledModules } = useMobilePreferences();
   const initialKind = initial ? kindOf(initial) : "general";
@@ -76,7 +103,8 @@ export function PlanForm({
   const [duration, setDuration] = useState(initial && isTimed(initial) ? getInitialDuration(initial) : defaultDuration);
   const [hasTarget, setHasTarget] = useState(initial ? Boolean(initial.target) : defaultsFor(initialKind).hasTarget);
   const [amount, setAmount] = useState(initial?.target?.value ?? getKindMeta(initialKind).amountPresets?.[1] ?? 20);
-  const [expanded, setExpanded] = useState<"time" | "target" | null>(null);
+  const [weekdays, setWeekdays] = useState<Weekday[]>(() => ALL_WEEKDAYS.filter(day => initialWeekdays.includes(day)));
+  const [expanded, setExpanded] = useState<"time" | "target" | "repeat" | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   const meta = getKindMeta(kind);
@@ -106,11 +134,15 @@ export function PlanForm({
     setSubmitted(false);
   };
 
-  const toggle = (section: "time" | "target") => {
+  const toggle = (section: "time" | "target" | "repeat") => {
     if (section === "time" && !timed) setTimed(true);
     if (section === "target" && !hasTarget) setHasTarget(true);
     setExpanded(current => (current === section ? null : section));
   };
+
+  const toggleWeekday = (day: Weekday) =>
+    setWeekdays(current => ALL_WEEKDAYS.filter(item => (item === day ? !current.includes(day) : current.includes(item))));
+  const skipsSelectedDay = Boolean(repeatDateKey) && weekdays.length > 0 && !weekdays.includes(getWeekday(repeatDateKey!));
 
   const submit = () => {
     setSubmitted(true);
@@ -124,7 +156,7 @@ export function PlanForm({
       ...(link?.refId ? { link } : {}),
       ...(target ? { target } : {}),
       ...(initial?.done ? { done: true } : {}),
-    });
+    }, repeatDateKey ? weekdays : []);
   };
 
   return (
@@ -184,7 +216,64 @@ export function PlanForm({
               onPress={() => toggle("target")}
             />
           ) : null}
+          {repeatDateKey ? (
+            <PropertyPill
+              icon="repeat-outline"
+              label="Tekrar"
+              value={formatWeekdays(weekdays)}
+              expanded={expanded === "repeat"}
+              empty={weekdays.length === 0}
+              onPress={() => toggle("repeat")}
+            />
+          ) : null}
         </View>
+
+        {expanded === "repeat" && repeatDateKey ? (
+          <View style={styles.editor}>
+            <Text style={styles.editorHint}>Seçtiğin günlerde bu plan kendiliğinden eklenir.</Text>
+            <View style={styles.chips}>
+              {repeatPresets.map(preset => (
+                <Chip
+                  key={preset.label}
+                  label={preset.label}
+                  selected={sameDays(weekdays, preset.days)}
+                  onPress={() => setWeekdays([...preset.days])}
+                />
+              ))}
+            </View>
+            <View style={styles.weekdays}>
+              {ALL_WEEKDAYS.map(day => {
+                const selected = weekdays.includes(day);
+                return (
+                  <Pressable
+                    key={day}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={weekdayLongLabels[day]}
+                    accessibilityState={{ checked: selected }}
+                    onPress={() => toggleWeekday(day)}
+                    style={({ pressed }) => [styles.weekday, selected && styles.weekdaySelected, pressed && styles.pressed]}
+                  >
+                    <Text style={[styles.weekdayText, selected && styles.weekdayTextSelected]}>
+                      {weekdayShortLabels[day]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {skipsSelectedDay ? (
+              <Text style={styles.editorHint}>Seçili gün tekrara dahil değil; plan ilk seçili günden başlar.</Text>
+            ) : null}
+            {weekdays.length ? (
+              <TextAction
+                label="Tekrarı kaldır"
+                onPress={() => {
+                  setWeekdays([]);
+                  setExpanded(null);
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
 
         {expanded === "time" && timed ? (
           <View style={styles.editor}>
@@ -259,7 +348,7 @@ export function PlanForm({
       </View>
 
       <Button label={submitLabel} onPress={submit} />
-      {onDelete ? <Button label="Planı sil" variant="danger" onPress={onDelete} /> : null}
+      {onDelete ? <Button label={deleteLabel} variant="danger" onPress={onDelete} /> : null}
     </View>
   );
 }
@@ -286,7 +375,7 @@ function selectionHint(kind: PlanKind): string {
   return "Sporu seç.";
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   form: { gap: 18 },
   field: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
@@ -299,6 +388,22 @@ const styles = StyleSheet.create({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   editorRow: { flexDirection: "row", gap: 8 },
+  editorHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, paddingHorizontal: 4 },
+  weekdays: { flexDirection: "row", gap: 4 },
+  weekday: {
+    flex: 1,
+    minHeight: mobileTheme.touchTarget.min,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  weekdaySelected: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primarySoft },
+  weekdayText: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
+  weekdayTextSelected: { color: mobileTheme.colors.primaryDeep },
+  pressed: { opacity: 0.7 },
   textAction: {
     minHeight: mobileTheme.touchTarget.min,
     justifyContent: "center",
@@ -322,4 +427,4 @@ const styles = StyleSheet.create({
   },
   inputError: { borderColor: mobileTheme.colors.danger },
   error: { ...mobileTheme.type.caption, color: mobileTheme.colors.danger },
-});
+}));

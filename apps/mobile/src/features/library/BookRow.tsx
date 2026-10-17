@@ -1,10 +1,9 @@
-import { memo } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { BOOK_STATUS, statusLabel } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 /** Sabit satır yüksekliği: uzun listede `getItemLayout` ile ölçümsüz kaydırma. */
 export const BOOK_ROW_HEIGHT = 76;
@@ -21,7 +20,8 @@ type BookRowProps = {
 };
 
 /** Kitap satırı: küçük kapak, ad, yazar ve duruma göre tek eylem. */
-export const BookRow = memo(function BookRow({ book, onStart, onUpdate, busy = false, showStatus = false }: BookRowProps) {
+// memo yok: tema değişince satırların da yeniden çizilmesi gerekir; liste zaten sanallaştırılmış.
+export function BookRow({ book, onStart, onUpdate, busy = false, showStatus = false }: BookRowProps) {
   const isReading = book.status === BOOK_STATUS.reading;
   const isDone = book.status === BOOK_STATUS.done;
   const meta = [book.author || "Yazar belirtilmemiş", showStatus ? statusLabel(book.status) : `${book.totalPages} sayfa`].join(" · ");
@@ -61,9 +61,9 @@ export const BookRow = memo(function BookRow({ book, onStart, onUpdate, busy = f
       )}
     </View>
   );
-});
+}
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { height: BOOK_ROW_HEIGHT, flexDirection: "row", alignItems: "center", gap: 12 },
   copy: { flex: 1, gap: 2 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
@@ -81,4 +81,4 @@ const styles = StyleSheet.create({
   progressAction: { backgroundColor: mobileTheme.colors.primaryDeep },
   progressText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"] },
   pressed: { opacity: 0.8 },
-});
+}));

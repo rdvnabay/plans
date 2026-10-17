@@ -63,7 +63,7 @@ describe("PlanForm", () => {
     expect(screen.getByRole("button", { name: "Saat: 09:00–09:45" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({ title: "Sunum hazırla", category: "Genel", start: "09:00", end: "09:45" });
+    expect(onSubmit).toHaveBeenCalledWith({ title: "Sunum hazırla", category: "Genel", start: "09:00", end: "09:45" }, []);
   });
 
   it("kitap seçilip sayfa hedefiyle gün içinde planı oluşturur", async () => {
@@ -87,7 +87,7 @@ describe("PlanForm", () => {
       category: "Kitaplar",
       link: { module: "library", refId: "b1", label: "Son İmparatorluk" },
       target: { unit: "pages", value: 30 },
-    });
+    }, []);
   });
 
   it("hedef kaldırılıp saat eklenebilir", async () => {
@@ -107,7 +107,7 @@ describe("PlanForm", () => {
       start: "09:00",
       end: "09:30",
       link: { module: "library", refId: "b1", label: "Son İmparatorluk" },
-    });
+    }, []);
   });
 
   it("kitap seçilmeden kaydetmez", async () => {
@@ -131,5 +131,43 @@ describe("PlanForm", () => {
 
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText(/Matematik.*ile çakışıyor/)).toBeOnTheScreen();
+  });
+
+  it("seçilen hafta günleriyle tekrarlayan plan oluşturur", async () => {
+    const onSubmit = jest.fn();
+    await render(
+      <PlanForm
+        defaultStart={9 * 60}
+        existingBlocks={existing}
+        submitLabel="Plana ekle"
+        repeatDateKey="2026-10-19"
+        onSubmit={onSubmit}
+      />,
+      { wrapper: Providers }
+    );
+
+    await fireEvent.changeText(screen.getByLabelText("Plan başlığı"), "Sabah koşusu");
+    await fireEvent.press(screen.getByRole("button", { name: "Tekrar: Tekrarlanmıyor" }));
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Pazartesi" }));
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Perşembe" }));
+    expect(screen.getByRole("button", { name: "Tekrar: Pzt, Per" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      { title: "Sabah koşusu", category: "Genel", start: "09:00", end: "09:30" },
+      [1, 4]
+    );
+  });
+
+  it("seçili gün tekrara dahil değilse bilgi verir", async () => {
+    await render(
+      <PlanForm defaultStart={9 * 60} existingBlocks={existing} submitLabel="Plana ekle" repeatDateKey="2026-10-19" onSubmit={jest.fn()} />,
+      { wrapper: Providers }
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Tekrar: Tekrarlanmıyor" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Hafta sonu" }));
+
+    expect(screen.getByText(/Seçili gün tekrara dahil değil/)).toBeOnTheScreen();
   });
 });

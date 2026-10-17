@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   createEmptyDayPlan,
   findFreeGaps,
@@ -29,7 +29,7 @@ import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
 import { WeekStrip } from "@/features/plan/WeekStrip";
 import { minutesOfDay, useNow } from "@/hooks/useNow";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type TimelineItem = { kind: "block"; block: PlanBlock } | { kind: "gap"; gap: PlanGap };
 
@@ -212,7 +212,7 @@ function DayRangeSheet({ visible, wake, sleep, onClose, onSave }: DayRangeSheetP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   summaryRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   summaryCopy: { flex: 1, gap: 2 },
   dayTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, textTransform: "capitalize" },
@@ -256,4 +256,4 @@ const styles = StyleSheet.create({
     backgroundColor: mobileTheme.colors.primary,
   },
   primaryText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
-});
+}));

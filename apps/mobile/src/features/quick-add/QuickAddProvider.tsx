@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState, type PropsWithChildren } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { createEmptyDayPlan, suggestBlockStart, toDateKey } from "@personalhub/shared";
 import { Sheet } from "@/components/ui/Sheet";
 import { PlanForm } from "@/features/plan/PlanForm";
 import { planActions, useDayPlan } from "@/features/plan/planStore";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type QuickAddContextValue = {
   /** Ortadaki + düğmesinin açtığı "Plan ekle" panelini açar (bugüne plan ekler). */
@@ -63,7 +63,7 @@ function PlanQuickAdd({ onDone }: { onDone: () => void }) {
 }
 
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   section: { gap: 12 },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, marginBottom: 4 },
-});
+}));

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type MiniBarChartProps = {
   items: { label: string; value: number }[];
@@ -47,7 +47,7 @@ export function MiniBarChart({ items, formatValue = value => `${value}` }: MiniB
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 8 },
   maxLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   chart: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
@@ -58,4 +58,4 @@ const styles = StyleSheet.create({
   barPeak: { backgroundColor: mobileTheme.colors.primaryDeep },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   empty: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, paddingVertical: 16, textAlign: "center" },
-});
+}));

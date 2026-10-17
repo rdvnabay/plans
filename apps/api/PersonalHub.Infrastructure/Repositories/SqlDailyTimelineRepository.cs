@@ -14,6 +14,7 @@ public sealed class SqlDailyTimelineRepository(PersonalHubDbContext context) : I
 
     public async Task SaveAsync(DailyTimelineDay day, bool isNew, CancellationToken cancellationToken = default)
     {
+        day.IncrementVersion();
         if (isNew)
             await context.DailyTimelineDays.AddAsync(day, cancellationToken);
 

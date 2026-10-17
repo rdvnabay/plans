@@ -31,7 +31,7 @@ import type { ExamGoal } from "@/features/exams/examPreferences";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { recentTopics } from "@/features/exams/TopicPicker";
 import { topicStatusColor } from "@/features/exams/topicStatus";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type OverviewTabProps = {
   examType: ExamKind;
@@ -306,7 +306,7 @@ function SuggestionRow({ status, title, subtitle, onPress }: { status: "needsWor
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   hero: {
     gap: 14,
     padding: 18,
@@ -372,4 +372,4 @@ const styles = StyleSheet.create({
   body: { ...mobileTheme.type.body, color: mobileTheme.colors.textSecondary },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   pressed: { opacity: 0.85 },
-});
+}));

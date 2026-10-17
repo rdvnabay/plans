@@ -16,6 +16,13 @@ public class SqlStudySessionRepository : IStudySessionRepository
         _context = context;
     }
 
+    public async Task<IEnumerable<StudySession>> GetBetweenAsync(string userId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default) =>
+        await _context.StudySessions
+            .AsNoTracking()
+            .Where(s => s.UserId == userId && s.CreatedAt >= fromUtc && s.CreatedAt < toUtc)
+            .OrderBy(s => s.CreatedAt)
+            .ToListAsync(cancellationToken);
+
     public async Task<IEnumerable<StudySession>> GetAllAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await _context.StudySessions
@@ -99,6 +106,9 @@ public class SqlStudySessionRepository : IStudySessionRepository
     public Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
         _context.StudySessions.FirstOrDefaultAsync(session => session.Id == id && session.UserId == userId, cancellationToken);
 
+    public Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default) =>
+        _context.StudySessions.FirstOrDefaultAsync(session => session.UserId == userId && session.SourceRecordId == sourceRecordId, cancellationToken);
+
     public async Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
     {
         var existing = await GetByIdAsync(session.Id, userId, cancellationToken);
@@ -108,6 +118,11 @@ public class SqlStudySessionRepository : IStudySessionRepository
         if (existing.ModuleType == ModuleType.Library)
         {
             existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
+        }
+        else if (existing.ModuleType == ModuleType.Sports)
+        {
+            existing.MirrorSport(session.SourceRecordId ?? existing.SourceRecordId ?? Guid.Empty, session.SubjectId,
+                session.DurationMinutes, session.Notes, session.CreatedAt, session.UpdatedAt);
         }
         else
         {

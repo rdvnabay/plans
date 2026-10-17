@@ -1,13 +1,13 @@
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { getVisibleModules } from "@/features/modules/moduleCatalog";
 import { useMobilePreferences } from "@/state/MobilePreferences";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 export function AreasScreen() {
   const { enabledModules } = useMobilePreferences();
@@ -63,7 +63,7 @@ export function AreasScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: {
     flexBasis: "47%",
@@ -90,4 +90,4 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   manageText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
-});
+}));

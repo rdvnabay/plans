@@ -3,14 +3,11 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Configuration;
+using PersonalHub.Api.Identity.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.RateLimiting;
 using PersonalHub.Api.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,47 +76,8 @@ builder.Services.AddRequestTimeouts(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
-builder.Services
-    .AddIdentityApiEndpoints<PersonalHubUser>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 12;
-        options.Password.RequireDigit = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireNonAlphanumeric = true;
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-    })
-    .AddRoles<IdentityRole<Guid>>()
-    .AddEntityFrameworkStores<PersonalHubDbContext>();
-var authenticationBuilder = builder.Services.AddAuthentication();
-if (builder.Environment.IsDevelopment())
-{
-    authenticationBuilder.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevelopmentGuestAuthenticationHandler>(
-        DevelopmentGuestAuthenticationHandler.SchemeName,
-        _ => { });
-}
-builder.Services.AddAuthorization(options =>
-{
-    var fallbackPolicy = new AuthorizationPolicyBuilder(IdentityConstants.BearerScheme);
-    if (builder.Environment.IsDevelopment())
-        fallbackPolicy.AddAuthenticationSchemes(DevelopmentGuestAuthenticationHandler.SchemeName);
-    options.FallbackPolicy = fallbackPolicy.RequireAuthenticatedUser().Build();
-});
-builder.Services.AddRateLimiter(options =>
-{
-    options.AddPolicy("auth", httpContext =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 20,
-                Window = TimeSpan.FromMinutes(10),
-                QueueLimit = 0,
-                AutoReplenishment = true
-            }));
-});
+// JWT access tokens + rotating refresh tokens + Google sign-in; see Identity/Auth and docs/security/auth.md.
+builder.Services.AddPersonalHubAuth(builder.Configuration, builder.Environment);
 builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
@@ -204,16 +162,10 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
     Predicate = check => check.Tags.Contains("ready")
 }).AllowAnonymous();
 
-app.MapGroup("/api/v1/auth")
-    .MapIdentityApi<PersonalHubUser>()
-    .RequireRateLimiting("auth")
-    .AllowAnonymous();
-
-app.MapGet("/api/v1/auth/options", (IHostEnvironment environment) => Results.Ok(new
-{
-    guestEnabled = environment.IsDevelopment()
-})).AllowAnonymous();
+app.MapPersonalHubAuth();
 
 app.MapControllers();
 
 app.Run();
+
+public partial class Program;

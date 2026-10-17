@@ -27,16 +27,16 @@ Planlama, teknoloji kararları, sprintler ve kurallar: [docs/mobile/README.md](.
 1. Telefona Play Store'dan **Expo Go** kurun ve açın (Eylül 2026'dan beri Expo hesabıyla giriş istiyor).
 2. Yukarıdaki "Yerel Android geliştirme" adımlarıyla API'yi ve `.env` adresini hazırlayın; telefon ve bilgisayar aynı Wi‑Fi'da olmalı.
 3. `pnpm --filter @personalhub/mobile start` → terminaldeki QR kodu Expo Go ile tarayın.
-4. Kontrol listesi: alt sekmeler (Bugün · Plan · + · İlerleme · Alanlar), + ile blok ekleme, bloğu tamamlama, Alanlar → her alan ekranında kayıt girme ve **Android geri tuşu**, sistem yazı boyutunu en büyüğe alıp kırpılma olmadığını görme, TalkBack ile + düğmesine ulaşma.
+4. Kontrol listesi: alt sekmeler (Bugün · Plan · + · Aktiviteler · Alanlar), + ile blok ekleme, bloğu tamamlama, Alanlar → her alan ekranında kayıt girme ve **Android geri tuşu**, sistem yazı boyutunu en büyüğe alıp kırpılma olmadığını görme, TalkBack ile + düğmesine ulaşma.
 
 **Olası engel:** Expo Go'nun yeni sürümü yalnızca SDK 58'i destekliyor. "Project is incompatible with this version of Expo Go" uyarısı alırsanız iki yol var: Sprint 1'in ilk işi olan SDK 58 yükseltmesini öne almak ya da development build (`pnpm --filter @personalhub/mobile build:dev`, EAS hesabı gerekir) kurmak.
 
 ## Uygulama yapısı
 
 - `app/`: yalnızca Expo Router rotaları; her dosya `src/features/*` altındaki ekranı dışa aktarır.
-  - `(tabs)/`: **Bugün** (`index`), **Plan**, **İlerleme** (`progress`), **Alanlar** (`areas`); ortadaki **+** Hızlı ekle panelini açar.
+  - `(tabs)/`: **Bugün** (`index`), **Plan**, **Aktiviteler** (`activity`), **Alanlar** (`areas`); ortadaki **+** Hızlı ekle panelini açar.
   - Alan ekranları (`exams`, `library`, `sports`, `language`, `islam`, `budget`) ve `profile`: geri düğmeli yığın sayfaları.
-- `src/features/<alan>/`: ekran + `api.ts` (TanStack Query sorgu/mutasyonları). Kayıttan sonra alanın verisi ve Bugün/İlerleme özeti otomatik tazelenir.
+- `src/features/<alan>/`: ekran + `api.ts` (TanStack Query sorgu/mutasyonları). Kayıttan sonra alanın verisi, Bugün özeti ve Aktiviteler listesi otomatik tazelenir.
 - `src/features/plan/`: günlük plan deposu (cihazda), blok formu, hafta şeridi.
 - `src/components/ui/`: ortak bileşenler (ScreenHeader, Card, Button, Chip/SegmentedControl, NumberStepper, CompactCounter, Sheet, StatTile, QueryState …).
 - `src/api/client.ts`: mobil API istemcisi (misafir başlığı yalnızca geliştirme API'sinde çalışır; gerçek oturum S1'de).

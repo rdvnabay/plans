@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { mobileTheme } from "@/theme";
+import { ActivityIndicator, Pressable, Text } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ButtonProps = {
   label: string;
@@ -43,7 +43,7 @@ export function Button({ label, onPress, variant = "primary", loading = false, d
 
 const MIN_HEIGHT = 52;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   base: {
     minHeight: MIN_HEIGHT,
     flexDirection: "row",
@@ -66,4 +66,4 @@ const styles = StyleSheet.create({
   label: { ...mobileTheme.type.bodyStrong },
   pressed: { opacity: 0.85 },
   inactive: { opacity: 0.55 },
-});
+}));

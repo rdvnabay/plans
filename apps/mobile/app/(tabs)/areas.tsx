@@ -1,3 +1,4 @@
 import { AreasScreen } from "@/features/modules/AreasScreen";
+import { withTheme } from "@/state/ThemePreferences";
 
-export default AreasScreen;
+export default withTheme(AreasScreen);

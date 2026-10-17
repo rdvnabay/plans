@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable, Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ChipProps = {
   label: string;
@@ -60,7 +60,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   chip: {
     minHeight: 40,
     flexDirection: "row",
@@ -94,4 +94,4 @@ const styles = StyleSheet.create({
   segmentSelected: { backgroundColor: mobileTheme.colors.surface, ...mobileTheme.shadow.card },
   segmentText: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
   segmentTextSelected: { color: mobileTheme.colors.text },
-});
+}));

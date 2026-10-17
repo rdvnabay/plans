@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Pressable, Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
 type ListRowProps = {
   title: string;
@@ -50,11 +50,11 @@ export function ListRow({ title, subtitle, icon, iconColor, iconTint, trailing, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   iconTile: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 14 },
   copy: { flex: 1, gap: 2 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   pressed: { opacity: 0.7 },
-});
+}));

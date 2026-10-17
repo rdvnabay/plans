@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreateSportSessionPayload } from "@personalhub/api-client";
-import { mobileApi } from "@/api/client";
+import { mobileApi, type UpdateSportSessionPayload } from "@/api/client";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules/shared";
 import type { SportPlan } from "@/features/sports/sportsStats";
 
@@ -37,6 +37,16 @@ export function useRecordSportSession() {
   const refresh = useRefreshAfterSave();
   return useMutation({
     mutationFn: async (payload: CreateSportSessionPayload) => (await mobileApi.recordSportSession(payload)).data,
+    onSuccess: () => refresh([sportsKeys.all]),
+  });
+}
+
+/** Var olan kaydı günceller (bugünkü antrenmana ekleme ya da "Geri al" ile eski haline döndürme). */
+export function useUpdateSportSession() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: string; payload: UpdateSportSessionPayload }) =>
+      (await mobileApi.updateSportSession(id, payload)).data,
     onSuccess: () => refresh([sportsKeys.all]),
   });
 }
