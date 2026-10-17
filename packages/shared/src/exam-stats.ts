@@ -134,6 +134,35 @@ export function bucketLogs(logs: readonly ExamLog[], range: StatsRange, todayKey
   });
 }
 
+/** Takvim görünümünde "Tümü" için gösterilen hafta sayısı. */
+export const CALENDAR_ALL_WEEKS = 13;
+
+export interface CalendarWeek {
+  /** Haftanın Pazartesi'si. */
+  start: string;
+  /** Pazartesi → Pazar 7 gün; dönem dışı ya da gelecekteki günler `inRange: false`. */
+  days: { key: string; inRange: boolean }[];
+}
+
+/**
+ * Dönemle hizalı takvim: seçili dönemin günlerini Pazartesi başlangıçlı haftalara böler (eskiden yeniye).
+ * Grafik ve tablo ile aynı dönemi gösterir; "Tümü" son 13 haftadır.
+ */
+export function calendarWeeks(range: StatsRange, todayKey: string): CalendarWeek[] {
+  const start = range === "all" ? addDaysToKey(todayKey, -(CALENDAR_ALL_WEEKS * 7 - 1)) : rangeStartKey(range, todayKey)!;
+  const weeks: CalendarWeek[] = [];
+  for (let week = weekStartKey(start); week <= todayKey; week = addDaysToKey(week, 7)) {
+    weeks.push({
+      start: week,
+      days: Array.from({ length: 7 }, (_, index) => {
+        const key = addDaysToKey(week, index);
+        return { key, inRange: key >= start && key <= todayKey };
+      }),
+    });
+  }
+  return weeks;
+}
+
 export interface SubjectStats extends Omit<LogTotals, "logs" | "activeDays"> {
   subjectId: string;
   subjectName: string;

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { ExamProgressDto, ExamSubject, MockExamDto } from "@personalhub/api-client";
 import {
   accuracyOf,
@@ -17,10 +17,10 @@ import {
   summarizeMockTrend,
   toDateKey,
   TOPIC_STATUS_LABELS,
+  type ExamActivityDay,
   type ExamKind,
   type StudySession,
 } from "@personalhub/shared";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -84,29 +84,30 @@ export function OverviewTab(props: OverviewTabProps) {
 
   return (
     <>
-      <CountdownCard examType={examType} goal={goal} latestNet={trend.latestNet} todayKey={todayKey} onEditGoal={onEditGoal} />
+      <HeroCard
+        examType={examType}
+        goal={goal}
+        latestNet={trend.latestNet}
+        todayKey={todayKey}
+        today={activity[todayKey]}
+        streak={streak}
+        onEditGoal={onEditGoal}
+      />
 
-      <Card>
-        <SectionHeader title="Hızlı kayıt" />
+      <View style={styles.quick}>
+        <View style={styles.actions}>
+          <QuickAction icon="add" label={recent.length ? "Kayıt ekle" : "İlk kaydını gir"} primary onPress={onPickTopic} />
+          <QuickAction icon="document-text-outline" label="Deneme" onPress={onAddMock} />
+        </View>
         {recent.length ? (
-          <View style={styles.chips}>
+          // Son çalışılan konular: tek dokunuşla o konunun kaydı açılır.
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.recentScroll} contentContainerStyle={styles.recentRow}>
             {recent.map(topic => (
               <Chip key={topic.id} icon="time-outline" label={topic.name} onPress={() => onStudy(topic)} />
             ))}
-            <Chip icon="search" label="Başka konu" onPress={onPickTopic} />
-          </View>
-        ) : (
-          <Text style={styles.muted}>Bugün çalıştığın konuyu ve çözdüğün soruları birkaç dokunuşla kaydet.</Text>
-        )}
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button label={recent.length ? "Kayıt ekle" : "İlk kaydını gir"} onPress={onPickTopic} />
-          </View>
-          <View style={styles.action}>
-            <Button label="Deneme ekle" variant="secondary" onPress={onAddMock} />
-          </View>
-        </View>
-      </Card>
+          </ScrollView>
+        ) : null}
+      </View>
 
       <Card>
         <SectionHeader title="Son 7 gün" />
@@ -132,7 +133,7 @@ export function OverviewTab(props: OverviewTabProps) {
         <StatRow>
           <StatTile label="Soru" value={String(weekTotals.questions)} />
           <StatTile label="Süre" value={formatDurationCompact(weekTotals.minutes)} />
-          <StatTile label={streak > 0 ? "Gün seri" : "Aktif gün"} value={String(streak > 0 ? streak : weekTotals.days)} />
+          <StatTile label="Aktif gün" value={`${weekTotals.days}/7`} />
         </StatRow>
       </Card>
 
@@ -192,53 +193,96 @@ export function OverviewTab(props: OverviewTabProps) {
   );
 }
 
-type CountdownCardProps = { examType: ExamKind; goal: ExamGoal | undefined; latestNet: number | null; todayKey: string; onEditGoal: () => void };
+type HeroCardProps = {
+  examType: ExamKind;
+  goal: ExamGoal | undefined;
+  latestNet: number | null;
+  todayKey: string;
+  today: ExamActivityDay | undefined;
+  streak: number;
+  onEditGoal: () => void;
+};
 
-function CountdownCard({ examType, goal, latestNet, todayKey, onEditGoal }: CountdownCardProps) {
-  const definition = EXAM_DEFINITIONS[examType];
+/**
+ * Tek kartta üç bilgi: kalan gün (sol, büyük), hedefe uzaklık (sağ + çubuk), bugünün özeti (alt şerit).
+ * Karta dokununca hedef ve tarih düzenlenir.
+ */
+function HeroCard({ examType, goal, latestNet, todayKey, today, streak, onEditGoal }: HeroCardProps) {
   const examDate = goal?.examDate ?? nextOfficialExamDate(examType, todayKey)?.date ?? null;
   const daysLeft = examDate ? daysBetweenKeys(todayKey, examDate) : null;
+  const hasCountdown = examDate !== null && daysLeft !== null && daysLeft >= 0;
   const target = goal?.targetNet ?? null;
+  const todayText = today && (today.questions || today.minutes)
+    ? `Bugün ${today.questions} soru · ${formatDurationCompact(today.minutes)}`
+    : "Bugün henüz kayıt yok";
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${EXAM_DEFINITIONS[examType].label}: ${hasCountdown ? `${daysLeft} gün kaldı` : "sınav tarihi yok"}${target ? `, hedef ${target} net` : ""}. ${todayText}`}
       accessibilityHint="Hedef net ve sınav tarihini düzenle"
       onPress={onEditGoal}
       style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
     >
       <View style={styles.heroTop}>
-        <View style={styles.heroCopy}>
-          <Text style={styles.heroEyebrow}>{definition.label} hedefin</Text>
-          {daysLeft !== null && daysLeft >= 0 ? (
-            <Text style={styles.heroTitle}>{daysLeft === 0 ? "Sınav bugün" : `${daysLeft} gün kaldı`}</Text>
+        <View style={styles.heroCountdown}>
+          {hasCountdown ? (
+            <>
+              <Text style={styles.heroNumber}>{daysLeft === 0 ? "Bugün" : daysLeft}</Text>
+              <Text style={styles.heroStrong}>{daysLeft === 0 ? "sınav günü" : "gün kaldı"}</Text>
+              <Text style={styles.heroText}>{fromDateKey(examDate!).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</Text>
+            </>
           ) : (
-            <Text style={styles.heroTitle}>Sınav tarihini ekle</Text>
+            <>
+              <Text style={styles.heroNumber}>—</Text>
+              <Text style={styles.heroStrong}>Sınav tarihini ekle</Text>
+            </>
           )}
-          {examDate && daysLeft !== null && daysLeft >= 0 ? (
-            <Text style={styles.heroText}>
-              {fromDateKey(examDate).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
-            </Text>
-          ) : null}
         </View>
-        <Ionicons name="create-outline" size={22} color={mobileTheme.colors.onPrimary} />
+        <View style={styles.heroGoal}>
+          <Ionicons name="create-outline" size={18} color={mobileTheme.colors.onPrimary} style={styles.heroEdit} />
+          {target ? (
+            <>
+              <Text style={styles.heroText}>Hedef</Text>
+              <Text style={styles.heroGoalValue}>{formatNet(target)}</Text>
+              <Text style={styles.heroText}>Son {latestNet !== null ? formatNet(latestNet) : "—"}</Text>
+            </>
+          ) : (
+            <Text style={styles.heroStrong}>Hedef net ekle</Text>
+          )}
+        </View>
       </View>
       {target ? (
-        <View style={styles.heroGoal}>
-          <View style={styles.heroGoalRow}>
-            <Text style={styles.heroText}>Son deneme {latestNet !== null ? formatNet(latestNet) : "—"} net</Text>
-            <Text style={styles.heroStrong}>Hedef {formatNet(target)}</Text>
+        <ProgressBar
+          value={latestNet !== null ? latestNet / target : 0}
+          color={mobileTheme.colors.accent}
+          trackColor={mobileTheme.colors.primaryDeep}
+          label="Hedef nete ilerleme"
+        />
+      ) : null}
+      <View style={styles.heroFooter}>
+        <Text style={styles.heroText}>{todayText}</Text>
+        {streak > 0 ? (
+          <View style={styles.heroStreak}>
+            <Ionicons name="flame" size={16} color={mobileTheme.colors.onPrimary} />
+            <Text style={styles.heroStrong}>{streak} gün</Text>
           </View>
-          <ProgressBar
-            value={latestNet !== null ? latestNet / target : 0}
-            color={mobileTheme.colors.accent}
-            trackColor={mobileTheme.colors.primaryDeep}
-            label="Hedef nete ilerleme"
-          />
-        </View>
-      ) : (
-        <Text style={styles.heroText}>Hedef netini belirle; denemelerin bu hedefe göre izlensin.</Text>
-      )}
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function QuickAction({ icon, label, primary = false, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; primary?: boolean; onPress: () => void }) {
+  const color = primary ? mobileTheme.colors.onPrimary : mobileTheme.colors.text;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.quickAction, primary ? styles.quickPrimary : styles.quickSecondary, pressed && styles.pressed]}
+    >
+      <Ionicons name={icon} size={22} color={color} />
+      <Text style={[styles.quickLabel, { color }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -264,22 +308,45 @@ function SuggestionRow({ status, title, subtitle, onPress }: { status: "needsWor
 
 const styles = StyleSheet.create({
   hero: {
-    gap: 16,
+    gap: 14,
     padding: 18,
     borderRadius: mobileTheme.radius.lg,
     backgroundColor: mobileTheme.colors.primary,
   },
-  heroTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  heroCopy: { flex: 1, gap: 2 },
-  heroEyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary, textTransform: "uppercase", letterSpacing: 0.8 },
-  heroTitle: { ...mobileTheme.type.display, color: mobileTheme.colors.onPrimary },
+  heroTop: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
+  heroCountdown: { flex: 1 },
+  heroNumber: { fontSize: 48, lineHeight: 52, fontWeight: "800", color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"], letterSpacing: -1 },
   heroText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
   heroStrong: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
-  heroGoal: { gap: 8 },
-  heroGoalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
+  heroGoal: { alignItems: "flex-end" },
+  heroEdit: { marginBottom: 6 },
+  heroGoalValue: { ...mobileTheme.type.title, color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"] },
+  heroFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: mobileTheme.colors.onPrimary,
+  },
+  heroStreak: { flexDirection: "row", alignItems: "center", gap: 4 },
+  quick: { gap: 10 },
   actions: { flexDirection: "row", gap: 10 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  action: { flex: 1 },
+  quickAction: {
+    minHeight: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    borderRadius: mobileTheme.radius.md,
+  },
+  quickPrimary: { flex: 1.6, backgroundColor: mobileTheme.colors.primaryDeep },
+  quickSecondary: { flex: 1, borderWidth: 1, borderColor: mobileTheme.colors.border, backgroundColor: mobileTheme.colors.surface },
+  quickLabel: { ...mobileTheme.type.bodyStrong },
+  recentScroll: { flexGrow: 0 },
+  recentRow: { alignItems: "center", gap: 8, paddingRight: 4 },
   week: { flexDirection: "row", gap: 8 },
   weekDay: { flex: 1, alignItems: "center", gap: 6 },
   weekTrack: {

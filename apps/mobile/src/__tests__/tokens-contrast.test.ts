@@ -16,6 +16,7 @@ const textPairs: Pair[] = [
   ["text", "primarySoft"],
   ["textMuted", "primarySoft"],
   ["onPrimary", "primary"],
+  ["onPrimary", "primaryDeep"],
   ["primaryDeep", "primarySoft"],
   ["primary", "surface"],
   ["danger", "surface"],

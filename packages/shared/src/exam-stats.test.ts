@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bucketLogs,
+  calendarWeeks,
   compareRanges,
   compareToRecent,
   filterLogs,
@@ -75,6 +76,22 @@ describe("bucketLogs", () => {
     expect(buckets).toHaveLength(12);
     expect(buckets.at(-1)).toMatchObject({ key: "2026-10", label: "Eki", questions: 10 });
     expect(buckets.find(item => item.key === "2026-03")?.questions).toBe(10);
+  });
+});
+
+describe("calendarWeeks", () => {
+  it("7 günü Pazartesi başlangıçlı haftalara böler; dönem dışını işaretler", () => {
+    const weeks = calendarWeeks("7d", today);
+    expect(weeks.map(week => week.start)).toEqual(["2026-10-05", "2026-10-12"]);
+    expect(weeks[0]!.days.filter(day => day.inRange).map(day => day.key)).toEqual(["2026-10-11"]);
+    expect(weeks[1]!.days.at(-1)).toEqual({ key: "2026-10-18", inRange: false });
+    expect(weeks.flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(7);
+  });
+
+  it("30 ve 90 gün dönemle, Tümü son 13 haftayla hizalı", () => {
+    expect(calendarWeeks("30d", today).flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(30);
+    expect(calendarWeeks("90d", today).flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(90);
+    expect(calendarWeeks("all", today).flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(91);
   });
 });
 

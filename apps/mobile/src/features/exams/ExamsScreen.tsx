@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
 import { router, type Href } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
-import { Chip, SegmentedControl } from "@/components/ui/Chip";
+import { SegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -104,29 +105,25 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
 
   return (
     <>
-      <ScreenHeader
-        showBack
-        eyebrow="Sınav hazırlığı"
-        title={definition.label}
-        subtitle={definition.title}
-        trailing={<IconButton icon="options-outline" label="Sınavlarımı düzenle" onPress={() => setManageOpen(true)} />}
-      />
-      {preferences.exams.length > 1 ? (
-        // ScrollView varsayılan olarak flexGrow: 1 alır; içerik kısa kalınca (ör. boş Deneme sekmesi) ekranın
-        // boş yüksekliğini doldurup çipleri dikey uzatıyordu. Yükseklik içeriğe sabitlenir.
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.examScroll} contentContainerStyle={styles.examRow}>
-          {preferences.exams.map(kind => (
-            <Chip
-              key={kind}
-              label={EXAM_DEFINITIONS[kind].label}
-              selected={kind === examType}
-              onPress={() => {
-                if (kind !== examType) update.mutate({ ...preferences, active: kind });
-              }}
-            />
-          ))}
-        </ScrollView>
-      ) : null}
+      <View style={styles.header}>
+        <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Sınav: ${definition.label}, ${definition.title}`}
+          accessibilityHint="Sınav değiştir veya ekle"
+          onPress={() => setManageOpen(true)}
+          hitSlop={4}
+          style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}
+        >
+          <Text accessibilityRole="header" style={styles.switcherTitle}>
+            {definition.label}
+          </Text>
+          <Ionicons name="chevron-down" size={20} color={mobileTheme.colors.text} />
+        </Pressable>
+        <Text numberOfLines={1} style={styles.headerCaption}>
+          Sınav hazırlığı
+        </Text>
+      </View>
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
 
       {tab === "overview" ? (
@@ -207,9 +204,57 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
       </Sheet>
 
       <Sheet visible={manageOpen} title="Sınavlarım" onClose={() => setManageOpen(false)}>
-        <ManageExams preferences={preferences} onDone={() => setManageOpen(false)} />
+        {manageOpen ? (
+          <ExamSwitcher
+            preferences={preferences}
+            active={examType}
+            onSwitch={kind => {
+              if (kind !== examType) update.mutate({ ...preferences, active: kind });
+              setManageOpen(false);
+            }}
+            onDone={() => setManageOpen(false)}
+          />
+        ) : null}
       </Sheet>
     </>
+  );
+}
+
+type ExamSwitcherProps = { preferences: ExamPreferences; active: ExamKind; onSwitch: (kind: ExamKind) => void; onDone: () => void };
+
+/** Tek giriş noktası: hazırlanılan sınavlar arasında geçiş; altında sınav ekleme/çıkarma. */
+function ExamSwitcher({ preferences, active, onSwitch, onDone }: ExamSwitcherProps) {
+  const [editing, setEditing] = useState(false);
+  if (editing) return <ManageExams preferences={preferences} onDone={onDone} />;
+  return (
+    <View style={styles.manage}>
+      {preferences.exams.map(kind => {
+        const selected = kind === active;
+        return (
+          <Pressable
+            key={kind}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            onPress={() => onSwitch(kind)}
+            style={({ pressed }) => [styles.examOption, selected && styles.examOptionSelected, pressed && styles.pressed]}
+          >
+            <View style={styles.examOptionCopy}>
+              <Text style={styles.examOptionTitle}>{EXAM_DEFINITIONS[kind].label}</Text>
+              <Text style={styles.muted}>{EXAM_DEFINITIONS[kind].title}</Text>
+            </View>
+            <Ionicons
+              name={selected ? "radio-button-on" : "radio-button-off"}
+              size={24}
+              color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+            />
+          </Pressable>
+        );
+      })}
+      <Pressable accessibilityRole="button" onPress={() => setEditing(true)} style={({ pressed }) => [styles.editExams, pressed && styles.pressed]}>
+        <Ionicons name="add-circle-outline" size={22} color={mobileTheme.colors.primaryDeep} />
+        <Text style={styles.editExamsText}>Sınav ekle veya çıkar</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -236,8 +281,34 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  examScroll: { flexGrow: 0 },
-  examRow: { alignItems: "center", gap: 8, paddingRight: 4 },
-  manage: { gap: 14 },
+  header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
+  switcher: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    borderRadius: mobileTheme.radius.sm,
+  },
+  switcherTitle: { ...mobileTheme.type.title, color: mobileTheme.colors.text, letterSpacing: -0.5 },
+  headerCaption: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textMuted, textAlign: "right" },
+  pressed: { opacity: 0.7 },
+  manage: { gap: 10 },
+  examOption: {
+    minHeight: 64,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1.5,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  examOptionSelected: { borderColor: mobileTheme.colors.primary },
+  examOptionCopy: { flex: 1, gap: 2 },
+  examOptionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  editExams: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
+  editExamsText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primaryDeep },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
 });

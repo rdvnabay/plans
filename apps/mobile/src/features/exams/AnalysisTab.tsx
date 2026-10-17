@@ -3,14 +3,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import type { ExamSubject, MockExamDto } from "@personalhub/api-client";
 import {
-  activityLevel,
   bucketLogs,
   buildExamActivity,
+  calendarWeeks,
   compareRanges,
   filterLogs,
   formatAccuracy,
   formatDuration,
   formatDurationCompact,
+  rangeStartKey,
   STATS_RANGES,
   subjectBreakdown,
   toDateKey,
@@ -20,14 +21,10 @@ import {
   type StatsRange,
   type StudySession,
 } from "@personalhub/shared";
-import { HeatCalendar } from "@/components/HeatCalendar";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
-import { ListRow } from "@/components/ui/ListRow";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { formatNet } from "@/features/exams/api";
-import { scopeLabels } from "@/features/exams/MockExamsTab";
-import { dayKeyOf, formatDayTitle, useMonthSelection } from "@/features/modules/shared";
+import { PeriodHeatmap } from "@/features/exams/PeriodHeatmap";
 import { mobileTheme } from "@/theme";
 
 const metrics = [
@@ -37,6 +34,15 @@ const metrics = [
 ] as const;
 
 type Metric = (typeof metrics)[number]["value"];
+
+/** Aynı dönem verisinin üç görünümü: sütun grafik, gün gün takvim, tablo. */
+const views = [
+  { value: "chart", label: "Grafik" },
+  { value: "calendar", label: "Takvim" },
+  { value: "table", label: "Tablo" },
+] as const;
+
+type ChartView = (typeof views)[number]["value"];
 
 /** Grafiğin anlamlı olması için gereken en az aktif gün. */
 const MIN_ACTIVE_DAYS = 3;
@@ -50,14 +56,17 @@ type AnalysisTabProps = {
 
 /**
  * İstatistik: dönem filtresi (7/30/90 gün, Tümü) ile istemcide hesaplanan genel bakış, önceki döneme fark,
- * tablo alternatifli gelişim grafiği, ders bazlı doğru/yanlış/boş dağılımı ve ısı haritalı takvim.
+ * aynı dönemin grafik / takvim / tablo görünümü ve ders bazlı doğru/yanlış/boş dağılımı.
  */
 export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
   const [range, setRange] = useState<StatsRange>("30d");
   const [metric, setMetric] = useState<Metric>("questions");
-  const [asTable, setAsTable] = useState(false);
-  const { month, setMonth, selectedDate, setSelectedDate } = useMonthSelection();
+  const [view, setView] = useState<ChartView>("chart");
   const todayKey = toDateKey(new Date());
+  const [selectedDate, setSelectedDate] = useState(todayKey);
+  // Dönem daralınca seçili gün dışarıda kalırsa bugüne döner.
+  const rangeStart = rangeStartKey(range, todayKey);
+  const dayInRange = rangeStart === null || selectedDate >= rangeStart ? selectedDate : todayKey;
 
   const { current, previous } = compareRanges(sessions, range, todayKey);
   const buckets = bucketLogs(sessions, range, todayKey);
@@ -65,10 +74,6 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
   const bySubject = subjectBreakdown(filterLogs(sessions, range, todayKey), topicToSubject);
 
   const activity = buildExamActivity(sessions, mocks);
-  const levels = Object.fromEntries(Object.entries(activity).map(([key, day]) => [key, activityLevel(day)]));
-  const mockDays = new Set(mocks.map(mock => dayKeyOf(mock.takenAt)));
-  const daySessions = sessions.filter(session => dayKeyOf(session.createdAt) === selectedDate);
-  const dayMocks = mocks.filter(mock => dayKeyOf(mock.takenAt) === selectedDate);
 
   return (
     <>
@@ -83,16 +88,28 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
       <Text style={styles.muted}>Doğruluk = doğru ÷ (doğru + yanlış); boş bıraktığın sorular doğruluğu düşürmez.</Text>
 
       <Card>
-        <SectionHeader title="Gelişim" actionLabel={asTable ? "Grafik" : "Tablo olarak göster"} onAction={() => setAsTable(value => !value)} />
-        <SegmentedControl options={metrics} value={metric} onChange={setMetric} />
-        {current.activeDays < MIN_ACTIVE_DAYS ? (
+        <SectionHeader title={view === "calendar" ? "Çalışma takvimi" : "Gelişim"} />
+        <SegmentedControl options={views} value={view} onChange={setView} />
+        {view === "calendar" ? (
+          <PeriodHeatmap
+            weeks={calendarWeeks(range, todayKey)}
+            activity={activity}
+            sessions={sessions}
+            mocks={mocks}
+            selectedDate={dayInRange}
+            onSelect={setSelectedDate}
+          />
+        ) : current.activeDays < MIN_ACTIVE_DAYS ? (
           <Text style={styles.empty}>
-            Grafik için {MIN_ACTIVE_DAYS - current.activeDays} gün daha kayıt gerekiyor. Her kayıt resmi netleştirir.
+            Grafik için {MIN_ACTIVE_DAYS - current.activeDays} gün daha kayıt gerekiyor. Takvim görünümünde günlerini şimdiden görebilirsin.
           </Text>
-        ) : asTable ? (
+        ) : view === "table" ? (
           <BucketTable buckets={buckets} />
         ) : (
-          <BucketChart buckets={buckets} metric={metric} />
+          <>
+            <SegmentedControl options={metrics} value={metric} onChange={setMetric} />
+            <BucketChart buckets={buckets} metric={metric} />
+          </>
         )}
       </Card>
 
@@ -117,42 +134,6 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
         ) : (
           <Text style={styles.muted}>Bu dönemde konu kaydı yok.</Text>
         )}
-      </Card>
-
-      <SectionHeader title="Çalışma takvimi" />
-      <HeatCalendar
-        month={month}
-        levels={levels}
-        marked={mockDays}
-        selectedDate={selectedDate}
-        onSelect={setSelectedDate}
-        onMonthChange={setMonth}
-        describeDay={key => {
-          const day = activity[key];
-          return day ? `${day.questions} soru, ${day.minutes} dakika` : "çalışma yok";
-        }}
-      />
-      <Card>
-        <SectionHeader title={formatDayTitle(selectedDate)} />
-        {daySessions.length + dayMocks.length === 0 ? <Text style={styles.muted}>Bu gün kayıt yok.</Text> : null}
-        {dayMocks.map(mock => (
-          <ListRow
-            key={mock.id}
-            icon="document-text-outline"
-            title={mock.title}
-            subtitle={`${scopeLabels[mock.scope]} · ${mock.totalQuestions} soru`}
-            trailing={<Text style={styles.value}>{formatNet(mock.totalNet)} net</Text>}
-          />
-        ))}
-        {daySessions.map(session => (
-          <ListRow
-            key={session.id}
-            icon="school-outline"
-            title={session.subjectName}
-            subtitle={`${session.totalCount ?? 0} soru · ${formatDuration(session.durationMinutes)}${session.notes ? ` · ${session.notes}` : ""}`}
-            trailing={session.totalCount ? <Text style={styles.value}>{formatAccuracy(session.correctCount ?? 0, session.incorrectCount ?? 0)}</Text> : undefined}
-          />
-        ))}
       </Card>
     </>
   );
