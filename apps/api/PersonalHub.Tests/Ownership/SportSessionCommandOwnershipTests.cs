@@ -8,7 +8,7 @@ namespace PersonalHub.Tests.Ownership;
 public sealed class SportSessionCommandOwnershipTests
 {
     [Fact]
-    public async Task UpdateCommand_RejectsSessionOwnedByAnotherUser()
+    public async Task UpdateCommandRejectsSessionOwnedByAnotherUser()
     {
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();
@@ -27,7 +27,7 @@ public sealed class SportSessionCommandOwnershipTests
     }
 
     [Fact]
-    public async Task DeleteCommand_RejectsSessionOwnedByAnotherUser()
+    public async Task DeleteCommandRejectsSessionOwnedByAnotherUser()
     {
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();

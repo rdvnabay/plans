@@ -6,7 +6,7 @@ namespace PersonalHub.Tests.Ownership;
 public sealed class InMemorySportRepositoryTests
 {
     [Fact]
-    public async Task GetSessionById_ReturnsNullForDifferentOwner()
+    public async Task GetSessionByIdReturnsNullForDifferentOwner()
     {
         var repository = new InMemorySportRepository();
         var ownerSessions = (await repository.GetAllSessionsAsync("demo_user")).ToArray();
@@ -16,7 +16,7 @@ public sealed class InMemorySportRepositoryTests
     }
 
     [Fact]
-    public async Task GetAllSessions_ReturnsOnlyRequestedUsersData()
+    public async Task GetAllSessionsReturnsOnlyRequestedUsersData()
     {
         var repository = new InMemorySportRepository();
         var otherUserSession = SportSession.Record(
@@ -30,7 +30,7 @@ public sealed class InMemorySportRepositoryTests
     }
 
     [Fact]
-    public async Task DeleteSession_DoesNotDeleteAnotherUsersSession()
+    public async Task DeleteSessionDoesNotDeleteAnotherUsersSession()
     {
         var repository = new InMemorySportRepository();
         var ownerSessions = (await repository.GetAllSessionsAsync("demo_user")).ToArray();

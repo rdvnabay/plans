@@ -7,7 +7,7 @@ namespace PersonalHub.Tests.Observability;
 public sealed class RequestTelemetryMiddlewareTests
 {
     [Fact]
-    public async Task InvokeAsync_ExposesCorrelationIdWithoutLoggingRequestData()
+    public async Task InvokeAsyncExposesCorrelationIdWithoutLoggingRequestData()
     {
         var context = new DefaultHttpContext();
         context.TraceIdentifier = "trace-123";

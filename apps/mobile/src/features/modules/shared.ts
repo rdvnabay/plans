@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { toDateKey } from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, toDateKey } from "@personalhub/shared";
 import { dashboardQueryKey } from "@/features/dashboard/useDashboardSummary";
 
 /** Alan ekranlarındaki ortak bölümler. */
@@ -57,4 +57,11 @@ export function formatDayTitle(dateKey: string): string {
 
 export function formatShortDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+}
+
+/** Kayıt tarihi kısa gösterimi: "Bugün", "Dün" ya da "15 Eki". */
+export function formatLogDate(dateKey: string, todayKey: string): string {
+  if (dateKey === todayKey) return "Bugün";
+  if (dateKey === addDaysToKey(todayKey, -1)) return "Dün";
+  return fromDateKey(dateKey).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 }

@@ -45,6 +45,7 @@ export default function RootLayout() {
             <Stack.Screen name="exams" />
             <Stack.Screen name="exam-mock" />
             <Stack.Screen name="library" />
+            <Stack.Screen name="library-books" />
             <Stack.Screen name="sports" />
             <Stack.Screen name="language" />
             <Stack.Screen name="islam" />

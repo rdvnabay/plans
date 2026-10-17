@@ -1,5 +1,5 @@
 import type {
-  BookDetailDto, BudgetEntryDto, BudgetEntryPayload, CreateLanguageProfilePayload, CreateSportSessionPayload,
+  BookDetailDto, BudgetEntryDto, CreateBookPayload, UpdateBookPayload, BudgetEntryPayload, CreateLanguageProfilePayload, CreateSportSessionPayload,
   CreateMockExamInput, CreateVocabularyCardPayload, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto, MockExamDto,
   ExamAnalyticsResponse, LanguageProfileDto, LibrarySummaryDto, PrayerTrackingDayDto, QuranReadingProgressDayDto, QuranReadingProgressDto, QuranReadingStartDto,
   RecordQuranReadingPayload, RecordReadingSessionPayload,
@@ -110,6 +110,14 @@ export const mobileApi = {
   },
   async recordReadingSession(bookId: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
     const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/sessions`, { method: "POST", body: JSON.stringify(payload) });
+    return { data: normalizeBook(response.data) };
+  },
+  async createBook(payload: CreateBookPayload): Promise<{ data: BookDetailDto }> {
+    const response = await request<{ data: BookDetailDto }>("/api/v1/books", { method: "POST", body: JSON.stringify(payload) });
+    return { data: normalizeBook(response.data) };
+  },
+  async updateBook(bookId: string, payload: UpdateBookPayload): Promise<{ data: BookDetailDto }> {
+    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}`, { method: "PUT", body: JSON.stringify(payload) });
     return { data: normalizeBook(response.data) };
   },
   getSportsSummary(): Promise<{ data: SportsSummaryDto }> { return request("/api/v1/sports"); },

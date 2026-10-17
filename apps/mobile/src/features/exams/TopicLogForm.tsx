@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { addDaysToKey, formatAccuracy, formatDuration, fromDateKey, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
+import { addDaysToKey, formatAccuracy, formatDuration, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CountRow } from "@/components/ui/CountRow";
@@ -9,6 +9,7 @@ import { PropertyPill } from "@/components/ui/PropertyPill";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { calculateNet, formatNet, useCreateExamSession } from "@/features/exams/api";
+import { formatLogDate } from "@/features/modules/shared";
 import { mobileTheme } from "@/theme";
 
 const DURATION_STEP = 5;
@@ -32,12 +33,6 @@ type TopicLogFormProps = {
   /** `again`: kullanıcı "Kaydet ve yeni ekle" dedi. */
   onSaved: (session: StudySession, again: boolean, carryOver: LogCarryOver) => void;
 };
-
-export function formatLogDate(dateKey: string, todayKey: string): string {
-  if (dateKey === todayKey) return "Bugün";
-  if (dateKey === addDaysToKey(todayKey, -1)) return "Dün";
-  return fromDateKey(dateKey).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
-}
 
 /**
  * Günlük konu kaydı — plan formundaki gibi haplar: Tarih, Süre, Sorular, Not.

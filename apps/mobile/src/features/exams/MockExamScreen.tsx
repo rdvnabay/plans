@@ -29,7 +29,7 @@ import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
 import { formatNet, useCreateMockExam, useExamCurriculum, useMockExams } from "@/features/exams/api";
 import { clearMockDraft, saveMockDraft, useMockDraft, type MockDraft, type MockRowDraft } from "@/features/exams/mockDraft";
-import { formatLogDate } from "@/features/exams/TopicLogForm";
+import { formatLogDate } from "@/features/modules/shared";
 import { mobileTheme } from "@/theme";
 
 const scopes = [

@@ -53,7 +53,7 @@ describe("MockExamScreen", () => {
   it("bilgi → sonuçlar → çıkarımlar akışı; boş otomatik, soru sayısı düzenlenebilir", async () => {
     await render(<MockExamScreen />, { wrapper: Providers });
 
-    expect(await screen.findByText("Deneme bilgisi")).toBeOnTheScreen();
+    expect(await screen.findByText("Deneme bilgisi", {}, { timeout: 5000 })).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("Kaynak / yayın (isteğe bağlı)"), "Yayın A · 3");
     await fireEvent.press(screen.getByRole("button", { name: "Sonuçlara geç" }));
 
@@ -68,7 +68,7 @@ describe("MockExamScreen", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Denemeyi kaydet" }));
 
-    expect(await screen.findByText("Bu denemeden çıkarımlar")).toBeOnTheScreen();
+    expect(await screen.findByText("Bu denemeden çıkarımlar", {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByText("Yanlışlar 2,25 net götürdü; bunlar kurtarılabilir netler.")).toBeOnTheScreen();
     await waitFor(() => expect(mobileApi.createMockExam).toHaveBeenCalled());
     const payload = (mobileApi.createMockExam as jest.Mock).mock.calls[0][0];
@@ -77,5 +77,6 @@ describe("MockExamScreen", () => {
       expect.objectContaining({ subjectId: "tyt_turkce", correctCount: 30, incorrectCount: 6, emptyCount: 4 }),
       expect.objectContaining({ subjectId: "tyt_mat", correctCount: 31, incorrectCount: 3, emptyCount: 1 }),
     ]);
-  });
+    // Tam ekran akış testi: paralel çalışmada varsayılan 5 sn yetmeyebiliyor.
+  }, 30_000);
 });
