@@ -123,7 +123,7 @@ describe("ActivityScreen", () => {
     expect(await screen.findByText("TYT Matematik")).toBeOnTheScreen();
   });
 
-  it("o gün tamamlanan planları ayrı bölümde gösterir", async () => {
+  it("planları akışta gösterir; kaydı aynı alandaki planın altına koyar, plansız kayıtları Ekstra işaretler", async () => {
     await AsyncStorage.setItem(
       `personalhub.mobile.timeline.${todayKey}`,
       JSON.stringify({
@@ -131,14 +131,26 @@ describe("ActivityScreen", () => {
         sleep: "23:00",
         activities: [
           { id: "p1", title: "Sunum hazırla", category: "Genel", start: "10:00", end: "11:00", done: true },
-          { id: "p2", title: "Yapılmadı", category: "Genel", done: false },
+          {
+            id: "p2",
+            title: "Kürk Mantolu Madonna",
+            category: "Kitaplar",
+            link: { module: "library", refId: "b1", label: "Kürk Mantolu Madonna" },
+            target: { unit: "pages", value: 30 },
+          },
         ],
       })
     );
     await render(<ActivityScreen />, { wrapper: Providers });
 
-    expect(await screen.findByText("Tamamlanan planlar")).toBeOnTheScreen();
-    expect(within(screen.getByLabelText(/^Tamamlandı: Sunum hazırla/)).getByText("Sunum hazırla")).toBeOnTheScreen();
-    expect(screen.queryByText("Yapılmadı")).toBeNull();
+    expect(await screen.findByText("Sunum hazırla")).toBeOnTheScreen();
+    expect(await screen.findByText("Gün içinde · 20/30 sayfa · Kitaplar")).toBeOnTheScreen();
+    // Plan geçmiş günlerde ve bu ekranda salt okunurdur.
+    expect(screen.getByRole("checkbox", { name: "Kürk Mantolu Madonna kısmen yapıldı" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Sunum hazırla tamamlandı" })).toBeChecked();
+    // Okuma kaydı plana bağlandı; koşu ve matematik plansız.
+    expect(screen.getAllByText("Ekstra")).toHaveLength(2);
+    expect(within(screen.getByRole("button", { name: /Koşu/ })).getByText("Ekstra")).toBeOnTheScreen();
+    expect(screen.getByText(/1\/2 plan$/)).toBeOnTheScreen();
   });
 });

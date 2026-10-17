@@ -3,10 +3,11 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import {
+  buildDayFeed,
   formatDuration,
   formatDurationCompact,
   getCurrentAndNextBlock,
-  getPlannedMinutes,
+  isFeedPlanComplete,
   parseClock,
   toDateKey,
 } from "@personalhub/shared";
@@ -15,12 +16,13 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { useDayActivities } from "@/features/activity/api";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
 import { getVisibleModules } from "@/features/modules/moduleCatalog";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
-import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan } from "@/features/plan/planStore";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
+import { DayFeed } from "@/features/today/DayFeed";
 import { FocusCard } from "@/features/today/FocusCard";
 import { minutesOfDay, useNow } from "@/hooks/useNow";
 import { useMobilePreferences } from "@/state/MobilePreferences";
@@ -38,22 +40,31 @@ export function TodayScreen() {
   const todayKey = toDateKey(now);
   const plan = useDayPlan(todayKey);
   const summary = useDashboardSummary();
+  const activities = useDayActivities(todayKey);
   const { enabledModules } = useMobilePreferences();
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
 
   const blocks = plan?.activities ?? [];
   const nowMinutes = minutesOfDay(now);
-  const { current, next, anytime } = getCurrentAndNextBlock(blocks, nowMinutes);
-  const doneCount = blocks.filter(block => block.done).length;
+  const feed = buildDayFeed(blocks, activities.data ?? [], nowMinutes);
+  // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
+  const completedIds = new Set(
+    [...feed.timeline, ...feed.anytime].flatMap(item => (item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []))
+  );
+  const { current, next, anytime } = getCurrentAndNextBlock(
+    blocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block)),
+    nowMinutes
+  );
+  const hasEntries = blocks.length > 0 || feed.summary.extras > 0;
   const modules = getVisibleModules(enabledModules);
 
   return (
     <Screen
       refreshControl={
         <RefreshControl
-          refreshing={summary.isRefetching}
-          onRefresh={() => void summary.refetch()}
+          refreshing={summary.isRefetching || activities.isRefetching}
+          onRefresh={() => void Promise.all([summary.refetch(), activities.refetch()])}
           tintColor={mobileTheme.colors.primary}
         />
       }
@@ -76,41 +87,43 @@ export function TodayScreen() {
       />
 
       <View style={styles.stats}>
-        <StatTile label="Tamamlanan" value={blocks.length ? `${doneCount}/${blocks.length}` : "—"} />
-        <StatTile label="Planlı süre" value={getPlannedMinutes(blocks) ? formatDurationCompact(getPlannedMinutes(blocks)) : "—"} />
+        <StatTile label="Plan" value={blocks.length ? `${feed.summary.completedPlans}/${blocks.length}` : "—"} />
+        <StatTile label="Ekstra" value={activities.data ? String(feed.summary.extras) : "—"} />
         <StatTile
           label="Çalışma"
           value={summary.data ? formatDurationCompact(summary.data.todayMinutes) : "—"}
         />
       </View>
-      {summary.isError ? (
-        <Pressable accessibilityRole="button" onPress={() => void summary.refetch()} style={styles.notice}>
+      {summary.isError || activities.isError ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void Promise.all([summary.refetch(), activities.refetch()])}
+          style={styles.notice}
+        >
           <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
-          <Text style={styles.noticeText}>Çalışma özeti alınamadı. Yenilemek için dokun.</Text>
+          <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
         </Pressable>
       ) : null}
 
       <View style={styles.section}>
-        <SectionHeader title="Bugünün planı" actionLabel="Planı aç" onAction={() => router.push("/plan")} />
-        {plan && blocks.length === 0 ? (
+        <SectionHeader title="Gün akışı" actionLabel="Planı aç" onAction={() => router.push("/plan")} />
+        {plan && !hasEntries ? (
           <EmptyState
             icon="calendar-clear-outline"
             title="Bugün için plan yok"
-            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Ortadaki + ile ekleyebilirsin."
+            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Ortadaki + ile ekleyebilirsin. Alanlardan girdiğin kayıtlar da burada görünür."
           />
         ) : (
-          <View style={styles.list}>
-            {blocks.map(block => (
-              <BlockRow
-                key={block.id}
-                block={block}
-                isCurrent={block.id === current?.id}
-                onToggleDone={() => void planActions.toggleDone(todayKey, block.id)}
-                onDelete={() => void planActions.removeBlock(todayKey, block.id)}
-                onPress={() => setEditor({ mode: "edit", dateKey: todayKey, block })}
-              />
-            ))}
-          </View>
+          <DayFeed
+            feed={feed}
+            nowMinutes={nowMinutes}
+            currentId={current?.id}
+            handlers={{
+              onToggleDone: block => void planActions.toggleDone(todayKey, block.id),
+              onDelete: block => void planActions.removeBlock(todayKey, block.id),
+              onPress: block => setEditor({ mode: "edit", dateKey: todayKey, block }),
+            }}
+          />
         )}
       </View>
 
@@ -189,7 +202,6 @@ const styles = themedStyles(() => ({
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   section: { gap: 8 },
-  list: { gap: 8 },
   shortcuts: { gap: 10, paddingRight: 4 },
   shortcut: {
     width: 104,

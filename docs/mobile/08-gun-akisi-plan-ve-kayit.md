@@ -1,6 +1,6 @@
 # 08 — Gün Akışı: Plan ve Kayıt Birleşimi (tasarım planı)
 
-> Durum: **Taslak / uygulama öncesi.** Onaydan sonra fazlar sırayla uygulanır.
+> Durum: **Onaylandı.** Açık sorularda önerilen varsayılanlar seçildi (Ekstra, form açılır, 04:00, Günlük). F1 uygulandı.
 
 ## 1. Sorun (bugünkü durum)
 

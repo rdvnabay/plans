@@ -56,7 +56,23 @@ export function fromStudySession(session: StudySession): DayActivity {
     occurredAt: new Date(session.createdAt).toISOString(),
     durationMinutes: session.durationMinutes,
     ...(detail ? { detail } : {}),
+    // Sınav kaydı konu kimliği tutar, plan ders kimliği; bu yüzden sınavda yalnızca alan eşleşmesi yapılır.
+    ...(module === "library" || module === "language" ? { refId: session.subjectId } : {}),
+    ...amountOf(module, session),
   };
+}
+
+/** Plan hedefine sayılan miktar: çözülen soru ya da okunan sayfa. */
+function amountOf(module: DayActivity["module"], session: StudySession): Pick<DayActivity, "amount"> {
+  if (module === "exams") {
+    const total = session.totalCount ?? (session.correctCount ?? 0) + (session.incorrectCount ?? 0) + (session.emptyCount ?? 0);
+    return total > 0 ? { amount: { unit: "questions", value: total } } : {};
+  }
+  const { startPage, endPage } = session;
+  if (module === "library" && typeof startPage === "number" && typeof endPage === "number" && endPage > startPage) {
+    return { amount: { unit: "pages", value: endPage - startPage } };
+  }
+  return {};
 }
 
 export function fromSportSession(session: SportSessionDto): DayActivity {
@@ -68,5 +84,6 @@ export function fromSportSession(session: SportSessionDto): DayActivity {
     occurredAt: session.sessionDate,
     durationMinutes: session.durationMinutes,
     ...(distance ? { detail: distance } : {}),
+    refId: session.branch,
   };
 }

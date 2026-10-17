@@ -1,23 +1,41 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { AccessibilityInfo, Pressable, Text, View } from "react-native";
-import { formatDuration, formatTarget, getBlockMinutes, isTimed, type PlanBlock } from "@personalhub/shared";
+import {
+  formatDuration,
+  formatTarget,
+  getBlockMinutes,
+  isTimed,
+  type DayFeedPlanItem,
+  type DayFeedPlanStatus,
+  type PlanBlock,
+} from "@personalhub/shared";
 import { IconButton } from "@/components/ui/IconButton";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type BlockRowProps = {
   block: PlanBlock;
   isCurrent?: boolean;
-  onToggleDone: () => void;
+  /** Gün akışındaki durum; verilmezse yalnızca `done` bayrağına bakılır. */
+  status?: DayFeedPlanStatus;
+  /** Hedefli planda kayıtlardan toplanan ilerleme ("12/20 sayfa"). */
+  progress?: DayFeedPlanItem["progress"];
+  /** Verilmezse tamamlama kutusu salt okunur gösterilir. */
+  onToggleDone?: () => void;
   onPress?: () => void;
   /** Verilirse sağda çöp kutusu çıkar; silme satır içinde onaylanır. */
   onDelete?: () => void;
 };
 
 /** Plan satırı: solda tek dokunuşla tamamla, ortaya dokununca düzenle, sağdaki çöp kutusuyla onaylı sil. */
-export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDelete }: BlockRowProps) {
+export function BlockRow({ block, isCurrent = false, status, progress, onToggleDone, onPress, onDelete }: BlockRowProps) {
   const [confirming, setConfirming] = useState(false);
   const done = block.done === true;
+  // Kayıtla karşılanan plan tamamlanmış görünür; elle geri alınamaz (kaydı silmek gerekir).
+  const logged = !done && status === "fulfilled";
+  const checked = done || logged;
+  const partial = status === "partial";
+  const muted = checked || status === "missed";
 
   if (confirming && onDelete) {
     return (
@@ -52,13 +70,15 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDe
     <View style={[styles.row, isCurrent && styles.current]}>
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        accessibilityLabel={`${block.title} tamamlandı`}
+        accessibilityState={{ checked, disabled: logged || !onToggleDone }}
+        accessibilityLabel={`${block.title} ${logged ? "kayıtla tamamlandı" : partial ? "kısmen yapıldı" : "tamamlandı"}`}
+        disabled={logged || !onToggleDone}
         onPress={onToggleDone}
         style={styles.checkHit}
       >
-        <View style={[styles.check, done && styles.checkDone]}>
-          {done ? <Ionicons name="checkmark" size={16} color={mobileTheme.colors.onPrimary} /> : null}
+        <View style={[styles.check, checked && styles.checkDone, partial && styles.checkPartial]}>
+          {checked ? <Ionicons name="checkmark" size={16} color={mobileTheme.colors.onPrimary} /> : null}
+          {partial ? <Ionicons name="contrast" size={18} color={mobileTheme.colors.primary} /> : null}
         </View>
       </Pressable>
       <Pressable
@@ -69,7 +89,7 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDe
         style={({ pressed }) => [styles.body, pressed && styles.pressed]}
       >
         <View style={styles.copy}>
-          <Text numberOfLines={1} style={[styles.title, done && styles.titleDone]}>
+          <Text numberOfLines={1} style={[styles.title, muted && styles.titleMuted, done && styles.titleDone]}>
             {block.title}
           </Text>
           <View style={styles.metaRow}>
@@ -82,7 +102,7 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDe
               />
             ) : null}
             <Text numberOfLines={1} style={styles.meta}>
-              {describeBlock(block)}
+              {describeBlock(block, progress)}
             </Text>
           </View>
         </View>
@@ -106,12 +126,13 @@ export function BlockRow({ block, isCurrent = false, onToggleDone, onPress, onDe
   );
 }
 
-/** "09:00–09:45 · 45 dk · Kitaplar" ya da "Gün içinde · 20 sayfa · Kitaplar". */
-export function describeBlock(block: PlanBlock): string {
+/** "09:00–09:45 · 45 dk · Kitaplar", "Gün içinde · 20 sayfa · Kitaplar"; ilerleme varsa "12/20 sayfa". */
+export function describeBlock(block: PlanBlock, progress?: DayFeedPlanItem["progress"]): string {
   const parts = isTimed(block)
     ? [`${block.start}–${block.end}`, formatDuration(getBlockMinutes(block))]
     : ["Gün içinde"];
-  if (block.target) parts.push(formatTarget(block.target));
+  if (progress) parts.push(`${progress.value}/${formatTarget(progress.target)}`);
+  else if (block.target) parts.push(formatTarget(block.target));
   parts.push(block.category);
   return parts.join(" · ");
 }
@@ -139,11 +160,13 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.textMuted,
   },
   checkDone: { borderColor: mobileTheme.colors.success, backgroundColor: mobileTheme.colors.success },
+  checkPartial: { borderColor: mobileTheme.colors.primary },
   body: { flex: 1, minHeight: 64, flexDirection: "row", alignItems: "center", gap: 8 },
   pressed: { opacity: 0.7 },
   copy: { flex: 1, gap: 2 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  titleDone: { color: mobileTheme.colors.textMuted, textDecorationLine: "line-through" },
+  titleMuted: { color: mobileTheme.colors.textMuted },
+  titleDone: { textDecorationLine: "line-through" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   meta: { flexShrink: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
   badge: {

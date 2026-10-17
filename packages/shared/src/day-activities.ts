@@ -3,6 +3,8 @@
  * çizelgesinde toplar ve günün özetini çıkarır. Mobil "Aktiviteler" sekmesi kullanır.
  */
 
+import type { PlanTargetUnit } from "./day-plan";
+
 export type DayActivityModule = "exams" | "library" | "sports" | "islam" | "language" | "tech" | "health" | "other";
 
 export type DayActivity = {
@@ -14,6 +16,10 @@ export type DayActivity = {
   durationMinutes: number;
   /** Alana özel kısa ayrıntı (ör. "12 D · 3 Y · 1 B", "s. 14–40", "5 km"). */
   detail?: string;
+  /** Alandaki kaydın kimliği (kitap id, dil kodu, branş); plan bağıyla (`PlanLink.refId`) aynı anlamda. */
+  refId?: string;
+  /** Plan hedefine sayılan miktar (okunan sayfa, çözülen soru). */
+  amount?: { unit: PlanTargetUnit; value: number };
 };
 
 export type DayActivityModuleTotal = { module: DayActivityModule; minutes: number; count: number };
