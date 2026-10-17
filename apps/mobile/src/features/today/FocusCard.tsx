@@ -1,9 +1,10 @@
 import { Pressable, Text, View } from "react-native";
 import { formatDuration, formatTarget, parseClock, type PlanBlock } from "@personalhub/shared";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { FocusSession, type FocusSessionProps } from "@/features/today/FocusSession";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type FocusCardProps = {
+type FocusCardProps = Omit<FocusSessionProps, "block"> & {
+  /** Süren (ya da duraklatılmış) saatli plan; odak sayacıyla gösterilir. */
   current?: PlanBlock;
   next?: PlanBlock;
   /** Tamamlanmamış ilk "gün içinde" planı. */
@@ -16,28 +17,31 @@ type FocusCardProps = {
 };
 
 /** Bugün ekranının odağı: "Şimdi ne yapmalıyım?" sorusunun tek kart cevabı. */
-export function FocusCard({ current, next, anytime, nowMinutes, hasBlocks, onComplete, onPlan, onOpenPlan }: FocusCardProps) {
+export function FocusCard({
+  current,
+  next,
+  anytime,
+  nowMinutes,
+  hasBlocks,
+  dateKey,
+  timer,
+  onPause,
+  onResume,
+  onFinish,
+  onComplete,
+  onPlan,
+  onOpenPlan,
+}: FocusCardProps) {
   if (current) {
-    const start = parseClock(current.start) ?? nowMinutes;
-    const end = parseClock(current.end) ?? nowMinutes;
-    const progress = end > start ? (nowMinutes - start) / (end - start) : 0;
     return (
-      <View style={styles.card}>
-        <Text style={styles.eyebrow}>ŞU AN</Text>
-        <Text numberOfLines={2} style={styles.title}>
-          {current.title}
-        </Text>
-        <Text style={styles.meta}>
-          {current.start}–{current.end} · {formatDuration(Math.max(0, end - nowMinutes))} kaldı
-        </Text>
-        <ProgressBar
-          value={progress}
-          label={`${current.title} ilerlemesi`}
-          color={mobileTheme.colors.accent}
-          trackColor={mobileTheme.colors.textSecondary}
-        />
-        <CardAction label="Tamamladım" onPress={() => onComplete(current)} />
-      </View>
+      <FocusSession
+        block={current}
+        dateKey={dateKey}
+        timer={timer}
+        onPause={onPause}
+        onResume={onResume}
+        onFinish={onFinish}
+      />
     );
   }
 

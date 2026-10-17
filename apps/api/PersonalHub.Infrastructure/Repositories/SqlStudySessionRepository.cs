@@ -118,6 +118,7 @@ public class SqlStudySessionRepository : IStudySessionRepository
         if (existing.ModuleType == ModuleType.Library)
         {
             existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
+            existing.PlanBlockId ??= session.PlanBlockId;
         }
         else if (existing.ModuleType == ModuleType.Sports)
         {

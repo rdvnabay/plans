@@ -1,6 +1,8 @@
 # 08 — Gün Akışı: Plan ve Kayıt Birleşimi (tasarım planı)
 
-> Durum: **Onaylandı.** Açık sorularda önerilen varsayılanlar seçildi (Ekstra, form açılır, 04:00, Günlük). F1 uygulandı.
+> Durum: **Onaylandı.** Açık sorularda önerilen varsayılanlar seçildi (Ekstra, form açılır, 04:00, Günlük). F1 ve F2 uygulandı.
+>
+> F2 notları: Bağ `StudySession.PlanBlockId` ve `SportSession.PlanBlockId` ile tutulur (migration `LinkActivityToPlanBlock`). Plan durumu kayıtlardan türetilir; kayıt silinince plan kendiliğinden yeniden açılır, ayrıca `completion` alanı gerekmedi. Sınav planı ders tutar, kayıt konu ister: "Tamamla" önce o dersin konu seçicisini açar. Kayıt formlarındaki eşleşme önerisi çipi (4.2-A madde 2) F3'e kaldı; o zamana kadar alan ekranından girilen kayıt istemci tahminiyle eşleşir.
 
 ## 1. Sorun (bugünkü durum)
 

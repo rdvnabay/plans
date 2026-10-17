@@ -10,6 +10,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { formatLogDate } from "@/features/modules/shared";
 import { useRecordSportSession, useSportsCalendar } from "@/features/sports/api";
+import type { PlanPrefill } from "@/features/plan/planKinds";
 import { BranchGrid } from "@/features/sports/BranchGrid";
 import { branches } from "@/features/sports/branches";
 import { dayTotalsByBranch, DISTANCE_BRANCHES, formatKm, paceLabel, type QuickTemplate } from "@/features/sports/sportsStats";
@@ -22,6 +23,8 @@ type SportLogFormProps = {
   template?: QuickTemplate;
   /** Programdan gelindiyse kaydın günü (ör. dün planlı koşu). */
   initialDateKey?: string;
+  /** Plandan açıldıysa kayıt plana bağlanır (branş ve süre `template` ile gelir). */
+  plan?: PlanPrefill;
   onSaved: (session: SportSessionDto) => void;
 };
 
@@ -29,7 +32,7 @@ type SportLogFormProps = {
  * Antrenman kaydı: önce branş (ikonlu döşemeler), sonra plan formundaki gibi haplar — Tarih, Süre, Mesafe, Not.
  * Tekrarlanan antrenmanda tek dokunuşla kaydedilir; koşu/yürüyüşte tempo, bisiklette hız anında görünür.
  */
-export function SportLogForm({ template, initialDateKey, onSaved }: SportLogFormProps) {
+export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportLogFormProps) {
   const record = useRecordSportSession();
   const todayKey = toDateKey(new Date());
   const [branch, setBranch] = useState(template?.branch ?? branches[0]!.name);
@@ -63,6 +66,7 @@ export function SportLogForm({ template, initialDateKey, onSaved }: SportLogForm
         ...(hasDistance && distance > 0 ? { distanceKm: distance } : {}),
         ...(note.trim() ? { notes: note.trim() } : {}),
         sessionDate: (dateKey === todayKey ? new Date() : fromDateKey(dateKey)).toISOString(),
+        ...(plan ? { planBlockId: plan.blockId } : {}),
       },
       {
         onSuccess: onSaved,

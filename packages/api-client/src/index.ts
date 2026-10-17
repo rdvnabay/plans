@@ -388,6 +388,8 @@ export interface RecordReadingSessionPayload {
   sessionDate?: string;
   startPage: number;
   endPage: number;
+  /** Karşılanan günlük plan bloğu. */
+  planBlockId?: string;
 }
 
 export interface BudgetEntryDto {
@@ -485,6 +487,8 @@ export interface SportSessionDto {
   notes: string | null;
   sessionDate: string;
   createdAt: string;
+  /** Karşılanan günlük plan bloğu; plansız kayıtta yok. */
+  planBlockId?: string | null;
 }
 
 export interface PersonalRecordDto {
@@ -582,6 +586,8 @@ export interface CreateSportSessionPayload {
   caloriesBurned?: number;
   notes?: string;
   sessionDate?: string;
+  /** Karşılanan günlük plan bloğu. */
+  planBlockId?: string;
 }
 
 export interface IslamTopicProgressDto {

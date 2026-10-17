@@ -1,5 +1,5 @@
 import type { Ionicons } from "@expo/vector-icons";
-import type { PlanBlock, PlanLink, PlanTargetUnit } from "@personalhub/shared";
+import { getBlockMinutes, type PlanBlock, type PlanLink, type PlanTarget, type PlanTargetUnit } from "@personalhub/shared";
 import type { ModuleKey } from "@/features/modules/moduleCatalog";
 
 /** Plan türü: genel bir iş ya da bir alana bağlı çalışma. */
@@ -48,4 +48,12 @@ export function getKindMeta(kind: PlanKind): PlanKindMeta {
 
 export function kindOf(block: Pick<PlanBlock, "link">): PlanKind {
   return block.link?.module ?? "general";
+}
+
+/** Plandan ("Tamamla") açılan kayıt formuna taşınan değerler; kayıt bu plana bağlanır. */
+export type PlanPrefill = { blockId: string; minutes?: number; target?: PlanTarget };
+
+export function prefillFor(block: PlanBlock): PlanPrefill {
+  const minutes = getBlockMinutes(block);
+  return { blockId: block.id, ...(minutes ? { minutes } : {}), ...(block.target ? { target: block.target } : {}) };
 }

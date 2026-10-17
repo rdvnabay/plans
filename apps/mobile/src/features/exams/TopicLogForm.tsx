@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { addDaysToKey, formatAccuracy, formatDuration, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
+import { addDaysToKey, formatAccuracy, formatDuration, formatTarget, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CountRow } from "@/components/ui/CountRow";
@@ -10,6 +10,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { calculateNet, formatNet, useCreateExamSession } from "@/features/exams/api";
 import { formatLogDate } from "@/features/modules/shared";
+import type { PlanPrefill } from "@/features/plan/planKinds";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const DURATION_STEP = 5;
@@ -30,6 +31,8 @@ type TopicLogFormProps = {
   examType: ExamKind;
   topic: TopicTarget;
   carryOver?: LogCarryOver;
+  /** Plandan açıldıysa süre plandan gelir, hedef gösterilir ve kayıt plana bağlanır. */
+  plan?: PlanPrefill;
   /** `again`: kullanıcı "Kaydet ve yeni ekle" dedi. */
   onSaved: (session: StudySession, again: boolean, carryOver: LogCarryOver) => void;
 };
@@ -38,11 +41,11 @@ type TopicLogFormProps = {
  * Günlük konu kaydı — plan formundaki gibi haplar: Tarih, Süre, Sorular, Not.
  * Haplar değeri özetler; dokununca düzenleyici açılır. Hepsi 0 olabilir ("sadece konu çalıştım").
  */
-export function TopicLogForm({ examType, topic, carryOver, onSaved }: TopicLogFormProps) {
+export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: TopicLogFormProps) {
   const create = useCreateExamSession();
   const todayKey = toDateKey(new Date());
   const [dateKey, setDateKey] = useState(carryOver?.dateKey ?? todayKey);
-  const [minutes, setMinutes] = useState(carryOver?.minutes ?? 30);
+  const [minutes, setMinutes] = useState(carryOver?.minutes ?? plan?.minutes ?? 30);
   const [correct, setCorrect] = useState(0);
   const [incorrect, setIncorrect] = useState(0);
   const [empty, setEmpty] = useState(0);
@@ -76,6 +79,7 @@ export function TopicLogForm({ examType, topic, carryOver, onSaved }: TopicLogFo
         emptyCount: empty,
         ...(note.trim() ? { notes: note.trim() } : {}),
         ...(dateKey !== todayKey ? { dateKey } : {}),
+        ...(plan ? { planBlockId: plan.blockId } : {}),
       },
       {
         onSuccess: session => onSaved(session, again, { dateKey, minutes }),
@@ -86,7 +90,10 @@ export function TopicLogForm({ examType, topic, carryOver, onSaved }: TopicLogFo
 
   return (
     <View style={styles.form}>
-      <Text style={styles.subject}>{topic.subjectName}</Text>
+      <Text style={styles.subject}>
+        {topic.subjectName}
+        {plan?.target ? ` · Plan hedefi ${formatTarget(plan.target)}` : ""}
+      </Text>
 
       <View style={styles.field}>
         <View style={styles.pills}>

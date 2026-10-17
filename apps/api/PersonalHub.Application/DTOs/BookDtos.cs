@@ -27,7 +27,9 @@ public record UpdateBookProgressRequest(
     string? Notes,
     DateTimeOffset? SessionDate = null,
     int? StartPage = null,
-    int? EndPage = null
+    int? EndPage = null,
+    // Karşılanan günlük plan bloğu; eski istemciler göndermez.
+    Guid? PlanBlockId = null
 );
 
 public record AddBookNoteRequest(

@@ -18,6 +18,8 @@ export type DayActivity = {
   detail?: string;
   /** Alandaki kaydın kimliği (kitap id, dil kodu, branş); plan bağıyla (`PlanLink.refId`) aynı anlamda. */
   refId?: string;
+  /** Kayıt girilirken bağlandığı plan bloğu; varsa eşleşme tahmini yapılmaz. */
+  planBlockId?: string;
   /** Plan hedefine sayılan miktar (okunan sayfa, çözülen soru). */
   amount?: { unit: PlanTargetUnit; value: number };
 };

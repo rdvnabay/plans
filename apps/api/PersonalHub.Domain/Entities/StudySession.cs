@@ -23,6 +23,8 @@ public class StudySession
     /// silinince günlük kaydı bununla bulunur. Kendi başına girilen kayıtlarda (sınav, dil…) boştur.
     /// </summary>
     public Guid? SourceRecordId { get; set; }
+    /// <summary>Bu kaydın karşıladığı günlük plan bloğu (mobil "Tamamla" ya da eşleşme önerisiyle); yoksa plansız kayıttır.</summary>
+    public Guid? PlanBlockId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

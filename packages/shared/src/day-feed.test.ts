@@ -120,6 +120,21 @@ describe("buildDayFeed", () => {
     expect(future.timeline[0]).toMatchObject({ status: "pending" });
   });
 
+  it("plana bağlı kayıt tahmin yapılmadan o plana gider; plan yoksa tahmine düşer", () => {
+    const evening: PlanBlock = { ...mathPlan, id: "m2", start: "20:00", end: "21:00" };
+    const feed = buildDayFeed(
+      [mathPlan, evening],
+      [
+        activity("pinned", "exams", 9, { planBlockId: "m2", amount: { unit: "questions", value: 40 } }),
+        activity("orphan", "exams", 9, { planBlockId: "silinmiş" }),
+      ],
+      22 * 60
+    );
+    const byId = (id: string) => feed.timeline.find(item => item.kind === "plan" && item.block.id === id);
+    expect(byId("m2")).toMatchObject({ status: "fulfilled", activities: [{ id: "pinned" }] });
+    expect(byId("math")).toMatchObject({ activities: [{ id: "orphan" }] });
+  });
+
   it("genel plan kayıt almaz", () => {
     const feed = buildDayFeed([generalPlan], [activity("x", "exams", 11)], 12 * 60);
     expect(feed.timeline.map(labelOf)).toEqual(["plan:gen", "extra:x"]);

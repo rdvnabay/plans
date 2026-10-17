@@ -54,7 +54,16 @@ export function useDeleteLanguage() {
   });
 }
 
-export type PracticeDraft = { languageCode: string; skill: Skill; minutes: number; notes?: string; /** Geçmiş gün için "YYYY-AA-GG". */ dateKey?: string };
+export type PracticeDraft = {
+  languageCode: string;
+  skill: Skill;
+  minutes: number;
+  notes?: string;
+  /** Geçmiş gün için "YYYY-AA-GG". */
+  dateKey?: string;
+  /** Karşılanan günlük plan bloğu. */
+  planBlockId?: string;
+};
 
 /** Pratiği kaydeder; oluşan kaydın kimliğini döndürür ("Geri al" için; eski API'de yoksa `null`). */
 export function useRecordPractice() {
@@ -63,7 +72,14 @@ export function useRecordPractice() {
     mutationFn: async (draft: PracticeDraft) => {
       // Geçmiş güne kayıt öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
       const sessionDate = draft.dateKey ? fromDateKey(draft.dateKey).toISOString() : undefined;
-      const response = await mobileApi.recordLanguageSession(draft.languageCode, draft.minutes, draft.skill, draft.notes, sessionDate);
+      const response = await mobileApi.recordLanguageSession(
+        draft.languageCode,
+        draft.minutes,
+        draft.skill,
+        draft.notes,
+        sessionDate,
+        draft.planBlockId
+      );
       return response?.data?.id ?? null;
     },
     onSuccess: () => refresh([languageKeys.all]),

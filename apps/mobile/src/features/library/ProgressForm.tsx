@@ -10,19 +10,26 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { formatLogDate } from "@/features/modules/shared";
 import { useRecordReading } from "@/features/library/api";
+import type { PlanPrefill } from "@/features/plan/planKinds";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const PAGE_JUMPS = [10, 20, 50] as const;
 
-type ProgressFormProps = { book: BookDetailDto; onSaved: (message: string) => void };
+type ProgressFormProps = {
+  book: BookDetailDto;
+  /** Plandan açıldıysa sayfa hedefi ve süre plandan gelir; kayıt plana bağlanır. */
+  plan?: PlanPrefill;
+  onSaved: (message: string) => void;
+};
 
 /** Okunan sayfa "kaçıncı sayfadasın?" diye girilir; okunan miktar ve yüzde anında görünür. */
-export function ProgressForm({ book, onSaved }: ProgressFormProps) {
+export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
   const record = useRecordReading();
   const todayKey = toDateKey(new Date());
   const firstPage = Math.min(book.currentPage + 1, book.totalPages);
-  const [page, setPage] = useState(Math.min(book.currentPage + 10, book.totalPages));
-  const [minutes, setMinutes] = useState(0);
+  const plannedPages = plan?.target?.unit === "pages" ? plan.target.value : 10;
+  const [page, setPage] = useState(Math.min(book.currentPage + plannedPages, book.totalPages));
+  const [minutes, setMinutes] = useState(plan?.minutes ?? 0);
   const [dateKey, setDateKey] = useState(todayKey);
   const [expanded, setExpanded] = useState<"date" | "duration" | null>(null);
   const [status, setStatus] = useState<Status>(null);
@@ -43,6 +50,7 @@ export function ProgressForm({ book, onSaved }: ProgressFormProps) {
           endPage: page,
           durationMinutes: minutes,
           sessionDate: (dateKey === todayKey ? new Date() : fromDateKey(dateKey)).toISOString(),
+          ...(plan ? { planBlockId: plan.blockId } : {}),
         },
       },
       {

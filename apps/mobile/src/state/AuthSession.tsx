@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import { authSession, type AuthSnapshot } from "@/auth/session";
 import { signOutOfGoogle } from "@/auth/google";
 import { clearPlanStore, refreshPlansFromServer } from "@/features/plan/planStore";
+import { focusTimerActions } from "@/features/today/focusTimerStore";
 
 type AuthContextValue = AuthSnapshot & {
   signIn: (email: string, password: string) => Promise<void>;
@@ -31,6 +32,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       queryClient.clear();
       // Plan verisi cihazda tutulur; sonraki hesap görmesin ve ona gönderilmesin diye silinir.
       void clearPlanStore();
+      focusTimerActions.clear();
     });
     void authSession.hydrate();
     return () => authSession.setSignedOutHandler(null);

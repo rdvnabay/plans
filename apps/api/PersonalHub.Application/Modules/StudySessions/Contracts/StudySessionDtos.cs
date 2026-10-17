@@ -12,7 +12,9 @@ public sealed record CreateStudySessionRequest(
     int? EmptyCount,
     int? TotalCount,
     string? Notes,
-    DateTimeOffset? SessionDate = null);
+    DateTimeOffset? SessionDate = null,
+    // Karşılanan günlük plan bloğu; eski istemciler göndermez.
+    Guid? PlanBlockId = null);
 
 public sealed record UpdateExamStudySessionRequest(
     int DurationMinutes,

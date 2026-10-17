@@ -6,7 +6,9 @@ public record CreateSportSessionRequest(
     double? DistanceKm,
     int? CaloriesBurned,
     string? Notes,
-    DateTime? SessionDate
+    DateTime? SessionDate,
+    // Karşılanan günlük plan bloğu; eski istemciler göndermez.
+    Guid? PlanBlockId = null
 );
 
 public record UpdateSportSessionRequest(
@@ -26,7 +28,8 @@ public record SportSessionDto(
     int? CaloriesBurned,
     string? Notes,
     DateTime SessionDate,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    Guid? PlanBlockId = null
 );
 
 public record PersonalRecordDto(

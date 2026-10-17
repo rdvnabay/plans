@@ -27,7 +27,19 @@ describe("PracticeLogForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Dinleme pratiğini kaydet" }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith("İngilizce · Dinleme · 30 dk kaydedildi.", "p1"));
-    expect(mobileApi.recordLanguageSession).toHaveBeenCalledWith("en", 30, "listening", "BBC podcast", undefined);
+    expect(mobileApi.recordLanguageSession).toHaveBeenCalledWith("en", 30, "listening", "BBC podcast", undefined, undefined);
+  });
+
+  it("plandan açılınca süreyi plandan alır ve kaydı plana bağlar", async () => {
+    (mobileApi.recordLanguageSession as jest.Mock).mockClear();
+    await render(
+      <PracticeLogForm languageCode="en" languageName="İngilizce" initialSkill="reading" plan={{ blockId: "plan-1", minutes: 45 }} onSaved={jest.fn()} />,
+      { wrapper: Providers }
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Okuma pratiğini kaydet" }));
+
+    await waitFor(() => expect(mobileApi.recordLanguageSession).toHaveBeenCalledWith("en", 45, "reading", undefined, undefined, "plan-1"));
   });
 
   it("dünkü pratiği öğlen saatiyle gönderir", async () => {

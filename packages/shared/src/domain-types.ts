@@ -38,6 +38,7 @@ export interface StudySession extends BaseEntity {
   readingCycleNumber?: number | null
   notes?: string
   metadata?: Record<string, unknown>  // modül özelinde ek bilgi
+  planBlockId?: string | null  // karşılanan günlük plan bloğu
 }
 
 // ─── Subject Progress (Konu bazlı istatistik özeti) ───────────

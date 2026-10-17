@@ -21,7 +21,8 @@ public sealed class RecordLanguageSessionCommandHandler(
             SubjectId = command.LanguageCode,
             SubjectName = $"{command.LanguageCode.ToUpperInvariant()} - {request.ActivityType}",
             DurationMinutes = request.DurationMinutes,
-            Notes = request.Notes
+            Notes = request.Notes,
+            PlanBlockId = request.PlanBlockId
         };
         if (request.SessionDate.HasValue)
             session.CreatedAt = request.SessionDate.Value.UtcDateTime;

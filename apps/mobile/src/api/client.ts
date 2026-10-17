@@ -182,6 +182,8 @@ export const mobileApi = {
     notes?: string;
     /** Geçmiş güne kayıt (ISO); verilmezse sunucu şimdiki zamanı kullanır. */
     sessionDate?: string;
+    /** Karşılanan günlük plan bloğu. */
+    planBlockId?: string;
   }): Promise<{ data: StudySession }> {
     return request("/api/v1/sessions", { method: "POST", body: JSON.stringify(payload) });
   },
@@ -237,11 +239,18 @@ export const mobileApi = {
     durationMinutes: number,
     activityType: string,
     notes?: string,
-    sessionDate?: string
+    sessionDate?: string,
+    planBlockId?: string
   ): Promise<{ data?: { id: string } }> {
     return request(`/api/v1/languages/${encodeURIComponent(languageCode)}/sessions`, {
       method: "POST",
-      body: JSON.stringify({ durationMinutes, activityType, ...(notes ? { notes } : {}), ...(sessionDate ? { sessionDate } : {}) }),
+      body: JSON.stringify({
+        durationMinutes,
+        activityType,
+        ...(notes ? { notes } : {}),
+        ...(sessionDate ? { sessionDate } : {}),
+        ...(planBlockId ? { planBlockId } : {}),
+      }),
     });
   },
   getIslamSummary(): Promise<{ data: IslamSummaryDto }> { return request("/api/v1/islam/summary"); },

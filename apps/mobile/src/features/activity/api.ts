@@ -59,6 +59,7 @@ export function fromStudySession(session: StudySession): DayActivity {
     // Sınav kaydı konu kimliği tutar, plan ders kimliği; bu yüzden sınavda yalnızca alan eşleşmesi yapılır.
     ...(module === "library" || module === "language" ? { refId: session.subjectId } : {}),
     ...amountOf(module, session),
+    ...(session.planBlockId ? { planBlockId: session.planBlockId } : {}),
   };
 }
 
@@ -85,5 +86,6 @@ export function fromSportSession(session: SportSessionDto): DayActivity {
     durationMinutes: session.durationMinutes,
     ...(distance ? { detail: distance } : {}),
     refId: session.branch,
+    ...(session.planBlockId ? { planBlockId: session.planBlockId } : {}),
   };
 }

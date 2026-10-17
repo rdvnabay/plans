@@ -13,5 +13,6 @@ internal static class SportSessionProjection
         session.CaloriesBurned,
         session.Notes,
         session.SessionDate,
-        session.CreatedAt);
+        session.CreatedAt,
+        session.PlanBlockId);
 }

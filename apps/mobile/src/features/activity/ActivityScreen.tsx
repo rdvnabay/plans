@@ -5,7 +5,7 @@ import { RefreshControl, Text, View } from "react-native";
 import { addDaysToKey, buildDayFeed, formatDuration, fromDateKey, summarizeDayActivities, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
+import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { getMutationError } from "@/components/ui/QueryState";
@@ -13,6 +13,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { metaFor } from "@/features/activity/ActivityRow";
 import { useDayActivities } from "@/features/activity/api";
+import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDayPlan } from "@/features/plan/planStore";
 import { DayFeed } from "@/features/today/DayFeed";
 import { minutesOfDay } from "@/hooks/useNow";
@@ -20,11 +21,20 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 /**
  * Aktiviteler: seçili günün akışı. Planlar ve alan kayıtları (sınav, kitap, spor, dil, İslami…) saat sırasıyla;
- * planı karşılayan kayıtlar planın altında, plansızlar "Ekstra". Gün okla değiştirilir; geleceğe gidilmez.
+ * planı karşılayan kayıtlar planın altında, plansızlar "Ekstra". "Alanlara göre" görünümü kayıtları alan alan
+ * listeler (spor branşa göre gruplanır). Gün okla değiştirilir; geleceğe gidilmez.
  */
+type ActivityView = "feed" | "modules";
+
+const views: readonly { value: ActivityView; label: string }[] = [
+  { value: "feed", label: "Akış" },
+  { value: "modules", label: "Alanlara göre" },
+];
+
 export function ActivityScreen() {
   const todayKey = toDateKey(new Date());
   const [dateKey, setDateKey] = useState(todayKey);
+  const [view, setView] = useState<ActivityView>("feed");
   const activities = useDayActivities(dateKey);
   const plan = useDayPlan(dateKey);
   const summary = summarizeDayActivities(activities.data ?? []);
@@ -73,7 +83,9 @@ export function ActivityScreen() {
         </View>
       ) : null}
 
-      {summary.byModule.length > 1 ? (
+      {summary.items.length || blocks.length ? <SegmentedControl options={views} value={view} onChange={setView} /> : null}
+
+      {view === "feed" && summary.byModule.length > 1 ? (
         <View style={styles.totals}>
           {summary.byModule.map(total => {
             const meta = metaFor(total.module);
@@ -110,11 +122,16 @@ export function ActivityScreen() {
         />
       ) : null}
 
-      {summary.items.length || blocks.length ? (
+      {view === "feed" && (summary.items.length || blocks.length) ? (
         <Card>
           <SectionHeader title="Gün akışı" />
           <DayFeed feed={feed} />
         </Card>
+      ) : null}
+
+      {view === "modules" && summary.items.length ? <ModuleActivityList summary={summary} /> : null}
+      {view === "modules" && activities.isSuccess && !summary.items.length && blocks.length ? (
+        <Text style={styles.muted}>Bu gün henüz alan kaydı yok; planlar Akış görünümünde.</Text>
       ) : null}
     </Screen>
   );

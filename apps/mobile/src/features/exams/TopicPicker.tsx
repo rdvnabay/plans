@@ -26,12 +26,15 @@ type TopicPickerProps = {
   subjects: ExamSubject[];
   sessions: readonly StudySession[];
   onPick: (topic: TopicTarget) => void;
+  /** Açılışta seçili ders (ör. plandaki ders); verilmezse son çalışılan ders. */
+  initialSubjectId?: string;
 };
 
 /** Kayıt için konu seçimi: son 5 konu çipi, ders → konu listesi ve tüm derslerde arama. */
-export function TopicPicker({ subjects, sessions, onPick }: TopicPickerProps) {
+export function TopicPicker({ subjects, sessions, onPick, initialSubjectId }: TopicPickerProps) {
   const recent = recentTopics(sessions, subjects);
   const [subjectId, setSubjectId] = useState<string>(() => {
+    if (initialSubjectId && subjects.some(subject => subject.id === initialSubjectId)) return initialSubjectId;
     const lastSubject = recent[0] && subjects.find(subject => subject.name === recent[0]!.subjectName);
     return lastSubject?.id ?? subjects[0]?.id ?? "";
   });

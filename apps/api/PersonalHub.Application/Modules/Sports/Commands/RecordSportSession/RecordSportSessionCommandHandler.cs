@@ -17,7 +17,7 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
             throw new ArgumentOutOfRangeException(nameof(request), "Duration must be greater than zero.");
 
         var session = SportSession.Record(command.UserId, request.Branch, request.DurationMinutes,
-            request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? timeProvider.GetUtcNow().UtcDateTime);
+            request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? timeProvider.GetUtcNow().UtcDateTime, request.PlanBlockId);
         await transactionRunner.ExecuteAsync(async token =>
         {
             await sportRepository.AddSessionAsync(session, token);

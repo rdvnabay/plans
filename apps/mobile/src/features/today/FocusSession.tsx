@@ -1,0 +1,124 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
+import { focusedMinutes, formatTarget, getFocusTimerView, type FocusTimerState, type PlanBlock } from "@personalhub/shared";
+import { CountdownRing } from "@/features/today/CountdownRing";
+import { useNow } from "@/hooks/useNow";
+import { mobileTheme, themedStyles } from "@/theme";
+
+export type FocusSessionProps = {
+  block: PlanBlock;
+  dateKey: string;
+  timer: FocusTimerState | null;
+  onPause: (block: PlanBlock) => void;
+  onResume: () => void;
+  /** Plan bitirildi (erken ya da süre dolunca); `minutes` odakta geçen süredir. */
+  onFinish: (block: PlanBlock, minutes: number) => void;
+};
+
+/** Süren planın odak kartı: kalan süre halkası ile duraklat / devam et / bitir. Her saniye yalnızca bu kart çizilir. */
+export function FocusSession({ block, dateKey, timer, onPause, onResume, onFinish }: FocusSessionProps) {
+  const now = useNow(1000);
+  const view = getFocusTimerView(block, dateKey, timer, now.getTime()) ?? {
+    totalSeconds: 0,
+    elapsedSeconds: 0,
+    remainingSeconds: 0,
+    paused: false,
+    finished: true,
+  };
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <Text style={styles.eyebrow}>
+          ŞU AN · {block.start}–{block.end}
+        </Text>
+        <View style={styles.status}>
+          <View style={[styles.statusDot, view.paused && styles.statusDotPaused]} />
+          <Text style={styles.statusText}>{view.paused ? "Duraklatıldı" : "Odakta"}</Text>
+        </View>
+      </View>
+      <Text numberOfLines={2} style={styles.title}>
+        {block.title}
+      </Text>
+      {block.target ? <Text style={styles.meta}>Hedef: {formatTarget(block.target)}</Text> : null}
+
+      <View style={styles.ringArea}>
+        <CountdownRing view={view} />
+      </View>
+
+      <View style={styles.controls}>
+        {view.finished ? null : (
+          <ControlButton
+            icon={view.paused ? "play" : "pause"}
+            label={view.paused ? "Devam et" : "Duraklat"}
+            variant="ghost"
+            onPress={() => (view.paused ? onResume() : onPause(block))}
+          />
+        )}
+        <ControlButton
+          icon={view.finished ? "checkmark" : "stop"}
+          label={view.finished ? "Tamamla" : "Bitir"}
+          variant="solid"
+          onPress={() => onFinish(block, focusedMinutes(view))}
+        />
+      </View>
+    </View>
+  );
+}
+
+type ControlButtonProps = {
+  icon: "play" | "pause" | "stop" | "checkmark";
+  label: string;
+  variant: "solid" | "ghost";
+  onPress: () => void;
+};
+
+function ControlButton({ icon, label, variant, onPress }: ControlButtonProps) {
+  const solid = variant === "solid";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.control, solid ? styles.controlSolid : styles.controlGhost, pressed && styles.pressed]}
+    >
+      <Ionicons name={icon} size={18} color={solid ? mobileTheme.colors.onAccent : mobileTheme.colors.onPrimary} />
+      <Text style={[styles.controlText, solid ? styles.controlTextSolid : null]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = themedStyles(() => ({
+  card: {
+    gap: 8,
+    padding: 20,
+    borderRadius: mobileTheme.radius.xl,
+    backgroundColor: mobileTheme.colors.primaryDeep,
+    ...mobileTheme.shadow.card,
+  },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  eyebrow: { flexShrink: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.accentSoft, letterSpacing: 1 },
+  status: { flexDirection: "row", alignItems: "center", gap: 6 },
+  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: mobileTheme.colors.accent },
+  statusDotPaused: { backgroundColor: mobileTheme.colors.accentSoft },
+  statusText: { ...mobileTheme.type.caption, color: mobileTheme.colors.accentSoft },
+  title: { ...mobileTheme.type.title, color: mobileTheme.colors.onPrimary },
+  meta: { ...mobileTheme.type.body, color: mobileTheme.colors.accentSoft },
+  ringArea: { paddingVertical: 12 },
+  controls: { flexDirection: "row", gap: 10 },
+  control: {
+    flex: 1,
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    borderRadius: mobileTheme.radius.full,
+  },
+  controlSolid: { backgroundColor: mobileTheme.colors.accent },
+  controlGhost: { borderWidth: 1.5, borderColor: mobileTheme.colors.accentSoft },
+  controlText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
+  controlTextSolid: { color: mobileTheme.colors.onAccent },
+  pressed: { opacity: 0.85 },
+}));

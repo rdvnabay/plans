@@ -1069,6 +1069,9 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("PlanBlockId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("SessionDate")
                         .HasColumnType("datetime2");
 
@@ -1111,6 +1114,9 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("PlanBlockId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int?>("ReadingCycleNumber")
                         .HasColumnType("int");

@@ -70,6 +70,52 @@ public sealed class DaySessionsApiTests : IDisposable
         Assert.Empty(await SessionsOnAsync(token, "2026-10-14"));
     }
 
+    [Fact]
+    public async Task Records_KeepThePlanBlockTheyFulfil()
+    {
+        var token = await RegisterAsync("plan-bagi@example.com");
+        var examPlan = Guid.NewGuid();
+        var readingPlan = Guid.NewGuid();
+        var languagePlan = Guid.NewGuid();
+        var sportPlan = Guid.NewGuid();
+
+        using (var exam = await SendAsync(token, HttpMethod.Post, "/api/v1/sessions", new
+               {
+                   moduleType = "exam", subjectId = "turev", subjectName = "Türev", durationMinutes = 40,
+                   correctCount = 30, incorrectCount = 8, emptyCount = 2, totalCount = 40,
+                   sessionDate = "2026-10-15T07:00:00Z", planBlockId = examPlan
+               }))
+            Assert.True(exam.IsSuccessStatusCode, await exam.Content.ReadAsStringAsync());
+
+        using var book = await SendAsync(token, HttpMethod.Post, "/api/v1/books",
+            new { title = "Suç ve Ceza", author = "Dostoyevski", isbn = (string?)null, category = (string?)null, totalPages = 600, status = 2 });
+        Assert.True(book.IsSuccessStatusCode, await book.Content.ReadAsStringAsync());
+        var bookId = (await book.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("id").GetGuid();
+        // Aynı günün ikinci okuması ilk bağlanan planı korur.
+        foreach (var (page, plan) in new[] { (20, (Guid?)readingPlan), (35, (Guid?)Guid.NewGuid()) })
+        {
+            using var reading = await SendAsync(token, HttpMethod.Post, $"/api/v1/books/{bookId}/sessions",
+                new { newCurrentPage = page, durationMinutes = 15, notes = (string?)null, sessionDate = "2026-10-15T09:00:00Z", planBlockId = plan });
+            Assert.True(reading.IsSuccessStatusCode, await reading.Content.ReadAsStringAsync());
+        }
+
+        using (var language = await SendAsync(token, HttpMethod.Post, "/api/v1/languages/en/sessions",
+                   new { durationMinutes = 20, activityType = "listening", notes = (string?)null, sessionDate = "2026-10-15T10:00:00Z", planBlockId = languagePlan }))
+            Assert.True(language.IsSuccessStatusCode, await language.Content.ReadAsStringAsync());
+
+        using var sport = await SendAsync(token, HttpMethod.Post, "/api/v1/sports/sessions",
+            new { branch = "Koşu", durationMinutes = 30, distanceKm = 5, notes = (string?)null, sessionDate = "2026-10-15T15:00:00Z", planBlockId = sportPlan });
+        Assert.True(sport.IsSuccessStatusCode, await sport.Content.ReadAsStringAsync());
+        Assert.Equal(sportPlan, (await sport.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("planBlockId").GetGuid());
+
+        var plans = (await SessionsOnAsync(token, "2026-10-15"))
+            .Where(entry => entry.TryGetProperty("planBlockId", out var id) && id.ValueKind == JsonValueKind.String)
+            .ToDictionary(entry => entry.GetProperty("subjectId").GetString()!, entry => entry.GetProperty("planBlockId").GetGuid());
+        Assert.Equal(examPlan, plans["turev"]);
+        Assert.Equal(readingPlan, plans[bookId.ToString()]);
+        Assert.Equal(languagePlan, plans["en"]);
+    }
+
     private async Task<JsonElement[]> SessionsOnAsync(string token, string date)
     {
         using var response = await SendAsync(token, HttpMethod.Get, $"/api/v1/sessions?date={date}");

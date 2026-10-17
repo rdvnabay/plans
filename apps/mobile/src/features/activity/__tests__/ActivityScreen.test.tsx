@@ -123,6 +123,57 @@ describe("ActivityScreen", () => {
     expect(await screen.findByText("TYT Matematik")).toBeOnTheScreen();
   });
 
+  it("Alanlara göre görünümde kayıtları alan alan, sporu branşa göre gruplu listeler", async () => {
+    const sport = (id: string, branch: string, minutes: number, hour: number) => ({
+      id,
+      branch,
+      durationMinutes: minutes,
+      distanceKm: null,
+      caloriesBurned: null,
+      notes: null,
+      sessionDate: at(hour),
+      createdAt: at(hour),
+    });
+    api.getSportsCalendar.mockImplementation(async (year: number, month: number) => ({
+      data: {
+        year,
+        month,
+        totalMonthMinutes: 0,
+        totalMonthSessions: 0,
+        totalMonthDistanceKm: 0,
+        totalMonthCalories: 0,
+        days: [
+          {
+            date: todayKey,
+            totalMinutes: 0,
+            sessionCount: 3,
+            totalDistanceKm: 0,
+            totalCalories: 0,
+            sessions: [sport("k1", "Koşu", 30, 7), sport("y1", "Yüzme", 40, 8), sport("k2", "Koşu", 20, 19)],
+          },
+        ],
+      },
+    }));
+    await render(<ActivityScreen />, { wrapper: Providers });
+    await screen.findByText("TYT Matematik");
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Alanlara göre" }));
+
+    expect(screen.queryByText("Gün akışı")).toBeNull();
+    expect(screen.getByRole("header", { name: "Spor" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Sınav hazırlığı" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Kitaplar" })).toBeOnTheScreen();
+    // Branş başlıkları ve branş toplamları.
+    expect(screen.getByRole("header", { name: "Koşu" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Yüzme" })).toBeOnTheScreen();
+    expect(screen.getByText("2 kayıt · 50 dk")).toBeOnTheScreen();
+    expect(screen.getByText("3 kayıt · 1 sa 30 dk")).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: /Koşu/ })).toHaveLength(2);
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Akış" }));
+    expect(screen.getByText("Gün akışı")).toBeOnTheScreen();
+  });
+
   it("planları akışta gösterir; kaydı aynı alandaki planın altına koyar, plansız kayıtları Ekstra işaretler", async () => {
     await AsyncStorage.setItem(
       `personalhub.mobile.timeline.${todayKey}`,

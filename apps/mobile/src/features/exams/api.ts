@@ -58,6 +58,8 @@ export type ExamSessionDraft = {
   notes?: string;
   /** Geçmiş gün için "YYYY-AA-GG"; bugünse verilmez. */
   dateKey?: string;
+  /** Karşılanan günlük plan bloğu. */
+  planBlockId?: string;
 };
 
 export function useCreateExamSession() {
@@ -77,6 +79,7 @@ export function useCreateExamSession() {
           ...(draft.notes ? { notes: draft.notes } : {}),
           // Geçmiş güne kayıt öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
           ...(draft.dateKey ? { sessionDate: fromDateKey(draft.dateKey).toISOString() } : {}),
+          ...(draft.planBlockId ? { planBlockId: draft.planBlockId } : {}),
         })
       ).data,
     onSuccess: () => refresh([examKeys.all]),

@@ -9,6 +9,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { useRecordPractice } from "@/features/language/api";
 import { SKILLS, skillMeta, type Skill } from "@/features/language/practice";
+import type { PlanPrefill } from "@/features/plan/planKinds";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const NOTE_MAX = 200;
@@ -17,6 +18,8 @@ type PracticeLogFormProps = {
   languageCode: string;
   languageName: string;
   initialSkill: Skill;
+  /** Plandan açıldıysa süre plandan gelir; kayıt plana bağlanır. */
+  plan?: PlanPrefill;
   /** `sessionId`: "Geri al" için; API kimlik döndürmezse `null`. */
   onSaved: (message: string, sessionId: string | null) => void;
 };
@@ -25,10 +28,10 @@ type PracticeLogFormProps = {
  * Beceri pratiği kaydı: beceri (4 döşeme), süre, isteğe bağlı "ne yaptın" notu.
  * Not becerisine göre örnek önerir (ör. dinlemede podcast adı); kayıt bugüne yazılır.
  */
-export function PracticeLogForm({ languageCode, languageName, initialSkill, onSaved }: PracticeLogFormProps) {
+export function PracticeLogForm({ languageCode, languageName, initialSkill, plan, onSaved }: PracticeLogFormProps) {
   const record = useRecordPractice();
   const [skill, setSkill] = useState<Skill>(initialSkill);
-  const [minutes, setMinutes] = useState(20);
+  const [minutes, setMinutes] = useState(plan?.minutes ?? 20);
   const [notes, setNotes] = useState("");
   const todayKey = toDateKey(new Date());
   const [dateKey, setDateKey] = useState(todayKey);
@@ -38,7 +41,7 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, onSa
   const save = () => {
     setStatus(null);
     record.mutate(
-      { languageCode, skill, minutes, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(dateKey !== todayKey ? { dateKey } : {}) },
+      { languageCode, skill, minutes, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(dateKey !== todayKey ? { dateKey } : {}), ...(plan ? { planBlockId: plan.blockId } : {}) },
       {
         onSuccess: id => onSaved(`${languageName} · ${meta.label} · ${formatDuration(minutes)} kaydedildi.`, id),
         onError: error => setStatus({ tone: "error", text: getMutationError(error, "Pratik kaydedilemedi.") }),

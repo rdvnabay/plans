@@ -25,6 +25,7 @@ public sealed class CreateStudySessionCommandHandler(IStudySessionRepository rep
             EmptyCount = emptyCount,
             TotalCount = request.TotalCount,
             Notes = request.Notes,
+            PlanBlockId = request.PlanBlockId,
             CreatedAt = request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime
         };
 

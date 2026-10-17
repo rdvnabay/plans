@@ -111,7 +111,8 @@ function toPlanItem(block: PlanBlock, activities: DayActivity[], nowMinutes: num
  * Planları ve kayıtları birleştirir. `nowMinutes` günün o anki dakikasıdır; geçmiş günler için
  * `24 * 60` verilir (biten her plan "kaçan" sayılır), gelecek günler için `-1`.
  *
- * Her kayıt en çok bir planı karşılar. Aday planlar arasında sırasıyla: kimliği tam eşleşen, henüz
+ * Her kayıt en çok bir planı karşılar. `planBlockId` taşıyan kayıt doğrudan o plana bağlanır (genel plan
+ * dahil). Diğerlerinde aday planlar arasında sırasıyla: kimliği tam eşleşen, henüz
  * karşılanmamış ve saati kayda en yakın olan seçilir.
  */
 export function buildDayFeed(blocks: readonly PlanBlock[], activities: readonly DayActivity[], nowMinutes: number): DayFeed {
@@ -121,6 +122,12 @@ export function buildDayFeed(blocks: readonly PlanBlock[], activities: readonly 
   const extras: DayActivity[] = [];
 
   for (const activity of sortedActivities) {
+    // Kayıt girilirken plana bağlandıysa tahmin yapılmaz; plan silinmişse tahmine düşer.
+    const pinned = activity.planBlockId ? linked.get(activity.planBlockId) : undefined;
+    if (pinned) {
+      pinned.push(activity);
+      continue;
+    }
     const minute = minutesOfIso(activity.occurredAt);
     const ranked = sortedBlocks
       .filter(block => canFulfill(block, activity))
