@@ -95,8 +95,14 @@ export const mobileApi = {
     incorrectCount: number;
     emptyCount: number;
     totalCount: number;
-  }): Promise<unknown> {
+    notes?: string;
+    /** Geçmiş güne kayıt (ISO); verilmezse sunucu şimdiki zamanı kullanır. */
+    sessionDate?: string;
+  }): Promise<{ data: StudySession }> {
     return request("/api/v1/sessions", { method: "POST", body: JSON.stringify(payload) });
+  },
+  deleteExamSession(id: string): Promise<void> {
+    return request(`/api/v1/sessions/${id}`, { method: "DELETE" });
   },
   async getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
     const response = await request<{ data: LibrarySummaryDto }>("/api/v1/books");

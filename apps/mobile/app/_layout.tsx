@@ -43,6 +43,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="exams" />
+            <Stack.Screen name="exam-mock" />
             <Stack.Screen name="library" />
             <Stack.Screen name="sports" />
             <Stack.Screen name="language" />

@@ -28,6 +28,8 @@ const textPairs: Pair[] = [
 const lightOnlyPairs: Pair[] = [
   ["accentSoft", "primaryDeep"],
   ["primaryDeep", "accent"],
+  // "Geri al" bildirimi (UndoToast).
+  ["accent", "primaryDeep"],
 ];
 
 describe.each(Object.entries(nativeColors))("%s tema kontrastı", (_scheme, palette) => {

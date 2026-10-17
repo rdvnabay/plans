@@ -160,10 +160,27 @@ export const TOPIC_STATUS_LABELS: Record<TopicStatus, string> = {
 /** Doğru oranı güvenilir olsun diye en az bu kadar soru gerekir. */
 export const MIN_QUESTIONS_FOR_ACCURACY = 10;
 
-export function classifyTopic(progress?: { sessionCount: number; totalCount: number; correctCount: number } | null): TopicStatus {
+/**
+ * Doğruluk = D / (D + Y). Boş hariç tutulur: çözülmeyen soru doğruluğu düşürmez.
+ * Hiç doğru/yanlış yoksa `null`.
+ */
+export function accuracyOf(correct: number, incorrect: number): number | null {
+  const answered = correct + incorrect;
+  return answered > 0 ? correct / answered : null;
+}
+
+export function formatAccuracy(correct: number, incorrect: number): string {
+  const accuracy = accuracyOf(correct, incorrect);
+  return accuracy === null ? "—" : `%${Math.round(accuracy * 100)}`;
+}
+
+export function classifyTopic(
+  progress?: { sessionCount: number; totalCount: number; correctCount: number; incorrectCount: number } | null
+): TopicStatus {
   if (!progress || (progress.sessionCount === 0 && progress.totalCount === 0)) return "new";
   if (progress.totalCount < MIN_QUESTIONS_FOR_ACCURACY) return "progressing";
-  const accuracy = progress.correctCount / progress.totalCount;
+  const accuracy = accuracyOf(progress.correctCount, progress.incorrectCount);
+  if (accuracy === null) return "progressing";
   if (accuracy < 0.6) return "needsWork";
   if (accuracy < 0.8) return "progressing";
   return "strong";

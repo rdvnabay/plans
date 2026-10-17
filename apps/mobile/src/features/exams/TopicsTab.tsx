@@ -3,7 +3,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { ExamProgressDto, ExamSubject } from "@personalhub/api-client";
 import {
+  accuracyOf,
   classifyTopic,
+  formatAccuracy,
   getDisplayTopicName,
   getTopicGroupName,
   TOPIC_STATUS_LABELS,
@@ -92,6 +94,7 @@ function subjectStats(subject: ExamSubject, progress: ProgressMap) {
   let studied = 0;
   let questions = 0;
   let correct = 0;
+  let incorrect = 0;
   let net = 0;
   for (const topic of subject.topics) {
     const item = progress.get(topic.id);
@@ -99,9 +102,10 @@ function subjectStats(subject: ExamSubject, progress: ProgressMap) {
     studied += 1;
     questions += item.totalCount;
     correct += item.correctCount;
+    incorrect += item.incorrectCount;
     net += item.netScore;
   }
-  return { studied, total: subject.topics.length, questions, net, accuracy: questions > 0 ? correct / questions : null };
+  return { studied, total: subject.topics.length, questions, net, accuracy: accuracyOf(correct, incorrect) };
 }
 
 function SubjectCard({ subject, progress, selected, onPress }: { subject: ExamSubject; progress: ProgressMap; selected: boolean; onPress: () => void }) {
@@ -202,7 +206,7 @@ type TopicRowProps = { name: string; caption?: string; status: TopicStatus; prog
 function TopicRow({ name, caption, status, progress, onPress }: TopicRowProps) {
   const detail =
     progress && progress.totalCount > 0
-      ? `${progress.totalCount} soru · %${Math.round(progress.accuracyPercentage)} · ${progress.netScore.toFixed(1)} net`
+      ? `${progress.totalCount} soru · ${formatAccuracy(progress.correctCount, progress.incorrectCount)} · ${progress.netScore.toFixed(1)} net`
       : progress && progress.sessionCount > 0
         ? `${progress.sessionCount} çalışma · ${progress.totalMinutes} dk`
         : null;

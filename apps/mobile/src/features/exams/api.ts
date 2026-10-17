@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { CreateMockExamInput } from "@personalhub/api-client";
-import { calculateExamNet, EXAM_DEFINITIONS, EXAM_KINDS, type ExamKind } from "@personalhub/shared";
+import { calculateExamNet, EXAM_DEFINITIONS, EXAM_KINDS, fromDateKey, type ExamKind } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules/shared";
 
@@ -55,22 +55,39 @@ export type ExamSessionDraft = {
   correctCount: number;
   incorrectCount: number;
   emptyCount: number;
+  notes?: string;
+  /** Geçmiş gün için "YYYY-AA-GG"; bugünse verilmez. */
+  dateKey?: string;
 };
 
 export function useCreateExamSession() {
   const refresh = useRefreshAfterSave();
   return useMutation({
-    mutationFn: (draft: ExamSessionDraft) =>
-      mobileApi.createExamSession({
-        moduleType: "exam",
-        subjectId: draft.topicId,
-        subjectName: draft.topicName,
-        durationMinutes: draft.durationMinutes,
-        correctCount: draft.correctCount,
-        incorrectCount: draft.incorrectCount,
-        emptyCount: draft.emptyCount,
-        totalCount: draft.correctCount + draft.incorrectCount + draft.emptyCount,
-      }),
+    mutationFn: async (draft: ExamSessionDraft) =>
+      (
+        await mobileApi.createExamSession({
+          moduleType: "exam",
+          subjectId: draft.topicId,
+          subjectName: draft.topicName,
+          durationMinutes: draft.durationMinutes,
+          correctCount: draft.correctCount,
+          incorrectCount: draft.incorrectCount,
+          emptyCount: draft.emptyCount,
+          totalCount: draft.correctCount + draft.incorrectCount + draft.emptyCount,
+          ...(draft.notes ? { notes: draft.notes } : {}),
+          // Geçmiş güne kayıt öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
+          ...(draft.dateKey ? { sessionDate: fromDateKey(draft.dateKey).toISOString() } : {}),
+        })
+      ).data,
+    onSuccess: () => refresh([examKeys.all]),
+  });
+}
+
+/** Kaydı geri alır ("Geri al" bildirimi). */
+export function useDeleteExamSession() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: (id: string) => mobileApi.deleteExamSession(id),
     onSuccess: () => refresh([examKeys.all]),
   });
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { MockExamDto } from "@personalhub/api-client";
-import { findExamSection, mockSubjectAverages, summarizeMockTrend, type ExamKind, type MockScope } from "@personalhub/shared";
+import { findExamSection, mockInsights, mockSubjectAverages, summarizeMockTrend, type ExamKind, type MockScope } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
@@ -132,6 +132,13 @@ function MockExamDetail({ mock, examType }: { mock: MockExamDto; examType: ExamK
         {new Date(mock.takenAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} · {scopeLabels[mock.scope]}
         {mock.durationMinutes ? ` · ${mock.durationMinutes} dk` : ""}
       </Text>
+      <Card>
+        {mockInsights(examType, mock.results).map(text => (
+          <Text key={text} style={styles.body}>
+            • {text}
+          </Text>
+        ))}
+      </Card>
       <StatRow>
         <StatTile label="Net" value={formatNet(mock.totalNet)} />
         <StatTile label="Doğru" value={String(mock.correctCount)} />

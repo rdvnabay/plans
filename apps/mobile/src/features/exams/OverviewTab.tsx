@@ -2,8 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ExamProgressDto, ExamSubject, MockExamDto } from "@personalhub/api-client";
 import {
+  accuracyOf,
   activityLevel,
   buildExamActivity,
+  formatAccuracy,
   classifyTopic,
   daysBetweenKeys,
   EXAM_DEFINITIONS,
@@ -20,12 +22,14 @@ import {
 } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { formatNet } from "@/features/exams/api";
 import type { ExamGoal } from "@/features/exams/examPreferences";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
+import { recentTopics } from "@/features/exams/TopicPicker";
 import { topicStatusColor } from "@/features/exams/topicStatus";
 import { mobileTheme } from "@/theme";
 
@@ -38,15 +42,19 @@ type OverviewTabProps = {
   mocks: MockExamDto[];
   onEditGoal: () => void;
   onStudy: (topic: TopicTarget) => void;
+  /** Konu seçiciyi açar ("Başka konu"). */
+  onPickTopic: () => void;
   onAddMock: () => void;
   onOpenTopics: () => void;
 };
+
+const topicAccuracy = (progress?: ExamProgressDto) => accuracyOf(progress?.correctCount ?? 0, progress?.incorrectCount ?? 0) ?? 0;
 
 const weekdayShort = (dateKey: string) => fromDateKey(dateKey).toLocaleDateString("tr-TR", { weekday: "narrow" });
 
 /** Sınavın tek bakışlık özeti: kalan gün, hedefe uzaklık, bu haftaki tempo ve sıradaki adım. */
 export function OverviewTab(props: OverviewTabProps) {
-  const { examType, goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onAddMock, onOpenTopics } = props;
+  const { examType, goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onPickTopic, onAddMock, onOpenTopics } = props;
   const todayKey = toDateKey(new Date());
   const activity = buildExamActivity(sessions, mocks);
   const week = recentDateKeys(todayKey, 7);
@@ -66,8 +74,9 @@ export function OverviewTab(props: OverviewTabProps) {
   const studied = allTopics.filter(item => classifyTopic(item.progress) !== "new").length;
   const priority = allTopics
     .filter(item => classifyTopic(item.progress) === "needsWork")
-    .sort((a, b) => (a.progress?.accuracyPercentage ?? 0) - (b.progress?.accuracyPercentage ?? 0))
+    .sort((a, b) => topicAccuracy(a.progress) - topicAccuracy(b.progress))
     .slice(0, 3);
+  const recent = recentTopics(sessions, subjects, 3);
   const nextNew = subjects
     .map(subject => ({ subject, topic: subject.topics.find(topic => classifyTopic(progressById.get(topic.id)) === "new") }))
     .filter(item => item.topic)
@@ -77,14 +86,27 @@ export function OverviewTab(props: OverviewTabProps) {
     <>
       <CountdownCard examType={examType} goal={goal} latestNet={trend.latestNet} todayKey={todayKey} onEditGoal={onEditGoal} />
 
-      <View style={styles.actions}>
-        <View style={styles.action}>
-          <Button label="Konu çalış" onPress={onOpenTopics} />
+      <Card>
+        <SectionHeader title="Hızlı kayıt" />
+        {recent.length ? (
+          <View style={styles.chips}>
+            {recent.map(topic => (
+              <Chip key={topic.id} icon="time-outline" label={topic.name} onPress={() => onStudy(topic)} />
+            ))}
+            <Chip icon="search" label="Başka konu" onPress={onPickTopic} />
+          </View>
+        ) : (
+          <Text style={styles.muted}>Bugün çalıştığın konuyu ve çözdüğün soruları birkaç dokunuşla kaydet.</Text>
+        )}
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <Button label={recent.length ? "Kayıt ekle" : "İlk kaydını gir"} onPress={onPickTopic} />
+          </View>
+          <View style={styles.action}>
+            <Button label="Deneme ekle" variant="secondary" onPress={onAddMock} />
+          </View>
         </View>
-        <View style={styles.action}>
-          <Button label="Deneme ekle" variant="secondary" onPress={onAddMock} />
-        </View>
-      </View>
+      </Card>
 
       <Card>
         <SectionHeader title="Son 7 gün" />
@@ -127,7 +149,7 @@ export function OverviewTab(props: OverviewTabProps) {
             key={topic.id}
             status="needsWork"
             title={topic.name}
-            subtitle={`${subject.name} · %${Math.round(progress?.accuracyPercentage ?? 0)} doğruluk`}
+            subtitle={`${subject.name} · ${formatAccuracy(progress?.correctCount ?? 0, progress?.incorrectCount ?? 0)} doğruluk`}
             onPress={() => onStudy({ id: topic.id, name: topic.name, subjectName: subject.name })}
           />
         ))}
@@ -256,6 +278,7 @@ const styles = StyleSheet.create({
   heroGoal: { gap: 8 },
   heroGoalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
   actions: { flexDirection: "row", gap: 10 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   action: { flex: 1 },
   week: { flexDirection: "row", gap: 8 },
   weekDay: { flex: 1, alignItems: "center", gap: 6 },

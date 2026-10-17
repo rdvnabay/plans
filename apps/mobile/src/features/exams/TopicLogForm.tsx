@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { formatDuration, type ExamKind } from "@personalhub/shared";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { addDaysToKey, formatAccuracy, formatDuration, fromDateKey, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CountRow } from "@/components/ui/CountRow";
@@ -12,41 +12,78 @@ import { calculateNet, formatNet, useCreateExamSession } from "@/features/exams/
 import { mobileTheme } from "@/theme";
 
 const DURATION_STEP = 5;
-const DURATION_MAX = 600;
+const DURATION_MAX = 720;
 const DURATION_PRESETS = [20, 30, 45, 60, 90] as const;
+const QUESTION_MAX = 500;
+const NOTE_MAX = 140;
 
 /** Kayıt panelinin açıldığı konu. */
 export type TopicTarget = { id: string; name: string; subjectName: string };
 
-type TopicLogFormProps = { examType: ExamKind; topic: TopicTarget; onSaved: (message: string) => void };
+/** "Kaydet ve yeni ekle" sonrası yeni kayda taşınan değerler. */
+export type LogCarryOver = { dateKey: string; minutes: number };
+
+type Section = "date" | "duration" | "questions" | "note";
+
+type TopicLogFormProps = {
+  examType: ExamKind;
+  topic: TopicTarget;
+  carryOver?: LogCarryOver;
+  /** `again`: kullanıcı "Kaydet ve yeni ekle" dedi. */
+  onSaved: (session: StudySession, again: boolean, carryOver: LogCarryOver) => void;
+};
+
+export function formatLogDate(dateKey: string, todayKey: string): string {
+  if (dateKey === todayKey) return "Bugün";
+  if (dateKey === addDaysToKey(todayKey, -1)) return "Dün";
+  return fromDateKey(dateKey).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+}
 
 /**
- * Konu çalışması kaydı — plan formundaki gibi iki hap: "Süre" ve "Sorular".
- * Haplar değeri özetler; dokununca düzenleyici açılır. Soru sayıları 1'er artar ya da doğrudan yazılır.
- * Soru hiç girilmezse yalnız süre (konu tekrarı) kaydedilir.
+ * Günlük konu kaydı — plan formundaki gibi haplar: Tarih, Süre, Sorular, Not.
+ * Haplar değeri özetler; dokununca düzenleyici açılır. Hepsi 0 olabilir ("sadece konu çalıştım").
  */
-export function TopicLogForm({ examType, topic, onSaved }: TopicLogFormProps) {
+export function TopicLogForm({ examType, topic, carryOver, onSaved }: TopicLogFormProps) {
   const create = useCreateExamSession();
-  const [minutes, setMinutes] = useState(30);
+  const todayKey = toDateKey(new Date());
+  const [dateKey, setDateKey] = useState(carryOver?.dateKey ?? todayKey);
+  const [minutes, setMinutes] = useState(carryOver?.minutes ?? 30);
   const [correct, setCorrect] = useState(0);
   const [incorrect, setIncorrect] = useState(0);
   const [empty, setEmpty] = useState(0);
-  const [expanded, setExpanded] = useState<"duration" | "questions" | null>("questions");
+  const [note, setNote] = useState("");
+  const [expanded, setExpanded] = useState<Section | null>("questions");
   const [status, setStatus] = useState<Status>(null);
+  const [savingAgain, setSavingAgain] = useState(false);
   const total = correct + incorrect + empty;
+  const unusuallyFast = total > 300 && minutes > 0 && minutes <= 180;
 
-  const toggle = (section: "duration" | "questions") => setExpanded(current => (current === section ? null : section));
+  const toggle = (section: Section) => setExpanded(current => (current === section ? null : section));
 
-  const save = () => {
+  const save = (again: boolean) => {
     setStatus(null);
     if (minutes === 0 && total === 0) {
       setStatus({ tone: "error", text: "Süre veya soru sayısı gir." });
       return;
     }
+    if (total > QUESTION_MAX) {
+      setStatus({ tone: "error", text: `Tek kayıtta en fazla ${QUESTION_MAX} soru girilebilir.` });
+      return;
+    }
+    setSavingAgain(again);
     create.mutate(
-      { topicId: topic.id, topicName: topic.name, durationMinutes: minutes, correctCount: correct, incorrectCount: incorrect, emptyCount: empty },
       {
-        onSuccess: () => onSaved(`“${topic.name}” kaydedildi${total ? ` · ${total} soru` : ""} · ${formatDuration(minutes)}.`),
+        topicId: topic.id,
+        topicName: topic.name,
+        durationMinutes: minutes,
+        correctCount: correct,
+        incorrectCount: incorrect,
+        emptyCount: empty,
+        ...(note.trim() ? { notes: note.trim() } : {}),
+        ...(dateKey !== todayKey ? { dateKey } : {}),
+      },
+      {
+        onSuccess: session => onSaved(session, again, { dateKey, minutes }),
         onError: error => setStatus({ tone: "error", text: getMutationError(error, "Çalışma kaydedilemedi.") }),
       }
     );
@@ -57,8 +94,14 @@ export function TopicLogForm({ examType, topic, onSaved }: TopicLogFormProps) {
       <Text style={styles.subject}>{topic.subjectName}</Text>
 
       <View style={styles.field}>
-        <Text style={styles.label}>Ne kadar, nasıl geçti?</Text>
         <View style={styles.pills}>
+          <PropertyPill
+            icon="calendar-outline"
+            label="Tarih"
+            value={formatLogDate(dateKey, todayKey)}
+            expanded={expanded === "date"}
+            onPress={() => toggle("date")}
+          />
           <PropertyPill
             icon="time-outline"
             label="Süre"
@@ -75,7 +118,33 @@ export function TopicLogForm({ examType, topic, onSaved }: TopicLogFormProps) {
             empty={total === 0}
             onPress={() => toggle("questions")}
           />
+          <PropertyPill
+            icon="create-outline"
+            label="Not"
+            value={note.trim() ? note.trim() : "Not ekle"}
+            expanded={expanded === "note"}
+            empty={!note.trim()}
+            onPress={() => toggle("note")}
+          />
         </View>
+
+        {expanded === "date" ? (
+          <View style={styles.editor}>
+            <View style={styles.editorRow}>
+              <InlineStepper
+                label="Tarih"
+                display={formatLogDate(dateKey, todayKey)}
+                canIncrease={dateKey < todayKey}
+                onDecrease={() => setDateKey(value => addDaysToKey(value, -1))}
+                onIncrease={() => setDateKey(value => (value < todayKey ? addDaysToKey(value, 1) : value))}
+              />
+            </View>
+            <View style={styles.chips}>
+              <Chip label="Bugün" selected={dateKey === todayKey} onPress={() => setDateKey(todayKey)} />
+              <Chip label="Dün" selected={dateKey === addDaysToKey(todayKey, -1)} onPress={() => setDateKey(addDaysToKey(todayKey, -1))} />
+            </View>
+          </View>
+        ) : null}
 
         {expanded === "duration" ? (
           <View style={styles.editor}>
@@ -100,19 +169,19 @@ export function TopicLogForm({ examType, topic, onSaved }: TopicLogFormProps) {
         {expanded === "questions" ? (
           <View style={styles.editor}>
             <Text style={styles.hint}>Sayıya dokunup doğrudan yazabilirsin.</Text>
-            <CountRow label="Doğru" value={correct} onChange={setCorrect} accent={mobileTheme.colors.success} />
-            <CountRow label="Yanlış" value={incorrect} onChange={setIncorrect} accent={mobileTheme.colors.danger} />
-            <CountRow label="Boş" value={empty} onChange={setEmpty} />
+            <CountRow label="Doğru" value={correct} onChange={setCorrect} accent={mobileTheme.colors.success} max={QUESTION_MAX} />
+            <CountRow label="Yanlış" value={incorrect} onChange={setIncorrect} accent={mobileTheme.colors.danger} max={QUESTION_MAX} />
+            <CountRow label="Boş" value={empty} onChange={setEmpty} max={QUESTION_MAX} />
             {total ? (
               <View style={styles.summary} accessible accessibilityLiveRegion="polite">
                 <Summary label="Soru" value={String(total)} />
                 <Summary label="Net" value={formatNet(calculateNet(examType, correct, incorrect))} />
-                <Summary label="Doğruluk" value={`%${Math.round((correct / total) * 100)}`} />
+                <Summary label="Doğruluk" value={formatAccuracy(correct, incorrect)} />
               </View>
             ) : null}
             {total ? (
               <TextAction
-                label="Soruları sıfırla (yalnız konu tekrarı)"
+                label="Soruları sıfırla (yalnız konu çalıştım)"
                 onPress={() => {
                   setCorrect(0);
                   setIncorrect(0);
@@ -122,10 +191,37 @@ export function TopicLogForm({ examType, topic, onSaved }: TopicLogFormProps) {
             ) : null}
           </View>
         ) : null}
+
+        {expanded === "note" ? (
+          <View style={styles.editor}>
+            <TextInput
+              accessibilityLabel="Not"
+              value={note}
+              onChangeText={setNote}
+              maxLength={NOTE_MAX}
+              multiline
+              placeholder="ör. Çarpanlara ayırmada işaret hatası yapıyorum"
+              placeholderTextColor={mobileTheme.colors.textMuted}
+              style={styles.noteInput}
+            />
+            <Text style={[styles.hint, styles.counter]}>
+              {note.length}/{NOTE_MAX}
+            </Text>
+          </View>
+        ) : null}
+
+        {unusuallyFast ? (
+          <Text style={styles.hint} accessibilityLiveRegion="polite">
+            {formatDuration(minutes)} içinde {total} soru alışılmadık derecede yüksek; doğruysa kaydedebilirsin.
+          </Text>
+        ) : null}
       </View>
 
       <StatusMessage status={status} />
-      <Button label="Çalışmayı kaydet" loading={create.isPending} onPress={save} />
+      <View style={styles.actions}>
+        <Button label="Kaydet" loading={create.isPending && !savingAgain} disabled={create.isPending} onPress={() => save(false)} />
+        <Button label="Kaydet ve yeni ekle" variant="secondary" loading={create.isPending && savingAgain} disabled={create.isPending} onPress={() => save(true)} />
+      </View>
     </View>
   );
 }
@@ -151,8 +247,8 @@ const styles = StyleSheet.create({
   form: { gap: 18 },
   subject: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, marginTop: -8 },
   field: { gap: 8 },
-  label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  counter: { alignSelf: "flex-end" },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   editor: {
@@ -170,6 +266,18 @@ const styles = StyleSheet.create({
   },
   summaryItem: { flex: 1, alignItems: "center", gap: 2 },
   summaryValue: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  noteInput: {
+    minHeight: 72,
+    padding: 12,
+    textAlignVertical: "top",
+    borderRadius: mobileTheme.radius.sm,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+    color: mobileTheme.colors.text,
+    ...mobileTheme.type.body,
+  },
+  actions: { gap: 10 },
   textAction: {
     minHeight: mobileTheme.touchTarget.min,
     justifyContent: "center",

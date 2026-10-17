@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { router, type Href } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
@@ -8,16 +9,16 @@ import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
-import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
+import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AnalysisTab } from "@/features/exams/AnalysisTab";
-import { useExamCurriculum, useExamSessions, useExamSummary, useMockExams } from "@/features/exams/api";
+import { useDeleteExamSession, useExamCurriculum, useExamSessions, useExamSummary, useMockExams } from "@/features/exams/api";
 import { ExamPicker } from "@/features/exams/ExamPicker";
 import { useExamPreferences, useUpdateExamPreferences, withExams, type ExamPreferences } from "@/features/exams/examPreferences";
 import { GoalForm } from "@/features/exams/GoalForm";
-import { MockExamForm } from "@/features/exams/MockExamForm";
 import { MockExamsTab } from "@/features/exams/MockExamsTab";
 import { OverviewTab } from "@/features/exams/OverviewTab";
-import { TopicLogForm, type TopicTarget } from "@/features/exams/TopicLogForm";
+import { TopicLogForm, type LogCarryOver, type TopicTarget } from "@/features/exams/TopicLogForm";
+import { TopicPicker } from "@/features/exams/TopicPicker";
 import { TopicsTab } from "@/features/exams/TopicsTab";
 import { mobileTheme } from "@/theme";
 
@@ -30,14 +31,30 @@ const tabs = [
 
 type Tab = (typeof tabs)[number]["value"];
 
+/** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
+type LogPanel = { mode: "pick"; carryOver?: LogCarryOver } | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver } | null;
+
+type ShowToast = (toast: NonNullable<UndoToastState>) => void;
+
 export function ExamsScreen() {
   const preferences = useExamPreferences();
+  const [toast, setToast] = useState<UndoToastState>(null);
+  const dismissToast = useCallback(() => setToast(null), []);
   return (
-    <Screen>
-      <QueryState query={preferences} loadingText="Sınavların yükleniyor…">
-        {data => (data.exams.length === 0 || !data.active ? <ExamOnboarding preferences={data} /> : <ExamWorkspace preferences={data} examType={data.active} />)}
-      </QueryState>
-    </Screen>
+    <View style={styles.root}>
+      <Screen>
+        <QueryState query={preferences} loadingText="Sınavların yükleniyor…">
+          {data =>
+            data.exams.length === 0 || !data.active ? (
+              <ExamOnboarding preferences={data} />
+            ) : (
+              <ExamWorkspace preferences={data} examType={data.active} showToast={setToast} />
+            )
+          }
+        </QueryState>
+      </Screen>
+      <UndoToast toast={toast} onDismiss={dismissToast} />
+    </View>
   );
 }
 
@@ -62,14 +79,15 @@ function ExamOnboarding({ preferences }: { preferences: ExamPreferences }) {
   );
 }
 
-function ExamWorkspace({ preferences, examType }: { preferences: ExamPreferences; examType: ExamKind }) {
+type WorkspaceProps = { preferences: ExamPreferences; examType: ExamKind; showToast: ShowToast };
+
+function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const update = useUpdateExamPreferences();
+  const removeSession = useDeleteExamSession();
   const [tab, setTab] = useState<Tab>("overview");
-  const [logTopic, setLogTopic] = useState<TopicTarget | null>(null);
-  const [mockFormOpen, setMockFormOpen] = useState(false);
+  const [logPanel, setLogPanel] = useState<LogPanel>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
-  const [saved, setSaved] = useState<Status>(null);
   const curriculum = useExamCurriculum(examType);
   const summary = useExamSummary(examType);
   const mocks = useMockExams(examType);
@@ -80,14 +98,9 @@ function ExamWorkspace({ preferences, examType }: { preferences: ExamPreferences
   const goal = preferences.goals[examType];
   const definition = EXAM_DEFINITIONS[examType];
 
-  const openLog = (topic: TopicTarget) => {
-    setSaved(null);
-    setLogTopic(topic);
-  };
-  const openMockForm = () => {
-    setSaved(null);
-    setMockFormOpen(true);
-  };
+  const openLog = (topic: TopicTarget) => setLogPanel({ mode: "form", topic });
+  const openPicker = () => setLogPanel({ mode: "pick" });
+  const openMockWizard = () => router.push(`/exam-mock?type=${examType}` as Href);
 
   return (
     <>
@@ -108,16 +121,13 @@ function ExamWorkspace({ preferences, examType }: { preferences: ExamPreferences
               label={EXAM_DEFINITIONS[kind].label}
               selected={kind === examType}
               onPress={() => {
-                if (kind === examType) return;
-                setSaved(null);
-                update.mutate({ ...preferences, active: kind });
+                if (kind !== examType) update.mutate({ ...preferences, active: kind });
               }}
             />
           ))}
         </ScrollView>
       ) : null}
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
-      <StatusMessage status={saved} />
 
       {tab === "overview" ? (
         <QueryState query={curriculum} loadingText="Özet hazırlanıyor…">
@@ -131,7 +141,8 @@ function ExamWorkspace({ preferences, examType }: { preferences: ExamPreferences
               mocks={mocks.data ?? []}
               onEditGoal={() => setGoalOpen(true)}
               onStudy={openLog}
-              onAddMock={openMockForm}
+              onPickTopic={openPicker}
+              onAddMock={openMockWizard}
               onOpenTopics={() => setTab("topics")}
             />
           )}
@@ -139,39 +150,39 @@ function ExamWorkspace({ preferences, examType }: { preferences: ExamPreferences
       ) : tab === "topics" ? (
         <TopicsTab examType={examType} onStudy={openLog} />
       ) : tab === "mocks" ? (
-        <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} onAddMock={openMockForm} />
+        <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} onAddMock={openMockWizard} />
       ) : (
-        <AnalysisTab examType={examType} sessions={examSessions} mocks={mocks.data ?? []} />
+        <AnalysisTab examType={examType} subjects={curriculum.data ?? []} sessions={examSessions} mocks={mocks.data ?? []} />
       )}
 
-      <Sheet visible={logTopic !== null} title={logTopic?.name ?? ""} onClose={() => setLogTopic(null)}>
-        {logTopic ? (
+      <Sheet
+        visible={logPanel !== null}
+        title={logPanel?.mode === "form" ? logPanel.topic.name : "Hangi konuyu çalıştın?"}
+        onClose={() => setLogPanel(null)}
+      >
+        {logPanel?.mode === "pick" && curriculum.data ? (
+          <TopicPicker
+            subjects={curriculum.data}
+            sessions={examSessions}
+            onPick={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
+          />
+        ) : null}
+        {logPanel?.mode === "form" ? (
           <TopicLogForm
-            key={logTopic.id}
+            key={logPanel.topic.id}
             examType={examType}
-            topic={logTopic}
-            onSaved={message => {
-              setSaved({ tone: "success", text: message });
-              setLogTopic(null);
+            topic={logPanel.topic}
+            carryOver={logPanel.carryOver}
+            onSaved={(session, again, carryOver) => {
+              showToast({
+                id: session.id,
+                message: `“${logPanel.topic.name}” kaydedildi.`,
+                onUndo: () => removeSession.mutate(session.id),
+              });
+              setLogPanel(again ? { mode: "pick", carryOver } : null);
             }}
           />
         ) : null}
-      </Sheet>
-
-      <Sheet visible={mockFormOpen} title={`${definition.label} deneme sonucu`} onClose={() => setMockFormOpen(false)}>
-        {mockFormOpen && curriculum.data ? (
-          <MockExamForm
-            examType={examType}
-            subjects={curriculum.data}
-            onSaved={message => {
-              setSaved({ tone: "success", text: message });
-              setMockFormOpen(false);
-              setTab("mocks");
-            }}
-          />
-        ) : (
-          <Text style={styles.muted}>Dersler yükleniyor…</Text>
-        )}
       </Sheet>
 
       <Sheet visible={goalOpen} title={`${definition.label} hedefi`} onClose={() => setGoalOpen(false)}>
@@ -186,7 +197,7 @@ function ExamWorkspace({ preferences, examType }: { preferences: ExamPreferences
                 {
                   onSuccess: () => {
                     setGoalOpen(false);
-                    setSaved({ tone: "success", text: "Hedefin kaydedildi." });
+                    showToast({ id: `goal-${Date.now()}`, message: "Hedefin kaydedildi." });
                   },
                 }
               )
@@ -224,6 +235,7 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   examScroll: { flexGrow: 0 },
   examRow: { alignItems: "center", gap: 8, paddingRight: 4 },
   manage: { gap: 14 },

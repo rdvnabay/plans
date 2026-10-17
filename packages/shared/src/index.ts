@@ -6,3 +6,4 @@ export * from "./habit-consistency";
 export * from "./day-plan";
 export * from "./quran";
 export * from "./exam-prep";
+export * from "./exam-stats";

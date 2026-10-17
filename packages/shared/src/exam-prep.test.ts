@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  accuracyOf,
   activityLevel,
+  formatAccuracy,
   buildExamActivity,
   calculateExamNet,
   classifyTopic,
@@ -78,17 +80,31 @@ describe("konu grupları", () => {
 describe("classifyTopic", () => {
   it("kaydı olmayan konu başlanmadı", () => {
     expect(classifyTopic(undefined)).toBe("new");
-    expect(classifyTopic({ sessionCount: 0, totalCount: 0, correctCount: 0 })).toBe("new");
+    expect(classifyTopic({ sessionCount: 0, totalCount: 0, correctCount: 0, incorrectCount: 0 })).toBe("new");
   });
 
   it("az soruda doğruluk oranına göre yargılamaz", () => {
-    expect(classifyTopic({ sessionCount: 1, totalCount: 5, correctCount: 1 })).toBe("progressing");
+    expect(classifyTopic({ sessionCount: 1, totalCount: 5, correctCount: 1, incorrectCount: 4 })).toBe("progressing");
   });
 
-  it("doğruluk oranına göre sınıflar", () => {
-    expect(classifyTopic({ sessionCount: 2, totalCount: 20, correctCount: 10 })).toBe("needsWork");
-    expect(classifyTopic({ sessionCount: 2, totalCount: 20, correctCount: 14 })).toBe("progressing");
-    expect(classifyTopic({ sessionCount: 2, totalCount: 20, correctCount: 17 })).toBe("strong");
+  it("doğruluk oranına (D / (D + Y)) göre sınıflar", () => {
+    expect(classifyTopic({ sessionCount: 2, totalCount: 20, correctCount: 10, incorrectCount: 10 })).toBe("needsWork");
+    expect(classifyTopic({ sessionCount: 2, totalCount: 20, correctCount: 14, incorrectCount: 6 })).toBe("progressing");
+    expect(classifyTopic({ sessionCount: 2, totalCount: 20, correctCount: 17, incorrectCount: 3 })).toBe("strong");
+  });
+
+  it("boş bırakılan sorular doğruluğu düşürmez", () => {
+    // 12 doğru, 2 yanlış, 6 boş: eski hesapta %60 idi, D/(D+Y) ile %86.
+    expect(classifyTopic({ sessionCount: 1, totalCount: 20, correctCount: 12, incorrectCount: 2 })).toBe("strong");
+  });
+});
+
+describe("accuracyOf", () => {
+  it("boşu hariç tutar", () => {
+    expect(accuracyOf(12, 2)).toBeCloseTo(12 / 14);
+    expect(accuracyOf(0, 0)).toBeNull();
+    expect(formatAccuracy(9, 1)).toBe("%90");
+    expect(formatAccuracy(0, 0)).toBe("—");
   });
 });
 
