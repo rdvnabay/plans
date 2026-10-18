@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
-using PersonalHub.Application.Modules.Activity;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Application.Modules.Activity.Contracts;
+using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Infrastructure.Repositories;
 
@@ -25,12 +26,12 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
             .Where(session => session.CreatedAt >= fromUtc && session.CreatedAt < toUtc)
             .OrderBy(session => session.CreatedAt);
 
-    public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, PersonalHub.Domain.Enums.ModuleType moduleType, CancellationToken cancellationToken = default) =>
+    public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, PersonalHub.Domain.SharedKernel.ModuleType moduleType, CancellationToken cancellationToken = default) =>
         (await GetAllAsync(userId, cancellationToken)).Where(session => session.ModuleType == moduleType);
 
     public async Task<IEnumerable<StudySession>> GetByModuleSinceAsync(
         string userId,
-        PersonalHub.Domain.Enums.ModuleType moduleType,
+        PersonalHub.Domain.SharedKernel.ModuleType moduleType,
         DateTime sinceUtc,
         CancellationToken cancellationToken = default) =>
         (await GetByModuleAsync(userId, moduleType, cancellationToken))

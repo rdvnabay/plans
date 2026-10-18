@@ -1,8 +1,8 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 

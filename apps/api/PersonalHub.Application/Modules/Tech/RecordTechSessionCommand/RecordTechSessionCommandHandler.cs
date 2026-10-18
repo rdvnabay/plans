@@ -1,7 +1,7 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Tech.Contracts;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Tech.RecordTechSessionCommand;
 

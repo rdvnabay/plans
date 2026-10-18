@@ -1,8 +1,9 @@
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Books;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
 

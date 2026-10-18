@@ -1,5 +1,6 @@
 using PersonalHub.Application.DTOs;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Books;
 

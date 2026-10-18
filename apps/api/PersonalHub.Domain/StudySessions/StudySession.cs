@@ -1,6 +1,6 @@
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
 
-namespace PersonalHub.Domain.Entities;
+namespace PersonalHub.Domain.StudySessions;
 
 public class StudySession
 {

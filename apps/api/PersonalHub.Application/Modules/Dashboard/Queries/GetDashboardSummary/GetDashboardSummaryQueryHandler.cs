@@ -1,8 +1,8 @@
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Time;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 

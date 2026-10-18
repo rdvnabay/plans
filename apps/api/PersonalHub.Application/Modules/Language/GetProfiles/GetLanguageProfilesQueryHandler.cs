@@ -1,7 +1,7 @@
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Language.Contracts;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Language.GetProfiles;
 

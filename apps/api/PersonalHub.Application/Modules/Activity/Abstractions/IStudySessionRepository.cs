@@ -1,16 +1,8 @@
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Modules.Activity.Contracts;
+using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Application.Modules.Activity;
-
-public sealed record StudySessionModuleSummary(ModuleType ModuleType, int TotalMinutes, int SessionCount);
-
-public sealed record StudySessionDashboardData(
-    IReadOnlyList<StudySessionModuleSummary> ModuleSummaries,
-    IReadOnlyList<StudySession> RecentSessions,
-    IReadOnlyList<StudySession> TrendSessions,
-    IReadOnlyList<DateTime> ActivityInstants,
-    int CurrentWeekMinutes);
+namespace PersonalHub.Application.Modules.Activity.Abstractions;
 
 /// <summary>
 /// Shared activity boundary for session use cases and module read models.

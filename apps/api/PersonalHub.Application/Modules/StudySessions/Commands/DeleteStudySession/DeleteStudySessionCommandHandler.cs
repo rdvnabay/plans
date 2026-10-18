@@ -1,4 +1,4 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 
@@ -10,7 +10,7 @@ public sealed class DeleteStudySessionCommandHandler(IStudySessionRepository rep
             ?? throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
 
         // Yalnız tek tek kaydedilen oturumlar silinebilir; kitap ve spor oturumları kendi modüllerinin kayıtlarına bağlıdır.
-        if (session.ModuleType is not (PersonalHub.Domain.Enums.ModuleType.Exam or PersonalHub.Domain.Enums.ModuleType.Language))
+        if (session.ModuleType is not (PersonalHub.Domain.SharedKernel.ModuleType.Exam or PersonalHub.Domain.SharedKernel.ModuleType.Language))
             throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
 
         await repository.DeleteAsync(session.Id, command.UserId, cancellationToken);

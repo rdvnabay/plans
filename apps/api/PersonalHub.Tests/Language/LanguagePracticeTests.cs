@@ -1,8 +1,8 @@
 using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.Language.RecordSession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Language;

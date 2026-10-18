@@ -1045,82 +1045,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("SportSessions");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.StudySession", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("CorrectCount")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("DurationMinutes")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EmptyCount")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EndPage")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("IncorrectCount")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ModuleType")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid?>("PlanBlockId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("ReadingCycleNumber")
-                        .HasColumnType("int");
-
-                    b.Property<Guid?>("SourceRecordId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("StartPage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SubjectId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("SubjectName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int?>("TotalCount")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "CreatedAt");
-
-                    b.HasIndex("UserId", "ModuleType");
-
-                    b.HasIndex("UserId", "SourceRecordId");
-
-                    b.HasIndex("UserId", "ModuleType", "CreatedAt");
-
-                    b.ToTable("StudySessions");
-                });
-
             modelBuilder.Entity("PersonalHub.Domain.Entities.TechPhase", b =>
                 {
                     b.Property<string>("Id")
@@ -1429,6 +1353,82 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Goals");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.StudySessions.StudySession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("CorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmptyCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EndPage")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncorrectCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ModuleType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("PlanBlockId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ReadingCycleNumber")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SourceRecordId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("StartPage")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SubjectName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("TotalCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("UserId", "ModuleType");
+
+                    b.HasIndex("UserId", "SourceRecordId");
+
+                    b.HasIndex("UserId", "ModuleType", "CreatedAt");
+
+                    b.ToTable("StudySessions");
                 });
 
             modelBuilder.Entity("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", b =>
