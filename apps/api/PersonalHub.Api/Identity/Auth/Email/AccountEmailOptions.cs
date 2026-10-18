@@ -1,3 +1,5 @@
+using MimeKit;
+
 namespace PersonalHub.Api.Identity.Auth.Email;
 
 public enum EmailDeliveryMode
@@ -16,6 +18,9 @@ public sealed class AccountEmailOptions
     public string FromAddress { get; set; } = "no-reply@personalhub.local";
     public string FromName { get; set; } = "İvme";
     public SmtpOptions Smtp { get; set; } = new();
+
+    public static bool IsValidFromAddress(string? address) =>
+        !string.IsNullOrWhiteSpace(address) && MailboxAddress.TryParse(address, out var mailbox) && mailbox.Address.Contains('@', StringComparison.Ordinal);
 }
 
 /// <summary>
@@ -28,4 +33,6 @@ public sealed class SmtpOptions
     public int Port { get; set; } = 587;
     public string? UserName { get; set; }
     public string? Password { get; set; }
+
+    public bool IsValidPort => Port is >= 1 and <= 65535;
 }
