@@ -1,8 +1,8 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Islam.Commands.UpsertPrayerTracking;
+using PersonalHub.Application.Modules.Islam.Contracts;
 using PersonalHub.Application.Modules.Islam.Queries.GetPrayerTracking;
 
 namespace PersonalHub.Api.Controllers;

@@ -1,6 +1,6 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Islam.Abstractions;
+using PersonalHub.Application.Modules.Islam.Contracts;
+using PersonalHub.Domain.Islam;
 
 namespace PersonalHub.Application.Modules.Islam.Commands.RecordQuranReadingProgress;
 

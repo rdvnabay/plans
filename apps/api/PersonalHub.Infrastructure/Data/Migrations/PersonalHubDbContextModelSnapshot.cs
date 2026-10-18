@@ -406,217 +406,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("DailyTimelineDays", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.IslamCategory", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Color")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Icon")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("IslamCategories");
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Entities.IslamStudyNote", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ReferenceSource")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("TopicId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("IslamStudyNotes");
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Entities.IslamTopic", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("CategoryId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Order")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
-
-                    b.ToTable("IslamTopics");
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Entities.PrayerTrackingDay", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("AsrFard")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("AsrSunnahBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<bool>("DhuhrFard")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("DhuhrSunnahAfter")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("DhuhrSunnahBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("FajrFard")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("FajrSunnahBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IshaFard")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IshaSunnahAfter")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IshaSunnahBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IshaWitr")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("MaghribFard")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("MaghribSunnahAfter")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "Date")
-                        .IsUnique();
-
-                    b.ToTable("PrayerTrackingDays", (string)null);
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Entities.QuranJuzCompletion", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateOnly>("CompletedOn")
-                        .HasColumnType("date");
-
-                    b.Property<int>("JuzNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int>("KhatmNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "KhatmNumber", "JuzNumber")
-                        .IsUnique();
-
-                    b.ToTable("QuranJuzCompletions", (string)null);
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Entities.QuranReadingProgressDay", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<int>("KhatmNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int>("LastPage")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StartPage")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "Date")
-                        .IsUnique();
-
-                    b.ToTable("QuranReadingProgressDays", (string)null);
-                });
-
             modelBuilder.Entity("PersonalHub.Domain.Entities.RecurringPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -983,6 +772,217 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "MeasuredAt");
 
                     b.ToTable("WeightMeasurements", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.IslamCategory", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IslamCategories");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.IslamStudyNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReferenceSource")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TopicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IslamStudyNotes");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.IslamTopic", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CategoryId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("IslamTopics");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.PrayerTrackingDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AsrFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AsrSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("DhuhrFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DhuhrSunnahAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DhuhrSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FajrFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FajrSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaSunnahAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaSunnahBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IshaWitr")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MaghribFard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MaghribSunnahAfter")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("PrayerTrackingDays", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.QuranJuzCompletion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("CompletedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("JuzNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KhatmNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "KhatmNumber", "JuzNumber")
+                        .IsUnique();
+
+                    b.ToTable("QuranJuzCompletions", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.QuranReadingProgressDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("KhatmNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastPage")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StartPage")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("QuranReadingProgressDays", (string)null);
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Language.LanguageProfile", b =>
@@ -1630,15 +1630,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.IslamTopic", b =>
-                {
-                    b.HasOne("PersonalHub.Domain.Entities.IslamCategory", null)
-                        .WithMany("Topics")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("PersonalHub.Domain.Exams.ExamTopic", b =>
                 {
                     b.HasOne("PersonalHub.Domain.Exams.ExamSubject", null)
@@ -1652,6 +1643,15 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasOne("PersonalHub.Domain.Exams.MockExam", null)
                         .WithMany("Results")
                         .HasForeignKey("MockExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.IslamTopic", b =>
+                {
+                    b.HasOne("PersonalHub.Domain.Islam.IslamCategory", null)
+                        .WithMany("Topics")
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1706,11 +1706,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Navigation("Activities");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.IslamCategory", b =>
-                {
-                    b.Navigation("Topics");
-                });
-
             modelBuilder.Entity("PersonalHub.Domain.Exams.ExamSubject", b =>
                 {
                     b.Navigation("Topics");
@@ -1719,6 +1714,11 @@ namespace PersonalHub.Infrastructure.Data.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Exams.MockExam", b =>
                 {
                     b.Navigation("Results");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Islam.IslamCategory", b =>
+                {
+                    b.Navigation("Topics");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechPhase", b =>

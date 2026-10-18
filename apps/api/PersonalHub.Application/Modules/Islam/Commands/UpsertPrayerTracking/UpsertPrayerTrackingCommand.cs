@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Islam.Contracts;
 
 namespace PersonalHub.Application.Modules.Islam.Commands.UpsertPrayerTracking;
 
