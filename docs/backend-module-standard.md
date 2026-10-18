@@ -206,7 +206,8 @@ Geçiş modül modül, her aşama ayrı dal ve PR olarak yapılır. Aşamalar da
 
 Tamamlananlar:
 
-- **Aşama 2 — Goals:** `Goal` → `Domain/Goals/`; `IGoalRepository` → `Abstractions/`; `GoalProgressProjection` (Goal → `GoalDto` dönüşümü) → `Mapping/`; `GoalDtos.cs` beş dosyaya bölündü; `SqlGoalRepository` → `Repositories/Goals/`; Goal EF konfigürasyonu `Data/Configurations/Goals/GoalConfiguration.cs`'e çıkarıldı ve DbContext `ApplyConfigurationsFromAssembly` kullanmaya başladı. MA0048 209 → 204.
+- **Aşama 2 — Goals (PR #18):** `Goal` → `Domain/Goals/`; `IGoalRepository` → `Abstractions/`; `GoalProgressProjection` (Goal → `GoalDto` dönüşümü) → `Mapping/`; `GoalDtos.cs` beş dosyaya bölündü; `SqlGoalRepository` → `Repositories/Goals/`; Goal EF konfigürasyonu `Data/Configurations/Goals/GoalConfiguration.cs`'e çıkarıldı ve DbContext `ApplyConfigurationsFromAssembly` kullanmaya başladı. MA0048 209 → 204.
+- **Aşama 3 — UserPreferences:** `IUserPreferencesRepository` → `Abstractions/`; `UserPreferencesDtos.cs` dört dosyaya bölündü; `SqlUserPreferencesRepository` `Data/` altından `Repositories/UserPreferences/` altına taşındı. Domain tipi ve EF konfigürasyonu olmadığı için snapshot değişmedi. MA0048 204 → 200.
 
 Her modül aşaması aynı dört adımı izler:
 
@@ -220,7 +221,7 @@ Sıra, küçük ve neredeyse uyumlu modüllerden büyük ve dağınık olanlara 
 | Aşama | Modül                    | Başlıca sapmalar                                                                                                                                                                                                      |
 | ----- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2     | Goals                    | **Tamamlandı** (yukarıdaki not). Önceki sapmalar: port ve projeksiyon modül kökündeydi; `GoalDtos.cs` 5 tipti                                                                                                         |
-| 3     | UserPreferences          | port modül kökünde; `UserPreferencesDtos.cs` 4 tip; repository `Data/` altında                                                                                                                                        |
+| 3     | UserPreferences          | **Tamamlandı** (yukarıdaki not). Önceki sapmalar: port modül kökündeydi; `UserPreferencesDtos.cs` 4 tipti; repository `Data/` altındaydı                                                                              |
 | 4     | UserModules              | handler'lar ve port modül kökünde; `ModulePreference.cs` 3 tip; repository `Data/` altında                                                                                                                            |
 | 5     | Activity + StudySessions | `IStudySessionRepository.cs` 3 tip; `StudySession` entity'si; `ModuleType` → SharedKernel; test dublörü üretim projesinde                                                                                             |
 | 6     | Budget                   | use case klasörleri `Commands/Queries` dışında; validator ve port kökte                                                                                                                                               |
