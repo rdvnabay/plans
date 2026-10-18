@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Health;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Health.Abstractions;
+using PersonalHub.Domain.Health;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Health;
 
 public sealed class SqlHealthRepository(PersonalHubDbContext context) : IHealthRepository
 {

@@ -1,3 +1,5 @@
+using PersonalHub.Application.Modules.Health.Abstractions;
+
 namespace PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
 
 public sealed class DeleteWeightCommandHandler(IHealthRepository repository)

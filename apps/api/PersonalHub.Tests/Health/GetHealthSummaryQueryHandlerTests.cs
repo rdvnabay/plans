@@ -1,5 +1,5 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.Health;
+using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Health.Contracts;
 using PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
 using PersonalHub.Tests.Persistence;

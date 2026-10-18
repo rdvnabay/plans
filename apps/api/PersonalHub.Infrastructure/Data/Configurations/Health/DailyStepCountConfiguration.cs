@@ -1,0 +1,16 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PersonalHub.Domain.Health;
+
+namespace PersonalHub.Infrastructure.Data.Configurations.Health;
+
+internal sealed class DailyStepCountConfiguration : IEntityTypeConfiguration<DailyStepCount>
+{
+    public void Configure(EntityTypeBuilder<DailyStepCount> builder)
+    {
+        builder.ToTable("DailyStepCounts"); builder.HasKey(x => x.Id);
+        builder.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.Date).HasColumnType("date");
+        builder.HasIndex(x => new { x.UserId, x.Date }).IsUnique();
+    }
+}

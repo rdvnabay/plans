@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Health;
+using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Health.Contracts;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Health;
 
 public sealed class SqlHealthSummaryReader(PersonalHubDbContext context) : IHealthSummaryReader
 {

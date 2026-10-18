@@ -1,6 +1,6 @@
 using PersonalHub.Application.Modules.Health.Contracts;
 
-namespace PersonalHub.Application.Modules.Health;
+namespace PersonalHub.Application.Modules.Health.Abstractions;
 
 /// <summary>Read-only projections for the health summary.</summary>
 public interface IHealthSummaryReader
