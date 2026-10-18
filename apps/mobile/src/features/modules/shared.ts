@@ -18,7 +18,7 @@ export function periodTitle(period: StatsPeriod): string {
   return period === "weekly" ? "Haftalık" : period === "monthly" ? "Aylık" : "Yıllık";
 }
 
-/** Aktiviteler sekmesinin sorgu kökü; her alan kaydından sonra tazelenir. */
+/** Günlük kayıt listesinin (Bugün → Gün akışı) sorgu kökü; her alan kaydından sonra tazelenir. */
 export const activityQueryKey = ["activity"] as const;
 
 /** Kayıttan sonra alanın kendi verisini, Bugün özetini ve günlük aktivite listesini tazeler. */

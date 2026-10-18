@@ -60,6 +60,39 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
   );
 }
 
+type IconSegmentedControlProps<T extends string> = {
+  options: readonly { value: T; label: string; icon: keyof typeof Ionicons.glyphMap }[];
+  value: T;
+  onChange: (value: T) => void;
+};
+
+/** Yalnız ikonlu, kompakt bölümlü seçim (ör. görünüm değiştirici); etiket ekran okuyucuya gider. */
+export function IconSegmentedControl<T extends string>({ options, value, onChange }: IconSegmentedControlProps<T>) {
+  return (
+    <View accessibilityRole="tablist" style={styles.iconSegmented}>
+      {options.map(option => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityLabel={option.label}
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={[styles.iconSegment, selected && styles.segmentSelected]}
+          >
+            <Ionicons
+              name={option.icon}
+              size={20}
+              color={selected ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary}
+            />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = themedStyles(() => ({
   chip: {
     minHeight: 40,
@@ -89,6 +122,20 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 4,
+    borderRadius: mobileTheme.radius.full,
+  },
+  iconSegmented: {
+    flexDirection: "row",
+    padding: 2,
+    gap: 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  iconSegment: {
+    width: mobileTheme.touchTarget.min,
+    height: mobileTheme.touchTarget.min,
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: mobileTheme.radius.full,
   },
   segmentSelected: { backgroundColor: mobileTheme.colors.surface, ...mobileTheme.shadow.card },

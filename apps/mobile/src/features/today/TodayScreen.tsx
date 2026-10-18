@@ -10,16 +10,19 @@ import {
   getFocusTimerView,
   isFeedPlanComplete,
   parseClock,
+  summarizeDayActivities,
   toDateKey,
   type PlanBlock,
 } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { IconSegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useDayActivities } from "@/features/activity/api";
+import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { PlanLogSheet, type PlanLogTarget } from "@/features/plan/PlanLogSheet";
@@ -30,6 +33,17 @@ import { FocusCard } from "@/features/today/FocusCard";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { minutesOfDay, useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
+
+/**
+ * Gün akışının görünümü: "Akış" planları ve kayıtları saat sırasıyla, "Alanlara göre" kayıtları alan alan
+ * (spor branşa göre gruplanmış) gösterir.
+ */
+type DayView = "feed" | "modules";
+
+const views: readonly { value: DayView; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { value: "feed", label: "Akış görünümü", icon: "time-outline" },
+  { value: "modules", label: "Alanlara göre görünüm", icon: "grid-outline" },
+];
 
 function greetingFor(hour: number): string {
   if (hour < 5) return "İyi geceler";
@@ -49,6 +63,7 @@ export function TodayScreen() {
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
+  const [view, setView] = useState<DayView>("feed");
 
   const blocks = plan?.activities ?? [];
   const nowMinutes = minutesOfDay(now);
@@ -69,6 +84,7 @@ export function TodayScreen() {
   const timerView = timerBlock ? getFocusTimerView(timerBlock, todayKey, timer, now.getTime()) : null;
   const focus = timerBlock && timerView && !timerView.finished ? timerBlock : current;
   const hasEntries = blocks.length > 0 || feed.summary.extras > 0;
+  const daySummary = summarizeDayActivities(activities.data ?? []);
   // Alana bağlı, henüz karşılanmamış plan "Tamamla"da kayıt formunu açar; diğerleri tek dokunuşla işaretlenir.
   const complete = (block: PlanBlock) => {
     if (block.link && !block.done && !completedIds.has(block.id)) setLogTarget({ dateKey: todayKey, block });
@@ -137,8 +153,17 @@ export function TodayScreen() {
       ) : null}
 
       <View style={styles.section}>
-        <SectionHeader title="Gün akışı" actionLabel="Planı aç" onAction={() => router.push("/plan")} />
-        {plan && !hasEntries ? (
+        <SectionHeader
+          title="Gün akışı"
+          trailing={hasEntries ? <IconSegmentedControl options={views} value={view} onChange={setView} /> : null}
+        />
+        {view === "modules" && hasEntries ? (
+          daySummary.items.length ? (
+            <ModuleActivityList summary={daySummary} />
+          ) : activities.isSuccess ? (
+            <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
+          ) : null
+        ) : plan && !hasEntries ? (
           <EmptyState
             icon="calendar-clear-outline"
             title="Bugün için plan yok"
@@ -223,5 +248,6 @@ const styles = themedStyles(() => ({
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   section: { gap: 8 },
+  muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   footnote: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
 }));
