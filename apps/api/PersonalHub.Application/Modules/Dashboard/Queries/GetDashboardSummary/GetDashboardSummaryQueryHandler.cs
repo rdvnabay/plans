@@ -1,6 +1,6 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Application.Modules.Dashboard.Contracts;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.SharedKernel;
 
