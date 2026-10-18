@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Application.Modules.Islam.Commands.AddIslamNote;
+using PersonalHub.Application.Modules.Islam.Commands.AddIslamTopic;
+using PersonalHub.Application.Modules.Islam.Commands.DeleteIslamNote;
+using PersonalHub.Application.Modules.Islam.Commands.DeleteIslamTopic;
+using PersonalHub.Application.Modules.Islam.Commands.RecordIslamSession;
+using PersonalHub.Application.Modules.Islam.Commands.UpdateIslamTopic;
 using PersonalHub.Application.Modules.Islam.Contracts;
-using PersonalHub.Application.Modules.Islam.Notes;
-using PersonalHub.Application.Modules.Islam.RecordSession;
-using PersonalHub.Application.Modules.Islam.Summary;
-using PersonalHub.Application.Modules.Islam.Topics;
+using PersonalHub.Application.Modules.Islam.Queries.GetIslamSummary;
+using PersonalHub.Application.Modules.Islam.Queries.GetTopicNotes;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]

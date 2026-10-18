@@ -7,6 +7,7 @@ using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
@@ -78,59 +79,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(x => x.FamilyId);
             entity.HasIndex(x => new { x.UserId, x.ExpiresAt });
             entity.HasOne<PersonalHubUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // Islam
-        modelBuilder.Entity<IslamCategory>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasMaxLength(100);
-            entity.Property(e => e.Name).HasMaxLength(150).IsRequired();
-            entity.HasMany(e => e.Topics)
-                  .WithOne()
-                  .HasForeignKey(t => t.CategoryId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<IslamTopic>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasMaxLength(100);
-            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
-        });
-
-        modelBuilder.Entity<IslamStudyNote>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.Title).HasMaxLength(200);
-        });
-
-        modelBuilder.Entity<PrayerTrackingDay>(entity =>
-        {
-            entity.ToTable("PrayerTrackingDays");
-            entity.HasKey(day => day.Id);
-            entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(day => day.Date).HasColumnType("date");
-            entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
-        });
-
-        modelBuilder.Entity<QuranJuzCompletion>(entity =>
-        {
-            entity.ToTable("QuranJuzCompletions");
-            entity.HasKey(completion => completion.Id);
-            entity.Property(completion => completion.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(completion => completion.CompletedOn).HasColumnType("date");
-            entity.HasIndex(completion => new { completion.UserId, completion.KhatmNumber, completion.JuzNumber }).IsUnique();
-        });
-
-        modelBuilder.Entity<QuranReadingProgressDay>(entity =>
-        {
-            entity.ToTable("QuranReadingProgressDays");
-            entity.HasKey(day => day.Id);
-            entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(day => day.Date).HasColumnType("date");
-            entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
         });
 
         modelBuilder.Entity<DailyTimelineDay>(entity =>

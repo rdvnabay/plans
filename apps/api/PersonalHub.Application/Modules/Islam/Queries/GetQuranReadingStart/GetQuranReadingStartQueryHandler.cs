@@ -1,8 +1,7 @@
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Islam.Abstractions;
+using PersonalHub.Application.Modules.Islam.Contracts;
 
 namespace PersonalHub.Application.Modules.Islam.Queries.GetQuranReadingStart;
-
-public sealed record QuranReadingStartDto(int KhatmNumber, int StartPage);
 
 public sealed class GetQuranReadingStartQueryHandler(IQuranReadingProgressRepository repository)
 {

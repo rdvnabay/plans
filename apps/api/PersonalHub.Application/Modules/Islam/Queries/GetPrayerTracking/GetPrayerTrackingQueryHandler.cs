@@ -1,5 +1,5 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Islam.Abstractions;
+using PersonalHub.Application.Modules.Islam.Contracts;
 
 namespace PersonalHub.Application.Modules.Islam.Queries.GetPrayerTracking;
 

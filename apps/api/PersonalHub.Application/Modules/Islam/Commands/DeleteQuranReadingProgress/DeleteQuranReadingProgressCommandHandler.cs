@@ -1,4 +1,4 @@
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Islam.Abstractions;
 
 namespace PersonalHub.Application.Modules.Islam.Commands.DeleteQuranReadingProgress;
 
