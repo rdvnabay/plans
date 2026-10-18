@@ -185,7 +185,8 @@ function WeekHero({ summary, onEditGoal }: { summary: SportsSummaryDto; onEditGo
 }
 
 /**
- * "Antrenman ekle" ve altında yalnız bugün yapılanlar (branş başına toplam). Bugün kayıt yoksa liste görünmez.
+ * "Antrenman ekle" ve altında yalnız bugün yapılanlar (branş başına toplam). Bölüm gün dönünce kaybolmasın diye
+ * bugün kayıt yokken de boş haliyle görünür; hiç kaydı olmayan yeni kullanıcıda gizlidir.
  * "Süre ekle" yalnız o branşı açar ve yeni kayıt yerine o branşın bugünkü son kaydını günceller.
  */
 function QuickActions({
@@ -204,9 +205,10 @@ function QuickActions({
         <Ionicons name="add" size={24} color={mobileTheme.colors.onPrimary} />
         <Text style={styles.addText}>{sessions.length ? "Antrenman ekle" : "İlk antrenmanını ekle"}</Text>
       </Pressable>
-      {today.length ? (
+      {sessions.length ? (
         <View style={styles.today}>
           <Text style={styles.todayTitle}>Bugün yaptıkların</Text>
+          {today.length === 0 ? <Text style={styles.todayEmpty}>Bugün henüz antrenman yok.</Text> : null}
           {today.map(item => (
             <View key={item.branch} style={styles.todayRow}>
               <View style={styles.todayIcon}>
@@ -375,6 +377,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surface,
   },
   todayTitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, paddingTop: 2 },
+  todayEmpty: { ...mobileTheme.type.body, color: mobileTheme.colors.textMuted, paddingVertical: 8 },
   todayRow: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10 },
   todayIcon: { width: 36, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: mobileTheme.colors.primarySoft },
   todayCopy: { flex: 1, gap: 2 },
