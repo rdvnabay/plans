@@ -1,0 +1,25 @@
+using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Domain.SharedKernel;
+
+namespace PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
+
+/// <summary>Günlükteki kaydın zamanını ve süresini düzeltir; spor yansıması spor seansı üzerinden düzenlenir.</summary>
+public sealed class AdjustStudySessionCommandHandler(
+    IStudySessionRepository repository,
+    TimeProvider timeProvider)
+{
+    public async Task HandleAsync(AdjustStudySessionCommand command, CancellationToken cancellationToken = default)
+    {
+        var session = await repository.GetByIdAsync(command.SessionId, command.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
+        if (session.ModuleType == ModuleType.Sports)
+            throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
+
+        session.AdjustEntry(
+            command.Request.SessionDate?.UtcDateTime,
+            command.Request.DurationMinutes,
+            timeProvider.GetUtcNow().UtcDateTime);
+
+        await repository.UpdateEntryAsync(session, command.UserId, cancellationToken);
+    }
+}

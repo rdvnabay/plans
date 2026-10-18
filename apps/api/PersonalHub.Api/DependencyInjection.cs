@@ -75,6 +75,7 @@ using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
+using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
@@ -147,6 +148,7 @@ public static class DependencyInjection
         services.AddScoped<RecordQuranReadingProgressCommandHandler>();
         services.AddScoped<DeleteQuranReadingProgressCommandHandler>();
         services.AddScoped<UpdateExamStudySessionCommandHandler>();
+        services.AddScoped<AdjustStudySessionCommandHandler>();
         services.AddScoped<DeleteStudySessionCommandHandler>();
         services.AddScoped<CreateStudySessionCommandHandler>();
         services.AddScoped<GetStudySessionsQueryHandler>();

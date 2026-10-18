@@ -1,3 +1,4 @@
+using PersonalHub.Domain.Exceptions;
 using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Domain.StudySessions;
@@ -49,6 +50,29 @@ public class StudySession
         EmptyCount = emptyCount;
         TotalCount = correctCount + incorrectCount + emptyCount;
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        UpdatedAt = updatedAt;
+    }
+
+    /// <summary>
+    /// Günlükteki kaydın zamanını ve süresini düzeltir. Spor yansıması spor seansından eşitlendiği için burada
+    /// değiştirilemez. Kitap kaydı kitap ve gün başına tek, sayfa aralığıyla tutulduğundan süresi yoktur ve
+    /// yalnız aynı gün içinde saati düzeltilir.
+    /// </summary>
+    public void AdjustEntry(DateTime? occurredAt, int? durationMinutes, DateTime updatedAt)
+    {
+        if (ModuleType == ModuleType.Sports)
+            throw new DomainRuleViolationException("Sports activity entries are edited through their sport session.");
+        if (durationMinutes is < 0)
+            throw new ArgumentOutOfRangeException(nameof(durationMinutes));
+        if (durationMinutes == 0 && ModuleType != ModuleType.Exam)
+            throw new DomainRuleViolationException("Only exam sessions can have zero duration.");
+        if (ModuleType == ModuleType.Library && durationMinutes.HasValue)
+            throw new DomainRuleViolationException("Library sessions track pages, not duration.");
+        if (ModuleType == ModuleType.Library && occurredAt.HasValue && occurredAt.Value.Date != CreatedAt.Date)
+            throw new DomainRuleViolationException("A library session can only be moved within its own day.");
+
+        if (occurredAt.HasValue) CreatedAt = occurredAt.Value;
+        if (durationMinutes.HasValue) DurationMinutes = durationMinutes.Value;
         UpdatedAt = updatedAt;
     }
 

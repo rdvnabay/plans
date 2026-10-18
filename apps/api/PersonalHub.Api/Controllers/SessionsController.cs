@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
@@ -14,6 +15,7 @@ public class SessionsController(
     GetStudySessionsQueryHandler getSessions,
     CreateStudySessionCommandHandler createSession,
     UpdateExamStudySessionCommandHandler updateExamSession,
+    AdjustStudySessionCommandHandler adjustSession,
     DeleteStudySessionCommandHandler deleteSession) : ControllerBase
 {
     /// <summary>Tüm kayıtlar; `date` verilirse yalnız o günün (kullanıcının saat dilimine göre) kayıtları.</summary>
@@ -42,6 +44,18 @@ public class SessionsController(
         CancellationToken cancellationToken)
     {
         await updateExamSession.HandleAsync(new UpdateExamStudySessionCommand(currentUser.Id, id, request), cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Kaydın zamanını ve/veya süresini düzeltir (gönderilmeyen alan değişmez).</summary>
+    [HttpPatch("{id:guid}")]
+    public async Task<IActionResult> Adjust(
+        Guid id,
+        [FromBody] AdjustStudySessionRequest request,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
+    {
+        await adjustSession.HandleAsync(new AdjustStudySessionCommand(currentUser.Id, id, request), cancellationToken);
         return NoContent();
     }
 
