@@ -1,9 +1,13 @@
-namespace PersonalHub.Application.Modules.UserModules;
+using PersonalHub.Application.Modules.UserModules.Abstractions;
+using PersonalHub.Application.Modules.UserModules.Contracts;
+
+namespace PersonalHub.Application.Modules.UserModules.Queries.GetUserModules;
 
 public sealed class GetUserModulesQueryHandler(IUserModulesRepository repository)
 {
-    public async Task<IReadOnlyList<ModulePreference>> HandleAsync(Guid? userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ModulePreference>> HandleAsync(GetUserModulesQuery query, CancellationToken cancellationToken = default)
     {
+        var userId = query.UserId;
         if (userId is null) return ModuleCatalog.Defaults;
 
         var enabledKeys = await repository.GetEnabledModuleKeysAsync(userId.Value, cancellationToken);

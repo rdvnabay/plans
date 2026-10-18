@@ -1,9 +1,10 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
-using PersonalHub.Application.Modules.UserModules;
+using PersonalHub.Application.Modules.UserModules.Abstractions;
+using PersonalHub.Application.Modules.UserModules.Contracts;
 using PersonalHub.Infrastructure.Data.Identity;
 
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Infrastructure.Repositories.UserModules;
 
 public sealed class SqlUserModulesRepository(UserManager<PersonalHubUser> userManager) : IUserModulesRepository
 {

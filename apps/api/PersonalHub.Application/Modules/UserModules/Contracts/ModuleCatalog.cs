@@ -1,8 +1,4 @@
-namespace PersonalHub.Application.Modules.UserModules;
-
-public sealed record ModuleDefinition(string Key, string Name, string Description, string Route, bool IsCore, bool EnabledByDefault);
-
-public sealed record ModulePreference(string Key, bool IsEnabled);
+namespace PersonalHub.Application.Modules.UserModules.Contracts;
 
 public static class ModuleCatalog
 {
