@@ -88,6 +88,8 @@ public sealed class RecurringPlanCommandHandler(
 
         var rule = await GetRuleAsync(userId, id, cancellationToken);
         var date = ResolveFrom(rule, from);
+        if (request.Weekdays.Count > 0 && request.EndDate < date)
+            throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(request));
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var content = PlanContentMapper.ToContent(request);
         var day = await days.GetAsync(userId, date, cancellationToken);
@@ -104,13 +106,13 @@ public sealed class RecurringPlanCommandHandler(
         else if (startsOnDate)
         {
             rule.Update(content, request.Weekdays, now);
+            rule.SetEndDate(request.EndDate, now);
             next = rule;
         }
         else
         {
-            var originalEnd = rule.EndDate;
             rule.SetEndDate(date.AddDays(-1), now);
-            next = RecurringPlan.Create(userId, content, request.Weekdays, date, originalEnd, now, request.NewPlanId);
+            next = RecurringPlan.Create(userId, content, request.Weekdays, date, request.EndDate, now, request.NewPlanId);
             await recurringPlans.AddAsync(next, cancellationToken);
         }
 

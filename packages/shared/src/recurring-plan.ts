@@ -14,6 +14,7 @@ import {
   normalizeTarget,
   parseClock,
   sortBlocks,
+  toDateKey,
   type DayPlanData,
   type PlanBlock,
 } from "./day-plan";
@@ -82,6 +83,101 @@ export function formatWeekdays(weekdays: readonly Weekday[]): string {
   return days.map(day => weekdayShortLabels[day]).join(", ");
 }
 
+const monthNames = [
+  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+] as const;
+
+/** Ay adlarının yönelme hali ("Ekim'e", "Aralık'a"); ünlü uyumu aya göre değişir. */
+const monthDatives = [
+  "Ocak'a", "Şubat'a", "Mart'a", "Nisan'a", "Mayıs'a", "Haziran'a",
+  "Temmuz'a", "Ağustos'a", "Eylül'e", "Ekim'e", "Kasım'a", "Aralık'a",
+] as const;
+
+function splitDateKey(dateKey: string): { year: number; month: number; day: number } {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return { year: year!, month: month!, day: day! };
+}
+
+/** "13 Kasım"; yıl `referenceKey` yılından farklıysa "18 Ocak 2027". */
+export function formatDateLabel(dateKey: string, referenceKey?: string): string {
+  const { year, month, day } = splitDateKey(dateKey);
+  const label = `${day} ${monthNames[month - 1]}`;
+  return referenceKey && splitDateKey(referenceKey).year !== year ? `${label} ${year}` : label;
+}
+
+/** "31 Aralık'a kadar"; yıl `referenceKey` yılından farklıysa "31 Aralık 2027 tarihine kadar". */
+export function formatRecurrenceEnd(endDate: string, referenceKey?: string): string {
+  const { year, month, day } = splitDateKey(endDate);
+  if (referenceKey && splitDateKey(referenceKey).year !== year) return `${formatDateLabel(endDate, referenceKey)} tarihine kadar`;
+  return `${day} ${monthDatives[month - 1]} kadar`;
+}
+
+/** Tekrar özeti: "Pzt, Çar, Cum · 31 Aralık'a kadar"; bitiş yoksa yalnızca günler. */
+export function formatRecurrence(weekdays: readonly Weekday[], endDate?: string, referenceKey?: string): string {
+  const days = formatWeekdays(weekdays);
+  if (!endDate || normalizeWeekdays(weekdays).length === 0) return days;
+  return `${days} · ${formatRecurrenceEnd(endDate, referenceKey)}`;
+}
+
+/** `fromKey` dahil, seçili günlere denk gelen `count`. gün (1'den başlar); gün yoksa undefined. */
+export function nthOccurrence(weekdays: readonly Weekday[], fromKey: string, count: number): string | undefined {
+  const days = normalizeWeekdays(weekdays);
+  if (days.length === 0 || count < 1) return undefined;
+  // Tam haftaları atla, kalan örnekleri gün gün say.
+  const fullWeeks = Math.floor((count - 1) / days.length);
+  let remaining = count - fullWeeks * days.length;
+  let key = addDaysToKey(fromKey, fullWeeks * 7);
+  for (;;) {
+    if (days.includes(getWeekday(key)) && --remaining === 0) return key;
+    key = addDaysToKey(key, 1);
+  }
+}
+
+/** `fromKey`–`untilKey` (ikisi dahil) arasında seçili günlere denk gelen gün sayısı. */
+export function countOccurrences(weekdays: readonly Weekday[], fromKey: string, untilKey: string): number {
+  const days = normalizeWeekdays(weekdays);
+  if (days.length === 0 || untilKey < fromKey) return 0;
+  const span = Math.round((fromDateKey(untilKey).getTime() - fromDateKey(fromKey).getTime()) / 86_400_000) + 1;
+  const fullWeeks = Math.floor(span / 7);
+  let count = fullWeeks * days.length;
+  for (let key = addDaysToKey(fromKey, fullWeeks * 7); key <= untilKey; key = addDaysToKey(key, 1)) {
+    if (days.includes(getWeekday(key))) count += 1;
+  }
+  return count;
+}
+
+/** Ay ekler; hedef ayda o gün yoksa ayın son gününe sabitlenir (31 Ocak + 1 ay = 28/29 Şubat). */
+export function addMonthsToKey(dateKey: string, months: number): string {
+  const { year, month, day } = splitDateKey(dateKey);
+  const target = new Date(year, month - 1 + months, 1, 12);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0, 12).getDate();
+  target.setDate(Math.min(day, lastDay));
+  return toDateKey(target);
+}
+
+export type RecurrenceEndPreset = { label: string; endDate: string };
+
+/**
+ * `startKey` gününden başlayan tekrar için hazır bitiş seçenekleri. En az bir örnek içermeyenler ve
+ * önceki bir seçenekle aynı güne düşenler atlanır (ör. Aralık'ta "Bu ay" ile "Bu yıl").
+ */
+export function recurrenceEndPresets(startKey: string, weekdays: readonly Weekday[]): RecurrenceEndPreset[] {
+  const { year, month } = splitDateKey(startKey);
+  const candidates: RecurrenceEndPreset[] = [
+    { label: "Bu hafta", endDate: addDaysToKey(startKey, 7 - getWeekday(startKey)) },
+    { label: "Bu ay", endDate: toDateKey(new Date(year, month, 0, 12)) },
+    { label: "3 ay", endDate: addDaysToKey(addMonthsToKey(startKey, 3), -1) },
+    { label: "Bu yıl", endDate: `${year}-12-31` },
+  ];
+  const seen = new Set<string>();
+  return candidates.filter(preset => {
+    if (seen.has(preset.endDate) || countOccurrences(weekdays, startKey, preset.endDate) === 0) return false;
+    seen.add(preset.endDate);
+    return true;
+  });
+}
+
 /** "YYYY-AA-GG" anahtarları sözlük sırasıyla karşılaştırılabilir. */
 export function recurrenceAppliesOn(rule: RecurringPlan, dateKey: string): boolean {
   if (dateKey < rule.startDate) return false;
@@ -121,13 +217,14 @@ export function applyRecurringPlans(
 /**
  * Kuralı `dateKey` gününden itibaren değiştirir. Kural daha önce başladıysa eski kural bir gün önce kapanır
  * ve yeni kimlikli bir kural açılır (geçmiş günler eski haliyle kalır). `weekdays` boşsa kural bu günden
- * itibaren sona erer. Dönen `ruleId`, bu günden sonraki geçerli kuralın kimliğidir (yoksa undefined).
+ * itibaren sona erer. `endDate` sonraki kuralın bitişidir (yoksa süresiz). Dönen `ruleId`, bu günden sonraki
+ * geçerli kuralın kimliğidir (yoksa undefined).
  */
 export function updateRecurringPlanFrom(
   rules: readonly RecurringPlan[],
   ruleId: string,
   dateKey: string,
-  change: { block: RecurringPlanBlock; weekdays: readonly Weekday[] } | null,
+  change: { block: RecurringPlanBlock; weekdays: readonly Weekday[]; endDate?: string } | null,
   createId: () => string
 ): { rules: RecurringPlan[]; ruleId?: string } {
   const rule = rules.find(item => item.id === ruleId);
@@ -143,7 +240,7 @@ export function updateRecurringPlanFrom(
     block: change.block,
     weekdays,
     startDate: startsToday ? rule.startDate : dateKey,
-    ...(rule.endDate ? { endDate: rule.endDate } : {}),
+    ...(change.endDate ? { endDate: change.endDate } : {}),
   };
   return { rules: [...others, ...closed, next], ruleId: next.id };
 }

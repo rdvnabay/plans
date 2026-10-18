@@ -76,7 +76,12 @@ export type CreateRecurringPlanPayload = PlanContentPayload & {
   startDate: string;
   endDate?: string | null;
 };
-export type UpdateRecurringPlanPayload = PlanContentPayload & { weekdays: number[]; newPlanId?: string | null };
+export type UpdateRecurringPlanPayload = PlanContentPayload & {
+  weekdays: number[];
+  /** Boşsa tekrar süresizdir. */
+  endDate?: string | null;
+  newPlanId?: string | null;
+};
 
 /** Giriş ekranı için herkese açık ayarlar (oturum gerektirmez). */
 export async function getAuthOptions(): Promise<AuthOptionsDto> {

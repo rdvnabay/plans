@@ -38,7 +38,16 @@ type SyncedDay = { version: number; plan: DayPlanData };
 export type PlanSyncOp =
   | { kind: "day"; dateKey: string }
   | { kind: "createRule"; rule: RecurringPlan }
-  | { kind: "updateRule"; ruleId: string; from: string; block: RecurringPlanBlock; weekdays: Weekday[]; newId?: string }
+  | {
+      kind: "updateRule";
+      ruleId: string;
+      from: string;
+      block: RecurringPlanBlock;
+      weekdays: Weekday[];
+      /** Yoksa tekrar süresizdir. */
+      endDate?: string;
+      newId?: string;
+    }
   | { kind: "deleteRule"; ruleId: string; from: string };
 
 type SyncSource = {
@@ -155,6 +164,7 @@ async function send(op: PlanSyncOp): Promise<void> {
       await mobileApi.updateRecurringPlan(op.ruleId, op.from, {
         ...toContentPayload(op.block),
         weekdays: op.weekdays,
+        endDate: op.endDate ?? null,
         newPlanId: op.newId ?? null,
       });
       return;

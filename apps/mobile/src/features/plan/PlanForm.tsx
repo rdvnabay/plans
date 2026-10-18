@@ -1,14 +1,20 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import {
+  addDaysToKey,
+  addMonthsToKey,
+  countOccurrences,
   findOverlappingBlock,
   formatClock,
+  formatDateLabel,
   formatDuration,
+  formatRecurrence,
   formatTarget,
-  formatWeekdays,
   getWeekday,
   isTimed,
+  nthOccurrence,
   parseClock,
+  recurrenceEndPresets,
   ALL_WEEKDAYS,
   WEEKDAYS_WEEKEND,
   WEEKDAYS_WORKDAYS,
@@ -19,7 +25,7 @@ import {
   type Weekday,
 } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { InlineStepper } from "@/components/ui/InlineStepper";
 import { PropertyPill } from "@/components/ui/PropertyPill";
 import { useLibrarySummary } from "@/features/library/api";
@@ -30,7 +36,7 @@ import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const MINUTES_PER_DAY = 24 * 60;
-const TIME_STEP = 15;
+const TIME_STEP = 5;
 const DURATION_LIMITS = { min: 15, max: 240 };
 
 export type PlanDraft = Omit<PlanBlock, "id">;
@@ -48,8 +54,10 @@ type PlanFormProps = {
   repeatDateKey?: string;
   /** Düzenlenen planın tekrar günleri. */
   initialWeekdays?: readonly Weekday[];
-  /** `weekdays` boşsa plan yalnızca o güne eklenir. */
-  onSubmit: (draft: PlanDraft, weekdays: Weekday[]) => void;
+  /** Düzenlenen tekrarın son günü (yoksa süresiz). */
+  initialEndDate?: string;
+  /** `weekdays` boşsa plan yalnızca o güne eklenir; `endDate` yoksa tekrar süresizdir. */
+  onSubmit: (draft: PlanDraft, weekdays: Weekday[], endDate?: string) => void;
   onDelete?: () => void;
   deleteLabel?: string;
 };
@@ -59,6 +67,17 @@ const repeatPresets: readonly { label: string; days: readonly Weekday[] }[] = [
   { label: "Hafta içi", days: WEEKDAYS_WORKDAYS },
   { label: "Hafta sonu", days: WEEKDAYS_WEEKEND },
 ];
+
+type EndMode = "never" | "date" | "count";
+
+const endModeOptions: readonly { value: EndMode; label: string }[] = [
+  { value: "never", label: "Süresiz" },
+  { value: "date", label: "Tarihte" },
+  { value: "count", label: "Sayıyla" },
+];
+
+const countPresets = [4, 8, 12, 24] as const;
+const COUNT_LIMITS = { min: 1, max: 365 };
 
 function sameDays(first: readonly Weekday[], second: readonly Weekday[]): boolean {
   return first.length === second.length && first.every(day => second.includes(day));
@@ -89,6 +108,7 @@ export function PlanForm({
   autoFocus = false,
   repeatDateKey,
   initialWeekdays = [],
+  initialEndDate,
   onSubmit,
   onDelete,
   deleteLabel = "Planı sil",
@@ -104,6 +124,9 @@ export function PlanForm({
   const [hasTarget, setHasTarget] = useState(initial ? Boolean(initial.target) : defaultsFor(initialKind).hasTarget);
   const [amount, setAmount] = useState(initial?.target?.value ?? getKindMeta(initialKind).amountPresets?.[1] ?? 20);
   const [weekdays, setWeekdays] = useState<Weekday[]>(() => ALL_WEEKDAYS.filter(day => initialWeekdays.includes(day)));
+  const [endMode, setEndMode] = useState<EndMode>(initialEndDate ? "date" : "never");
+  const [endDate, setEndDate] = useState<string | undefined>(initialEndDate);
+  const [endCount, setEndCount] = useState(12);
   const [expanded, setExpanded] = useState<"time" | "target" | "repeat" | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -144,9 +167,26 @@ export function PlanForm({
     setWeekdays(current => ALL_WEEKDAYS.filter(item => (item === day ? !current.includes(day) : current.includes(item))));
   const skipsSelectedDay = Boolean(repeatDateKey) && weekdays.length > 0 && !weekdays.includes(getWeekday(repeatDateKey!));
 
+  // Bitiş her zaman son gün olarak saklanır; "Sayıyla" seçimi n. örneğin gününe çevrilir.
+  const finalEndDate =
+    !repeatDateKey || weekdays.length === 0 || endMode === "never"
+      ? undefined
+      : endMode === "count"
+        ? nthOccurrence(weekdays, repeatDateKey, endCount)
+        : endDate;
+  const occurrences = repeatDateKey && finalEndDate ? countOccurrences(weekdays, repeatDateKey, finalEndDate) : 0;
+  const endInvalid = Boolean(finalEndDate) && occurrences === 0;
+  const endPresets = repeatDateKey ? recurrenceEndPresets(repeatDateKey, weekdays) : [];
+  const shiftEndDate = (days: number) => setEndDate(current => (current ? addDaysToKey(current, days) : current));
+  const changeEndMode = (mode: EndMode) => {
+    setEndMode(mode);
+    // İlk kez tarih seçilirken bir aylık süre önerilir.
+    if (mode === "date" && !endDate && repeatDateKey) setEndDate(addDaysToKey(addMonthsToKey(repeatDateKey, 1), -1));
+  };
+
   const submit = () => {
     setSubmitted(true);
-    if (missing || overlap) return;
+    if (missing || overlap || endInvalid) return;
     const category =
       kind === "general" ? "Genel" : (moduleCatalog.find(entry => entry.key === meta.module)?.title ?? meta.label);
     onSubmit({
@@ -156,7 +196,7 @@ export function PlanForm({
       ...(link?.refId ? { link } : {}),
       ...(target ? { target } : {}),
       ...(initial?.done ? { done: true } : {}),
-    }, repeatDateKey ? weekdays : []);
+    }, repeatDateKey ? weekdays : [], finalEndDate);
   };
 
   return (
@@ -220,7 +260,7 @@ export function PlanForm({
             <PropertyPill
               icon="repeat-outline"
               label="Tekrar"
-              value={formatWeekdays(weekdays)}
+              value={formatRecurrence(weekdays, finalEndDate, repeatDateKey)}
               expanded={expanded === "repeat"}
               empty={weekdays.length === 0}
               onPress={() => toggle("repeat")}
@@ -262,6 +302,70 @@ export function PlanForm({
             </View>
             {skipsSelectedDay ? (
               <Text style={styles.editorHint}>Seçili gün tekrara dahil değil; plan ilk seçili günden başlar.</Text>
+            ) : null}
+            {weekdays.length ? (
+              <>
+                <Text style={styles.editorHint}>Ne zamana kadar?</Text>
+                <SegmentedControl options={endModeOptions} value={endMode} onChange={changeEndMode} />
+                {endMode === "date" && endDate ? (
+                  <>
+                    <View style={styles.chips}>
+                      {endPresets.map(preset => (
+                        <Chip
+                          key={preset.label}
+                          label={preset.label}
+                          selected={preset.endDate === endDate}
+                          onPress={() => setEndDate(preset.endDate)}
+                        />
+                      ))}
+                    </View>
+                    <View style={styles.editorRow}>
+                      <InlineStepper
+                        label="Son gün"
+                        display={formatDateLabel(endDate, repeatDateKey)}
+                        canDecrease={countOccurrences(weekdays, repeatDateKey, addDaysToKey(endDate, -7)) > 0}
+                        onDecrease={() => shiftEndDate(-7)}
+                        onIncrease={() => shiftEndDate(7)}
+                      />
+                    </View>
+                  </>
+                ) : null}
+                {endMode === "count" ? (
+                  <>
+                    <View style={styles.chips}>
+                      {countPresets.map(preset => (
+                        <Chip
+                          key={preset}
+                          label={`${preset} kez`}
+                          selected={preset === endCount}
+                          onPress={() => setEndCount(preset)}
+                        />
+                      ))}
+                    </View>
+                    <View style={styles.editorRow}>
+                      <InlineStepper
+                        label="Tekrar sayısı"
+                        display={`${endCount} kez`}
+                        canDecrease={endCount > COUNT_LIMITS.min}
+                        canIncrease={endCount < COUNT_LIMITS.max}
+                        onDecrease={() => setEndCount(value => Math.max(COUNT_LIMITS.min, value - 1))}
+                        onIncrease={() => setEndCount(value => Math.min(COUNT_LIMITS.max, value + 1))}
+                      />
+                    </View>
+                  </>
+                ) : null}
+                {finalEndDate && !endInvalid ? (
+                  <Text style={styles.editorHint}>
+                    {occurrences} kez · son gün {formatDateLabel(finalEndDate, repeatDateKey)}. Sonra tekrar kendiliğinden
+                    biter; geçmiş kayıtlar kalır.
+                  </Text>
+                ) : null}
+                {endInvalid ? (
+                  <Text style={styles.error} accessibilityLiveRegion="polite">
+                    Bu tarihe kadar seçili günlerden hiçbiri yok. Son günü ileri al.
+                  </Text>
+                ) : null}
+              </>
             ) : null}
             {weekdays.length ? (
               <TextAction

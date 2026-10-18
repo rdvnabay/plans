@@ -179,7 +179,7 @@ describe("planStore tekrarlayan planlar", () => {
     const { result } = await renderWeek();
     await act(() => planActions.addBlock("2026-10-19", draft));
     const single = result.current["2026-10-19"]!.activities[0]!;
-    await act(() => recurringActions.create("2026-10-19", draft, [1, 2], single.id));
+    await act(() => recurringActions.create("2026-10-19", draft, [1, 2], { replaceBlockId: single.id }));
 
     expect(result.current["2026-10-19"]!.activities).toEqual([
       expect.objectContaining({ title: "Sabah koşusu", recurringId: expect.any(String) }),
@@ -196,6 +196,16 @@ describe("planStore sunucu eşitlemesi", () => {
     mockServer.rules = [];
     jest.clearAllMocks();
     resetPlanStoreForTests();
+  });
+
+  it("setDone art arda çağrılınca tamamlanmayı geri almaz", async () => {
+    const { result } = await renderWeek();
+    await act(() => planActions.addBlock("2026-10-19", { title: "Odak", category: "Çalışma", start: "10:00", end: "11:00" }));
+    const id = result.current["2026-10-19"]!.activities[0]!.id;
+    await act(() => planActions.setDone("2026-10-19", id, true));
+    await act(() => planActions.setDone("2026-10-19", id, true));
+
+    expect(result.current["2026-10-19"]!.activities[0]!.done).toBe(true);
   });
 
   it("değişiklikleri UUID kimlikle sunucuya gönderir", async () => {

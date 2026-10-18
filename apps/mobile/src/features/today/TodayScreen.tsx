@@ -80,7 +80,7 @@ export function TodayScreen() {
       setLogTarget({ dateKey: todayKey, block, minutes });
       return;
     }
-    if (!block.done && !completedIds.has(block.id)) void planActions.toggleDone(todayKey, block.id);
+    if (!block.done && !completedIds.has(block.id)) void planActions.setDone(todayKey, block.id, true);
     focusTimerActions.clear();
     setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
   };
@@ -170,6 +170,9 @@ export function TodayScreen() {
         target={logTarget}
         onClose={() => setLogTarget(null)}
         onDone={message => {
+          // Sayaçtan "Bitir" ile açıldıysa kayıt hedefi karşılamasa da (erken bitirme) plan tamamlanır; yoksa plan
+          // "kısmi" kalır, saat aralığı sürdüğü için sayaç kaldığı yerden yeniden görünür.
+          if (logTarget?.minutes !== undefined) void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
           if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
           setLogTarget(null);
           setToast({ id: `plan-log-${Date.now()}`, message });

@@ -41,7 +41,7 @@ function PlanLogBody({ target, onDone }: { target: PlanLogTarget; onDone: (messa
   const { block, dateKey } = target;
   const plan = target.minutes ? { ...prefillFor(block), minutes: target.minutes } : prefillFor(block);
   const markDone = () => {
-    void planActions.toggleDone(dateKey, block.id);
+    void planActions.setDone(dateKey, block.id, true);
     onDone(`“${block.title}” tamamlandı.`);
   };
 

@@ -73,15 +73,16 @@ export function BlockEditorSheet({ target, onClose }: BlockEditorSheetProps) {
         // "Yalnızca bu gün" düzenlemesinde tekrar değiştirilmez.
         repeatDateKey={isSeries && !editsSeries ? undefined : target.dateKey}
         initialWeekdays={rule?.weekdays}
+        initialEndDate={rule?.endDate}
         deleteLabel={editsSeries ? "Tekrarı bu günden itibaren sil" : undefined}
-        onSubmit={(draft, weekdays) => {
+        onSubmit={(draft, weekdays, endDate) => {
           if (!isEdit) {
-            if (weekdays.length) void recurringActions.create(target.dateKey, draft, weekdays);
+            if (weekdays.length) void recurringActions.create(target.dateKey, draft, weekdays, { endDate });
             else void planActions.addBlock(target.dateKey, draft);
           } else if (editsSeries) {
-            void recurringActions.updateFrom(target.dateKey, target.block, draft, weekdays);
+            void recurringActions.updateFrom(target.dateKey, target.block, draft, weekdays, endDate);
           } else if (!isSeries && weekdays.length) {
-            void recurringActions.create(target.dateKey, draft, weekdays, target.block.id);
+            void recurringActions.create(target.dateKey, draft, weekdays, { endDate, replaceBlockId: target.block.id });
           } else {
             void planActions.replaceBlock(target.dateKey, target.block.id, draft);
           }

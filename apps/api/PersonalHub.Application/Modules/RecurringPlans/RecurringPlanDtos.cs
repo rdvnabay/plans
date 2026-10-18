@@ -45,7 +45,9 @@ public sealed record UpdateRecurringPlanRequest(
     int? TargetValue = null,
     string? Category = null,
     // Kural bölünürse (değişiklik günü başlangıçtan sonraysa) yeni kuralın istemci kimliği; tekrar gönderim güvenlidir.
-    Guid? NewPlanId = null) : IPlanContentRequest;
+    Guid? NewPlanId = null,
+    // Değişiklik gününden sonraki kuralın son günü; boşsa tekrar süresizdir.
+    DateOnly? EndDate = null) : IPlanContentRequest;
 
 public sealed record RecurringPlanDto(
     Guid Id,

@@ -17,7 +17,7 @@ jest.mock("@/api/client", () => ({
     recordReadingSession: jest.fn(async () => ({ data: {} })),
   },
 }));
-jest.mock("@/features/plan/planStore", () => ({ planActions: { toggleDone: jest.fn(async () => undefined) } }));
+jest.mock("@/features/plan/planStore", () => ({ planActions: { setDone: jest.fn(async () => undefined) } }));
 
 function Providers({ children }: PropsWithChildren) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
@@ -59,7 +59,7 @@ describe("PlanLogSheet", () => {
     // Tam pakette yük altında mutasyon 1 sn'yi aşabiliyor.
     await waitFor(() => expect(onDone).toHaveBeenCalledWith("İngilizce · Okuma · 30 dk kaydedildi."), { timeout: 5000 });
     expect(mobileApi.recordLanguageSession).toHaveBeenCalledWith("en", 30, "reading", undefined, undefined, "plan-en");
-    expect(planActions.toggleDone).not.toHaveBeenCalled();
+    expect(planActions.setDone).not.toHaveBeenCalled();
   });
 
   it("kitap planında sayfa hedefini öne doldurur", async () => {
@@ -83,7 +83,7 @@ describe("PlanLogSheet", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Kayıtsız işaretle" }));
 
-    expect(planActions.toggleDone).toHaveBeenCalledWith("2026-10-17", "plan-en");
+    expect(planActions.setDone).toHaveBeenCalledWith("2026-10-17", "plan-en", true);
     expect(onDone).toHaveBeenCalledWith("“İngilizce” tamamlandı.");
     expect(mobileApi.recordLanguageSession).not.toHaveBeenCalled();
   });

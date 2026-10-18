@@ -343,19 +343,25 @@ export const planActions = {
       ...plan,
       activities: plan.activities.map(block => (block.id === id ? { ...block, done: !block.done } : block)),
     })),
+  /** Tamamlanma durumunu belirli bir değere ayarlar; art arda çağrılsa da geri dönmez. */
+  setDone: (dateKey: string, id: string, done: boolean) =>
+    updatePlan(dateKey, plan => ({
+      ...plan,
+      activities: plan.activities.map(block => (block.id === id ? { ...block, done } : block)),
+    })),
   setDayRange: (dateKey: string, wake: string, sleep: string) => updatePlan(dateKey, plan => ({ ...plan, wake, sleep })),
 };
 
 export const recurringActions = {
   /**
    * `dateKey` gününden itibaren seçili hafta günlerinde tekrarlanan plan oluşturur.
-   * `replaceBlockId` verilirse o günün tekil planı tekrara dönüştürülür.
+   * `endDate` tekrarın son günüdür (yoksa süresiz). `replaceBlockId` verilirse o günün tekil planı tekrara dönüştürülür.
    */
   create: async (
     dateKey: string,
     draft: Omit<PlanBlock, "id">,
     weekdays: readonly Weekday[],
-    replaceBlockId?: string
+    { endDate, replaceBlockId }: { endDate?: string; replaceBlockId?: string } = {}
   ): Promise<void> => {
     await ensureDayPlanLoaded(dateKey);
     const rule: RecurringPlan = {
@@ -363,6 +369,7 @@ export const recurringActions = {
       block: toRuleBlock(draft),
       weekdays: normalizeWeekdays(weekdays),
       startDate: dateKey,
+      ...(endDate ? { endDate } : {}),
     };
     await saveRecurringPlans([...(rules ?? []), rule]);
     await ensureSyncReady();
@@ -386,13 +393,14 @@ export const recurringActions = {
 
   /**
    * Tekrarı `dateKey` gününden itibaren değiştirir; önceki günler eski haliyle kalır.
-   * `weekdays` boşsa tekrar biter ve bu günün planı tekil plan olarak korunur.
+   * `weekdays` boşsa tekrar biter ve bu günün planı tekil plan olarak korunur. `endDate` yoksa tekrar süresizdir.
    */
   updateFrom: async (
     dateKey: string,
     instance: PlanBlock,
     draft: Omit<PlanBlock, "id">,
-    weekdays: readonly Weekday[]
+    weekdays: readonly Weekday[],
+    endDate?: string
   ): Promise<void> => {
     if (!instance.recurringId) return;
     await ensureDayPlanLoaded(dateKey);
@@ -400,7 +408,7 @@ export const recurringActions = {
       rules ?? [],
       instance.recurringId,
       dateKey,
-      { block: toRuleBlock(draft), weekdays },
+      { block: toRuleBlock(draft), weekdays, ...(endDate ? { endDate } : {}) },
       createId
     );
     await saveRecurringPlans(result.rules);
@@ -412,6 +420,7 @@ export const recurringActions = {
       from: dateKey,
       block: toRuleBlock(draft),
       weekdays: normalizeWeekdays(weekdays),
+      ...(endDate ? { endDate } : {}),
       ...(result.ruleId && result.ruleId !== instance.recurringId ? { newId: result.ruleId } : {}),
     });
     const nextRule = result.rules.find(rule => rule.id === result.ruleId);

@@ -94,6 +94,46 @@ public sealed class RecurringPlanApiTests : IDisposable
     }
 
     [Fact]
+    public async Task EndDate_LimitsRepeat_AndUpdateReplacesIt()
+    {
+        var token = await RegisterAsync("bitis@example.com");
+        using var create = await SendAsync(token, HttpMethod.Post, "/api/v1/recurring-plans",
+            new { title = "İngilizce", type = "language", weekdays = new[] { 1, 3, 5 }, startDate = Monday, endDate = "2026-10-25" });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var ruleId = (await DataAsync(create)).GetProperty("plan").GetProperty("id").GetGuid();
+        Assert.Equal("İngilizce", Titles(await GetDayAsync(token, Friday)).Single());
+        Assert.Equal(JsonValueKind.Null, (await GetDayDataAsync(token, "2026-10-26")).ValueKind);
+
+        // Başlangıç gününden yapılan değişiklik bitişi uzatır.
+        using (var extend = await SendAsync(token, HttpMethod.Put, $"/api/v1/recurring-plans/{ruleId}?from={Monday}",
+                   new { title = "İngilizce", type = "language", weekdays = new[] { 1, 3, 5 }, endDate = "2026-11-01" }))
+        {
+            Assert.Equal(HttpStatusCode.OK, extend.StatusCode);
+            Assert.Equal("2026-11-01", (await DataAsync(extend)).GetProperty("plan").GetProperty("endDate").GetString());
+        }
+        Assert.Equal("İngilizce", Titles(await GetDayAsync(token, "2026-10-26")).Single());
+
+        // Sonraki bir günden bitiş kaldırılınca yeni kural süresiz olur.
+        using (var open = await SendAsync(token, HttpMethod.Put, $"/api/v1/recurring-plans/{ruleId}?from={Friday}",
+                   new { title = "İngilizce", type = "language", weekdays = new[] { 5 } }))
+        {
+            Assert.Equal(HttpStatusCode.OK, open.StatusCode);
+            Assert.Equal(JsonValueKind.Null, (await DataAsync(open)).GetProperty("plan").GetProperty("endDate").ValueKind);
+        }
+        Assert.Equal("İngilizce", Titles(await GetDayAsync(token, "2026-12-04")).Single());
+    }
+
+    [Fact]
+    public async Task UpdateWithEndDateBeforeChangeDay_IsRejected()
+    {
+        var token = await RegisterAsync("erken-bitis@example.com");
+        var ruleId = await CreateRunningPlanAsync(token, [1, 3, 5]);
+        using var update = await SendAsync(token, HttpMethod.Put, $"/api/v1/recurring-plans/{ruleId}?from={Friday}",
+            new { title = "Sabah koşusu", type = "sport", start = "07:00", end = "07:45", weekdays = new[] { 5 }, endDate = Wednesday });
+        Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
+    }
+
+    [Fact]
     public async Task UpdateWithoutWeekdays_EndsRepeatAndKeepsThatDayAsSinglePlan()
     {
         var token = await RegisterAsync("bitir@example.com");
