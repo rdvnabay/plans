@@ -1,18 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Exams.Commands;
 using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Application.Modules.Sports.Commands.ImportHuaweiActivities;
-using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
 
-/// <summary>Characterizes commands that write many rows per request on a relational database.</summary>
-public sealed class BatchWriteCommandTests
+/// <summary>Characterizes mock exam creation on a relational database.</summary>
+public sealed class MockExamCreationTests
 {
     private static readonly DateTime Now = new(2026, 10, 18, 12, 0, 0, DateTimeKind.Utc);
     private const string UserId = "user-1";
@@ -50,43 +46,6 @@ public sealed class BatchWriteCommandTests
         database.ResetQueryCount();
         await handler.HandleAsync(UserId, CreateMockExamRequest(results));
         return database.QueryCount;
-    }
-
-    [Fact]
-    public async Task ImportHuaweiStoresSessionsMirrorsActivitiesAndKeepsBestDistances()
-    {
-        await using var database = await SqliteTestDatabase.CreateAsync();
-        await using (var seed = database.CreateContext())
-        {
-            seed.PersonalRecords.Add(new PersonalRecord { UserId = UserId, Branch = "Koşu", Title = "En Uzun Koşu Mesafesi", Value = 3, Unit = "km", AchievedAt = Now.AddDays(-30) });
-            await seed.SaveChangesAsync();
-        }
-
-        await using var context = database.CreateContext();
-        var imported = await CreateImportHandler(context).HandleAsync(new ImportHuaweiActivitiesCommand(UserId, new HuaweiSportImportRequest(
-        [
-            new("running", 30, null, 5, null, 300, Now.AddDays(-2), null),
-            new("Running", 25, null, 4, null, 250, Now.AddDays(-1), null),
-            new("walking", null, 1800, null, 2500, 120, Now.AddDays(-1), null),
-            new("bike", 60, null, null, null, 500, Now, "Akşam turu")
-        ])));
-
-        Assert.Equal(["Koşu", "Koşu", "Yürüyüş", "Bisiklet"], imported.Select(session => session.Branch));
-        Assert.Equal(4, await context.SportSessions.CountAsync());
-        Assert.Equal(4, await context.StudySessions.CountAsync(activity => activity.ModuleType == ModuleType.Sports));
-        var records = await context.PersonalRecords.AsNoTracking().OrderBy(record => record.Branch).ToListAsync();
-        Assert.Collection(records,
-            running => Assert.Equal(("Koşu", 5d, "km"), (running.Branch, running.Value, running.Unit)),
-            walking => Assert.Equal(("Yürüyüş", 2.5d, "En Uzun Yürüyüş Mesafesi"), (walking.Branch, walking.Value, walking.Title)));
-    }
-
-    internal static ImportHuaweiActivitiesCommandHandler CreateImportHandler(PersonalHubDbContext context)
-    {
-        var transactionRunner = new EfTransactionRunner(context);
-        var timeProvider = new FixedTimeProvider(Now);
-        var recordHandler = new RecordSportSessionCommandHandler(
-            new SqlSportRepository(context), new SqlStudySessionRepository(context), transactionRunner, timeProvider);
-        return new ImportHuaweiActivitiesCommandHandler(recordHandler, transactionRunner, timeProvider);
     }
 
     internal static async Task SeedSubjectsAsync(SqliteTestDatabase database)

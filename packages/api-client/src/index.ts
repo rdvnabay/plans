@@ -553,21 +553,6 @@ export interface SportsAnalyticsResponse {
   branchBreakdown: BranchStatDto[];
 }
 
-export interface HuaweiSportImportItem {
-  activityType?: string;
-  durationMinutes?: number;
-  durationSeconds?: number;
-  distanceKm?: number;
-  distanceMeters?: number;
-  calories?: number;
-  startTime?: string;
-  note?: string;
-}
-
-export interface HuaweiSportImportPayload {
-  activities: HuaweiSportImportItem[];
-}
-
 export interface SportsSummaryDto {
   totalMinutes: number;
   totalSessions: number;
@@ -1488,17 +1473,6 @@ class ApiClient {
     );
   }
 
-  async importHuaweiSportActivities(
-    payload: HuaweiSportImportPayload,
-  ): Promise<{ data: SportSessionDto[]; count: number }> {
-    return this.request<{ data: SportSessionDto[]; count: number }>(
-      "/api/v1/sports/import/huawei",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      },
-    );
-  }
 
   async deleteSportSession(sessionId: string): Promise<{ message: string }> {
     return this.request<{ message: string }>(

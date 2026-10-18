@@ -20,7 +20,6 @@ using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.ImportHuaweiActivities;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
@@ -126,7 +125,6 @@ public static class DependencyInjection
         services.AddScoped<RecordSportSessionCommandHandler>();
         services.AddScoped<UpdateSportSessionCommandHandler>();
         services.AddScoped<DeleteSportSessionCommandHandler>();
-        services.AddScoped<ImportHuaweiActivitiesCommandHandler>();
         services.AddScoped<GetPrayerTrackingQueryHandler>();
         services.AddScoped<UpsertPrayerTrackingCommandHandler>();
         services.AddScoped<GetQuranReadingQueryHandler>();

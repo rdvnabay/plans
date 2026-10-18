@@ -29,23 +29,6 @@ public sealed class UpdateSportSessionRequestValidator : AbstractValidator<Updat
     }
 }
 
-public sealed class HuaweiSportImportRequestValidator : AbstractValidator<HuaweiSportImportRequest>
-{
-    public HuaweiSportImportRequestValidator()
-    {
-        RuleFor(request => request.Activities).NotNull().NotEmpty();
-        RuleForEach(request => request.Activities).ChildRules(activity =>
-        {
-            activity.RuleFor(item => item.DurationMinutes).GreaterThan(0).When(item => item.DurationMinutes.HasValue);
-            activity.RuleFor(item => item.DurationSeconds).GreaterThan(0).When(item => item.DurationSeconds.HasValue);
-            activity.RuleFor(item => item.DistanceKm).GreaterThanOrEqualTo(0).When(item => item.DistanceKm.HasValue);
-            activity.RuleFor(item => item.DistanceMeters).GreaterThanOrEqualTo(0).When(item => item.DistanceMeters.HasValue);
-            activity.RuleFor(item => item.Calories).GreaterThanOrEqualTo(0).When(item => item.Calories.HasValue);
-            activity.RuleFor(item => item.Note).MaximumLength(2000);
-        });
-    }
-}
-
 
 
 public sealed class CreateBookRequestValidator : AbstractValidator<CreateBookRequest>

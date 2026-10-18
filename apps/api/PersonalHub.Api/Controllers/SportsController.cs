@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.ImportHuaweiActivities;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
@@ -74,17 +73,6 @@ public sealed class SportsController : ControllerBase
 
         var result = await handler.HandleAsync(new GetSportsCalendarQuery(currentUser.Id, targetYear, targetMonth), cancellationToken);
         return Ok(new { data = result });
-    }
-
-    [HttpPost("import/huawei")]
-    public async Task<IActionResult> ImportHuawei(
-        [FromBody] HuaweiSportImportRequest request,
-        [FromServices] ImportHuaweiActivitiesCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
-        CancellationToken cancellationToken = default)
-    {
-        var imported = await handler.HandleAsync(new ImportHuaweiActivitiesCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = imported, count = imported.Count });
     }
 
     [HttpDelete("sessions/{id:guid}")]

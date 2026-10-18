@@ -175,7 +175,7 @@ Protokol gereği her biri ayrı ve küçük bir commit olacak. **Onay gerektiren
 1. **Hızlı ve düşük riskli düzeltmeler:** Dockerfile'a props kopyalama (CI-K), `LogError(exception)`, çift `GlobalExceptionHandler` kaydı, 409 Type linki, health check'teki `catch`, EF log seviyesi, CreateMockExam konu sahipliği filtresi (SEC-02).
 2. ⚠ **EK-1 contract migration'ı** (legacy kolonları kaldırma veya nullable yapma) + Tech ekleme yolu için entegrasyon testi.
 3. ForwardedHeaders + rate-limit partition'ı (deployment topolojisi bilgisi gerekiyor).
-4. N+1 düzeltmeleri (Language, Books, MockExam, Huawei) + Huawei üst sınırı. Önce karakterizasyon testleri.
+4. N+1 düzeltmeleri (Language, Books, MockExam). Önce karakterizasyon testleri. Huawei içe aktarma özelliği tamamen kaldırıldığı için ilgili bulgular (SEC-08 üst sınır, DATA-01 Huawei) geçersiz.
 5. CI kapıları: lock file, `--locked-mode`, vulnerable/deprecated/lisans taraması, format, mimari testler, global.json.
 6. `DomainException` hiyerarşisi ve exception eşlemesi (durum kodu değişebileceği için ⚠).
 7. Options pattern (auth/email), e-posta retry, `FakeTimeProvider`.
