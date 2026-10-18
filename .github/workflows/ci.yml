@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v3
         with:
           version: 9
@@ -20,6 +22,10 @@ jobs:
         with:
           global-json-file: global.json
       - run: pnpm install --frozen-lockfile
+      # Hook --no-verify ile atlanabilir; PR'daki commit mesajlarının son kapısı CI'dır (AUT-03).
+      - name: Lint commit messages
+        if: github.event_name == 'pull_request'
+        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
       - run: dotnet restore apps/api/PersonalHub.slnx --locked-mode
       - name: Check NuGet packages (vulnerable, deprecated)
         run: node .github/scripts/check-nuget-packages.mjs apps/api/PersonalHub.slnx
