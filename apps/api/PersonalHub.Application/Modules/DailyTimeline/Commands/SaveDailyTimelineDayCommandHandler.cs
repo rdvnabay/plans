@@ -29,11 +29,20 @@ public sealed class SaveDailyTimelineDayCommandHandler(
 
         if (existing is not null) day.Replace(wake, sleep, activities, now);
         if (request.HandledRecurringPlanIds is { Count: > 0 } handled) day.MarkRecurringHandled(handled);
+        if (request.Rituals is { } rituals) day.SetRituals(AsUtc(rituals.StartedAt), AsUtc(rituals.ClosedAt), rituals.Mood, rituals.Note, now);
 
         await repository.SaveAsync(day, isNew, cancellationToken);
         var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
         return GetDailyTimelineDayQueryHandler.ToDto(date, day, rules)!;
     }
+
+    private static DateTime? AsUtc(DateTime? value) => value?.Kind switch
+    {
+        null => null,
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.Value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value!.Value, DateTimeKind.Utc),
+    };
 
     private static DailyTimelineActivity ToEntity(DailyTimelineActivityRequest request) => DailyTimelineActivity.Create(
         request.Id,

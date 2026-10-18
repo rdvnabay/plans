@@ -21,9 +21,23 @@ public sealed class SaveDailyTimelineDayRequestValidator : AbstractValidator<Sav
         RuleFor(request => request.HandledRecurringPlanIds).Must(ids => ids!.Count <= 200)
             .When(request => request.HandledRecurringPlanIds is not null)
             .WithMessage("En fazla 200 tekrar kuralı işlenebilir.");
+        RuleFor(request => request.Rituals!).SetValidator(new DayRitualsRequestValidator()).When(request => request.Rituals is not null);
     }
 
     internal static bool IsValidTime(string? value) => PlanContentRules<DailyTimelineActivityRequest>.IsValidTime(value);
+}
+
+public sealed class DayRitualsRequestValidator : AbstractValidator<DayRitualsRequest>
+{
+    public DayRitualsRequestValidator()
+    {
+        RuleFor(rituals => rituals.Mood).InclusiveBetween(1, 5).When(rituals => rituals.Mood.HasValue)
+            .WithMessage("Ruh hali 1 ile 5 arasında olmalıdır.");
+        RuleFor(rituals => rituals.Note).MaximumLength(Domain.Entities.DailyTimelineDay.MaxNoteLength);
+        RuleFor(rituals => rituals.ClosedAt).GreaterThanOrEqualTo(rituals => rituals.StartedAt)
+            .When(rituals => rituals.StartedAt.HasValue && rituals.ClosedAt.HasValue)
+            .WithMessage("Günün kapanışı başlangıcından önce olamaz.");
+    }
 }
 
 public sealed class DailyTimelineActivityRequestValidator : AbstractValidator<DailyTimelineActivityRequest>

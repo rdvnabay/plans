@@ -29,7 +29,12 @@ public sealed record SaveDailyTimelineDayRequest(
     // gönderilen etkinliklerdeki RecurringPlanId'ler de kendiliğinden işlenir.
     IReadOnlyList<Guid>? HandledRecurringPlanIds = null,
     // Verilirse gün bu sürümde değilse 409 döner (kayıt yoksa sürüm 0); boşsa koşulsuz yazılır.
-    int? ExpectedVersion = null);
+    int? ExpectedVersion = null,
+    // Verilirse dört ritüel alanı birlikte yazılır (boşlar temizler); verilmezse mevcut değerler korunur.
+    DayRitualsRequest? Rituals = null);
+
+/// <summary>Güne başla / Günü kapat: gerçek uyanış ve yatış anı (UTC), ruh hali 1–5 ve gün sonu notu.</summary>
+public sealed record DayRitualsRequest(DateTime? StartedAt, DateTime? ClosedAt, int? Mood, string? Note);
 
 /// <summary>Güne tek plan ekleme/düzenleme isteği (kimlik sunucuda üretilir ya da rotadan gelir).</summary>
 public sealed record SaveDailyTimelineActivityRequest(
@@ -81,4 +86,8 @@ public sealed record DailyTimelineDayDto(
     DateTime? UpdatedAt,
     IReadOnlyList<Guid> HandledRecurringPlanIds,
     // Kayıt yoksa 0.
-    int Version);
+    int Version,
+    DateTime? StartedAt = null,
+    DateTime? ClosedAt = null,
+    int? Mood = null,
+    string? Note = null);
