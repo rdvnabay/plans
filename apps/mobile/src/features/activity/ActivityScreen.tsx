@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { RefreshControl, Text, View } from "react-native";
-import { addDaysToKey, buildDayFeed, formatDuration, fromDateKey, summarizeDayActivities, toDateKey } from "@personalhub/shared";
+import { addDaysToKey, buildDayFeed, formatDuration, fromDateKey, logicalDayKey, logicalMinutesOfDay, summarizeDayActivities } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
@@ -12,11 +12,11 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { metaFor } from "@/features/activity/ActivityRow";
+import { DayRitualSummary } from "@/features/activity/DayRitualSummary";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDayPlan } from "@/features/plan/planStore";
 import { DayFeed } from "@/features/today/DayFeed";
-import { minutesOfDay } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
@@ -32,7 +32,7 @@ const views: readonly { value: ActivityView; label: string }[] = [
 ];
 
 export function ActivityScreen() {
-  const todayKey = toDateKey(new Date());
+  const todayKey = logicalDayKey(new Date());
   const [dateKey, setDateKey] = useState(todayKey);
   const [view, setView] = useState<ActivityView>("feed");
   const activities = useDayActivities(dateKey);
@@ -41,7 +41,7 @@ export function ActivityScreen() {
   const isToday = dateKey === todayKey;
   const blocks = plan?.activities ?? [];
   // Geçmiş günde biten her plan değerlendirilmiş sayılır.
-  const feed = buildDayFeed(blocks, activities.data ?? [], isToday ? minutesOfDay(new Date()) : 24 * 60);
+  const feed = buildDayFeed(blocks, activities.data ?? [], isToday ? logicalMinutesOfDay(new Date()) : 24 * 60);
   const dayLabel = fromDateKey(dateKey).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
   const isEmpty = activities.isSuccess && summary.items.length === 0 && blocks.length === 0;
 
@@ -57,7 +57,7 @@ export function ActivityScreen() {
     >
       <ScreenHeader
         eyebrow={isToday ? "Bugün" : dayLabel}
-        title="Aktiviteler"
+        title="Günlük"
         subtitle={
           summary.items.length
             ? `${summary.items.length} kayıt · ${formatDuration(summary.totalMinutes)}${blocks.length ? ` · ${feed.summary.completedPlans}/${blocks.length} plan` : ""}`
@@ -82,6 +82,8 @@ export function ActivityScreen() {
           <Chip label="Bugüne dön" icon="today-outline" onPress={() => setDateKey(todayKey)} />
         </View>
       ) : null}
+
+      <DayRitualSummary rituals={plan?.rituals} />
 
       {summary.items.length || blocks.length ? <SegmentedControl options={views} value={view} onChange={setView} /> : null}
 

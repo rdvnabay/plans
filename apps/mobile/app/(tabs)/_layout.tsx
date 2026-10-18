@@ -17,7 +17,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   areas: ["grid", "grid-outline"],
 };
 
-/** Alt gezinme: Bugün · Plan · (+) · Aktiviteler · Alanlar. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
+/** Alt gezinme: Bugün · Plan · (+) · Günlük · Alanlar. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -50,7 +50,7 @@ export default function TabLayout() {
           }}
           listeners={{ tabPress: event => event.preventDefault() }}
         />
-        <Tabs.Screen name="activity" options={{ title: "Aktiviteler" }} />
+        <Tabs.Screen name="activity" options={{ title: "Günlük" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
       </Tabs>
     </TabBarScreenProvider>
