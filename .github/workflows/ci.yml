@@ -18,7 +18,7 @@ jobs:
           cache: pnpm
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
       - run: pnpm install --frozen-lockfile
       - run: dotnet restore apps/api/PersonalHub.slnx
       - run: dotnet build apps/api/PersonalHub.slnx --no-restore --configuration Release
