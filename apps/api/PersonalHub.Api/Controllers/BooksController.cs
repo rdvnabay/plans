@@ -3,6 +3,7 @@ using PersonalHub.Api.Identity;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 using PersonalHub.Application.Modules.Books.Commands.CreateBook;
 using PersonalHub.Application.Modules.Books.Commands.DeleteBook;
+using PersonalHub.Application.Modules.Books.Commands.DeleteReadingSession;
 using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
 using PersonalHub.Application.Modules.Books.Commands.StartNewReadingCycle;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
@@ -57,6 +58,19 @@ public sealed class BooksController : ControllerBase
     {
         var updated = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request), cancellationToken);
         return Ok(new { data = updated });
+    }
+
+    /// <summary>Kitabın bir günlük okuma kaydını siler; kalınan sayfa kalan kayıtlara göre geri çekilir.</summary>
+    [HttpDelete("{id:guid}/sessions/{sessionId:guid}")]
+    public async Task<IActionResult> DeleteReadingSession(
+        Guid id,
+        Guid sessionId,
+        [FromServices] DeleteReadingSessionCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken = default)
+    {
+        await handler.HandleAsync(new DeleteReadingSessionCommand(currentUser.Id, id, sessionId), cancellationToken);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/reading-cycles")]

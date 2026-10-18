@@ -4,6 +4,7 @@ using PersonalHub.Api.Filters;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 using PersonalHub.Application.Modules.Books.Commands.CreateBook;
 using PersonalHub.Application.Modules.Books.Commands.DeleteBook;
+using PersonalHub.Application.Modules.Books.Commands.DeleteReadingSession;
 using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
 using PersonalHub.Application.Modules.Books.Commands.StartNewReadingCycle;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
@@ -123,6 +124,7 @@ public static class DependencyInjection
         services.AddScoped<StartNewReadingCycleCommandHandler>();
         services.AddScoped<UpdateBookCommandHandler>();
         services.AddScoped<DeleteBookCommandHandler>();
+        services.AddScoped<DeleteReadingSessionCommandHandler>();
         services.AddScoped<AddBookNoteCommandHandler>();
         services.AddScoped<GetLanguageProfilesQueryHandler>();
         services.AddScoped<CreateLanguageProfileCommandHandler>();
