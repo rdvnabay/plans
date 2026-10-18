@@ -1,7 +1,7 @@
-using PersonalHub.Application.Modules.Budget;
+using PersonalHub.Application.Modules.Budget.Abstractions;
 using PersonalHub.Application.Modules.Budget.Contracts;
 
-namespace PersonalHub.Application.Modules.Budget.GetEntries;
+namespace PersonalHub.Application.Modules.Budget.Queries.GetEntries;
 
 public sealed class GetBudgetEntriesQueryHandler(IBudgetRepository repository)
 {

@@ -1,7 +1,8 @@
+using PersonalHub.Application.Modules.Budget.Abstractions;
 using PersonalHub.Application.Modules.Budget.Contracts;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Budget;
 
-namespace PersonalHub.Application.Modules.Budget.CreateEntry;
+namespace PersonalHub.Application.Modules.Budget.Commands.CreateEntry;
 
 public sealed class CreateBudgetEntryCommandHandler(
     IBudgetRepository repository,

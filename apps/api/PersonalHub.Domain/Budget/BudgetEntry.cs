@@ -1,6 +1,4 @@
-using PersonalHub.Domain.Enums;
-
-namespace PersonalHub.Domain.Entities;
+namespace PersonalHub.Domain.Budget;
 
 public sealed class BudgetEntry
 {

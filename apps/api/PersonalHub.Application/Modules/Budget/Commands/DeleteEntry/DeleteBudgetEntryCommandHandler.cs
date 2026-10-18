@@ -1,6 +1,6 @@
-using PersonalHub.Application.Modules.Budget;
+using PersonalHub.Application.Modules.Budget.Abstractions;
 
-namespace PersonalHub.Application.Modules.Budget.DeleteEntry;
+namespace PersonalHub.Application.Modules.Budget.Commands.DeleteEntry;
 
 public sealed class DeleteBudgetEntryCommandHandler(IBudgetRepository repository)
 {

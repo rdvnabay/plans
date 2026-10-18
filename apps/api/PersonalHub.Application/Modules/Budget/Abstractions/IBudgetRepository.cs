@@ -1,7 +1,6 @@
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Budget;
 
-namespace PersonalHub.Application.Modules.Budget;
+namespace PersonalHub.Application.Modules.Budget.Abstractions;
 
 public interface IBudgetRepository
 {
