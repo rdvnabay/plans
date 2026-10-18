@@ -1,0 +1,12 @@
+namespace PersonalHub.Domain.Sports;
+
+public class PersonalRecord
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string UserId { get; set; } = string.Empty;
+    public string Branch { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty; // En Uzun Koşu, En Yüksek Süre
+    public double Value { get; set; }
+    public string Unit { get; set; } = string.Empty;  // km, dk, kg
+    public DateTime AchievedAt { get; set; } = DateTime.UtcNow;
+}

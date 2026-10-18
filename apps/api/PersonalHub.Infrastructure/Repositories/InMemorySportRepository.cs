@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Sports.Abstractions;
+using PersonalHub.Domain.Sports;
 
 namespace PersonalHub.Infrastructure.Repositories;
 

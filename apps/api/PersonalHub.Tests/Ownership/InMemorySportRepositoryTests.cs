@@ -1,4 +1,4 @@
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Sports;
 using PersonalHub.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Ownership;

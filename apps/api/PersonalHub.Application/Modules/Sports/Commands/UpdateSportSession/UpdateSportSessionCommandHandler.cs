@@ -1,8 +1,8 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Sports;
+using PersonalHub.Application.Modules.Sports.Abstractions;
+using PersonalHub.Application.Modules.Sports.Contracts;
+using PersonalHub.Application.Modules.Sports.Mapping;
 
 namespace PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 

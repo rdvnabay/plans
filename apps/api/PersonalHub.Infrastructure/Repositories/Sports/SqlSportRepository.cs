@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Sports.Abstractions;
+using PersonalHub.Domain.Sports;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Sports;
 
 public class SqlSportRepository : ISportRepository
 {

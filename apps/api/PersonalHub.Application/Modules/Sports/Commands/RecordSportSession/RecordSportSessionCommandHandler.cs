@@ -1,8 +1,9 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Sports.Abstractions;
+using PersonalHub.Application.Modules.Sports.Contracts;
+using PersonalHub.Application.Modules.Sports.Mapping;
+using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;

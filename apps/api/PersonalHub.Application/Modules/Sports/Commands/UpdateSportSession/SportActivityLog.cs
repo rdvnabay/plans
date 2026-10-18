@@ -1,11 +1,11 @@
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Application.Modules.Sports;
+namespace PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 
 /// <summary>Spor seansının ortak aktivite günlüğündeki yansımasını eşitler.</summary>
-public static class SportActivityLog
+internal static class SportActivityLog
 {
     /// <summary>Yansıma varsa günceller; yoksa (ör. eşleştirilemeyen eski kayıt) oluşturur.</summary>
     public static async Task SyncAsync(IStudySessionRepository activityRepository, SportSession session, DateTime now, CancellationToken cancellationToken)
