@@ -9,17 +9,17 @@ using PersonalHub.Tests.Auth;
 namespace PersonalHub.Tests.Persistence;
 
 /// <summary>
-/// In-memory SQLite database for exercising real repositories, with a counter of executed SQL commands
-/// so query-count regressions (N+1) can be asserted.
+/// In-memory SQLite database for exercising real repositories, with a counter of executed SELECT queries
+/// so query-count regressions (N+1) can be asserted. Writes are not counted: SQLite does not batch them.
 /// </summary>
 public sealed class SqliteTestDatabase : IAsyncDisposable
 {
     private readonly SqliteConnection connection = new("DataSource=:memory:");
-    private readonly CommandCounter counter = new();
+    private readonly SelectQueryCounter counter = new();
 
     private SqliteTestDatabase() { }
 
-    public int CommandCount => counter.Count;
+    public int QueryCount => counter.Count;
 
     public static async Task<SqliteTestDatabase> CreateAsync()
     {
@@ -36,33 +36,20 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         .AddInterceptors(counter)
         .Options);
 
-    public void ResetCommandCount() => counter.Count = 0;
+    public void ResetQueryCount() => counter.Count = 0;
 
     public async ValueTask DisposeAsync() => await connection.DisposeAsync();
 
-    private sealed class CommandCounter : DbCommandInterceptor
+    private sealed class SelectQueryCounter : DbCommandInterceptor
     {
         public int Count { get; set; }
 
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
         {
-            Count++;
+            if (command.CommandText.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+                Count++;
             return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
-        }
-
-        public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
-            DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
-        {
-            Count++;
-            return base.NonQueryExecutingAsync(command, eventData, result, cancellationToken);
-        }
-
-        public override ValueTask<InterceptionResult<object>> ScalarExecutingAsync(
-            DbCommand command, CommandEventData eventData, InterceptionResult<object> result, CancellationToken cancellationToken = default)
-        {
-            Count++;
-            return base.ScalarExecutingAsync(command, eventData, result, cancellationToken);
         }
     }
 }

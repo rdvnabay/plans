@@ -78,9 +78,9 @@ public sealed class ProfileAndLibraryQueryTests
         await using var context = database.CreateContext();
         var handler = new GetLanguageProfilesQueryHandler(
             new SqlLanguageRepository(context), new SqlStudySessionRepository(context), new FixedTimeProvider(Now));
-        database.ResetCommandCount();
+        database.ResetQueryCount();
         await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
-        return database.CommandCount;
+        return database.QueryCount;
     }
 
     [Fact]
@@ -149,9 +149,9 @@ public sealed class ProfileAndLibraryQueryTests
 
         await using var context = database.CreateContext();
         var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlStudySessionRepository(context));
-        database.ResetCommandCount();
+        database.ResetQueryCount();
         await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
-        return database.CommandCount;
+        return database.QueryCount;
     }
 
     private static StudySession Session(ModuleType module, string subjectId, int minutes, int? startPage = null, int? endPage = null) => new()
