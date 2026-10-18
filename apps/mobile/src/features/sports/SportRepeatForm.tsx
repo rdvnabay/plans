@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import type { SportSessionDto } from "@personalhub/api-client";
 import { formatDuration } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +16,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 type Section = "duration" | "distance" | "note";
 
 const MAX_MINUTES = 1440;
+const MIN_ADDED_MINUTES = 5;
 
 type SportRepeatFormProps = {
   /** Güncellenecek kayıt (o branşın bugünkü son kaydı). */
@@ -25,24 +26,28 @@ type SportRepeatFormProps = {
 };
 
 /**
- * "Tekrar": seçilen branşın bugünkü kaydına ek tur ekler. Branş değiştirilemez ve yeni kayıt açılmaz;
- * girilen süre/mesafe var olan kayda eklenir, panel mevcut + eklenen = yeni toplamı gösterir.
+ * "Süre ekle": seçilen branşın bugünkü kaydına ek tur ekler. Branş değiştirilemez ve yeni kayıt açılmaz;
+ * girilen süre/mesafe var olan kayda eklenir, panel "mevcut + eklenen = toplam" denklemini gösterir.
+ * Eklenecek süre en küçük adımdan, mesafe sıfırdan başlar.
  */
 export function SportRepeatForm({ session, onSaved }: SportRepeatFormProps) {
   const update = useUpdateSportSession();
   const branch = session.branch;
   const hasDistance = DISTANCE_BRANCHES.has(branch);
   const currentDistance = session.distanceKm ?? 0;
-  const [minutes, setMinutes] = useState(Math.min(session.durationMinutes, MAX_MINUTES - session.durationMinutes) || 5);
-  const [distance, setDistance] = useState(hasDistance ? currentDistance : 0);
+  const [minutes, setMinutes] = useState(MIN_ADDED_MINUTES);
+  const [distance, setDistance] = useState(0);
   const [note, setNote] = useState(session.notes ?? "");
   const [expanded, setExpanded] = useState<Section | null>(null);
   const [status, setStatus] = useState<Status>(null);
 
   const addedDistance = hasDistance ? distance : 0;
   const totalMinutes = Math.min(session.durationMinutes + minutes, MAX_MINUTES);
+  // Gün sınırında kırpılırsa denklem tutarlı kalsın diye gerçekten eklenen süre gösterilir.
+  const addedMinutes = totalMinutes - session.durationMinutes;
   const totalDistance = Math.round((currentDistance + addedDistance) * 100) / 100;
-  const totalPace = hasDistance ? paceLabel(branch, totalMinutes, totalDistance) : null;
+  // Tempo yalnız mesafe satırı görünürken gösterilir; hangi km'ye göre hesaplandığı panelde okunur.
+  const totalPace = addedDistance > 0 ? paceLabel(branch, totalMinutes, totalDistance) : null;
   const toggle = (section: Section) => setExpanded(current => (current === section ? null : section));
 
   const save = () => {
@@ -97,8 +102,8 @@ export function SportRepeatForm({ session, onSaved }: SportRepeatFormProps) {
           value={minutes}
           onChange={setMinutes}
           step={5}
-          min={5}
-          max={Math.max(5, MAX_MINUTES - session.durationMinutes)}
+          min={MIN_ADDED_MINUTES}
+          max={Math.max(MIN_ADDED_MINUTES, MAX_MINUTES - session.durationMinutes)}
           presets={[15, 30, 45, 60]}
         />
       ) : null}
@@ -131,12 +136,11 @@ export function SportRepeatForm({ session, onSaved }: SportRepeatFormProps) {
         style={styles.totals}
         accessible
         accessibilityLiveRegion="polite"
-        accessibilityLabel={`${branch}: mevcut kayıt ${formatAmount(session.durationMinutes, currentDistance)}, eklenen ${formatAmount(minutes, addedDistance)}, yeni toplam ${formatAmount(totalMinutes, totalDistance)}`}
+        accessibilityLabel={`${branch}: mevcut ${formatAmount(session.durationMinutes, currentDistance)}, eklenen ${formatAmount(addedMinutes, addedDistance)}, yeni toplam ${formatAmount(totalMinutes, totalDistance)}`}
       >
-        <TotalsRow label="Mevcut kayıt" value={formatAmount(session.durationMinutes, currentDistance)} />
-        <TotalsRow label="Eklenen" value={`+ ${formatAmount(minutes, addedDistance)}`} />
-        <View style={styles.totalsDivider} />
-        <TotalsRow label="Yeni toplam" value={formatAmount(totalMinutes, totalDistance)} strong />
+        <Text style={styles.totalsTitle}>Bugünkü toplam</Text>
+        <TotalsRow icon="time-outline" current={formatDuration(session.durationMinutes)} added={formatDuration(addedMinutes)} total={formatDuration(totalMinutes)} />
+        {addedDistance > 0 ? <TotalsRow icon="navigate-outline" current={formatKm(currentDistance)} added={formatKm(addedDistance)} total={formatKm(totalDistance)} /> : null}
         {totalPace ? <Text style={styles.pace}>Ortalama {totalPace}</Text> : null}
       </View>
       <StatusMessage status={status} />
@@ -149,11 +153,15 @@ function formatAmount(minutes: number, distanceKm: number): string {
   return `${formatDuration(minutes)}${distanceKm > 0 ? ` · ${formatKm(distanceKm)}` : ""}`;
 }
 
-function TotalsRow({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+/** Tek satırlık denklem: "30 dk + 5 dk" solda, "35 dk" sağda kalın. */
+function TotalsRow({ icon, current, added, total }: { icon: keyof typeof Ionicons.glyphMap; current: string; added: string; total: string }) {
   return (
     <View style={styles.totalsRow}>
-      <Text style={[styles.totalsLabel, strong && styles.totalsStrong]}>{label}</Text>
-      <Text style={[styles.totalsValue, strong && styles.totalsStrong]}>{value}</Text>
+      <Ionicons name={icon} size={18} color={mobileTheme.colors.textSecondary} />
+      <Text style={styles.totalsLabel}>
+        {current} + {added}
+      </Text>
+      <Text style={styles.totalsStrong}>{total}</Text>
     </View>
   );
 }
@@ -183,10 +191,9 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.body,
   },
   totals: { gap: 6, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
-  totalsRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
-  totalsLabel: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
-  totalsValue: { ...mobileTheme.type.label, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  totalsStrong: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  totalsDivider: { height: StyleSheet.hairlineWidth, backgroundColor: mobileTheme.colors.border },
+  totalsTitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  totalsRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  totalsLabel: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
+  totalsStrong: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   pace: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
 }));

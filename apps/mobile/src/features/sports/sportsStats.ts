@@ -49,7 +49,7 @@ export type BranchDayTotal = {
   distanceKm: number;
   /** Tekrar için şablon: o branşın o günkü en son kaydı. */
   last: QuickTemplate;
-  /** O günkü en son kaydın kendisi; "Tekrar" bu kaydı günceller. */
+  /** O günkü en son kaydın kendisi; "Süre ekle" bu kaydı günceller. */
   lastSession: SportSessionDto;
 };
 
