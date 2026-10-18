@@ -1,0 +1,17 @@
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.Health.Commands.UpdateStepGoal;
+
+public sealed class UpdateStepGoalCommandHandler(IHealthRepository repository)
+{
+    public async Task<int> HandleAsync(UpdateStepGoalCommand command, CancellationToken cancellationToken = default)
+    {
+        var settings = await repository.GetSettingsAsync(command.UserId, cancellationToken);
+        if (settings is null)
+            repository.Add(HealthSettings.Create(command.UserId, command.StepGoal));
+        else
+            settings.UpdateStepGoal(command.StepGoal);
+        await repository.SaveChangesAsync(cancellationToken);
+        return command.StepGoal;
+    }
+}

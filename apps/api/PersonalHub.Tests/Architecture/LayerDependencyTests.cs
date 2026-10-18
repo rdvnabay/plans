@@ -19,9 +19,6 @@ public sealed class LayerDependencyTests
     private const string EntityFramework = @"^Microsoft\.EntityFrameworkCore(\..+)?$";
     private const string AspNetCore = @"^Microsoft\.AspNetCore(\..+)?$";
 
-    // Known ARC-05 violation: queries the DbContext directly; remove once Health gets an application layer.
-    private const string ControllerAllowedToUseInfrastructure = "HealthController";
-
     private static readonly Assembly DomainAssembly = typeof(StudySession).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(IStudySessionRepository).Assembly;
     private static readonly Assembly InfrastructureAssembly = typeof(PersonalHubDbContext).Assembly;
@@ -57,7 +54,6 @@ public sealed class LayerDependencyTests
     {
         AssertHolds(Classes().That().ResideInAssembly(ApiAssembly)
             .And().AreAssignableTo(typeof(ControllerBase))
-            .And().DoNotHaveName(ControllerAllowedToUseInfrastructure)
             .Should().NotDependOnAny(TypesIn(Infrastructure, EntityFramework)));
     }
 

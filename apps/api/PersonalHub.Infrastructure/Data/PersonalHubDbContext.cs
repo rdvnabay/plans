@@ -68,7 +68,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
         {
             entity.ToTable("HealthSettings"); entity.HasKey(x => x.Id);
             entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(x => x.StepGoal).HasDefaultValue(8000);
+            entity.Property(x => x.StepGoal).HasDefaultValue(Domain.Entities.HealthSettings.DefaultStepGoal);
             entity.HasIndex(x => x.UserId).IsUnique();
         });
 

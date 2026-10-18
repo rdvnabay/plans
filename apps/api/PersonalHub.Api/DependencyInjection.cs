@@ -33,6 +33,11 @@ using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
 using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
+using PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
+using PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
+using PersonalHub.Application.Modules.Health.Commands.RecordWeight;
+using PersonalHub.Application.Modules.Health.Commands.UpdateStepGoal;
+using PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
 using PersonalHub.Application.Modules.Islam.Commands.DeleteQuranReadingProgress;
 using PersonalHub.Application.Modules.Islam.Commands.RecordQuranReadingProgress;
 using PersonalHub.Application.Modules.Islam.Commands.UpsertPrayerTracking;
@@ -174,6 +179,11 @@ public static class DependencyInjection
         services.AddScoped<CreateBudgetEntryCommandHandler>();
         services.AddScoped<UpdateBudgetEntryCommandHandler>();
         services.AddScoped<DeleteBudgetEntryCommandHandler>();
+        services.AddScoped<GetHealthSummaryQueryHandler>();
+        services.AddScoped<UpdateStepGoalCommandHandler>();
+        services.AddScoped<RecordDailyStepsCommandHandler>();
+        services.AddScoped<RecordWeightCommandHandler>();
+        services.AddScoped<DeleteWeightCommandHandler>();
         services.AddScoped<GetExportDataQueryHandler>();
         services.AddScoped<ExportAsCsvQueryHandler>();
 
