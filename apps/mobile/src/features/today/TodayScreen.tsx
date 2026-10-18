@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Pressable, RefreshControl, Text, View } from "react-native";
 import {
   buildDayFeed,
   formatDuration,
@@ -21,7 +21,6 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useDayActivities } from "@/features/activity/api";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
-import { getVisibleModules } from "@/features/modules/moduleCatalog";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { PlanLogSheet, type PlanLogTarget } from "@/features/plan/PlanLogSheet";
 import { planActions, useDayPlan } from "@/features/plan/planStore";
@@ -30,7 +29,6 @@ import { DayFeed } from "@/features/today/DayFeed";
 import { FocusCard } from "@/features/today/FocusCard";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { minutesOfDay, useNow } from "@/hooks/useNow";
-import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
 function greetingFor(hour: number): string {
@@ -47,7 +45,6 @@ export function TodayScreen() {
   const timer = useFocusTimer();
   const summary = useDashboardSummary();
   const activities = useDayActivities(todayKey);
-  const { enabledModules } = useMobilePreferences();
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
@@ -87,7 +84,6 @@ export function TodayScreen() {
     focusTimerActions.clear();
     setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
   };
-  const modules = getVisibleModules(enabledModules);
 
   return (
     <Screen
@@ -152,6 +148,7 @@ export function TodayScreen() {
           <DayFeed
             feed={feed}
             nowMinutes={nowMinutes}
+            latestFirst
             currentId={focus?.id}
             handlers={{
               onToggleDone: complete,
@@ -161,30 +158,6 @@ export function TodayScreen() {
           />
         )}
       </View>
-
-      {modules.length > 0 ? (
-        <View style={styles.section}>
-          <SectionHeader title="Hızlı kayıt" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcuts}>
-            {modules.map(entry => (
-              <Pressable
-                key={entry.key}
-                accessibilityRole="button"
-                accessibilityLabel={`${entry.actionLabel}, ${entry.title}`}
-                onPress={() => router.push(entry.route)}
-                style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
-              >
-                <View style={[styles.shortcutIcon, { backgroundColor: entry.tint }]}>
-                  <Ionicons name={entry.icon} size={22} color={entry.color} />
-                </View>
-                <Text numberOfLines={2} style={styles.shortcutLabel}>
-                  {entry.actionLabel}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      ) : null}
 
       {next && !focus ? (
         <Text style={styles.footnote}>
@@ -247,19 +220,5 @@ const styles = themedStyles(() => ({
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   section: { gap: 8 },
-  shortcuts: { gap: 10, paddingRight: 4 },
-  shortcut: {
-    width: 104,
-    minHeight: 104,
-    justifyContent: "space-between",
-    padding: 12,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
-  },
-  shortcutIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 13 },
-  shortcutLabel: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  pressed: { opacity: 0.7 },
   footnote: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
 }));

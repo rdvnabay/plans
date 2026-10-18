@@ -32,9 +32,9 @@ const activities: DayActivity[] = [
 const handlers = () => ({ onToggleDone: jest.fn(), onDelete: jest.fn(), onPress: jest.fn() });
 
 describe("DayFeed", () => {
-  it("planları, karşılayan kayıtları, ekstra kayıtları ve şimdi çizgisini sırayla gösterir", async () => {
+  it("planları, karşılayan kayıtları, ekstra kayıtları ve şimdi çizgisini en son yapılan üstte gösterir", async () => {
     const feed = buildDayFeed(blocks, activities, 14 * 60);
-    await render(<DayFeed feed={feed} nowMinutes={14 * 60} handlers={handlers()} />);
+    await render(<DayFeed feed={feed} nowMinutes={14 * 60} latestFirst handlers={handlers()} />);
 
     expect(screen.getByRole("checkbox", { name: "TYT Matematik kayıtla tamamlandı" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "TYT Matematik kayıtla tamamlandı" })).toBeDisabled();
@@ -44,8 +44,10 @@ describe("DayFeed", () => {
     expect(screen.getByLabelText("Şimdi, 14:00")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Gün içinde" })).toBeOnTheScreen();
 
-    const order = ["TYT Matematik", "Koşu", "Şimdi 14:00", "Toplantı", "20 sayfa oku"].map(text => screen.getByText(text));
-    expect(order).toHaveLength(5);
+    const order = screen.getAllByText(/^(TYT Matematik|Koşu|Şimdi 14:00|Toplantı|20 sayfa oku)$/).map(node =>
+      [node.props.children].flat().join("")
+    );
+    expect(order).toEqual(["Toplantı", "Şimdi 14:00", "Koşu", "TYT Matematik", "20 sayfa oku"]);
   });
 
   it("bekleyen planı tamamlamak işleyiciyi çağırır; işleyici yoksa kutu salt okunurdur", async () => {

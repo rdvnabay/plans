@@ -16,6 +16,8 @@ type DayFeedProps = {
   /** Bugün için verilir; "şimdi" çizgisi bu dakikaya çizilir. */
   nowMinutes?: number;
   currentId?: string;
+  /** En son yapılanlar (gün sonuna yakın olanlar) üstte listelenir. */
+  latestFirst?: boolean;
   /** Verilmezse planlar salt okunur gösterilir (geçmiş günler). */
   handlers?: DayFeedPlanHandlers;
 };
@@ -24,25 +26,28 @@ const positionOf = (item: DayFeedItem) =>
   item.kind === "plan" ? (parseClock(item.block.start) ?? 0) : (minutesOfIso(item.activity.occurredAt) ?? 0);
 
 /**
- * Gün akışı: saatli planlar ve plansız (ekstra) kayıtlar saat sırasıyla, planı karşılayan kayıtlar planın
- * altında; en sonda saatsiz ("gün içinde") planlar.
+ * Gün akışı: saatli planlar ve plansız (ekstra) kayıtlar saat sırasıyla (`latestFirst` ile en geç saat üstte),
+ * planı karşılayan kayıtlar planın altında; en sonda saatsiz ("gün içinde") planlar.
  */
-export function DayFeed({ feed, nowMinutes, currentId, handlers }: DayFeedProps) {
+export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, handlers }: DayFeedProps) {
+  const timeline = latestFirst ? [...feed.timeline].reverse() : feed.timeline;
   const nowIndex =
-    nowMinutes === undefined || feed.timeline.length === 0
+    nowMinutes === undefined || timeline.length === 0
       ? -1
       : (() => {
-          const index = feed.timeline.findIndex(item => positionOf(item) > nowMinutes);
-          return index === -1 ? feed.timeline.length : index;
+          const index = timeline.findIndex(item =>
+            latestFirst ? positionOf(item) <= nowMinutes : positionOf(item) > nowMinutes
+          );
+          return index === -1 ? timeline.length : index;
         })();
 
   return (
     <View style={styles.feed}>
-      {feed.timeline.map((item, index) => (
+      {timeline.map((item, index) => (
         <Fragment key={item.kind === "plan" ? `plan-${item.block.id}` : `extra-${item.activity.module}-${item.activity.id}`}>
           {index === nowIndex ? <NowLine minutes={nowMinutes!} /> : null}
           {item.kind === "plan" ? (
-            <PlanItem item={item} isCurrent={item.block.id === currentId} handlers={handlers} />
+            <PlanItem item={item} isCurrent={item.block.id === currentId} latestFirst={latestFirst} handlers={handlers} />
           ) : (
             <View style={styles.extra}>
               <ActivityRow item={item.activity} extra />
@@ -50,7 +55,7 @@ export function DayFeed({ feed, nowMinutes, currentId, handlers }: DayFeedProps)
           )}
         </Fragment>
       ))}
-      {nowIndex === feed.timeline.length ? <NowLine minutes={nowMinutes!} /> : null}
+      {nowIndex === timeline.length ?<NowLine minutes={nowMinutes!} /> : null}
 
       {feed.anytime.length ? (
         <>
@@ -66,8 +71,19 @@ export function DayFeed({ feed, nowMinutes, currentId, handlers }: DayFeedProps)
   );
 }
 
-function PlanItem({ item, isCurrent, handlers }: { item: DayFeedPlanItem; isCurrent: boolean; handlers?: DayFeedPlanHandlers }) {
+function PlanItem({
+  item,
+  isCurrent,
+  latestFirst = false,
+  handlers,
+}: {
+  item: DayFeedPlanItem;
+  isCurrent: boolean;
+  latestFirst?: boolean;
+  handlers?: DayFeedPlanHandlers;
+}) {
   const { block } = item;
+  const activities = latestFirst ? [...item.activities].reverse() : item.activities;
   return (
     <View style={styles.planItem}>
       <BlockRow
@@ -83,7 +99,7 @@ function PlanItem({ item, isCurrent, handlers }: { item: DayFeedPlanItem; isCurr
             }
           : {})}
       />
-      {item.activities.map(activity => (
+      {activities.map(activity => (
         <ActivityRow key={`${activity.module}-${activity.id}`} item={activity} nested />
       ))}
     </View>

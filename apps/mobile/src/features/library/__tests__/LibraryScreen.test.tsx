@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { addDaysToKey, toDateKey } from "@personalhub/shared";
@@ -66,5 +66,71 @@ describe("LibraryScreen günlük hedef", () => {
     expect(screen.getByText("Günlük hedefin 10 sayfa üstünde (20 sayfa)")).toBeOnTheScreen();
     expect(screen.getByLabelText(/30 sayfa, günlük hedefin 10 sayfa üstünde$/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/10 sayfa, günlük hedefin 10 sayfa altında$/)).toBeOnTheScreen();
+  }, 30_000);
+});
+
+describe("LibraryScreen düzeni", () => {
+  const { mobileApi } = jest.requireMock("@/api/client") as { mobileApi: { getLibrarySummary: jest.Mock } };
+  const books = (count: number): BookDetailDto[] =>
+    Array.from({ length: count }, (_, index) => ({ ...mockBook, id: `b${index}`, title: `Kitap ${index + 1}`, readingSessions: [] }));
+
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  it("okunan kitapları alt alta listeler; fazlası aynı yerde açılır", async () => {
+    mobileApi.getLibrarySummary.mockResolvedValueOnce({
+      data: { totalBooks: 4, currentlyReading: 4, completedBooks: 0, totalPagesRead: 0, totalMinutesRead: 0, books: books(4) },
+    });
+    await render(<LibraryScreen />, { wrapper: Providers });
+
+    expect(await screen.findByRole("header", { name: "Okuduklarım" }, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Kitap 3,/ })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Kitap 4,/ })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: /1 kitap daha göster/ }));
+    expect(screen.getByRole("button", { name: /^Kitap 4,/ })).toBeOnTheScreen();
+  }, 30_000);
+
+  it("Okuduklarım durum filtreleriyle süzülür; boş filtre ve ayrı bitirilenler bölümü yok", async () => {
+    const list = books(3);
+    list[1] = { ...list[1]!, status: 1 };
+    list[2] = { ...list[2]!, status: 3 };
+    mobileApi.getLibrarySummary.mockResolvedValueOnce({
+      data: { totalBooks: 3, currentlyReading: 1, completedBooks: 1, totalPagesRead: 0, totalMinutesRead: 0, books: list },
+    });
+    await render(<LibraryScreen />, { wrapper: Providers });
+
+    const reading = await screen.findByRole("button", { name: "Okunuyor · 1" }, { timeout: 5000 });
+    expect(reading).toBeSelected();
+    expect(screen.getByRole("button", { name: /^Kitap 1,/ })).toBeOnTheScreen();
+    expect(screen.queryByText("Kitap 2")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Ara verildi/ })).toBeNull();
+    expect(screen.queryByText("Bitirdiklerin")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Okunacak · 1" }));
+    expect(screen.getByText("Kitap 2")).toBeOnTheScreen();
+    expect(screen.queryByText("Kitap 3")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Tümü · 3" }));
+    expect(screen.getByText("Kitap 2")).toBeOnTheScreen();
+    expect(screen.getByText("Kitap 3")).toBeOnTheScreen();
+  }, 30_000);
+
+  it("hedef yokken en üstte hedef koyma kartı, grafik ve gün ayrı kartlarda görünür", async () => {
+    await render(<LibraryScreen />, { wrapper: Providers });
+
+    expect(await screen.findByRole("button", { name: "Hedef koy" }, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Son 7 gün" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Bugün" })).toBeOnTheScreen();
+  }, 30_000);
+
+  it("hedef varken bugünün günlük paya göre durumunu hedef kartında gösterir", async () => {
+    await AsyncStorage.setItem("personalhub.mobile.library.v1", JSON.stringify({ weeklyPagesGoal: 140 }));
+    await render(<LibraryScreen />, { wrapper: Providers });
+
+    expect(await screen.findByLabelText("Bugün 30 sayfa okudun; günlük karşılığı 20 sayfa.", {}, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getByText("Günlük pay tamam")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Hedefi düzenle" })).toBeOnTheScreen();
   }, 30_000);
 });

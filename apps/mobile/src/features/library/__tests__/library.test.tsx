@@ -75,6 +75,19 @@ describe("ProgressForm", () => {
     );
   });
 
+  it("son kaydı başta gösterir; tarih ve süre tek dokunuşla seçilir", async () => {
+    await render(<ProgressForm book={book()} onSaved={jest.fn()} />, { wrapper: Providers });
+
+    expect(screen.getByLabelText("Son kaydın 40. sayfa, yüzde 25. 120 sayfa kaldı.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("tab", { name: "Dün" }));
+    await fireEvent.press(screen.getByRole("button", { name: "30 dk" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Kaydet" }));
+
+    await waitFor(() => expect(mobileApi.recordReadingSession).toHaveBeenLastCalledWith("b1", expect.objectContaining({ durationMinutes: 30 })));
+    const payload = (mobileApi.recordReadingSession as jest.Mock).mock.calls.at(-1)![1] as { sessionDate: string };
+    expect(new Date(payload.sessionDate).getDate()).toBe(new Date(Date.now() - 86_400_000).getDate());
+  });
+
   it("'Bitirdim' son sayfayı seçer", async () => {
     await render(<ProgressForm book={book()} onSaved={jest.fn()} />, { wrapper: Providers });
     await fireEvent.press(screen.getByRole("button", { name: "Bitirdim" }));
