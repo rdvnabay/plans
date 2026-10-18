@@ -1,18 +1,18 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Domain.Enums;
-using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
-using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
-using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
 using PersonalHub.Application.Modules.Exams.Commands;
 using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
-using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
-using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
 using PersonalHub.Application.Modules.Exams.Commands.AddTopic;
-using PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
+using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
 using PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
+using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
+using PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
+using PersonalHub.Application.Modules.Exams.Contracts;
+using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
+using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
+using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
+using PersonalHub.Domain.Enums;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]

@@ -33,9 +33,17 @@ public sealed class MockExam
     {
         var exam = new MockExam
         {
-            Id = Guid.NewGuid(), UserId = userId, ExamType = examType, Scope = scope,
-            Title = title.Trim(), TakenAt = takenAt, DurationMinutes = durationMinutes,
-            Notes = Clean(notes), StudyNotes = Clean(studyNotes), ReviewTopics = Clean(reviewTopics), CreatedAt = createdAt,
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            ExamType = examType,
+            Scope = scope,
+            Title = title.Trim(),
+            TakenAt = takenAt,
+            DurationMinutes = durationMinutes,
+            Notes = Clean(notes),
+            StudyNotes = Clean(studyNotes),
+            ReviewTopics = Clean(reviewTopics),
+            CreatedAt = createdAt,
         };
         exam.Results = results.ToList();
         exam.TotalNet = exam.Results.Sum(result => result.NetScore);
@@ -68,11 +76,16 @@ public sealed class MockExamResult
     {
         return new MockExamResult
         {
-            Id = Guid.NewGuid(), SubjectId = subjectId.Trim(), SubjectName = subjectName.Trim(),
+            Id = Guid.NewGuid(),
+            SubjectId = subjectId.Trim(),
+            SubjectName = subjectName.Trim(),
             TopicId = string.IsNullOrWhiteSpace(topicId) ? null : topicId.Trim(),
             TopicName = string.IsNullOrWhiteSpace(topicName) ? null : topicName.Trim(),
-            CorrectCount = correct, IncorrectCount = incorrect, EmptyCount = empty,
-            NetScore = correct - incorrect / wrongAnswerDivisor, DurationMinutes = durationMinutes,
+            CorrectCount = correct,
+            IncorrectCount = incorrect,
+            EmptyCount = empty,
+            NetScore = correct - incorrect / wrongAnswerDivisor,
+            DurationMinutes = durationMinutes,
             Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
         };
     }

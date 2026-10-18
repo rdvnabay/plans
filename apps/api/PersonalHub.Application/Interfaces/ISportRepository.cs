@@ -1,4 +1,4 @@
-﻿using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Interfaces;
 

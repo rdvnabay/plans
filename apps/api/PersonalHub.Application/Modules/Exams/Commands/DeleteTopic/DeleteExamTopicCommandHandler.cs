@@ -1,5 +1,5 @@
-using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Application.Modules.Exams;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
 

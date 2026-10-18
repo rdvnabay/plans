@@ -1,7 +1,7 @@
-using PersonalHub.Application.Modules.Activity;
-using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Application.Modules.Export;
+using PersonalHub.Application.Modules.Export.Contracts;
 
 namespace PersonalHub.Application.Modules.Export.Queries.GetExportData;
 

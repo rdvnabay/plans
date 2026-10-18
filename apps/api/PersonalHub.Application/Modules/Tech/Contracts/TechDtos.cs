@@ -1,4 +1,4 @@
-﻿using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Modules.Tech.Contracts;
 

@@ -1,7 +1,7 @@
 using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Enums;
 using PersonalHub.Application.Time;
+using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
 
