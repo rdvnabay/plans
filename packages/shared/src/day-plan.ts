@@ -37,12 +37,22 @@ export type PlanBlock = {
   recurringId?: string;
 };
 
+/** Güne başla / Günü kapat: gerçek uyanış ve yatış anı (ISO, UTC), ruh hali 1–5, gün sonu notu. */
+export type DayRituals = {
+  startedAt?: string;
+  closedAt?: string;
+  mood?: number;
+  note?: string;
+};
+
 export type DayPlanData = {
+  /** Planlanan uyanış–yatış aralığı; gerçek anlar `rituals` içindedir. */
   wake: string;
   sleep: string;
   activities: PlanBlock[];
   /** Bu gün için işlenmiş (tamamlanmış, düzenlenmiş ya da silinmiş) tekrar kuralları; yeniden eklenmezler. */
   handledRecurring?: string[];
+  rituals?: DayRituals;
 };
 
 export type PlanGap = { start: number; end: number };
@@ -197,6 +207,37 @@ export function fromDateKey(dateKey: string): Date {
   return new Date(`${dateKey}T12:00:00`);
 }
 
+/** Bu saatten önce (gece 00:00–04:00) yapılanlar önceki güne sayılır; geç yatanın günü yarıda bölünmez. */
+export const LOGICAL_DAY_BOUNDARY_HOUR = 4;
+
+/** Kullanıcının yaşadığı gün: gece yarısından sınır saatine kadar önceki takvim günü. */
+export function logicalDayKey(date: Date, boundaryHour = LOGICAL_DAY_BOUNDARY_HOUR): string {
+  const shifted = new Date(date);
+  if (shifted.getHours() < boundaryHour) shifted.setDate(shifted.getDate() - 1);
+  return toDateKey(shifted);
+}
+
+/** Mantıksal gün içindeki dakika: sınır saatinden önceki saatler önceki günün devamıdır (01:30 → 25:30). */
+export function logicalMinutesOfDay(date: Date, boundaryHour = LOGICAL_DAY_BOUNDARY_HOUR): number {
+  const minutes = date.getHours() * 60 + date.getMinutes();
+  return date.getHours() < boundaryHour ? minutes + MINUTES_PER_DAY : minutes;
+}
+
+/** Tarih bugünün takvim günü mü? Kayıt anı "şimdi" yerine bu günün öğleni olarak gönderilecekse false döner. */
+export function isCalendarToday(dateKey: string, now: Date = new Date()): boolean {
+  return dateKey === toDateKey(now);
+}
+
+/** Mantıksal günün bir saatini (dakika) gerçek ana çevirir; sınır saatinden önceki saatler ertesi takvim günündedir. */
+export function instantOnLogicalDay(dateKey: string, minutes: number, boundaryHour = LOGICAL_DAY_BOUNDARY_HOUR): Date {
+  const date = fromDateKey(dateKey);
+  if (minutes < boundaryHour * 60) date.setDate(date.getDate() + 1);
+  date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return date;
+}
+
+export const MAX_DAY_NOTE_LENGTH = 500;
+
 export function addDaysToKey(dateKey: string, days: number): string {
   const date = fromDateKey(dateKey);
   date.setDate(date.getDate() + days);
@@ -235,6 +276,23 @@ export function normalizeTarget(value: unknown): PlanTarget | undefined {
   return { unit: target.unit as PlanTargetUnit, value: Math.round(target.value) };
 }
 
+export function normalizeRituals(value: unknown): DayRituals | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const record = value as Record<string, unknown>;
+  const instant = (field: unknown) => (typeof field === "string" && !Number.isNaN(Date.parse(field)) ? field : undefined);
+  const startedAt = instant(record.startedAt);
+  const closedAt = instant(record.closedAt);
+  const mood = typeof record.mood === "number" && Number.isInteger(record.mood) && record.mood >= 1 && record.mood <= 5 ? record.mood : undefined;
+  const note = typeof record.note === "string" && record.note.trim() ? record.note.trim().slice(0, MAX_DAY_NOTE_LENGTH) : undefined;
+  const rituals: DayRituals = {
+    ...(startedAt ? { startedAt } : {}),
+    ...(closedAt ? { closedAt } : {}),
+    ...(mood ? { mood } : {}),
+    ...(note ? { note } : {}),
+  };
+  return Object.keys(rituals).length ? rituals : undefined;
+}
+
 /** Depodan okunan bilinmeyen değeri güvenle DayPlanData'ya çevirir. */
 export function normalizeDayPlan(value: unknown): DayPlanData {
   if (!value || typeof value !== "object") return createEmptyDayPlan();
@@ -270,10 +328,12 @@ export function normalizeDayPlan(value: unknown): DayPlanData {
   const handledRecurring = Array.isArray(record.handledRecurring)
     ? record.handledRecurring.filter((id): id is string => typeof id === "string")
     : [];
+  const rituals = normalizeRituals(record.rituals);
   return {
     wake,
     sleep,
     activities: sortBlocks(activities),
     ...(handledRecurring.length ? { handledRecurring } : {}),
+    ...(rituals ? { rituals } : {}),
   };
 }
