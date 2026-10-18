@@ -13,11 +13,12 @@ using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Application.Modules.Language;
 using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Application.Modules.Tech;
-using PersonalHub.Application.Modules.UserModules;
+using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Goals;
+using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 
 namespace PersonalHub.Infrastructure;

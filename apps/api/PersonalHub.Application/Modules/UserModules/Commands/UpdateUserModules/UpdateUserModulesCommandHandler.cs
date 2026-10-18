@@ -1,12 +1,16 @@
-namespace PersonalHub.Application.Modules.UserModules;
+using PersonalHub.Application.Modules.UserModules.Abstractions;
+using PersonalHub.Application.Modules.UserModules.Contracts;
+
+namespace PersonalHub.Application.Modules.UserModules.Commands.UpdateUserModules;
 
 public sealed class UpdateUserModulesCommandHandler(IUserModulesRepository repository)
 {
-    public async Task<IReadOnlyList<ModulePreference>?> HandleAsync(Guid userId, IReadOnlyCollection<string> enabledModuleKeys, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ModulePreference>?> HandleAsync(UpdateUserModulesCommand command, CancellationToken cancellationToken = default)
     {
+        var (userId, enabledModuleKeys) = (command.UserId, command.EnabledModuleKeys);
         var catalogKeys = ModuleCatalog.All.Select(module => module.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (enabledModuleKeys.Any(key => !catalogKeys.Contains(key)))
-            throw new ArgumentException("Bilinmeyen bir modül anahtarı gönderildi.", nameof(enabledModuleKeys));
+            throw new ArgumentException("Bilinmeyen bir modül anahtarı gönderildi.", nameof(command));
 
         var enabled = enabledModuleKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var coreModule in ModuleCatalog.All.Where(module => module.IsCore)) enabled.Add(coreModule.Key);
