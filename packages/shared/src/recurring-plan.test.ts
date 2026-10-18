@@ -164,7 +164,7 @@ describe("tekrar bitişi", () => {
   });
 
   it("özeti bitişle yazar", () => {
-    expect(formatRecurrence(days)).toBe("Pzt, Çar, Cum");
+    expect(formatRecurrence(days)).toBe("Pzt, Çar, Cum · süresiz");
     expect(formatRecurrence(days, "2026-12-31", "2026-10-19")).toBe("Pzt, Çar, Cum · 31 Aralık'a kadar");
     expect(formatRecurrence([2], "2026-10-27")).toBe("Her Salı · 27 Ekim'e kadar");
     expect(formatRecurrence(days, "2027-01-18", "2026-10-19")).toBe("Pzt, Çar, Cum · 18 Ocak 2027 tarihine kadar");

@@ -150,13 +150,13 @@ describe("PlanForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Tekrar: Tekrarlanmıyor" }));
     await fireEvent.press(screen.getByRole("checkbox", { name: "Pazartesi" }));
     await fireEvent.press(screen.getByRole("checkbox", { name: "Perşembe" }));
-    expect(screen.getByRole("button", { name: "Tekrar: Pzt, Per" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Tekrar: Pzt, Per · 25 Ekim'e kadar" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
 
     expect(onSubmit).toHaveBeenCalledWith(
       { title: "Sabah koşusu", category: "Genel", start: "09:00", end: "09:30" },
       [1, 4],
-      undefined
+      "2026-10-25"
     );
   });
 
@@ -181,14 +181,51 @@ describe("PlanForm", () => {
     for (const day of ["Pazartesi", "Çarşamba", "Cuma"]) await fireEvent.press(screen.getByRole("checkbox", { name: day }));
   }
 
-  it("tekrar varsayılan olarak süresizdir", async () => {
+  it("yeni tekrar varsayılan olarak ilk hazır bitişi alır", async () => {
     const onSubmit = jest.fn();
     await renderRepeating(onSubmit);
     await pickMonWedFri();
 
-    expect(screen.getByRole("tab", { name: "Süresiz", selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Bu hafta", selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Tekrar: Pzt, Çar, Cum · 25 Ekim'e kadar" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.anything(), [1, 3, 5], "2026-10-25");
+  });
+
+  it("süresiz tekrarı özette belirtir", async () => {
+    const onSubmit = jest.fn();
+    await renderRepeating(onSubmit);
+    await pickMonWedFri();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Süresiz" }));
+
+    expect(screen.getByRole("button", { name: "Tekrar: Pzt, Çar, Cum · süresiz" })).toBeOnTheScreen();
+    expect(screen.getByText(/Sonraki tüm haftalarda da görünür/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
     expect(onSubmit).toHaveBeenCalledWith(expect.anything(), [1, 3, 5], undefined);
+  });
+
+  it("süresiz kayıtlı tekrar düzenlenirken süresiz kalır", async () => {
+    const onSubmit = jest.fn();
+    await renderRepeating(onSubmit, { initialWeekdays: [1, 3, 5] });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Tekrar: Pzt, Çar, Cum · süresiz" }));
+    expect(screen.getByRole("button", { name: "Süresiz", selected: true })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.anything(), [1, 3, 5], undefined);
+  });
+
+  it("elle seçilen tarih o anki bitişten başlar", async () => {
+    const onSubmit = jest.fn();
+    await renderRepeating(onSubmit);
+    await pickMonWedFri();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Tarih seç" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Son gün artır" }));
+
+    expect(screen.getByRole("button", { name: "Tekrar: Pzt, Çar, Cum · 1 Kasım'a kadar" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.anything(), [1, 3, 5], "2026-11-01");
   });
 
   it("tekrar sayısını son güne çevirir", async () => {
@@ -196,7 +233,7 @@ describe("PlanForm", () => {
     await renderRepeating(onSubmit);
     await pickMonWedFri();
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Sayıyla" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sayıyla" }));
     await fireEvent.press(screen.getByRole("button", { name: "4 kez" }));
 
     expect(screen.getByRole("button", { name: "Tekrar: Pzt, Çar, Cum · 26 Ekim'e kadar" })).toBeOnTheScreen();
@@ -211,7 +248,6 @@ describe("PlanForm", () => {
     await renderRepeating(onSubmit);
     await pickMonWedFri();
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Tarihte" }));
     await fireEvent.press(screen.getByRole("button", { name: "Bu ay" }));
 
     expect(screen.getByRole("button", { name: "Tekrar: Pzt, Çar, Cum · 31 Ekim'e kadar" })).toBeOnTheScreen();

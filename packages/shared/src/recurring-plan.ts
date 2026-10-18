@@ -113,11 +113,14 @@ export function formatRecurrenceEnd(endDate: string, referenceKey?: string): str
   return `${day} ${monthDatives[month - 1]} kadar`;
 }
 
-/** Tekrar özeti: "Pzt, Çar, Cum · 31 Aralık'a kadar"; bitiş yoksa yalnızca günler. */
+/**
+ * Tekrar özeti: "Pzt, Çar, Cum · 31 Aralık'a kadar"; bitiş yoksa "Pzt, Çar, Cum · süresiz" (sonraki tüm haftalarda
+ * görüneceği gözden kaçmasın).
+ */
 export function formatRecurrence(weekdays: readonly Weekday[], endDate?: string, referenceKey?: string): string {
   const days = formatWeekdays(weekdays);
-  if (!endDate || normalizeWeekdays(weekdays).length === 0) return days;
-  return `${days} · ${formatRecurrenceEnd(endDate, referenceKey)}`;
+  if (normalizeWeekdays(weekdays).length === 0) return days;
+  return `${days} · ${endDate ? formatRecurrenceEnd(endDate, referenceKey) : "süresiz"}`;
 }
 
 /** `fromKey` dahil, seçili günlere denk gelen `count`. gün (1'den başlar); gün yoksa undefined. */

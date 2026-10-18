@@ -51,7 +51,8 @@ function dayMarker(items: readonly PlannedItem[]): "done" | "missed" | "pending"
 
 /**
  * Haftalık takip (Kitaplar'daki okuma günlüğü gibi): Pazartesi–Pazar sütunlar, günlük hedef çizgisi;
- * açılışta bugün seçili, güne dokununca o günün antrenmanları altta. Haftalar ‹ › ile gezilir.
+ * açılışta bugün seçili, güne dokununca o günün antrenmanları altta. Bugünün yapılanları ekranın üstündeki
+ * "Bugün yaptıkların" listesinde olduğundan bugün seçiliyken altta yalnız bekleyen planlar görünür. Haftalar ‹ › ile gezilir.
  */
 export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgram }: SportsWeekProps) {
   const todayKey = toDateKey(new Date());
@@ -78,6 +79,8 @@ export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgr
   const loading = startMonth.isPending || endMonth.isPending;
   const plannedByDay = new Map(days.map(day => [day.key, plannedForDay(day.key, plans, sessions, todayKey)]));
   const selectedPlanned = plannedByDay.get(selectedDay.key) ?? [];
+  const showsToday = selectedDay.key === todayKey;
+  const pendingPlanned = selectedPlanned.filter(item => item.status !== "done");
   const adherence = planAdherence(weekStart, plans, sessions, todayKey);
 
   const goToWeek = (offset: number) => {
@@ -162,26 +165,28 @@ export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgr
         ) : null}
       </View>
 
-      <View style={styles.dayHeader} accessibilityLiveRegion="polite">
-        <Text style={styles.dayTitle}>{selectedDay.key === todayKey ? "Bugün" : formatDayTitle(selectedDay.key)}</Text>
-        <Text style={styles.dayTotal}>{selectedDay.minutes ? formatDuration(selectedDay.minutes) : ""}</Text>
-      </View>
-      {selectedPlanned
-        .filter(item => item.status !== "done")
-        .map(item => (
-          <PlannedRow
-            key={item.plan.id}
-            item={item}
-            onLog={() => onLogPlanned({ branch: item.plan.branch, durationMinutes: item.plan.minutes ?? 30, distanceKm: null }, selectedDay.key)}
-          />
-        ))}
-      {selectedDay.sessions.map((session, index) => (
-        <SessionRow key={session.id} session={session} divided={index > 0 || selectedPlanned.some(item => item.status !== "done")} planned={selectedPlanned.some(item => item.session?.id === session.id)} />
+      {showsToday ? null : (
+        <View style={styles.dayHeader} accessibilityLiveRegion="polite">
+          <Text style={styles.dayTitle}>{formatDayTitle(selectedDay.key)}</Text>
+          <Text style={styles.dayTotal}>{selectedDay.minutes ? formatDuration(selectedDay.minutes) : ""}</Text>
+        </View>
+      )}
+      {pendingPlanned.map(item => (
+        <PlannedRow
+          key={item.plan.id}
+          item={item}
+          onLog={() => onLogPlanned({ branch: item.plan.branch, durationMinutes: item.plan.minutes ?? 30, distanceKm: null }, selectedDay.key)}
+        />
       ))}
-      {selectedDay.sessions.length === 0 && selectedPlanned.length === 0 && !selectedDay.isFuture ? (
+      {showsToday
+        ? null
+        : selectedDay.sessions.map((session, index) => (
+            <SessionRow key={session.id} session={session} divided={index > 0 || pendingPlanned.length > 0} planned={selectedPlanned.some(item => item.session?.id === session.id)} />
+          ))}
+      {!showsToday && selectedDay.sessions.length === 0 && selectedPlanned.length === 0 && !selectedDay.isFuture ? (
         <Pressable accessibilityRole="button" onPress={onAdd} style={({ pressed }) => [styles.emptyDay, pressed && styles.pressed]}>
           <Ionicons name="add-circle-outline" size={20} color={mobileTheme.colors.primaryDeep} />
-          <Text style={styles.emptyText}>{selectedDay.key === todayKey ? "Bugün henüz antrenman yok · ekle" : "Bu gün antrenman yok · ekle"}</Text>
+          <Text style={styles.emptyText}>Bu gün antrenman yok · ekle</Text>
         </Pressable>
       ) : null}
     </Card>

@@ -48,13 +48,15 @@ function Providers({ children }: PropsWithChildren) {
 }
 
 describe("SportsWeek", () => {
-  it("bugün seçili açılır; güne dokununca o günün antrenmanı altta görünür", async () => {
+  it("bugün seçili açılır ama bugünün antrenmanlarını tekrarlamaz; başka güne dokununca o günün antrenmanı altta görünür", async () => {
     await render(<SportsWeek weeklyGoal={140} plans={[]} onAdd={jest.fn()} onLogPlanned={jest.fn()} onEditProgram={jest.fn()} />, { wrapper: Providers });
 
-    expect(await screen.findByText("Koşu", {}, { timeout: 5000 })).toBeOnTheScreen();
+    expect(await screen.findByText(/^\d+ antrenman ·/, {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByText("Bu hafta")).toBeOnTheScreen();
     expect(screen.getByText("Günlük hedef 20 dk")).toBeOnTheScreen();
-    expect(screen.getByText("5 km · 6:00 /km")).toBeOnTheScreen();
+    // Bugünün yapılanları ekranın üstündeki "Bugün yaptıkların" listesinde.
+    expect(screen.queryByText("Koşu")).toBeNull();
+    expect(screen.queryByText("Bugün")).toBeNull();
 
     if (mockMonday !== mockToday) {
       await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${formatDayTitle(mockMonday)}:`) }));
@@ -72,7 +74,7 @@ describe("SportsWeek", () => {
     expect(screen.getByText(new RegExp(formatDayTitle(addDaysToKey(mockMonday, -7)), "i"))).toBeOnTheScreen();
   }, 30_000);
 
-  it("bugünkü planları gösterir: yapılanı işaretler, yapılmayanı tek dokunuşla kaydettirir", async () => {
+  it("bugünkü planlardan yapılmayanı gösterir ve tek dokunuşla kaydettirir", async () => {
     const onLogPlanned = jest.fn();
     const weekday = (new Date(`${mockToday}T12:00:00`).getDay() + 6) % 7;
     const plans = [
@@ -81,9 +83,10 @@ describe("SportsWeek", () => {
     ];
     await render(<SportsWeek weeklyGoal={150} plans={plans} onAdd={jest.fn()} onLogPlanned={onLogPlanned} onEditProgram={jest.fn()} />, { wrapper: Providers });
 
-    expect(await screen.findByText("Plan", {}, { timeout: 5000 })).toBeOnTheScreen();
-    expect(screen.getByText(/^Program: 1\/2 yapıldı/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Program: 1\/2 yapıldı/, {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByText("Bugün · hedef 45 dk")).toBeOnTheScreen();
+    // Yapılan plan (Koşu) bugünün listesinde zaten var; altta tekrarlanmaz.
+    expect(screen.queryByText("Koşu")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Yüzme antrenmanını kaydet" }));
     expect(onLogPlanned).toHaveBeenCalledWith({ branch: "Yüzme", durationMinutes: 45, distanceKm: null }, mockToday);
   }, 30_000);
