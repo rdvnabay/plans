@@ -23,9 +23,9 @@ public sealed class DatabaseReadinessHealthCheck(IServiceScopeFactory scopeFacto
         {
             throw;
         }
-        catch
+        catch (Exception exception)
         {
-            return HealthCheckResult.Unhealthy("Database is not reachable.");
+            return HealthCheckResult.Unhealthy("Database is not reachable.", exception);
         }
     }
 }
