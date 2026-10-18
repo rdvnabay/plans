@@ -1,12 +1,13 @@
 using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
-using PersonalHub.Application.Modules.Language.GetProfiles;
+using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Language;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Books;
+using PersonalHub.Infrastructure.Repositories.Language;
 
 namespace PersonalHub.Tests.Persistence;
 

@@ -1,7 +1,8 @@
-using PersonalHub.Application.Modules.Language;
-using PersonalHub.Application.Modules.Language.DeleteProfile;
-using PersonalHub.Application.Modules.Language.UpdateProfile;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Language.Abstractions;
+using PersonalHub.Application.Modules.Language.Commands.DeleteProfile;
+using PersonalHub.Application.Modules.Language.Commands.UpdateProfile;
+using PersonalHub.Application.Modules.Language.Contracts;
+using PersonalHub.Domain.Language;
 
 namespace PersonalHub.Tests.Language;
 

@@ -6,6 +6,7 @@ using PersonalHub.Domain.Budget;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
+using PersonalHub.Domain.Language;
 using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data.Identity;
@@ -100,23 +101,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(e => e.OwnerUserId).HasMaxLength(100);
             entity.HasIndex(e => e.OwnerUserId);
             entity.Ignore(e => e.IsPersonal);
-        });
-
-        // Language
-        modelBuilder.Entity<LanguageProfile>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.LanguageCode).HasMaxLength(10).IsRequired();
-        });
-
-        modelBuilder.Entity<VocabularyCard>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.LanguageCode).HasMaxLength(10).IsRequired();
-            entity.Property(e => e.Word).HasMaxLength(150).IsRequired();
-            entity.Property(e => e.Meaning).HasMaxLength(300).IsRequired();
         });
 
         // Islam
