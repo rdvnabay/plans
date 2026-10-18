@@ -1,4 +1,4 @@
-using PersonalHub.Application.Modules.Exams;
+using PersonalHub.Application.Modules.Exams.Abstractions;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
 

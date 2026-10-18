@@ -1,5 +1,5 @@
-using PersonalHub.Application.Modules.Exams;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Exams.Abstractions;
+using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
 

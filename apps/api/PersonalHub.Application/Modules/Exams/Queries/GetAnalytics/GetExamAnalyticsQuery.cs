@@ -1,4 +1,4 @@
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
 

@@ -1,5 +1,4 @@
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Infrastructure.Data.Seeding;
 

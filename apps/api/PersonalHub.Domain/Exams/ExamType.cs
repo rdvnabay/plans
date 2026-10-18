@@ -1,4 +1,4 @@
-namespace PersonalHub.Domain.Enums;
+namespace PersonalHub.Domain.Exams;
 
 public enum ExamType
 {

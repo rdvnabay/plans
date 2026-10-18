@@ -1,7 +1,9 @@
+using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Exams.Mapping;
+using PersonalHub.Domain.Exams;
 
-namespace PersonalHub.Application.Modules.Exams.Commands;
+namespace PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 
 public sealed class CreateMockExamCommandHandler(IExamRepository repository, TimeProvider timeProvider)
 {
@@ -28,7 +30,7 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
             }
             results.Add(MockExamResult.Create(subject.Id, subject.Name, result.TopicId, topicName,
                 result.CorrectCount, result.IncorrectCount, result.EmptyCount, result.DurationMinutes, result.Notes,
-                request.ExamType == PersonalHub.Domain.Enums.ExamType.Lgs ? 3d : 4d));
+                request.ExamType == PersonalHub.Domain.Exams.ExamType.Lgs ? 3d : 4d));
         }
         var exam = MockExam.Create(userId, request.ExamType, request.Scope, request.Title, request.TakenAt,
             request.DurationMinutes, request.Notes, request.StudyNotes, request.ReviewTopics, results, timeProvider.GetUtcNow().UtcDateTime);

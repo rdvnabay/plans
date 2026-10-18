@@ -1,7 +1,6 @@
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 
-namespace PersonalHub.Application.Modules.Exams;
+namespace PersonalHub.Application.Modules.Exams.Abstractions;
 
 public interface IExamRepository
 {

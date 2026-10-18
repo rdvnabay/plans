@@ -1,32 +1,7 @@
 using FluentValidation;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Application.Modules.Exams.Contracts;
-
-public sealed record MockExamResultInput(string SubjectId, string SubjectName, string? TopicId, string? TopicName,
-    int CorrectCount, int IncorrectCount, int EmptyCount, int DurationMinutes, string? Notes);
-
-public sealed record CreateMockExamRequest(ExamType ExamType, MockExamScope Scope, string Title, DateTime TakenAt,
-    int DurationMinutes, string? Notes, string? StudyNotes, string? ReviewTopics, List<MockExamResultInput> Results);
-
-public sealed record MockExamResultDto(Guid Id, string SubjectId, string SubjectName, string? TopicId, string? TopicName,
-    int CorrectCount, int IncorrectCount, int EmptyCount, int TotalCount, double NetScore, int DurationMinutes, string? Notes);
-
-public sealed record MockExamDto(Guid Id, ExamType ExamType, MockExamScope Scope, string Title, DateTime TakenAt,
-    int DurationMinutes, int TotalQuestions, int CorrectCount, int IncorrectCount, int EmptyCount, double TotalNet,
-    string? Notes, string? StudyNotes, string? ReviewTopics, List<MockExamResultDto> Results);
-
-public static class MockExamDtoFactory
-{
-    public static MockExamDto From(MockExam exam) => new(exam.Id, exam.ExamType, exam.Scope, exam.Title,
-        exam.TakenAt, exam.DurationMinutes, exam.Results.Sum(result => result.TotalCount),
-        exam.Results.Sum(result => result.CorrectCount), exam.Results.Sum(result => result.IncorrectCount),
-        exam.Results.Sum(result => result.EmptyCount), exam.TotalNet, exam.Notes, exam.StudyNotes, exam.ReviewTopics,
-        exam.Results.Select(result => new MockExamResultDto(result.Id, result.SubjectId, result.SubjectName,
-            result.TopicId, result.TopicName, result.CorrectCount, result.IncorrectCount, result.EmptyCount,
-            result.TotalCount, result.NetScore, result.DurationMinutes, result.Notes)).ToList());
-}
 
 public sealed class CreateMockExamRequestValidator : AbstractValidator<CreateMockExamRequest>
 {
