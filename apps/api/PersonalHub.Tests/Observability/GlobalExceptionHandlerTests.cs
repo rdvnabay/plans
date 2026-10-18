@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using PersonalHub.Api;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Tests.Observability;
 
@@ -32,6 +33,43 @@ public sealed class GlobalExceptionHandlerTests
         var problem = problemDetailsService.Context!.ProblemDetails;
         Assert.Equal(StatusCodes.Status409Conflict, problem.Status);
         Assert.Equal("https://tools.ietf.org/html/rfc9110#section-15.5.10", problem.Type);
+    }
+
+    public static TheoryData<Exception, int> ExistingStatusMappings() => new()
+    {
+        { new FluentValidation.ValidationException("invalid"), StatusCodes.Status400BadRequest },
+        { new ArgumentException("invalid"), StatusCodes.Status400BadRequest },
+        { new UnauthorizedAccessException(), StatusCodes.Status401Unauthorized },
+        { new ForbiddenAccessException("forbidden"), StatusCodes.Status403Forbidden },
+        { new KeyNotFoundException("missing"), StatusCodes.Status404NotFound },
+        { new ConflictException("conflict"), StatusCodes.Status409Conflict },
+        { new InvalidOperationException("broken invariant"), StatusCodes.Status500InternalServerError },
+    };
+
+    [Theory]
+    [MemberData(nameof(ExistingStatusMappings))]
+    public async Task TryHandleAsyncKeepsExistingStatusCodes(Exception exception, int expectedStatus)
+    {
+        var problemDetailsService = new CapturingProblemDetailsService();
+        var handler = new GlobalExceptionHandler(problemDetailsService, new CapturingLogger());
+
+        await handler.TryHandleAsync(new DefaultHttpContext(), exception, CancellationToken.None);
+
+        Assert.Equal(expectedStatus, problemDetailsService.Context!.ProblemDetails.Status);
+    }
+
+    [Theory]
+    [InlineData(typeof(DomainRuleViolationException), StatusCodes.Status400BadRequest)]
+    [InlineData(typeof(DuplicateEntityException), StatusCodes.Status409Conflict)]
+    public async Task TryHandleAsyncMapsDomainExceptionsToClientErrors(Type exceptionType, int expectedStatus)
+    {
+        var problemDetailsService = new CapturingProblemDetailsService();
+        var handler = new GlobalExceptionHandler(problemDetailsService, new CapturingLogger());
+        var exception = (Exception)Activator.CreateInstance(exceptionType, "rule")!;
+
+        await handler.TryHandleAsync(new DefaultHttpContext(), exception, CancellationToken.None);
+
+        Assert.Equal(expectedStatus, problemDetailsService.Context!.ProblemDetails.Status);
     }
 
     private sealed class CapturingProblemDetailsService : IProblemDetailsService

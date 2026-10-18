@@ -1,4 +1,5 @@
 using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Domain.Entities;
 
@@ -16,7 +17,7 @@ public class TechPhase
         ArgumentNullException.ThrowIfNull(topic);
         ArgumentException.ThrowIfNullOrWhiteSpace(topic.Id);
         if (Topics.Any(existing => existing.Id == topic.Id))
-            throw new InvalidOperationException($"Topic already exists: {topic.Id}");
+            throw new DuplicateEntityException($"Topic already exists: {topic.Id}");
         topic.Revise(topic.Title, topic.Tag, topic.Order);
         topic.PhaseId = Id;
         Topics.Add(topic);
@@ -58,7 +59,7 @@ public class TechTopic
         ArgumentNullException.ThrowIfNull(resource);
         if (resource.TopicId != Id) throw new InvalidOperationException("Resource must belong to this topic.");
         if (Resources.Any(existing => existing.Id == resource.Id))
-            throw new InvalidOperationException($"Resource already exists: {resource.Id}");
+            throw new DuplicateEntityException($"Resource already exists: {resource.Id}");
         Resources.Add(resource);
     }
 

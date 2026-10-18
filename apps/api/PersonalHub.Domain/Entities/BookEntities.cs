@@ -1,4 +1,5 @@
 using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Domain.Entities;
 
@@ -32,7 +33,7 @@ public class Book
     public void StartNewReadingCycle(DateTime startedAt)
     {
         if (Status != BookStatus.Done)
-            throw new InvalidOperationException("A new reading cycle can only start after the book is completed.");
+            throw new DomainRuleViolationException("A new reading cycle can only start after the book is completed.");
 
         ReadingCycleNumber++;
         CurrentPage = 0;
