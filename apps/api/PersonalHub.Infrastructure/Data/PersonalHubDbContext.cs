@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Goals;
+using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Infrastructure.Data;
@@ -93,20 +94,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(x => x.FamilyId);
             entity.HasIndex(x => new { x.UserId, x.ExpiresAt });
             entity.HasOne<PersonalHubUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // StudySession
-        modelBuilder.Entity<StudySession>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.SubjectId).HasMaxLength(100);
-            entity.Property(e => e.SubjectName).HasMaxLength(200);
-            entity.Property(e => e.EmptyCount);
-            entity.HasIndex(e => new { e.UserId, e.ModuleType });
-            entity.HasIndex(e => new { e.UserId, e.ModuleType, e.CreatedAt });
-            entity.HasIndex(e => new { e.UserId, e.CreatedAt });
-            entity.HasIndex(e => new { e.UserId, e.SourceRecordId });
         });
 
         // Book & Notes

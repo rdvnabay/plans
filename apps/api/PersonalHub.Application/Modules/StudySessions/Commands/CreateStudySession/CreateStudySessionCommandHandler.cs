@@ -1,6 +1,6 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.StudySessions.Contracts;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 

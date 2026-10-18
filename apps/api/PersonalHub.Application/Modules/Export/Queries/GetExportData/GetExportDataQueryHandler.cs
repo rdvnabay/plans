@@ -1,4 +1,4 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Export;
 using PersonalHub.Application.Modules.Export.Contracts;
 

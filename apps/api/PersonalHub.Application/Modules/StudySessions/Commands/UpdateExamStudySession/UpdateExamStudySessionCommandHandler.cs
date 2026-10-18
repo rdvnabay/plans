@@ -1,4 +1,4 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.StudySessions.Contracts;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
@@ -11,7 +11,7 @@ public sealed class UpdateExamStudySessionCommandHandler(
     {
         var session = await repository.GetByIdAsync(command.SessionId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
-        if (session.ModuleType != PersonalHub.Domain.Enums.ModuleType.Exam)
+        if (session.ModuleType != PersonalHub.Domain.SharedKernel.ModuleType.Exam)
             throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
 
         session.UpdateExamResults(

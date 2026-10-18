@@ -1,5 +1,6 @@
-using PersonalHub.Application.Modules.Activity;
+using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Sports;
 

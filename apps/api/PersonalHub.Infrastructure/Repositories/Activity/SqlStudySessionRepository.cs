@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Activity;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Application.Modules.Activity.Contracts;
+using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Activity;
 
 public class SqlStudySessionRepository : IStudySessionRepository
 {
