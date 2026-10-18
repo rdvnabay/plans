@@ -7,6 +7,7 @@ using PersonalHub.Application.Modules.Budget;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Modules.Goals;
+using PersonalHub.Application.Modules.Health;
 using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Application.Modules.Language;
 using PersonalHub.Application.Modules.RecurringPlans;
@@ -46,6 +47,8 @@ public static class DependencyInjection
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
         services.AddScoped<IBudgetRepository, SqlBudgetRepository>();
+        services.AddScoped<IHealthRepository, SqlHealthRepository>();
+        services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
 
         return services;
     }

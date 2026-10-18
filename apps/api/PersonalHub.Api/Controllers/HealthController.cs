@@ -1,69 +1,66 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PersonalHub.Api.Identity;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
+using PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
+using PersonalHub.Application.Modules.Health.Commands.RecordWeight;
+using PersonalHub.Application.Modules.Health.Commands.UpdateStepGoal;
+using PersonalHub.Application.Modules.Health.Contracts;
+using PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
 
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/health")]
-public sealed class HealthController(PersonalHubDbContext db, ICurrentUser currentUser) : ControllerBase
+public sealed class HealthController(ICurrentUser currentUser) : ControllerBase
 {
-    public sealed record StepInput(DateOnly Date, int Steps);
-    public sealed record WeightInput(DateTime MeasuredAt, decimal WeightKg, string? Note);
-
     [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken ct)
+    public async Task<IActionResult> Get(
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        [FromServices] GetHealthSummaryQueryHandler handler,
+        CancellationToken cancellationToken)
     {
-        var start = from ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-29));
-        var end = to ?? DateOnly.FromDateTime(DateTime.Today);
-        if (end < start || end.DayNumber - start.DayNumber > 366) return BadRequest("Tarih aralığı en fazla 367 gün olabilir.");
-        var steps = await db.DailyStepCounts.AsNoTracking().Where(x => x.UserId == currentUser.Id && x.Date >= start && x.Date <= end).OrderBy(x => x.Date).ToListAsync(ct);
-        var weights = await db.WeightMeasurements.AsNoTracking().Where(x => x.UserId == currentUser.Id).OrderByDescending(x => x.MeasuredAt).Take(100).ToListAsync(ct);
-        var settings = await db.HealthSettings.AsNoTracking().FirstOrDefaultAsync(x => x.UserId == currentUser.Id, ct);
-        return Ok(new { data = new { steps, weights, stepGoal = settings?.StepGoal ?? 8000 } });
+        var summary = await handler.HandleAsync(new GetHealthSummaryQuery(currentUser.Id, from, to), cancellationToken);
+        return Ok(new { data = summary });
     }
 
     [HttpPut("settings/step-goal")]
-    public async Task<IActionResult> UpdateStepGoal([FromBody] int stepGoal, CancellationToken ct)
+    public async Task<IActionResult> UpdateStepGoal(
+        [FromBody] int stepGoal,
+        [FromServices] UpdateStepGoalCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        if (stepGoal is < 500 or > 100000) return BadRequest("Adım hedefi 500 ile 100000 arasında olmalıdır.");
-        var settings = await db.HealthSettings.FirstOrDefaultAsync(x => x.UserId == currentUser.Id, ct);
-        if (settings is null) db.HealthSettings.Add(HealthSettings.Create(currentUser.Id, stepGoal));
-        else settings.UpdateStepGoal(stepGoal);
-        await db.SaveChangesAsync(ct);
-        return Ok(new { data = new { stepGoal } });
+        var saved = await handler.HandleAsync(new UpdateStepGoalCommand(currentUser.Id, stepGoal), cancellationToken);
+        return Ok(new { data = new { stepGoal = saved } });
     }
 
     [HttpPut("steps")]
-    public async Task<IActionResult> UpsertSteps(StepInput input, CancellationToken ct)
+    public async Task<IActionResult> UpsertSteps(
+        RecordDailyStepsRequest request,
+        [FromServices] RecordDailyStepsCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        if (input.Steps is < 0 or > 200000) return BadRequest("Adım sayısı 0 ile 200000 arasında olmalıdır.");
-        var entry = await db.DailyStepCounts.FirstOrDefaultAsync(x => x.UserId == currentUser.Id && x.Date == input.Date, ct);
-        if (entry is null) db.DailyStepCounts.Add(DailyStepCount.Record(currentUser.Id, input.Date, input.Steps));
-        else entry.Update(input.Steps);
-        await db.SaveChangesAsync(ct);
-        return Ok(new { data = new { input.Date, input.Steps } });
+        await handler.HandleAsync(new RecordDailyStepsCommand(currentUser.Id, request), cancellationToken);
+        return Ok(new { data = new { request.Date, request.Steps } });
     }
 
     [HttpPost("weights")]
-    public async Task<IActionResult> AddWeight(WeightInput input, CancellationToken ct)
+    public async Task<IActionResult> AddWeight(
+        RecordWeightRequest request,
+        [FromServices] RecordWeightCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        if (input.WeightKg is < 20 or > 500) return BadRequest("Kilo 20 ile 500 kg arasında olmalıdır.");
-        var weight = WeightMeasurement.Record(currentUser.Id, input.MeasuredAt, input.WeightKg, input.Note);
-        db.WeightMeasurements.Add(weight);
-        await db.SaveChangesAsync(ct);
-        return Ok(new { data = new { weight.Id, weight.MeasuredAt, weight.WeightKg, weight.Note } });
+        var weight = await handler.HandleAsync(new RecordWeightCommand(currentUser.Id, request), cancellationToken);
+        return Ok(new { data = weight });
     }
 
     [HttpDelete("weights/{id:guid}")]
-    public async Task<IActionResult> DeleteWeight(Guid id, CancellationToken ct)
+    public async Task<IActionResult> DeleteWeight(
+        Guid id,
+        [FromServices] DeleteWeightCommandHandler handler,
+        CancellationToken cancellationToken)
     {
-        var entry = await db.WeightMeasurements.FirstOrDefaultAsync(x => x.Id == id && x.UserId == currentUser.Id, ct);
-        if (entry is null) return NotFound();
-        db.WeightMeasurements.Remove(entry);
-        await db.SaveChangesAsync(ct);
+        await handler.HandleAsync(new DeleteWeightCommand(currentUser.Id, id), cancellationToken);
         return NoContent();
     }
 }
