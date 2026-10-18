@@ -1,10 +1,10 @@
 using System.Globalization;
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Exams;
+using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Time;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 

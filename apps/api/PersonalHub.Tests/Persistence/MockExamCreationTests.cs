@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Exams.Commands;
+using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 using PersonalHub.Infrastructure.Repositories;
+using PersonalHub.Infrastructure.Repositories.Exams;
 
 namespace PersonalHub.Tests.Persistence;
 

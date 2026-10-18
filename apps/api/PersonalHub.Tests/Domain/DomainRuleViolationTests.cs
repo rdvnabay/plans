@@ -1,6 +1,5 @@
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Exceptions;
 using PersonalHub.Domain.Tech;
 

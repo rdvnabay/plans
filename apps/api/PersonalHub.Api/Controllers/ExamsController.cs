@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.Exams.Commands;
 using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
 using PersonalHub.Application.Modules.Exams.Commands.AddTopic;
+using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
 using PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
 using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
@@ -12,14 +12,14 @@ using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exams;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/exams")]
 public class ExamsController : ControllerBase
 {
-    private readonly PersonalHub.Application.Modules.Exams.IExamRepository _examRepository;
+    private readonly PersonalHub.Application.Modules.Exams.Abstractions.IExamRepository _examRepository;
     private readonly GetExamCurriculumQueryHandler _getCurriculum;
     private readonly GetExamSummaryQueryHandler _getSummary;
     private readonly GetExamAnalyticsQueryHandler _getAnalytics;
@@ -42,7 +42,7 @@ public class ExamsController : ControllerBase
         UpdateExamTopicCommandHandler updateTopic,
         DeleteExamTopicCommandHandler deleteTopic,
         CreateMockExamCommandHandler createMockExam,
-        PersonalHub.Application.Modules.Exams.IExamRepository examRepository)
+        PersonalHub.Application.Modules.Exams.Abstractions.IExamRepository examRepository)
     {
         _getCurriculum = getCurriculum;
         _getSummary = getSummary;
@@ -102,7 +102,7 @@ public class ExamsController : ControllerBase
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType)) throw new ArgumentException($"Geçersiz sınav türü: {type}.", nameof(type));
         var exams = await _examRepository.GetMockExamsAsync(currentUser.Id, examType, cancellationToken);
-        return Ok(new { data = exams.Select(PersonalHub.Application.Modules.Exams.Contracts.MockExamDtoFactory.From) });
+        return Ok(new { data = exams.Select(PersonalHub.Application.Modules.Exams.Mapping.MockExamDtoFactory.From) });
     }
 
     [HttpPost("mock-exams")]

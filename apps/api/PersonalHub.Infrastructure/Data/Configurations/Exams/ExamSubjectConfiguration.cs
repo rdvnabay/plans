@@ -1,0 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PersonalHub.Domain.Exams;
+
+namespace PersonalHub.Infrastructure.Data.Configurations.Exams;
+
+internal sealed class ExamSubjectConfiguration : IEntityTypeConfiguration<ExamSubject>
+{
+    public void Configure(EntityTypeBuilder<ExamSubject> builder)
+    {
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.Id).HasMaxLength(100);
+        builder.Property(e => e.Name).HasMaxLength(150).IsRequired();
+        builder.HasMany(e => e.Topics)
+               .WithOne()
+               .HasForeignKey("ExamSubjectId")
+               .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(e => e.Topics)
+               .HasField("_topics")
+               .UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}

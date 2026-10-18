@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Budget;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Language;
@@ -77,31 +78,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(x => x.FamilyId);
             entity.HasIndex(x => new { x.UserId, x.ExpiresAt });
             entity.HasOne<PersonalHubUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // ExamSubject & Topics
-        modelBuilder.Entity<ExamSubject>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasMaxLength(100);
-            entity.Property(e => e.Name).HasMaxLength(150).IsRequired();
-            entity.HasMany(e => e.Topics)
-                  .WithOne()
-                  .HasForeignKey("ExamSubjectId")
-                  .OnDelete(DeleteBehavior.Cascade);
-            entity.Navigation(e => e.Topics)
-                  .HasField("_topics")
-                  .UsePropertyAccessMode(PropertyAccessMode.Field);
-        });
-
-        modelBuilder.Entity<ExamTopic>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasMaxLength(100);
-            entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
-            entity.Property(e => e.OwnerUserId).HasMaxLength(100);
-            entity.HasIndex(e => e.OwnerUserId);
-            entity.Ignore(e => e.IsPersonal);
         });
 
         // Islam
@@ -220,34 +196,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Ignore(plan => plan.Content);
             entity.Ignore(plan => plan.Weekdays);
             entity.HasIndex(plan => new { plan.UserId, plan.StartDate, plan.EndDate });
-        });
-
-        modelBuilder.Entity<MockExam>(entity =>
-        {
-            entity.ToTable("MockExams");
-            entity.HasKey(exam => exam.Id);
-            entity.Property(exam => exam.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(exam => exam.ExamType).HasConversion<string>().HasMaxLength(20);
-            entity.Property(exam => exam.Scope).HasConversion<string>().HasMaxLength(20);
-            entity.Property(exam => exam.Title).HasMaxLength(160).IsRequired();
-            entity.Property(exam => exam.Notes).HasMaxLength(2000);
-            entity.Property(exam => exam.StudyNotes).HasMaxLength(2000);
-            entity.Property(exam => exam.ReviewTopics).HasMaxLength(2000);
-            entity.HasIndex(exam => new { exam.UserId, exam.ExamType, exam.TakenAt });
-            entity.HasMany(exam => exam.Results).WithOne().HasForeignKey(result => result.MockExamId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<MockExamResult>(entity =>
-        {
-            entity.ToTable("MockExamResults");
-            entity.HasKey(result => result.Id);
-            entity.Property(result => result.SubjectId).HasMaxLength(100).IsRequired();
-            entity.Property(result => result.SubjectName).HasMaxLength(150).IsRequired();
-            entity.Property(result => result.TopicId).HasMaxLength(100);
-            entity.Property(result => result.TopicName).HasMaxLength(150);
-            entity.Property(result => result.Notes).HasMaxLength(1000);
-            entity.Property(result => result.NetScore).HasPrecision(8, 2);
-            entity.Ignore(result => result.TotalCount);
         });
     }
 }
