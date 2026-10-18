@@ -49,6 +49,8 @@ Gelir eşiğine göre ücret doğup doğmadığı hukuki ve ticari bir karardır
 
 ## 2. Mimari ve klasör yapısı (ARC)
 
+> **PersonalHub notu:** Bu repoda klasör, dosya ve namespace yerleşimi için `docs/backend-module-standard.md` geçerlidir. Aşağıdaki modül başına proje şeması ve ARC-03'teki `Features/` örneği genel referanstır; bu repoya uygulanmaz. ARC-03'ün çöp kutusu klasör yasağı geçerlidir; standardın izin verdiği ortak yerler (`Domain/SharedKernel`, `Application/Abstractions` vb.) bu yasağın kapsamında değildir.
+
 Hedef: modüler monolit, DDD katmanları ve içe doğru bağımlılık yönü. Önerilen yerleşim:
 
 ```
