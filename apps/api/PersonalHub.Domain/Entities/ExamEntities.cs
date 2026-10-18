@@ -1,4 +1,5 @@
 using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Domain.Entities;
 
@@ -64,7 +65,7 @@ public class ExamSubject
     public ExamTopic AddTopic(string id, string name, int order, string? ownerUserId = null)
     {
         if (_topics.Any(topic => topic.Id == id))
-            throw new InvalidOperationException($"Topic already exists: {id}");
+            throw new DuplicateEntityException($"Topic already exists: {id}");
         var topic = ExamTopic.Create(id, name, order, ownerUserId);
         _topics.Add(topic);
         return topic;
