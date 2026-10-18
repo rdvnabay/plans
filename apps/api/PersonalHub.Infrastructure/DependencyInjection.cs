@@ -8,7 +8,7 @@ using PersonalHub.Application.Modules.Budget.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Modules.Goals.Abstractions;
-using PersonalHub.Application.Modules.Health;
+using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Application.Modules.Language;
 using PersonalHub.Application.Modules.RecurringPlans;
@@ -20,6 +20,7 @@ using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Budget;
 using PersonalHub.Infrastructure.Repositories.Goals;
+using PersonalHub.Infrastructure.Repositories.Health;
 using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 

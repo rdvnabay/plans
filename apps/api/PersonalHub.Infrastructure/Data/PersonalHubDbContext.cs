@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Budget;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Goals;
+using PersonalHub.Domain.Health;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data.Identity;
 
@@ -53,29 +54,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PersonalHubDbContext).Assembly);
-
-        modelBuilder.Entity<DailyStepCount>(entity =>
-        {
-            entity.ToTable("DailyStepCounts"); entity.HasKey(x => x.Id);
-            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(x => x.Date).HasColumnType("date");
-            entity.HasIndex(x => new { x.UserId, x.Date }).IsUnique();
-        });
-        modelBuilder.Entity<WeightMeasurement>(entity =>
-        {
-            entity.ToTable("WeightMeasurements"); entity.HasKey(x => x.Id);
-            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(x => x.WeightKg).HasPrecision(5, 2);
-            entity.Property(x => x.Note).HasMaxLength(240);
-            entity.HasIndex(x => new { x.UserId, x.MeasuredAt });
-        });
-        modelBuilder.Entity<HealthSettings>(entity =>
-        {
-            entity.ToTable("HealthSettings"); entity.HasKey(x => x.Id);
-            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(x => x.StepGoal).HasDefaultValue(Domain.Entities.HealthSettings.DefaultStepGoal);
-            entity.HasIndex(x => x.UserId).IsUnique();
-        });
 
         modelBuilder.Entity<PersonalHubUser>(entity =>
         {

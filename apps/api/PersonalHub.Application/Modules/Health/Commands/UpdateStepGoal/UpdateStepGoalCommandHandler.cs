@@ -1,4 +1,5 @@
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Health.Abstractions;
+using PersonalHub.Domain.Health;
 
 namespace PersonalHub.Application.Modules.Health.Commands.UpdateStepGoal;
 

@@ -1,6 +1,6 @@
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Health;
 
-namespace PersonalHub.Application.Modules.Health;
+namespace PersonalHub.Application.Modules.Health.Abstractions;
 
 /// <summary>Loads health aggregates for change; writes are committed with <see cref="SaveChangesAsync"/>.</summary>
 public interface IHealthRepository

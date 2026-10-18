@@ -1,7 +1,8 @@
 using PersonalHub.Application.Abstractions;
+using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Health.Contracts;
 using PersonalHub.Application.Time;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Health;
 
 namespace PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
 
