@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Books.Contracts;
 
 namespace PersonalHub.Application.Modules.Books.Commands.CreateBook;
 

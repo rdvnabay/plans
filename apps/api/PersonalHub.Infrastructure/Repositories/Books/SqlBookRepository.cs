@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Books.Abstractions;
+using PersonalHub.Domain.Books;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Books;
 
 public class SqlBookRepository : IBookRepository
 {

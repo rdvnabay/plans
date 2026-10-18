@@ -1,5 +1,5 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Books.Abstractions;
+using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 
 namespace PersonalHub.Application.Modules.Books.Commands.UpdateBook;

@@ -1,0 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PersonalHub.Domain.Books;
+
+namespace PersonalHub.Infrastructure.Data.Configurations.Books;
+
+internal sealed class BookConfiguration : IEntityTypeConfiguration<Book>
+{
+    public void Configure(EntityTypeBuilder<Book> builder)
+    {
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+        builder.Property(e => e.Title).HasMaxLength(250).IsRequired();
+        builder.Property(e => e.Author).HasMaxLength(150);
+        builder.Property(e => e.ReadingCycleNumber).HasDefaultValue(1);
+    }
+}

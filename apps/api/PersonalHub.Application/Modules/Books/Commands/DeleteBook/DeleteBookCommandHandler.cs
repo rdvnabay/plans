@@ -1,4 +1,4 @@
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Books.Abstractions;
 
 namespace PersonalHub.Application.Modules.Books.Commands.DeleteBook;
 

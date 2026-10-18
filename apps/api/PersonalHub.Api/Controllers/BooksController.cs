@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 using PersonalHub.Application.Modules.Books.Commands.CreateBook;
 using PersonalHub.Application.Modules.Books.Commands.DeleteBook;
 using PersonalHub.Application.Modules.Books.Commands.RecordReadingSession;
 using PersonalHub.Application.Modules.Books.Commands.StartNewReadingCycle;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
+using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
 namespace PersonalHub.Api.Controllers;

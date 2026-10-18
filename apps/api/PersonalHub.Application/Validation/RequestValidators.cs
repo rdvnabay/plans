@@ -1,7 +1,5 @@
 using FluentValidation;
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Validation;
 
@@ -26,62 +24,5 @@ public sealed class UpdateSportSessionRequestValidator : AbstractValidator<Updat
         RuleFor(request => request.DistanceKm).GreaterThanOrEqualTo(0).When(request => request.DistanceKm.HasValue);
         RuleFor(request => request.CaloriesBurned).GreaterThanOrEqualTo(0).When(request => request.CaloriesBurned.HasValue);
         RuleFor(request => request.Notes).MaximumLength(2000);
-    }
-}
-
-
-
-public sealed class CreateBookRequestValidator : AbstractValidator<CreateBookRequest>
-{
-    public CreateBookRequestValidator()
-    {
-        RuleFor(request => request.Title).NotEmpty().MaximumLength(250);
-        RuleFor(request => request.Author).NotEmpty().MaximumLength(150);
-        RuleFor(request => request.Isbn).MaximumLength(20);
-        RuleFor(request => request.Category).MaximumLength(500);
-        RuleFor(request => request.TotalPages).InclusiveBetween(1, 100000);
-        RuleFor(request => request.Status).IsInEnum();
-    }
-}
-
-public sealed class UpdateBookRequestValidator : AbstractValidator<UpdateBookRequest>
-{
-    public UpdateBookRequestValidator()
-    {
-        RuleFor(request => request.Title).NotEmpty().MaximumLength(250);
-        RuleFor(request => request.Author).NotEmpty().MaximumLength(150);
-        RuleFor(request => request.Isbn).MaximumLength(20);
-        RuleFor(request => request.Category).MaximumLength(500);
-        RuleFor(request => request.TotalPages).InclusiveBetween(1, 100000);
-        RuleFor(request => request.CurrentPage).InclusiveBetween(0, 100000)
-            .LessThanOrEqualTo(request => request.TotalPages);
-        RuleFor(request => request.Status).IsInEnum();
-    }
-}
-
-public sealed class UpdateBookProgressRequestValidator : AbstractValidator<UpdateBookProgressRequest>
-{
-    public UpdateBookProgressRequestValidator()
-    {
-        RuleFor(request => request.NewCurrentPage).GreaterThanOrEqualTo(0);
-        RuleFor(request => request.DurationMinutes).InclusiveBetween(0, 1440);
-        RuleFor(request => request.Notes).MaximumLength(2000);
-        RuleFor(request => request.StartPage).GreaterThanOrEqualTo(0).When(request => request.StartPage.HasValue);
-        RuleFor(request => request.EndPage).GreaterThanOrEqualTo(0).When(request => request.EndPage.HasValue);
-        RuleFor(request => request.EndPage)
-            .GreaterThanOrEqualTo(request => request.StartPage!.Value)
-            .When(request => request.StartPage.HasValue && request.EndPage.HasValue);
-        RuleFor(request => request.EndPage)
-            .LessThanOrEqualTo(request => request.NewCurrentPage)
-            .When(request => request.EndPage.HasValue);
-    }
-}
-
-public sealed class AddBookNoteRequestValidator : AbstractValidator<AddBookNoteRequest>
-{
-    public AddBookNoteRequestValidator()
-    {
-        RuleFor(request => request.Content).NotEmpty().MaximumLength(2000);
-        RuleFor(request => request.PageNumber).GreaterThanOrEqualTo(0).When(request => request.PageNumber.HasValue);
     }
 }

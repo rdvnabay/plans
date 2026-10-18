@@ -1,6 +1,6 @@
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Books;
 
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Modules.Books.Abstractions;
 
 public interface IBookRepository
 {

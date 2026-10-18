@@ -1,5 +1,5 @@
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Books.Abstractions;
+using PersonalHub.Domain.Books;
 
 namespace PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 
