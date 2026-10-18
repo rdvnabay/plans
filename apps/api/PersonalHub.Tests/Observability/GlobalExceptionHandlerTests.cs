@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using PersonalHub.Api;
+using PersonalHub.Application.Exceptions;
 
 namespace PersonalHub.Tests.Observability;
 
@@ -18,6 +19,19 @@ public sealed class GlobalExceptionHandlerTests
         var entry = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Error, entry.Level);
         Assert.Same(exception, entry.Exception);
+    }
+
+    [Fact]
+    public async Task TryHandleAsyncPointsConflictProblemToConflictSection()
+    {
+        var problemDetailsService = new CapturingProblemDetailsService();
+        var handler = new GlobalExceptionHandler(problemDetailsService, new CapturingLogger());
+
+        await handler.TryHandleAsync(new DefaultHttpContext(), new ConflictException("conflict"), CancellationToken.None);
+
+        var problem = problemDetailsService.Context!.ProblemDetails;
+        Assert.Equal(StatusCodes.Status409Conflict, problem.Status);
+        Assert.Equal("https://tools.ietf.org/html/rfc9110#section-15.5.10", problem.Type);
     }
 
     private sealed class CapturingProblemDetailsService : IProblemDetailsService

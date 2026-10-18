@@ -48,6 +48,7 @@ public sealed class GlobalExceptionHandler(
                     StatusCodes.Status401Unauthorized => "15.5.2",
                     StatusCodes.Status403Forbidden => "15.5.4",
                     StatusCodes.Status404NotFound => "15.5.5",
+                    StatusCodes.Status409Conflict => "15.5.10",
                     _ => "15.6.1"
                 }}",
                 Instance = httpContext.Request.Path
