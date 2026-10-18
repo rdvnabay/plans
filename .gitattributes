@@ -1,0 +1,2 @@
+# .editorconfig requires CRLF for C# files; check them out that way on every OS (the repository stores LF).
+*.cs text eol=crlf

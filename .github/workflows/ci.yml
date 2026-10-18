@@ -26,6 +26,10 @@ jobs:
       - run: dotnet tool restore
       - name: Check NuGet licenses
         run: dotnet nuget-license -i apps/api/PersonalHub.slnx -t -a .github/licenses/allowed-licenses.json -mapping .github/licenses/licenseurl-mappings.json -override .github/licenses/reviewed-packages.json -err
+      - name: Check C# formatting
+        run: |
+          dotnet format whitespace apps/api/PersonalHub.slnx --verify-no-changes
+          dotnet format style apps/api/PersonalHub.slnx --verify-no-changes --no-restore
       - run: dotnet build apps/api/PersonalHub.slnx --no-restore --configuration Release
       - run: dotnet test apps/api/PersonalHub.slnx --no-build --configuration Release
       - run: pnpm lint
