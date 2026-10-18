@@ -11,11 +11,8 @@ import { metaFor } from "@/features/activity/ActivityRow";
 import { activityEditsActions, type ActivityPatch } from "@/features/activity/activityEditsStore";
 import { mobileTheme, themedStyles } from "@/theme";
 
-/** `planTitle`: kaydın bağlı olduğu (ya da karşıladığı) planın başlığı. */
-export type ActivityDetailTarget = { item: DayActivity; planTitle?: string };
-
 type ActivityDetailSheetProps = {
-  target: ActivityDetailTarget | null;
+  target: DayActivity | null;
   onClose: () => void;
   /** Kayıt düzenlendi; mesaj bildirimde, `undo` "Geri al"da kullanılır. */
   onSaved: (message: string, undo: () => void) => void;
@@ -29,11 +26,11 @@ type ActivityDetailSheetProps = {
  */
 export function ActivityDetailSheet({ target, onClose, onSaved, onDeleted }: ActivityDetailSheetProps) {
   return (
-    <Sheet visible={target !== null} title={target?.item.title ?? ""} onClose={onClose}>
+    <Sheet visible={target !== null} title={target?.title ?? ""} onClose={onClose}>
       {target ? (
         <ActivityDetailBody
-          key={`${target.item.module}-${target.item.id}`}
-          target={target}
+          key={`${target.module}-${target.id}`}
+          item={target}
           onClose={onClose}
           onSaved={onSaved}
           onDeleted={onDeleted}
@@ -43,8 +40,7 @@ export function ActivityDetailSheet({ target, onClose, onSaved, onDeleted }: Act
   );
 }
 
-function ActivityDetailBody({ target, onClose, onSaved, onDeleted }: Omit<ActivityDetailSheetProps, "target"> & { target: ActivityDetailTarget }) {
-  const { item, planTitle } = target;
+function ActivityDetailBody({ item, onClose, onSaved, onDeleted }: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
   const [editing, setEditing] = useState(false);
   const meta = metaFor(item.module);
   const entry = meta.entry;
@@ -64,7 +60,6 @@ function ActivityDetailBody({ target, onClose, onSaved, onDeleted }: Omit<Activi
     ...(item.durationMinutes > 0 ? [{ label: "Süre", value: formatDuration(item.durationMinutes) }] : []),
     ...(item.amount ? [{ label: "Miktar", value: formatTarget(item.amount) }] : []),
     ...(item.detail ? [{ label: "Ayrıntı", value: item.detail }] : []),
-    { label: "Plan", value: planTitle ?? "Plansız (ekstra)" },
   ];
 
   return (
@@ -116,8 +111,6 @@ function ActivityDetailBody({ target, onClose, onSaved, onDeleted }: Omit<Activi
           <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
         </Pressable>
       ) : null}
-
-      <Text style={styles.hint}>Deneme sürümü: değişiklikler yalnız Bugün akışında görünür, sunucuya gönderilmez ve uygulama kapanınca kaybolur.</Text>
     </View>
   );
 }
@@ -175,5 +168,4 @@ const styles = themedStyles(() => ({
   },
   linkText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   pressed: { opacity: 0.7 },
-  hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
 }));

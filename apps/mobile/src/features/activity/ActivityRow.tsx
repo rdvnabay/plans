@@ -21,8 +21,6 @@ export function metaFor(module: DayActivityModule): ModuleMeta {
 
 type ActivityRowProps = {
   item: DayActivity;
-  /** Plansız kayıtlarda "Ekstra" etiketi gösterilir. */
-  extra?: boolean;
   /** Bir planın altında, girintili ve küçük gösterim. */
   nested?: boolean;
   /** Verilirse satır dokunulabilir olur (ayrıntı paneli); verilmezse salt okunur gösterilir. */
@@ -30,7 +28,7 @@ type ActivityRowProps = {
 };
 
 /** Alan kaydı satırı: saat, alan ikonu, başlık ve ayrıntı. Dokununca kaydın ayrıntı paneli açılır. */
-export function ActivityRow({ item, extra = false, nested = false, onPress }: ActivityRowProps) {
+export function ActivityRow({ item, nested = false, onPress }: ActivityRowProps) {
   const meta = metaFor(item.module);
   const time = formatTimeOfDay(item.occurredAt);
   const parts = [meta.name, item.durationMinutes > 0 ? formatDuration(item.durationMinutes) : "", item.detail ?? ""].filter(Boolean);
@@ -48,14 +46,9 @@ export function ActivityRow({ item, extra = false, nested = false, onPress }: Ac
           {parts.join(" · ")}
         </Text>
       </View>
-      {extra ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>Ekstra</Text>
-        </View>
-      ) : null}
     </>
   );
-  const label = `${time} ${item.title}, ${parts.join(", ")}${extra ? ", ekstra kayıt" : ""}`;
+  const label = `${time} ${item.title}, ${parts.join(", ")}`;
   const rowStyle = [styles.row, nested && styles.rowNested];
   if (!onPress) {
     return (
@@ -92,11 +85,4 @@ const styles = themedStyles(() => ({
   copy: { flex: 1, gap: 2 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   meta: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.primarySoft,
-  },
-  badgeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep },
 }));

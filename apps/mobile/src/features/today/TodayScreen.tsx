@@ -22,8 +22,8 @@ import { IconSegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { ActivityDetailSheet, type ActivityDetailTarget } from "@/features/activity/ActivityDetailSheet";
-import { activityEditsActions, activityKeyOf } from "@/features/activity/activityEditsStore";
+import { ActivityDetailSheet } from "@/features/activity/ActivityDetailSheet";
+import { activityEditsActions } from "@/features/activity/activityEditsStore";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
@@ -65,7 +65,7 @@ export function TodayScreen() {
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
-  const [detail, setDetail] = useState<ActivityDetailTarget | null>(null);
+  const [detail, setDetail] = useState<DayActivity | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
   const [view, setView] = useState<DayView>("feed");
 
@@ -104,14 +104,6 @@ export function TodayScreen() {
     focusTimerActions.clear();
     setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
   };
-  // Alanlara göre görünümde plan başlığı akıştaki eşleşmeden bulunur; böylece iki görünüm aynı planı gösterir.
-  const planTitleOf = new Map(
-    [...feed.timeline, ...feed.anytime].flatMap(entry =>
-      entry.kind === "plan" ? entry.activities.map(activity => [activityKeyOf(activity), entry.block.title] as const) : []
-    )
-  );
-  const openDetail = (item: DayActivity, planTitle = planTitleOf.get(activityKeyOf(item))) =>
-    setDetail(planTitle ? { item, planTitle } : { item });
 
   return (
     <Screen
@@ -171,7 +163,7 @@ export function TodayScreen() {
         />
         {view === "modules" && hasEntries ? (
           daySummary.items.length ? (
-            <ModuleActivityList summary={daySummary} onPress={item => openDetail(item)} />
+            <ModuleActivityList summary={daySummary} onPress={setDetail} />
           ) : activities.isSuccess ? (
             <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
           ) : null
@@ -192,7 +184,7 @@ export function TodayScreen() {
               onDelete: block => void planActions.removeBlock(todayKey, block.id),
               onPress: block => setEditor({ mode: "edit", dateKey: todayKey, block }),
             }}
-            onActivityPress={openDetail}
+            onActivityPress={setDetail}
           />
         )}
       </View>
