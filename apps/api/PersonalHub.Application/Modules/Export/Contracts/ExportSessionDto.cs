@@ -12,5 +12,3 @@ public record ExportSessionDto(
     double? NetScore,
     string? Notes,
     string CreatedAt);
-
-public record ExportSummaryDto(int TotalSessions, int TotalMinutes, List<ExportSessionDto> Sessions);
