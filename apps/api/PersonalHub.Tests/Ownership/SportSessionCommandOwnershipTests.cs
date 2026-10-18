@@ -1,4 +1,5 @@
 using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Infrastructure.Repositories;
@@ -8,11 +9,11 @@ namespace PersonalHub.Tests.Ownership;
 public sealed class SportSessionCommandOwnershipTests
 {
     [Fact]
-    public async Task UpdateCommand_RejectsSessionOwnedByAnotherUser()
+    public async Task UpdateCommandRejectsSessionOwnedByAnotherUser()
     {
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();
-        var handler = new UpdateSportSessionCommandHandler(repository);
+        var handler = new UpdateSportSessionCommandHandler(repository, new InMemoryStudySessionRepository(), new InlineTransactionRunner(), TimeProvider.System);
         var command = new UpdateSportSessionCommand(
             "another-user",
             ownerSession.Id,
@@ -27,15 +28,21 @@ public sealed class SportSessionCommandOwnershipTests
     }
 
     [Fact]
-    public async Task DeleteCommand_RejectsSessionOwnedByAnotherUser()
+    public async Task DeleteCommandRejectsSessionOwnedByAnotherUser()
     {
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();
-        var handler = new DeleteSportSessionCommandHandler(repository);
+        var handler = new DeleteSportSessionCommandHandler(repository, new InMemoryStudySessionRepository(), new InlineTransactionRunner());
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => handler.HandleAsync(
             new DeleteSportSessionCommand("another-user", ownerSession.Id)));
 
         Assert.NotNull(await repository.GetSessionByIdAsync(ownerSession.Id, "demo_user"));
+    }
+
+    private sealed class InlineTransactionRunner : ITransactionRunner
+    {
+        public Task ExecuteAsync(Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default) =>
+            operation(cancellationToken);
     }
 }

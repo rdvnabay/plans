@@ -17,21 +17,14 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
             throw new ArgumentOutOfRangeException(nameof(request), "Duration must be greater than zero.");
 
         var session = SportSession.Record(command.UserId, request.Branch, request.DurationMinutes,
-            request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? timeProvider.GetUtcNow().UtcDateTime);
+            request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? timeProvider.GetUtcNow().UtcDateTime, request.PlanBlockId);
         await transactionRunner.ExecuteAsync(async token =>
         {
             await sportRepository.AddSessionAsync(session, token);
 
-            var activity = new StudySession
-            {
-                CreatedAt = session.CreatedAt,
-                UserId = command.UserId,
-                ModuleType = ModuleType.Sports,
-                SubjectId = session.Branch,
-                SubjectName = $"{session.Branch} Seansı",
-                DurationMinutes = session.DurationMinutes,
-                Notes = session.Notes
-            };
+            // Günlükteki zaman antrenman tarihidir; geçmiş güne girilen antrenman o güne sayılır.
+            var activity = StudySession.ForSport(command.UserId, session.Id, session.Branch, session.DurationMinutes,
+                session.Notes, session.SessionDate, timeProvider.GetUtcNow().UtcDateTime);
             await activityRepository.AddAsync(activity, token);
 
             if (session.DistanceKm.HasValue)

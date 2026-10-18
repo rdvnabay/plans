@@ -1,4 +1,4 @@
-import { Input as SharedInput, Select as SharedSelect } from "../../shared/ui";
+import { Input as SharedInput, Select as SharedSelect } from "@personalhub/ui";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiClient, TechTopicDto } from "@personalhub/api-client";
@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { TechStudyModal } from "./components/TechStudyModal";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../../shared/goals/module-goals-section";
 
 export const TechModulePage: React.FC = () => {
   const [selectedTag, setSelectedTag] = useState<string>("all");

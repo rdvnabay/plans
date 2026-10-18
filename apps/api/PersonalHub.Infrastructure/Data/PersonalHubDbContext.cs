@@ -37,12 +37,40 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
     public DbSet<DailyTimelineDay> DailyTimelineDays => Set<DailyTimelineDay>();
     public DbSet<DailyTimelineActivity> DailyTimelineActivities => Set<DailyTimelineActivity>();
+    public DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
     public DbSet<MockExam> MockExams => Set<MockExam>();
     public DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
+    public DbSet<DailyStepCount> DailyStepCounts => Set<DailyStepCount>();
+    public DbSet<WeightMeasurement> WeightMeasurements => Set<WeightMeasurement>();
+    public DbSet<HealthSettings> HealthSettings => Set<HealthSettings>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<DailyStepCount>(entity =>
+        {
+            entity.ToTable("DailyStepCounts"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Date).HasColumnType("date");
+            entity.HasIndex(x => new { x.UserId, x.Date }).IsUnique();
+        });
+        modelBuilder.Entity<WeightMeasurement>(entity =>
+        {
+            entity.ToTable("WeightMeasurements"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.WeightKg).HasPrecision(5, 2);
+            entity.Property(x => x.Note).HasMaxLength(240);
+            entity.HasIndex(x => new { x.UserId, x.MeasuredAt });
+        });
+        modelBuilder.Entity<HealthSettings>(entity =>
+        {
+            entity.ToTable("HealthSettings"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.StepGoal).HasDefaultValue(8000);
+            entity.HasIndex(x => x.UserId).IsUnique();
+        });
 
         modelBuilder.Entity<PersonalHubUser>(entity =>
         {
@@ -51,6 +79,17 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(user => user.ExamType).HasMaxLength(10).HasDefaultValue("tyt");
             entity.Property(user => user.ExamTargetNet).HasPrecision(6, 2);
             entity.Property(user => user.EnabledModuleKeysJson).HasColumnType("nvarchar(max)");
+        });
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.ToTable("RefreshTokens"); entity.HasKey(x => x.Id);
+            entity.Property(x => x.TokenHash).HasMaxLength(32).IsFixedLength().IsRequired();
+            entity.Property(x => x.RevokedReason).HasMaxLength(40);
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+            entity.HasIndex(x => x.FamilyId);
+            entity.HasIndex(x => new { x.UserId, x.ExpiresAt });
+            entity.HasOne<PersonalHubUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // StudySession
@@ -64,6 +103,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(e => new { e.UserId, e.ModuleType });
             entity.HasIndex(e => new { e.UserId, e.ModuleType, e.CreatedAt });
             entity.HasIndex(e => new { e.UserId, e.CreatedAt });
+            entity.HasIndex(e => new { e.UserId, e.SourceRecordId });
         });
 
         // Goal
@@ -286,6 +326,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(day => day.WakeTime).HasColumnType("time");
             entity.Property(day => day.SleepTime).HasColumnType("time");
             entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
+            entity.PrimitiveCollection(day => day.HandledRecurringPlanIds);
+            entity.Property(day => day.Version).IsConcurrencyToken();
             entity.HasMany(day => day.Activities)
                 .WithOne()
                 .HasForeignKey(activity => activity.DayId)
@@ -296,6 +338,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
         {
             entity.ToTable("DailyTimelineActivities");
             entity.HasKey(activity => activity.Id);
+            // Kimliği istemci üretir; EF var olan güne eklenen yeni etkinliği "değişmiş" sanıp UPDATE etmesin.
+            entity.Property(activity => activity.Id).ValueGeneratedNever();
             entity.Property(activity => activity.Title).HasMaxLength(120).IsRequired();
             entity.Property(activity => activity.Type).HasConversion<string>().HasMaxLength(20);
             entity.Property(activity => activity.Start).HasColumnType("time");
@@ -304,7 +348,38 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(activity => activity.LinkedBookTitle).HasMaxLength(250);
             entity.Property(activity => activity.SourceRecordId).HasMaxLength(150);
             entity.Property(activity => activity.SourceModuleKey).HasMaxLength(50);
+            entity.Property(activity => activity.SourceLabel).HasMaxLength(250);
+            entity.Property(activity => activity.ExamType).HasMaxLength(20);
+            entity.Property(activity => activity.Category).HasMaxLength(60);
+            entity.Property(activity => activity.TargetUnit).HasConversion<string>().HasMaxLength(20);
             entity.Property(activity => activity.Status).HasConversion<string>().HasMaxLength(20);
+            entity.HasIndex(activity => activity.RecurringPlanId);
+            entity.Ignore(activity => activity.Content);
+        });
+
+        modelBuilder.Entity<RecurringPlan>(entity =>
+        {
+            entity.ToTable("RecurringPlans");
+            entity.HasKey(plan => plan.Id);
+            entity.Property(plan => plan.Id).ValueGeneratedNever();
+            entity.Property(plan => plan.UserId).HasMaxLength(100).IsRequired();
+            entity.Property(plan => plan.Title).HasMaxLength(120).IsRequired();
+            entity.Property(plan => plan.Type).HasConversion<string>().HasMaxLength(20);
+            entity.Property(plan => plan.Start).HasColumnType("time");
+            entity.Property(plan => plan.End).HasColumnType("time");
+            entity.Property(plan => plan.Note).HasMaxLength(180);
+            entity.Property(plan => plan.LinkedBookTitle).HasMaxLength(250);
+            entity.Property(plan => plan.SourceRecordId).HasMaxLength(150);
+            entity.Property(plan => plan.SourceModuleKey).HasMaxLength(50);
+            entity.Property(plan => plan.SourceLabel).HasMaxLength(250);
+            entity.Property(plan => plan.ExamType).HasMaxLength(20);
+            entity.Property(plan => plan.Category).HasMaxLength(60);
+            entity.Property(plan => plan.TargetUnit).HasConversion<string>().HasMaxLength(20);
+            entity.Property(plan => plan.StartDate).HasColumnType("date");
+            entity.Property(plan => plan.EndDate).HasColumnType("date");
+            entity.Ignore(plan => plan.Content);
+            entity.Ignore(plan => plan.Weekdays);
+            entity.HasIndex(plan => new { plan.UserId, plan.StartDate, plan.EndDate });
         });
 
         modelBuilder.Entity<MockExam>(entity =>

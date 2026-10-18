@@ -43,6 +43,7 @@ public sealed class RecordReadingSessionCommandHandler(
                     EndPage = command.Request.EndPage ?? command.Request.NewCurrentPage,
                     ReadingCycleNumber = book.ReadingCycleNumber,
                     Notes = command.Request.Notes,
+                    PlanBlockId = command.Request.PlanBlockId,
                     CreatedAt = sessionDate
                 };
                 await sessionRepository.AddAsync(dailyRecord, token);
@@ -54,6 +55,8 @@ public sealed class RecordReadingSessionCommandHandler(
                 // for that date must retain the first starting page.
                 var cumulativeStartPage = dailyRecord.StartPage ?? startPage;
                 dailyRecord.UpdateReadingProgress(cumulativeStartPage, command.Request.EndPage ?? command.Request.NewCurrentPage, command.Request.Notes, timeProvider.GetUtcNow().UtcDateTime);
+                // Günün okuma kaydı tektir; ilk bağlanan plan korunur.
+                dailyRecord.PlanBlockId ??= command.Request.PlanBlockId;
                 await sessionRepository.UpdateAsync(dailyRecord, command.UserId, token);
             }
 

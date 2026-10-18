@@ -10,7 +10,7 @@ namespace PersonalHub.Tests.Transactions;
 public sealed class HuaweiImportTransactionTests
 {
     [Fact]
-    public async Task ImportActivities_UsesOneOuterTransactionForTheBatch()
+    public async Task ImportActivitiesUsesOneOuterTransactionForTheBatch()
     {
         var transactionRunner = new TrackingTransactionRunner();
         var sportRepository = new InMemorySportRepository();

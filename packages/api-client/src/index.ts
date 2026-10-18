@@ -1,5 +1,9 @@
 import type { StudySession, ApiResponse } from "@personalhub/shared";
 
+export interface HealthStepEntry { id: string; userId: string; date: string; steps: number }
+export interface HealthWeightEntry { id: string; measuredAt: string; weightKg: number; note?: string | null }
+export interface HealthSummary { steps: HealthStepEntry[]; weights: HealthWeightEntry[]; stepGoal: number }
+
 export interface StudySessionInput {
   moduleType: string;
   subjectId: string;
@@ -384,6 +388,8 @@ export interface RecordReadingSessionPayload {
   sessionDate?: string;
   startPage: number;
   endPage: number;
+  /** Karşılanan günlük plan bloğu. */
+  planBlockId?: string;
 }
 
 export interface BudgetEntryDto {
@@ -481,6 +487,8 @@ export interface SportSessionDto {
   notes: string | null;
   sessionDate: string;
   createdAt: string;
+  /** Karşılanan günlük plan bloğu; plansız kayıtta yok. */
+  planBlockId?: string | null;
 }
 
 export interface PersonalRecordDto {
@@ -578,6 +586,8 @@ export interface CreateSportSessionPayload {
   caloriesBurned?: number;
   notes?: string;
   sessionDate?: string;
+  /** Karşılanan günlük plan bloğu. */
+  planBlockId?: string;
 }
 
 export interface IslamTopicProgressDto {
@@ -762,14 +772,18 @@ export class ApiRequestError extends Error {
 }
 
 class ApiClient {
-  private baseUrl: string;
+  private baseUrl = "http://localhost:5000";
   private readonly accessTokenKey = "personalhub.access-token";
   private readonly refreshTokenKey = "personalhub.refresh-token";
   private readonly expiresAtKey = "personalhub.token-expires-at";
   private readonly guestSessionKey = "personalhub.guest-session";
 
-  constructor(baseUrl: string = import.meta.env.VITE_API_URL || "http://localhost:5000") {
-    this.baseUrl = baseUrl;
+  constructor(baseUrl: string = "http://localhost:5000") {
+    this.configureBaseUrl(baseUrl);
+  }
+
+  configureBaseUrl(baseUrl: string): void {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
   isAuthenticated(): boolean {
@@ -896,12 +910,18 @@ class ApiClient {
       this.clearAuthentication();
       return;
     }
+    // The server revokes the session identified by the refresh token; access tokens expire on their own.
+    const refreshToken = sessionStorage.getItem(this.refreshTokenKey);
     try {
-      await this.request<void>(
-        "/api/v1/auth/logout",
-        { method: "POST" },
-        false,
-      );
+      if (refreshToken) {
+        await fetch(`${this.baseUrl}/api/v1/auth/logout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken }),
+        });
+      }
+    } catch {
+      // Offline logout still clears local credentials.
     } finally {
       this.clearAuthentication();
     }
@@ -974,7 +994,20 @@ class ApiClient {
     return response.json();
   }
 
-  private async refreshAuthentication(): Promise<boolean> {
+  private refreshInFlight: Promise<boolean> | null = null;
+
+  /**
+   * Refresh tokens rotate on every use and replaying a used one revokes the whole session, so concurrent
+   * 401s must share a single refresh request.
+   */
+  private refreshAuthentication(): Promise<boolean> {
+    this.refreshInFlight ??= this.performRefresh().finally(() => {
+      this.refreshInFlight = null;
+    });
+    return this.refreshInFlight;
+  }
+
+  private async performRefresh(): Promise<boolean> {
     const refreshToken = sessionStorage.getItem(this.refreshTokenKey);
     if (!refreshToken) return false;
 
@@ -1681,6 +1714,30 @@ class ApiClient {
   }
 
   // Dashboard
+  async getHealthSummary(from?: string, to?: string): Promise<{ data: HealthSummary }> {
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    const suffix = params.size ? `?${params}` : "";
+    return this.request<{ data: HealthSummary }>(`/api/v1/health${suffix}`);
+  }
+
+  async saveDailySteps(date: string, steps: number): Promise<void> {
+    await this.request("/api/v1/health/steps", { method: "PUT", body: JSON.stringify({ date, steps }) });
+  }
+
+  async updateHealthStepGoal(stepGoal: number): Promise<void> {
+    await this.request("/api/v1/health/settings/step-goal", { method: "PUT", body: JSON.stringify(stepGoal) });
+  }
+
+  async addWeightMeasurement(measuredAt: string, weightKg: number, note?: string): Promise<void> {
+    await this.request("/api/v1/health/weights", { method: "POST", body: JSON.stringify({ measuredAt, weightKg, note }) });
+  }
+
+  async deleteWeightMeasurement(id: string): Promise<void> {
+    await this.request(`/api/v1/health/weights/${id}`, { method: "DELETE" });
+  }
+
   async getDashboardSummary(): Promise<{ data: DashboardSummaryDto }> {
     return this.request<{ data: DashboardSummaryDto }>(
       "/api/v1/dashboard/summary",
@@ -1736,3 +1793,7 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient();
+
+export function configureApiClient(baseUrl: string): void {
+  apiClient.configureBaseUrl(baseUrl);
+}

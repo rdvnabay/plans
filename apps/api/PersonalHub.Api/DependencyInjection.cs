@@ -45,6 +45,8 @@ using PersonalHub.Application.Modules.Language.GetProfiles;
 using PersonalHub.Application.Modules.Language.RecordSession;
 using PersonalHub.Application.Modules.Language.ReviewCard;
 using PersonalHub.Application.Modules.Language.UpdateCard;
+using PersonalHub.Application.Modules.Language.DeleteProfile;
+using PersonalHub.Application.Modules.Language.UpdateProfile;
 using PersonalHub.Application.Modules.Islam.Notes;
 using PersonalHub.Application.Modules.Islam.RecordSession;
 using PersonalHub.Application.Modules.Islam.Summary;
@@ -80,6 +82,7 @@ using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPrepara
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.DailyTimeline.Commands;
+using PersonalHub.Application.Modules.RecurringPlans;
 
 namespace PersonalHub.Api;
 
@@ -88,7 +91,6 @@ public static class DependencyInjection
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
     {
         services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
-        services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddScoped<FluentValidationFilter>();
         services.AddScoped<GetExamCurriculumQueryHandler>();
         services.AddScoped<GetExamSummaryQueryHandler>();
@@ -110,6 +112,8 @@ public static class DependencyInjection
         services.AddScoped<AddBookNoteCommandHandler>();
         services.AddScoped<GetLanguageProfilesQueryHandler>();
         services.AddScoped<CreateLanguageProfileCommandHandler>();
+        services.AddScoped<UpdateLanguageProfileCommandHandler>();
+        services.AddScoped<DeleteLanguageProfileCommandHandler>();
         services.AddScoped<GetVocabularyCardsQueryHandler>();
         services.AddScoped<CreateVocabularyCardCommandHandler>();
         services.AddScoped<UpdateVocabularyCardCommandHandler>();
@@ -160,6 +164,8 @@ public static class DependencyInjection
         services.AddScoped<UpdateUserModulesCommandHandler>();
         services.AddScoped<GetDailyTimelineDayQueryHandler>();
         services.AddScoped<SaveDailyTimelineDayCommandHandler>();
+        services.AddScoped<DailyTimelineActivityCommandHandler>();
+        services.AddScoped<RecurringPlanCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, ClipboardList, Plus } from "lucide-react";
 import type { ExamSubject, MockExamDto } from "@personalhub/api-client";
-import { CalendarGrid, CalendarNavigation, DateInput, Select } from "../../../shared/ui";
+import { CalendarGrid, CalendarNavigation, DateInput, Select } from "@personalhub/ui";
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const dateKey = (year: number, month: number, day: number) => `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;

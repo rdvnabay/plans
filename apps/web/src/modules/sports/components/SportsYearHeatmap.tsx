@@ -1,4 +1,4 @@
-import { Select as SharedSelect } from "../../../shared/ui";
+import { Select as SharedSelect } from "@personalhub/ui";
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient, SportsCalendarDayDto } from "@personalhub/api-client";

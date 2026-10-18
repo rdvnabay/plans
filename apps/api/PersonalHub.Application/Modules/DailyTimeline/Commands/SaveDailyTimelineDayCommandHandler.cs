@@ -1,12 +1,14 @@
-using System.Globalization;
+using PersonalHub.Application.Exceptions;
+using PersonalHub.Application.Modules.DailyTimeline.Queries;
+using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
-using PersonalHub.Application.Modules.DailyTimeline.Queries;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Commands;
 
 public sealed class SaveDailyTimelineDayCommandHandler(
     IDailyTimelineRepository repository,
+    IRecurringPlanRepository recurringPlans,
     TimeProvider timeProvider)
 {
     public async Task<DailyTimelineDayDto> HandleAsync(
@@ -16,44 +18,32 @@ public sealed class SaveDailyTimelineDayCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var existing = await repository.GetAsync(userId, date, cancellationToken);
+        if (request.ExpectedVersion is { } expected && (existing?.Version ?? 0) != expected)
+            throw new ConflictException("Gün başka bir cihazda değişti.");
         var activities = request.Activities.Select(ToEntity).ToList();
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var wake = PlanContentMapper.ParseTime(request.WakeTime);
+        var sleep = PlanContentMapper.ParseTime(request.SleepTime);
         var isNew = existing is null;
-        var day = existing ?? DailyTimelineDay.Create(
-            userId,
-            date,
-            ParseTime(request.WakeTime),
-            ParseTime(request.SleepTime),
-            activities,
-            timeProvider.GetUtcNow().UtcDateTime);
+        var day = existing ?? DailyTimelineDay.Create(userId, date, wake, sleep, activities, now);
 
-        if (existing is not null)
-        {
-            day.Replace(
-                ParseTime(request.WakeTime),
-                ParseTime(request.SleepTime),
-                activities,
-                timeProvider.GetUtcNow().UtcDateTime);
-        }
+        if (existing is not null) day.Replace(wake, sleep, activities, now);
+        if (request.HandledRecurringPlanIds is { Count: > 0 } handled) day.MarkRecurringHandled(handled);
 
         await repository.SaveAsync(day, isNew, cancellationToken);
-        return GetDailyTimelineDayQueryHandler.ToDto(day);
+        var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        return GetDailyTimelineDayQueryHandler.ToDto(date, day, rules)!;
     }
 
     private static DailyTimelineActivity ToEntity(DailyTimelineActivityRequest request) => DailyTimelineActivity.Create(
         request.Id,
-        request.Title,
-        Enum.Parse<DailyTimelineActivityType>(request.Type, ignoreCase: true),
-        ParseTime(request.Start),
-        ParseTime(request.End),
-        request.Note,
-        request.LinkedBookId,
-        request.LinkedBookTitle,
-        request.SourceRecordId,
-        request.SourceModuleKey,
-        string.Equals(request.Status, "completed", StringComparison.OrdinalIgnoreCase)
-            ? DailyTimelineActivityStatus.Completed
-            : DailyTimelineActivityStatus.Planned,
-        request.PagesRead);
+        PlanContentMapper.ToContent(request),
+        ParseStatus(request.Status),
+        request.PagesRead,
+        request.RecurringPlanId);
 
-    private static TimeOnly ParseTime(string value) => TimeOnly.ParseExact(value, "HH:mm", CultureInfo.InvariantCulture);
+    internal static DailyTimelineActivityStatus ParseStatus(string? status) =>
+        string.Equals(status, "completed", StringComparison.OrdinalIgnoreCase)
+            ? DailyTimelineActivityStatus.Completed
+            : DailyTimelineActivityStatus.Planned;
 }

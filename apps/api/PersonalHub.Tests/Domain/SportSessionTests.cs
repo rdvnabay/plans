@@ -5,7 +5,7 @@ namespace PersonalHub.Tests.Domain;
 public sealed class SportSessionTests
 {
     [Fact]
-    public void Record_TrimsUserAndWorkoutFields()
+    public void RecordTrimsUserAndWorkoutFields()
     {
         var session = SportSession.Record("user-1", "  Koşu  ", 30, 5, 250, "  tempo  ", DateTime.UtcNow);
 
@@ -20,14 +20,14 @@ public sealed class SportSessionTests
     [InlineData("user-1", "Koşu", 0, null, null)]
     [InlineData("user-1", "Koşu", 30, -1.0, null)]
     [InlineData("user-1", "Koşu", 30, null, -1)]
-    public void Record_RejectsInvalidWorkout(string? userId, string branch, int duration, double? distance, int? calories)
+    public void RecordRejectsInvalidWorkout(string? userId, string branch, int duration, double? distance, int? calories)
     {
         Assert.ThrowsAny<ArgumentException>(() => SportSession.Record(
             userId!, branch, duration, distance, calories, null, DateTime.UtcNow));
     }
 
     [Fact]
-    public void UpdateDetails_RejectsNegativeDistanceAndKeepsExistingValues()
+    public void UpdateDetailsRejectsNegativeDistanceAndKeepsExistingValues()
     {
         var session = SportSession.Record("user-1", "Koşu", 30, 5, 250, null, DateTime.UtcNow);
 

@@ -12,6 +12,7 @@ using PersonalHub.Application.Modules.Goals;
 using PersonalHub.Application.Modules.UserPreferences;
 using PersonalHub.Application.Modules.UserModules;
 using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 
@@ -42,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IQuranReadingProgressRepository, SqlQuranReadingProgressRepository>();
         services.AddScoped<ITechRepository, SqlTechRepository>();
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
+        services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
         services.AddScoped<IBudgetRepository, SqlBudgetRepository>();
 

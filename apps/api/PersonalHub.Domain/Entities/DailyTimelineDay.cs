@@ -4,6 +4,9 @@ namespace PersonalHub.Domain.Entities;
 
 public sealed class DailyTimelineDay
 {
+    public static readonly TimeOnly DefaultWakeTime = new(7, 0);
+    public static readonly TimeOnly DefaultSleepTime = new(23, 0);
+
     private DailyTimelineDay() { }
 
     public Guid Id { get; private set; }
@@ -12,7 +15,14 @@ public sealed class DailyTimelineDay
     public TimeOnly WakeTime { get; private set; }
     public TimeOnly SleepTime { get; private set; }
     public DateTime UpdatedAt { get; private set; }
+    /// <summary>Her kayıtta artar; istemciler çakışmayı bununla anlar (iyimser eşzamanlılık).</summary>
+    public int Version { get; private set; }
     public List<DailyTimelineActivity> Activities { get; private set; } = [];
+
+    /// <summary>
+    /// Bu gün için işlenmiş (tamamlanmış, düzenlenmiş ya da silinmiş) tekrar kuralları; bu güne yeniden eklenmezler.
+    /// </summary>
+    public List<Guid> HandledRecurringPlanIds { get; private set; } = [];
 
     public static DailyTimelineDay Create(
         string userId,
@@ -35,6 +45,9 @@ public sealed class DailyTimelineDay
         return day;
     }
 
+    public static DailyTimelineDay CreateEmpty(string userId, DateOnly date, DateTime updatedAt) =>
+        Create(userId, date, DefaultWakeTime, DefaultSleepTime, [], updatedAt);
+
     public void Replace(
         TimeOnly wakeTime,
         TimeOnly sleepTime,
@@ -56,11 +69,42 @@ public sealed class DailyTimelineDay
         }
 
         foreach (var activity in incoming.Values)
-        {
-            activity.AttachTo(Id);
-            Activities.Add(activity);
-        }
+            AddActivity(activity, updatedAt);
+
+        MarkRecurringHandled(Activities.Where(activity => activity.RecurringPlanId.HasValue).Select(activity => activity.RecurringPlanId!.Value));
     }
+
+    public void AddActivity(DailyTimelineActivity activity, DateTime updatedAt)
+    {
+        ArgumentNullException.ThrowIfNull(activity);
+        if (Activities.Any(existing => existing.Id == activity.Id))
+            throw new ArgumentException("Activity ID already exists in this day.", nameof(activity));
+        activity.AttachTo(Id);
+        Activities.Add(activity);
+        if (activity.RecurringPlanId.HasValue) MarkRecurringHandled([activity.RecurringPlanId.Value]);
+        UpdatedAt = updatedAt;
+    }
+
+    public bool RemoveActivity(Guid activityId, DateTime updatedAt)
+    {
+        var activity = Activities.FirstOrDefault(existing => existing.Id == activityId);
+        if (activity is null) return false;
+        Activities.Remove(activity);
+        UpdatedAt = updatedAt;
+        return true;
+    }
+
+    public void MarkRecurringHandled(IEnumerable<Guid> recurringPlanIds)
+    {
+        var next = HandledRecurringPlanIds.Union(recurringPlanIds).ToList();
+        // Yeni liste ataması, EF'nin değer dönüştürülmüş koleksiyon değişikliğini kesin algılaması içindir.
+        if (next.Count != HandledRecurringPlanIds.Count) HandledRecurringPlanIds = next;
+    }
+
+    /// <summary>Kalıcılık katmanı her kayıttan önce çağırır.</summary>
+    public void IncrementVersion() => Version++;
+
+    public bool IsRecurringHandled(Guid recurringPlanId) => HandledRecurringPlanIds.Contains(recurringPlanId);
 }
 
 public sealed class DailyTimelineActivity
@@ -71,66 +115,91 @@ public sealed class DailyTimelineActivity
     public Guid DayId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public DailyTimelineActivityType Type { get; private set; }
-    public TimeOnly Start { get; private set; }
-    public TimeOnly End { get; private set; }
+    /// <summary>Saatli planlarda dolu; "gün içinde" planlarında boş.</summary>
+    public TimeOnly? Start { get; private set; }
+    public TimeOnly? End { get; private set; }
     public string? Note { get; private set; }
     public Guid? LinkedBookId { get; private set; }
     public string? LinkedBookTitle { get; private set; }
     public string? SourceRecordId { get; private set; }
     public string? SourceModuleKey { get; private set; }
+    /// <summary>Bağlı kaydın adı (ör. ders, dil); kayıt silinse de plan okunabilir kalsın diye saklanır.</summary>
+    public string? SourceLabel { get; private set; }
+    public string? ExamType { get; private set; }
+    public PlanTargetUnit? TargetUnit { get; private set; }
+    public int? TargetValue { get; private set; }
+    /// <summary>Gösterilen kategori (ör. "Kitaplar", "Genel").</summary>
+    public string? Category { get; private set; }
     public DailyTimelineActivityStatus Status { get; private set; }
     public int? PagesRead { get; private set; }
+    /// <summary>Tekrarlayan bir kuraldan geliyorsa kuralın kimliği.</summary>
+    public Guid? RecurringPlanId { get; private set; }
+
+    public PlanContent Content => new(
+        Title, Type, Start, End, Note, LinkedBookId, LinkedBookTitle, SourceRecordId, SourceModuleKey,
+        SourceLabel, ExamType, TargetUnit, TargetValue, Category);
 
     public static DailyTimelineActivity Create(
         Guid id,
-        string title,
-        DailyTimelineActivityType type,
-        TimeOnly start,
-        TimeOnly end,
-        string? note,
-        Guid? linkedBookId,
-        string? linkedBookTitle,
-        string? sourceRecordId,
-        string? sourceModuleKey,
-        DailyTimelineActivityStatus status,
-        int? pagesRead)
+        PlanContent content,
+        DailyTimelineActivityStatus status = DailyTimelineActivityStatus.Planned,
+        int? pagesRead = null,
+        Guid? recurringPlanId = null)
     {
         if (id == Guid.Empty) throw new ArgumentException("Activity ID is required.", nameof(id));
-        ArgumentException.ThrowIfNullOrWhiteSpace(title);
-        if (!Enum.IsDefined(type)) throw new ArgumentOutOfRangeException(nameof(type));
+        ArgumentNullException.ThrowIfNull(content);
         if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+        if (pagesRead is < 0) throw new ArgumentOutOfRangeException(nameof(pagesRead));
 
-        return new DailyTimelineActivity
-        {
-            Id = id,
-            Title = title.Trim(),
-            Type = type,
-            Start = start,
-            End = end,
-            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
-            LinkedBookId = linkedBookId,
-            LinkedBookTitle = string.IsNullOrWhiteSpace(linkedBookTitle) ? null : linkedBookTitle.Trim(),
-            SourceRecordId = string.IsNullOrWhiteSpace(sourceRecordId) ? null : sourceRecordId.Trim(),
-            SourceModuleKey = string.IsNullOrWhiteSpace(sourceModuleKey) ? null : sourceModuleKey.Trim(),
-            Status = status,
-            PagesRead = pagesRead
-        };
+        var activity = new DailyTimelineActivity { Id = id, Status = status, PagesRead = pagesRead, RecurringPlanId = recurringPlanId };
+        activity.Apply(content.Normalize());
+        return activity;
     }
 
     internal void AttachTo(Guid dayId) => DayId = dayId;
 
     internal void ReplaceWith(DailyTimelineActivity activity)
     {
-        Title = activity.Title;
-        Type = activity.Type;
-        Start = activity.Start;
-        End = activity.End;
-        Note = activity.Note;
-        LinkedBookId = activity.LinkedBookId;
-        LinkedBookTitle = activity.LinkedBookTitle;
-        SourceRecordId = activity.SourceRecordId;
-        SourceModuleKey = activity.SourceModuleKey;
+        Apply(activity.Content);
         Status = activity.Status;
         PagesRead = activity.PagesRead;
+        RecurringPlanId = activity.RecurringPlanId;
+    }
+
+    /// <summary>İçeriği ve durumu değiştirir; tekrar bağlantısı korunur.</summary>
+    public void Update(PlanContent content, DailyTimelineActivityStatus status, int? pagesRead)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+        if (pagesRead is < 0) throw new ArgumentOutOfRangeException(nameof(pagesRead));
+        Apply(content.Normalize());
+        Status = status;
+        PagesRead = pagesRead;
+    }
+
+    /// <summary>Etkinliği başka bir tekrar kuralına bağlar ya da (null ile) tekil plana çevirir.</summary>
+    public void LinkToRecurringPlan(Guid? recurringPlanId, PlanContent content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        Apply(content.Normalize());
+        RecurringPlanId = recurringPlanId;
+    }
+
+    private void Apply(PlanContent content)
+    {
+        Title = content.Title;
+        Type = content.Type;
+        Start = content.Start;
+        End = content.End;
+        Note = content.Note;
+        LinkedBookId = content.LinkedBookId;
+        LinkedBookTitle = content.LinkedBookTitle;
+        SourceRecordId = content.SourceRecordId;
+        SourceModuleKey = content.SourceModuleKey;
+        SourceLabel = content.SourceLabel;
+        ExamType = content.ExamType;
+        TargetUnit = content.TargetUnit;
+        TargetValue = content.TargetValue;
+        Category = content.Category;
     }
 }

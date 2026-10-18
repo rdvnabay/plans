@@ -32,6 +32,8 @@ import {
   Dumbbell,
   Moon,
   Code2,
+  Footprints,
+  Scale,
 } from "lucide-react";
 import { apiClient } from "@personalhub/api-client";
 import { useModulePreferences } from "../../shared/ModulePreferencesContext";
@@ -46,6 +48,7 @@ const MODULE_ICONS: Record<string, React.ElementType> = {
   sports: Dumbbell,
   islam: Moon,
   tech: Code2,
+  health: Footprints,
 };
 
 function fmt(minutes: number): string {
@@ -53,6 +56,12 @@ function fmt(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return m > 0 ? `${h}s ${m}dk` : `${h}s`;
+}
+
+function localDateKey(daysAgo = 0): string {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
@@ -111,7 +120,13 @@ function PieTooltip({ active, payload }: { active?: boolean; payload?: { name: s
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export function DashboardPage() {
-  const { catalog, enabledKeys } = useModulePreferences();
+  const { enabledKeys } = useModulePreferences();
+  const { data: healthData } = useQuery({
+    queryKey: ["health-summary", "dashboard"],
+    queryFn: () => apiClient.getHealthSummary(localDateKey(29), localDateKey()).then(r => r.data),
+    enabled: enabledKeys.has("health"),
+    staleTime: 60_000,
+  });
   const { data, isLoading, isError } = useQuery({
     queryKey: ["dashboard-summary"],
     queryFn: () => apiClient.getDashboardSummary().then((r) => r.data),
@@ -170,17 +185,7 @@ export function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4">
-          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Modüller</p>
-          <nav aria-label="Modüllere hızlı erişim" className="mt-2 space-y-1">
-            {catalog.filter(module => !module.isCore && enabledKeys.has(module.key)).map(module => {
-              const Icon = MODULE_ICONS[module.key] ?? Layers;
-              return <NavLink key={module.key} to={module.route} className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs text-zinc-400 transition-colors hover:bg-zinc-800/70 hover:text-zinc-100"><Icon className="h-4 w-4" />{module.name}</NavLink>;
-            })}
-          </nav>
-        </aside>
-        <section aria-label="Genel bakış panosu" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
+      <section aria-label="Genel bakış panosu" className="min-h-0 min-w-0 flex-1 space-y-5 xl:overflow-y-auto">
 
       {/* ── Stat Kartları ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -213,6 +218,13 @@ export function DashboardPage() {
           accent="text-amber-400"
         />
       </div>
+
+      {enabledKeys.has("health") && <NavLink to="/health" className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 transition-colors hover:border-emerald-500/30 sm:grid-cols-4">
+        <div className="flex items-center gap-2"><Footprints className="h-4 w-4 text-emerald-300"/><div><p className="text-[11px] text-zinc-500">Bugünkü adım</p><p className="text-sm font-semibold text-white">{(healthData?.steps.find(entry => entry.date.slice(0, 10) === localDateKey())?.steps ?? 0).toLocaleString("tr-TR")}</p></div></div>
+        <div><p className="text-[11px] text-zinc-500">Adım hedefi</p><p className="text-sm font-semibold text-white">{(healthData?.stepGoal ?? 8000).toLocaleString("tr-TR")}</p></div>
+        <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-violet-300"/><div><p className="text-[11px] text-zinc-500">Son kilo ölçümü</p><p className="text-sm font-semibold text-white">{healthData?.weights[0] ? `${healthData.weights[0].weightKg.toLocaleString("tr-TR")} kg` : "Henüz yok"}</p></div></div>
+        <p className="self-center text-right text-xs font-medium text-emerald-300">Sağlık özetine git →</p>
+      </NavLink>}
 
       {/* ── Orta Satır: Yaşam Dengesi + Son 7 Gün ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -380,8 +392,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-        </section>
-      </div>
+      </section>
     </div>
   );
 }

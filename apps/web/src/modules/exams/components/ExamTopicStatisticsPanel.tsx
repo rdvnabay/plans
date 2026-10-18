@@ -94,13 +94,13 @@ export const ExamTopicStatisticsPanel: React.FC<Props> = ({ topic, subjectName, 
 
   return (
     <section aria-labelledby="topic-statistics-title" className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/70 shadow-sm shadow-black/10">
-        <header className="flex items-start justify-between gap-4 border-b border-zinc-800 bg-zinc-900/30 px-4 py-3 sm:px-5">
+        <header className="flex items-start justify-between gap-4 border-b border-indigo-400/20 bg-gradient-to-r from-indigo-500/15 via-indigo-500/[0.07] to-transparent px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-zinc-300"><BarChart3 className="h-4 w-4" /></div>
+            <div className="rounded-lg border border-indigo-300/20 bg-indigo-400/10 p-2 text-indigo-200"><BarChart3 className="h-4 w-4" /></div>
             <div className="min-w-0">
-              <p className="text-[10px] font-medium text-zinc-500">{examType.toUpperCase()} <span className="mx-1 text-zinc-700">/</span> {subjectName}</p>
-              <h2 id="topic-statistics-title" className="mt-1 truncate text-base font-semibold text-zinc-100">{topic.name}</h2>
-              <p className="mt-0.5 text-xs text-zinc-500">Konu performans özeti</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-indigo-200/80">{examType.toUpperCase()} <span className="mx-1 text-indigo-200/40">/</span> {subjectName}</p>
+              <h2 id="topic-statistics-title" className="mt-1 truncate text-base font-semibold text-indigo-100">{topic.name}</h2>
+              <p className="mt-0.5 text-xs text-indigo-100/60">Konu performans özeti</p>
             </div>
           </div>
         </header>

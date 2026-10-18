@@ -18,7 +18,9 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
             var topicName = result.TopicName;
             if (!string.IsNullOrWhiteSpace(result.TopicId))
             {
-                var topic = subject.Topics.FirstOrDefault(item => item.Id == result.TopicId)
+                // Subjects load every user's personal topics; only shared ones and the caller's own are selectable.
+                var topic = subject.Topics.FirstOrDefault(item => item.Id == result.TopicId
+                        && (item.OwnerUserId is null || item.OwnerUserId == userId))
                     ?? throw new KeyNotFoundException($"Konu bu derse ait değil: {result.TopicId}");
                 topicName = topic.Name;
             }

@@ -1,4 +1,4 @@
-import { Input as SharedInput } from "../../../shared/ui";
+import { Input as SharedInput } from "@personalhub/ui";
 import React, { useState } from "react";
 import { X, BookPlus, Edit3, Check, Bookmark, BookOpen, CheckCircle2, PauseCircle } from "lucide-react";
 import { BookDetailDto } from "@personalhub/api-client";

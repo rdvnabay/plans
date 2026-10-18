@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { apiClient } from "@personalhub/api-client";
-import { Input } from "./ui";
+import { Input } from "@personalhub/ui";
 import { LockKeyhole, Mail, Sparkles } from "lucide-react";
 
 type AuthPageProps = {
@@ -96,7 +96,8 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                 autoComplete={isRegistering ? "new-password" : "current-password"}
                 type="password"
                 required
-                minLength={6}
+                minLength={isRegistering ? 12 : undefined}
+                pattern={isRegistering ? "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,}" : undefined}
                 value={password}
                 onChange={event => setPassword(event.target.value)}
                 className="rounded-lg border-zinc-700 bg-zinc-950 px-10 text-sm"
@@ -111,7 +112,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                 autoComplete="new-password"
                 type="password"
                 required
-                minLength={6}
+                minLength={12}
                 value={confirmPassword}
                 onChange={event => setConfirmPassword(event.target.value)}
                 className="rounded-lg border-zinc-700 bg-zinc-950 text-sm"
@@ -119,7 +120,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             </label>
           )}
 
-          {isRegistering && <p className="text-[11px] leading-relaxed text-zinc-500">Parola en az 6 karakter olmalı.</p>}
+          {isRegistering && <p className="text-[11px] leading-relaxed text-zinc-500">Parola en az 12 karakter; büyük ve küçük harf, sayı ve sembol içermeli.</p>}
           {error && <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{error}</p>}
 
           <button

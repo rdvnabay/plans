@@ -10,6 +10,9 @@ public interface ILanguageRepository
 
     Task<bool> ProfileExistsAsync(string userId, string languageCode, CancellationToken cancellationToken = default);
     Task AddProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default);
+    /// <summary>Kullanıcının o dildeki profili (izlenen; değişiklik SaveChangesAsync ile yazılır).</summary>
+    Task<LanguageProfile?> GetOwnedProfileAsync(string userId, string languageCode, CancellationToken cancellationToken = default);
+    Task DeleteProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(
         string userId,

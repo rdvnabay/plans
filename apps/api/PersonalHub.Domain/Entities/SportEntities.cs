@@ -13,6 +13,8 @@ public class SportSession
     public string? Notes { get; private set; }
     public DateTime SessionDate { get; private set; } = DateTime.UtcNow;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    /// <summary>Bu seansın karşıladığı günlük plan bloğu; yoksa plansız kayıttır.</summary>
+    public Guid? PlanBlockId { get; private set; }
 
     public static SportSession Record(
         string userId,
@@ -21,12 +23,13 @@ public class SportSession
         double? distanceKm,
         int? caloriesBurned,
         string? notes,
-        DateTime sessionDate)
+        DateTime sessionDate,
+        Guid? planBlockId = null)
     {
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A sport session must belong to a user.", nameof(userId));
 
-        var session = new SportSession { UserId = userId };
+        var session = new SportSession { UserId = userId, PlanBlockId = planBlockId };
         session.UpdateDetails(branch, durationMinutes, distanceKm, caloriesBurned, notes, sessionDate);
         return session;
     }

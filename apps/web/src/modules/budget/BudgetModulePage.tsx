@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { DateInput, Field, Input } from "../../shared/ui";
+import { DateInput, Field, Input } from "@personalhub/ui";
 
 const INCOME = 1;
 const EXPENSE = 2;

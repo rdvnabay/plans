@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { confirmWithToast } from "../../../shared/confirmWithToast";
 import { SportBranchIcon } from "./SportBranchIcon";
-import { CalendarGrid, CalendarNavigation } from "../../../shared/ui";
+import { CalendarGrid, CalendarNavigation } from "@personalhub/ui";
 
 function fmt(minutes: number): string {
   if (minutes < 60) return `${minutes} dk`;

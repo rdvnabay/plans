@@ -1,22 +1,30 @@
-﻿{
+{
   "expo": {
-    "name": "PersonalHub",
+    "name": "İvme",
     "slug": "personalhub",
     "scheme": "personalhub",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true },
+    "icon": "./assets/icon.png",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
     "android": {
       "package": "com.personalhub.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0f0f10"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#29242D"
       }
     },
     "splash": {
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0f0f10"
+      "backgroundColor": "#F8F6F2"
     },
     "ios": {
       "supportsTablet": true

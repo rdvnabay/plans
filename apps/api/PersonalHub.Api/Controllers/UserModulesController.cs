@@ -23,15 +23,8 @@ public sealed class UserModulesController(
     public async Task<IActionResult> Update([FromBody] UpdateUserModulesRequest request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(currentUser.Id, out var userId)) return Unauthorized();
-        try
-        {
-            var result = await updateModules.HandleAsync(userId, request.EnabledModuleKeys, cancellationToken);
-            return result is null ? Unauthorized() : Ok(new { data = result });
-        }
-        catch (ArgumentException exception)
-        {
-            return BadRequest(new ProblemDetails { Title = "Geçersiz modül tercihi", Detail = exception.Message, Status = StatusCodes.Status400BadRequest });
-        }
+        var result = await updateModules.HandleAsync(userId, request.EnabledModuleKeys, cancellationToken);
+        return result is null ? Unauthorized() : Ok(new { data = result });
     }
 }
 

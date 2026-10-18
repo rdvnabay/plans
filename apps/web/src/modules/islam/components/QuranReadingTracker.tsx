@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, CalendarDays, Check, LoaderCircle, Save, Trash2 } from "lucide-react";
+import { BookOpen, Check, LoaderCircle, Save, Trash2 } from "lucide-react";
 import {
   apiClient,
   ApiRequestError,
@@ -12,7 +12,7 @@ import {
   CalendarNavigation,
   DateInput,
   RangeInput,
-} from "../../../shared/ui";
+} from "@personalhub/ui";
 
 type ReadingPeriod = "daily" | "weekly" | "monthly" | "yearly";
 const PERIODS: Array<{ key: ReadingPeriod; label: string }> = [
@@ -170,16 +170,39 @@ export const QuranReadingTracker: React.FC = () => {
     queryFn: () =>
       apiClient.getQuranReadingProgress().then((response) => response.data),
   });
+  const currentDate = todayInTimeZone(preferences?.timeZoneId ?? "Europe/Istanbul");
+  const recentRange = useMemo(() => ({ from: shiftDate(currentDate, "daily", -29), to: currentDate }), [currentDate]);
+  const recentReadingQuery = useQuery({
+    queryKey: ["islam-quran-reading", "recent-days", recentRange.from, recentRange.to],
+    queryFn: () => apiClient.getQuranReading(recentRange.from, recentRange.to).then(response => response.data),
+  });
   const startPageQuery = useQuery({
     queryKey: ["islam-quran-reading-start", selectedDate],
     queryFn: () => apiClient.getQuranReadingStart(selectedDate).then((response) => response.data),
     enabled: !readingQuery.isError,
   });
   const entries = readingQuery.data ?? [];
+  const recentEntries = recentReadingQuery.data ?? [];
+  const progressLastPage = progressQuery.data?.lastPage ?? 0;
+  const currentJuzNumber = progressQuery.data?.currentJuzNumber ?? 0;
+  const currentJuzStart = currentJuzNumber > 0 ? JUZ_START_PAGES[currentJuzNumber - 1] ?? 1 : 1;
+  const currentJuzEnd = currentJuzNumber > 0 ? (JUZ_START_PAGES[currentJuzNumber] ?? TOTAL_PAGES + 1) - 1 : 0;
+  const currentJuzPages = Math.max(1, currentJuzEnd - currentJuzStart + 1);
+  const currentJuzProgress = currentJuzNumber > 0 ? Math.min(100, Math.max(0, ((progressLastPage - currentJuzStart + 1) / currentJuzPages) * 100)) : 0;
+  const overallProgress = Math.min(100, (progressLastPage / TOTAL_PAGES) * 100);
+  const averageDailyPages = recentEntries
+    .filter(entry => entry.date >= shiftDate(currentDate, "daily", -6))
+    .reduce((total, entry) => total + Math.max(0, entry.lastPage - entry.startPage), 0) / 7;
+  const estimatedDays = averageDailyPages > 0 && progressLastPage > 0
+    ? Math.ceil((TOTAL_PAGES - progressLastPage) / averageDailyPages)
+    : null;
+  const lastPageInputRef = useRef<HTMLInputElement>(null);
   const entriesByDate = useMemo(() => new Map(entries.map((entry) => [entry.date, entry])), [entries]);
   const selectedEntry = entriesByDate.get(selectedDate);
   const selectedStartPage = selectedEntry?.startPage ?? startPageQuery.data?.startPage ?? 0;
+  const minRecordablePage = Math.min(TOTAL_PAGES, Math.max(1, selectedStartPage + 1));
   const selectedPage = Number(lastPageInput || selectedEntry?.lastPage || selectedStartPage);
+  const rangePage = Math.max(minRecordablePage, selectedPage);
   const pagesRead = Math.max(0, selectedPage - selectedStartPage);
   const pagesReadInPeriod = entries.reduce((total, entry) => total + Math.max(0, entry.lastPage - entry.startPage), 0);
   const selectedCompletedJuz = JUZ_START_PAGES.filter((_, index) => {
@@ -187,26 +210,25 @@ export const QuranReadingTracker: React.FC = () => {
     const lastPageOfJuz = nextJuzStart === undefined ? TOTAL_PAGES : nextJuzStart - 1;
     return selectedPage >= lastPageOfJuz;
   }).length;
-  const selectedJuz = selectedPage > 0 ? Math.max(JUZ_START_PAGES.reduce((result, page, index) => page <= selectedPage ? index + 1 : result, 0), selectedCompletedJuz + 1) : 0;
 
   useEffect(() => {
-    const initialPage = selectedEntry?.lastPage ?? startPageQuery.data?.startPage;
-    setLastPageInput(initialPage !== undefined ? String(initialPage) : "0");
+    setLastPageInput(selectedEntry ? String(selectedEntry.lastPage) : "");
   }, [selectedDate, selectedEntry?.lastPage, startPageQuery.data?.startPage]);
 
   const saveMutation = useMutation({
-    mutationFn: () => apiClient.recordQuranReading({ date: selectedDate, lastPage: Number(lastPageInput) }),
+    mutationFn: (input?: { date?: string; lastPage?: number }) =>
+      apiClient.recordQuranReading({
+        date: input?.date ?? selectedDate,
+        lastPage: input?.lastPage ?? Number(lastPageInput),
+      }),
     onSuccess: () => {
       toast.success("Sayfa ilerlemesi kaydedildi.");
       void queryClient.invalidateQueries({ queryKey: ["islam-quran-reading"] });
       void queryClient.invalidateQueries({ queryKey: ["islam-quran-reading-start"] });
-      void queryClient.invalidateQueries({
-        queryKey: ["islam-quran-progress"],
-      });
+      void queryClient.invalidateQueries({ queryKey: ["islam-quran-progress"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "save")),
+    onError: error => toast.error(getErrorMessage(error, "save")),
   });
-
   const deleteMutation = useMutation({
     mutationFn: () => apiClient.deleteQuranReading(selectedEntry!.id),
     onSuccess: () => {
@@ -216,409 +238,80 @@ export const QuranReadingTracker: React.FC = () => {
       void queryClient.invalidateQueries({ queryKey: ["islam-quran-reading-start"] });
       void queryClient.invalidateQueries({ queryKey: ["islam-quran-progress"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "save")),
+    onError: error => toast.error(getErrorMessage(error, "save")),
   });
 
-  const header =
-    period === "daily"
-      ? formatDate(selectedDate, {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })
-      : period === "weekly"
-        ? `${formatDate(range.from, { day: "numeric", month: "short" })} – ${formatDate(range.to, { day: "numeric", month: "short", year: "numeric" })}`
-        : period === "monthly"
-          ? formatDate(selectedDate, { month: "long", year: "numeric" })
-          : selectedDate.slice(0, 4);
-
-  const renderDayButton = (
-    date: string,
-    compact = false,
-    onSelect?: () => void,
-  ) => {
+  const header = period === "daily"
+    ? formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    : period === "weekly"
+      ? `${formatDate(range.from, { day: "numeric", month: "short" })} – ${formatDate(range.to, { day: "numeric", month: "short", year: "numeric" })}`
+      : period === "monthly"
+        ? formatDate(selectedDate, { month: "long", year: "numeric" })
+        : selectedDate.slice(0, 4);
+  const renderDayButton = (date: string, compact = false, onSelect?: () => void) => {
     const entry = entriesByDate.get(date);
-    const pagesReadOnDate = entry ? Math.max(0, entry.lastPage - entry.startPage) : 0;
-    const active = date === selectedDate;
+    const pages = entry ? Math.max(0, entry.lastPage - entry.startPage) : 0;
     return (
-      <button
-        key={date}
-        type="button"
-        onClick={() => {
-          setSelectedDate(date);
-          onSelect?.();
-        }}
-        aria-pressed={active}
-        aria-label={`${formatDate(date, { weekday: "long", day: "numeric", month: "long" })}: ${entry ? `${pagesReadOnDate} sayfa okundu, son sayfa ${entry.lastPage}` : "kayıt yok"}`}
-        className={`flex ${compact ? "min-h-6 rounded-sm" : "min-h-12 rounded-lg"} flex-col items-center justify-center border px-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${active ? "border-emerald-500 bg-emerald-500/10 text-emerald-100" : entry ? "border-emerald-800/60 bg-emerald-950/40 text-emerald-200" : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700"}`}
-      >
-        <span className={compact ? "text-[10px]" : "text-xs"}>
-          {Number(date.slice(-2))}
-        </span>
-        <span className="text-[9px] opacity-80">
-          {entry ? `+${pagesReadOnDate}` : ""}
-        </span>
+      <button key={date} type="button" onClick={() => { setSelectedDate(date); onSelect?.(); }} aria-pressed={date === selectedDate}
+        aria-label={`${formatDate(date, { weekday: "long", day: "numeric", month: "long" })}: ${entry ? `${pages} sayfa okundu` : "kayıt yok"}`}
+        className={`flex ${compact ? "min-h-6 rounded-sm" : "min-h-12 rounded-lg"} flex-col items-center justify-center border px-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${date === selectedDate ? "border-emerald-500 bg-emerald-500/10 text-emerald-100" : entry ? "border-emerald-800/60 bg-emerald-950/40 text-emerald-200" : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700"}`}>
+        <span className={compact ? "text-[10px]" : "text-xs"}>{Number(date.slice(-2))}</span><span className="text-[9px] opacity-80">{entry ? `+${pages}` : ""}</span>
       </button>
     );
   };
 
-  const renderReadingDetails = () => {
-    const selectedProgress = Math.min(100, (selectedPage / TOTAL_PAGES) * 100);
-    const startProgress = Math.min(100, (selectedStartPage / TOTAL_PAGES) * 100);
-    const readingTrackStyle = {
-      "--range-session": "#10b981",
-      "--reading-track": `linear-gradient(to right, var(--range-read) 0%, var(--range-read) ${startProgress}%, var(--range-session) ${startProgress}%, var(--range-session) ${selectedProgress}%, var(--range-unread) ${selectedProgress}%, var(--range-unread) 100%)`,
-    } as React.CSSProperties;
-    return (
-    <section
-      aria-label="Seçilen günün Kur’an sayfa ilerlemesi"
-      className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40"
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3 sm:px-5">
+  return (
+    <section aria-labelledby="quran-reading-title" className="space-y-4 rounded-2xl border border-emerald-900/30 bg-zinc-900/80 p-3 sm:p-4">
+      <header className="flex flex-col gap-3 border-b border-zinc-800 pb-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex items-center gap-3"><span className="rounded-xl border border-emerald-900/50 bg-emerald-950/40 p-2.5 text-emerald-300"><BookOpen className="h-5 w-5"/></span><div><h3 id="quran-reading-title" className="text-base font-semibold text-white">Kur’an Hatim Takibi</h3><p className="mt-0.5 text-xs text-zinc-500">Okuma ilerlemenizi, cüzlerinizi ve hatim sürecinizi takip edin.</p></div></div>
+        <div className="flex flex-wrap items-center gap-2"><div role="group" aria-label="Takvim dönemi" className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-1">{PERIODS.map(item => <button key={item.key} type="button" onClick={() => setPeriod(item.key)} aria-pressed={period === item.key} className={`min-h-9 rounded-md px-2.5 text-[11px] ${period === item.key ? "bg-emerald-900/60 font-semibold text-emerald-200" : "text-zinc-400 hover:text-white"}`}>{item.label}</button>)}</div><CalendarNavigation accent="emerald" title={header} onPrevious={() => setSelectedDate(date => shiftDate(date, period, -1))} onNext={() => setSelectedDate(date => shiftDate(date, period, 1))}><DateInput aria-label="Takip tarihi" value={selectedDate} onChange={event => event.target.value && setSelectedDate(event.target.value)} controlSize="sm" className="h-8 w-8 cursor-pointer rounded-md border-0 bg-transparent p-0 opacity-70"/></CalendarNavigation></div>
+      </header>
+      <div className="grid min-w-0 gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(19rem,0.85fr)]">
         <div className="min-w-0">
-          <h4 className="text-base font-semibold capitalize text-zinc-100">
-            {formatDate(selectedDate, {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </h4>
-          <p className="mt-0.5 text-sm text-zinc-500">Günlük okuma kaydı</p>
+          <section aria-label="Okuma takvimi" className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3"><div><h4 className="text-sm font-semibold text-zinc-100">Takvim</h4><p className="mt-1 text-[10px] text-zinc-500">Bir güne dokunarak o günün ilerlemesini açın.</p></div>{period === "monthly" && <span className="text-xs text-zinc-400">{entries.length} gün · {pagesReadInPeriod} sayfa</span>}</div>
+            {readingQuery.isError ? <div role="alert" className="rounded-lg border border-rose-900/60 bg-rose-950/20 p-4 text-center text-xs text-rose-300">{getErrorMessage(readingQuery.error, "read")}<button type="button" onClick={() => void readingQuery.refetch()} className="ml-3 underline">Yeniden dene</button></div> : readingQuery.isLoading ? <div role="status" className="flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-500"><LoaderCircle className="h-4 w-4 animate-spin"/>Takvim yükleniyor…</div> : period === "yearly" ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{MONTHS.map((month, monthIndex) => <div key={month} className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-2"><h5 className="mb-1 text-xs font-semibold text-zinc-300">{month}</h5><div className="mb-1 grid grid-cols-7 gap-0.5">{WEEKDAYS.map(day => <span key={day} className="text-center text-[8px] text-zinc-600">{day.slice(0, 1)}</span>)}</div><div className="grid grid-cols-7 gap-0.5">{daysForMonth(Number(selectedDate.slice(0, 4)), monthIndex).map((date, index) => date ? renderDayButton(date, true, () => setPeriod("daily")) : <span key={`blank-${monthIndex}-${index}`}/>)}</div></div>)}</div> : period === "monthly" ? <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3"><CalendarGrid weekdays={WEEKDAYS} weekdayClassName="py-2">{daysForMonth(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)) - 1).map((date, index) => date ? renderDayButton(date) : <span key={`blank-${index}`}/>)}</CalendarGrid><div className="mt-3 flex items-center gap-2 border-t border-zinc-800 pt-3 text-[10px] text-zinc-500"><i className="h-2 w-2 rounded-full bg-emerald-500"/>Sayfa ilerlemesi kaydedilen gün</div></div> : <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3"><div className="mb-2 grid grid-cols-7 gap-1">{WEEKDAYS.map(day => <span key={day} className="py-1 text-center text-[10px] text-zinc-500">{day}</span>)}</div><div className="grid grid-cols-7 gap-1">{Array.from({ length: 7 }, (_, index) => renderDayButton(shiftDate(selectedDate, "daily", period === "daily" ? index - 3 : index - 6)))}</div></div>}
+          </section>
         </div>
-      </div>
-      {readingQuery.isError ? (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-900/50 bg-red-950/20 p-4 text-center text-sm text-red-300"
-        >
-          <p>{getErrorMessage(readingQuery.error, "read")}</p>
-          <button
-            type="button"
-            onClick={() => void readingQuery.refetch()}
-            className="mt-3 min-h-10 w-full rounded-md border border-red-800/60 px-3"
-          >
-            Yeniden dene
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-5 p-4 sm:p-5">
-          <section aria-labelledby="quran-page-range-title" className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h5 id="quran-page-range-title" className="text-sm font-semibold text-zinc-200">Okuma aralığı</h5>
-                <p className="mt-1 text-sm text-zinc-500">Başlangıç sayfası önceki kayıttan alınır.</p>
-              </div>
-              <label className="flex items-center gap-2 text-sm text-zinc-500" htmlFor="quran-last-page">
-                <span>Son sayfa</span>
-                <input
-                  id="quran-last-page"
-                  type="number"
-                  min={selectedStartPage}
-                  max={TOTAL_PAGES}
-                  inputMode="numeric"
-                  value={lastPageInput}
-                  onChange={(event) => setLastPageInput(String(Math.min(TOTAL_PAGES, Math.max(selectedStartPage, Number(event.target.value) || selectedStartPage))))}
-                  className="h-10 w-24 rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-base font-semibold tabular-nums text-zinc-100 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-700/30"
-                />
-              </label>
-            </div>
-            <div className="mt-5 space-y-2">
-              <RangeInput
-                aria-label="Okunan son sayfa"
-                aria-valuetext={`Sayfa ${selectedPage}; bu aralıkta ${pagesRead} sayfa okundu`}
-                min={0}
-                max={TOTAL_PAGES}
-                step={1}
-                value={selectedPage}
-                disabled={startPageQuery.isLoading || selectedStartPage >= TOTAL_PAGES}
-                onChange={(event) => setLastPageInput(String(Math.max(selectedStartPage, Number(event.target.value))))}
-                accent="emerald"
-                className="reading-progress-range"
-                style={readingTrackStyle}
-              />
-              <div className="flex justify-between text-xs tabular-nums text-zinc-500">
-                <span>0</span><span>{TOTAL_PAGES}</span>
-              </div>
-            </div>
-            <div className="mt-4 grid grid-cols-2 divide-x divide-zinc-800 border-t border-zinc-800 pt-3">
-              <div className="pr-3">
-                <p className="text-sm text-zinc-500">Başlangıç</p>
-                <p className="mt-1 text-base font-semibold tabular-nums text-zinc-200">{selectedStartPage}</p>
-              </div>
-              <div className="pl-3 text-right">
-                <p className="text-sm text-zinc-500">Bu kayıtta okunan</p>
-                <p className="mt-1 text-base font-semibold tabular-nums text-zinc-200">{pagesRead} sayfa <span className="text-sm font-normal text-zinc-500">· {Math.round(selectedProgress)}%</span></p>
+        <aside className="flex min-w-0 flex-col gap-4">
+          <section aria-label="Hatim genel ilerlemesi" className="order-first flex flex-col items-center gap-5 rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950 p-5 sm:flex-row sm:gap-7 sm:p-6">
+            <svg className="h-36 w-36 shrink-0" viewBox="0 0 140 140" role="img" aria-label={`Hatmin yüzde ${Math.round(overallProgress)}'i tamamlandı`}>
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#27272a" strokeWidth="13"/>
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#059669" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${overallProgress * 3.393} 339.3`} transform="rotate(-90 70 70)" className="transition-all duration-500"/>
+              <text x="70" y="75" textAnchor="middle" fontFamily="inherit" fontSize="26" fontWeight="800" fill="#f4f4f5">%{Math.round(overallProgress)}</text>
+              <text x="70" y="94" textAnchor="middle" fontFamily="inherit" fontSize="10" fontWeight="600" fill="#a1a1aa">tamamlandı</text>
+            </svg>
+            <div className="min-w-0 flex-1 text-center sm:text-left">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">Genel durum</p>
+              <h4 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">{progressQuery.data?.completedJuzNumbers.length ?? 0} / 30 cüz <span className="text-base font-medium text-zinc-400">tamamlandı</span></h4>
+              <p className="mt-1 text-xs text-zinc-500">{progressQuery.data?.currentKhatmNumber ?? 1}. hatim · {progressQuery.data?.completedKhatms ?? 0} hatim tamamlandı</p>
+              <div className="mt-5 grid w-full grid-cols-2 gap-3 border-t border-zinc-800 pt-4">
+                <div><p className="text-[10px] text-zinc-500">Bu hatimde</p><p className="mt-1 text-sm font-semibold tabular-nums text-zinc-100">{progressLastPage} / {TOTAL_PAGES} sayfa</p></div>
+                <div><p className="text-[10px] text-zinc-500">Tahmini bitiş</p><p className="mt-1 text-sm font-semibold text-zinc-100">{estimatedDays !== null ? `${estimatedDays} gün` : "—"}</p></div>
               </div>
             </div>
           </section>
-          {startPageQuery.isError && <p role="alert" className="text-xs text-red-300">Önceki sayfa ilerlemesi alınamadı. {getErrorMessage(startPageQuery.error, "read")}</p>}
-          <div className="flex items-center justify-between gap-3">
-            {selectedEntry ? (
-              <button type="button" aria-label="Günlük kaydı sil" disabled={deleteMutation.isPending} onClick={() => deleteMutation.mutate()} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm text-zinc-500 transition hover:bg-zinc-900 hover:text-red-300 disabled:opacity-50"><Trash2 className="h-4 w-4" />Kaydı sil</button>
-            ) : <span />}
-            <button
-              type="button"
-              disabled={saveMutation.isPending || startPageQuery.isLoading || startPageQuery.isError || !Number.isInteger(Number(lastPageInput)) || Number(lastPageInput) <= selectedStartPage || Number(lastPageInput) > TOTAL_PAGES}
-              onClick={() => saveMutation.mutate()}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saveMutation.isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              Kaydet
-            </button>
-          </div>
-          <div className="grid gap-4 border-t border-zinc-800 pt-4 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <h5 className="font-semibold text-zinc-200">Hatim</h5>
-                <span className="tabular-nums text-zinc-500">{selectedPage} / {TOTAL_PAGES}</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-label="Hatim ilerlemesi" aria-valuemin={0} aria-valuemax={TOTAL_PAGES} aria-valuenow={Math.min(selectedPage, TOTAL_PAGES)}>
-                <div className="h-full rounded-full bg-emerald-600 transition-[width]" style={{ width: `${Math.min(100, (selectedPage / TOTAL_PAGES) * 100)}%` }} />
-              </div>
-              <p className="text-sm text-zinc-500">{selectedCompletedJuz} / 30 cüz tamamlandı</p>
+          <section aria-label="Cüz haritası" className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5"><div className="mb-4"><p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Cüz haritası</p><h4 className="mt-1 text-lg font-bold text-white">30 cüzde yolculuğun</h4></div>{progressQuery.isError ? <p role="alert" className="rounded-lg border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-300">Hatim ilerlemesi alınamadı. {getErrorMessage(progressQuery.error, "read")}</p> : <div className="grid grid-cols-5 gap-2 sm:grid-cols-6 lg:grid-cols-10">{Array.from({ length: 30 }, (_, index) => { const juz = index + 1; const completed = progressQuery.data?.completedJuzNumbers.includes(juz) ?? juz <= selectedCompletedJuz; const active = !completed && currentJuzNumber === juz && progressLastPage > 0; return <div key={juz} role="img" aria-label={`${juz}. cüz ${completed ? "tamamlandı" : active ? "devam ediyor" : "kalan"}`} className={`relative flex aspect-square min-h-10 items-center justify-center rounded-xl border text-sm font-bold ${completed ? "border-emerald-800 bg-emerald-800/70 text-emerald-50" : active ? "border-amber-500 bg-amber-400/10 text-amber-100" : "border-zinc-800 bg-zinc-950/70 text-zinc-500"}`}>{completed ? <Check className="h-4 w-4"/> : juz}</div>; })}</div>}</section>
+          <section className="rounded-2xl border border-amber-600/40 bg-zinc-900/80 p-4 shadow-sm sm:p-5">
+            <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">Şu an okuduğun</p><h4 className="mt-1 text-2xl font-bold text-white">{currentJuzNumber > 0 ? `${currentJuzNumber}. Cüz` : "Okumaya başla"}</h4></div><span lang="ar" dir="rtl" className="text-2xl text-amber-300">{currentJuzNumber > 0 ? `الجزء ${new Intl.NumberFormat("ar-EG").format(currentJuzNumber)}` : "القرآن الكريم"}</span></div>
+            <p className="mt-2 text-xs text-zinc-400">{currentJuzNumber > 0 ? `Sayfa ${currentJuzStart} – ${currentJuzEnd}` : "İlk sayfa ilerlemenizi kaydedin."}</p>
+            <div className="mt-5 flex justify-between text-xs font-medium"><span className="text-zinc-300">{currentJuzNumber > 0 ? `${Math.max(0, Math.min(currentJuzPages, progressLastPage - currentJuzStart + 1))} / ${currentJuzPages} sayfa` : "0 / 20 sayfa"}</span><span className="text-amber-200">%{Math.round(currentJuzProgress)}</span></div>
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-amber-400 transition-[width]" style={{ width: `${currentJuzProgress}%` }}/></div>
+            <div className="mt-5 border-t border-zinc-800 pt-4">
+              <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">İlerleme kaydı</p><p className="mt-1 text-xs font-medium capitalize text-zinc-200">{formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long" })}</p></div><BookOpen className="h-4 w-4 shrink-0 text-emerald-300"/></div>
+              {readingQuery.isError ? <div role="alert" className="mt-3 rounded-lg border border-rose-900/50 bg-rose-950/20 p-3 text-xs text-rose-300"><p>{getErrorMessage(readingQuery.error, "read")}</p><button type="button" onClick={() => void readingQuery.refetch()} className="mt-2 underline">Yeniden dene</button></div> : <>
+                <p className="mt-3 text-[11px] text-zinc-500">{selectedStartPage === 0 ? "Okumaya 1. sayfadan başlanır." : `Okumaya ${selectedStartPage + 1}. sayfadan devam edilir.`}</p>
+                <label className="mt-3 block text-xs font-medium text-zinc-300" htmlFor="quran-last-page">Son okunan sayfa</label>
+                <div className="mt-1.5 flex items-center gap-2"><input ref={lastPageInputRef} id="quran-last-page" type="number" min={minRecordablePage} max={TOTAL_PAGES} placeholder={`${minRecordablePage}–${TOTAL_PAGES}`} inputMode="numeric" value={lastPageInput} onChange={event => { const value = event.target.value; setLastPageInput(value === "" ? "" : String(Math.min(TOTAL_PAGES, Math.max(minRecordablePage, Number(value))))); }} className="h-11 min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-base font-semibold tabular-nums text-zinc-100 outline-none focus:border-emerald-600"/><span className="text-xs text-zinc-500">/ {TOTAL_PAGES}</span></div>
+                <RangeInput aria-label="Okunan son sayfa" aria-valuetext={`Son okunan sayfa ${rangePage}; bu kayıtta ${pagesRead} sayfa`} min={minRecordablePage} max={TOTAL_PAGES} step={1} value={rangePage} disabled={startPageQuery.isLoading || minRecordablePage > TOTAL_PAGES} onChange={event => setLastPageInput(String(Math.max(minRecordablePage, Number(event.target.value))))} accent="emerald" className="mt-4"/>
+                <div className="mt-2 flex justify-between text-[10px] tabular-nums text-zinc-500"><span>Başlangıç {selectedStartPage + 1}. sayfa</span><span>Bu kayıtta {pagesRead} sayfa</span></div>
+                {startPageQuery.isError && <p role="alert" className="mt-3 text-xs text-rose-300">Önceki sayfa bilgisi alınamadı. {getErrorMessage(startPageQuery.error, "read")}</p>}
+                <div className="mt-4 flex items-center justify-between gap-3">{selectedEntry ? <button type="button" aria-label="Günlük kaydı sil" disabled={deleteMutation.isPending} onClick={() => deleteMutation.mutate()} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs text-zinc-500 hover:text-rose-300 disabled:opacity-50"><Trash2 className="h-4 w-4"/>Kaydı sil</button> : <span/>}<button type="button" disabled={saveMutation.isPending || startPageQuery.isLoading || startPageQuery.isError || !lastPageInput || !Number.isInteger(Number(lastPageInput)) || Number(lastPageInput) <= selectedStartPage || Number(lastPageInput) > TOTAL_PAGES} onClick={() => saveMutation.mutate({ date: selectedDate, lastPage: Number(lastPageInput) })} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">{saveMutation.isPending ? <LoaderCircle className="h-4 w-4 animate-spin"/> : <Save className="h-4 w-4"/>}İlerlemeyi kaydet</button></div>
+              </>}
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <h5 className="font-semibold text-zinc-200">Cüz durumu</h5>
-                <span className="text-zinc-500">Tamamlananlar işaretlidir</span>
-              </div>
-              <div className="grid grid-cols-10 gap-1.5" aria-label="Tamamlanan ve kalan cüzler">
-                {Array.from({ length: 30 }, (_, index) => {
-                  const juzNumber = index + 1;
-                  const isCompleted = juzNumber <= selectedCompletedJuz;
-                  return (
-                    <div
-                      key={juzNumber}
-                      role="img"
-                      aria-label={`Cüz ${juzNumber}: ${isCompleted ? "tamamlandı" : "kalan"}`}
-                      title={`Cüz ${juzNumber}${isCompleted ? " · tamamlandı" : " · kalan"}`}
-                      className={`flex h-7 items-center justify-center rounded-md text-xs tabular-nums ${isCompleted ? "bg-emerald-900/60 font-medium text-emerald-200" : "bg-zinc-900 text-zinc-500"}`}
-                    >
-                      {isCompleted ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : juzNumber}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-  };
-
-  return (
-    <section
-      aria-labelledby="quran-reading-title"
-      className="space-y-3 rounded-2xl border border-emerald-900/30 bg-zinc-900/80 p-3"
-    >
-      <header className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="rounded-xl border border-emerald-900/50 bg-emerald-950/40 p-2.5 text-emerald-300">
-            <BookOpen className="h-5 w-5" />
-          </span>
-          <div>
-            <h3
-              id="quran-reading-title"
-              className="text-sm font-semibold text-white"
-            >
-              Kur’an Hatim Takibi
-            </h3>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              Günlük sayfa ilerlemenizi kaydedin. Cüz ve hatim durumu otomatik hesaplanır.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Kur’an okuma takvimi dönemi"
-            className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-1"
-          >
-            {PERIODS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setPeriod(item.key)}
-                aria-pressed={period === item.key}
-                className={`min-h-9 rounded-md px-2.5 text-[11px] ${period === item.key ? "bg-emerald-900/60 font-semibold text-emerald-200" : "text-zinc-400 hover:text-white"}`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <CalendarNavigation
-            accent="emerald"
-            title={header}
-            onPrevious={() =>
-              setSelectedDate((date) => shiftDate(date, period, -1))
-            }
-            onNext={() => setSelectedDate((date) => shiftDate(date, period, 1))}
-          >
-            <DateInput
-              aria-label="Takip tarihi"
-              value={selectedDate}
-              onChange={(event) =>
-                event.target.value && setSelectedDate(event.target.value)
-              }
-              controlSize="sm"
-              className="h-8 w-8 cursor-pointer rounded-md border-0 bg-transparent p-0 opacity-70"
-            />
-          </CalendarNavigation>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-          <p className="text-sm text-zinc-500">Aktif hatim</p>
-          <p className="mt-1 text-sm font-semibold text-zinc-100">
-            {progressQuery.data?.currentKhatmNumber ?? 1}. hatim
-          </p>
-        </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-          <p className="text-sm text-zinc-500">Sayfa ilerlemesi</p>
-          <p className="mt-1 text-sm font-semibold text-zinc-100">
-            {progressQuery.data?.lastPage ?? 0} / {progressQuery.data?.totalPages ?? TOTAL_PAGES} sayfa
-          </p>
-          <p className="mt-0.5 text-[10px] text-zinc-500">{progressQuery.data?.currentJuzNumber ? `${progressQuery.data.currentJuzNumber}. cüzdesiniz` : "Henüz başlanmadı"}</p>
-        </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-          <p className="text-sm text-zinc-500">Tamamlanan hatim</p>
-          <p className="mt-1 text-sm font-semibold text-zinc-100">
-            {progressQuery.data?.completedKhatms ?? 0}
-          </p>
-        </div>
-      </div>
-      {progressQuery.isError && (
-        <p role="alert" className="text-xs text-red-300">
-          Hatim ilerlemesi alınamadı:{" "}
-          {getErrorMessage(progressQuery.error, "read")}
-        </p>
-      )}
-
-      {period !== "daily" && (
-        <div className="space-y-2">
-          {readingQuery.isLoading ? (
-            <div
-              role="status"
-              className="flex min-h-20 items-center justify-center gap-2 text-xs text-zinc-500"
-            >
-              <LoaderCircle className="h-4 w-4 animate-spin" />
-              Takvim yükleniyor…
-            </div>
-          ) : period === "yearly" ? (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">
-              {MONTHS.map((month, monthIndex) => (
-                <div
-                  key={month}
-                  className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-1.5"
-                >
-                  <h4 className="mb-1 text-[10px] font-semibold text-zinc-300">
-                    {month}
-                  </h4>
-                  <div className="mb-0.5 grid grid-cols-7 gap-0.5">
-                    {WEEKDAYS.map((weekday) => (
-                      <span
-                        key={weekday}
-                        className="text-center text-[8px] text-zinc-600"
-                      >
-                        {weekday.slice(0, 1)}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-7 gap-0.5">
-                    {daysForMonth(
-                      Number(selectedDate.slice(0, 4)),
-                      monthIndex,
-                    ).map((date, index) =>
-                      date ? (
-                        renderDayButton(date, true, () => setPeriod("daily"))
-                      ) : (
-                        <span key={`blank-${monthIndex}-${index}`} />
-                      ),
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : period === "monthly" ? (
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(32rem,0.85fr)]">
-              <div className="space-y-3">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-                    <p className="text-[10px] text-zinc-500">Okuma günü</p>
-                    <p className="mt-1 text-sm font-semibold text-zinc-100">
-                      {entries.length} gün
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-                    <p className="text-[10px] text-zinc-500">Günlük ortalama</p>
-                    <p className="mt-1 text-sm font-semibold text-zinc-100">
-                      {entries.length ? Math.round(pagesReadInPeriod / entries.length) : 0} sayfa
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-                    <p className="text-[10px] text-zinc-500">Okunan sayfa</p>
-                    <p className="mt-1 text-sm font-semibold text-zinc-100">
-                      {pagesReadInPeriod} sayfa
-                    </p>
-                  </div>
-                </div>
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 sm:p-4">
-                  <CalendarGrid weekdays={WEEKDAYS} weekdayClassName="py-2">
-                    {daysForMonth(
-                      Number(selectedDate.slice(0, 4)),
-                      Number(selectedDate.slice(5, 7)) - 1,
-                    ).map((date, index) =>
-                      date ? (
-                        renderDayButton(date)
-                      ) : (
-                        <span key={`blank-${index}`} />
-                      ),
-                    )}
-                  </CalendarGrid>
-                  <div className="mt-3 flex items-center gap-2 border-t border-zinc-800 pt-3 text-[10px] text-zinc-500">
-                    <i className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-                    Sayfa ilerlemesi kaydedilen gün
-                  </div>
-                </div>
-              </div>
-              <div className="xl:sticky xl:top-4 xl:self-start">
-                {renderReadingDetails()}
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3">
-              <div className="mb-2 grid grid-cols-7 gap-1">
-                {WEEKDAYS.map((weekday) => (
-                  <span
-                    key={weekday}
-                    className="py-1 text-center text-[10px] text-zinc-500"
-                  >
-                    {weekday}
-                  </span>
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-1">
-                {Array.from({ length: 7 }, (_, index) =>
-                  dateKey(
-                    new Date(
-                      Date.parse(`${range.from}T00:00:00Z`) +
-                        index * 86_400_000,
-                    ),
-                  ),
-                ).map((date) => renderDayButton(date))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-      {(period === "daily" || period === "weekly") && renderReadingDetails()}
-      <div className="flex items-center gap-2 text-sm text-zinc-500">
-        <CalendarDays className="h-3.5 w-3.5" />
-        Takvimden bir gün seçerek o güne ait ilerlemeyi görüntüleyin veya güncelleyin.
+            <div className="mt-3"><button type="button" disabled={currentJuzNumber <= 0 || currentJuzEnd <= progressLastPage || saveMutation.isPending} onClick={() => { setSelectedDate(currentDate); setLastPageInput(String(currentJuzEnd)); saveMutation.mutate({ date: currentDate, lastPage: currentJuzEnd }); }} className="min-h-11 w-full rounded-xl border border-emerald-800 px-4 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-950/40 disabled:cursor-not-allowed disabled:opacity-40">Cüzü tamamladım olarak işaretle</button></div>
+          </section>
+        </aside>
       </div>
     </section>
   );

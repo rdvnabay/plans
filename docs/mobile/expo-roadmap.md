@@ -1,5 +1,7 @@
 # PersonalHub Expo Mobil İstemcisi
 
+> **Not (2026-10-16):** Bu modül-port planının yerini [05-sprint-plani.md](05-sprint-plani.md) aldı. Doküman tarihsel kayıt olarak tutuluyor; güncel kararlar için [README.md](README.md).
+
 ## Amaç ve karar
 
 PersonalHub web uygulaması React DOM, Vite ve Tailwind ile çalışıyor. `apps/mobile` içinde Expo SDK 51 bağımlılıkları bulunan, henüz ekranı ve route'u olmayan bir başlangıç dizini var. Mevcut web ekranları React Native'de doğrudan çalıştırılmayacak. Web uygulaması korunacak; Android/iOS için ayrı bir React Native arayüzü oluşturulacak. API ve tarayıcıdan bağımsız iş kuralları paylaşılacak.

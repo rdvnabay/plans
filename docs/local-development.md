@@ -37,8 +37,8 @@ Development allows the Vite origins `http://localhost:3000`, `http://localhost:5
 ## Authentication and existing local data
 
 - Register and sign in in the web app. The API exposes ASP.NET Core Identity's first-party bearer-token endpoints under `/api/v1/auth`; access and refresh tokens are held in the browser session storage.
-- In `Development` and `Testing` only, the sign-in screen also offers **Misafir olarak devam et**. Guest requests use the shared legacy `demo_user` identity, so guest sessions share and can modify the same demo data. The browser session flag is cleared on sign-out. Guest authentication is rejected in every other environment; it is intended only for local testing, not private per-user storage.
-- New account passwords require at least six characters. Character composition requirements (uppercase, lowercase, digit, or symbol) are disabled for now.
+- In `Development` only, the sign-in screen also offers **Misafir olarak devam et**. Guest requests use the shared legacy `demo_user` identity, so guest sessions share and can modify the same demo data. The browser session flag is cleared on sign-out. Guest authentication is unavailable outside Development; it is intended only for local use, not private per-user storage.
+- New account passwords require at least 12 characters, including uppercase, lowercase, digit, and symbol characters. Account lockout starts after five failed attempts and lasts 15 minutes.
 - Account time zone is stored as an IANA ID (default `Europe/Istanbul`) and can be changed in Settings. In `Development`, API startup applies pending EF migrations when SQL Server is reachable, then seeds curriculum data. For an existing database, take and verify a backup before starting the API with pending migrations.
 - The API migration fallback policy requires an authenticated principal for controller endpoints. Personal data ownership comes from the token's user ID claim; callers cannot select another `userId` in the query string.
 - The existing `demo_user` data remains unchanged after migration and is not visible to a newly registered account until explicitly transferred. After registering the intended owner account, back up the database and review [`TransferLegacyDemoData.sql`](../apps/api/PersonalHub.Infrastructure/Data/Migrations/TransferLegacyDemoData.sql). Replace its email placeholder and run only if those legacy records belong to that account.
@@ -67,3 +67,10 @@ Do **not** run this command directly against the existing `PersonalHubDb`. A rea
 The existing `PersonalHubDb` has `InitialSchema`, `AddIdentityUsers`, and `AddUserTimeZonePreference` recorded. The EF migration command applies pending migrations on an existing adopted database and creates all tables in a new empty database. **Do not rerun** [`BaselineExistingPersonalHubDb.sql`](../apps/api/PersonalHub.Infrastructure/Data/Migrations/BaselineExistingPersonalHubDb.sql); it is retained as an auditable one-time adoption script and refuses to run when migration history exists.
 
 Development startup applies pending migrations only when SQL Server is reachable. Production schema changes must be applied by a reviewed, explicit migration/deployment step; production startup does not apply migrations.
+
+## API request protections
+
+- Development guest authentication is registered only when `ASPNETCORE_ENVIRONMENT=Development`.
+- The API accepts request bodies up to 10 MiB and applies a 30-second request timeout. Long-running endpoints should receive a dedicated policy before the default is raised.
+- Production enables HTTPS redirection and HSTS. Configure TLS/forwarded headers at the deployment edge and provide an explicit `Cors:AllowedOrigins` allowlist.
+- Error responses use Problem Details with a trace ID; internal exception messages and stack traces are not returned to clients.

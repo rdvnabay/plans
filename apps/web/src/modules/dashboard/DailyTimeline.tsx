@@ -1,11 +1,11 @@
-import { Input as SharedInput } from "../../shared/ui";
+import { Input as SharedInput } from "@personalhub/ui";
 import { useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink } from "react-router-dom";
 import { apiClient, type DailyTimelineActivity as ApiTimelineActivity, type DailyTimelineDay, type PrayerTrackingDayDto, type SaveDailyTimelineDayInput, type SportSessionDto } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 import { toast } from "sonner";
-import { DateInput, Input, Select, TextArea, TimeInput } from "../../shared/ui";
+import { DateInput, Input, Select, TextArea, TimeInput } from "@personalhub/ui";
 import {
   Activity,
   ArrowUpRight,

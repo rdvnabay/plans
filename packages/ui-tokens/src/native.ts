@@ -1,0 +1,330 @@
+/**
+ * React Native tasarım token'ları (sayısal değerler, dp/sp).
+ *
+ * Web token'ları (`./index.ts`) CSS string'i döndürür; mobil istemci bu dosyayı kullanır.
+ * Kurallar: docs/mobile/06-ui-ux-tasarim-kurallari.md
+ * - Metin/yüzey çiftleri WCAG 2.2 AA (normal metin >= 4.5:1) sağlar; apps/mobile testleri bunu doğrular.
+ * - Etkileşimli öğeler en az `touchTarget.min` (48dp) dokunma alanına sahip olur.
+ */
+
+export type NativeColorScheme = {
+  background: string;
+  surface: string;
+  surfaceRaised: string;
+  surfaceSoft: string;
+  border: string;
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  primary: string;
+  primaryDeep: string;
+  primarySoft: string;
+  onPrimary: string;
+  accent: string;
+  accentSoft: string;
+  /** Vurgu (accent) dolgusu üzerindeki metin/ikon; iki modda da koyu. */
+  onAccent: string;
+  success: string;
+  warning: string;
+  danger: string;
+  dangerSoft: string;
+  focusRing: string;
+  scrim: string;
+};
+
+export const nativeColors: { light: NativeColorScheme; dark: NativeColorScheme } = {
+  light: {
+    background: "#F8F6F2",
+    surface: "#FFFFFF",
+    surfaceRaised: "#F3F0EC",
+    surfaceSoft: "#FBEAE4",
+    border: "#E8E1DB",
+    text: "#28242B",
+    textSecondary: "#625B64",
+    textMuted: "#706972",
+    primary: "#C34B35",
+    primaryDeep: "#2B2630",
+    primarySoft: "#FBEAE4",
+    onPrimary: "#FFFFFF",
+    accent: "#E99A53",
+    accentSoft: "#FFF0DE",
+    onAccent: "#2B2630",
+    success: "#16803D",
+    warning: "#B45309",
+    danger: "#B42318",
+    dangerSoft: "#FEF2F0",
+    focusRing: "#C34B35",
+    scrim: "rgba(33, 27, 34, 0.48)",
+  },
+  dark: {
+    background: "#19171C",
+    surface: "#242127",
+    surfaceRaised: "#302C33",
+    surfaceSoft: "#3A3036",
+    border: "#493F47",
+    text: "#F6F1EC",
+    textSecondary: "#D3C9C3",
+    textMuted: "#AAA09B",
+    primary: "#FF8B72",
+    primaryDeep: "#FFD1BE",
+    primarySoft: "#3A292C",
+    onPrimary: "#2B2227",
+    accent: "#FFC16E",
+    accentSoft: "#403324",
+    onAccent: "#2B2227",
+    success: "#5CC98A",
+    warning: "#F2B266",
+    danger: "#FF8A80",
+    dangerSoft: "#3A1F1C",
+    focusRing: "#FFB39F",
+    scrim: "rgba(0, 0, 0, 0.6)",
+  },
+};
+
+/**
+ * Uygulama temaları. Her temanın açık ve koyu sürümü vardır; koyu sürümlerde saf siyah yerine koyu gri yüzeyler,
+ * doygunluğu düşürülmüş vurgular kullanılır ve katman açıklıkla ayrılır. Tüm metin/yüzey çiftleri
+ * apps/mobile kontrast testinde WCAG 2.2 AA'ya göre doğrulanır.
+ */
+export type ThemeId = "clay" | "ocean" | "sage" | "lavender" | "contrast";
+
+export type NativeTheme = { id: ThemeId; name: string; description: string; light: NativeColorScheme; dark: NativeColorScheme };
+
+const status = {
+  light: { success: "#16803D", warning: "#B45309", danger: "#B42318", dangerSoft: "#FEF2F0" },
+  dark: { success: "#5CC98A", warning: "#F2B266", danger: "#FF8A80", dangerSoft: "#3A1F1C" },
+} as const;
+
+export const nativeThemes: Record<ThemeId, NativeTheme> = {
+  clay: { id: "clay", name: "Kil", description: "Sıcak toprak tonları; uygulamanın özgün görünümü.", ...nativeColors },
+  ocean: {
+    id: "ocean",
+    name: "Okyanus",
+    description: "Sakin ve güven veren mavi; odaklanmak için.",
+    light: {
+      background: "#F4F7FA",
+      surface: "#FFFFFF",
+      surfaceRaised: "#EAF0F6",
+      surfaceSoft: "#E3EEF9",
+      border: "#D5DFE9",
+      text: "#17212C",
+      textSecondary: "#485665",
+      textMuted: "#5B6876",
+      primary: "#1D6AAE",
+      primaryDeep: "#14263A",
+      primarySoft: "#E3EEF9",
+      onPrimary: "#FFFFFF",
+      accent: "#46B3C4",
+      accentSoft: "#E1F4F6",
+      onAccent: "#14263A",
+      ...status.light,
+      focusRing: "#1D6AAE",
+      scrim: "rgba(16, 24, 32, 0.48)",
+    },
+    dark: {
+      background: "#0F161E",
+      surface: "#17212B",
+      surfaceRaised: "#1F2A36",
+      surfaceSoft: "#1F3045",
+      border: "#2E3C4B",
+      text: "#E8EEF4",
+      textSecondary: "#C2CEDA",
+      textMuted: "#9AA8B6",
+      primary: "#7DB7EB",
+      primaryDeep: "#CFE3F6",
+      primarySoft: "#1B3148",
+      onPrimary: "#0F161E",
+      accent: "#78D3DF",
+      accentSoft: "#17353D",
+      onAccent: "#0F161E",
+      ...status.dark,
+      focusRing: "#9CC9F1",
+      scrim: "rgba(0, 0, 0, 0.6)",
+    },
+  },
+  sage: {
+    id: "sage",
+    name: "Adaçayı",
+    description: "Yumuşak doğa yeşili; dengeli ve dinlendirici.",
+    light: {
+      background: "#F5F7F2",
+      surface: "#FFFFFF",
+      surfaceRaised: "#ECF0E7",
+      surfaceSoft: "#E4EEE6",
+      border: "#D9E0D3",
+      text: "#1E2921",
+      textSecondary: "#4B584E",
+      textMuted: "#5D6A60",
+      primary: "#3A7553",
+      primaryDeep: "#1D3225",
+      primarySoft: "#E4EEE6",
+      onPrimary: "#FFFFFF",
+      accent: "#D1AE62",
+      accentSoft: "#F6EEDB",
+      onAccent: "#1D3225",
+      ...status.light,
+      focusRing: "#3A7553",
+      scrim: "rgba(22, 30, 24, 0.48)",
+    },
+    dark: {
+      background: "#111713",
+      surface: "#19211B",
+      surfaceRaised: "#212B24",
+      surfaceSoft: "#24342A",
+      border: "#334037",
+      text: "#E6EEE8",
+      textSecondary: "#C2CFC5",
+      textMuted: "#9BA99E",
+      primary: "#8CC8A1",
+      primaryDeep: "#D2EADA",
+      primarySoft: "#203327",
+      onPrimary: "#111713",
+      accent: "#E3C27E",
+      accentSoft: "#383022",
+      onAccent: "#111713",
+      ...status.dark,
+      focusRing: "#A8D7B9",
+      scrim: "rgba(0, 0, 0, 0.6)",
+    },
+  },
+  lavender: {
+    id: "lavender",
+    name: "Lavanta",
+    description: "Hafif mor ve pembe; yumuşak ve sakin.",
+    light: {
+      background: "#F8F6FB",
+      surface: "#FFFFFF",
+      surfaceRaised: "#F0ECF6",
+      surfaceSoft: "#EDE7F8",
+      border: "#E0D9EA",
+      text: "#241F2E",
+      textSecondary: "#544E64",
+      textMuted: "#665F76",
+      primary: "#6A4DB6",
+      primaryDeep: "#2A2140",
+      primarySoft: "#EDE7F8",
+      onPrimary: "#FFFFFF",
+      accent: "#E592B2",
+      accentSoft: "#FBE8EF",
+      onAccent: "#2A2140",
+      ...status.light,
+      focusRing: "#6A4DB6",
+      scrim: "rgba(28, 22, 38, 0.48)",
+    },
+    dark: {
+      background: "#15121B",
+      surface: "#1E1A26",
+      surfaceRaised: "#282331",
+      surfaceSoft: "#2D2540",
+      border: "#3A3348",
+      text: "#EEEAF5",
+      textSecondary: "#CCC5D9",
+      textMuted: "#A59DB3",
+      primary: "#B8A2EF",
+      primaryDeep: "#E2D9FA",
+      primarySoft: "#2D2444",
+      onPrimary: "#15121B",
+      accent: "#F2A8C4",
+      accentSoft: "#3B2430",
+      onAccent: "#15121B",
+      ...status.dark,
+      focusRing: "#C9B8F4",
+      scrim: "rgba(0, 0, 0, 0.6)",
+    },
+  },
+  contrast: {
+    id: "contrast",
+    name: "Yüksek kontrast",
+    description: "En net okunurluk; görme zorluğu ve parlak ortam için.",
+    light: {
+      background: "#FFFFFF",
+      surface: "#FFFFFF",
+      surfaceRaised: "#F0F0F0",
+      surfaceSoft: "#EEF3FC",
+      border: "#5E5E5E",
+      text: "#000000",
+      textSecondary: "#1C1C1C",
+      textMuted: "#333333",
+      primary: "#003E9E",
+      primaryDeep: "#000000",
+      primarySoft: "#E5EDFB",
+      onPrimary: "#FFFFFF",
+      accent: "#FFB347",
+      accentSoft: "#FFF3E0",
+      onAccent: "#000000",
+      success: "#0B6B2C",
+      warning: "#8A3B00",
+      danger: "#A1120A",
+      dangerSoft: "#FDECEA",
+      focusRing: "#003E9E",
+      scrim: "rgba(0, 0, 0, 0.6)",
+    },
+    dark: {
+      background: "#0A0A0A",
+      surface: "#121212",
+      surfaceRaised: "#1E1E1E",
+      surfaceSoft: "#16253A",
+      border: "#A6A6A6",
+      text: "#FFFFFF",
+      textSecondary: "#EDEDED",
+      textMuted: "#D0D0D0",
+      primary: "#8EC5FF",
+      primaryDeep: "#FFFFFF",
+      primarySoft: "#10243F",
+      onPrimary: "#000000",
+      accent: "#FFC266",
+      accentSoft: "#3A2A10",
+      onAccent: "#000000",
+      success: "#7EE2A0",
+      warning: "#FFC266",
+      danger: "#FF9A90",
+      dangerSoft: "#3A1714",
+      focusRing: "#8EC5FF",
+      scrim: "rgba(0, 0, 0, 0.7)",
+    },
+  },
+};
+
+export const THEME_IDS = Object.keys(nativeThemes) as ThemeId[];
+
+/** 4dp ızgara. */
+export const nativeSpacing = { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 40 } as const;
+
+export const nativeRadius = { sm: 12, md: 18, lg: 24, xl: 30, full: 999 } as const;
+
+/**
+ * Tip ölçeği (sp). En küçük gövde metni 12sp; 12sp altı yalnızca dekoratif/sayısal rozetlerde,
+ * `maxFontSizeMultiplier` ile birlikte kullanılabilir.
+ */
+export const nativeTypography = {
+  display: { fontSize: 32, lineHeight: 38, fontWeight: "800" },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: "800" },
+  heading: { fontSize: 18, lineHeight: 24, fontWeight: "700" },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: "400" },
+  bodyStrong: { fontSize: 15, lineHeight: 22, fontWeight: "600" },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: "600" },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: "500" },
+} as const;
+
+export const touchTarget = { min: 48, gap: 8 } as const;
+
+/** Süreler (ms). Sistem "animasyonları azalt" ayarında hareket devre dışı bırakılır. */
+export const motion = { fast: 120, standard: 220, emphasized: 320 } as const;
+
+/** WCAG göreli parlaklık (yalnızca #RRGGBB). */
+export function relativeLuminance(hex: string): number {
+  const digits = /^#([0-9a-f]{6})$/i.exec(hex)?.[1];
+  if (!digits) throw new Error(`Desteklenmeyen renk: ${hex}`);
+  const linear = (offset: number): number => {
+    const value = parseInt(digits.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(0) + 0.7152 * linear(2) + 0.0722 * linear(4);
+}
+
+/** WCAG kontrast oranı (1–21). */
+export function contrastRatio(foreground: string, background: string): number {
+  const first = relativeLuminance(foreground);
+  const second = relativeLuminance(background);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}

@@ -8,7 +8,8 @@ namespace PersonalHub.Application.Modules.Language.RecordSession;
 public sealed class RecordLanguageSessionCommandHandler(
     IStudySessionRepository sessionRepository)
 {
-    public Task HandleAsync(
+    /// <returns>Oluşturulan oturumun kimliği (istemci "Geri al" için kullanır).</returns>
+    public async Task<Guid> HandleAsync(
         RecordLanguageSessionCommand command,
         CancellationToken cancellationToken = default)
     {
@@ -20,9 +21,13 @@ public sealed class RecordLanguageSessionCommandHandler(
             SubjectId = command.LanguageCode,
             SubjectName = $"{command.LanguageCode.ToUpperInvariant()} - {request.ActivityType}",
             DurationMinutes = request.DurationMinutes,
-            Notes = request.Notes
+            Notes = request.Notes,
+            PlanBlockId = request.PlanBlockId
         };
+        if (request.SessionDate.HasValue)
+            session.CreatedAt = request.SessionDate.Value.UtcDateTime;
 
-        return sessionRepository.AddAsync(session, cancellationToken);
+        await sessionRepository.AddAsync(session, cancellationToken);
+        return session.Id;
     }
 }

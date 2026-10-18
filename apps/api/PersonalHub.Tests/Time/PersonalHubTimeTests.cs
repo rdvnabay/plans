@@ -5,7 +5,7 @@ namespace PersonalHub.Tests.Time;
 public sealed class PersonalHubTimeTests
 {
     [Fact]
-    public void LocalDate_UsesUserTimezoneAcrossUtcDayBoundary()
+    public void LocalDateUsesUserTimezoneAcrossUtcDayBoundary()
     {
         var instant = new DateTime(2026, 1, 1, 21, 30, 0, DateTimeKind.Utc);
 
@@ -15,7 +15,7 @@ public sealed class PersonalHubTimeTests
     }
 
     [Fact]
-    public void LocalDate_TreatsUnspecifiedDateTimeAsUtc()
+    public void LocalDateTreatsUnspecifiedDateTimeAsUtc()
     {
         var instant = new DateTime(2026, 1, 1, 21, 30, 0, DateTimeKind.Unspecified);
 

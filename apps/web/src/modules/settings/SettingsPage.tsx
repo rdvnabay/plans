@@ -17,7 +17,7 @@ import { apiClient } from "@personalhub/api-client";
 import { toast } from "sonner";
 import { useAppearance, type ContrastMode, type FontFamily, type FontSize, type LineSpacing, type ThemeMode } from "../../shared/AppearanceContext";
 import { useModulePreferences } from "../../shared/ModulePreferencesContext";
-import { Select } from "../../shared/ui";
+import { Select } from "@personalhub/ui";
 
 export function SettingsPage() {
   const [activeTab, setActiveTab] = useState<"modules" | "export" | "reminders" | "timezone" | "appearance">("modules");

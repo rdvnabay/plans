@@ -1,0 +1,259 @@
+import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
+import {
+  createEmptyDayPlan,
+  findFreeGaps,
+  formatClock,
+  formatDuration,
+  fromDateKey,
+  getCurrentAndNextBlock,
+  getPlannedMinutes,
+  getWeekDateKeys,
+  isTimed,
+  parseClock,
+  suggestBlockStart,
+  toDateKey,
+  type PlanBlock,
+  type PlanGap,
+} from "@personalhub/shared";
+import { Screen } from "@/components/Screen";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { IconButton } from "@/components/ui/IconButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { Sheet } from "@/components/ui/Sheet";
+import { TimeStepper } from "@/components/ui/TimeStepper";
+import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
+import { BlockRow } from "@/features/plan/BlockRow";
+import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
+import { WeekStrip } from "@/features/plan/WeekStrip";
+import { minutesOfDay, useNow } from "@/hooks/useNow";
+import { mobileTheme, themedStyles } from "@/theme";
+
+type TimelineItem = { kind: "block"; block: PlanBlock } | { kind: "gap"; gap: PlanGap };
+
+export function PlanScreen() {
+  const now = useNow();
+  const todayKey = toDateKey(now);
+  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
+  const [rangeOpen, setRangeOpen] = useState(false);
+
+  const plan = useDayPlan(selectedKey) ?? createEmptyDayPlan();
+  const weekPlans = useDayPlans(getWeekDateKeys(selectedKey));
+  const isToday = selectedKey === todayKey;
+  const nowMinutes = minutesOfDay(now);
+  const current = isToday ? getCurrentAndNextBlock(plan.activities, nowMinutes).current : undefined;
+  const plannedMinutes = getPlannedMinutes(plan.activities);
+
+  const anytimePlans = plan.activities.filter(block => !isTimed(block));
+  const items: TimelineItem[] = [
+    ...plan.activities.filter(isTimed).map(block => ({ kind: "block" as const, block })),
+    ...findFreeGaps(plan, 30)
+      // Bugün için geçmişte kalan boşluklar önerilmez; kalan kısım şimdiki çeyrek saatten başlar.
+      .map(gap => (isToday ? { ...gap, start: Math.max(gap.start, Math.ceil(nowMinutes / 15) * 15) } : gap))
+      .filter(gap => gap.end - gap.start >= 30)
+      .map(gap => ({ kind: "gap" as const, gap })),
+  ].sort((first, second) => startOf(first) - startOf(second));
+
+  const openCreate = (start?: number, duration?: number) =>
+    setEditor({
+      mode: "create",
+      dateKey: selectedKey,
+      start: start ?? suggestBlockStart(plan, isToday ? nowMinutes : 0),
+      duration,
+    });
+
+  return (
+    <Screen>
+      <ScreenHeader
+        eyebrow={fromDateKey(selectedKey).toLocaleDateString("tr-TR", { month: "long", year: "numeric" })}
+        title="Plan"
+        trailing={<IconButton icon="add" label="Seçili güne plan ekle" variant="filled" onPress={() => openCreate()} />}
+      />
+
+      <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />
+
+      <View style={styles.summaryRow}>
+        <View style={styles.summaryCopy}>
+          <Text style={styles.dayTitle}>
+            {fromDateKey(selectedKey).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
+          </Text>
+          <Text style={styles.summaryText}>
+            {plan.activities.length
+              ? `${plan.activities.length} plan${plannedMinutes ? ` · ${formatDuration(plannedMinutes)} saatli` : ""}`
+              : "Henüz plan yok"}
+          </Text>
+        </View>
+        {!isToday ? <Chip label="Bugün" icon="today-outline" onPress={() => setSelectedKey(todayKey)} /> : null}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Gün aralığı ${plan.wake} ile ${plan.sleep} arası. Değiştir`}
+        onPress={() => setRangeOpen(true)}
+        style={styles.rangeRow}
+      >
+        <Ionicons name="sunny-outline" size={18} color={mobileTheme.colors.textSecondary} />
+        <Text style={styles.rangeText}>
+          Gün aralığı {plan.wake} – {plan.sleep}
+        </Text>
+        <Text style={styles.rangeAction}>Değiştir</Text>
+      </Pressable>
+
+      {plan.activities.length === 0 ? (
+        <EmptyState
+          icon="calendar-clear-outline"
+          title="Bu gün boş"
+          message="Önemli işini en verimli saatine yerleştir; geri kalanını boşluklara dağıt."
+          actionLabel="Plan ekle"
+          onAction={() => openCreate()}
+        />
+      ) : (
+        <View style={styles.timeline}>
+          {anytimePlans.length ? <Text style={styles.groupTitle}>Gün içinde</Text> : null}
+          {anytimePlans.map(block => (
+            <BlockRow
+              key={block.id}
+              block={block}
+              onToggleDone={() => void planActions.toggleDone(selectedKey, block.id)}
+                onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
+              onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block })}
+            />
+          ))}
+          {anytimePlans.length && items.length ? <Text style={styles.groupTitle}>Saat çizelgesi</Text> : null}
+          {items.map(item =>
+            item.kind === "block" ? (
+              <BlockRow
+                key={item.block.id}
+                block={item.block}
+                isCurrent={item.block.id === current?.id}
+                onToggleDone={() => void planActions.toggleDone(selectedKey, item.block.id)}
+                onDelete={() => void planActions.removeBlock(selectedKey, item.block.id)}
+                onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block: item.block })}
+              />
+            ) : (
+              <GapRow
+                key={`gap-${item.gap.start}`}
+                gap={item.gap}
+                onAdd={() => openCreate(item.gap.start, Math.min(60, item.gap.end - item.gap.start))}
+              />
+            )
+          )}
+        </View>
+      )}
+
+      <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
+      <DayRangeSheet
+        key={`${selectedKey}-${rangeOpen}`}
+        visible={rangeOpen}
+        wake={plan.wake}
+        sleep={plan.sleep}
+        onClose={() => setRangeOpen(false)}
+        onSave={(wake, sleep) => {
+          void planActions.setDayRange(selectedKey, wake, sleep);
+          setRangeOpen(false);
+        }}
+      />
+    </Screen>
+  );
+}
+
+function startOf(item: TimelineItem): number {
+  return item.kind === "block" ? (parseClock(item.block.start) ?? 0) : item.gap.start;
+}
+
+function GapRow({ gap, onAdd }: { gap: PlanGap; onAdd: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${formatClock(gap.start)} ile ${formatClock(gap.end)} arası boş. Plan ekle`}
+      onPress={onAdd}
+      style={({ pressed }) => [styles.gap, pressed && styles.pressed]}
+    >
+      <Text style={styles.gapText}>
+        {formatClock(gap.start)}–{formatClock(gap.end)} · {formatDuration(gap.end - gap.start)} boş
+      </Text>
+      <View style={styles.gapAction}>
+        <Ionicons name="add" size={16} color={mobileTheme.colors.primary} />
+        <Text style={styles.gapActionText}>Ekle</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+type DayRangeSheetProps = {
+  visible: boolean;
+  wake: string;
+  sleep: string;
+  onClose: () => void;
+  onSave: (wake: string, sleep: string) => void;
+};
+
+function DayRangeSheet({ visible, wake, sleep, onClose, onSave }: DayRangeSheetProps) {
+  const [wakeMinutes, setWakeMinutes] = useState(parseClock(wake) ?? 7 * 60);
+  const [sleepMinutes, setSleepMinutes] = useState(parseClock(sleep) ?? 23 * 60);
+  return (
+    <Sheet visible={visible} title="Gün aralığı" onClose={onClose}>
+      <Text style={styles.sheetHint}>Boş zamanlar bu aralığa göre hesaplanır.</Text>
+      <View style={styles.rangeSteppers}>
+        <TimeStepper label="Uyanış" value={wakeMinutes} max={sleepMinutes - 60} onChange={setWakeMinutes} />
+        <TimeStepper label="Yatış" value={sleepMinutes} min={wakeMinutes + 60} onChange={setSleepMinutes} />
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onSave(formatClock(wakeMinutes), formatClock(sleepMinutes))}
+        style={({ pressed }) => [styles.primary, pressed && styles.pressed]}
+      >
+        <Text style={styles.primaryText}>Kaydet</Text>
+      </Pressable>
+    </Sheet>
+  );
+}
+
+const styles = themedStyles(() => ({
+  summaryRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  summaryCopy: { flex: 1, gap: 2 },
+  dayTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, textTransform: "capitalize" },
+  summaryText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  rangeRow: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: -8,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  rangeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  rangeAction: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
+  timeline: { gap: 8 },
+  groupTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, marginTop: 4 },
+  gap: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 14,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.border,
+  },
+  gapText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
+  gapAction: { flexDirection: "row", alignItems: "center", gap: 2 },
+  gapActionText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
+  pressed: { opacity: 0.7 },
+  sheetHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  rangeSteppers: { flexDirection: "row", gap: 12 },
+  primary: {
+    minHeight: 52,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  primaryText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
+}));

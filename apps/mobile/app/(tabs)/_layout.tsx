@@ -1,46 +1,99 @@
+import type { ComponentProps } from "react";
 import { Tabs } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { mobileTheme } from "@/theme";
+import { Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TabBarScreenProvider } from "@/components/Screen";
+import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
+import { useThemePreferences } from "@/state/ThemePreferences";
+import { mobileTheme, themedStyles } from "@/theme";
 
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const tabIcons: Record<string, [IconName, IconName]> = {
+  index: ["sunny", "sunny-outline"],
+  plan: ["calendar", "calendar-outline"],
+  activity: ["list", "list-outline"],
+  areas: ["grid", "grid-outline"],
+};
+
+/** Alt gezinme: Bugün · Plan · (+) · Aktiviteler · Alanlar. Ortadaki düğme Hızlı ekle panelini açar. */
 export default function TabLayout() {
+  // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
+  useThemePreferences();
   const insets = useSafeAreaInsets();
-  const screenOptions = ({ route }: { route: { name: string } }) => ({
-    headerShown: false,
-    tabBarActiveTintColor: mobileTheme.colors.primary,
-    tabBarInactiveTintColor: mobileTheme.colors.textMuted,
-    tabBarStyle: {
-      backgroundColor: mobileTheme.colors.surface,
-      borderTopColor: mobileTheme.colors.border,
-      borderTopWidth: 1,
-      height: 58 + insets.bottom,
-      paddingTop: 6,
-      paddingBottom: Math.max(insets.bottom, 8),
-    },
-    tabBarLabelStyle: { fontSize: 11, fontWeight: "600" as const, marginTop: 2 },
-    tabBarIcon: ({ color, size, focused }: { color: import("react-native").ColorValue; size: number; focused: boolean }) => {
-      const iconByRoute: Record<string, keyof typeof Ionicons.glyphMap> = {
-        index: focused ? "home" : "home-outline",
-        exams: focused ? "school" : "school-outline",
-        library: focused ? "book" : "book-outline",
-        more: focused ? "apps" : "apps-outline",
-      };
-      return <Ionicons name={iconByRoute[route.name] ?? "ellipse-outline"} size={size} color={color} />;
-    },
-  });
+  const { openQuickAdd } = useQuickAdd();
 
   return (
-    <Tabs safeAreaInsets={{ bottom: insets.bottom }} screenOptions={screenOptions}>
-      <Tabs.Screen name="index" options={{ title: "Genel" }} />
-      <Tabs.Screen name="exams" options={{ title: "Sınav" }} />
-      <Tabs.Screen name="library" options={{ title: "Kitaplar" }} />
-      <Tabs.Screen name="more" options={{ title: "Diğer" }} />
-      <Tabs.Screen name="sports" options={{ href: null, title: "Spor takibi" }} />
-      <Tabs.Screen name="language" options={{ href: null, title: "Dil öğrenme" }} />
-      <Tabs.Screen name="islam" options={{ href: null, title: "İslami gelişim" }} />
-      <Tabs.Screen name="budget" options={{ href: null, title: "Bütçe" }} />
-      <Tabs.Screen name="timeline" options={{ href: null, title: "Günlük akış" }} />
-      <Tabs.Screen name="settings" options={{ href: null, title: "Ayarlar" }} />
-    </Tabs>
+    <TabBarScreenProvider value>
+      <Tabs
+        safeAreaInsets={{ bottom: insets.bottom }}
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarActiveTintColor: mobileTheme.colors.primary,
+          tabBarInactiveTintColor: mobileTheme.colors.textMuted,
+          tabBarLabelStyle: styles.label,
+          tabBarStyle: [styles.bar, { height: 74 + insets.bottom, paddingBottom: insets.bottom + 8 }],
+          tabBarIcon: ({ color, focused }) => {
+            const icons = tabIcons[route.name];
+            return icons ? <Ionicons name={focused ? icons[0] : icons[1]} size={24} color={color} /> : null;
+          },
+        })}
+      >
+        <Tabs.Screen name="index" options={{ title: "Bugün" }} />
+        <Tabs.Screen name="plan" options={{ title: "Plan" }} />
+        <Tabs.Screen
+          name="add"
+          options={{
+            title: "Ekle",
+            tabBarButton: props => <QuickAddTabButton {...props} onOpen={() => openQuickAdd()} />,
+          }}
+          listeners={{ tabPress: event => event.preventDefault() }}
+        />
+        <Tabs.Screen name="activity" options={{ title: "Aktiviteler" }} />
+        <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
+      </Tabs>
+    </TabBarScreenProvider>
   );
 }
+
+type TabButtonProps = { onOpen: () => void; style?: ComponentProps<typeof View>["style"] };
+
+function QuickAddTabButton({ onOpen, style }: TabButtonProps) {
+  return (
+    <View style={[style, styles.addSlot]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Plan ekle"
+        accessibilityHint="Bugünün planına yeni plan ekler"
+        onPress={onOpen}
+        style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
+      >
+        <Ionicons name="add" size={30} color={mobileTheme.colors.onPrimary} />
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = themedStyles(() => ({
+  bar: {
+    paddingTop: 8,
+    backgroundColor: mobileTheme.colors.surface,
+    borderTopColor: mobileTheme.colors.border,
+    borderTopWidth: 1,
+    elevation: 12,
+  },
+  label: { fontSize: 12, fontWeight: "600", marginTop: 2 },
+  addSlot: { flex: 1, alignItems: "center", justifyContent: "center" },
+  addButton: {
+    width: 56,
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: -18,
+    borderRadius: 20,
+    backgroundColor: mobileTheme.colors.primary,
+    ...mobileTheme.shadow.raised,
+  },
+  addPressed: { transform: [{ scale: 0.95 }] },
+}));

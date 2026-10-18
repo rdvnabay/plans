@@ -1,12 +1,11 @@
-import { Input as SharedInput } from "../../shared/ui";
+import { Input as SharedInput } from "@personalhub/ui";
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences, MockExamScope, CreateMockExamInput } from "@personalhub/api-client";
+import { apiClient, ExamTopic, ExamSubject, ExamProgressDto, ExamPreparationPreferences } from "@personalhub/api-client";
 import {
   GraduationCap,
   Clock,
   Target,
-  Play,
   Plus,
   Trash2,
   Edit2,
@@ -18,29 +17,17 @@ import {
   Calendar,
   Layers,
   ChevronRight,
-  Sparkles,
   Search,
   ClipboardList
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  LineChart,
-  Line,
-  Legend
-} from "recharts";
 import { StudyTimerModal } from "./components/StudyTimerModal";
 import { ExamTopicStatisticsPanel } from "./components/ExamTopicStatisticsPanel";
 import { ExamMockCalendar } from "./components/ExamMockCalendar";
+import { ExamMockExamsPanel } from "./components/ExamMockExamsPanel";
 import { toast } from "sonner";
 import { confirmWithToast } from "../../shared/confirmWithToast";
-import { DateInput, Input } from "../../shared/ui";
-import { ModuleGoalsPanel, ModuleGoalsSection } from "../goals/ModuleGoalsSection";
+import { DateInput, Input } from "@personalhub/ui";
+import { ModuleGoalsPanel, ModuleGoalsSection } from "../../shared/goals/module-goals-section";
 
 function localDateAtNoonToUtc(dateKey: string, timeZoneId: string): string {
   const [year = 1970, month = 1, day = 1] = dateKey.split("-").map(Number);
@@ -86,13 +73,6 @@ const OFFICIAL_EXAM_DATES: Record<SupportedExam, Array<{ date: string; label: st
   ],
 };
 
-const EXAM_CALENDAR_URLS: Record<SupportedExam, string> = {
-  tyt: "https://www.osym.gov.tr/Sayfa/SinavTakvimi/tr-TR",
-  ayt: "https://www.osym.gov.tr/Sayfa/SinavTakvimi/tr-TR",
-  kpss: "https://www.osym.gov.tr/Sayfa/SinavTakvimi/tr-TR",
-  lgs: "https://www.meb.gov.tr/meb_iys_dosyalar/2026_04/03170012_LGS_BaYvuru_ve_Uygulama_Kilavuzu_2026_.pdf",
-};
-
 function nextOfficialExam(exam: SupportedExam, today: string) {
   return OFFICIAL_EXAM_DATES[exam].find((item) => item.date >= today) ?? null;
 }
@@ -118,26 +98,30 @@ function formatExamDate(date: string): string {
     .format(new Date(`${date}T12:00:00Z`));
 }
 
+const CircularAccuracy: React.FC<{ value: number | null; label: string; size?: "sm" | "md" }> = ({ value, label, size = "sm" }) => {
+  const percentage = value == null ? null : Math.min(100, Math.max(0, value));
+  const color = percentage == null ? "text-zinc-600" : percentage >= 70 ? "text-emerald-400" : percentage >= 50 ? "text-amber-400" : "text-rose-400";
+  const dimension = size === "md" ? "h-12 w-12" : "h-9 w-9";
+  return (
+    <span role="img" aria-label={percentage == null ? `${label}: henüz veri yok` : `${label}: yüzde ${percentage} başarı`} className={`relative inline-grid ${dimension} shrink-0 place-items-center ${color}`}>
+      <svg viewBox="0 0 36 36" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="3.5" />
+        {percentage != null && <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${percentage * 0.942} 100`} />}
+      </svg>
+      <span className={`relative font-semibold tabular-nums ${size === "md" ? "text-[10px]" : "text-[8px]"}`}>{percentage == null ? "—" : `${percentage}%`}</span>
+    </span>
+  );
+};
+
 export const ExamModulePage: React.FC = () => {
   const [selectedExam, setSelectedExam] = useState<"tyt" | "ayt" | "kpss" | "lgs">("tyt");
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [activeTab, setActiveTab] = useState<"curriculum" | "analytics" | "mocks" | "calendar" | "goals">("analytics");
-  const [mockScope, setMockScope] = useState<MockExamScope>("fullExam");
-  const [mockTitle, setMockTitle] = useState("");
-  const [mockDate, setMockDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [mockDuration, setMockDuration] = useState("165");
-  const [mockSubjectId, setMockSubjectId] = useState("");
-  const [mockTopicId, setMockTopicId] = useState("");
-  const [mockNotes, setMockNotes] = useState("");
-  const [mockStudyNotes, setMockStudyNotes] = useState("");
-  const [mockReviewTopics, setMockReviewTopics] = useState("");
-  const [mockResults, setMockResults] = useState<Record<string, { correct: string; incorrect: string; empty: string; minutes: string }>>({});
+  const [requestedMockDate, setRequestedMockDate] = useState<string | null>(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [topicSearch, setTopicSearch] = useState("");
   const [sessionDateForNewSession, setSessionDateForNewSession] = useState<string | null>(null);
-  const [targetNetInput, setTargetNetInput] = useState("");
-  const [examDateInput, setExamDateInput] = useState("");
-  const [guestExamPreferences, setGuestExamPreferences] = useState<ExamPreparationPreferences | null>(() => {
+  const [guestExamPreferences] = useState<ExamPreparationPreferences | null>(() => {
     try {
       const value = localStorage.getItem("personalhub.guest.exam-preparation");
       return value ? JSON.parse(value) as ExamPreparationPreferences : null;
@@ -191,16 +175,6 @@ export const ExamModulePage: React.FC = () => {
     queryKey: ["mock-exams", selectedExam],
     queryFn: () => apiClient.getMockExams(selectedExam),
   });
-  const mockExamMutation = useMutation({
-    mutationFn: (input: CreateMockExamInput) => apiClient.createMockExam(input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mock-exams", selectedExam] });
-      setMockTitle(""); setMockNotes(""); setMockStudyNotes(""); setMockReviewTopics(""); setMockResults({});
-      toast.success("Deneme ve analiz bilgileri kaydedildi.");
-    },
-    onError: () => toast.error("Deneme kaydedilemedi."),
-  });
-
   const { data: sessionsData } = useQuery({
     queryKey: ["study-sessions"],
     queryFn: () => apiClient.getSessions(),
@@ -211,7 +185,7 @@ export const ExamModulePage: React.FC = () => {
     queryFn: () => apiClient.getUserPreferences().then(response => response.data),
   });
 
-  const { data: examPreparationData, isError: isExamPreparationUnavailable } = useQuery({
+  const { data: examPreparationData } = useQuery({
     queryKey: ["exam-preparation-preferences"],
     queryFn: () => apiClient.getExamPreparationPreferences(),
     enabled: !apiClient.isGuestSession(),
@@ -219,26 +193,6 @@ export const ExamModulePage: React.FC = () => {
   const examPreparationPreferences = apiClient.isGuestSession()
     ? guestExamPreferences
     : examPreparationData?.data;
-
-  useEffect(() => {
-    if (examPreparationPreferences?.examType === selectedExam) {
-      setTargetNetInput(examPreparationPreferences.targetNet?.toString() ?? "");
-      setExamDateInput(examPreparationPreferences.examDate ?? "");
-      return;
-    }
-
-    setTargetNetInput("");
-    setExamDateInput("");
-  }, [examPreparationPreferences, selectedExam]);
-
-  const saveExamPreparationMutation = useMutation({
-    mutationFn: (preferences: ExamPreparationPreferences) => apiClient.updateExamPreparationPreferences(preferences),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["exam-preparation-preferences"] });
-      toast.success("Sınav hedefi kaydedildi.");
-    },
-    onError: () => toast.error("Sınav hedefi kaydedilemedi."),
-  });
 
   // Seans Kaydetme (Net, Doğru, Yanlış ile)
   const saveSessionMutation = useMutation({
@@ -388,23 +342,6 @@ export const ExamModulePage: React.FC = () => {
   const analytics = analyticsData?.data;
   const sessions = sessionsData && "data" in sessionsData ? sessionsData.data : [];
   const mockExams = mockExamsData?.data ?? [];
-  const mockSubject = subjects.find((subject) => subject.id === mockSubjectId) ?? subjects[0];
-  const mockTopic = mockSubject?.topics.find((topic) => topic.id === mockTopicId) ?? mockSubject?.topics[0];
-  const mockResultSubjects = mockScope === "subject" ? (mockSubject ? [mockSubject] : [])
-    : mockScope === "topic" ? (mockSubject && mockTopic ? [mockSubject] : []) : subjects;
-  const handleCreateMockExam = (event: React.FormEvent) => {
-    event.preventDefault();
-    const results = mockResultSubjects.flatMap((subject) => {
-      const topicRows = mockScope === "topic" ? (mockTopic ? [mockTopic] : []) : mockScope === "subject" ? [null] : [null];
-      return topicRows.map((topic) => {
-        const key = topic?.id ?? subject.id;
-        const row = mockResults[key] ?? { correct: "0", incorrect: "0", empty: "0", minutes: "0" };
-        return { subjectId: subject.id, subjectName: subject.name, ...(topic ? { topicId: topic.id, topicName: topic.name } : {}), correctCount: Number(row.correct) || 0, incorrectCount: Number(row.incorrect) || 0, emptyCount: Number(row.empty) || 0, durationMinutes: Number(row.minutes) || 0 };
-      });
-    });
-    if (!mockTitle.trim() || results.length === 0) { toast.error("Deneme adı ve en az bir ders/konu sonucu girin."); return; }
-    mockExamMutation.mutate({ examType: selectedExam, scope: mockScope, title: mockTitle.trim(), takenAt: new Date(`${mockDate}T12:00:00`).toISOString(), durationMinutes: Number(mockDuration) || 0, notes: mockNotes, studyNotes: mockStudyNotes, reviewTopics: mockReviewTopics, results });
-  };
   const selectedSubject = subjects.find((subject) => subject.id === selectedSubjectId) ?? subjects[0];
   const selectedTopics = selectedSubject?.topics ?? [];
   const visibleTopics = selectedTopics.filter((topic) =>
@@ -441,9 +378,18 @@ export const ExamModulePage: React.FC = () => {
   const subjectStatistics = selectedSubjectProgress.reduce((totals, progress) => ({
     topicsStudied: totals.topicsStudied + (progress.sessionCount > 0 ? 1 : 0),
     questions: totals.questions + progress.totalCount,
+    correct: totals.correct + progress.correctCount,
     net: totals.net + progress.netScore,
     minutes: totals.minutes + progress.totalMinutes,
-  }), { topicsStudied: 0, questions: 0, net: 0, minutes: 0 });
+  }), { topicsStudied: 0, questions: 0, correct: 0, net: 0, minutes: 0 });
+  const subjectAccuracy = subjectStatistics.questions > 0
+    ? Math.round((subjectStatistics.correct / subjectStatistics.questions) * 100)
+    : 0;
+  const nextTopicToStudy = selectedTopics.find((topic) => !selectedSubjectProgress.some((progress) => progress.topicId === topic.id && progress.sessionCount > 0))
+    ?? selectedTopics[0];
+  const subjectTopicCoverage = selectedTopics.length > 0
+    ? Math.min(100, (subjectStatistics.topicsStudied / selectedTopics.length) * 100)
+    : 0;
   const activeExamPreferences = examPreparationPreferences?.examType === selectedExam ? examPreparationPreferences : null;
   const currentExamNet = summary?.totalNet ?? 0;
   const targetNetProgress = activeExamPreferences?.targetNet && activeExamPreferences.targetNet > 0
@@ -455,66 +401,47 @@ export const ExamModulePage: React.FC = () => {
   const daysUntilExam = countdownDate
     ? Math.round((Date.parse(`${countdownDate}T00:00:00Z`) - Date.parse(`${currentDateKey}T00:00:00Z`)) / 86_400_000)
     : null;
-
-  const saveExamPreparation = () => {
-    const preferences: ExamPreparationPreferences = {
-      examType: selectedExam,
-      targetNet: targetNetInput.trim() ? Number(targetNetInput) : null,
-      examDate: examDateInput || null,
+  const priorityTopics = (summary?.topicProgresses ?? [])
+    .filter((progress) => progress.totalCount > 0)
+    .sort((left, right) => left.accuracyPercentage - right.accuracyPercentage)
+    .slice(0, 3);
+  const subjectProgress = subjects.map((subject) => {
+    const topicProgress = (summary?.topicProgresses ?? []).filter((progress) => progress.subjectId === subject.id);
+    const questionCount = topicProgress.reduce((total, progress) => total + progress.totalCount, 0);
+    const correctCount = topicProgress.reduce((total, progress) => total + progress.correctCount, 0);
+    return {
+      ...subject,
+      questionCount,
+      accuracy: questionCount > 0 ? Math.round((correctCount / questionCount) * 100) : null,
     };
-    if (apiClient.isGuestSession()) {
-      localStorage.setItem("personalhub.guest.exam-preparation", JSON.stringify(preferences));
-      setGuestExamPreferences(preferences);
-      toast.success("Bu misafir oturumu için sınav hedefi kaydedildi.");
-      return;
-    }
-
-    saveExamPreparationMutation.mutate(preferences);
-  };
+  });
 
   return (
-    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-3 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
+    <div className="exam-prep-page flex min-h-[calc(100dvh-7rem)] flex-col gap-4 xl:h-[calc(100dvh-7rem)] xl:min-h-0 xl:overflow-hidden">
       {/* Üst Başlık & Kontroller */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
         <div>
-          <h2 className="text-xl font-semibold text-white tracking-tight flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-amber-400" />
-            Sınav Hazırlık
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-400">Kişisel çalışma alanı</p>
+          <h2 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+            <GraduationCap className="h-6 w-6 text-amber-400" />
+            Sınav hazırlık
           </h2>
-          <p className="text-sm text-zinc-400 mt-0.5">
-            Sınav türünü seçin, ders ve konu üzerinden çalışmanızı kolayca kaydedin.
+          <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+            Hedefinizi takip edin, ilerlemenizi görün ve sıradaki adımınızı belirleyin.
           </p>
         </div>
 
       </div>
 
       <div className="grid min-h-0 min-w-0 flex-1 gap-3 xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
-          <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sınav türü</p>
-          <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-zinc-950 p-1">
-            {(["tyt", "ayt", "kpss", "lgs"] as const).map((type) => <button key={type} onClick={() => setSelectedExam(type)} aria-pressed={selectedExam === type} className={`rounded-lg px-2 py-2 text-[11px] font-semibold uppercase transition-colors ${selectedExam === type ? "bg-amber-400 text-zinc-950 shadow-sm" : "text-zinc-400 hover:bg-zinc-800 hover:text-white"}`}>{type}</button>)}
+        <aside className="h-fit rounded-2xl border border-zinc-800/80 bg-zinc-900/80 p-3 shadow-sm xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto sm:p-4">
+          <div className="flex items-center justify-between px-1">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">Sınav türü</p>
+            <span className="text-[10px] font-medium text-zinc-500">Aktif sınav</span>
           </div>
-          <details className="group mt-3 border-t border-zinc-800 pt-3">
-            <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-1 text-xs font-medium text-zinc-300 hover:text-white">
-              <span>Hedef ve sınav tarihi</span><ChevronRight className="h-3.5 w-3.5 text-zinc-500 transition-transform group-open:rotate-90" />
-            </summary>
-            <form onSubmit={(event) => { event.preventDefault(); saveExamPreparation(); }} className="mt-3 space-y-3">
-            <p className="px-1 text-[10px] text-zinc-500">{selectedExam.toUpperCase()} için isteğe bağlı hedef</p>
-            <label className="block text-[11px] text-zinc-400">Hedef net
-              <Input type="number" min="0" max="1000" step="0.01" value={targetNetInput} onChange={(event) => setTargetNetInput(event.target.value)} placeholder="Örn. 95" accent="amber" controlSize="sm" className="mt-1 rounded-lg bg-zinc-950 text-xs" />
-            </label>
-            <label className="block text-[11px] text-zinc-400">Sınav tarihi
-              <DateInput value={examDateInput} onChange={(event) => setExamDateInput(event.target.value)} accent="amber" controlSize="sm" className="mt-1 rounded-lg bg-zinc-950 text-xs" />
-            </label>
-            <button type="submit" disabled={saveExamPreparationMutation.isPending} className="min-h-10 w-full rounded-lg bg-amber-400 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50">Hedefi kaydet</button>
-            <div aria-live="polite" className="space-y-1 rounded-lg bg-zinc-950/70 p-3 text-[11px]">
-              {activeExamPreferences?.targetNet != null && <><p className="text-zinc-400">Mevcut net <span className="font-semibold text-zinc-100">{currentExamNet}</span> / hedef <span className="font-semibold text-amber-300">{activeExamPreferences.targetNet}</span></p><div className="h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-amber-400 transition-[width]" style={{ width: `${targetNetProgress}%` }} /></div><p className="text-[10px] text-zinc-500">{Math.max(0, activeExamPreferences.targetNet - currentExamNet).toFixed(2)} net hedefe kaldı</p></>}
-              {daysUntilExam !== null ? <><p className={daysUntilExam < 0 ? "text-zinc-500" : "font-medium text-amber-200"}>{daysUntilExam < 0 ? `${Math.abs(daysUntilExam)} gün önce gerçekleşti` : `${activeExamPreferences?.examDate ? "Sınavınıza" : upcomingOfficialExam?.label ?? "Sınava"} ${daysUntilExam} gün kaldı`}</p>{!activeExamPreferences?.examDate && upcomingOfficialExam && <p className="text-[10px] text-zinc-500">Resmî sınav tarihi: {formatExamDate(upcomingOfficialExam.date)} · <a href={EXAM_CALENDAR_URLS[selectedExam]} target="_blank" rel="noreferrer" className="text-amber-400 hover:text-amber-300">Takvimi görüntüle</a></p>}</>
-                : <p className="text-[10px] leading-relaxed text-zinc-500">Bir sonraki resmî {selectedExam.toUpperCase()} tarihi henüz açıklanmadı. Tarihi girerek kişisel geri sayımınızı başlatabilirsiniz. <a href={EXAM_CALENDAR_URLS[selectedExam]} target="_blank" rel="noreferrer" className="text-amber-400 hover:text-amber-300">Resmî takvim</a></p>}
-            </div>
-            {!apiClient.isGuestSession() && isExamPreparationUnavailable && <p role="status" className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] leading-relaxed text-amber-200">Hedef ayarları sunucudan alınamadı. Veritabanı migration’ı uygulanmamış olabilir; bu koşulda değişiklikler kaydedilemeyebilir.</p>}
-            </form>
-          </details>
+          <div className="mt-2 grid grid-cols-4 gap-1.5 rounded-xl bg-zinc-950/80 p-1">
+            {(["tyt", "ayt", "kpss", "lgs"] as const).map((type) => <button key={type} onClick={() => setSelectedExam(type)} aria-pressed={selectedExam === type} className={`rounded-lg px-2 py-2.5 text-[11px] font-bold uppercase tracking-wide transition-all ${selectedExam === type ? "bg-amber-400 text-zinc-950 shadow-md shadow-amber-950/20" : "text-zinc-400 hover:bg-zinc-800 hover:text-white"}`}>{type}</button>)}
+          </div>
           <nav aria-label="Sınav hazırlık bölümleri" className="mt-4 space-y-1">
             {([
               ["analytics", BarChart3, "Genel Bakış"],
@@ -529,19 +456,40 @@ export const ExamModulePage: React.FC = () => {
               <div><p className="text-xs font-semibold text-zinc-200">Dersler</p><p className="mt-1 text-[10px] text-zinc-500">Bir ders seçerek konularını görüntüleyin</p></div>
             </div>
             <div className="mt-2 max-h-[48vh] min-h-32 space-y-1 overflow-y-auto overscroll-contain pr-1">
-              {subjects.map((subject) => {
+              {subjectProgress.map((subject) => {
                 const isSelected = (selectedSubject?.id ?? subject.id) === subject.id;
                 return <div key={subject.id}>
-                  <button type="button" aria-current={isSelected ? "true" : undefined} onClick={() => { setSelectedSubjectId(subject.id); setStatisticsTopic(null); setTopicSearch(""); }} className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2.5 text-left text-xs ${isSelected ? "bg-zinc-800 font-medium text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="truncate">{subject.name}</span><span className="shrink-0 text-[10px] text-zinc-500">{subject.topics.length} konu</span></button>
+                  <button type="button" aria-current={isSelected ? "true" : undefined} onClick={() => { setSelectedSubjectId(subject.id); setStatisticsTopic(null); setTopicSearch(""); }} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${isSelected ? "bg-zinc-800 font-medium text-zinc-100" : "text-zinc-400 hover:bg-zinc-800/60 hover:text-white"}`}><span className="min-w-0 flex-1"><span className="block truncate text-xs">{subject.name}</span><span className="mt-0.5 block text-[10px] text-zinc-500">{subject.topics.length} konu</span></span><CircularAccuracy value={subject.accuracy} label={subject.name} /></button>
                 </div>;
               })}
               {!isCurriculumLoading && subjects.length === 0 && <p className="px-2 py-3 text-xs text-zinc-500">Ders bulunamadı.</p>}
             </div>
           </div> : <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 text-[11px] leading-relaxed text-zinc-500">Ders ve konu çalışmalarınız burada değil, çalışma alanında kayıtlı kalır. Bu bölüm genel ilerleme görünümüdür.</div>}
         </aside>
-        <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto">
+        <section aria-label="Sınav içeriği" className="min-h-0 min-w-0 space-y-5 xl:overflow-y-auto xl:[scrollbar-gutter:stable]">
           {activeTab === "goals" && <ModuleGoalsPanel moduleKey="exam" />}
-          {activeTab === "analytics" && <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">Genel Bakış</h3><p className="mt-1 text-xs text-zinc-500">Gelişiminizi seçtiğiniz zaman aralığında inceleyin.</p></div><div className="flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs">{([["daily", "Günlük"], ["weekly", "Haftalık"], ["monthly", "Aylık"], ["yearly", "Yıllık"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-md px-3 py-1.5 ${timeframe === value ? "bg-zinc-800 font-semibold text-white" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div></div>}
+          {activeTab === "analytics" && <>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-400">{selectedExam.toUpperCase()} hazırlık paneli</p><h3 className="mt-1 text-lg font-semibold tracking-tight text-white">Genel bakış</h3><p className="mt-1 text-xs text-zinc-500">Sınav yolculuğunuzdaki ilerleme ve çalışma özeti.</p></div>
+              <div className="flex rounded-xl border border-zinc-800 bg-zinc-900/80 p-1 text-xs shadow-sm">{([["daily", "7 gün"], ["weekly", "4 hafta"], ["monthly", "6 ay"], ["yearly", "1 yıl"]] as const).map(([value, label]) => <button key={value} onClick={() => setTimeframe(value)} aria-pressed={timeframe === value} className={`rounded-lg px-3 py-2 transition-colors ${timeframe === value ? "bg-zinc-800 font-semibold text-white shadow-sm" : "text-zinc-400 hover:text-white"}`}>{label}</button>)}</div>
+            </div>
+            <section aria-label={`${selectedExam.toUpperCase()} hedef özeti`} className="exam-theme-board relative isolate overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
+              <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
+              <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2"><span className="rounded-full border border-indigo-300/20 bg-indigo-300/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-200">Hazırlık özeti</span><span className="text-[11px] text-slate-400">{selectedExam.toUpperCase()} · {activeExamPreferences?.examDate ? "Kişisel sınav tarihi" : upcomingOfficialExam ? "Resmî sınav takvimi" : "Hedef takibi"}</span></div>
+                  <h3 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{activeExamPreferences?.targetNet ? "Hedefine doğru istikrarlı ilerle." : "Her çalışma, hedefine bir adım daha yakın."}</h3>
+                  <p className="mt-2 max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">{activeExamPreferences?.targetNet ? `Şu ana kadarki toplam netin ${Number(currentExamNet.toFixed(2)).toLocaleString("tr-TR")} / ${activeExamPreferences.targetNet.toLocaleString("tr-TR")}. İlerlemeni düzenli takip et.` : "Net hedefini ve sınav tarihini belirleyerek çalışma sürecini kendine göre planla."}</p>
+                  {activeExamPreferences?.targetNet != null && <div className="mt-5 max-w-xl"><div className="mb-2 flex items-center justify-between text-[11px]"><span className="text-slate-300">Net hedefi</span><span className="font-semibold tabular-nums text-white">%{Math.round(targetNetProgress)}</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-sky-300 transition-[width]" style={{ width: `${targetNetProgress}%` }} /></div></div>}
+                  <button type="button" onClick={() => { setActiveTab("curriculum"); }} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><BookOpen className="h-4 w-4" />Çalışma alanına git<ChevronRight className="h-3.5 w-3.5" /></button>
+                </div>
+                <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:min-w-40 sm:flex-col sm:gap-2 sm:px-6 sm:py-5 sm:text-center">
+                  <div className="grid h-12 w-12 place-items-center rounded-xl bg-amber-300/10 text-amber-300"><Calendar className="h-5 w-5" /></div>
+                  <div><p className="text-3xl font-semibold tabular-nums tracking-tight text-white">{daysUntilExam == null ? "—" : Math.abs(daysUntilExam)}</p><p className="mt-0.5 text-[11px] text-slate-300">{daysUntilExam == null ? "Gün kaldı" : daysUntilExam < 0 ? "gün önce" : "gün kaldı"}</p><p className="mt-2 text-[10px] text-slate-400">{activeExamPreferences?.examDate ? formatExamDate(activeExamPreferences.examDate) : upcomingOfficialExam ? formatExamDate(upcomingOfficialExam.date) : "Tarih belirlenmedi"}</p></div>
+                </div>
+              </div>
+            </section>
+          </>}
 
       {/* METRİK ÖZET KARTLARI */}
       {activeTab === "analytics" && <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -629,141 +577,23 @@ export const ExamModulePage: React.FC = () => {
         </div>
       </div>}
 
-      {/* GRAFİK VE ANALİTİK GÖRÜNÜMÜ */}
-      {activeTab === "analytics" && (
-        <div className="space-y-6">
-          {/* Net Skoru ve Soru Çözüm Grafikleri (Recharts) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* 1. Grafik: Net Skoru Trendi (Line Chart) */}
-            <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-semibold text-sm text-white flex items-center gap-1.5">
-                    <Calculator className="w-4 h-4 text-amber-400" />
-                    Net Skoru Gelişimi ({selectedExam.toUpperCase()})
-                  </h4>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">
-                    {timeframe === "daily"
-                      ? "Günlük Net Değişimi"
-                      : timeframe === "weekly"
-                      ? "Haftalık Ortalama Net"
-                      : timeframe === "monthly"
-                      ? "Aylık Net Dağılımı"
-                      : "Yıllık Net Seyri"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="h-64 w-full pt-2">
-                {isAnalyticsLoading || !analytics?.timeline ? (
-                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-                    Grafik yükleniyor...
-                  </div>
-                ) : analytics.timeline.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-                    Seçili zaman aralığında veri bulunmuyor.
-                  </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={analytics.timeline}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                      <XAxis
-                        dataKey="label"
-                        stroke="var(--chart-axis)"
-                        fontSize={11}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis
-                        stroke="var(--chart-axis)"
-                        fontSize={11}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "var(--chart-tooltip-bg)",
-                          borderColor: "var(--chart-tooltip-border)",
-                          borderRadius: "0.75rem",
-                          fontSize: "12px",
-                          color: "var(--chart-foreground)",
-                        }}
-                        formatter={(val: any) => [`${val} Net`, "Net"]}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="netScore"
-                        name="Net Skoru"
-                        stroke="#f59e0b"
-                        strokeWidth={2.5}
-                        dot={{ fill: "#f59e0b", r: 4 }}
-                        activeDot={{ r: 6 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                )}
-              </div>
-            </div>
-
-            {/* 2. Grafik: Doğru ve Yanlış Soru Dağılımı (Bar Chart) */}
-            <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-semibold text-sm text-white flex items-center gap-1.5">
-                    <Target className="w-4 h-4 text-emerald-400" />
-                    Soru Çözüm Analizi (Doğru vs Yanlış)
-                  </h4>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">
-                    Periyot boyunca çözülen doğru ve yanlış soru adetleri
-                  </p>
-                </div>
-              </div>
-
-              <div className="h-64 w-full pt-2">
-                {isAnalyticsLoading || !analytics?.timeline ? (
-                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-                    Grafik yükleniyor...
-                  </div>
-                ) : analytics.timeline.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-xs text-zinc-500">
-                    Seçili zaman aralığında soru verisi bulunmuyor.
-                  </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={analytics.timeline}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                      <XAxis
-                        dataKey="label"
-                        stroke="var(--chart-axis)"
-                        fontSize={11}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis
-                        stroke="var(--chart-axis)"
-                        fontSize={11}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "var(--chart-tooltip-bg)",
-                          borderColor: "var(--chart-tooltip-border)",
-                          borderRadius: "0.75rem",
-                          fontSize: "12px",
-                          color: "var(--chart-foreground)",
-                        }}
-                      />
-                      <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "6px" }} />
-                      <Bar dataKey="correct" name="Doğru (D)" fill="#10b981" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="incorrect" name="Yanlış (Y)" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </div>
-            </div>
+      {activeTab === "analytics" && <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <section aria-labelledby="exam-priority-title" className="rounded-2xl border border-zinc-800/80 bg-zinc-900/70 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3"><div><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-400/10 text-amber-300"><Target className="h-4 w-4" /></span><h4 id="exam-priority-title" className="text-sm font-semibold text-zinc-100">Öncelikli konular</h4></div><p className="mt-2 text-[11px] text-zinc-500">Çalışma kayıtlarınızdaki doğruluk oranı düşük konular.</p></div><button type="button" onClick={() => setActiveTab("curriculum")} className="shrink-0 rounded-lg px-2.5 py-2 text-[11px] font-medium text-amber-300 transition hover:bg-amber-400/10">Tüm konular <ChevronRight className="ml-0.5 inline h-3 w-3" /></button></div>
+          <div className="mt-3 divide-y divide-zinc-800/80">
+            {priorityTopics.length === 0 ? <div className="rounded-xl border border-dashed border-zinc-800 px-4 py-6 text-center"><p className="text-xs font-medium text-zinc-300">Henüz konu performansı yok</p><p className="mt-1 text-[11px] text-zinc-500">Çalışma alanından bir konu çalışması kaydedin; öncelikleriniz burada görünür.</p><button type="button" onClick={() => setActiveTab("curriculum")} className="mt-3 text-[11px] font-semibold text-amber-300 hover:text-amber-200">Çalışma alanını aç <ChevronRight className="inline h-3 w-3" /></button></div> : priorityTopics.map((progress) => <div key={progress.topicId} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-rose-400/10 text-[11px] font-bold tabular-nums text-rose-300">%{progress.accuracyPercentage}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-zinc-100">{getDisplayTopicName(progress.topicName)}</p><p className="mt-0.5 truncate text-[10px] text-zinc-500">{progress.subjectName} · {progress.totalCount} soru</p></div><button type="button" onClick={() => { const subject = subjects.find((item) => item.id === progress.subjectId); const topic = subject?.topics.find((item) => item.id === progress.topicId); if (subject && topic) { setSelectedSubjectId(subject.id); setStatisticsTopic({ topic, subjectName: subject.name }); } setActiveTab("curriculum"); }} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-zinc-700/80 px-2.5 text-[10px] font-semibold text-zinc-300 transition hover:border-amber-400/30 hover:bg-amber-400/5 hover:text-amber-200">İncele<ChevronRight className="h-3 w-3" /></button></div>)}
           </div>
+        </section>
+        <section aria-labelledby="exam-subject-title" className="rounded-2xl border border-zinc-800/80 bg-zinc-900/70 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3"><div><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-xl bg-indigo-400/10 text-indigo-300"><Layers className="h-4 w-4" /></span><h4 id="exam-subject-title" className="text-sm font-semibold text-zinc-100">Ders performansı</h4></div><p className="mt-2 text-[11px] text-zinc-500">Çözdüğünüz sorulara göre doğruluk dağılımı.</p></div></div>
+          <div className="mt-4 space-y-3">
+            {subjectProgress.length === 0 ? <p className="rounded-xl border border-dashed border-zinc-800 px-4 py-6 text-center text-[11px] text-zinc-500">Bu sınav türünde görüntülenecek ders yok.</p> : subjectProgress.slice(0, 5).map((subject) => <button type="button" key={subject.id} onClick={() => { setSelectedSubjectId(subject.id); setActiveTab("curriculum"); }} className="group w-full rounded-xl border border-transparent px-2 py-2 text-left transition hover:border-zinc-800 hover:bg-zinc-950/50"><div className="flex items-center justify-between gap-3"><span className="truncate text-xs font-medium text-zinc-200 group-hover:text-white">{subject.name}</span><span className="shrink-0 text-[10px] tabular-nums text-zinc-500">{subject.accuracy == null ? "Veri yok" : `%${subject.accuracy} · ${subject.questionCount} soru`}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800"><div className={`h-full rounded-full transition-all ${subject.accuracy == null ? "bg-zinc-700" : subject.accuracy >= 70 ? "bg-emerald-400" : subject.accuracy >= 50 ? "bg-amber-400" : "bg-rose-400"}`} style={{ width: `${subject.accuracy ?? 0}%` }} /></div></button>)}
+          </div>
+        </section>
+      </div>}
 
+      {activeTab === "analytics" && (
+        <div>
           {/* Ders Bazlı Net Dağılım Tablosu */}
           <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 space-y-3">
             <div>
@@ -829,40 +659,9 @@ export const ExamModulePage: React.FC = () => {
         </div>
       )}
 
-      {activeTab === "mocks" && <div className="space-y-5">
-        <header><h3 className="text-sm font-semibold text-white">Deneme takibi</h3><p className="mt-1 text-xs text-zinc-500">Ders, konu veya tam sınav denemelerini sonuçları ve tekrar planıyla birlikte kaydedin.</p></header>
-        <form onSubmit={handleCreateMockExam} className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-[11px] text-zinc-400">Deneme türü<select value={mockScope} onChange={(event) => { setMockScope(event.target.value as MockExamScope); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100"><option value="fullExam">Tam deneme · {selectedExam.toUpperCase()}</option><option value="subject">Ders denemesi</option><option value="topic">Konu denemesi</option></select></label>
-            <label className="text-[11px] text-zinc-400">Deneme adı<Input required maxLength={160} value={mockTitle} onChange={(event) => setMockTitle(event.target.value)} placeholder={mockScope === "fullExam" ? `${selectedExam.toUpperCase()} Türkiye geneli 1` : "Örn. Branş denemesi 1"} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
-            <label className="text-[11px] text-zinc-400">Tarih<DateInput required value={mockDate} onChange={(event) => setMockDate(event.target.value)} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
-            <label className="text-[11px] text-zinc-400">Toplam süre (dk)<Input type="number" min={0} max={1440} value={mockDuration} onChange={(event) => setMockDuration(event.target.value)} accent="amber" controlSize="sm" className="mt-1 h-10" /></label>
-          </div>
-          {mockScope !== "fullExam" && <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-[11px] text-zinc-400">Ders<select value={mockSubject?.id ?? ""} onChange={(event) => { setMockSubjectId(event.target.value); setMockTopicId(""); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100">{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
-            {mockScope === "topic" && <label className="text-[11px] text-zinc-400">Konu<select value={mockTopic?.id ?? ""} onChange={(event) => { setMockTopicId(event.target.value); setMockResults({}); }} className="mt-1 h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs text-zinc-100">{mockSubject?.topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></label>}
-          </div>}
-          <div className="overflow-x-auto rounded-xl border border-zinc-800"><div className="min-w-[620px]">
-            <div className="grid grid-cols-[minmax(180px,1fr)_repeat(4,minmax(80px,110px))] gap-2 bg-zinc-800/70 px-3 py-2 text-[10px] font-medium text-zinc-400"><span>{mockScope === "topic" ? "Konu" : "Ders"}</span><span>Doğru</span><span>Yanlış</span><span>Boş</span><span>Süre (dk)</span></div>
-            {mockResultSubjects.map((subject) => (mockScope === "topic" && mockTopic ? [mockTopic] : [null]).map((topic) => {
-              const key = topic?.id ?? subject.id;
-              const row = mockResults[key] ?? { correct: "", incorrect: "", empty: "", minutes: "" };
-              return <div key={key} className="grid grid-cols-[minmax(180px,1fr)_repeat(4,minmax(80px,110px))] items-center gap-2 border-t border-zinc-800 px-3 py-2"><span className="truncate text-xs text-zinc-200">{topic?.name ?? subject.name}</span>{(["correct", "incorrect", "empty", "minutes"] as const).map((field) => <Input key={field} aria-label={`${topic?.name ?? subject.name} ${field}`} type="number" min={0} max={1440} value={row[field]} onChange={(event) => setMockResults((current) => ({ ...current, [key]: { ...(current[key] ?? { correct: "", incorrect: "", empty: "", minutes: "" }), [field]: event.target.value } }))} accent="amber" controlSize="sm" className="h-9 text-xs tabular-nums" />)}</div>;
-            }))}
-            {mockResultSubjects.length === 0 && <p className="p-4 text-xs text-zinc-500">Önce bu sınav türü için müfredat dersleri oluşturun.</p>}
-          </div></div>
-          <div className="grid gap-3 md:grid-cols-3"><label className="text-[11px] text-zinc-400">Deneme notu<Input maxLength={2000} value={mockNotes} onChange={(event) => setMockNotes(event.target.value)} placeholder="Genel değerlendirme" accent="amber" controlSize="sm" className="mt-1 h-10" /></label><label className="text-[11px] text-zinc-400">Deneme sonrası çalışma planı<Input maxLength={2000} value={mockStudyNotes} onChange={(event) => setMockStudyNotes(event.target.value)} placeholder="Yanlış analizi, kaynak, çalışma süresi…" accent="amber" controlSize="sm" className="mt-1 h-10" /></label><label className="text-[11px] text-zinc-400">Tekrar edilecek konular<Input maxLength={2000} value={mockReviewTopics} onChange={(event) => setMockReviewTopics(event.target.value)} placeholder="Örn. problemler, ekoloji" accent="amber" controlSize="sm" className="mt-1 h-10" /></label></div>
-          <div className="flex justify-end"><button type="submit" disabled={mockExamMutation.isPending || mockResultSubjects.length === 0} className="inline-flex h-10 items-center gap-2 rounded-lg bg-amber-400 px-4 text-xs font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" />{mockExamMutation.isPending ? "Kaydediliyor…" : "Denemeyi kaydet"}</button></div>
-        </form>
-        <section className="space-y-3"><div className="flex items-center justify-between"><h4 className="text-sm font-semibold text-zinc-200">{selectedExam.toUpperCase()} deneme geçmişi</h4><span className="text-[11px] text-zinc-500">{mockExams.length} deneme</span></div>
-          {isMockExamsLoading ? <p className="rounded-xl border border-zinc-800 p-6 text-center text-xs text-zinc-500">Denemeler yükleniyor…</p> : mockExams.length === 0 ? <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">Henüz deneme kaydı yok. İlk denemenizi yukarıdan ekleyin.</p> : mockExams.map((exam) => <article key={exam.id} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h5 className="text-sm font-semibold text-zinc-100">{exam.title}</h5><span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] text-amber-200">{exam.scope === "fullExam" ? "Tam deneme" : exam.scope === "subject" ? "Ders denemesi" : "Konu denemesi"}</span></div><p className="mt-1 text-[11px] text-zinc-500">{new Date(exam.takenAt).toLocaleDateString("tr-TR")} · {exam.durationMinutes} dk · {exam.totalQuestions} soru</p></div><div className="text-right"><p className="text-xl font-semibold tabular-nums text-emerald-300">{exam.totalNet.toFixed(2)} net</p><p className="text-[10px] text-zinc-500">{exam.correctCount} D · {exam.incorrectCount} Y · {exam.emptyCount} B</p></div></div>
-            <div className="mt-3 flex flex-wrap gap-2">{exam.results.map((result) => <span key={result.id} className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-2.5 py-1.5 text-[10px] text-zinc-300">{result.topicName ?? result.subjectName}: <b className="text-emerald-300">{result.netScore.toFixed(2)} net</b> · {result.correctCount}D/{result.incorrectCount}Y/{result.emptyCount}B</span>)}</div>
-            {(exam.notes || exam.studyNotes || exam.reviewTopics) && <div className="mt-3 grid gap-2 border-t border-zinc-800 pt-3 text-[11px] sm:grid-cols-3">{exam.notes && <p><span className="text-zinc-500">Not: </span><span className="text-zinc-300">{exam.notes}</span></p>}{exam.studyNotes && <p><span className="text-zinc-500">Çalışma planı: </span><span className="text-zinc-300">{exam.studyNotes}</span></p>}{exam.reviewTopics && <p><span className="text-zinc-500">Tekrar: </span><span className="text-zinc-300">{exam.reviewTopics}</span></p>}</div>}
-          </article>)}
-        </section>
-      </div>}
+      {activeTab === "mocks" && <ExamMockExamsPanel key={selectedExam} examType={selectedExam} subjects={subjects} exams={mockExams} isLoading={isMockExamsLoading} isError={isMockExamsError} requestedDate={requestedMockDate} onRequestHandled={() => setRequestedMockDate(null)} />}
 
-      {activeTab === "calendar" && <ExamMockCalendar key={selectedExam} exams={mockExams} subjects={subjects} isLoading={isMockExamsLoading} isError={isMockExamsError} onAdd={(date) => { setMockDate(date); setActiveTab("mocks"); }} />}
+      {activeTab === "calendar" && <ExamMockCalendar key={selectedExam} exams={mockExams} subjects={subjects} isLoading={isMockExamsLoading} isError={isMockExamsError} onAdd={(date) => { setRequestedMockDate(date); setActiveTab("mocks"); }} />}
 
       {/* DERSLER & KONU MÜFREDAT LİSTESİ */}
       {activeTab === "curriculum" && (
@@ -942,17 +741,27 @@ export const ExamModulePage: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                          {[
-                            { label: "Çözülen soru", value: subjectStatistics.questions.toLocaleString("tr-TR") },
-                            { label: "Toplam net", value: Number(subjectStatistics.net.toFixed(2)).toLocaleString("tr-TR") },
-                            { label: "Çalışılan konu", value: `${subjectStatistics.topicsStudied} / ${selectedTopics.length}` },
-                            { label: "Çalışma süresi", value: `${subjectStatistics.minutes} dk` },
-                          ].map((metric) => <div key={metric.label} className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
-                            <p className="text-[10px] text-zinc-500">{metric.label}</p>
-                            <p className="mt-1 text-sm font-semibold text-zinc-100">{metric.value}</p>
-                          </div>)}
-                        </div>
+                        <section aria-label={`${selectedSubject.name} ders istatistikleri`} className="exam-theme-board relative isolate mt-4 overflow-hidden rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-950 via-slate-900 to-zinc-900 p-5 shadow-lg shadow-black/10 sm:p-7">
+                          <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
+                          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                            <div className="max-w-2xl">
+                              <div className="flex flex-wrap items-center gap-2"><span className="rounded-full border border-indigo-300/20 bg-indigo-300/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-200">Ders özeti</span><span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-medium text-slate-300">{selectedExam.toUpperCase()}</span></div>
+                              <h4 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">İlerlemen, tek bakışta.</h4>
+                              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+                                {[
+                                  { label: "Soru", value: subjectStatistics.questions.toLocaleString("tr-TR"), Icon: Target },
+                                  { label: "Süre", value: `${subjectStatistics.minutes} dk`, Icon: Clock },
+                                ].map(({ label, value, Icon }) => <div key={label} className="flex min-w-20 items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.08] text-sky-200"><Icon className="h-4 w-4" /></span><div><p className="text-[10px] text-slate-400">{label}</p><p className="text-xs font-semibold tabular-nums text-white">{value}</p></div></div>)}
+                              </div>
+                              <div className="mt-5 max-w-xl"><div className="mb-2 flex items-center justify-between gap-3 text-[11px]"><span className="text-slate-300">Konu ilerlemesi</span><span className="font-semibold tabular-nums text-white">{subjectStatistics.topicsStudied}<span className="mx-1 text-slate-500">/</span>{selectedTopics.length}</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-sky-300 transition-[width]" style={{ width: `${subjectTopicCoverage}%` }} /></div></div>
+                              <button type="button" onClick={() => { if (nextTopicToStudy) setActiveSessionTopic({ topic: nextTopicToStudy, subjectName: selectedSubject.name }); else { setActiveSubjectForTopic(selectedSubject.id); setTopicNameInput(""); } }} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><GraduationCap className="h-4 w-4" />{nextTopicToStudy ? "Çalışmaya başla" : "Konu ekle"}<ChevronRight className="h-3.5 w-3.5" /></button>
+                            </div>
+                            <div className="flex items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:min-w-52 sm:gap-5 sm:px-6 sm:py-6">
+                              <CircularAccuracy value={subjectStatistics.questions > 0 ? subjectAccuracy : null} label={`${selectedSubject.name} başarı`} size="md" />
+                              <div><p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Net</p><p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-white">{Number(subjectStatistics.net.toFixed(2)).toLocaleString("tr-TR")}</p></div>
+                            </div>
+                          </div>
+                        </section>
 
                         <div className="mt-4 flex flex-col gap-2 border-t border-zinc-800 pt-3 sm:flex-row">
                           <label className="relative flex-1">
@@ -1013,9 +822,10 @@ export const ExamModulePage: React.FC = () => {
                           const progress = progressMap.get(topic.id);
 
                           return (
-                            <div key={topic.id} className={`px-3 py-2.5 transition-colors hover:bg-zinc-800/20 sm:px-4 ${statisticsTopic?.topic.id === topic.id ? "bg-amber-400/[0.04]" : ""}`}>
+                            <div key={topic.id} className={`border-l-2 px-3 py-2.5 transition-colors sm:px-4 ${statisticsTopic?.topic.id === topic.id ? "border-l-indigo-400 bg-indigo-500/10 ring-1 ring-inset ring-indigo-400/20" : "border-l-transparent hover:bg-zinc-800/20"}`}>
                               <div className="flex min-w-0 items-center gap-2">
-                                <button type="button" onClick={() => setStatisticsTopic({ topic, subjectName: selectedSubject.name })} aria-label={`${topic.name} istatistiklerini göster`} aria-pressed={statisticsTopic?.topic.id === topic.id} title="Konu istatistiklerini göster" className="min-w-0 flex-1 text-left text-xs font-semibold leading-snug text-zinc-100 transition-colors hover:text-amber-200 sm:text-[13px]">
+                                <CircularAccuracy value={progress && progress.totalCount > 0 ? progress.accuracyPercentage : null} label={getDisplayTopicName(topic.name)} />
+                                <button type="button" onClick={() => setStatisticsTopic({ topic, subjectName: selectedSubject.name })} aria-label={`${topic.name} istatistiklerini göster`} aria-pressed={statisticsTopic?.topic.id === topic.id} title="Konu istatistiklerini göster" className={`min-w-0 flex-1 text-left text-xs font-semibold leading-snug transition-colors sm:text-[13px] ${statisticsTopic?.topic.id === topic.id ? "text-indigo-200" : "text-zinc-100 hover:text-indigo-200"}`}>
                                   {getDisplayTopicName(topic.name)}
                                 </button>
                                 <div className="flex shrink-0 items-center gap-0.5">
@@ -1025,7 +835,7 @@ export const ExamModulePage: React.FC = () => {
                                     title="Çalış"
                                     className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-amber-400/10 hover:text-amber-300"
                                   >
-                                    <Play className="h-3.5 w-3.5" />
+                                    <GraduationCap className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     onClick={() => {

@@ -13,5 +13,9 @@ public sealed class RecordLanguageSessionRequestValidator : AbstractValidator<Re
         RuleFor(request => request.ActivityType)
             .Must(value => ActivityTypes.Contains(value, StringComparer.OrdinalIgnoreCase));
         RuleFor(request => request.Notes).MaximumLength(2000);
+        RuleFor(request => request.SessionDate)
+            .Must(date => date!.Value <= DateTimeOffset.UtcNow.AddDays(1))
+            .When(request => request.SessionDate.HasValue)
+            .WithMessage("Gelecek bir tarihe pratik kaydedilemez.");
     }
 }

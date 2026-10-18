@@ -6,8 +6,12 @@ import App from "./App";
 import "./index.css";
 import { AppearanceProvider } from "./shared/AppearanceContext";
 import { ModulePreferencesProvider } from "./shared/ModulePreferencesContext";
+import { configureApiClient } from "@personalhub/api-client";
+import { appEnvironment } from "./config/env";
 
 const queryClient = new QueryClient();
+
+configureApiClient(appEnvironment.apiBaseUrl);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -1,8 +1,61 @@
-import { StyleSheet, Text, View } from "react-native";
-import { mobileTheme } from "@/theme";
+import { Text, View } from "react-native";
+import { mobileTheme, themedStyles } from "@/theme";
 
-export function MiniBarChart({ items, formatValue = value => `${value}` }: { items: { label: string; value: number }[]; formatValue?: (value: number) => string }) {
-  const visible = items.slice(-8); const maximum = Math.max(1, ...visible.map(item => item.value));
-  return <View style={styles.chart}>{visible.length ? visible.map((item, index) => <View key={`${item.label}-${index}`} style={styles.column}><Text style={styles.value}>{item.value ? formatValue(item.value) : ""}</Text><View style={styles.track}><View style={[styles.bar, { height: `${Math.max(5, item.value / maximum * 100)}%`, opacity: item.value ? 1 : 0.25 }]} /></View><Text numberOfLines={1} style={styles.label}>{item.label}</Text></View>) : <Text style={styles.empty}>Bu dönem için grafik verisi bulunmuyor.</Text>}</View>;
+type MiniBarChartProps = {
+  items: { label: string; value: number }[];
+  formatValue?: (value: number) => string;
+};
+
+/** Basit sütun grafik (en fazla 8 sütun). En yüksek değer üstte yazılı; her sütun ekran okuyucuya değeriyle okunur. */
+export function MiniBarChart({ items, formatValue = value => `${value}` }: MiniBarChartProps) {
+  const visible = items.slice(-8);
+  const maximum = Math.max(0, ...visible.map(item => item.value));
+  if (visible.length === 0 || maximum === 0) {
+    return <Text style={styles.empty}>Bu dönem için henüz veri yok.</Text>;
+  }
+  return (
+    <View style={styles.container}>
+      <Text style={styles.maxLabel}>En yüksek: {formatValue(maximum)}</Text>
+      <View style={styles.chart}>
+        {visible.map((item, index) => {
+          const isPeak = item.value === maximum;
+          return (
+            <View
+              key={`${item.label}-${index}`}
+              style={styles.column}
+              accessible
+              accessibilityLabel={`${item.label}: ${formatValue(item.value)}`}
+            >
+              <View style={styles.track}>
+                <View
+                  style={[
+                    styles.bar,
+                    { height: `${Math.max(4, (item.value / maximum) * 100)}%` },
+                    item.value === 0 && styles.barEmpty,
+                    isPeak && styles.barPeak,
+                  ]}
+                />
+              </View>
+              <Text numberOfLines={1} style={styles.label}>
+                {item.label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
 }
-const styles = StyleSheet.create({ chart: { minHeight: 140, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-around", gap: 6, paddingTop: 8 }, column: { flex: 1, alignItems: "center", gap: 6 }, value: { height: 14, color: mobileTheme.colors.textMuted, fontSize: 8, textAlign: "center" }, track: { width: "100%", height: 82, justifyContent: "flex-end", overflow: "hidden", borderRadius: 6, backgroundColor: mobileTheme.colors.surfaceRaised }, bar: { width: "100%", minHeight: 3, borderRadius: 6, backgroundColor: mobileTheme.colors.primary }, label: { color: mobileTheme.colors.textMuted, fontSize: 9 }, empty: { alignSelf: "center", color: mobileTheme.colors.textMuted, fontSize: 11 } });
+
+const styles = themedStyles(() => ({
+  container: { gap: 8 },
+  maxLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  chart: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
+  column: { flex: 1, alignItems: "center", gap: 6 },
+  track: { width: "100%", height: 96, justifyContent: "flex-end" },
+  bar: { width: "100%", borderRadius: 6, backgroundColor: mobileTheme.colors.primary },
+  barEmpty: { backgroundColor: mobileTheme.colors.border },
+  barPeak: { backgroundColor: mobileTheme.colors.primaryDeep },
+  label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  empty: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, paddingVertical: 16, textAlign: "center" },
+}));

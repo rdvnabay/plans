@@ -1,32 +1,73 @@
 using System.Globalization;
+using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Queries;
 
-public sealed class GetDailyTimelineDayQueryHandler(IDailyTimelineRepository repository)
+public sealed class GetDailyTimelineDayQueryHandler(
+    IDailyTimelineRepository repository,
+    IRecurringPlanRepository recurringPlans)
 {
+    /// <summary>Kayıtlı gün + o gün geçerli tekrar örnekleri. İkisi de yoksa null.</summary>
     public async Task<DailyTimelineDayDto?> HandleAsync(string userId, DateOnly date, CancellationToken cancellationToken = default)
     {
         var day = await repository.GetAsync(userId, date, cancellationToken);
-        return day is null ? null : ToDto(day);
+        var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        return ToDto(date, day, rules);
     }
 
-    internal static DailyTimelineDayDto ToDto(DailyTimelineDay day) => new(
-        day.Date,
-        day.WakeTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-        day.SleepTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-        day.Activities.Select(activity => new DailyTimelineActivityDto(
-            activity.Id,
-            activity.Title,
-            activity.Type.ToString().ToLowerInvariant(),
-            activity.Start.ToString("HH:mm", CultureInfo.InvariantCulture),
-            activity.End.ToString("HH:mm", CultureInfo.InvariantCulture),
-            activity.Note ?? string.Empty,
-            activity.LinkedBookId,
-            activity.LinkedBookTitle,
-            activity.SourceRecordId,
-            activity.SourceModuleKey,
-            activity.Status.ToString().ToLowerInvariant(),
-            activity.PagesRead)).ToList(),
-        day.UpdatedAt);
+    /// <summary>Günde gösterilecek ama henüz kaydedilmemiş tekrar örnekleri.</summary>
+    public static IReadOnlyList<DailyTimelineActivity> PendingInstances(
+        DateOnly date,
+        DailyTimelineDay? day,
+        IEnumerable<RecurringPlan> rules) =>
+        rules
+            .Where(rule => rule.AppliesOn(date) &&
+                           day?.IsRecurringHandled(rule.Id) != true &&
+                           day?.Activities.Any(activity => activity.RecurringPlanId == rule.Id) != true)
+            .Select(rule => rule.CreateInstance(date))
+            .ToList();
+
+    internal static DailyTimelineDayDto? ToDto(DateOnly date, DailyTimelineDay? day, IEnumerable<RecurringPlan> rules)
+    {
+        var instances = PendingInstances(date, day, rules);
+        if (day is null && instances.Count == 0) return null;
+
+        var activities = (day?.Activities ?? [])
+            .Select(activity => ToDto(activity, isRecurringInstance: false))
+            .Concat(instances.Select(activity => ToDto(activity, isRecurringInstance: true)))
+            // Saatli planlar başlangıca göre, "gün içinde" planları en sonda.
+            .OrderBy(activity => activity.Start ?? "99:99", StringComparer.Ordinal)
+            .ToList();
+
+        return new DailyTimelineDayDto(
+            date,
+            (day?.WakeTime ?? DailyTimelineDay.DefaultWakeTime).ToString("HH:mm", CultureInfo.InvariantCulture),
+            (day?.SleepTime ?? DailyTimelineDay.DefaultSleepTime).ToString("HH:mm", CultureInfo.InvariantCulture),
+            activities,
+            day?.UpdatedAt,
+            day?.HandledRecurringPlanIds.ToList() ?? [],
+            day?.Version ?? 0);
+    }
+
+    internal static DailyTimelineActivityDto ToDto(DailyTimelineActivity activity, bool isRecurringInstance) => new(
+        activity.Id,
+        activity.Title,
+        activity.Type.ToString().ToLowerInvariant(),
+        PlanContentMapper.FormatTime(activity.Start),
+        PlanContentMapper.FormatTime(activity.End),
+        activity.Note ?? string.Empty,
+        activity.LinkedBookId,
+        activity.LinkedBookTitle,
+        activity.SourceRecordId,
+        activity.SourceModuleKey,
+        activity.Status.ToString().ToLowerInvariant(),
+        activity.PagesRead,
+        activity.SourceLabel,
+        activity.ExamType,
+        PlanContentMapper.FormatTargetUnit(activity.TargetUnit),
+        activity.TargetValue,
+        activity.RecurringPlanId,
+        activity.Category,
+        isRecurringInstance);
 }

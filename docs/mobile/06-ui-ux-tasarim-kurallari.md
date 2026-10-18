@@ -1,0 +1,106 @@
+# 06 — UI/UX Tasarım Kuralları (Mobil)
+
+> Dayanak: Material 3 / Android tasarım yönergeleri, WCAG 2.2, NN/g bulguları ve rakip analizi — kaynaklar [02-arastirma.md §3](02-arastirma.md). Token'lar: `packages/ui-tokens/src/native.ts`.
+> Bu kurallar PR incelemesinde kontrol edilir; istisna PR açıklamasında gerekçelendirilir.
+
+## 1. Tasarım ilkeleri
+
+1. **Sakin ve odaklı:** Bir ekranda tek birincil eylem. Bugün ekranı "ne yapmalıyım?" sorusunu 3 saniyede yanıtlar.
+2. **Hız:** Yakalama ≤10 sn, tamamlama 1 dokunuş, ritüeller ≤2 dk.
+3. **Nazik:** Ceza, utandırma, korku tabanlı dil yok. Kaçırılan gün "yeniden başla" fırsatıdır.
+4. **Kullanıcı kontrolde:** Otomatik öneriler onaysız planı değiştirmez; her yıkıcı eylem geri alınabilir.
+5. **Android'e özgü:** Geri tuşu/hareketi, edge-to-edge, sistem teması, widget, paylaşım menüsü.
+
+## 2. Bilgi mimarisi ve navigasyon
+
+- Alt gezinme (uygulandı): **Bugün · Plan · (+) · Aktiviteler · Alanlar** — ikon + her zaman görünen etiket (12sp).
+  - **Bugün:** "Şimdi ne yapmalıyım?" — odak kartı (süren/sıradaki blok, tek dokunuşla tamamla), günün 3 sayacı, bugünün blokları, alanlara hızlı kayıt kısayolları.
+  - **Plan:** haftalık gün şeridi, seçili günün blokları ve aralarındaki boş zamanlar ("Ekle" ile doğrudan doldurulur), gün aralığı (uyanış–yatış).
+  - **(+) Plan ekle:** her sekmeden erişilen alt panel; yalnızca bugüne plan ekler. Alanlara kayıt, Bugün ekranındaki "Hızlı kayıt" kısayolları veya Alanlar sekmesinden girilir.
+  - **Plan ekleme akışı:** *Ne planlıyorsun?* (Genel · Kitap okuma · Sınav çalışması · Spor · Dil) → alandaki kayıtlı öğe (kitap, ders, branş, dil) → *Ne zaman, ne kadar?* iki **özellik hapı**: **Saat** ("09:00–09:45" / "Gün içinde") ve **Hedef** ("20 sayfa" / "Hedef ekle"; yalnız kitap, sınav, dil). Hap değeri özetler; dokununca tek satırlık düzenleyici açılır (Başlangıç ± ve Süre ± yan yana; hedefte ± ve hazır değerler). Varsayılan: miktarı olan türlerde hedef + gün içinde, diğerlerinde saat. Ayrı özet satırı yoktur. Saatsiz planlar Bugün ve Plan'da **"Gün içinde"** grubunda görünür. Arayüzde "blok" yerine her yerde **"plan"** denir.
+  - **Aktiviteler:** seçili günde yapılanlar — alan kayıtları (sınav, kitap, spor, dil, İslami…) saat sırasıyla, alan bazında süre özeti ve o gün tamamlanan planlar; gün okla değiştirilir (geleceğe gidilmez). Eski "İlerleme" sekmesinin yerini aldı (2026-10-17).
+  - **Alanlar:** açık modüller iki sütunlu kartlar halinde; alan ekranları geri düğmeli yığın sayfalarıdır.
+  - **Profil ve ayarlar:** Bugün ekranının sağ üstündeki profil düğmesinden (sekme değil; seyrek kullanılır).
+- Gelecek sprintlerde Hedefler/Alışkanlıklar eklenince "Alanlar" sekmesi korunur, hedefler Bugün ve Aktiviteler'e bağlanır; sekme sayısı 5'i geçmez.
+- Düzenleme ve hızlı formlar **bottom sheet** ile (başparmak bölgesi); tam ekran yalnızca çok adımlı akışlarda (hedef sihirbazı, haftalık gözden geçirme).
+- Derinlik ≤3 seviye. Her ekran derin bağlantıyla açılabilir (`personalhub://today`, bildirim/widget için).
+
+## 3. Yerleşim ve tek elle kullanım
+
+- 4dp ızgara; ekran yan boşluğu `spacing.md` (16). Kartlar arası `spacing.sm`–`md`.
+- Birincil eylemler alt yarıda; üst çubukta yalnızca seyrek eylemler (filtre, menü).
+- Liste satırı eylemleri: sağa kaydır = tamamla, sola kaydır = ertele; **her kaydırma eyleminin uzun basma menüsünde erişilebilir karşılığı** olmalı.
+- Edge-to-edge: içerik sistem çubuklarının altına taşar, `SafeAreaView`/inset'ler zorunlu.
+
+## 4. Renk ve tema
+
+- Yalnızca `nativeColors.light/dark` token'ları; bileşen içinde ham hex yasak (ESLint kuralı S1'de eklenecek).
+- Sistem / Açık / Koyu seçimi; varsayılan **Sistem**.
+- Kontrast: metin ≥ 4.5:1, büyük metin (≥18sp kalın / ≥24sp) ve UI bileşen sınırları ≥ 3:1. Token çiftleri `apps/mobile/src/theme/__tests__/tokens-contrast.test.ts` ile otomatik test edilir — yeni token eklerken teste de ekleyin.
+- Renk tek başına anlam taşımaz (tamamlandı = ikon + üstü çizili; hata = ikon + metin).
+- Koyu temada saf siyah yok (#111614), yükseklik daha açık yüzeyle ifade edilir; doygun renkler açılmış tonlarla.
+- Modül/ders renkleri iki tema için ayrı ton setiyle tanımlanır (S1'de token'lara eklenir).
+
+## 5. Tipografi
+
+- Ölçek: `nativeTypography` (display 32, title 24, heading 18, body 15, label 13, caption 12).
+- **12sp altı metin yasak** (yalnız `maxFontSizeMultiplier` sınırlı sayısal rozetlerde istisna).
+- `allowFontScaling` kapatılmaz. Her ekran Android'de 200% font ölçeğinde denenir; sabit yükseklikli kapsayıcı yerine `minHeight`.
+- Sayılar (süre, sayaç) için tabular rakamlar (`fontVariant: ["tabular-nums"]`).
+
+## 6. Dokunma ve geri bildirim
+
+- Her etkileşimli öğe ≥ **48×48dp** dokunma alanı (`touchTarget.min`); görsel olarak küçükse `hitSlop` ile. Hedefler arası ≥8dp.
+- Basılma durumu (`pressed`) görünür; devre dışı öğeler nedenini açıklar.
+- Haptik: görev tamamlama = kısa tik; seans bitişi = belirgin desen; eşik geçişi (kaydırma) = tik. Ayarlardan kapatılabilir; başka yerde kullanılmaz.
+- Hareket: `motion.fast/standard/emphasized`; sistem "animasyonları kaldır" açıksa animasyonlar kapanır (`useReducedMotion`).
+
+## 7. Erişilebilirlik (asgari)
+
+- `accessibilityRole` + anlamlı `accessibilityLabel` (ikon-only düğmelerde zorunlu), durumlar için `accessibilityState` (seçili, işaretli, devre dışı).
+- Odak sırası görsel sırayla aynı; modal/bottom sheet açılınca odak içine taşınır, kapanınca geri döner.
+- Dinamik içerik değişimleri (zamanlayıcı bitti, kayıt eklendi) `AccessibilityInfo.announceForAccessibility` ile duyurulur.
+- Zaman seçimi için native seçici; serbest metinle "SS:DD" girişi kullanılmaz.
+- Kontrol listesi: TalkBack ile akış, Accessibility Scanner, 200% font, koyu tema, yatay değil dikey yönlendirme.
+
+## 8. İçerik ve dil
+
+- Türkçe, samimi ama kısa; ikinci tekil şahıs ("Gününü planla").
+- Hata mesajı = ne oldu + ne yapabilirsin ("Sunucuya ulaşılamadı. Bağlantını kontrol edip yeniden dene.").
+- Boş durum = durum + tek CTA ("Bugün için plan yok. **Günü planla**"). İlk kullanım ve "her şey bitti" boşlukları ayrı mesajlar.
+- Ret düğmeleri nötr ("Şimdi değil"); confirmshaming yok.
+- Tarih/saat `tr-TR` biçiminde; göreli ifadeler ("yarın 09:00").
+
+## 9. Hızlı giriş
+
+- Hızlı ekle açılınca klavye odakta; Enter = kaydet + yeni satır.
+- TR doğal dil: tanınan parçalar chip olarak gösterilir, dokununca kaldırılır/düzenlenir; belirsizlikte varsayım yapmak yerine chip'i "?" ile işaretle.
+- Android paylaşım menüsünden metin → Inbox (S6+).
+
+## 10. Bildirimler ve izinler
+
+- İzin hiçbir zaman ilk açılışta istenmez; kullanıcı ilk hatırlatmayı kurarken priming ekranı (fayda + örnek) → sistem izni.
+- Kanallar: `reminders` (kullanıcının kurduğu, yüksek), `habits` (dürtme, varsayılan), `digest` (özet, düşük). Kanal ID'leri sabittir, sonradan değiştirilmez.
+- Günlük proaktif bildirim bütçesi ≤3; sessiz saatler (yatış–uyanış) varsayılan açık; yanıtsız dürtmeler seyrekleşir.
+- Bildirim metni eyleme döner: "Matematik bloğun 5 dk sonra başlıyor · Başlat / Ertele".
+
+## 11. Durum ekranları (her veri ekranında zorunlu)
+
+| Durum | Davranış |
+|---|---|
+| Yükleniyor | İlk yüklemede iskelet (skeleton); 300 ms'den kısa yüklemelerde gösterme |
+| Boş | Durum + tek CTA (bkz. §8) |
+| Hata | `InlineError` + "Yeniden dene"; ayrıntı Sentry'de |
+| Çevrimdışı | Üstte ince bant "Çevrimdışısın — değişiklikler bağlantı gelince eşitlenecek"; eylemler çalışmaya devam eder |
+| Senkron çakışması | Sessiz LWW; kullanıcıyı ancak veri kaybı riski varsa bilgilendir |
+
+## 12. Oyunlaştırma ve motivasyon
+
+- Liderlik tablosu, can/puan kaybı yok. Kendinle kıyas (geçen hafta vs bu hafta).
+- Kilometre taşları bilgilendirici ("100. çalışma saati"); kapatılabilir.
+- Birincil metrik tutarlılık %, ikincil seri; seri kırılınca "en iyi serin 23 gün, toplam 87 tamamlama" gibi kalıcı başarılar gösterilir.
+
+## 13. Tasarım teslim formatı
+
+- Her yeni ekran için PR'da: açık + koyu tema ekran görüntüsü, 200% font ekran görüntüsü, boş/hata durumu.
+- Figma kullanılırsa bileşen adları kod primitive'leriyle aynı (`Panel`, `Action`, `Choice`…); token isimleri `ui-tokens/native` ile birebir.

@@ -1,4 +1,4 @@
-import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
+import { Input as SharedInput, TextArea as SharedTextArea } from "@personalhub/ui";
 import React, { useState } from "react";
 import { X, Watch, Upload, FileText, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { HuaweiSportImportItem } from "@personalhub/api-client";

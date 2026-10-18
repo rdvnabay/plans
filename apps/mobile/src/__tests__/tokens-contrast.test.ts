@@ -1,0 +1,45 @@
+import { contrastRatio, nativeThemes, type NativeColorScheme } from "@personalhub/ui-tokens/native";
+
+type Pair = [keyof NativeColorScheme, keyof NativeColorScheme];
+
+// WCAG 2.2 AA: normal metin >= 4.5:1. Yeni metin/yüzey çifti eklerken bu listeye ekleyin.
+const textPairs: Pair[] = [
+  ["text", "background"],
+  ["text", "surface"],
+  ["text", "surfaceRaised"],
+  ["textSecondary", "background"],
+  ["textSecondary", "surface"],
+  ["textMuted", "background"],
+  ["textMuted", "surface"],
+  ["textMuted", "surfaceRaised"],
+  ["textSecondary", "surfaceRaised"],
+  ["text", "primarySoft"],
+  ["textMuted", "primarySoft"],
+  ["onPrimary", "primary"],
+  ["onPrimary", "primaryDeep"],
+  ["primaryDeep", "primarySoft"],
+  ["primary", "surface"],
+  ["danger", "surface"],
+  ["danger", "dangerSoft"],
+  ["warning", "surface"],
+  ["success", "surface"],
+  // Koyu özet kartları (Spor, İslami gelişim, odak kartı) ve "Geri al" bildirimi primaryDeep zemin kullanır.
+  ["accentSoft", "primaryDeep"],
+  ["onAccent", "accent"],
+];
+
+// Tüm temalar × açık/koyu: kullanıcı hangi temayı seçerse seçsin metinler okunur kalır.
+const schemes = Object.values(nativeThemes).flatMap(theme => [
+  [`${theme.name} açık`, theme.light] as const,
+  [`${theme.name} koyu`, theme.dark] as const,
+]);
+
+describe.each(schemes)("%s tema kontrastı", (_name, palette) => {
+  it.each(textPairs)("%s / %s en az 4.5:1", (foreground, background) => {
+    expect(contrastRatio(palette[foreground], palette[background])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("odak halkası yüzeyden en az 3:1 ayrışır", () => {
+    expect(contrastRatio(palette.focusRing, palette.surface)).toBeGreaterThanOrEqual(3);
+  });
+});

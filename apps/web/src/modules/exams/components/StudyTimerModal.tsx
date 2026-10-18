@@ -1,4 +1,4 @@
-import { Input as SharedInput, TextArea as SharedTextArea } from "../../../shared/ui";
+import { Input as SharedInput, TextArea as SharedTextArea } from "@personalhub/ui";
 import React, { useState, useEffect } from "react";
 import { Play, Pause, Square, CheckCircle2, Calculator, Timer, X } from "lucide-react";
 import { toast } from "sonner";

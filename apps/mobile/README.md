@@ -1,6 +1,6 @@
-# PersonalHub Mobile
+# İvme
 
-Expo tabanlı Android/iOS istemcisidir. Mevcut web arayüzünden bağımsız olarak React Native ekranları içerir; PersonalHub API'sine bağlanır.
+PersonalHub'ın Expo tabanlı Android/iOS istemcisidir. İvme; planlama, hedefler ve farklı kişisel gelişim alanlarının takibini tek yerde birleştirir. Yukarı doğru kısalan üç hareket izi küçük kazanımları, noktalı “İ”den türetilen odak noktası da uzun vadeli amacı temsil eder. Sıcak mercan ve kayısı tonları kömür grisi ile buluşarak sade, enerjik bir kimlik oluşturur. PersonalHub API'sine bağlanır.
 
 ## Yerel Android geliştirme
 
@@ -12,12 +12,34 @@ Expo tabanlı Android/iOS istemcisidir. Mevcut web arayüzünden bağımsız ola
 
 Telefona erişim açılan API adresi yalnızca geliştirme içindir. Üretim ortamında HTTPS kullanın ve API adresini uygulama build konfigürasyonuna göre belirleyin. `.env` dosyası gizli/ortama özel bilgi içerebilir; repoya eklemeyin.
 
+## Kalite kapıları
+
+```bash
+pnpm --filter @personalhub/mobile lint
+pnpm --filter @personalhub/mobile type-check
+pnpm --filter @personalhub/mobile test
+```
+
+Planlama, teknoloji kararları, sprintler ve kurallar: [docs/mobile/README.md](../../docs/mobile/README.md). Ajan/geliştirici kuralları: [CLAUDE.md](CLAUDE.md).
+
+## Telefonda deneme (Expo Go)
+
+1. Telefona Play Store'dan **Expo Go** kurun ve açın (Eylül 2026'dan beri Expo hesabıyla giriş istiyor).
+2. Yukarıdaki "Yerel Android geliştirme" adımlarıyla API'yi ve `.env` adresini hazırlayın; telefon ve bilgisayar aynı Wi‑Fi'da olmalı.
+3. `pnpm --filter @personalhub/mobile start` → terminaldeki QR kodu Expo Go ile tarayın.
+4. Kontrol listesi: alt sekmeler (Bugün · Plan · + · Aktiviteler · Alanlar), + ile blok ekleme, bloğu tamamlama, Alanlar → her alan ekranında kayıt girme ve **Android geri tuşu**, sistem yazı boyutunu en büyüğe alıp kırpılma olmadığını görme, TalkBack ile + düğmesine ulaşma.
+
+**Olası engel:** Expo Go'nun yeni sürümü yalnızca SDK 58'i destekliyor. "Project is incompatible with this version of Expo Go" uyarısı alırsanız iki yol var: Sprint 1'in ilk işi olan SDK 58 yükseltmesini öne almak ya da development build (`pnpm --filter @personalhub/mobile build:dev`, EAS hesabı gerekir) kurmak.
+
 ## Uygulama yapısı
 
-- `app/`: Expo Router ekran ve sekmeleri
-- `src/components/`: Native paylaşılan bileşenler
-- `src/theme.ts`: Native tasarım tokenları
-- `src/api/client.ts`: mobil API başlangıç istemcisi; LAN üzerinden yapılandırılan adrese istek gönderir ve mevcut misafir oturumunu API başlığıyla kullanır.
-- `packages/api-client`: ortak API DTO tipleri. Web istemcisinin tarayıcı depolamasına bağlı auth işlemleri mobil istemcide kullanılmaz; native hesap/token akışı Sprint 1'de açık iştir.
+- `app/`: yalnızca Expo Router rotaları; her dosya `src/features/*` altındaki ekranı dışa aktarır.
+  - `(tabs)/`: **Bugün** (`index`), **Plan**, **Aktiviteler** (`activity`), **Alanlar** (`areas`); ortadaki **+** Hızlı ekle panelini açar.
+  - Alan ekranları (`exams`, `library`, `sports`, `language`, `islam`, `budget`) ve `profile`: geri düğmeli yığın sayfaları.
+- `src/features/<alan>/`: ekran + `api.ts` (TanStack Query sorgu/mutasyonları). Kayıttan sonra alanın verisi, Bugün özeti ve Aktiviteler listesi otomatik tazelenir.
+- `src/features/plan/`: günlük plan deposu (cihazda), blok formu, hafta şeridi.
+- `src/components/ui/`: ortak bileşenler (ScreenHeader, Card, Button, Chip/SegmentedControl, NumberStepper, CompactCounter, Sheet, StatTile, QueryState …).
+- `src/api/client.ts`: mobil API istemcisi (misafir başlığı yalnızca geliştirme API'sinde çalışır; gerçek oturum S1'de).
+- Tasarım token'ları `@personalhub/ui-tokens/native`; saf hesaplar `@personalhub/shared` (`day-plan`, `habit-consistency`).
 
-Genel Bakış ekranı API'nin `/api/v1/dashboard/summary` endpoint'inden çalışma özetini yükler. Sınav ekranı TYT/AYT/LGS/KPSS ders ve konularını görüntüler, çalışma kaydeder. Kitap rafı mevcut kitapları listeler, okuma tarihçesini gösterir ve okuma seansı kaydeder. Diğer modüller sprintler ilerledikçe tamamlanacaktır.
+**Alan ekranı deseni:** geri + başlık → 2–3 özet sayaç → bölüm seçici (Kaydet/Çalış/Oku · Geçmiş · İstatistik) → klavyesiz form (adımlayıcı, hazır değer çipleri) → sonuç mesajı.
