@@ -94,6 +94,17 @@ public sealed class DailyTimelineDay
         return true;
     }
 
+    /// <summary>
+    /// The day no longer belongs to the instance's recurring plan: a completed instance stays as a single plan
+    /// (with its content) so history is kept; anything else is removed.
+    /// </summary>
+    public void ReleaseRecurringInstance(DailyTimelineActivity instance, DateTime updatedAt)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        if (instance.Status == DailyTimelineActivityStatus.Completed) instance.LinkToRecurringPlan(null, instance.Content);
+        else RemoveActivity(instance.Id, updatedAt);
+    }
+
     public void MarkRecurringHandled(IEnumerable<Guid> recurringPlanIds)
     {
         var next = HandledRecurringPlanIds.Union(recurringPlanIds).ToList();
