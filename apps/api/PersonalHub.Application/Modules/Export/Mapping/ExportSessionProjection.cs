@@ -2,7 +2,7 @@ using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Application.Modules.Export;
+namespace PersonalHub.Application.Modules.Export.Mapping;
 
 internal static class ExportSessionProjection
 {

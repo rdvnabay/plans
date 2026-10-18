@@ -1,6 +1,6 @@
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Export;
 using PersonalHub.Application.Modules.Export.Contracts;
+using PersonalHub.Application.Modules.Export.Mapping;
 
 namespace PersonalHub.Application.Modules.Export.Queries.GetExportData;
 
