@@ -1,6 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Api.Filters;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 using PersonalHub.Application.Modules.Books.Commands.CreateBook;
 using PersonalHub.Application.Modules.Books.Commands.DeleteBook;

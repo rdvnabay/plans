@@ -7,7 +7,7 @@ using PersonalHub.Api.Observability;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Domain.Exceptions;
 
-namespace PersonalHub.Api;
+namespace PersonalHub.Api.ErrorHandling;
 
 public sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,

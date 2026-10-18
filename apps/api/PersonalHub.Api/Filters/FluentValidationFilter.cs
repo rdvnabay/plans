@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using PersonalHub.Api.Observability;
 
-namespace PersonalHub.Api;
+namespace PersonalHub.Api.Filters;
 
 public sealed class FluentValidationFilter(IServiceProvider serviceProvider) : IAsyncActionFilter
 {

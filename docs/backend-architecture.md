@@ -9,20 +9,20 @@ This document is the working standard for the PersonalHub backend. It is intenti
 - An aggregate root is the only entry point for changing invariants within its consistency boundary. Keep related child entities behind the root; use methods such as `Book.RecordReading(...)` instead of setting several fields from a controller.
 - Keep domain entities free from EF Core attributes/configuration where practical; configure persistence in Infrastructure. Do not create repositories for every entity automatically—use aggregate-oriented ports.
 - Use CQRS at the application boundary: one request type per use case and one handler class per request. Reads are `...Query` + `...QueryHandler`; state changes are `...Command` + `...CommandHandler`.
-- Keep a request, its handler, and its focused validator together in a feature folder/file set. A handler exposes one `HandleAsync` operation. Use FluentValidation validators for request rules; keep DTOs free of validation attributes. Keep domain invariants in the Domain model.
+- Keep each use case's request and handler together in its use-case folder; folder, file and namespace placement follows `docs/backend-module-standard.md`. A handler exposes one `HandleAsync` operation. Use FluentValidation validators for request rules; keep DTOs free of validation attributes. Keep domain invariants in the Domain model.
 - API controllers dispatch to handlers and translate results to HTTP. Avoid multi-purpose `*Service` classes that collect unrelated use cases.
 - Do not add a custom mediator/dispatcher unless it materially reduces repeated transport wiring. Prefer direct handler injection by ASP.NET Core DI; this keeps control flow discoverable without cloning MediatR.
 - For a workflow spanning aggregates, define its transaction boundary in the application use case and keep invariants inside each aggregate. Use domain events only when a real decoupling need exists.
 
 ## Naming conventions
 
-- Projects and namespaces use `PersonalHub.<Layer>.<Module>` and PascalCase; folders follow the same feature/module names.
+- Projects and namespaces use PascalCase and the namespace always equals the project name plus folder path (`PersonalHub.Domain.<Module>`, `PersonalHub.Application.Modules.<Module>...`); see `docs/backend-module-standard.md`.
 - Types and public members use PascalCase; parameters and locals use camelCase; private fields use `_camelCase`; constants use PascalCase.
 - Interfaces use `I` + role (`IBookRepository`, `IRequestHandler`). Async I/O methods end in `Async` and accept a final optional `CancellationToken`.
 - Commands use imperative `CreateBookCommand`, `RecordReadingCommand`; queries use `GetBookByIdQuery`, `ListBooksQuery`; handlers use the full request name plus `Handler`.
 - Validators use `<RequestName>Validator`; domain events use a past-tense business fact (`ReadingSessionRecorded`). DTOs use `Request`/`Response` at the HTTP boundary or clear domain-specific names; persistence entities are not suffixed `Dto`.
 - Avoid vague names (`Manager`, `Helper`, `Processor`, `Data`, `Common`), unexplained abbreviations, redundant suffixes, and names that merely repeat the containing namespace.
-- One use case per handler class and one public top-level type per source file. Put files under `Modules/<Module>/<Commands|Queries>/<UseCase>/` so request, handler, and validator stay adjacent.
+- One use case per handler class and one public top-level type per source file. Where each type lives (use-case folders, `Contracts/`, `Abstractions/`, validators, Domain and Infrastructure folders) is defined only in `docs/backend-module-standard.md`.
 - Remove unreachable endpoints, unused DTOs, dead private methods, commented-out implementations, and duplicate abstractions when their last use is removed. Before deleting a public route, search both frontend clients and external integration contracts.
 
 ## 1. Architecture and dependency direction
@@ -63,7 +63,7 @@ PersonalHub.Infrastructure -> PersonalHub.Application -> PersonalHub.Domain
 
 - Controllers stay thin: bind inputs, call one use case, and return an intentional HTTP result.
 - Use typed DTOs for API input/output; never bind persistence entities directly.
-- Put request validation in focused FluentValidation validator classes beside the request/handler. Keep business invariants in the Domain model. Do not put validation attributes on DTOs or duplicate the same rule in multiple layers.
+- Put request validation in focused FluentValidation validator classes next to the type they validate (placement: `docs/backend-module-standard.md`). Keep business invariants in the Domain model. Do not put validation attributes on DTOs or duplicate the same rule in multiple layers.
 - Use one consistent error contract (Problem Details) and centralized exception mapping. Do not repeat try/catch for every not-found case.
 - Pass `CancellationToken` from controller through service and repository to EF Core for all I/O.
 - Use correct status semantics: `201 Created` for creation, `204 No Content` for deletion without a body, and `404` for missing resources.
@@ -101,11 +101,11 @@ PersonalHub.Infrastructure -> PersonalHub.Application -> PersonalHub.Domain
 
 ## 9. Current migration policy
 
-Apply these rules incrementally. Do not rewrite stable modules just to make folders look uniform. New code follows this standard immediately; old code is changed when touched or when a concrete correctness, security, or operability issue is found. Keep API behavior and data compatibility explicit during every move.
+Apply these rules incrementally. Do not rewrite stable modules just to make folders look uniform; the module-by-module phases in `docs/backend-module-standard.md` §9 are the planned exception. New code follows this standard immediately; old code is changed when touched or when a concrete correctness, security, or operability issue is found. Keep API behavior and data compatibility explicit during every move.
 
 ## 10. Incremental DDD adoption
 
 - The Budget module is the first migrated vertical slice: `BudgetEntry` owns its creation and revision rules, the module owns `IBudgetRepository`, and create/update are separate commands and handlers. SQL persistence remains an Infrastructure adapter; HTTP contracts and routes stay stable.
 - For each next module, first identify its bounded context, aggregate roots, invariants, and cross-module dependencies. Migrate one use case at a time, retain existing routes and data, and only change schema through a reviewed migration when the domain model requires it.
-- Prefer modules with active changes or concrete correctness/security risk. Do not perform namespace-only moves or introduce value objects/events without a business rule that benefits from them.
+- Prefer modules with active changes or concrete correctness/security risk. Do not perform namespace-only moves outside the phases in `docs/backend-module-standard.md` §9, and do not introduce value objects/events without a business rule that benefits from them.
 - Books, Sports, Budget, Language, Islam, Exams, Tech, UserPreferences, StudySessions, Goals, Dashboard, and Export now use per-use-case handlers in the migrated paths. Exams uses separate curriculum, summary, and analytics query handlers plus subject/topic command handlers; Tech uses a roadmap query and separate topic, resource, project, and study-session command handlers. `TechPhase` owns topic lifecycle/status changes, while `TechTopic` owns its resource changes. Goals uses its `Goal` aggregate and module-owned repository/contracts. UserPreferences accesses Identity through a module-owned application port implemented in Infrastructure. StudySessions owns session list and create use cases; its repository remains a shared Activity port under `Modules/Activity`, used by cross-module read models and study-session use cases. Export owns its response contracts and escapes CSV fields consistently. Legacy exam and tech services have been removed.

@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Abstractions;
 
 /// <summary>Runs a group of persistence operations atomically when the adapter supports transactions.</summary>
 public interface ITransactionRunner

@@ -1,6 +1,7 @@
 using System.Diagnostics;
+using PersonalHub.Api.Observability;
 
-namespace PersonalHub.Api.Observability;
+namespace PersonalHub.Api.Middleware;
 
 /// <summary>Logs request timing and correlation without recording paths, query strings or bodies.</summary>
 public sealed class RequestTelemetryMiddleware(

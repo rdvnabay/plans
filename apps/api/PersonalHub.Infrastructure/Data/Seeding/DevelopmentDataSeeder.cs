@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Infrastructure.Data.Seeding;
 
 public static class DevelopmentDataSeeder
 {

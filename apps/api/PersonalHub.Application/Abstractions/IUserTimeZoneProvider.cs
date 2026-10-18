@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Abstractions;
 
 public interface IUserTimeZoneProvider
 {

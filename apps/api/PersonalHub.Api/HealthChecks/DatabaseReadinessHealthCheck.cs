@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Api;
+namespace PersonalHub.Api.HealthChecks;
 
 public sealed class DatabaseReadinessHealthCheck(IServiceScopeFactory scopeFactory) : IHealthCheck
 {

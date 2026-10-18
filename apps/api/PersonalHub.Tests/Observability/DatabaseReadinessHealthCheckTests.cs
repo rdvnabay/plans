@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using PersonalHub.Api;
+using PersonalHub.Api.HealthChecks;
 
 namespace PersonalHub.Tests.Observability;
 
