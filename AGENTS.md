@@ -14,7 +14,7 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
 
 - Commit ve modül kuralları: `docs/rules/git-commit-ve-modul-kural-seti.md` (CMT, TYP, SCP, MOD, BRK, GIT)
-- Backend kod kalitesi: `docs/rules/dotnet10-backend-refactor-kural-seti.md` (PKG, SEC, REL, DATA, ARC, DDD, SOL, SPG, PERF, QLT)
+- Backend kod kalitesi: `docs/rules/dotnet10-backend-refactor-kural-seti.md` (PKG, SEC, REL, DATA, ARC, DDD, SOL, SPG, PERF, QLT); klasör/namespace yerleşimi: `docs/backend-module-standard.md` (YER)
 - Mobil kod kalitesi: `apps/mobile/CLAUDE.md`, `docs/mobile/06-ui-ux-tasarim-kurallari.md`, `docs/mobile/07-gelistirme-sureci.md`
 - Web ve `packages/*`: `docs/architecture/standards.md`, `docs/adr/0001-frontend-standards-adoption.md`
 
