@@ -1,5 +1,4 @@
 using FluentValidation;
-using PersonalHub.Application.Modules.Tech.Contracts;
 
 namespace PersonalHub.Application.Modules.Tech.Contracts;
 

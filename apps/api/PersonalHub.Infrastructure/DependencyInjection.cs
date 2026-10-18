@@ -14,7 +14,7 @@ using PersonalHub.Application.Modules.Islam;
 using PersonalHub.Application.Modules.Language.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Application.Modules.Sports.Abstractions;
-using PersonalHub.Application.Modules.Tech;
+using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
@@ -26,6 +26,7 @@ using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.Health;
 using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Infrastructure.Repositories.Sports;
+using PersonalHub.Infrastructure.Repositories.Tech;
 using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 
