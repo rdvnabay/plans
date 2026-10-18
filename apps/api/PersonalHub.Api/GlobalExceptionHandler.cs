@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Api.Observability;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Api;
 
@@ -22,6 +23,8 @@ public sealed class GlobalExceptionHandler(
             ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin."),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin."),
             ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.", "Bu kaynağa erişim izniniz bulunmuyor."),
+            DuplicateEntityException => (StatusCodes.Status409Conflict, "Kayıt zaten var.", "Aynı kayıt daha önce eklenmiş."),
+            DomainRuleViolationException => (StatusCodes.Status400BadRequest, "İşleme izin verilmiyor.", "Kaydın mevcut durumu bu işleme izin vermiyor."),
             ConflictException or DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt başka bir yerde değişti.", "Güncel hali alıp tekrar deneyin."),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", "İstenen kaynak bulunamadı."),
             ArgumentException => (StatusCodes.Status400BadRequest, "İstek geçersiz.", "Gönderilen değerleri kontrol edin."),

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using PersonalHub.Api;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Tests.Observability;
 
@@ -51,6 +52,20 @@ public sealed class GlobalExceptionHandlerTests
     {
         var problemDetailsService = new CapturingProblemDetailsService();
         var handler = new GlobalExceptionHandler(problemDetailsService, new CapturingLogger());
+
+        await handler.TryHandleAsync(new DefaultHttpContext(), exception, CancellationToken.None);
+
+        Assert.Equal(expectedStatus, problemDetailsService.Context!.ProblemDetails.Status);
+    }
+
+    [Theory]
+    [InlineData(typeof(DomainRuleViolationException), StatusCodes.Status400BadRequest)]
+    [InlineData(typeof(DuplicateEntityException), StatusCodes.Status409Conflict)]
+    public async Task TryHandleAsyncMapsDomainExceptionsToClientErrors(Type exceptionType, int expectedStatus)
+    {
+        var problemDetailsService = new CapturingProblemDetailsService();
+        var handler = new GlobalExceptionHandler(problemDetailsService, new CapturingLogger());
+        var exception = (Exception)Activator.CreateInstance(exceptionType, "rule")!;
 
         await handler.TryHandleAsync(new DefaultHttpContext(), exception, CancellationToken.None);
 
