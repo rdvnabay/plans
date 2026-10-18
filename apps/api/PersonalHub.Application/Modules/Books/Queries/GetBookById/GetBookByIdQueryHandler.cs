@@ -1,7 +1,7 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Books;
+using PersonalHub.Application.Modules.Books.Abstractions;
+using PersonalHub.Application.Modules.Books.Contracts;
+using PersonalHub.Application.Modules.Books.Mapping;
 using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Books.Queries.GetBookById;

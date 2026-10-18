@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Budget;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Goals;
@@ -73,22 +74,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(x => x.FamilyId);
             entity.HasIndex(x => new { x.UserId, x.ExpiresAt });
             entity.HasOne<PersonalHubUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // Book & Notes
-        modelBuilder.Entity<Book>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.Title).HasMaxLength(250).IsRequired();
-            entity.Property(e => e.Author).HasMaxLength(150);
-            entity.Property(e => e.ReadingCycleNumber).HasDefaultValue(1);
-        });
-
-        modelBuilder.Entity<BookNote>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Content).IsRequired();
         });
 
         // ExamSubject & Topics

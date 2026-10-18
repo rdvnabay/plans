@@ -1,9 +1,9 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Application.Modules.Books.Abstractions;
+using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Books;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 

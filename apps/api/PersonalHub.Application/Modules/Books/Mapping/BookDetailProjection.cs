@@ -1,8 +1,8 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Books.Contracts;
+using PersonalHub.Domain.Books;
 using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Application.Modules.Books;
+namespace PersonalHub.Application.Modules.Books.Mapping;
 
 internal static class BookDetailProjection
 {
