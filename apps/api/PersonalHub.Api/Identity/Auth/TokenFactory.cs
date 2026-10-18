@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Api.Identity.Auth;
 

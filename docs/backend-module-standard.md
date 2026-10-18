@@ -178,9 +178,16 @@ Geçiş modül modül, her aşama ayrı dal ve PR olarak yapılır. Aşamalar da
 3. Route ve DTO alan adları değişmedi (controller diff'i yalnızca `using` satırları).
 4. EF entity'si taşındıysa: aşağıdaki EF kuralı.
 
-**EF entity'si taşıyan aşamalar:** `PersonalHubDbContextModelSnapshot.cs` entity'leri CLR tam adıyla tutar (`"PersonalHub.Domain.Entities.Book"`). Namespace değişince snapshot'taki bu adlar yeni namespace'e güncellenir; eski migration'ların `.Designer.cs` dosyalarına dokunulmaz. Ardından `dotnet ef migrations has-pending-model-changes` "değişiklik yok" demelidir; şema değişmez. Snapshot bir migration dosyası olduğu için bu adımı içeren her PR açıkça kullanıcı onayı ister.
+**EF entity'si taşıyan aşamalar:** `PersonalHubDbContextModelSnapshot.cs` entity'leri CLR tam adıyla tutar (`"PersonalHub.Domain.Entities.Book"`). Namespace değişince snapshot'taki bu adlar yeni namespace'e güncellenir; eski migration'ların `.Designer.cs` dosyalarına dokunulmaz: her Designer kendi `TargetModel`'ini string adlarla kurar ve kendi içinde tutarlıdır; geri alma ve script üretimi yalnızca ilgili migration'ın kendi modelini kullanır. Snapshot bir migration dosyası olduğu için bu adımı içeren her PR açıkça kullanıcı onayı ister.
 
-### Aşama 0 — Ortak yapılar (bu PR)
+`dotnet ef migrations has-pending-model-changes` CLR adı değişikliğini **görmez** (Aşama 1'de snapshot eski adları taşırken de "değişiklik yok" dedi); yalnızca şema farkını yakalar. Bu yüzden snapshot düzenlemesi şöyle doğrulanır (komutlar `apps/api` içinden, çalışan Debug API'ye çarpmamak için `--configuration Release` ile):
+
+1. `dotnet ef migrations has-pending-model-changes --project PersonalHub.Infrastructure --startup-project PersonalHub.Api --configuration Release` → "No changes" (şema farkı yok).
+2. Düzenlenmiş snapshot'ın bir kopyası alınır; `dotnet ef migrations add SnapshotProbe ...` ile deneme migration'ı üretilir.
+3. Deneme migration'ının `Up`/`Down` gövdeleri boş olmalı ve EF'in yeniden yazdığı snapshot, düzenlenmiş kopyayla birebir aynı olmalıdır (satır sonları hariç).
+4. Deneme migration dosyaları silinir, snapshot kopyadan geri konur. Deneme migration'ı asla commit edilmez.
+
+### Aşama 0 — Ortak yapılar (PR #16)
 
 - Api: `GlobalExceptionHandler` → `ErrorHandling/`, `FluentValidationFilter` → `Filters/` (namespace düzeltmesi), `RequestTelemetryMiddleware` → `Middleware/`, `DatabaseReadinessHealthCheck` → `HealthChecks/`.
 - Application: ortak portlar `ITransactionRunner`, `IUserTimeZoneProvider` → `Application/Abstractions/`.
@@ -191,8 +198,8 @@ Geçiş modül modül, her aşama ayrı dal ve PR olarak yapılır. Aşamalar da
 
 ### Aşama 1 — Araç ve Identity persistence
 
-- `dotnet-ef` yerel aracı (`dotnet-tools.json`, Microsoft, MIT) eklenir; `has-pending-model-changes` kontrolü çalışır hale gelir.
-- `PersonalHubUser`, `RefreshToken` → `Data/Identity/`; snapshot adları EF kuralına göre güncellenir (kullanıcı onayı).
+- `dotnet-ef` 10.0.12 yerel aracı (`dotnet-tools.json`, Microsoft, MIT; EF Core paketleriyle aynı sürüm) eklendi.
+- `PersonalHubUser`, `RefreshToken` → `Data/Identity/` (namespace `PersonalHub.Infrastructure.Data.Identity`); snapshot'taki 8 CLR adı güncellendi (kullanıcı onayıyla). Deneme migration'ı boş çıktı ve EF'in ürettiği snapshot düzenlemeyle birebir aynıydı.
 
 ### Aşama 2…18 — Modüller
 

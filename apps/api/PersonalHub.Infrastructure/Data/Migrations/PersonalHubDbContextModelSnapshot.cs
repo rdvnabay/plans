@@ -1431,7 +1431,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("WeightMeasurements", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Infrastructure.Data.PersonalHubUser", b =>
+            modelBuilder.Entity("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1521,7 +1521,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Infrastructure.Data.RefreshToken", b =>
+            modelBuilder.Entity("PersonalHub.Infrastructure.Data.Identity.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1581,7 +1581,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
-                    b.HasOne("PersonalHub.Infrastructure.Data.PersonalHubUser", null)
+                    b.HasOne("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1590,7 +1590,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
-                    b.HasOne("PersonalHub.Infrastructure.Data.PersonalHubUser", null)
+                    b.HasOne("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1605,7 +1605,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PersonalHub.Infrastructure.Data.PersonalHubUser", null)
+                    b.HasOne("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1614,7 +1614,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.HasOne("PersonalHub.Infrastructure.Data.PersonalHubUser", null)
+                    b.HasOne("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1692,9 +1692,9 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PersonalHub.Infrastructure.Data.RefreshToken", b =>
+            modelBuilder.Entity("PersonalHub.Infrastructure.Data.Identity.RefreshToken", b =>
                 {
-                    b.HasOne("PersonalHub.Infrastructure.Data.PersonalHubUser", null)
+                    b.HasOne("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)

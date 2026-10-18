@@ -48,10 +48,10 @@ Development allows the Vite origins `http://localhost:3000`, `http://localhost:5
 
 ## Database migrations
 
-Install the EF command-line tool at the solution's EF Core version once:
+The EF command-line tool is pinned as a local tool in `dotnet-tools.json` (same version as the EF Core packages). Restore it once:
 
 ```powershell
-dotnet tool install --global dotnet-ef --version 10.0.12
+dotnet tool restore
 ```
 
 An empty local database can be created from the current model with:

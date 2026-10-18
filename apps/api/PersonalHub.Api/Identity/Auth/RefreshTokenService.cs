@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Api.Identity.Auth;
 

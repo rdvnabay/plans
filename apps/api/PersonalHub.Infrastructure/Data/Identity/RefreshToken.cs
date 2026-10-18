@@ -1,4 +1,4 @@
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Infrastructure.Data.Identity;
 
 /// <summary>
 /// Opaque refresh token record. Only the SHA-256 hash of the token is stored, so a database leak does not
