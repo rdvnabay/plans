@@ -2,8 +2,9 @@ using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.Goals;
 
-namespace PersonalHub.Application.Modules.Goals;
+namespace PersonalHub.Application.Modules.Goals.Mapping;
 
 internal static class GoalProgressProjection
 {

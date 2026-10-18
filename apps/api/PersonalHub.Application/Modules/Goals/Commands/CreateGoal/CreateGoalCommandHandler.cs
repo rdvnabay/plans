@@ -1,9 +1,10 @@
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Activity;
-using PersonalHub.Application.Modules.Goals;
+using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Goals.Contracts;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Goals.Mapping;
+using PersonalHub.Domain.Goals;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 

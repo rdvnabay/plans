@@ -1,4 +1,4 @@
-namespace PersonalHub.Domain.Entities;
+namespace PersonalHub.Domain.Goals;
 
 public class Goal
 {
