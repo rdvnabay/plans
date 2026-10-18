@@ -15,10 +15,12 @@
     "tailwind-merge": "^2.2.2"
   },
   "peerDependencies": {
+    "lucide-react": "^0.363.0",
     "react": "^18.2.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.66",
+    "lucide-react": "^0.363.0",
     "typescript": "^5.4.0"
   }
 }
