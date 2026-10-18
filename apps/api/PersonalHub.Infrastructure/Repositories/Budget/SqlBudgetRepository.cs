@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Budget;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Application.Modules.Budget.Abstractions;
+using PersonalHub.Domain.Budget;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Budget;
 
 public sealed class SqlBudgetRepository(PersonalHubDbContext context) : IBudgetRepository
 {

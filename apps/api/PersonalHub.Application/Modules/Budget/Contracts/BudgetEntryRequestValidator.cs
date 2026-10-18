@@ -1,8 +1,6 @@
 using FluentValidation;
-using PersonalHub.Application.Modules.Budget.Contracts;
-using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Application.Modules.Budget;
+namespace PersonalHub.Application.Modules.Budget.Contracts;
 
 public sealed class BudgetEntryRequestValidator : AbstractValidator<BudgetEntryRequest>
 {

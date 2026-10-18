@@ -1,7 +1,8 @@
+using PersonalHub.Application.Modules.Budget.Abstractions;
 using PersonalHub.Application.Modules.Budget.Contracts;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Budget;
 
-namespace PersonalHub.Application.Modules.Budget.UpdateEntry;
+namespace PersonalHub.Application.Modules.Budget.Commands.UpdateEntry;
 
 public sealed class UpdateBudgetEntryCommandHandler(
     IBudgetRepository repository,

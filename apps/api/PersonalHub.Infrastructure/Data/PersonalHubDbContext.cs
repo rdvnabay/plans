@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Budget;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.StudySessions;
@@ -221,19 +222,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
             entity.Property(day => day.Date).HasColumnType("date");
             entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
-        });
-
-        modelBuilder.Entity<BudgetEntry>(entity =>
-        {
-            entity.ToTable("BudgetEntries");
-            entity.HasKey(entry => entry.Id);
-            entity.Property(entry => entry.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(entry => entry.Amount).HasPrecision(12, 2);
-            entity.Property(entry => entry.Category).HasMaxLength(80).IsRequired();
-            entity.Property(entry => entry.Description).HasMaxLength(240);
-            entity.Property(entry => entry.MemberName).HasMaxLength(100);
-            entity.Property(entry => entry.EntryDate).HasColumnType("date");
-            entity.HasIndex(entry => new { entry.UserId, entry.Scope, entry.EntryDate });
         });
 
         // Tech
