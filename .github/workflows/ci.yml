@@ -21,6 +21,8 @@ jobs:
           global-json-file: global.json
       - run: pnpm install --frozen-lockfile
       - run: dotnet restore apps/api/PersonalHub.slnx --locked-mode
+      - name: Check NuGet packages (vulnerable, deprecated)
+        run: node .github/scripts/check-nuget-packages.mjs apps/api/PersonalHub.slnx
       - run: dotnet build apps/api/PersonalHub.slnx --no-restore --configuration Release
       - run: dotnet test apps/api/PersonalHub.slnx --no-build --configuration Release
       - run: pnpm lint
