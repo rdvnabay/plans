@@ -1,0 +1,29 @@
+using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Domain.Entities;
+
+namespace PersonalHub.Application.Modules.RecurringPlans;
+
+public static class RecurringPlanMapper
+{
+    public static RecurringPlanDto ToDto(RecurringPlan plan) => new(
+        plan.Id,
+        plan.Title,
+        plan.Type.ToString().ToLowerInvariant(),
+        PlanContentMapper.FormatTime(plan.Start),
+        PlanContentMapper.FormatTime(plan.End),
+        plan.Note ?? string.Empty,
+        plan.LinkedBookId,
+        plan.LinkedBookTitle,
+        plan.SourceRecordId,
+        plan.SourceModuleKey,
+        plan.SourceLabel,
+        plan.ExamType,
+        PlanContentMapper.FormatTargetUnit(plan.TargetUnit),
+        plan.TargetValue,
+        plan.Weekdays,
+        plan.Category,
+        plan.StartDate,
+        plan.EndDate,
+        plan.CreatedAt,
+        plan.UpdatedAt);
+}

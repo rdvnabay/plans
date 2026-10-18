@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.Modules.RecurringPlans;
+using PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurringPlan;
+using PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurringPlanFrom;
+using PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurringPlanFrom;
+using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlan;
+using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlans;
 
 namespace PersonalHub.Api.Controllers;
 
@@ -10,29 +15,29 @@ namespace PersonalHub.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/recurring-plans")]
-public sealed class RecurringPlansController(RecurringPlanCommandHandler handler) : ControllerBase
+public sealed class RecurringPlansController(ICurrentUser currentUser) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List([FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    public async Task<IActionResult> List([FromServices] GetRecurringPlansQueryHandler handler, CancellationToken cancellationToken)
     {
-        var plans = await handler.ListAsync(currentUser.Id, cancellationToken);
+        var plans = await handler.HandleAsync(new GetRecurringPlansQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = plans });
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> Get(Guid id, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    public async Task<IActionResult> Get(Guid id, [FromServices] GetRecurringPlanQueryHandler handler, CancellationToken cancellationToken)
     {
-        var plan = await handler.GetAsync(currentUser.Id, id, cancellationToken);
+        var plan = await handler.HandleAsync(new GetRecurringPlanQuery(currentUser.Id, id), cancellationToken);
         return Ok(new { data = plan });
     }
 
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CreateRecurringPlanRequest request,
-        [FromServices] ICurrentUser currentUser,
+        [FromServices] CreateRecurringPlanCommandHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.CreateAsync(currentUser.Id, request, cancellationToken);
+        var result = await handler.HandleAsync(new CreateRecurringPlanCommand(currentUser.Id, request), cancellationToken);
         return Created($"/api/v1/recurring-plans/{result.Plan!.Id}", new { data = result });
     }
 
@@ -41,10 +46,10 @@ public sealed class RecurringPlansController(RecurringPlanCommandHandler handler
         Guid id,
         [FromQuery] DateOnly? from,
         [FromBody] UpdateRecurringPlanRequest request,
-        [FromServices] ICurrentUser currentUser,
+        [FromServices] UpdateRecurringPlanFromCommandHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.UpdateFromAsync(currentUser.Id, id, from, request, cancellationToken);
+        var result = await handler.HandleAsync(new UpdateRecurringPlanFromCommand(currentUser.Id, id, from, request), cancellationToken);
         return Ok(new { data = result });
     }
 
@@ -52,10 +57,10 @@ public sealed class RecurringPlansController(RecurringPlanCommandHandler handler
     public async Task<IActionResult> Delete(
         Guid id,
         [FromQuery] DateOnly? from,
-        [FromServices] ICurrentUser currentUser,
+        [FromServices] DeleteRecurringPlanFromCommandHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.DeleteFromAsync(currentUser.Id, id, from, cancellationToken);
+        var result = await handler.HandleAsync(new DeleteRecurringPlanFromCommand(currentUser.Id, id, from), cancellationToken);
         return Ok(new { data = result });
     }
 }
