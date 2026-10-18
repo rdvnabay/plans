@@ -7,6 +7,8 @@ public interface IExamRepository
 {
     Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(ExamType examType, string userId, CancellationToken cancellationToken = default);
     Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, CancellationToken cancellationToken = default);
+    /// <summary>Read-only subjects by id with shared topics and the user's own personal topics.</summary>
+    Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(IReadOnlyCollection<string> subjectIds, string userId, CancellationToken cancellationToken = default);
     Task AddSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default);
     Task UpdateSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default);
     Task DeleteSubjectAsync(string subjectId, CancellationToken cancellationToken = default);

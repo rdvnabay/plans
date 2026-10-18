@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiClient, CreateSportSessionPayload, HuaweiSportImportItem, SportSessionDto } from "@personalhub/api-client";
+import { apiClient, CreateSportSessionPayload, SportSessionDto } from "@personalhub/api-client";
 import {
   Dumbbell,
-  Watch,
   BarChart3,
   Target,
   Plus,
 } from "lucide-react";
 import { SportSessionModal } from "./components/SportSessionModal";
-import { HuaweiImportModal } from "./components/HuaweiImportModal";
 import { SportsCalendarView } from "./components/SportsCalendarView";
 import { toast } from "sonner";
 import { Calendar as CalendarViewIcon } from "lucide-react";
@@ -25,7 +23,6 @@ function fmt(minutes: number): string {
 export const SportsModulePage: React.FC = () => {
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<SportSessionDto | null>(null);
-  const [isHuaweiModalOpen, setIsHuaweiModalOpen] = useState(false);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [activeTab, setActiveTab] = useState<"analytics" | "calendar" | "goals">("analytics");
   const [calendarSelectedDate, setCalendarSelectedDate] = useState<string | null>(null);
@@ -82,23 +79,6 @@ export const SportsModulePage: React.FC = () => {
     onError: () => toast.error("Antrenman güncellenemedi."),
   });
 
-  // Huawei Fit 3 Toplu İçe Aktarma
-  const importHuaweiMutation = useMutation({
-    mutationFn: async (activities: HuaweiSportImportItem[]) => {
-      return apiClient.importHuaweiSportActivities({ activities });
-    },
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ["sports-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["sports-analytics"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["goals"] });
-      setIsHuaweiModalOpen(false);
-      const count = res?.count ?? res?.data?.length ?? 0;
-      toast.success(`${count} adet Huawei Fit 3 aktivitesi başarıyla aktarıldı!`);
-    },
-    onError: () => toast.error("Huawei verileri aktarılırken hata oluştu."),
-  });
-
   // Seans Silme
   const deleteSessionMutation = useMutation({
     mutationFn: (id: string) => apiClient.deleteSportSession(id),
@@ -143,21 +123,12 @@ export const SportsModulePage: React.FC = () => {
             Spor & Antrenman Takibi
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Antrenman sıklığınızı, yükünüzü ve gelişiminizi takip edin; Huawei Fit 3 verilerinizi aktarın.
+            Antrenman sıklığınızı, yükünüzü ve gelişiminizi takip edin.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button onClick={() => setIsSessionModalOpen(true)} className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-emerald-400"><Plus className="h-3.5 w-3.5"/>Antrenman ekle</button>
-          {/* Huawei Fit 3 Import Butonu */}
-          <button
-            onClick={() => setIsHuaweiModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-medium text-xs rounded-lg border border-zinc-700/80 transition-colors"
-          >
-            <Watch className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Huawei Fit 3 İçe Aktar</span>
-          </button>
-
           {/* Takvim, antrenman ekleme akışının ana giriş noktasıdır. */}
           <button
             onClick={() => {
@@ -265,16 +236,6 @@ export const SportsModulePage: React.FC = () => {
           }}
           initialDate={newSessionDate}
           onClose={() => { setIsSessionModalOpen(false); setEditingSession(null); setNewSessionDate(undefined); }}
-        />
-      )}
-
-      {/* Huawei Fit 3 Akıllı Saat Veri İçe Aktarma Modalı */}
-      {isHuaweiModalOpen && (
-        <HuaweiImportModal
-          onImport={async (activities) => {
-            await importHuaweiMutation.mutateAsync(activities);
-          }}
-          onClose={() => setIsHuaweiModalOpen(false)}
         />
       )}
     </div>

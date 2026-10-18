@@ -64,4 +64,16 @@ public class SqlBookRepository : IBookRepository
             .OrderByDescending(n => n.CreatedAt)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(IReadOnlyCollection<Guid> bookIds, CancellationToken cancellationToken = default)
+    {
+        if (bookIds.Count == 0)
+            return Array.Empty<BookNote>().ToLookup(note => note.BookId);
+
+        var notes = await _context.BookNotes.AsNoTracking()
+            .Where(n => bookIds.Contains(n.BookId))
+            .OrderByDescending(n => n.CreatedAt)
+            .ToListAsync(cancellationToken);
+        return notes.ToLookup(note => note.BookId);
+    }
 }

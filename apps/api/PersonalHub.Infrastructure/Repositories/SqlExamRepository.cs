@@ -31,6 +31,15 @@ public class SqlExamRepository : IExamRepository
             .FirstOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(IReadOnlyCollection<string> subjectIds, string userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.ExamSubjects
+            .AsNoTracking()
+            .Include(s => s.Topics.Where(topic => topic.OwnerUserId == null || topic.OwnerUserId == userId).OrderBy(t => t.Order))
+            .Where(s => subjectIds.Contains(s.Id))
+            .ToDictionaryAsync(s => s.Id, StringComparer.Ordinal, cancellationToken);
+    }
+
     public async Task AddSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default)
     {
         await _context.ExamSubjects.AddAsync(subject, cancellationToken);

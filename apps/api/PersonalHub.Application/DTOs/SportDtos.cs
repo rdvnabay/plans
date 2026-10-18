@@ -94,21 +94,6 @@ public record SportsAnalyticsResponse(
     List<BranchStatDto> BranchBreakdown
 );
 
-public record HuaweiSportImportItem(
-    string? ActivityType,
-    int? DurationMinutes,
-    int? DurationSeconds,
-    double? DistanceKm,
-    double? DistanceMeters,
-    int? Calories,
-    DateTime? StartTime,
-    string? Note
-);
-
-public record HuaweiSportImportRequest(
-    List<HuaweiSportImportItem> Activities
-);
-
 public record SportsSummaryDto(
     int TotalMinutes,
     int TotalSessions,

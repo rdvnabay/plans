@@ -1,0 +1,55 @@
+using System.Data.Common;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using PersonalHub.Infrastructure.Data;
+using PersonalHub.Tests.Auth;
+
+namespace PersonalHub.Tests.Persistence;
+
+/// <summary>
+/// In-memory SQLite database for exercising real repositories, with a counter of executed SELECT queries
+/// so query-count regressions (N+1) can be asserted. Writes are not counted: SQLite does not batch them.
+/// </summary>
+public sealed class SqliteTestDatabase : IAsyncDisposable
+{
+    private readonly SqliteConnection connection = new("DataSource=:memory:");
+    private readonly SelectQueryCounter counter = new();
+
+    private SqliteTestDatabase() { }
+
+    public int QueryCount => counter.Count;
+
+    public static async Task<SqliteTestDatabase> CreateAsync()
+    {
+        var database = new SqliteTestDatabase();
+        await database.connection.OpenAsync();
+        await using var context = database.CreateContext();
+        await context.Database.EnsureCreatedAsync();
+        return database;
+    }
+
+    public PersonalHubDbContext CreateContext() => new(new DbContextOptionsBuilder<PersonalHubDbContext>()
+        .UseSqlite(connection)
+        .ReplaceService<IModelCustomizer, SqliteCompatibleModelCustomizer>()
+        .AddInterceptors(counter)
+        .Options);
+
+    public void ResetQueryCount() => counter.Count = 0;
+
+    public async ValueTask DisposeAsync() => await connection.DisposeAsync();
+
+    private sealed class SelectQueryCounter : DbCommandInterceptor
+    {
+        public int Count { get; set; }
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            if (command.CommandText.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+                Count++;
+            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
+    }
+}
