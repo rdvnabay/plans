@@ -1,7 +1,7 @@
-using PersonalHub.Application.DTOs;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Sports.Contracts;
+using PersonalHub.Domain.Sports;
 
-namespace PersonalHub.Application.Modules.Sports;
+namespace PersonalHub.Application.Modules.Sports.Mapping;
 
 internal static class SportSessionProjection
 {

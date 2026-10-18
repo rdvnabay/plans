@@ -1,6 +1,6 @@
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Sports;
 
-namespace PersonalHub.Application.Interfaces;
+namespace PersonalHub.Application.Modules.Sports.Abstractions;
 
 public interface ISportRepository
 {

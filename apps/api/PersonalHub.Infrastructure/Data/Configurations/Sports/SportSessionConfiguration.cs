@@ -1,0 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using PersonalHub.Domain.Sports;
+
+namespace PersonalHub.Infrastructure.Data.Configurations.Sports;
+
+internal sealed class SportSessionConfiguration : IEntityTypeConfiguration<SportSession>
+{
+    public void Configure(EntityTypeBuilder<SportSession> builder)
+    {
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
+        builder.Property(e => e.Branch).HasMaxLength(100).IsRequired();
+    }
+}

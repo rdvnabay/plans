@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.DTOs;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
+using PersonalHub.Application.Modules.Sports.Contracts;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;

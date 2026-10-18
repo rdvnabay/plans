@@ -1,7 +1,7 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Interfaces;
-using PersonalHub.Application.Modules.Sports;
+using PersonalHub.Application.Modules.Sports.Abstractions;
+using PersonalHub.Application.Modules.Sports.Contracts;
+using PersonalHub.Application.Modules.Sports.Mapping;
 using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;

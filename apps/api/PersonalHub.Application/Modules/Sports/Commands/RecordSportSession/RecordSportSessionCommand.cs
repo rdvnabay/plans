@@ -1,4 +1,4 @@
-using PersonalHub.Application.DTOs;
+using PersonalHub.Application.Modules.Sports.Contracts;
 
 namespace PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 

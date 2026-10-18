@@ -1,9 +1,9 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Interfaces;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Mapping;
+using PersonalHub.Application.Modules.Sports.Abstractions;
 using PersonalHub.Domain.Goals;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.CreateGoal;

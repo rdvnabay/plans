@@ -92,7 +92,6 @@ using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPrepara
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
-using PersonalHub.Application.Validation;
 
 namespace PersonalHub.Api;
 
