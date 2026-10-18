@@ -82,25 +82,7 @@ builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
 
-builder.Services.AddOptions<FrontendCorsOptions>()
-    .Bind(builder.Configuration.GetSection(FrontendCorsOptions.SectionName))
-    .Validate(FrontendCorsOptions.AreOriginsValid, "Cors:AllowedOrigins must contain only absolute HTTP or HTTPS origins.")
-    .ValidateOnStart();
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("Frontend", policy =>
-    {
-        if (allowedOrigins.Length > 0)
-        {
-            policy.WithOrigins(allowedOrigins)
-                  .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                  .WithHeaders("Content-Type", "Authorization", DevelopmentGuestAuthenticationHandler.HeaderName)
-                  .WithExposedHeaders("X-Trace-Id");
-        }
-    });
-});
+builder.Services.AddFrontendCors(builder.Configuration);
 
 builder.Services.AddPersonalHubReverseProxy(builder.Configuration);
 builder.Services.AddPersonalHubApplication();
@@ -151,7 +133,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseCors("Frontend");
+app.UseCors(FrontendCorsServiceCollectionExtensions.PolicyName);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

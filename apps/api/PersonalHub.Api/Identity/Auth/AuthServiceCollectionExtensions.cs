@@ -59,6 +59,8 @@ public static class AuthServiceCollectionExtensions
             .AddDefaultTokenProviders()
             .AddErrorDescriber<TurkishIdentityErrorDescriber>();
 
+        if (!AccountEmailOptions.IsValidFromAddress(options.Email.FromAddress))
+            throw new InvalidOperationException("Auth:Email:FromAddress must be a valid e-mail address.");
         services.AddSingleton(options.Email);
         services.AddSingleton<AccountEmailQueue>();
         services.AddHostedService<AccountEmailDispatcher>();
@@ -70,6 +72,8 @@ public static class AuthServiceCollectionExtensions
             case EmailDeliveryMode.Smtp:
                 if (string.IsNullOrWhiteSpace(options.Email.Smtp.Host))
                     throw new InvalidOperationException("Auth:Email:Smtp:Host is required when Auth:Email:Mode is Smtp.");
+                if (!options.Email.Smtp.IsValidPort)
+                    throw new InvalidOperationException("Auth:Email:Smtp:Port must be between 1 and 65535.");
                 services.AddSingleton<IEmailTransport>(new SmtpEmailTransport(options.Email.Smtp));
                 break;
             case EmailDeliveryMode.Pickup:
