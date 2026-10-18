@@ -47,8 +47,15 @@ public sealed class GetDailyTimelineDayQueryHandler(
             activities,
             day?.UpdatedAt,
             day?.HandledRecurringPlanIds.ToList() ?? [],
-            day?.Version ?? 0);
+            day?.Version ?? 0,
+            AsUtc(day?.StartedAt),
+            AsUtc(day?.ClosedAt),
+            day?.Mood,
+            day?.Note);
     }
+
+    // SQL Server datetime2 Kind bilgisini saklamaz; istemciye "Z" ile UTC olarak gitsin.
+    private static DateTime? AsUtc(DateTime? value) => value is { } instant ? DateTime.SpecifyKind(instant, DateTimeKind.Utc) : null;
 
     internal static DailyTimelineActivityDto ToDto(DailyTimelineActivity activity, bool isRecurringInstance) => new(
         activity.Id,
