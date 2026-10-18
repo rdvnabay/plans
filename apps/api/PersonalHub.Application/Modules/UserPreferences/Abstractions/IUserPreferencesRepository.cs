@@ -1,6 +1,6 @@
 using PersonalHub.Application.Modules.UserPreferences.Contracts;
 
-namespace PersonalHub.Application.Modules.UserPreferences;
+namespace PersonalHub.Application.Modules.UserPreferences.Abstractions;
 
 public interface IUserPreferencesRepository
 {

@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Identity;
-using PersonalHub.Application.Modules.UserPreferences;
+using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Contracts;
 using PersonalHub.Infrastructure.Data.Identity;
 
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Infrastructure.Repositories.UserPreferences;
 
 public sealed class SqlUserPreferencesRepository(UserManager<PersonalHubUser> userManager) : IUserPreferencesRepository
 {
