@@ -25,5 +25,10 @@ public interface IStudySessionRepository
     Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default);
     Task AddAsync(StudySession session, CancellationToken cancellationToken = default);
     Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Kaydın düzeltilen zamanını ve süresini yazar; kayıt türüne göre dallanan
+    /// <see cref="UpdateAsync"/> alana özel alanları (soru sayıları, sayfa aralığı) da yazdığı için ayrıdır.
+    /// </summary>
+    Task UpdateEntryAsync(StudySession session, string userId, CancellationToken cancellationToken = default);
     Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default);
 }
