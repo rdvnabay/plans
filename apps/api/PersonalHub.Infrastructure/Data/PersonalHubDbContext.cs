@@ -9,6 +9,7 @@ using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Infrastructure.Data;
@@ -154,68 +155,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
             entity.Property(day => day.Date).HasColumnType("date");
             entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
-        });
-
-        // Tech
-        modelBuilder.Entity<TechPhase>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasMaxLength(100);
-            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
-            entity.HasMany(e => e.Topics)
-                  .WithOne()
-                  .HasForeignKey(t => t.PhaseId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<TechTopic>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasMaxLength(100);
-            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
-            entity.HasMany(e => e.Resources)
-                  .WithOne()
-                  .HasForeignKey(r => r.TopicId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<TechResource>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Title).HasMaxLength(250).IsRequired();
-        });
-
-        modelBuilder.Entity<TechTopicProgress>(entity =>
-        {
-            entity.ToTable("TechTopicProgress");
-            entity.HasKey(progress => progress.Id);
-            entity.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(progress => progress.TopicId).HasMaxLength(100).IsRequired();
-            entity.HasIndex(progress => new { progress.UserId, progress.TopicId }).IsUnique();
-            entity.HasOne<TechTopic>()
-                .WithMany()
-                .HasForeignKey(progress => progress.TopicId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<TechResourceProgress>(entity =>
-        {
-            entity.ToTable("TechResourceProgress");
-            entity.HasKey(progress => progress.Id);
-            entity.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
-            entity.HasIndex(progress => new { progress.UserId, progress.ResourceId }).IsUnique();
-            entity.HasOne<TechResource>()
-                .WithMany()
-                .HasForeignKey(progress => progress.ResourceId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<TechPortfolioProject>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
-            entity.PrimitiveCollection(e => e.TechStack);
         });
 
         modelBuilder.Entity<DailyTimelineDay>(entity =>

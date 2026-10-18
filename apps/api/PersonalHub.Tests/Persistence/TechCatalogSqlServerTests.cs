@@ -1,8 +1,9 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
+using PersonalHub.Infrastructure.Repositories.Tech;
 
 namespace PersonalHub.Tests.Persistence;
 

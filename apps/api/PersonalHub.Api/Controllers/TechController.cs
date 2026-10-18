@@ -1,17 +1,17 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.Tech.AddTechProjectCommand;
-using PersonalHub.Application.Modules.Tech.AddTechResourceCommand;
-using PersonalHub.Application.Modules.Tech.AddTechTopicCommand;
+using PersonalHub.Application.Modules.Tech.Commands.AddTechProject;
+using PersonalHub.Application.Modules.Tech.Commands.AddTechResource;
+using PersonalHub.Application.Modules.Tech.Commands.AddTechTopic;
+using PersonalHub.Application.Modules.Tech.Commands.DeleteTechProject;
+using PersonalHub.Application.Modules.Tech.Commands.DeleteTechTopic;
+using PersonalHub.Application.Modules.Tech.Commands.RecordTechSession;
+using PersonalHub.Application.Modules.Tech.Commands.ToggleTechResource;
+using PersonalHub.Application.Modules.Tech.Commands.UpdateTechTopic;
+using PersonalHub.Application.Modules.Tech.Commands.UpdateTechTopicStatus;
 using PersonalHub.Application.Modules.Tech.Contracts;
-using PersonalHub.Application.Modules.Tech.DeleteTechProjectCommand;
-using PersonalHub.Application.Modules.Tech.DeleteTechTopicCommand;
-using PersonalHub.Application.Modules.Tech.GetTechRoadmapSummaryQuery;
-using PersonalHub.Application.Modules.Tech.RecordTechSessionCommand;
-using PersonalHub.Application.Modules.Tech.ToggleTechResourceCommand;
-using PersonalHub.Application.Modules.Tech.UpdateTechTopicCommand;
-using PersonalHub.Application.Modules.Tech.UpdateTechTopicStatusCommand;
+using PersonalHub.Application.Modules.Tech.Queries.GetTechRoadmapSummary;
 
 namespace PersonalHub.Api.Controllers;
 
@@ -32,14 +32,14 @@ public class TechController(
     [HttpGet("roadmap")]
     public async Task<IActionResult> GetRoadmap([FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var summary = await getRoadmap.HandleAsync(currentUser.Id, cancellationToken);
+        var summary = await getRoadmap.HandleAsync(new GetTechRoadmapSummaryQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = summary });
     }
 
     [HttpPut("topics/status")]
     public async Task<IActionResult> UpdateTopicStatus([FromBody] UpdateTopicStatusRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await updateTopicStatus.HandleAsync(currentUser.Id, request, cancellationToken);
+        await updateTopicStatus.HandleAsync(new UpdateTechTopicStatusCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { message = "Topic status updated successfully" });
     }
 
@@ -47,28 +47,28 @@ public class TechController(
     [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> AddResource([FromBody] CreateTechResourceRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await addResource.HandleAsync(currentUser.Id, request, cancellationToken);
+        await addResource.HandleAsync(new AddTechResourceCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { message = "Resource added successfully" });
     }
 
     [HttpPatch("resources/{resourceId:guid}/toggle")]
     public async Task<IActionResult> ToggleResource(Guid resourceId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await toggleResource.HandleAsync(currentUser.Id, resourceId, cancellationToken);
+        await toggleResource.HandleAsync(new ToggleTechResourceCommand(currentUser.Id, resourceId), cancellationToken);
         return Ok(new { message = "Resource toggled successfully" });
     }
 
     [HttpPost("projects")]
     public async Task<IActionResult> AddProject([FromBody] CreatePortfolioProjectRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var project = await addProject.HandleAsync(currentUser.Id, request, cancellationToken);
+        var project = await addProject.HandleAsync(new AddTechProjectCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { data = project });
     }
 
     [HttpDelete("projects/{projectId:guid}")]
     public async Task<IActionResult> DeleteProject(Guid projectId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await deleteProject.HandleAsync(currentUser.Id, projectId, cancellationToken);
+        await deleteProject.HandleAsync(new DeleteTechProjectCommand(currentUser.Id, projectId), cancellationToken);
         return Ok(new { message = "Project deleted successfully" });
     }
 
@@ -76,7 +76,7 @@ public class TechController(
     [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> AddTopic(string phaseId, [FromBody] CreateTechTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var created = await addTopic.HandleAsync(currentUser.Id, phaseId, request.Title, request.Tag ?? "dev", request.Order, cancellationToken);
+        var created = await addTopic.HandleAsync(new AddTechTopicCommand(currentUser.Id, phaseId, request.Title, request.Tag ?? "dev", request.Order), cancellationToken);
         return Ok(new { data = created });
     }
 
@@ -84,7 +84,7 @@ public class TechController(
     [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> UpdateTopic(string phaseId, string topicId, [FromBody] CreateTechTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var updated = await updateTopic.HandleAsync(currentUser.Id, phaseId, topicId, request.Title, request.Tag ?? "dev", request.Order, cancellationToken);
+        var updated = await updateTopic.HandleAsync(new UpdateTechTopicCommand(currentUser.Id, phaseId, topicId, request.Title, request.Tag ?? "dev", request.Order), cancellationToken);
         return Ok(new { data = updated });
     }
 
@@ -92,14 +92,14 @@ public class TechController(
     [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> DeleteTopic(string phaseId, string topicId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await deleteTopic.HandleAsync(currentUser.Id, phaseId, topicId, cancellationToken);
+        await deleteTopic.HandleAsync(new DeleteTechTopicCommand(currentUser.Id, phaseId, topicId), cancellationToken);
         return Ok(new { message = "Topic deleted successfully" });
     }
 
     [HttpPost("sessions")]
     public async Task<IActionResult> RecordSession([FromBody] RecordTechSessionRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await recordSession.HandleAsync(currentUser.Id, request, cancellationToken);
+        await recordSession.HandleAsync(new RecordTechSessionCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { message = "Tech session recorded successfully" });
     }
 }

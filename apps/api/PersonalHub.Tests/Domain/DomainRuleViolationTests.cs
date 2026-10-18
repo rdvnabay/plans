@@ -2,6 +2,7 @@ using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 using PersonalHub.Domain.Exceptions;
+using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Tests.Domain;
 
