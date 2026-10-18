@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Goals;
 using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Infrastructure.Data;
@@ -49,6 +50,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(PersonalHubDbContext).Assembly);
 
         modelBuilder.Entity<DailyStepCount>(entity =>
         {
@@ -105,15 +107,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(e => new { e.UserId, e.ModuleType, e.CreatedAt });
             entity.HasIndex(e => new { e.UserId, e.CreatedAt });
             entity.HasIndex(e => new { e.UserId, e.SourceRecordId });
-        });
-
-        // Goal
-        modelBuilder.Entity<Goal>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(e => e.ModuleKey).HasMaxLength(50);
-            entity.Property(e => e.Title).HasMaxLength(200);
         });
 
         // Book & Notes

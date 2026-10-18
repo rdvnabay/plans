@@ -185,6 +185,7 @@ Geçiş modül modül, her aşama ayrı dal ve PR olarak yapılır. Aşamalar da
 1. `dotnet ef migrations has-pending-model-changes --project PersonalHub.Infrastructure --startup-project PersonalHub.Api --configuration Release` → "No changes" (şema farkı yok).
 2. Düzenlenmiş snapshot'ın bir kopyası alınır; `dotnet ef migrations add SnapshotProbe ...` ile deneme migration'ı üretilir.
 3. Deneme migration'ının `Up`/`Down` gövdeleri boş olmalı ve EF'in yeniden yazdığı snapshot, düzenlenmiş kopyayla birebir aynı olmalıdır (satır sonları hariç).
+   - EF snapshot'ta entity'leri CLR adına göre sıralar; namespace değişince entity bloğunun yeri değişebilir (Aşama 2'de Goal bloğu). Fark yalnızca bu taşımaysa EF'in yazdığı snapshot alınır, eski snapshot ile farkın "ad değişikliği + blok taşıması" olduğu doğrulanır ve 2–3. adımlar tekrarlanır.
 4. Deneme migration dosyaları silinir, snapshot kopyadan geri konur. Deneme migration'ı asla commit edilmez.
 
 ### Aşama 0 — Ortak yapılar (PR #16)
@@ -196,12 +197,16 @@ Geçiş modül modül, her aşama ayrı dal ve PR olarak yapılır. Aşamalar da
 - Taşınan tipleri kullanan test dosyalarında yalnızca `using` satırları güncellendi.
 - Dokümanlar bu standarda yönlendirildi; çelişen klasör tarifleri kaldırıldı.
 
-### Aşama 1 — Araç ve Identity persistence
+### Aşama 1 — Araç ve Identity persistence (PR #17)
 
 - `dotnet-ef` 10.0.12 yerel aracı (`dotnet-tools.json`, Microsoft, MIT; EF Core paketleriyle aynı sürüm) eklendi.
 - `PersonalHubUser`, `RefreshToken` → `Data/Identity/` (namespace `PersonalHub.Infrastructure.Data.Identity`); snapshot'taki 8 CLR adı güncellendi (kullanıcı onayıyla). Deneme migration'ı boş çıktı ve EF'in ürettiği snapshot düzenlemeyle birebir aynıydı.
 
 ### Aşama 2…18 — Modüller
+
+Tamamlananlar:
+
+- **Aşama 2 — Goals:** `Goal` → `Domain/Goals/`; `IGoalRepository` → `Abstractions/`; `GoalProgressProjection` (Goal → `GoalDto` dönüşümü) → `Mapping/`; `GoalDtos.cs` beş dosyaya bölündü; `SqlGoalRepository` → `Repositories/Goals/`; Goal EF konfigürasyonu `Data/Configurations/Goals/GoalConfiguration.cs`'e çıkarıldı ve DbContext `ApplyConfigurationsFromAssembly` kullanmaya başladı. MA0048 209 → 204.
 
 Her modül aşaması aynı dört adımı izler:
 
@@ -214,7 +219,7 @@ Sıra, küçük ve neredeyse uyumlu modüllerden büyük ve dağınık olanlara 
 
 | Aşama | Modül                    | Başlıca sapmalar                                                                                                                                                                                                      |
 | ----- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2     | Goals                    | `IGoalRepository`, `GoalProgressProjection` modül kökünde; `GoalDtos.cs` 5 tip                                                                                                                                        |
+| 2     | Goals                    | **Tamamlandı** (yukarıdaki not). Önceki sapmalar: port ve projeksiyon modül kökündeydi; `GoalDtos.cs` 5 tipti                                                                                                         |
 | 3     | UserPreferences          | port modül kökünde; `UserPreferencesDtos.cs` 4 tip; repository `Data/` altında                                                                                                                                        |
 | 4     | UserModules              | handler'lar ve port modül kökünde; `ModulePreference.cs` 3 tip; repository `Data/` altında                                                                                                                            |
 | 5     | Activity + StudySessions | `IStudySessionRepository.cs` 3 tip; `StudySession` entity'si; `ModuleType` → SharedKernel; test dublörü üretim projesinde                                                                                             |

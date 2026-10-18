@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Goals;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Application.Modules.Goals.Abstractions;
+using PersonalHub.Domain.Goals;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.Goals;
 
 public class SqlGoalRepository : IGoalRepository
 {
