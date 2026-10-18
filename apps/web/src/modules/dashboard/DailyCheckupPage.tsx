@@ -48,7 +48,7 @@ function daysCountForRange(from: string, to: string) {
 }
 
 function sleepMinutes(time: string) {
-  const [hour, minute] = time.split(":").map(Number);
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
   return hour * 60 + minute;
 }
 
@@ -129,7 +129,7 @@ export function DailyCheckupPage() {
   const currentFrom = dateOffset(count - 1), currentTo = dateOffset(0);
   const previousFrom = dateOffset(count * 2 - 1), previousTo = dateOffset(count);
 
-  const sessionsQuery = useQuery({ queryKey: ["daily-checkup-sessions"], queryFn: () => apiClient.getSessions().then((r) => r.data), staleTime: 60_000 });
+  const sessionsQuery = useQuery({ queryKey: ["daily-checkup-sessions"], queryFn: () => apiClient.getSessions().then((r) => ("data" in r ? r.data : [])), staleTime: 60_000 });
   const libraryQuery = useQuery({ queryKey: ["daily-checkup-library"], queryFn: () => apiClient.getLibrarySummary().then((r) => r.data), enabled: enabledKeys.has("library"), staleTime: 60_000 });
   const healthQuery = useQuery({ queryKey: ["daily-checkup-health", currentFrom, previousFrom], queryFn: () => apiClient.getHealthSummary(previousFrom, currentTo).then((r) => r.data), enabled: enabledKeys.has("health"), staleTime: 60_000 });
 
