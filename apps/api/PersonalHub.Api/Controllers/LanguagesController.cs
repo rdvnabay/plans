@@ -4,12 +4,12 @@ using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.Language.CreateCard;
 using PersonalHub.Application.Modules.Language.CreateProfile;
 using PersonalHub.Application.Modules.Language.DeleteCard;
+using PersonalHub.Application.Modules.Language.DeleteProfile;
 using PersonalHub.Application.Modules.Language.GetCards;
 using PersonalHub.Application.Modules.Language.GetProfiles;
 using PersonalHub.Application.Modules.Language.RecordSession;
 using PersonalHub.Application.Modules.Language.ReviewCard;
 using PersonalHub.Application.Modules.Language.UpdateCard;
-using PersonalHub.Application.Modules.Language.DeleteProfile;
 using PersonalHub.Application.Modules.Language.UpdateProfile;
 namespace PersonalHub.Api.Controllers;
 

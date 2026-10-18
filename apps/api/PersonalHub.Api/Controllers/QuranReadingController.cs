@@ -2,11 +2,11 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.DTOs;
-using PersonalHub.Application.Modules.Islam.Commands.RecordQuranReadingProgress;
 using PersonalHub.Application.Modules.Islam.Commands.DeleteQuranReadingProgress;
+using PersonalHub.Application.Modules.Islam.Commands.RecordQuranReadingProgress;
+using PersonalHub.Application.Modules.Islam.Queries.GetQuranReading;
 using PersonalHub.Application.Modules.Islam.Queries.GetQuranReadingProgress;
 using PersonalHub.Application.Modules.Islam.Queries.GetQuranReadingStart;
-using PersonalHub.Application.Modules.Islam.Queries.GetQuranReading;
 
 namespace PersonalHub.Api.Controllers;
 

@@ -1,7 +1,7 @@
 using FluentValidation;
 using PersonalHub.Application.Modules.Language.Contracts;
-using PersonalHub.Domain.Entities;
 using PersonalHub.Application.Modules.Language.GetProfiles;
+using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Modules.Language.CreateProfile;
 

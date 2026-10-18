@@ -1,10 +1,10 @@
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Diagnostics;
-using PersonalHub.Api.Observability;
-using PersonalHub.Application.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Api.Observability;
+using PersonalHub.Application.Exceptions;
 
 namespace PersonalHub.Api;
 

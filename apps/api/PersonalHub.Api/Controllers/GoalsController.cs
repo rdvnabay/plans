@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
 using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
+using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
 namespace PersonalHub.Api.Controllers;

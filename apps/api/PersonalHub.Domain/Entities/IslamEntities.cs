@@ -1,4 +1,4 @@
-﻿namespace PersonalHub.Domain.Entities;
+namespace PersonalHub.Domain.Entities;
 
 public class IslamTopic
 {

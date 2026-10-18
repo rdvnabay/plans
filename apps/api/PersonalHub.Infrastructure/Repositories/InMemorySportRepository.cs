@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using PersonalHub.Application.Interfaces;
 using PersonalHub.Domain.Entities;
 

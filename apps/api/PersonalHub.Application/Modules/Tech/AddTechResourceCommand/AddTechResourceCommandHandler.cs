@@ -1,6 +1,6 @@
+using PersonalHub.Application.Modules.Tech;
 using PersonalHub.Application.Modules.Tech.Contracts;
 using PersonalHub.Domain.Entities;
-using PersonalHub.Application.Modules.Tech;
 
 namespace PersonalHub.Application.Modules.Tech.AddTechResourceCommand;
 

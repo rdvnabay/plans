@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.Modules.Islam.Contracts;
 using PersonalHub.Application.Modules.Islam.Notes;

@@ -1,18 +1,18 @@
-using PersonalHub.Application.Modules.Activity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Application.Modules.Budget;
-using PersonalHub.Application.Modules.Language;
-using PersonalHub.Application.Modules.Islam;
-using PersonalHub.Application.Modules.Exams;
-using PersonalHub.Application.Modules.Tech;
-using PersonalHub.Application.Modules.Goals;
-using PersonalHub.Application.Modules.UserPreferences;
-using PersonalHub.Application.Modules.UserModules;
 using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.Exams;
+using PersonalHub.Application.Modules.Goals;
+using PersonalHub.Application.Modules.Islam;
+using PersonalHub.Application.Modules.Language;
 using PersonalHub.Application.Modules.RecurringPlans;
+using PersonalHub.Application.Modules.Tech;
+using PersonalHub.Application.Modules.UserModules;
+using PersonalHub.Application.Modules.UserPreferences;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 

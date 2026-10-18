@@ -1,6 +1,6 @@
 using FluentValidation;
-using PersonalHub.Domain.Enums;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Modules.Exams.Contracts;
 

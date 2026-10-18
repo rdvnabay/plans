@@ -1,7 +1,7 @@
 using PersonalHub.Application.Modules.Goals.Contracts;
+using PersonalHub.Application.Time;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
-using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Goals;
 

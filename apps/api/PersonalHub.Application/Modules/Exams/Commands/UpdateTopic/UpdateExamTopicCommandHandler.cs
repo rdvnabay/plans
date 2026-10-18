@@ -1,5 +1,5 @@
-using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Application.Modules.Exams;
 using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
