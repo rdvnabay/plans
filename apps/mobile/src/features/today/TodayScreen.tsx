@@ -12,6 +12,7 @@ import {
   parseClock,
   summarizeDayActivities,
   toDateKey,
+  type DayActivity,
   type PlanBlock,
 } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
@@ -21,6 +22,8 @@ import { IconSegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { ActivityDetailSheet, type ActivityDetailTarget } from "@/features/activity/ActivityDetailSheet";
+import { activityEditsActions } from "@/features/activity/activityEditsStore";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
@@ -62,6 +65,7 @@ export function TodayScreen() {
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
+  const [detail, setDetail] = useState<ActivityDetailTarget | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
   const [view, setView] = useState<DayView>("feed");
 
@@ -100,6 +104,14 @@ export function TodayScreen() {
     focusTimerActions.clear();
     setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
   };
+  // Alanlara göre görünümde plan başlığı akıştaki eşleşmeden bulunur; böylece iki görünüm aynı planı gösterir.
+  const planTitleOf = new Map(
+    [...feed.timeline, ...feed.anytime].flatMap(entry =>
+      entry.kind === "plan" ? entry.activities.map(activity => [`${activity.module}:${activity.id}`, entry.block.title] as const) : []
+    )
+  );
+  const openDetail = (item: DayActivity, planTitle = planTitleOf.get(`${item.module}:${item.id}`)) =>
+    setDetail(planTitle ? { item, planTitle } : { item });
 
   return (
     <Screen
@@ -159,7 +171,7 @@ export function TodayScreen() {
         />
         {view === "modules" && hasEntries ? (
           daySummary.items.length ? (
-            <ModuleActivityList summary={daySummary} />
+            <ModuleActivityList summary={daySummary} onPress={item => openDetail(item)} />
           ) : activities.isSuccess ? (
             <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
           ) : null
@@ -180,6 +192,7 @@ export function TodayScreen() {
               onDelete: block => void planActions.removeBlock(todayKey, block.id),
               onPress: block => setEditor({ mode: "edit", dateKey: todayKey, block }),
             }}
+            onActivityPress={openDetail}
           />
         )}
       </View>
@@ -201,6 +214,22 @@ export function TodayScreen() {
           if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
           setLogTarget(null);
           setToast({ id: `plan-log-${Date.now()}`, message });
+        }}
+      />
+      <ActivityDetailSheet
+        target={detail}
+        onClose={() => setDetail(null)}
+        onSaved={message => {
+          setDetail(null);
+          setToast({ id: `activity-edit-${Date.now()}`, message });
+        }}
+        onDeleted={item => {
+          setDetail(null);
+          setToast({
+            id: `activity-delete-${item.module}-${item.id}`,
+            message: `“${item.title}” silindi.`,
+            onUndo: () => activityEditsActions.restore(item),
+          });
         }}
       />
       <UndoToast toast={toast} onDismiss={() => setToast(null)} />

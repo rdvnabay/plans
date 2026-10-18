@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { formatDuration, formatTimeOfDay, type DayActivity, type DayActivityModule } from "@personalhub/shared";
 import { moduleCatalog, type ModuleEntry } from "@/features/modules/moduleCatalog";
@@ -26,14 +25,15 @@ type ActivityRowProps = {
   extra?: boolean;
   /** Bir planın altında, girintili ve küçük gösterim. */
   nested?: boolean;
+  /** Verilirse satır dokunulabilir olur (ayrıntı paneli); verilmezse salt okunur gösterilir. */
+  onPress?: (item: DayActivity) => void;
 };
 
-/** Alan kaydı satırı: saat, alan ikonu, başlık ve ayrıntı. Dokununca ilgili alan ekranı açılır. */
-export function ActivityRow({ item, extra = false, nested = false }: ActivityRowProps) {
+/** Alan kaydı satırı: saat, alan ikonu, başlık ve ayrıntı. Dokununca kaydın ayrıntı paneli açılır. */
+export function ActivityRow({ item, extra = false, nested = false, onPress }: ActivityRowProps) {
   const meta = metaFor(item.module);
   const time = formatTimeOfDay(item.occurredAt);
   const parts = [meta.name, item.durationMinutes > 0 ? formatDuration(item.durationMinutes) : "", item.detail ?? ""].filter(Boolean);
-  const entry = meta.entry;
   const content = (
     <>
       <Text style={styles.time}>{time}</Text>
@@ -53,12 +53,11 @@ export function ActivityRow({ item, extra = false, nested = false }: ActivityRow
           <Text style={styles.badgeText}>Ekstra</Text>
         </View>
       ) : null}
-      {entry ? <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} /> : null}
     </>
   );
   const label = `${time} ${item.title}, ${parts.join(", ")}${extra ? ", ekstra kayıt" : ""}`;
   const rowStyle = [styles.row, nested && styles.rowNested];
-  if (!entry) {
+  if (!onPress) {
     return (
       <View style={rowStyle} accessible accessibilityLabel={label}>
         {content}
@@ -69,8 +68,8 @@ export function ActivityRow({ item, extra = false, nested = false }: ActivityRow
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={`${meta.name} ekranını aç`}
-      onPress={() => router.push(entry.route)}
+      accessibilityHint="Kaydın ayrıntılarını açar"
+      onPress={() => onPress(item)}
       style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
     >
       {content}
