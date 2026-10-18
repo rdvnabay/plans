@@ -12,13 +12,8 @@ public sealed class GetLibrarySummaryQueryHandler(IBookRepository bookRepository
     {
         var books = (await bookRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
         var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Library, cancellationToken)).ToList();
-        var details = new List<BookDetailDto>(books.Count);
-
-        foreach (var book in books)
-        {
-            var notes = await bookRepository.GetNotesByBookIdAsync(book.Id, cancellationToken);
-            details.Add(BookDetailProjection.Create(book, sessions, notes));
-        }
+        var notesByBook = await bookRepository.GetNotesByBookIdsAsync(books.Select(book => book.Id).ToList(), cancellationToken);
+        var details = books.Select(book => BookDetailProjection.Create(book, sessions, notesByBook[book.Id])).ToList();
 
         return new LibrarySummaryDto(
             books.Count,

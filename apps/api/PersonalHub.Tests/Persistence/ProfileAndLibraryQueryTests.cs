@@ -124,6 +124,36 @@ public sealed class ProfileAndLibraryQueryTests
             });
     }
 
+    [Fact]
+    public async Task GetLibrarySummaryQueryCountDoesNotGrowWithBooks()
+    {
+        var oneBook = await CountLibrarySummaryQueriesAsync(bookCount: 1);
+        var fourBooks = await CountLibrarySummaryQueriesAsync(bookCount: 4);
+
+        Assert.Equal(oneBook, fourBooks);
+    }
+
+    private static async Task<int> CountLibrarySummaryQueriesAsync(int bookCount)
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        await using (var seed = database.CreateContext())
+        {
+            for (var index = 0; index < bookCount; index++)
+            {
+                var book = new Book { UserId = UserId, Title = $"Kitap {index}", Author = "Yazar", TotalPages = 100 };
+                seed.Books.Add(book);
+                seed.BookNotes.Add(new BookNote { BookId = book.Id, Content = "Not" });
+            }
+            await seed.SaveChangesAsync();
+        }
+
+        await using var context = database.CreateContext();
+        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlStudySessionRepository(context));
+        database.ResetCommandCount();
+        await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
+        return database.CommandCount;
+    }
+
     private static StudySession Session(ModuleType module, string subjectId, int minutes, int? startPage = null, int? endPage = null) => new()
     {
         UserId = UserId,
