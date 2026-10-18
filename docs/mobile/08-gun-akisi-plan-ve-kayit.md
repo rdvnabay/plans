@@ -1,6 +1,8 @@
 # 08 — Gün Akışı: Plan ve Kayıt Birleşimi (tasarım planı)
 
-> Durum: **Onaylandı.** Açık sorularda önerilen varsayılanlar seçildi (Ekstra, form açılır, 04:00, Günlük). F1 ve F2 uygulandı.
+> Durum: **Onaylandı.** Açık sorularda önerilen varsayılanlar seçildi (Ekstra, form açılır, 04:00, Günlük). F1, F2 ve F3 uygulandı.
+>
+> F3 notları: + paneli `Yaptım | Planla` segmentiyle açılır (son mod cihazda hatırlanır). "Son kayıtlar" çipleri + üzerinden girilen kayıtlardan cihazda tutulur (en fazla 6; konu/kitap/branş/dil başına tek çip). Genel kayıt için sunucu uç noktası olmadığından *Genel* bugüne tamamlanmış plan olarak eklenir ve Gün akışında görünür. Bugün ekranındaki Hızlı kayıt şeridi F3 öncesinde kaldırılmıştı. `logicalDayKey` kayıtların sunucudaki gününü de etkilediği için F4 ile birlikte ele alınır.
 >
 > F2 notları: Bağ `StudySession.PlanBlockId` ve `SportSession.PlanBlockId` ile tutulur (migration `LinkActivityToPlanBlock`). Plan durumu kayıtlardan türetilir; kayıt silinince plan kendiliğinden yeniden açılır, ayrıca `completion` alanı gerekmedi. Sınav planı ders tutar, kayıt konu ister: "Tamamla" önce o dersin konu seçicisini açar. Kayıt formlarındaki eşleşme önerisi çipi (4.2-A madde 2) F3'e kaldı; o zamana kadar alan ekranından girilen kayıt istemci tahminiyle eşleşir.
 
