@@ -23,7 +23,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ActivityDetailSheet, type ActivityDetailTarget } from "@/features/activity/ActivityDetailSheet";
-import { activityEditsActions } from "@/features/activity/activityEditsStore";
+import { activityEditsActions, activityKeyOf } from "@/features/activity/activityEditsStore";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
@@ -107,10 +107,10 @@ export function TodayScreen() {
   // Alanlara göre görünümde plan başlığı akıştaki eşleşmeden bulunur; böylece iki görünüm aynı planı gösterir.
   const planTitleOf = new Map(
     [...feed.timeline, ...feed.anytime].flatMap(entry =>
-      entry.kind === "plan" ? entry.activities.map(activity => [`${activity.module}:${activity.id}`, entry.block.title] as const) : []
+      entry.kind === "plan" ? entry.activities.map(activity => [activityKeyOf(activity), entry.block.title] as const) : []
     )
   );
-  const openDetail = (item: DayActivity, planTitle = planTitleOf.get(`${item.module}:${item.id}`)) =>
+  const openDetail = (item: DayActivity, planTitle = planTitleOf.get(activityKeyOf(item))) =>
     setDetail(planTitle ? { item, planTitle } : { item });
 
   return (
@@ -219,9 +219,9 @@ export function TodayScreen() {
       <ActivityDetailSheet
         target={detail}
         onClose={() => setDetail(null)}
-        onSaved={message => {
+        onSaved={(message, undo) => {
           setDetail(null);
-          setToast({ id: `activity-edit-${Date.now()}`, message });
+          setToast({ id: `activity-edit-${Date.now()}`, message, onUndo: undo });
         }}
         onDeleted={item => {
           setDetail(null);
