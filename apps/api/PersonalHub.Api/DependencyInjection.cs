@@ -91,7 +91,6 @@ public static class DependencyInjection
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
     {
         services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
-        services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddScoped<FluentValidationFilter>();
         services.AddScoped<GetExamCurriculumQueryHandler>();
         services.AddScoped<GetExamSummaryQueryHandler>();
