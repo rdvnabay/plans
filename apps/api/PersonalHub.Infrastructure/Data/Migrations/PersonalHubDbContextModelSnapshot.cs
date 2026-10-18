@@ -547,57 +547,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("IslamTopics");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.LanguageProfile", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CurrentLevel")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Flag")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LanguageCode")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("LanguageName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("ListeningScore")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ReadingScore")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SpeakingScore")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("WritingScore")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("LanguageProfiles");
-                });
-
             modelBuilder.Entity("PersonalHub.Domain.Entities.MockExam", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1107,58 +1056,6 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("TechTopicProgress", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Entities.VocabularyCard", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<double>("EasinessFactor")
-                        .HasColumnType("float");
-
-                    b.Property<string>("ExampleSentence")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("IntervalDays")
-                        .HasColumnType("int");
-
-                    b.Property<string>("LanguageCode")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("Meaning")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
-                    b.Property<DateTime>("NextReviewAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Phonetic")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Repetitions")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Word")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("VocabularyCards");
-                });
-
             modelBuilder.Entity("PersonalHub.Domain.Goals.Goal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1275,6 +1172,109 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "MeasuredAt");
 
                     b.ToTable("WeightMeasurements", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Language.LanguageProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrentLevel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Flag")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("LanguageName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ListeningScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReadingScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpeakingScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("WritingScore")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LanguageProfiles");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Language.VocabularyCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("EasinessFactor")
+                        .HasColumnType("float");
+
+                    b.Property<string>("ExampleSentence")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("IntervalDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Meaning")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("NextReviewAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Phonetic")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Repetitions")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VocabularyCards");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Sports.PersonalRecord", b =>
