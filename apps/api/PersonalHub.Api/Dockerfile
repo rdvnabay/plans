@@ -3,11 +3,11 @@ WORKDIR /src
 
 # Central package versions and shared build settings live at the repo root.
 COPY Directory.Build.props Directory.Packages.props ./
-COPY apps/api/PersonalHub.Api/PersonalHub.Api.csproj apps/api/PersonalHub.Api/
-COPY apps/api/PersonalHub.Application/PersonalHub.Application.csproj apps/api/PersonalHub.Application/
-COPY apps/api/PersonalHub.Domain/PersonalHub.Domain.csproj apps/api/PersonalHub.Domain/
-COPY apps/api/PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj apps/api/PersonalHub.Infrastructure/
-RUN dotnet restore apps/api/PersonalHub.Api/PersonalHub.Api.csproj
+COPY apps/api/PersonalHub.Api/PersonalHub.Api.csproj apps/api/PersonalHub.Api/packages.lock.json apps/api/PersonalHub.Api/
+COPY apps/api/PersonalHub.Application/PersonalHub.Application.csproj apps/api/PersonalHub.Application/packages.lock.json apps/api/PersonalHub.Application/
+COPY apps/api/PersonalHub.Domain/PersonalHub.Domain.csproj apps/api/PersonalHub.Domain/packages.lock.json apps/api/PersonalHub.Domain/
+COPY apps/api/PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj apps/api/PersonalHub.Infrastructure/packages.lock.json apps/api/PersonalHub.Infrastructure/
+RUN dotnet restore apps/api/PersonalHub.Api/PersonalHub.Api.csproj --locked-mode
 
 COPY apps/api/ apps/api/
 RUN dotnet publish apps/api/PersonalHub.Api/PersonalHub.Api.csproj \
