@@ -27,6 +27,7 @@ import { TimeStepper } from "@/components/ui/TimeStepper";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
+import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
 import { WeekStrip } from "@/features/plan/WeekStrip";
 import { minutesOfDay, useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -72,6 +73,8 @@ export function PlanScreen() {
         title="Plan"
         trailing={<IconButton icon="add" label="Seçili güne plan ekle" variant="filled" onPress={() => openCreate()} />}
       />
+
+      <SyncIssueNotice />
 
       <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />
 

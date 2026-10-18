@@ -31,7 +31,13 @@ export const syncStoragePrefix = "personalhub.mobile.planSync.";
 const outboxKey = `${syncStoragePrefix}outbox`;
 /** Son eşitlenen sunucu hali (sürüm + plan): çakışmada üç yollu birleştirmenin tabanı. */
 const baseKey = (dateKey: string) => `${syncStoragePrefix}base.${dateKey}`;
+/** Sunucunun kalıcı olarak reddettiği işlemler: kaybolmasın, kullanıcıya bildirilsin diye saklanır. */
+const failedKey = `${syncStoragePrefix}failed`;
 const MAX_CONFLICT_RETRIES = 3;
+const MAX_FAILED = 50;
+
+/** Reddedilen işlem; gün işlemlerinde o anki cihaz hali de saklanır (sonraki çekme onu ezse de kurtarılabilsin). */
+export type FailedPlanSync = { op: PlanSyncOp; status?: number; failedAt: string; day?: DayPlanData };
 
 type SyncedDay = { version: number; plan: DayPlanData };
 
@@ -47,6 +53,8 @@ export type PlanSyncOp =
       /** Yoksa tekrar süresizdir. */
       endDate?: string;
       newId?: string;
+      /** Tekrar biterken o günün tekil plana dönüşen örneğinin kimliği (cihazdakiyle aynı olsun). */
+      singleActivityId?: string;
     }
   | { kind: "deleteRule"; ruleId: string; from: string };
 
@@ -67,6 +75,8 @@ let flushing: Promise<void> | null = null;
 const bases = new Map<string, SyncedDay | null>();
 /** Şu an gönderilen işlem; birleştirme sırasında kuyruktan silinmez. */
 let inFlight: PlanSyncOp | null = null;
+let failed: FailedPlanSync[] | null = null;
+const failureListeners = new Set<() => void>();
 
 export function configurePlanSync(next: SyncSource | null) {
   source = next;
@@ -126,7 +136,9 @@ export function flushPlanSync(): Promise<void> {
           await send(op);
         } catch (error) {
           if (!isPermanentFailure(error)) return;
-          // Sunucu isteği kalıcı olarak reddetti (ör. doğrulama, silinmiş kural): kuyruğu tıkamasın diye atlanır.
+          // Sunucu isteği kalıcı olarak reddetti (ör. doğrulama, silinmiş kural): kuyruğu tıkamasın diye
+          // kuyruktan çıkar, ama sessizce kaybolmasın diye saklanır ve kullanıcıya bildirilir.
+          await recordFailure(op, error);
         } finally {
           inFlight = null;
         }
@@ -139,6 +151,63 @@ export function flushPlanSync(): Promise<void> {
     }
   })();
   return flushing;
+}
+
+async function loadFailures(): Promise<FailedPlanSync[]> {
+  if (failed) return failed;
+  try {
+    const stored = await AsyncStorage.getItem(failedKey);
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    failed ??= Array.isArray(parsed) ? (parsed as FailedPlanSync[]) : [];
+  } catch {
+    failed ??= [];
+  }
+  // Diskten ilk okumada sayıyı gösteren abonelere haber verilir.
+  failureListeners.forEach(listener => listener());
+  return failed;
+}
+
+async function saveFailures(next: FailedPlanSync[]) {
+  failed = next;
+  failureListeners.forEach(listener => listener());
+  await AsyncStorage.setItem(failedKey, JSON.stringify(next));
+}
+
+async function recordFailure(op: PlanSyncOp, error: unknown) {
+  const day = op.kind === "day" ? await source?.readStoredDay(op.dateKey) : undefined;
+  const entry: FailedPlanSync = {
+    op,
+    ...(error instanceof MobileApiError && error.status ? { status: error.status } : {}),
+    failedAt: new Date().toISOString(),
+    ...(day ? { day } : {}),
+  };
+  try {
+    await saveFailures([...(await loadFailures()), entry].slice(-MAX_FAILED));
+  } catch {
+    // Kayıt yazılamasa da kuyruk ilerlemeli.
+  }
+}
+
+/** Eşitlenemeyen (sunucunun reddettiği) değişiklikler; en eskisi önce. */
+export async function getPlanSyncFailures(): Promise<FailedPlanSync[]> {
+  return [...(await loadFailures())];
+}
+
+/** Kullanıcı bildirimi gördüğünde: kayıtları siler. */
+export async function dismissPlanSyncFailures(): Promise<void> {
+  await saveFailures([]);
+}
+
+/** Bellekteki kayıt sayısı (henüz okunmadıysa 0); `subscribePlanSyncFailures` ile birlikte kullanılır. */
+export function getPlanSyncFailureCount(): number {
+  return failed?.length ?? 0;
+}
+
+export function subscribePlanSyncFailures(listener: () => void): () => void {
+  failureListeners.add(listener);
+  return () => {
+    failureListeners.delete(listener);
+  };
 }
 
 function isPermanentFailure(error: unknown): boolean {
@@ -166,6 +235,7 @@ async function send(op: PlanSyncOp): Promise<void> {
         weekdays: op.weekdays,
         endDate: op.endDate ?? null,
         newPlanId: op.newId ?? null,
+        singleActivityId: op.singleActivityId ?? null,
       });
       return;
     case "deleteRule":
@@ -202,7 +272,9 @@ async function sendDay(dateKey: string): Promise<void> {
       if (!(error instanceof MobileApiError && error.status === 409)) throw error;
       const remote = await fetchStoredDay(dateKey);
       const remotePlan = remote?.plan ?? createEmptyDayPlan();
-      await source.applyMergedDay(dateKey, mergeDayPlans(base?.plan ?? null, day, remotePlan), day);
+      // Gün bu arada cihazda değiştiyse birleşik hal yazılmaz. Taban da ilerletilmez: aksi halde sonraki deneme
+      // sunucunun yeni halini taban sayıp çakışmasız gönderir ve başka cihazdaki değişiklikleri silerdi.
+      if (!(await source.applyMergedDay(dateKey, mergeDayPlans(base?.plan ?? null, day, remotePlan), day))) continue;
       await rememberSyncedDay(dateKey, remote ?? { version: 0, plan: remotePlan });
     }
   }
@@ -258,6 +330,8 @@ export async function resetPlanSync() {
   outbox = [];
   outboxLoading = null;
   bases.clear();
+  failed = [];
+  failureListeners.forEach(listener => listener());
   const keys = await AsyncStorage.getAllKeys();
   await AsyncStorage.multiRemove(keys.filter(key => key.startsWith(syncStoragePrefix)));
 }
@@ -270,6 +344,7 @@ export function resetPlanSyncForTests() {
   flushing = null;
   inFlight = null;
   bases.clear();
+  failed = null;
 }
 
 // --- Eşleme ---

@@ -28,7 +28,8 @@ const scopeOptions: readonly { value: RepeatScope; label: string }[] = [
 
 /** Plan ekleme/düzenleme paneli. `target` null ise kapalıdır. */
 export function BlockEditorSheet({ target, onClose }: BlockEditorSheetProps) {
-  const plan = useDayPlan(target?.dateKey ?? "") ?? createEmptyDayPlan();
+  // Panel kapalıyken gün yüklenmez (boş anahtarla sunucuya istek gitmesin).
+  const plan = useDayPlan(target?.dateKey ?? null) ?? createEmptyDayPlan();
   const editedBlock = target?.mode === "edit" ? target.block : undefined;
   const rule = useRecurringPlan(editedBlock?.recurringId);
   const [scope, setScope] = useState<RepeatScope>("series");
