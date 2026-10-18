@@ -17,7 +17,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   areas: ["grid", "grid-outline"],
 };
 
-/** Alt gezinme: Bugün · Plan · (+) · Aktiviteler · Alanlar. Ortadaki düğme Hızlı ekle panelini açar. */
+/** Alt gezinme: Bugün · Plan · (+) · Aktiviteler · Alanlar. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -64,8 +64,8 @@ function QuickAddTabButton({ onOpen, style }: TabButtonProps) {
     <View style={[style, styles.addSlot]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Plan ekle"
-        accessibilityHint="Bugünün planına yeni plan ekler"
+        accessibilityLabel="Ekle"
+        accessibilityHint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
         onPress={onOpen}
         style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
       >

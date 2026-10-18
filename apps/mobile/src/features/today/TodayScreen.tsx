@@ -113,7 +113,7 @@ export function TodayScreen() {
         onResume={focusTimerActions.resume}
         onFinish={finish}
         onComplete={complete}
-        onPlan={() => openQuickAdd()}
+        onPlan={() => openQuickAdd("plan")}
         onOpenPlan={() => router.push("/plan")}
       />
 
