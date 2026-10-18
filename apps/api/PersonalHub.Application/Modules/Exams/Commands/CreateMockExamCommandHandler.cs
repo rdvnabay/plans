@@ -7,10 +7,12 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
 {
     public async Task<MockExamDto> HandleAsync(string userId, CreateMockExamRequest request, CancellationToken cancellationToken = default)
     {
+        var subjects = await repository.GetSubjectsByIdsAsync(
+            request.Results.Select(result => result.SubjectId).Distinct(StringComparer.Ordinal).ToList(), userId, cancellationToken);
         var results = new List<MockExamResult>();
         foreach (var result in request.Results)
         {
-            var subject = await repository.GetSubjectByIdAsync(result.SubjectId, cancellationToken)
+            var subject = subjects.GetValueOrDefault(result.SubjectId)
                 ?? throw new KeyNotFoundException($"Ders bulunamadı: {result.SubjectId}");
             if (subject.ExamType != request.ExamType)
                 throw new ArgumentException("Deneme dersi seçilen sınav türüne ait değil.");
@@ -18,7 +20,7 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
             var topicName = result.TopicName;
             if (!string.IsNullOrWhiteSpace(result.TopicId))
             {
-                // Subjects load every user's personal topics; only shared ones and the caller's own are selectable.
+                // Only shared topics and the caller's own personal topics are selectable.
                 var topic = subject.Topics.FirstOrDefault(item => item.Id == result.TopicId
                         && (item.OwnerUserId is null || item.OwnerUserId == userId))
                     ?? throw new KeyNotFoundException($"Konu bu derse ait değil: {result.TopicId}");

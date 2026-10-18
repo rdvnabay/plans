@@ -33,6 +33,26 @@ public sealed class BatchWriteCommandTests
     }
 
     [Fact]
+    public async Task CreateMockExamQueryCountDoesNotGrowWithResults()
+    {
+        var oneResult = await CountMockExamQueriesAsync(("tyt_math", null));
+        var fourResults = await CountMockExamQueriesAsync(("tyt_math", "math_numbers"), ("tyt_turkish", null), ("tyt_math", null), ("tyt_turkish", "turkish_paragraph"));
+
+        Assert.Equal(oneResult, fourResults);
+    }
+
+    private static async Task<int> CountMockExamQueriesAsync(params (string SubjectId, string? TopicId)[] results)
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        await SeedSubjectsAsync(database);
+        await using var context = database.CreateContext();
+        var handler = new CreateMockExamCommandHandler(new SqlExamRepository(context), new FixedTimeProvider(Now));
+        database.ResetQueryCount();
+        await handler.HandleAsync(UserId, CreateMockExamRequest(results));
+        return database.QueryCount;
+    }
+
+    [Fact]
     public async Task ImportHuaweiStoresSessionsMirrorsActivitiesAndKeepsBestDistances()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
