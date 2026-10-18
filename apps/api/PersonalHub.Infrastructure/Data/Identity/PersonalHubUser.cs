@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Infrastructure.Data.Identity;
 
 public sealed class PersonalHubUser : IdentityUser<Guid>
 {

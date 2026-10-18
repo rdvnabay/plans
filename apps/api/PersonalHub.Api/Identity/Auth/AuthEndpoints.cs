@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.JsonWebTokens;
 using PersonalHub.Api.Identity.Auth.Email;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Api.Identity.Auth;
 

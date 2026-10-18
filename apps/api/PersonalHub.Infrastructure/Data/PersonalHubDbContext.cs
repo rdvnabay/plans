@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Entities;
+using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Infrastructure.Data;
 

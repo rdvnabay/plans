@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using PersonalHub.Application.Modules.UserModules;
+using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Infrastructure.Data;
 
