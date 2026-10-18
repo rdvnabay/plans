@@ -44,17 +44,17 @@ describe("SportRepeatForm", () => {
     const onSaved = jest.fn();
     await render(<SportRepeatForm session={morningRun} onSaved={onSaved} />, { wrapper: Providers });
 
-    expect(screen.getByText("Mevcut kayıt")).toBeOnTheScreen();
-    expect(screen.getByText("+ 30 dk · 5 km")).toBeOnTheScreen();
-    expect(screen.getByText("1 sa · 10 km")).toBeOnTheScreen();
+    // Eklenecek süre en küçük adımdan, mesafe sıfırdan başlar.
+    expect(screen.getByText("30 dk + 5 dk")).toBeOnTheScreen();
+    expect(screen.getByText("35 dk")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Kaydı güncelle" }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(mobileApi.recordSportSession).not.toHaveBeenCalled();
     expect(mobileApi.updateSportSession).toHaveBeenCalledWith("m1", {
       branch: "Koşu",
-      durationMinutes: 60,
-      distanceKm: 10,
+      durationMinutes: 35,
+      distanceKm: 5,
       caloriesBurned: 300,
       notes: "Sabah",
       sessionDate: "2026-10-17T07:00:00.000Z",

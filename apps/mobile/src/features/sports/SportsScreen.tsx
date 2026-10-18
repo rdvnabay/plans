@@ -41,7 +41,7 @@ const tabs = [
 type Tab = (typeof tabs)[number]["value"];
 
 /**
- * Kayıt paneli: boş form, programdan gelen şablonla dolu form ya da bugünkü kaydı güncelleyen "Tekrar"
+ * Kayıt paneli: boş form, programdan gelen şablonla dolu form ya da bugünkü kaydı güncelleyen "Süre ekle"
  * (`repeat`: o branşın bugünkü son kaydı).
  */
 type LogPanel = { template?: QuickTemplate; dateKey?: string; repeat?: SportSessionDto } | null;
@@ -186,7 +186,7 @@ function WeekHero({ summary, onEditGoal }: { summary: SportsSummaryDto; onEditGo
 
 /**
  * "Antrenman ekle" ve altında yalnız bugün yapılanlar (branş başına toplam). Bugün kayıt yoksa liste görünmez.
- * "Tekrar" yalnız o branşı açar ve yeni kayıt yerine o branşın bugünkü son kaydını günceller.
+ * "Süre ekle" yalnız o branşı açar ve yeni kayıt yerine o branşın bugünkü son kaydını günceller.
  */
 function QuickActions({
   sessions,
@@ -222,12 +222,12 @@ function QuickActions({
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${item.branch} bugünkü kaydına ekle`}
+                accessibilityLabel={`${item.branch} için süre ekle`}
                 onPress={() => onRepeat(item.lastSession)}
                 style={({ pressed }) => [styles.template, pressed && styles.pressed]}
               >
-                <Ionicons name="refresh" size={16} color={mobileTheme.colors.primaryDeep} />
-                <Text style={styles.templateText}>Tekrar</Text>
+                <Ionicons name="add-circle-outline" size={18} color={mobileTheme.colors.primaryDeep} />
+                <Text style={styles.templateText}>Süre ekle</Text>
               </Pressable>
             </View>
           ))}
