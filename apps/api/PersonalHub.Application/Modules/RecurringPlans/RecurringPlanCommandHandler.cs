@@ -130,7 +130,7 @@ public sealed class RecurringPlanCommandHandler(
             {
                 dayIsNew = day is null;
                 day ??= DailyTimelineDay.CreateEmpty(userId, date, now);
-                day.AddActivity(DailyTimelineActivity.Create(Guid.NewGuid(), content), now);
+                day.AddActivity(DailyTimelineActivity.Create(SingleActivityId(request), content), now);
                 dayChanged = true;
             }
         }
@@ -144,7 +144,7 @@ public sealed class RecurringPlanCommandHandler(
             }
             else
             {
-                day!.RemoveActivity(materialized.Id, now);
+                KeepCompletedOrRemove(day!, materialized, now);
             }
             dayChanged = true;
         }
@@ -167,7 +167,7 @@ public sealed class RecurringPlanCommandHandler(
 
         var day = await days.GetAsync(userId, date, cancellationToken);
         var materialized = day?.Activities.FirstOrDefault(activity => activity.RecurringPlanId == rule.Id);
-        if (materialized is not null) day!.RemoveActivity(materialized.Id, now);
+        if (materialized is not null) KeepCompletedOrRemove(day!, materialized, now);
 
         await SaveAsync(day, materialized is not null, dayIsNew: false, cancellationToken);
         return await ResultAsync(userId, null, date, cancellationToken);
@@ -183,6 +183,19 @@ public sealed class RecurringPlanCommandHandler(
         if (rule.EndDate is { } end && date > end)
             throw new ArgumentException("Tekrarlayan plan bu tarihte sona ermiş.", nameof(from));
         return date;
+    }
+
+    private static Guid SingleActivityId(UpdateRecurringPlanRequest request) =>
+        request.SingleActivityId is { } id && id != Guid.Empty ? id : Guid.NewGuid();
+
+    /// <summary>
+    /// Değişiklik günü artık tekrara dahil değilse kalıcı örnek kaldırılır; tamamlanmışsa geçmiş kaybolmasın diye
+    /// tekil plan olarak (eski içeriğiyle) kalır.
+    /// </summary>
+    private static void KeepCompletedOrRemove(DailyTimelineDay day, DailyTimelineActivity materialized, DateTime now)
+    {
+        if (materialized.Status == DailyTimelineActivityStatus.Completed) materialized.LinkToRecurringPlan(null, materialized.Content);
+        else day.RemoveActivity(materialized.Id, now);
     }
 
     private void EndBefore(RecurringPlan rule, DateOnly date, DateTime now)

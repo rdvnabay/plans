@@ -260,7 +260,7 @@ export function PlanForm({
             <PropertyPill
               icon="repeat-outline"
               label="Tekrar"
-              value={formatRecurrence(weekdays, finalEndDate, repeatDateKey)}
+              value={formatRecurrence(weekdays, endInvalid ? undefined : finalEndDate, repeatDateKey)}
               expanded={expanded === "repeat"}
               empty={weekdays.length === 0}
               onPress={() => toggle("repeat")}
@@ -356,7 +356,7 @@ export function PlanForm({
                 ) : null}
                 {finalEndDate && !endInvalid ? (
                   <Text style={styles.editorHint}>
-                    {occurrences} kez · son gün {formatDateLabel(finalEndDate, repeatDateKey)}. Sonra tekrar kendiliğinden
+                    Bu günden itibaren {occurrences} kez · son gün {formatDateLabel(finalEndDate, repeatDateKey)}. Sonra tekrar kendiliğinden
                     biter; geçmiş kayıtlar kalır.
                   </Text>
                 ) : null}

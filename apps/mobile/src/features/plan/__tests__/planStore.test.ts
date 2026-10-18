@@ -9,7 +9,7 @@ import {
   resetPlanStoreForTests,
   useDayPlans,
 } from "@/features/plan/planStore";
-import { flushPlanSync } from "@/features/plan/planSync";
+import { dismissPlanSyncFailures, flushPlanSync, getPlanSyncFailures } from "@/features/plan/planSync";
 
 type MockDay = {
   date: string;
@@ -173,6 +173,66 @@ describe("planStore tekrarlayan planlar", () => {
     expect(titlesOn(result.current, "2026-10-19")).toEqual(["Sabah koşusu"]);
     expect(titlesOn(result.current, "2026-10-21")).toEqual([]);
     expect(titlesOn(result.current, "2026-10-23")).toEqual([]);
+  });
+
+  it("seri düzenlemede kalıcı örneğin kimliği korunur (sunucuyla aynı kalır)", async () => {
+    const { result } = await renderWeek();
+    await act(() => recurringActions.create("2026-10-19", draft, [1, 3, 5]));
+    const instance = result.current["2026-10-21"]!.activities[0]!;
+    await act(() => planActions.toggleDone("2026-10-21", instance.id));
+    const completed = result.current["2026-10-21"]!.activities[0]!;
+    await act(() => recurringActions.updateFrom("2026-10-21", completed, { ...draft, title: "Yürüyüş" }, [3, 5]));
+
+    expect(result.current["2026-10-21"]!.activities).toEqual([
+      expect.objectContaining({ id: completed.id, title: "Yürüyüş", done: true }),
+    ]);
+    expect(result.current["2026-10-21"]!.activities[0]!.recurringId).not.toBe(instance.recurringId);
+  });
+
+  it("bu gün tekrardan çıkarılınca tamamlanmış örnek tekil plan olarak kalır", async () => {
+    const { result } = await renderWeek();
+    await act(() => recurringActions.create("2026-10-19", draft, [1, 3, 5]));
+    const instance = result.current["2026-10-21"]!.activities[0]!;
+    await act(() => planActions.toggleDone("2026-10-21", instance.id));
+    await act(() =>
+      recurringActions.updateFrom("2026-10-21", result.current["2026-10-21"]!.activities[0]!, { ...draft, title: "Yürüyüş" }, [5])
+    );
+
+    const [kept] = result.current["2026-10-21"]!.activities;
+    expect(kept).toMatchObject({ id: instance.id, title: "Sabah koşusu", done: true });
+    expect(kept!.recurringId).toBeUndefined();
+    expect(titlesOn(result.current, "2026-10-23")).toEqual(["Yürüyüş"]);
+  });
+
+  it("tekrar silinince bu günün tamamlanmış kaydı kalır", async () => {
+    const { result } = await renderWeek();
+    await act(() => recurringActions.create("2026-10-19", draft, [1, 3, 5]));
+    const instance = result.current["2026-10-21"]!.activities[0]!;
+    await act(() => planActions.toggleDone("2026-10-21", instance.id));
+    await act(() => recurringActions.removeFrom("2026-10-21", result.current["2026-10-21"]!.activities[0]!));
+
+    expect(result.current["2026-10-21"]!.activities).toEqual([
+      expect.objectContaining({ id: instance.id, title: "Sabah koşusu", done: true }),
+    ]);
+    expect(result.current["2026-10-21"]!.activities[0]!.recurringId).toBeUndefined();
+    expect(titlesOn(result.current, "2026-10-23")).toEqual([]);
+  });
+
+  it("tekrar bitince günün planı örneğin kimliğiyle kalır ve bu kimlik sunucuya da gönderilir", async () => {
+    const { result } = await renderWeek();
+    await act(() => recurringActions.create("2026-10-19", draft, [1, 3, 5]));
+    const instance = result.current["2026-10-21"]!.activities[0]!;
+    await act(() => recurringActions.updateFrom("2026-10-21", instance, { ...draft, title: "Son koşu" }, []));
+    await flush();
+
+    expect(result.current["2026-10-21"]!.activities).toEqual([
+      expect.objectContaining({ id: instance.id, title: "Son koşu" }),
+    ]);
+    expect(api.updateRecurringPlan).toHaveBeenCalledWith(
+      instance.recurringId,
+      "2026-10-21",
+      expect.objectContaining({ weekdays: [], singleActivityId: instance.id })
+    );
   });
 
   it("tekil planı tekrara dönüştürür", async () => {
@@ -343,6 +403,44 @@ describe("planStore sunucu eşitlemesi", () => {
 
     expect(mockServer.days.has("2026-10-19")).toBe(false);
     expect(mockServer.days.get("2026-10-20")?.activities).toHaveLength(1);
+    // Reddedilen gönderim kaybolmaz: cihazdaki haliyle saklanır, bildirim kapatılınca silinir.
+    expect(await getPlanSyncFailures()).toEqual([
+      expect.objectContaining({
+        op: { kind: "day", dateKey: "2026-10-19" },
+        status: 400,
+        day: expect.objectContaining({ activities: [expect.objectContaining({ title: "Sabah koşusu" })] }),
+      }),
+    ]);
+    await act(() => dismissPlanSyncFailures());
+    expect(await getPlanSyncFailures()).toEqual([]);
+  });
+
+  it("birleştirme sırasında cihazda yapılan değişiklik başka cihazın planını silmez", async () => {
+    const { result } = await renderWeek();
+    await act(() => planActions.addBlock("2026-10-19", { ...draft, title: "Ortak plan" }));
+    await flush();
+    const shared = mockServer.days.get("2026-10-19")!;
+    mockServer.days.set("2026-10-19", {
+      ...shared,
+      version: 2,
+      activities: [
+        ...shared.activities,
+        { id: "44444444-4444-4444-8444-444444444444", title: "Tabletten", type: "other", category: "Genel", status: "planned", isRecurringInstance: false },
+      ],
+    });
+    // Çakışmada sunucu hali çekilirken kullanıcı bir plan daha ekliyor: birleşik hal bu yüzden yazılamıyor.
+    const original = api.getDailyTimelineDay.getMockImplementation()!;
+    api.getDailyTimelineDay.mockImplementationOnce(async date => {
+      await planActions.addBlock("2026-10-19", { ...draft, title: "Araya giren", start: "12:00", end: "12:30" });
+      return original(date);
+    });
+    await act(() => planActions.addBlock("2026-10-19", { ...draft, title: "Telefondan", start: "09:00", end: "09:30" }));
+    await flush();
+
+    const titles = mockServer.days.get("2026-10-19")!.activities.map(item => item.title);
+    expect(titles).toEqual(expect.arrayContaining(["Ortak plan", "Telefondan", "Araya giren", "Tabletten"]));
+    expect(titles).toHaveLength(4);
+    await waitFor(() => expect(titlesOn(result.current, "2026-10-19")).toHaveLength(4));
   });
 
   it("eşitleme öncesinden kalan cihaz verisini bir kez gönderir", async () => {
