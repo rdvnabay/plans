@@ -14,7 +14,7 @@ public class SessionsController(
     GetStudySessionsQueryHandler getSessions,
     CreateStudySessionCommandHandler createSession,
     UpdateExamStudySessionCommandHandler updateExamSession,
-    DeleteStudySessionCommandHandler deleteExamSession) : ControllerBase
+    DeleteStudySessionCommandHandler deleteSession) : ControllerBase
 {
     /// <summary>Tüm kayıtlar; `date` verilirse yalnız o günün (kullanıcının saat dilimine göre) kayıtları.</summary>
     [HttpGet]
@@ -46,12 +46,12 @@ public class SessionsController(
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> DeleteExamSession(
+    public async Task<IActionResult> Delete(
         Guid id,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await deleteExamSession.HandleAsync(new DeleteStudySessionCommand(currentUser.Id, id), cancellationToken);
+        await deleteSession.HandleAsync(new DeleteStudySessionCommand(currentUser.Id, id), cancellationToken);
         return NoContent();
     }
 }
