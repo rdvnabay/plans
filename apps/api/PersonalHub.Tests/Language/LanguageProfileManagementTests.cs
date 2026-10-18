@@ -80,6 +80,7 @@ public sealed class LanguageProfileManagementTests
         public Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<bool> ProfileExistsAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task AddProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyDictionary<string, VocabularyCardCounts>> GetCardCountsAsync(string userId, DateTime now, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<VocabularyCard?> GetOwnedCardAsync(string userId, Guid cardId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task AddCardAsync(VocabularyCard card, CancellationToken cancellationToken = default) => throw new NotSupportedException();

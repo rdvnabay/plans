@@ -42,6 +42,20 @@ public class SqlLanguageRepository : ILanguageRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<string, VocabularyCardCounts>> GetCardCountsAsync(string userId, DateTime now, CancellationToken cancellationToken = default)
+    {
+        return await _context.VocabularyCards.AsNoTracking()
+            .Where(card => card.UserId == userId)
+            .GroupBy(card => card.LanguageCode)
+            .Select(group => new
+            {
+                LanguageCode = group.Key,
+                Total = group.Count(),
+                Due = group.Count(card => card.NextReviewAt <= now)
+            })
+            .ToDictionaryAsync(counts => counts.LanguageCode, counts => new VocabularyCardCounts(counts.Total, counts.Due), StringComparer.Ordinal, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(string userId, string languageCode, CancellationToken cancellationToken = default)
     {
         return await _context.VocabularyCards.AsNoTracking()

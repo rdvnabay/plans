@@ -18,12 +18,12 @@ public sealed class GetLanguageProfilesQueryHandler(
         var profiles = await languageRepository.GetProfilesAsync(query.UserId, cancellationToken);
         var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Language, cancellationToken)).ToArray();
         var now = timeProvider.GetUtcNow().UtcDateTime;
+        var cardCounts = await languageRepository.GetCardCountsAsync(query.UserId, now, cancellationToken);
         var result = new List<LanguageProfileDto>(profiles.Count);
 
         foreach (var profile in profiles)
         {
-            var cards = await languageRepository.GetCardsByLanguageAsync(
-                query.UserId, profile.LanguageCode, cancellationToken);
+            var cards = cardCounts.GetValueOrDefault(profile.LanguageCode, new VocabularyCardCounts(0, 0));
             var studyMinutes = sessions
                 .Where(session => session.SubjectId == profile.LanguageCode)
                 .Sum(session => session.DurationMinutes);
@@ -38,8 +38,8 @@ public sealed class GetLanguageProfilesQueryHandler(
                 profile.ReadingScore,
                 profile.WritingScore,
                 profile.SpeakingScore,
-                cards.Count,
-                cards.Count(card => card.NextReviewAt <= now),
+                cards.Total,
+                cards.Due,
                 studyMinutes));
         }
 

@@ -14,6 +14,12 @@ public interface ILanguageRepository
     Task<LanguageProfile?> GetOwnedProfileAsync(string userId, string languageCode, CancellationToken cancellationToken = default);
     Task DeleteProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default);
 
+    /// <summary>Card totals per language in one query; languages without cards are absent.</summary>
+    Task<IReadOnlyDictionary<string, VocabularyCardCounts>> GetCardCountsAsync(
+        string userId,
+        DateTime now,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(
         string userId,
         string languageCode,
@@ -28,3 +34,5 @@ public interface ILanguageRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
     Task DeleteCardAsync(VocabularyCard card, CancellationToken cancellationToken = default);
 }
+
+public sealed record VocabularyCardCounts(int Total, int Due);

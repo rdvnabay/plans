@@ -54,6 +54,36 @@ public sealed class ProfileAndLibraryQueryTests
     }
 
     [Fact]
+    public async Task GetLanguageProfilesQueryCountDoesNotGrowWithProfiles()
+    {
+        var oneProfile = await CountLanguageProfileQueriesAsync(profileCount: 1);
+        var fourProfiles = await CountLanguageProfileQueriesAsync(profileCount: 4);
+
+        Assert.Equal(oneProfile, fourProfiles);
+    }
+
+    private static async Task<int> CountLanguageProfileQueriesAsync(int profileCount)
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        await using (var seed = database.CreateContext())
+        {
+            foreach (var code in new[] { "de", "en", "fr", "ja" }.Take(profileCount))
+            {
+                seed.LanguageProfiles.Add(LanguageProfile.Create(UserId, code, code, code, "A1", Now));
+                seed.VocabularyCards.Add(VocabularyCard.Create(UserId, code, "word", "kelime", null, null, Now));
+            }
+            await seed.SaveChangesAsync();
+        }
+
+        await using var context = database.CreateContext();
+        var handler = new GetLanguageProfilesQueryHandler(
+            new SqlLanguageRepository(context), new SqlStudySessionRepository(context), new FixedTimeProvider(Now));
+        database.ResetCommandCount();
+        await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
+        return database.CommandCount;
+    }
+
+    [Fact]
     public async Task GetLibrarySummaryReturnsNotesAndSessionsPerBook()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
