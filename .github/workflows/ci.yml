@@ -23,6 +23,9 @@ jobs:
       - run: dotnet restore apps/api/PersonalHub.slnx --locked-mode
       - name: Check NuGet packages (vulnerable, deprecated)
         run: node .github/scripts/check-nuget-packages.mjs apps/api/PersonalHub.slnx
+      - run: dotnet tool restore
+      - name: Check NuGet licenses
+        run: dotnet nuget-license -i apps/api/PersonalHub.slnx -t -a .github/licenses/allowed-licenses.json -mapping .github/licenses/licenseurl-mappings.json -override .github/licenses/reviewed-packages.json -err
       - run: dotnet build apps/api/PersonalHub.slnx --no-restore --configuration Release
       - run: dotnet test apps/api/PersonalHub.slnx --no-build --configuration Release
       - run: pnpm lint
