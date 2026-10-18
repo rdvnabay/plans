@@ -112,6 +112,20 @@ public sealed class HealthApiTests : IDisposable
             Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
     }
 
+    [Fact]
+    public async Task RejectedValuesReportTheField()
+    {
+        var token = await RegisterAsync("saglik-dogrulama@example.com");
+
+        using var steps = await SendAsync(token, HttpMethod.Put, "/api/v1/health/steps", new { date = "2026-10-11", steps = -1 });
+        using var note = await SendAsync(token, HttpMethod.Post, "/api/v1/health/weights", new { measuredAt = "2026-10-12T07:00:00Z", weightKg = 70m, note = new string('x', 241) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, steps.StatusCode);
+        Assert.True((await steps.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errors").TryGetProperty("Steps", out _));
+        Assert.Equal(HttpStatusCode.BadRequest, note.StatusCode);
+        Assert.True((await note.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errors").TryGetProperty("Note", out _));
+    }
+
     private async Task<JsonElement> GetSummaryAsync(string token, string query)
     {
         using var response = await SendAsync(token, HttpMethod.Get, $"/api/v1/health{query}");
