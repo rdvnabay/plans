@@ -5,6 +5,7 @@ import {
   createEmptyDayPlan,
   normalizeDayPlan,
   normalizeRecurringPlans,
+  normalizeRituals,
   normalizeWeekdays,
   recurrenceAppliesOn,
   recurringInstanceId,
@@ -13,6 +14,7 @@ import {
   toUuid,
   updateRecurringPlanFrom,
   type DayPlanData,
+  type DayRituals,
   type PlanBlock,
   type RecurringPlan,
   type RecurringPlanBlock,
@@ -310,6 +312,7 @@ async function updatePlan(dateKey: string, change: (plan: DayPlanData) => DayPla
     sleep: next.sleep,
     activities: next.activities.filter(block => !untouched.has(block)),
     ...(handled.size ? { handledRecurring: [...handled] } : {}),
+    ...(next.rituals ? { rituals: next.rituals } : {}),
   });
 }
 
@@ -353,6 +356,27 @@ export const planActions = {
       activities: plan.activities.map(block => (block.id === id ? { ...block, done } : block)),
     })),
   setDayRange: (dateKey: string, wake: string, sleep: string) => updatePlan(dateKey, plan => ({ ...plan, wake, sleep })),
+  /** Güne başla / Günü kapat bilgilerini birlikte yazar; boş bırakılanlar silinir. */
+  setRituals: (dateKey: string, rituals: DayRituals) =>
+    updatePlan(dateKey, plan => {
+      const { rituals: _previous, ...rest } = plan;
+      const cleaned = normalizeRituals(rituals);
+      return cleaned ? { ...rest, rituals: cleaned } : rest;
+    }),
+  /**
+   * Bitmemiş planları başka güne taşır (Güne başla: dünden bugüne, Günü kapat: bugünden yarına). Taşınan plan hedef
+   * günde açık bir kopya olarak eklenir, kaynak günden kaldırılır. Tekrarlayan örnekler taşınmaz; kendi günlerinde zaten gelir.
+   */
+  moveBlocks: async (fromKey: string, toKey: string, ids: readonly string[]) => {
+    await Promise.all([ensureDayPlanLoaded(fromKey), ensureDayPlanLoaded(toKey)]);
+    const source = resolveDay(fromKey) ?? cache.get(fromKey);
+    const moving = (source?.activities ?? []).filter(block => ids.includes(block.id) && !block.recurringId);
+    if (moving.length === 0) return;
+    const copies = moving.map(({ id: _id, done: _done, recurringId: _recurringId, ...block }) => ({ ...block, id: createId() }));
+    await updatePlan(toKey, plan => ({ ...plan, activities: [...plan.activities, ...copies] }));
+    const movedIds = new Set(moving.map(block => block.id));
+    await updatePlan(fromKey, plan => ({ ...plan, activities: plan.activities.filter(block => !movedIds.has(block.id)) }));
+  },
 };
 
 export const recurringActions = {

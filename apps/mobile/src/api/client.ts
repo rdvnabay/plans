@@ -52,7 +52,11 @@ export type SaveDailyTimelineDayPayload = {
   handledRecurringPlanIds?: string[];
   /** Bilinen sürüm (kayıt yoksa 0); sunucuda farklıysa 409 döner. */
   expectedVersion?: number;
+  /** Verilirse dört alan birlikte yazılır (null temizler); verilmezse sunucudaki değerler korunur. */
+  rituals?: DayRitualsPayload;
 };
+/** Güne başla / Günü kapat: gerçek uyanış ve yatış anı (ISO UTC), ruh hali 1–5, gün sonu notu. */
+export type DayRitualsPayload = { startedAt: string | null; closedAt: string | null; mood: number | null; note: string | null };
 export type DailyTimelineActivityDto = DailyTimelineActivityPayload & { isRecurringInstance: boolean; linkedBookTitle?: string | null };
 export type DailyTimelineDayDto = {
   date: string;
@@ -63,6 +67,10 @@ export type DailyTimelineDayDto = {
   handledRecurringPlanIds: string[];
   /** Kayıt yoksa 0. */
   version: number;
+  startedAt?: string | null;
+  closedAt?: string | null;
+  mood?: number | null;
+  note?: string | null;
 };
 export type RecurringPlanDto = PlanContentPayload & {
   id: string;
