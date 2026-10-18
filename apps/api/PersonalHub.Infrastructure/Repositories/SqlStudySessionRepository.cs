@@ -1,6 +1,6 @@
-using PersonalHub.Application.Modules.Activity;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Modules.Activity;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 using PersonalHub.Infrastructure.Data;

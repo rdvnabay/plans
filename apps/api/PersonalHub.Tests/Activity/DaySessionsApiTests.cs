@@ -80,11 +80,18 @@ public sealed class DaySessionsApiTests : IDisposable
         var sportPlan = Guid.NewGuid();
 
         using (var exam = await SendAsync(token, HttpMethod.Post, "/api/v1/sessions", new
-               {
-                   moduleType = "exam", subjectId = "turev", subjectName = "Türev", durationMinutes = 40,
-                   correctCount = 30, incorrectCount = 8, emptyCount = 2, totalCount = 40,
-                   sessionDate = "2026-10-15T07:00:00Z", planBlockId = examPlan
-               }))
+        {
+            moduleType = "exam",
+            subjectId = "turev",
+            subjectName = "Türev",
+            durationMinutes = 40,
+            correctCount = 30,
+            incorrectCount = 8,
+            emptyCount = 2,
+            totalCount = 40,
+            sessionDate = "2026-10-15T07:00:00Z",
+            planBlockId = examPlan
+        }))
             Assert.True(exam.IsSuccessStatusCode, await exam.Content.ReadAsStringAsync());
 
         using var book = await SendAsync(token, HttpMethod.Post, "/api/v1/books",
