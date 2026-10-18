@@ -4,11 +4,16 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Api;
 using PersonalHub.Api.Configuration;
+using PersonalHub.Api.ErrorHandling;
+using PersonalHub.Api.Filters;
+using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Identity.Auth;
+using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Data.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>

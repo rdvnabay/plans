@@ -1,4 +1,4 @@
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Contracts;
 
 namespace PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;

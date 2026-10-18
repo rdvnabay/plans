@@ -1,7 +1,7 @@
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
 
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Infrastructure.Data.Seeding;
 
 /// <summary>
 /// Curated study-topic outline for the 2026-2027 academic year. Official guides define test areas;

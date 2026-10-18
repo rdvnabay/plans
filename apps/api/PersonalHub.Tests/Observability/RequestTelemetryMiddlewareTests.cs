@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
-using PersonalHub.Api.Observability;
+using PersonalHub.Api.Middleware;
 
 namespace PersonalHub.Tests.Observability;
 

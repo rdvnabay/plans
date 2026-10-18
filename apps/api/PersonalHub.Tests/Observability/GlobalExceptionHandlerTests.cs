@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using PersonalHub.Api;
+using PersonalHub.Api.ErrorHandling;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Domain.Exceptions;
 

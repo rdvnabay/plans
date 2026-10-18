@@ -1,4 +1,4 @@
-using PersonalHub.Application.Interfaces;
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Health.Contracts;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Entities;
