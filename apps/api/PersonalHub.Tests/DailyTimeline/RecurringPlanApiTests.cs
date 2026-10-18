@@ -152,6 +152,41 @@ public sealed class RecurringPlanApiTests : IDisposable
     }
 
     [Fact]
+    public async Task EndingRepeat_UsesClientIdForThatDaysSinglePlan()
+    {
+        var token = await RegisterAsync("tekil-kimlik@example.com");
+        var ruleId = await CreateRunningPlanAsync(token, [1, 3, 5]);
+        var singleId = Guid.NewGuid();
+
+        using var update = await SendAsync(token, HttpMethod.Put, $"/api/v1/recurring-plans/{ruleId}?from={Wednesday}",
+            new { title = "Son koşu", type = "sport", weekdays = Array.Empty<int>(), singleActivityId = singleId });
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+
+        var single = Assert.Single((await GetDayAsync(token, Wednesday)).GetProperty("activities").EnumerateArray());
+        Assert.Equal(singleId, single.GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task DeleteFrom_KeepsCompletedInstanceAsSinglePlan()
+    {
+        var token = await RegisterAsync("tamamlanmis@example.com");
+        var ruleId = await CreateRunningPlanAsync(token, [1, 3, 5]);
+        var wednesdayId = InstanceId(await GetDayAsync(token, Wednesday));
+        await SendAsync(token, HttpMethod.Put, $"/api/v1/daily-timeline/{Wednesday}/activities/{wednesdayId}",
+            new { title = "Sabah koşusu", type = "sport", start = "07:00", end = "07:45", status = "completed" });
+        var completedId = InstanceId(await GetDayAsync(token, Wednesday));
+
+        using (var delete = await SendAsync(token, HttpMethod.Delete, $"/api/v1/recurring-plans/{ruleId}?from={Wednesday}"))
+            Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+
+        var kept = Assert.Single((await GetDayAsync(token, Wednesday)).GetProperty("activities").EnumerateArray());
+        Assert.Equal(completedId, kept.GetProperty("id").GetGuid());
+        Assert.Equal("completed", kept.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, kept.GetProperty("recurringPlanId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, (await GetDayDataAsync(token, Friday)).ValueKind);
+    }
+
+    [Fact]
     public async Task DeleteFromStartDate_RemovesRuleEntirely()
     {
         var token = await RegisterAsync("sil@example.com");

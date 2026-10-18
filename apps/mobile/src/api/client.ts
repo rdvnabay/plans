@@ -81,6 +81,7 @@ export type UpdateRecurringPlanPayload = PlanContentPayload & {
   /** Boşsa tekrar süresizdir. */
   endDate?: string | null;
   newPlanId?: string | null;
+  singleActivityId?: string | null;
 };
 
 /** Giriş ekranı için herkese açık ayarlar (oturum gerektirmez). */

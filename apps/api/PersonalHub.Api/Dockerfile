@@ -1,6 +1,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
+# Central package versions and shared build settings live at the repo root.
+COPY Directory.Build.props Directory.Packages.props ./
 COPY apps/api/PersonalHub.Api/PersonalHub.Api.csproj apps/api/PersonalHub.Api/
 COPY apps/api/PersonalHub.Application/PersonalHub.Application.csproj apps/api/PersonalHub.Application/
 COPY apps/api/PersonalHub.Domain/PersonalHub.Domain.csproj apps/api/PersonalHub.Domain/

@@ -24,6 +24,9 @@ import {
   fetchRecurringPlans,
   fetchStoredDay,
   flushPlanSync,
+  getPlanSyncFailureCount,
+  getPlanSyncFailures,
+  subscribePlanSyncFailures,
   hasPendingDaySync,
   rememberSyncedDay,
   syncStoragePrefix,
@@ -413,6 +416,9 @@ export const recurringActions = {
     );
     await saveRecurringPlans(result.rules);
     await ensureSyncReady();
+    // Sunucu da günü değiştirir; çakışmada iki hal birleşirken çift plan oluşmasın diye o günün planı her iki
+    // tarafta aynı kimliği taşır: kalıcı örnek kimliğini korur, sanal örnek kendi kimliğiyle kalıcılaşır.
+    const keptId = findMaterialized(cache.get(dateKey), instance.recurringId)?.id ?? instance.id;
     // Gün değişikliği bundan sonra kuyruğa girer; sunucunun gün üzerindeki etkisini cihazdaki hal ezer.
     await enqueuePlanSync({
       kind: "updateRule",
@@ -422,16 +428,19 @@ export const recurringActions = {
       weekdays: normalizeWeekdays(weekdays),
       ...(endDate ? { endDate } : {}),
       ...(result.ruleId && result.ruleId !== instance.recurringId ? { newId: result.ruleId } : {}),
+      singleActivityId: keptId,
     });
     const nextRule = result.rules.find(rule => rule.id === result.ruleId);
 
     await updateStoredDay(dateKey, plan => {
-      const materialized = plan.activities.find(block => block.recurringId === instance.recurringId);
+      const materialized = findMaterialized(plan, instance.recurringId);
       const activities = plan.activities.filter(block => block !== materialized);
       const done = instance.done ? { done: true } : {};
-      if (!nextRule) return { ...plan, activities: [...activities, { ...toRuleBlock(draft), ...done, id: createId() }] };
+      if (!nextRule) return { ...plan, activities: [...activities, { ...toRuleBlock(draft), ...done, id: keptId }] };
+      if (!materialized) return { ...plan, activities };
+      // Bu gün artık tekrara dahil değil: tamamlanmış örnek geçmiş kaybolmasın diye tekil plan olarak kalır.
+      if (!recurrenceAppliesOn(nextRule, dateKey)) return { ...plan, activities: keepIfCompleted(activities, materialized) };
       // Sanal örnek yeni kuraldan kendiliğinden gelir; yalnızca kalıcılaşmış örnek yeni içerikle yazılır.
-      if (!materialized || !recurrenceAppliesOn(nextRule, dateKey)) return { ...plan, activities };
       return {
         ...plan,
         activities: [
@@ -439,7 +448,7 @@ export const recurringActions = {
           {
             ...toRuleBlock(draft),
             ...(materialized.done ? { done: true } : {}),
-            id: recurringInstanceId(nextRule.id, dateKey),
+            id: materialized.id,
             recurringId: nextRule.id,
           },
         ],
@@ -448,7 +457,7 @@ export const recurringActions = {
     });
   },
 
-  /** Tekrarı bu günden itibaren siler; önceki günlerdeki kayıtlar korunur. */
+  /** Tekrarı bu günden itibaren siler; önceki günlerdeki ve bu günün tamamlanmış kaydı korunur. */
   removeFrom: async (dateKey: string, instance: PlanBlock): Promise<void> => {
     if (!instance.recurringId) return;
     await ensureDayPlanLoaded(dateKey);
@@ -456,12 +465,24 @@ export const recurringActions = {
     await saveRecurringPlans(result.rules);
     await ensureSyncReady();
     await enqueuePlanSync({ kind: "deleteRule", ruleId: instance.recurringId, from: dateKey });
-    await updateStoredDay(dateKey, plan => ({
-      ...plan,
-      activities: plan.activities.filter(block => block.recurringId !== instance.recurringId),
-    }));
+    await updateStoredDay(dateKey, plan => {
+      const materialized = findMaterialized(plan, instance.recurringId);
+      if (!materialized) return plan;
+      return { ...plan, activities: keepIfCompleted(plan.activities.filter(block => block !== materialized), materialized) };
+    });
   },
 };
+
+function findMaterialized(plan: DayPlanData | undefined, recurringId: string | undefined): PlanBlock | undefined {
+  return recurringId ? plan?.activities.find(block => block.recurringId === recurringId) : undefined;
+}
+
+/** Tamamlanmış örneği tekrardan koparıp (eski içeriğiyle) listeye geri ekler; tamamlanmamışsa atılır. */
+function keepIfCompleted(activities: PlanBlock[], materialized: PlanBlock): PlanBlock[] {
+  if (!materialized.done) return activities;
+  const { recurringId: _recurringId, ...single } = materialized;
+  return [...activities, single];
+}
 
 /** Tekrar kuralı; kural silinmişse ya da henüz yüklenmediyse undefined. */
 export function useRecurringPlan(ruleId: string | undefined): RecurringPlan | undefined {
@@ -472,12 +493,20 @@ export function useRecurringPlan(ruleId: string | undefined): RecurringPlan | un
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-/** Tek günün planı (tekrarlayan planlar dahil); yüklenene kadar `null`. */
-export function useDayPlan(dateKey: string): DayPlanData | null {
+/** Sunucunun reddettiği, eşitlenemeyen plan değişikliklerinin sayısı. */
+export function usePlanSyncFailureCount(): number {
   useEffect(() => {
-    void ensureDayPlanLoaded(dateKey);
+    void getPlanSyncFailures();
+  }, []);
+  return useSyncExternalStore(subscribePlanSyncFailures, getPlanSyncFailureCount, getPlanSyncFailureCount);
+}
+
+/** Tek günün planı (tekrarlayan planlar dahil); yüklenene kadar ya da `dateKey` yoksa `null`. */
+export function useDayPlan(dateKey: string | null): DayPlanData | null {
+  useEffect(() => {
+    if (dateKey) void ensureDayPlanLoaded(dateKey);
   }, [dateKey]);
-  const getSnapshot = useCallback(() => resolveDay(dateKey), [dateKey]);
+  const getSnapshot = useCallback(() => (dateKey ? resolveDay(dateKey) : null), [dateKey]);
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 

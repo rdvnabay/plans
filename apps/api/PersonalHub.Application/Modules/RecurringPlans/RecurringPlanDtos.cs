@@ -47,7 +47,10 @@ public sealed record UpdateRecurringPlanRequest(
     // Kural bölünürse (değişiklik günü başlangıçtan sonraysa) yeni kuralın istemci kimliği; tekrar gönderim güvenlidir.
     Guid? NewPlanId = null,
     // Değişiklik gününden sonraki kuralın son günü; boşsa tekrar süresizdir.
-    DateOnly? EndDate = null) : IPlanContentRequest;
+    DateOnly? EndDate = null,
+    // Tekrar biterken o günün henüz kaydedilmemiş örneği tekil plana dönüşür; istemci kimliği verirse o kullanılır
+    // (cihazdaki kopyayla aynı kimlik olsun, eşitlemede çift plan oluşmasın).
+    Guid? SingleActivityId = null) : IPlanContentRequest;
 
 public sealed record RecurringPlanDto(
     Guid Id,
