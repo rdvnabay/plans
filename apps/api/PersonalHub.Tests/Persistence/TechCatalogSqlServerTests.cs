@@ -1,6 +1,8 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Entities;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
 
@@ -27,6 +29,21 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
     {
         await context.Database.EnsureDeletedAsync();
         await context.DisposeAsync();
+    }
+
+    [SqlServerFact]
+    public async Task AddTopicAndResourcePersistAfterAllMigrations()
+    {
+        context.TechPhases.Add(new TechPhase { Id = "phase_test", PhaseNumber = "01", Title = "Temeller", Subtitle = "Başlangıç", Order = 1 });
+        await context.SaveChangesAsync();
+        var repository = new SqlTechRepository(context, TimeProvider.System);
+
+        await repository.AddTopicAsync("admin", "phase_test", new TechTopic { Id = "topic_test", Title = "Git", Tag = "dev", Order = 1 });
+        await repository.AddResourceAsync("admin", new TechResource { TopicId = "topic_test", Title = "Pro Git", Url = "https://git-scm.com/book" });
+
+        context.ChangeTracker.Clear();
+        var topic = await context.TechTopics.Include(item => item.Resources).SingleAsync(item => item.Id == "topic_test");
+        Assert.Equal("Pro Git", Assert.Single(topic.Resources).Title);
     }
 
     [SqlServerFact]

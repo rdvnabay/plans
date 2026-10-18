@@ -100,6 +100,8 @@ public class SqlTechRepository : ITechRepository
             .FirstOrDefaultAsync(item => item.Id == resource.TopicId, cancellationToken)
             ?? throw new KeyNotFoundException($"Topic not found: {resource.TopicId}");
         topic.AddResource(resource);
+        // The Guid key is set client-side; found only via the navigation, EF would treat it as existing and UPDATE.
+        _context.TechResources.Add(resource);
         await _context.SaveChangesAsync(cancellationToken);
     }
 
