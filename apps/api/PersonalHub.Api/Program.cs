@@ -102,11 +102,14 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddPersonalHubReverseProxy(builder.Configuration);
 builder.Services.AddPersonalHubApplication();
 builder.Services.AddPersonalHubInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+// Must run first so every later middleware sees the client IP and original scheme.
+app.UseForwardedHeaders();
 app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

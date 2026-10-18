@@ -72,5 +72,6 @@ Development startup applies pending migrations only when SQL Server is reachable
 
 - Development guest authentication is registered only when `ASPNETCORE_ENVIRONMENT=Development`.
 - The API accepts request bodies up to 10 MiB and applies a 30-second request timeout. Long-running endpoints should receive a dedicated policy before the default is raised.
-- Production enables HTTPS redirection and HSTS. Configure TLS/forwarded headers at the deployment edge and provide an explicit `Cors:AllowedOrigins` allowlist.
+- Production enables HTTPS redirection and HSTS. Configure TLS at the deployment edge and provide an explicit `Cors:AllowedOrigins` allowlist.
+- Behind a TLS-terminating reverse proxy, list it in `ReverseProxy:KnownProxies` (IP addresses) or `ReverseProxy:KnownNetworks` (CIDR, e.g. `10.0.0.0/8`), for example via `ReverseProxy__KnownNetworks__0`. Only listed proxies may set `X-Forwarded-For`/`X-Forwarded-Proto`; with both empty only loopback is trusted. Without this, HSTS/HTTPS redirection see plain HTTP and the per-IP auth rate limits put every client in the proxy's bucket.
 - Error responses use Problem Details with a trace ID; internal exception messages and stack traces are not returned to clients.
