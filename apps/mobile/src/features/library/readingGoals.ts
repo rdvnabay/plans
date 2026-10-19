@@ -31,9 +31,9 @@ export const defaultReadingGoals: ReadingGoals = {
 };
 
 export const goalApproaches: readonly { value: GoalApproach; label: string; summary: string }[] = [
-  { value: "tiered", label: "Kademeli", summary: "Zor günde minimum, normal günde standart, iyi günde üst hedef." },
-  { value: "range", label: "Aralık", summary: "Her gün bir alt ve üst sınır arasında kalmayı hedefle." },
-  { value: "weekly", label: "Haftalık", summary: "Haftalık toplam sayfa ve kaç gün okuduğun ayrı izlenir." },
+  { value: "tiered", label: "Kademeli", summary: "Zor günde az, iyi günde çok" },
+  { value: "range", label: "Aralık", summary: "Her gün bir aralıkta kal" },
+  { value: "weekly", label: "Haftalık", summary: "Haftalık toplam ve okuma günü" },
 ];
 
 /**
@@ -85,7 +85,7 @@ export function describeDay(goals: ReadingGoals, pages: number): string {
     }
     case "weekly": {
       const share = weeklyShare(goals.weekly);
-      if (level === "none") return "Okuma yok; haftalık toplam diğer günlerle tamamlanabilir";
+      if (level === "none") return "Okuma yok";
       if (level === "met") return `Günlük pay tamam (${share} sayfa)`;
       return `Okuma günü sayıldı · günlük paya ${share - pages} sayfa`;
     }
@@ -136,17 +136,17 @@ export function adjustmentHint(goals: ReadingGoals, pagesByDay: readonly number[
   const days = pagesByDay.length;
   switch (goals.approach) {
     case "tiered":
-      if (counts.stretch >= 4) return "Üst hedefi sık aşıyorsun; standardı yükseltmeyi düşünebilirsin.";
-      if (counts.met + counts.stretch <= 1 && counts.kept >= 3) return "Son günlerde çoğunlukla minimumdasın; devamlılık sürüyor. Standart zor geliyorsa okuma zamanını gözden geçirebilirsin.";
-      if (counts.readDays <= 2 && days >= 7) return "Minimumu kolaylaştırmak için gün içinde sabit bir okuma anı seçmek işe yarayabilir.";
+      if (counts.stretch >= 4) return "Üst hedefi sık aşıyorsun; standardı yükseltebilirsin.";
+      if (counts.met + counts.stretch <= 1 && counts.kept >= 3) return "Devamlılık sürüyor; standart zorsa okuma saatini değiştir.";
+      if (counts.readDays <= 2 && days >= 7) return "Günün sabit bir anında okumak minimumu kolaylaştırır.";
       return null;
     case "range":
-      if (counts.stretch >= 4) return "Aralığın üstüne sık çıkıyorsun; sınırları yükseltebilirsin.";
-      if (counts.met + counts.stretch <= 1 && counts.readDays >= 3) return "Okuyorsun ama çoğu gün aralığın altındasın; alt sınırı düşürmek devamlılığı kolaylaştırabilir.";
+      if (counts.stretch >= 4) return "Aralığı sık aşıyorsun; sınırları yükseltebilirsin.";
+      if (counts.met + counts.stretch <= 1 && counts.readDays >= 3) return "Çoğu gün aralığın altındasın; alt sınırı düşürebilirsin.";
       return null;
     case "weekly":
-      if (counts.pages >= goals.weekly.pages * 1.5 && counts.readDays >= goals.weekly.days) return "Haftalık hedefi rahat aşıyorsun; yükseltmeyi düşünebilirsin.";
-      if (counts.pages >= goals.weekly.pages && counts.readDays < goals.weekly.days) return "Sayfa hedefi tamam ama okuma birkaç güne yığıldı; kısa okumalarla günleri yaymayı dene.";
+      if (counts.pages >= goals.weekly.pages * 1.5 && counts.readDays >= goals.weekly.days) return "Hedefi rahat aşıyorsun; yükseltebilirsin.";
+      if (counts.pages >= goals.weekly.pages && counts.readDays < goals.weekly.days) return "Okuma birkaç güne yığıldı; kısa okumalarla yay.";
       return null;
     default:
       return null;

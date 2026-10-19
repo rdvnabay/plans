@@ -125,12 +125,12 @@ describe("LibraryScreen düzeni", () => {
     expect(screen.getByRole("header", { name: "Bugün" })).toBeOnTheScreen();
   }, 30_000);
 
-  it("hedef varken bugünün günlük paya göre durumunu hedef kartında gösterir", async () => {
+  it("haftalık hedefte kart toplam sayfayı ve okuma günlerini gösterir", async () => {
     await AsyncStorage.setItem("personalhub.mobile.library.v1", JSON.stringify({ weeklyPagesGoal: 140 }));
     await render(<LibraryScreen />, { wrapper: Providers });
 
-    expect(await screen.findByLabelText("Bugün 30 sayfa. Günlük pay tamam (20 sayfa).", {}, { timeout: 5000 })).toBeOnTheScreen();
-    expect(screen.getByRole("tab", { name: "Haftalık" })).toBeSelected();
-    expect(screen.getByRole("button", { name: "Hedefi düzenle" })).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Son 7 günde 40 sayfa, hedef 140. 100 sayfa kaldı.", {}, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Son 7 günün 2'inde okudun, hedef 5 gün")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Hedefi düzenle: Haftalık" })).toBeOnTheScreen();
   }, 30_000);
 });

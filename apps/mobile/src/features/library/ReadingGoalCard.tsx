@@ -5,9 +5,7 @@ import { fromDateKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
-import { IconButton } from "@/components/ui/IconButton";
-import { NumberStepper } from "@/components/ui/NumberStepper";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { InlineStepper } from "@/components/ui/InlineStepper";
 import { Sheet } from "@/components/ui/Sheet";
 import {
   adjustmentHint,
@@ -15,7 +13,6 @@ import {
   dayLevel,
   describeDay,
   goalApproaches,
-  weeklyShare,
   type DayLevel,
   type GoalApproach,
   type ReadingGoals,
@@ -59,6 +56,9 @@ export const levelVisual: Record<DayLevel, { icon: keyof typeof Ionicons.glyphMa
   },
 };
 
+/** İlerleme dolgusunun rengi: hedef ve üstü yeşil, yalnız minimum vurgu rengi, altı ana renk. */
+const fillStyle = (level: DayLevel) => (level === "met" || level === "stretch" ? styles.fillReached : level === "kept" ? styles.fillKept : null);
+
 type ReadingGoalCardProps = {
   goals: ReadingGoals;
   /** Son 7 günün sayfaları; en eski başta, bugün sonda. */
@@ -70,50 +70,45 @@ type ReadingGoalCardProps = {
 };
 
 /**
- * Ekranın en üstündeki hedef kartı. Üç yaklaşım (kademeli, aralık, haftalık) aynı veriyle karşılaştırılabilsin
- * diye kartın üstünde bölümlü seçimle değiştirilir; her yaklaşımın ayarı ayrı saklanır. Durum yalnız renkle
- * değil ikon ve cümleyle de anlatılır.
+ * Ekranın en üstündeki sade hedef kartı: büyük tek değer, tek satır durum, tek görsel ve tek satır hafta özeti.
+ * Yaklaşım (kademeli, aralık, haftalık) başlıktaki haptan açılan formda değiştirilir; her yaklaşımın ayarı ayrı
+ * saklanır. Durum yalnız renkle değil ikon ve cümleyle de anlatılır.
  */
 export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: ReadingGoalCardProps) {
   const [editing, setEditing] = useState<GoalApproach | null>(null);
-  const today = recentPages[recentPages.length - 1] ?? 0;
 
   const sheet = (
     <Sheet visible={editing !== null} title="Okuma hedefi" onClose={() => setEditing(null)}>
-      {editing ? (
-        <ReadingGoalForm
-          goals={goals}
-          initialApproach={editing}
-          onSave={next => {
-            onChange(next, () => setEditing(null));
-          }}
-        />
-      ) : null}
+      {editing ? <ReadingGoalForm goals={goals} initialApproach={editing} onSave={next => onChange(next, () => setEditing(null))} /> : null}
     </Sheet>
   );
 
   if (!goals.approach) {
     return (
       <Card>
-        <View style={styles.intro}>
-          <View style={styles.introIcon}>
-            <Ionicons name="flag-outline" size={22} color={mobileTheme.colors.primary} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Hedef koy"
+          accessibilityHint="Okuma hedefi seç"
+          onPress={() => setEditing("tiered")}
+          style={({ pressed }) => [styles.empty, pressed && styles.pressed]}
+        >
+          <View style={styles.emptyIcon}>
+            <Ionicons name="flag-outline" size={20} color={mobileTheme.colors.primaryDeep} />
           </View>
           <View style={styles.copy}>
-            <Text accessibilityRole="header" style={styles.cardTitle}>
-              Okuma hedefi
-            </Text>
-            <Text style={styles.secondary}>Kademeli, aralık ya da haftalık bir hedef seç; zor günlerde de devamlılığı birlikte koruyalım.</Text>
+            <Text style={styles.emptyTitle}>Hedef koy</Text>
+            <Text style={styles.muted}>Zor günlerde de devam et</Text>
           </View>
-        </View>
-        <Button label="Hedef koy" variant="secondary" onPress={() => setEditing("tiered")} />
+          <Ionicons name="chevron-forward" size={20} color={mobileTheme.colors.textMuted} />
+        </Pressable>
         {sheet}
       </Card>
     );
   }
 
   const approach = goals.approach;
-  const summary = goalApproaches.find(item => item.value === approach)?.summary;
+  const label = goalApproaches.find(item => item.value === approach)?.label ?? "";
   const hint = adjustmentHint(goals, recentPages);
   return (
     <Card>
@@ -121,20 +116,24 @@ export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: Reading
         <Text accessibilityRole="header" style={styles.eyebrow}>
           Okuma hedefi
         </Text>
-        <IconButton icon="create-outline" label="Hedefi düzenle" variant="plain" onPress={() => setEditing(approach)} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Hedefi düzenle: ${label}`}
+          onPress={() => setEditing(approach)}
+          hitSlop={{ top: 8, bottom: 8 }}
+          style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
+        >
+          <Text style={styles.pillText}>{label}</Text>
+          <Ionicons name="options-outline" size={16} color={mobileTheme.colors.primaryDeep} />
+        </Pressable>
       </View>
-      <View style={styles.switcher}>
-        <SegmentedControl options={goalApproaches} value={approach} onChange={value => onChange({ ...goals, approach: value })} />
-        <Text style={styles.muted}>{summary}</Text>
-      </View>
-      <TodayLine goals={goals} pages={today} />
       {approach === "tiered" ? <TieredBody goals={goals} recentPages={recentPages} /> : null}
       {approach === "range" ? <RangeBody goals={goals} recentPages={recentPages} /> : null}
       {approach === "weekly" ? <WeeklyBody goal={goals.weekly} recentPages={recentPages} weeks={weeks} /> : null}
       {hint ? (
-        <View style={styles.hint}>
-          <Ionicons name="bulb-outline" size={18} color={mobileTheme.colors.primaryDeep} />
-          <Text style={styles.hintText}>{hint}</Text>
+        <View style={styles.row}>
+          <Ionicons name="bulb-outline" size={16} color={mobileTheme.colors.textSecondary} />
+          <Text style={[styles.secondary, styles.flex]}>{hint}</Text>
         </View>
       ) : null}
       {sheet}
@@ -142,134 +141,101 @@ export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: Reading
   );
 }
 
-/** Bugünün okunan sayfası ve etkin yaklaşıma göre durumu. */
-function TodayLine({ goals, pages }: { goals: ReadingGoals; pages: number }) {
-  const visual = levelVisual[dayLevel(goals, pages)];
-  const description = describeDay(goals, pages);
+/** Büyük değer ve yanında küçük referans (ör. "12 / 10 sayfa"), altında ikonlu tek satır durum. */
+function Hero({ value, of, status, level, label }: { value: number; of: string; status: string; level: DayLevel; label: string }) {
+  const visual = levelVisual[level];
   return (
-    <View style={styles.today} accessible accessibilityLabel={`Bugün ${pages} sayfa. ${description}.`}>
-      <Text style={styles.todayValue}>
-        {pages}
-        <Text style={styles.todayUnit}> sayfa bugün</Text>
+    <View style={styles.hero} accessible accessibilityLabel={label}>
+      <Text style={styles.heroValue}>
+        {value}
+        <Text style={styles.heroOf}> {of}</Text>
       </Text>
       <View style={styles.row}>
-        <Ionicons name={visual.icon} size={18} color={visual.color} />
-        <Text style={[styles.status, { color: visual.color }]}>{description}</Text>
+        <Ionicons name={visual.icon} size={16} color={visual.color} />
+        <Text style={[styles.status, { color: visual.color }]}>{status}</Text>
       </View>
     </View>
   );
 }
 
-const tierRows: readonly { key: keyof TieredGoal; label: string; level: DayLevel }[] = [
-  { key: "minimum", label: "Minimum", level: "kept" },
-  { key: "standard", label: "Standart", level: "met" },
-  { key: "stretch", label: "Üst", level: "stretch" },
-];
-
-/** Kademeli: üç basamak bugün hangisine ulaşıldığını gösterir; hafta özeti devamlılık ve performansı ayırır. */
+/** Kademeli: bugünün sayfası tek çubukta; minimum ve standart çizgiyle işaretli, uç üst hedef. */
 function TieredBody({ goals, recentPages }: { goals: ReadingGoals; recentPages: readonly number[] }) {
-  const goal = goals.tiered;
+  const { minimum, standard, stretch } = goals.tiered;
   const today = recentPages[recentPages.length - 1] ?? 0;
+  const level = dayLevel(goals, today);
+  const status = describeDay(goals, today);
+  const scale = Math.max(stretch, today, 1);
   const counts = countLevels(goals, recentPages);
-  const keptDays = counts.kept + counts.met + counts.stretch;
-  const metDays = counts.met + counts.stretch;
   return (
     <>
-      <View style={styles.tiers}>
-        {tierRows.map(tier => {
-          const reached = today >= goal[tier.key];
-          return (
-            <View
-              key={tier.key}
-              accessible
-              accessibilityLabel={`${tier.label} ${goal[tier.key]} sayfa, ${reached ? "ulaşıldı" : "henüz değil"}`}
-              style={[styles.tier, reached && styles.tierReached]}
-            >
-              <View style={styles.row}>
-                <Text style={styles.tierLabel}>{tier.label}</Text>
-                {reached ? <Ionicons name="checkmark" size={14} color={levelVisual[tier.level].color} /> : null}
-              </View>
-              <Text style={styles.tierValue}>{goal[tier.key]}</Text>
-            </View>
-          );
-        })}
+      <Hero value={today} of={`/ ${standard} sayfa`} status={status} level={level} label={`Bugün ${today} sayfa. ${status}.`} />
+      <View style={styles.track}>
+        <View style={[styles.fill, fillStyle(level), { width: `${Math.min(100, (today / scale) * 100)}%` }]} />
+        {[minimum, standard].map((mark, index) => (
+          <View key={index} style={[styles.tick, { left: `${(mark / scale) * 100}%` }]} />
+        ))}
       </View>
-      <View style={styles.counts}>
-        <CountTile value={`${keptDays}/7`} label="gün minimum" />
-        <CountTile value={`${metDays}/7`} label="gün standart" />
-        <CountTile value={`${counts.stretch}/7`} label="gün üst hedef" />
-      </View>
+      <Text style={styles.muted}>
+        Min {minimum} · Standart {standard} · Üst {stretch}
+      </Text>
+      <Text style={styles.secondary}>
+        Son 7 gün: {counts.kept + counts.met + counts.stretch} gün minimum, {counts.met + counts.stretch} gün standart
+      </Text>
     </>
   );
 }
 
-/** Aralık: bugünün değeri alt–üst bandına göre bir çubukta; hafta özeti aralıkta geçen günleri sayar. */
+/** Aralık: bugünün değeri alt–üst bandına göre tek çubukta. */
 function RangeBody({ goals, recentPages }: { goals: ReadingGoals; recentPages: readonly number[] }) {
-  const goal = goals.range;
+  const { low, high } = goals.range;
   const today = recentPages[recentPages.length - 1] ?? 0;
-  const scale = Math.max(goal.high * 1.4, today, 1);
-  const counts = countLevels(goals, recentPages);
+  const level = dayLevel(goals, today);
+  const status = describeDay(goals, today);
+  const scale = Math.max(high * 1.4, today, 1);
   const percent = (value: number) => `${Math.min(100, (value / scale) * 100)}%` as const;
+  const counts = countLevels(goals, recentPages);
   return (
     <>
-      <View accessible accessibilityLabel={`Hedef aralığı ${goal.low}–${goal.high} sayfa, bugün ${today} sayfa`} style={styles.band}>
-        <View style={styles.bandTrack}>
-          <View style={[styles.bandRange, { left: percent(goal.low), width: percent(goal.high - goal.low) }]} />
-          {today > 0 ? <View style={[styles.bandMarker, { left: percent(today) }]} /> : null}
-        </View>
-        <View style={styles.bandLabels}>
-          {(goal.high - goal.low) / scale < 0.12 ? (
-            <Text style={[styles.muted, styles.bandLabel, { left: percent(goal.low) }]}>
-              {goal.low === goal.high ? goal.low : `${goal.low}–${goal.high}`}
-            </Text>
-          ) : (
-            <>
-              <Text style={[styles.muted, styles.bandLabel, { left: percent(goal.low) }]}>{goal.low}</Text>
-              <Text style={[styles.muted, styles.bandLabel, { left: percent(goal.high) }]}>{goal.high}</Text>
-            </>
-          )}
-        </View>
+      <Hero value={today} of={`/ ${low}–${high} sayfa`} status={status} level={level} label={`Bugün ${today} sayfa. ${status}.`} />
+      <View style={styles.track}>
+        <View style={[styles.band, { left: percent(low), width: percent(high - low) }]} />
+        {today > 0 ? <View style={[styles.marker, { left: percent(today) }]} /> : null}
       </View>
-      <View style={styles.counts}>
-        <CountTile value={`${counts.met}/7`} label="gün aralıkta" />
-        <CountTile value={`${counts.stretch}/7`} label="gün üstünde" />
-        <CountTile value={`${counts.below}/7`} label="gün altında" />
-      </View>
+      <Text style={styles.secondary}>Son 7 gün: {counts.met + counts.stretch} gün aralıkta ya da üstünde</Text>
     </>
   );
 }
 
 const weekLabels = ["Son 7 gün", "Önceki 7 gün", "2 hafta önce", "3 hafta önce"];
 
-/** Haftalık: toplam sayfa ve okuma günü iki ayrı gösterge; gün noktaları okumanın haftaya yayılışını gösterir. */
+/** Haftalık: toplam sayfa çubukta, okuma günleri yedi küçük noktada. */
 function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPages: readonly number[]; weeks: readonly ReadingWeek[] }) {
   const [showHistory, setShowHistory] = useState(false);
   const pages = recentPages.reduce((sum, value) => sum + value, 0);
   const readDays = recentPages.filter(value => value > 0).length;
-  const share = weeklyShare(goal);
+  const done = pages >= goal.pages;
+  const status = done ? "Haftalık hedef tamam" : `${goal.pages - pages} sayfa kaldı`;
   return (
     <>
-      <View style={styles.metric} accessible accessibilityLabel={`Son 7 günde ${pages} sayfa, hedef ${goal.pages}`}>
-        <View style={styles.metricHead}>
-          <Text style={styles.metricLabel}>Toplam sayfa</Text>
-          <Text style={styles.metricValue}>
-            {pages} / {goal.pages}
-          </Text>
-        </View>
-        <ProgressBar value={Math.min(1, pages / goal.pages)} label={`Haftalık sayfa ilerlemesi ${pages} / ${goal.pages}`} />
+      <Hero
+        value={pages}
+        of={`/ ${goal.pages} sayfa`}
+        status={status}
+        level={done ? "met" : pages > 0 ? "below" : "none"}
+        label={`Son 7 günde ${pages} sayfa, hedef ${goal.pages}. ${status}.`}
+      />
+      <View style={styles.track}>
+        <View style={[styles.fill, done && styles.fillReached, { width: `${Math.min(100, (pages / goal.pages) * 100)}%` }]} />
       </View>
-      <View style={styles.metric} accessible accessibilityLabel={`Son 7 günün ${readDays}'inde okudun, hedef ${goal.days} gün`}>
-        <View style={styles.metricHead}>
-          <Text style={styles.metricLabel}>Okuma günü</Text>
-          <Text style={styles.metricValue}>
-            {readDays} / {goal.days}
-          </Text>
-        </View>
+      <View style={styles.row} accessible accessibilityLabel={`Son 7 günün ${readDays}'inde okudun, hedef ${goal.days} gün`}>
         <View style={styles.dots}>
           {recentPages.map((value, index) => (
-            <View key={index} style={[styles.dot, value > 0 && (value >= share ? styles.dotMet : styles.dotRead)]} />
+            <View key={index} style={[styles.dot, value > 0 && styles.dotRead]} />
           ))}
         </View>
+        <Text style={styles.secondary}>
+          {readDays}/{goal.days} gün
+        </Text>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -277,7 +243,7 @@ function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPage
         onPress={() => setShowHistory(value => !value)}
         style={styles.historyToggle}
       >
-        <Text style={styles.link}>{showHistory ? "Geçmiş haftaları gizle" : "Geçmiş haftalar"}</Text>
+        <Text style={styles.link}>Geçmiş haftalar</Text>
         <Ionicons name={showHistory ? "chevron-up" : "chevron-down"} size={16} color={mobileTheme.colors.primaryDeep} />
       </Pressable>
       {showHistory
@@ -285,14 +251,17 @@ function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPage
             const reached = item.pages >= goal.pages;
             const visual = levelVisual[reached ? "met" : "below"];
             return (
-              <View key={item.start} style={styles.historyRow} accessible accessibilityLabel={`${weekLabels[index]}: ${item.pages} sayfa, ${reached ? "hedefe ulaşıldı" : `hedefin ${goal.pages - item.pages} sayfa altında`}`}>
-                <View style={styles.copy}>
-                  <Text style={styles.historyTitle}>{weekLabels[index]}</Text>
-                  <Text style={styles.muted}>
-                    {fromDateKey(item.start).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} –{" "}
-                    {fromDateKey(item.end).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}
-                  </Text>
-                </View>
+              <View
+                key={item.start}
+                style={styles.historyRow}
+                accessible
+                accessibilityLabel={`${weekLabels[index]}: ${item.pages} sayfa, ${reached ? "hedefe ulaşıldı" : `hedefin ${goal.pages - item.pages} sayfa altında`}`}
+              >
+                <Text style={[styles.historyTitle, styles.flex]}>{weekLabels[index]}</Text>
+                <Text style={styles.muted}>
+                  {fromDateKey(item.start).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} –{" "}
+                  {fromDateKey(item.end).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}
+                </Text>
                 <Text style={styles.historyValue}>{item.pages}</Text>
                 <Ionicons name={visual.icon} size={16} color={visual.color} />
               </View>
@@ -300,17 +269,6 @@ function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPage
           })
         : null}
     </>
-  );
-}
-
-function CountTile({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.countTile} accessible accessibilityLabel={`${value.replace("/", " / ")} ${label}`}>
-      <Text style={styles.countValue}>{value}</Text>
-      <Text numberOfLines={2} style={styles.muted}>
-        {label}
-      </Text>
-    </View>
   );
 }
 
@@ -322,9 +280,31 @@ function orderTiers(next: TieredGoal, changed: keyof TieredGoal): TieredGoal {
   return { minimum: Math.min(value, next.minimum), standard: value, stretch: Math.max(value, next.stretch) };
 }
 
+const DAILY_MAX = 500;
+
+/** Tek satır −/+ seçici; sınırları uygular. */
+function Stepper({ label, value, unit, step = 1, min = 1, max = DAILY_MAX, onChange }: { label: string; value: number; unit: string; step?: number; min?: number; max?: number; onChange: (value: number) => void }) {
+  return (
+    <InlineStepper
+      label={label}
+      display={`${value} ${unit}`}
+      onDecrease={() => onChange(Math.max(min, value - step))}
+      onIncrease={() => onChange(Math.min(max, value + step))}
+      canDecrease={value > min}
+      canIncrease={value < max}
+    />
+  );
+}
+
+const tierFields: readonly { key: keyof TieredGoal; label: string }[] = [
+  { key: "minimum", label: "Minimum · zor gün" },
+  { key: "standard", label: "Standart · normal gün" },
+  { key: "stretch", label: "Üst · iyi gün" },
+];
+
 type ReadingGoalFormProps = { goals: ReadingGoals; initialApproach: GoalApproach; onSave: (goals: ReadingGoals) => void };
 
-/** Yaklaşımı seç ve ayarla; diğer yaklaşımların ayarı korunur. */
+/** Yaklaşımı seç ve kompakt −/+ satırlarıyla ayarla; diğer yaklaşımların ayarı korunur. */
 function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProps) {
   const [approach, setApproach] = useState(initialApproach);
   const [tiered, setTiered] = useState(goals.tiered);
@@ -335,111 +315,96 @@ function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProp
 
   return (
     <View style={styles.form}>
-      <SegmentedControl options={goalApproaches} value={approach} onChange={setApproach} />
-      <Text style={styles.secondary}>{summary}</Text>
+      <View style={styles.formIntro}>
+        <SegmentedControl options={goalApproaches} value={approach} onChange={setApproach} />
+        <Text style={[styles.secondary, styles.center]}>{summary}</Text>
+      </View>
       {approach === "tiered" ? (
-        <>
-          <NumberStepper label="Minimum (zor günler)" unit="sayfa" value={tiered.minimum} onChange={setTier("minimum")} min={1} max={500} presets={[3, 5, 10]} hint="Kopmamak için taban; tutmak devamlılık sayılır." />
-          <NumberStepper label="Standart (normal günler)" unit="sayfa" value={tiered.standard} onChange={setTier("standard")} min={1} max={500} presets={[10, 15, 20]} />
-          <NumberStepper label="Üst hedef (iyi günler)" unit="sayfa" value={tiered.stretch} onChange={setTier("stretch")} min={1} max={500} presets={[20, 30, 40]} hint="İsteğe bağlı; her gün beklenmez." />
-        </>
+        <View style={styles.fields}>
+          {tierFields.map(field => (
+            <View key={field.key} style={styles.pair}>
+              <Stepper label={field.label} unit="sayfa" value={tiered[field.key]} onChange={setTier(field.key)} />
+            </View>
+          ))}
+        </View>
       ) : null}
       {approach === "range" ? (
-        <>
-          <NumberStepper
-            label="Alt sınır"
-            unit="sayfa"
-            value={range.low}
-            onChange={low => setRange(current => ({ low, high: Math.max(low, current.high) }))}
-            min={1}
-            max={500}
-            presets={[5, 8, 10]}
-          />
-          <NumberStepper
-            label="Üst sınır"
-            unit="sayfa"
-            value={range.high}
-            onChange={high => setRange(current => ({ low: Math.min(high, current.low), high }))}
-            min={1}
-            max={500}
-            presets={[15, 20, 30]}
-          />
-        </>
+        <View style={styles.fields}>
+          <View style={styles.pair}>
+            <Stepper label="Alt sınır" unit="sayfa" value={range.low} onChange={low => setRange(current => ({ low, high: Math.max(low, current.high) }))} />
+          </View>
+          <View style={styles.pair}>
+            <Stepper label="Üst sınır" unit="sayfa" value={range.high} onChange={high => setRange(current => ({ low: Math.min(high, current.low), high }))} />
+          </View>
+        </View>
       ) : null}
       {approach === "weekly" ? (
-        <>
-          <NumberStepper
-            label="Haftada kaç sayfa?"
-            unit="sayfa"
-            value={weekly.pages}
-            onChange={pages => setWeekly(current => ({ ...current, pages }))}
-            step={10}
-            min={10}
-            max={3000}
-            presets={[70, 150, 300]}
-            hint={`Günde yaklaşık ${weeklyShare(weekly)} sayfa`}
-          />
-          <NumberStepper label="Haftada kaç gün okuyacaksın?" unit="gün" value={weekly.days} onChange={days => setWeekly(current => ({ ...current, days }))} min={1} max={7} presets={[3, 5, 7]} />
-        </>
+        <View style={styles.fields}>
+          <View style={styles.pair}>
+            <Stepper label="Haftalık sayfa" unit="sayfa" value={weekly.pages} step={10} min={10} max={3000} onChange={pages => setWeekly(current => ({ ...current, pages }))} />
+          </View>
+          <View style={styles.pair}>
+            <Stepper label="Okuma günü" unit="gün" value={weekly.days} max={7} onChange={days => setWeekly(current => ({ ...current, days }))} />
+          </View>
+        </View>
       ) : null}
-      <Button label="Hedefi kaydet" onPress={() => onSave({ approach, tiered, range, weekly })} />
-      {goals.approach ? <Button label="Hedefi kaldır" variant="secondary" onPress={() => onSave({ ...goals, approach: null })} /> : null}
+      <Button label="Kaydet" onPress={() => onSave({ approach, tiered, range, weekly })} />
+      {goals.approach ? (
+        <Pressable accessibilityRole="button" onPress={() => onSave({ ...goals, approach: null })} style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
+          <Text style={styles.removeText}>Hedefi kaldır</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = themedStyles(() => ({
-  intro: { flexDirection: "row", alignItems: "center", gap: 12 },
-  introIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: mobileTheme.colors.primarySoft },
+  flex: { flex: 1 },
+  center: { textAlign: "center" },
   copy: { flex: 1, gap: 2 },
-  cardTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  head: { minHeight: 32, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  pressed: { opacity: 0.8 },
   eyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, textTransform: "uppercase", letterSpacing: 0.6 },
   secondary: { ...mobileTheme.type.label, fontWeight: "500", color: mobileTheme.colors.textSecondary },
-  muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
   link: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  switcher: { gap: 6, marginTop: -8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  today: { gap: 4 },
-  todayValue: { ...mobileTheme.type.title, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  todayUnit: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.textSecondary },
-  status: { flex: 1, ...mobileTheme.type.label },
-  tiers: { flexDirection: "row", gap: 8 },
-  tier: {
-    flex: 1,
-    gap: 2,
+  empty: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 12 },
+  emptyIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: mobileTheme.colors.primarySoft },
+  emptyTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  head: { minHeight: 32, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  pill: {
+    minHeight: 32,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
   },
-  tierReached: { borderColor: mobileTheme.colors.success, backgroundColor: mobileTheme.colors.surfaceRaised },
-  tierLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  tierValue: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  counts: { flexDirection: "row", gap: 8 },
-  countTile: { flex: 1, gap: 2, paddingHorizontal: 10, paddingVertical: 8, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
-  countValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  band: { gap: 4, paddingTop: 4 },
-  bandTrack: { height: 12, borderRadius: 6, backgroundColor: mobileTheme.colors.surfaceRaised, overflow: "hidden" },
-  bandRange: { position: "absolute", top: 0, bottom: 0, minWidth: 4, backgroundColor: mobileTheme.colors.success, opacity: 0.45 },
-  bandMarker: { position: "absolute", top: 0, bottom: 0, width: 4, marginLeft: -2, borderRadius: 2, backgroundColor: mobileTheme.colors.text },
-  bandLabels: { height: 16 },
-  bandLabel: { position: "absolute", top: 0, marginLeft: -8, fontVariant: ["tabular-nums"] },
-  metric: { gap: 6 },
-  metricHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  metricLabel: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
-  metricValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  dots: { flexDirection: "row", gap: 8 },
-  dot: { flex: 1, height: 10, borderRadius: 5, backgroundColor: mobileTheme.colors.border },
-  dotRead: { backgroundColor: mobileTheme.colors.primary },
-  dotMet: { backgroundColor: mobileTheme.colors.success },
-  historyToggle: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginBottom: -8 },
-  historyRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
+  pillText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
+  hero: { gap: 2 },
+  heroValue: { ...mobileTheme.type.title, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  heroOf: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.textSecondary },
+  status: { flex: 1, ...mobileTheme.type.label },
+  track: { height: 8, borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised, overflow: "hidden" },
+  fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 4, backgroundColor: mobileTheme.colors.primary },
+  fillKept: { backgroundColor: mobileTheme.colors.accent },
+  fillReached: { backgroundColor: mobileTheme.colors.success },
+  tick: { position: "absolute", top: 0, bottom: 0, width: 2, marginLeft: -1, backgroundColor: mobileTheme.colors.textMuted },
+  band: { position: "absolute", top: 0, bottom: 0, minWidth: 4, backgroundColor: mobileTheme.colors.success, opacity: 0.45 },
+  marker: { position: "absolute", top: 0, bottom: 0, width: 4, marginLeft: -2, borderRadius: 2, backgroundColor: mobileTheme.colors.text },
+  dots: { flex: 1, flexDirection: "row", gap: 6 },
+  dot: { flex: 1, height: 6, borderRadius: 3, backgroundColor: mobileTheme.colors.border },
+  dotRead: { backgroundColor: mobileTheme.colors.success },
+  historyToggle: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginVertical: -8 },
+  historyRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 2 },
   historyTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  historyValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  hint: { flexDirection: "row", alignItems: "flex-start", gap: 8, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.primarySoft },
-  hintText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  form: { gap: 14 },
+  historyValue: { ...mobileTheme.type.bodyStrong, minWidth: 36, textAlign: "right", color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  form: { gap: 16 },
+  formIntro: { gap: 8 },
+  // InlineStepper satır içinde esner; dikey listede her biri kendi satırına (pair) sarılır.
+  fields: { gap: 8 },
+  pair: { flexDirection: "row", gap: 8 },
+  remove: { minHeight: mobileTheme.touchTarget.min, alignItems: "center", justifyContent: "center" },
+  removeText: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
 }));
