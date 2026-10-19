@@ -128,11 +128,6 @@ function ActivityEditForm({ item, onCancel, onSave }: { item: DayActivity; onCan
       onCancel();
       return;
     }
-    // Sunucu kitap kaydının gününü UTC tarihiyle karşılaştırır; gece yarısına yakın saatler başka güne düşer.
-    if (item.module === "library" && change.occurredAt && change.occurredAt.slice(0, 10) !== new Date(item.occurredAt).toISOString().slice(0, 10)) {
-      setError("Kitap kaydı bu saate taşınamaz; kayıt başka bir güne düşer.");
-      return;
-    }
     setSaving(true);
     setError(null);
     try {
