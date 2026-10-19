@@ -372,7 +372,7 @@ function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProp
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendSwatch, styles.weekFillReached]} />
-            <Text style={styles.muted}>{goals.approach === "range" ? "Aralıkta / üstünde" : "Hedefte / üstünde"}</Text>
+            <Text style={styles.muted}>Hedefte / üstünde</Text>
           </View>
           {goals.approach === "tiered" ? (
             <View style={styles.legendItem}>
