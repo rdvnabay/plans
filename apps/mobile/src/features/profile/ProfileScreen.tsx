@@ -10,6 +10,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { AccountCard } from "@/features/profile/AccountCard";
 import { ThemePicker } from "@/features/profile/ThemePicker";
 import { moduleCatalog } from "@/features/modules/moduleCatalog";
+import { NotificationSettings } from "@/features/notifications/NotificationSettings";
 import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -42,6 +43,11 @@ export function ProfileScreen() {
       <Card>
         <SectionHeader title="Görünüm" />
         <ThemePicker />
+      </Card>
+
+      <Card>
+        <SectionHeader title="Bildirimler" />
+        <NotificationSettings />
       </Card>
 
       <Card>

@@ -3,6 +3,7 @@ import { AppState, Platform } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
+import { ReminderScheduler } from "@/features/notifications/ReminderScheduler";
 import { QuickAddProvider } from "@/features/quick-add/QuickAddProvider";
 import { AuthSessionProvider, useAuth } from "@/state/AuthSession";
 import { MobilePreferencesProvider } from "@/state/MobilePreferences";
@@ -57,6 +58,7 @@ function ThemedStack() {
   return (
     <QuickAddProvider>
       <StatusBar style={resolvedMode === "dark" ? "light" : "dark"} />
+      <ReminderScheduler signedIn={signedIn} />
       <Stack
         screenOptions={{
           headerShown: false,
