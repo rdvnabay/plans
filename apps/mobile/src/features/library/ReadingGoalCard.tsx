@@ -71,7 +71,7 @@ type ReadingGoalCardProps = {
 
 /**
  * Ekranın en üstündeki sade hedef kartı: büyük tek değer, tek satır durum, tek görsel ve tek satır hafta özeti.
- * Yaklaşım (kademeli, aralık, haftalık) başlıktaki haptan açılan formda değiştirilir; her yaklaşımın ayarı ayrı
+ * Yaklaşım (kademeli, haftalık) başlıktaki haptan açılan formda değiştirilir; her yaklaşımın ayarı ayrı
  * saklanır. Durum yalnız renkle değil ikon ve cümleyle de anlatılır.
  */
 export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: ReadingGoalCardProps) {
@@ -128,7 +128,6 @@ export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: Reading
         </Pressable>
       </View>
       {approach === "tiered" ? <TieredBody goals={goals} recentPages={recentPages} /> : null}
-      {approach === "range" ? <RangeBody goals={goals} recentPages={recentPages} /> : null}
       {approach === "weekly" ? <WeeklyBody goal={goals.weekly} recentPages={recentPages} weeks={weeks} /> : null}
       {hint ? (
         <View style={styles.row}>
@@ -181,27 +180,6 @@ function TieredBody({ goals, recentPages }: { goals: ReadingGoals; recentPages: 
       <Text style={styles.secondary}>
         Son 7 gün: {counts.kept + counts.met + counts.stretch} gün minimum, {counts.met + counts.stretch} gün standart
       </Text>
-    </>
-  );
-}
-
-/** Aralık: bugünün değeri alt–üst bandına göre tek çubukta. */
-function RangeBody({ goals, recentPages }: { goals: ReadingGoals; recentPages: readonly number[] }) {
-  const { low, high } = goals.range;
-  const today = recentPages[recentPages.length - 1] ?? 0;
-  const level = dayLevel(goals, today);
-  const status = describeDay(goals, today);
-  const scale = Math.max(high * 1.4, today, 1);
-  const percent = (value: number) => `${Math.min(100, (value / scale) * 100)}%` as const;
-  const counts = countLevels(goals, recentPages);
-  return (
-    <>
-      <Hero value={today} of={`/ ${low}–${high} sayfa`} status={status} level={level} label={`Bugün ${today} sayfa. ${status}.`} />
-      <View style={styles.track}>
-        <View style={[styles.band, { left: percent(low), width: percent(high - low) }]} />
-        {today > 0 ? <View style={[styles.marker, { left: percent(today) }]} /> : null}
-      </View>
-      <Text style={styles.secondary}>Son 7 gün: {counts.met + counts.stretch} gün aralıkta ya da üstünde</Text>
     </>
   );
 }
@@ -308,7 +286,6 @@ type ReadingGoalFormProps = { goals: ReadingGoals; initialApproach: GoalApproach
 function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProps) {
   const [approach, setApproach] = useState(initialApproach);
   const [tiered, setTiered] = useState(goals.tiered);
-  const [range, setRange] = useState(goals.range);
   const [weekly, setWeekly] = useState(goals.weekly);
   const summary = goalApproaches.find(item => item.value === approach)?.summary;
   const setTier = (key: keyof TieredGoal) => (value: number) => setTiered(current => orderTiers({ ...current, [key]: value }, key));
@@ -328,16 +305,6 @@ function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProp
           ))}
         </View>
       ) : null}
-      {approach === "range" ? (
-        <View style={styles.fields}>
-          <View style={styles.pair}>
-            <Stepper label="Alt sınır" unit="sayfa" value={range.low} onChange={low => setRange(current => ({ low, high: Math.max(low, current.high) }))} />
-          </View>
-          <View style={styles.pair}>
-            <Stepper label="Üst sınır" unit="sayfa" value={range.high} onChange={high => setRange(current => ({ low: Math.min(high, current.low), high }))} />
-          </View>
-        </View>
-      ) : null}
       {approach === "weekly" ? (
         <View style={styles.fields}>
           <View style={styles.pair}>
@@ -348,7 +315,7 @@ function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProp
           </View>
         </View>
       ) : null}
-      <Button label="Kaydet" onPress={() => onSave({ approach, tiered, range, weekly })} />
+      <Button label="Kaydet" onPress={() => onSave({ approach, tiered, weekly })} />
       {goals.approach ? (
         <Pressable accessibilityRole="button" onPress={() => onSave({ ...goals, approach: null })} style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
           <Text style={styles.removeText}>Hedefi kaldır</Text>
@@ -391,8 +358,6 @@ const styles = themedStyles(() => ({
   fillKept: { backgroundColor: mobileTheme.colors.accent },
   fillReached: { backgroundColor: mobileTheme.colors.success },
   tick: { position: "absolute", top: 0, bottom: 0, width: 2, marginLeft: -1, backgroundColor: mobileTheme.colors.textMuted },
-  band: { position: "absolute", top: 0, bottom: 0, minWidth: 4, backgroundColor: mobileTheme.colors.success, opacity: 0.45 },
-  marker: { position: "absolute", top: 0, bottom: 0, width: 4, marginLeft: -2, borderRadius: 2, backgroundColor: mobileTheme.colors.text },
   dots: { flex: 1, flexDirection: "row", gap: 6 },
   dot: { flex: 1, height: 6, borderRadius: 3, backgroundColor: mobileTheme.colors.border },
   dotRead: { backgroundColor: mobileTheme.colors.success },
