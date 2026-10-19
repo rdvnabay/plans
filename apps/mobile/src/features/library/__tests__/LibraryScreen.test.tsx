@@ -58,14 +58,14 @@ function Providers({ children }: PropsWithChildren) {
 }
 
 describe("LibraryScreen günlük hedef", () => {
-  it("haftalık 140 sayfa hedefiyle her günü günlük 20 sayfaya göre işaretler", async () => {
+  it("haftalık 140 sayfa hedefiyle her günü günlük 20 sayfalık paya göre işaretler", async () => {
     await AsyncStorage.setItem("personalhub.mobile.library.v1", JSON.stringify({ weeklyPagesGoal: 140 }));
     await render(<LibraryScreen />, { wrapper: Providers });
 
-    expect(await screen.findByText("Günlük hedef 20 sayfa", {}, { timeout: 5000 })).toBeOnTheScreen();
-    expect(screen.getByText("Günlük hedefin 10 sayfa üstünde (20 sayfa)")).toBeOnTheScreen();
-    expect(screen.getByLabelText(/30 sayfa, günlük hedefin 10 sayfa üstünde$/)).toBeOnTheScreen();
-    expect(screen.getByLabelText(/10 sayfa, günlük hedefin 10 sayfa altında$/)).toBeOnTheScreen();
+    expect(await screen.findByText("Günlük pay 20 sayfa", {}, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getAllByText("Günlük pay tamam (20 sayfa)").length).toBeGreaterThan(0);
+    expect(screen.getByLabelText(/30 sayfa, günlük pay tamam \(20 sayfa\)$/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/10 sayfa, okuma günü sayıldı · günlük paya 10 sayfa$/)).toBeOnTheScreen();
   }, 30_000);
 });
 
@@ -129,8 +129,8 @@ describe("LibraryScreen düzeni", () => {
     await AsyncStorage.setItem("personalhub.mobile.library.v1", JSON.stringify({ weeklyPagesGoal: 140 }));
     await render(<LibraryScreen />, { wrapper: Providers });
 
-    expect(await screen.findByLabelText("Bugün 30 sayfa okudun; günlük karşılığı 20 sayfa.", {}, { timeout: 5000 })).toBeOnTheScreen();
-    expect(screen.getByText("Günlük pay tamam")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Bugün 30 sayfa. Günlük pay tamam (20 sayfa).", {}, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Haftalık" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Hedefi düzenle" })).toBeOnTheScreen();
   }, 30_000);
 });

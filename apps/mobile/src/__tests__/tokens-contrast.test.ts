@@ -18,6 +18,8 @@ const textPairs: Pair[] = [
   ["onPrimary", "primary"],
   ["onPrimary", "primaryDeep"],
   ["primaryDeep", "primarySoft"],
+  // Bağlantılar ve okuma hedefinde "minimum tamam" durum metni kart yüzeyinde primaryDeep kullanır.
+  ["primaryDeep", "surface"],
   ["primary", "surface"],
   ["danger", "surface"],
   ["danger", "dangerSoft"],

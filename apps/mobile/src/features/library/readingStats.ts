@@ -30,26 +30,6 @@ export function weeklyReading(books: readonly BookDetailDto[], todayKey: string)
   return { ...result, days: days.size };
 }
 
-export type GoalStatus = { kind: "below" | "met" | "above"; diff: number };
-
-/** Okunan sayfanın hedefe göre durumu ve aradaki fark (her zaman pozitif). */
-export function goalStatus(pages: number, goal: number): GoalStatus {
-  if (pages < goal) return { kind: "below", diff: goal - pages };
-  if (pages > goal) return { kind: "above", diff: pages - goal };
-  return { kind: "met", diff: 0 };
-}
-
-export function describeGoalStatus(status: GoalStatus): string {
-  if (status.kind === "below") return `Hedefin ${status.diff} sayfa altında`;
-  if (status.kind === "above") return `Hedefin ${status.diff} sayfa üstünde`;
-  return "Hedefe tam ulaştın";
-}
-
-/** Haftalık hedefin günlük karşılığı (en az 1 sayfa). */
-export function dailyTarget(weeklyGoal: number): number {
-  return Math.max(1, Math.round(weeklyGoal / 7));
-}
-
 export type ReadingWeek ={ start: string; end: string; pages: number };
 
 /** Bugünle biten ardışık 7 günlük dönemler (en yeni başta); "Son 7 gün" ile aynı hesap. */
