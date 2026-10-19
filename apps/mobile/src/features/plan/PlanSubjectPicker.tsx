@@ -34,7 +34,7 @@ function BookPicker({ value, onChange }: InnerProps) {
   if (library.isPending) return <Text style={styles.hint}>Kitapların yükleniyor…</Text>;
   if (library.isError) return <Text style={styles.error}>Kitaplar alınamadı; bağlantını kontrol et.</Text>;
   if (books.length === 0) {
-    return <Text style={styles.hint}>Okunacak kitap yok. Kitapları web uygulamasından ekleyebilirsin.</Text>;
+    return <Text style={styles.hint}>Okunacak kitap yok. Kitaplar ekranından yeni kitap ekleyebilirsin.</Text>;
   }
 
   return (
