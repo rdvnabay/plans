@@ -1,6 +1,5 @@
 /**
  * Kur'an hatim takibi hesapları (604 sayfalık Medine mushafı, 30 cüz).
- * Web (QuranReadingTracker) ve mobil aynı sınırları kullanır.
  */
 
 export const QURAN_TOTAL_PAGES = 604;

@@ -6,7 +6,7 @@ using PersonalHub.Tests.Auth;
 
 namespace PersonalHub.Tests.Health;
 
-/// <summary>Pins the /api/v1/health contract (shapes and status codes) used by the web client.</summary>
+/// <summary>Pins the /api/v1/health contract (shapes and status codes) used by the mobile client.</summary>
 public sealed class HealthApiTests : IDisposable
 {
     private readonly AuthApiFactory factory = new();

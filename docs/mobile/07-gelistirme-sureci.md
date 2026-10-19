@@ -74,7 +74,7 @@ Sorgu önceliği: `getByRole` > `getByLabelText` > `getByText` > `testID`.
 ## 5. Git akışı, commit ve PR
 
 - **Dallar:** `main` her zaman yayınlanabilir. Çalışma dalları: `feat/mobile-<kısa-ad>`, `fix/mobile-<kısa-ad>`, `chore/…`, `docs/…`. Kısa ömürlü (≤3 gün), `main`'e squash merge.
-- **Commit:** Conventional Commits (commitlint `config-conventional`): `feat(mobile): hızlı ekleme sayfası`, `fix(shared): seri hesabı`. Kapsamlar: `mobile`, `web`, `api`, `shared`, `ui-tokens`, `api-client`, `docs`, `ci`.
+- **Commit:** Conventional Commits (commitlint `config-conventional`): `feat(mobile): hızlı ekleme sayfası`, `fix(shared): seri hesabı`. Kapsamlar: `mobile`, `api`, `shared`, `ui-tokens`, `api-client`, `docs`, `ci`.
 - **PR:** `.github/pull_request_template.md` doldurulur; UI değişikliğinde açık/koyu + 200% font ekran görüntüsü; CI yeşil; en az 1 inceleme (tek geliştiricide: kendi kendine inceleme + 24 saat bekleme yerine Claude Code `/code-review`).
 - **PR boyutu:** ≤400 satır değişiklik hedef; büyük işler özellik bayrağı (`src/lib/flags.ts`) arkasında parça parça.
 - **Sürümler:** Beta build'leri `mobile-v0.y.z` etiketiyle; sürüm notu `apps/mobile/CHANGELOG.md`.

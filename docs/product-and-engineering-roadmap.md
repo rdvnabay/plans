@@ -1,7 +1,8 @@
 # PersonalHub: Ürün ve Mühendislik Yol Haritası
 
 **Gözden geçirme tarihi:** 11 Ekim 2026  
-**Kapsam:** `apps/api`, `apps/web`, `apps/mobile`, ortak paketler ve mevcut mimari dokümantasyonu.  
+**Kapsam:** `apps/api`, `apps/mobile`, ortak paketler ve mevcut mimari dokümantasyonu.  
+> **Not (2026-10-19):** Web istemcisi (`apps/web`) kaldırıldı; ürün mobil önceliklidir ([ADR 0004](adr/0004-remove-web-client-mobile-first.md)). Aşağıdaki web'e ait ilerleme notları tarihsel kayıttır.  
 **Amaç:** Mevcut durumu somut bulgularla kaydetmek ve güvenli, ölçülebilir, küçük teslimatlarla ilerleyen bir ürün planı tanımlamak.
 
 > Bu doküman kaynak incelemesi ve 11 Ekim 2026 tarihli SQL Server şema metadata incelemesine dayanır. Migration işlemleri kontrollü yedekleme ve doğrulama ile yürütülür.

@@ -68,7 +68,7 @@ Implementation gate: the initial vertical slice is in place, but multi-user roll
 
 - Naming rules for commands, queries, handlers, validators, aggregates, and files are now defined in the ruleset.
 - Removed the unused Sports comparison UI, API route, client method, DTOs, and service logic together; it had no in-repository callers after the comparison view was removed. External consumers of this local API route, if any, will need to stop calling it.
-- Other unused routes/types need a usage search across API, web client, and docs before removal. The existing source tree does not have analyzer-based dead-code detection.
+- Other unused routes/types need a usage search across API, mobile client, and docs before removal. The existing source tree does not have analyzer-based dead-code detection.
 
 ## Recommended sequence
 

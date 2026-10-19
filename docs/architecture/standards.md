@@ -76,6 +76,6 @@ Bu doküman, PersonalHub monorepo projesindeki tüm geliştirme süreçlerinde u
 Conventional Commits standardı zorunludur:
 * `feat(exams): add live timer to exam study session`
 * `fix(shared): correct boundary check in mastery calculation`
-* `refactor(web): extract session card into shared component`
+* `refactor(mobile): extract session card into shared component`
 * `test(shared): add unit tests for SM-2 algorithm`
 * `docs(arch): update engineering standards and solid guide`

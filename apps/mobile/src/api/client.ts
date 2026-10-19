@@ -97,7 +97,7 @@ export async function getAuthOptions(): Promise<AuthOptionsDto> {
   return response.json() as Promise<AuthOptionsDto>;
 }
 
-/** API bazı enum alanlarını metin olarak döndürür; web istemcisiyle aynı sayısal değerlere çevrilir. */
+/** API bazı enum alanlarını metin olarak döndürür; api-client tiplerindeki sayısal değerlere çevrilir. */
 function enumValue(value: number | string, names: Record<string, number>): number {
   return typeof value === "number" ? value : (names[value.toLowerCase()] ?? Number(value));
 }

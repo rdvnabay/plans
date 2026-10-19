@@ -1,7 +1,6 @@
 /**
  * React Native tasarım token'ları (sayısal değerler, dp/sp).
  *
- * Web token'ları (`./index.ts`) CSS string'i döndürür; mobil istemci bu dosyayı kullanır.
  * Kurallar: docs/mobile/06-ui-ux-tasarim-kurallari.md
  * - Metin/yüzey çiftleri WCAG 2.2 AA (normal metin >= 4.5:1) sağlar; apps/mobile testleri bunu doğrular.
  * - Etkileşimli öğeler en az `touchTarget.min` (48dp) dokunma alanına sahip olur.
