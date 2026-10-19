@@ -1,4 +1,6 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Application.Time;
 using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
@@ -6,6 +8,7 @@ namespace PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySess
 /// <summary>Günlükteki kaydın zamanını ve süresini düzeltir; spor yansıması spor seansı üzerinden düzenlenir.</summary>
 public sealed class AdjustStudySessionCommandHandler(
     IStudySessionRepository repository,
+    IUserTimeZoneProvider timeZoneProvider,
     TimeProvider timeProvider)
 {
     public async Task HandleAsync(AdjustStudySessionCommand command, CancellationToken cancellationToken = default)
@@ -15,9 +18,11 @@ public sealed class AdjustStudySessionCommandHandler(
         if (session.ModuleType == ModuleType.Sports)
             throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
 
+        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(command.UserId, cancellationToken);
         session.AdjustEntry(
             command.Request.SessionDate?.UtcDateTime,
             command.Request.DurationMinutes,
+            PersonalHubTime.GetTimeZone(timeZoneId),
             timeProvider.GetUtcNow().UtcDateTime);
 
         await repository.UpdateEntryAsync(session, command.UserId, cancellationToken);

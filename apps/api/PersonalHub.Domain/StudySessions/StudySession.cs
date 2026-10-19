@@ -56,10 +56,11 @@ public class StudySession
     /// <summary>
     /// Günlükteki kaydın zamanını ve süresini düzeltir. Spor yansıması spor seansından eşitlendiği için burada
     /// değiştirilemez. Kitap kaydı kitap ve gün başına tek, sayfa aralığıyla tutulduğundan süresi yoktur ve
-    /// yalnız aynı gün içinde saati düzeltilir.
+    /// yalnız aynı gün içinde saati düzeltilir; gün, kullanıcının saat dilimindeki takvim günüdür.
     /// </summary>
-    public void AdjustEntry(DateTime? occurredAt, int? durationMinutes, DateTime updatedAt)
+    public void AdjustEntry(DateTime? occurredAt, int? durationMinutes, TimeZoneInfo userTimeZone, DateTime updatedAt)
     {
+        ArgumentNullException.ThrowIfNull(userTimeZone);
         if (ModuleType == ModuleType.Sports)
             throw new DomainRuleViolationException("Sports activity entries are edited through their sport session.");
         if (durationMinutes is < 0)
@@ -68,13 +69,18 @@ public class StudySession
             throw new DomainRuleViolationException("Only exam sessions can have zero duration.");
         if (ModuleType == ModuleType.Library && durationMinutes.HasValue)
             throw new DomainRuleViolationException("Library sessions track pages, not duration.");
-        if (ModuleType == ModuleType.Library && occurredAt.HasValue && occurredAt.Value.Date != CreatedAt.Date)
+        if (ModuleType == ModuleType.Library && occurredAt.HasValue
+            && LocalDay(occurredAt.Value, userTimeZone) != LocalDay(CreatedAt, userTimeZone))
             throw new DomainRuleViolationException("A library session can only be moved within its own day.");
 
         if (occurredAt.HasValue) CreatedAt = occurredAt.Value;
         if (durationMinutes.HasValue) DurationMinutes = durationMinutes.Value;
         UpdatedAt = updatedAt;
     }
+
+    // Anlar UTC saklanır; veritabanından türü belirtilmemiş gelen değer de UTC sayılır.
+    private static DateTime LocalDay(DateTime utcInstant, TimeZoneInfo timeZone) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utcInstant, DateTimeKind.Utc), timeZone).Date;
 
     /// <summary>Spor seansının günlükteki yansıması; zaman antrenman tarihidir (kaydın girildiği an değil).</summary>
     public static StudySession ForSport(
