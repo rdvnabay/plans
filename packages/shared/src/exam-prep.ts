@@ -2,7 +2,7 @@ import { addDaysToKey, toDateKey } from "./day-plan";
 
 /**
  * Sınav hazırlığı alanının platformdan bağımsız iş mantığı: sınav formatları, net hesabı,
- * konu durumu, deneme trendi ve çalışma takvimi. Web ve mobil aynı kuralları kullanır.
+ * konu durumu, deneme trendi ve çalışma takvimi.
  */
 
 export type ExamKind = "tyt" | "ayt" | "lgs" | "kpss";
