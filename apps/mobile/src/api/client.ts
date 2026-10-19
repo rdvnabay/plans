@@ -193,9 +193,17 @@ export const mobileApi = {
   }): Promise<{ data: StudySession }> {
     return request("/api/v1/sessions", { method: "POST", body: JSON.stringify(payload) });
   },
-  /** Sınav ve dil oturumunu siler (diğer modüllerin oturumları kendi uç noktalarından silinir). */
+  /** Sınav, dil, İslami ve teknoloji kaydını siler (kitap ve spor kayıtları kendi uç noktalarından silinir). */
   deleteExamSession(id: string): Promise<void> {
     return request(`/api/v1/sessions/${id}`, { method: "DELETE" });
+  },
+  /** Kaydın zamanını ve/veya süresini düzeltir; verilmeyen alan değişmez. Spor kaydı spor ucundan düzenlenir. */
+  adjustStudySession(id: string, payload: { sessionDate?: string; durationMinutes?: number }): Promise<void> {
+    return request(`/api/v1/sessions/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  /** Kitabın günlük okuma kaydını siler; kitabın kalınan sayfası sunucuda geri çekilir. */
+  deleteReadingSession(bookId: string, sessionId: string): Promise<void> {
+    return request(`/api/v1/books/${bookId}/sessions/${sessionId}`, { method: "DELETE" });
   },
   async getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
     const response = await request<{ data: LibrarySummaryDto }>("/api/v1/books");

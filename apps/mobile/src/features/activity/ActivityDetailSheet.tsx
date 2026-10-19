@@ -6,25 +6,26 @@ import { formatDuration, formatTarget, formatTimeOfDay, minutesOfIso, type DayAc
 import { Button } from "@/components/ui/Button";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { Sheet } from "@/components/ui/Sheet";
+import { StatusMessage } from "@/components/ui/StatusMessage";
 import { TimeStepper } from "@/components/ui/TimeStepper";
 import { metaFor } from "@/features/activity/ActivityRow";
-import { activityEditsActions, type ActivityPatch } from "@/features/activity/activityEditsStore";
+import { canDeleteActivity, canEditDuration, type ActivityChange } from "@/features/activity/activityRecords";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type ActivityDetailSheetProps = {
   target: DayActivity | null;
   onClose: () => void;
-  /** Kayıt düzenlendi; mesaj bildirimde, `undo` "Geri al"da kullanılır. */
-  onSaved: (message: string, undo: () => void) => void;
-  /** Kayıt silindi; ekran "Geri al" bildirimi gösterir. */
-  onDeleted: (item: DayActivity) => void;
+  /** Değişikliği sunucuya yazar; hata fırlatırsa mesajı panelde gösterilir. */
+  onSave: (item: DayActivity, change: ActivityChange) => Promise<void>;
+  /** Silmeyi başlatır; ekran "Geri al" bildirimi gösterir. */
+  onDelete: (item: DayActivity) => void;
 };
 
 /**
  * Akıştaki bir kayda dokununca açılan panel: kullanıcı ekrandan ayrılmadan kaydın tamamını görür,
  * düzeltir ya da siler. Alanın ekranına gitmek ikincil bağlantı olarak en altta kalır.
  */
-export function ActivityDetailSheet({ target, onClose, onSaved, onDeleted }: ActivityDetailSheetProps) {
+export function ActivityDetailSheet({ target, onClose, onSave, onDelete }: ActivityDetailSheetProps) {
   return (
     <Sheet visible={target !== null} title={target?.title ?? ""} onClose={onClose}>
       {target ? (
@@ -32,15 +33,15 @@ export function ActivityDetailSheet({ target, onClose, onSaved, onDeleted }: Act
           key={`${target.module}-${target.id}`}
           item={target}
           onClose={onClose}
-          onSaved={onSaved}
-          onDeleted={onDeleted}
+          onSave={onSave}
+          onDelete={onDelete}
         />
       ) : null}
     </Sheet>
   );
 }
 
-function ActivityDetailBody({ item, onClose, onSaved, onDeleted }: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
+function ActivityDetailBody({ item, onClose, onSave, onDelete }: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
   const [editing, setEditing] = useState(false);
   const meta = metaFor(item.module);
   const entry = meta.entry;
@@ -50,7 +51,7 @@ function ActivityDetailBody({ item, onClose, onSaved, onDeleted }: Omit<Activity
       <ActivityEditForm
         item={item}
         onCancel={() => setEditing(false)}
-        onSave={patch => onSaved(`“${item.title}” güncellendi.`, activityEditsActions.update(item, patch))}
+        onSave={change => onSave(item, change)}
       />
     );
   }
@@ -88,14 +89,7 @@ function ActivityDetailBody({ item, onClose, onSaved, onDeleted }: Omit<Activity
           AccessibilityInfo.announceForAccessibility("Kayıt düzenleniyor");
         }}
       />
-      <Button
-        label="Sil"
-        variant="danger"
-        onPress={() => {
-          activityEditsActions.remove(item);
-          onDeleted(item);
-        }}
-      />
+      {canDeleteActivity(item) ? <Button label="Sil" variant="danger" onPress={() => onDelete(item)} /> : null}
 
       {entry ? (
         <Pressable
@@ -115,31 +109,49 @@ function ActivityDetailBody({ item, onClose, onSaved, onDeleted }: Omit<Activity
   );
 }
 
-function ActivityEditForm({ item, onCancel, onSave }: { item: DayActivity; onCancel: () => void; onSave: (patch: ActivityPatch) => void }) {
+function ActivityEditForm({ item, onCancel, onSave }: { item: DayActivity; onCancel: () => void; onSave: (change: ActivityChange) => Promise<void> }) {
   const [minuteOfDay, setMinuteOfDay] = useState(() => minutesOfIso(item.occurredAt) ?? 0);
   const [duration, setDuration] = useState(item.durationMinutes);
-  const [amount, setAmount] = useState(item.amount?.value ?? 0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const editsDuration = canEditDuration(item);
 
-  // Yalnız değişen alanlar yazılır; saate dokunulmadıysa kaydın saniyesi ve tarihi olduğu gibi kalır.
-  const save = () => {
+  // Yalnız değişen alanlar gönderilir; saate dokunulmadıysa kaydın saniyesi ve tarihi olduğu gibi kalır.
+  const save = async () => {
     const occurredAt = new Date(item.occurredAt);
     occurredAt.setHours(Math.floor(minuteOfDay / 60), minuteOfDay % 60);
-    onSave({
+    const change: ActivityChange = {
       ...(minuteOfDay !== minutesOfIso(item.occurredAt) ? { occurredAt: occurredAt.toISOString() } : {}),
-      ...(duration !== item.durationMinutes ? { durationMinutes: duration } : {}),
-      ...(item.amount && amount !== item.amount.value ? { amount: { ...item.amount, value: amount } } : {}),
-    });
+      ...(editsDuration && duration !== item.durationMinutes ? { durationMinutes: duration } : {}),
+    };
+    if (!Object.keys(change).length) {
+      onCancel();
+      return;
+    }
+    // Sunucu kitap kaydının gününü UTC tarihiyle karşılaştırır; gece yarısına yakın saatler başka güne düşer.
+    if (item.module === "library" && change.occurredAt && change.occurredAt.slice(0, 10) !== new Date(item.occurredAt).toISOString().slice(0, 10)) {
+      setError("Kitap kaydı bu saate taşınamaz; kayıt başka bir güne düşer.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(change);
+    } catch (caught) {
+      setError(caught instanceof Error && caught.message ? caught.message : "Kayıt güncellenemedi.");
+      setSaving(false);
+    }
   };
 
   return (
     <View style={styles.body}>
       <TimeStepper label="Saat" value={minuteOfDay} onChange={setMinuteOfDay} step={5} />
-      <NumberStepper label="Süre" unit="dk" value={duration} onChange={setDuration} step={5} max={24 * 60} presets={[15, 30, 45, 60]} />
-      {item.amount ? (
-        <NumberStepper label="Miktar" value={amount} min={1} onChange={setAmount} hint={formatTarget({ unit: item.amount.unit, value: amount })} />
+      {editsDuration ? (
+        <NumberStepper label="Süre" unit="dk" value={duration} onChange={setDuration} step={5} min={1} max={24 * 60} presets={[15, 30, 45, 60]} />
       ) : null}
-      <Button label="Kaydet" onPress={save} />
-      <Button label="Vazgeç" variant="secondary" onPress={onCancel} />
+      <StatusMessage status={error ? { tone: "error", text: error } : null} />
+      <Button label="Kaydet" loading={saving} onPress={() => void save()} />
+      <Button label="Vazgeç" variant="secondary" disabled={saving} onPress={onCancel} />
     </View>
   );
 }
