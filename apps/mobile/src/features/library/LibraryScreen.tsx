@@ -115,9 +115,9 @@ function Library({ data, onUpdate, onAdd, showToast }: LibraryProps) {
         weeks={rollingWeeks(data.books, todayKey, 4)}
         onChange={(next, onSaved) => updatePreferences.mutate({ readingGoals: next }, { onSuccess: onSaved })}
       />
+      <DayCard books={data.books} dateKey={selectedDay} todayKey={todayKey} goals={goals} onShowToday={() => setSelectedDay(todayKey)} />
       <BooksSection books={data.books} onUpdate={onUpdate} showToast={showToast} />
       <WeekChart books={data.books} todayKey={todayKey} goals={goals} selected={selectedDay} onSelect={setSelectedDay} />
-      <DayCard books={data.books} dateKey={selectedDay} todayKey={todayKey} goals={goals} onShowToday={() => setSelectedDay(todayKey)} />
     </>
   );
 }
@@ -303,7 +303,7 @@ type WeekChartProps = {
 /** Hedef düzeyine göre sütun rengi: hedef ve üstü yeşil, kademeli yaklaşımda yalnız minimum vurgu rengi. */
 const barStyle = (level: DayLevel | null) => (level === "met" || level === "stretch" ? styles.weekFillReached : level === "kept" ? styles.weekFillKept : null);
 
-/** Son 7 günün sayfa sütunları; bir güne dokununca o günün ayrıntısı alttaki kartta açılır. */
+/** Son 7 günün sayfa sütunları; bir güne dokununca o günün ayrıntısı hedef kartının altındaki gün kartında açılır. */
 function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProps) {
   const days = recentDateKeys(todayKey, 7);
   const pagesByDay = days.map(key => pagesOn(key, books));
