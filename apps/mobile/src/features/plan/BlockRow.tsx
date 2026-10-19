@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { AccessibilityInfo, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   formatDuration,
   formatTarget,
@@ -10,6 +10,7 @@ import {
   type DayFeedPlanStatus,
   type PlanBlock,
 } from "@personalhub/shared";
+import { DeleteConfirmRow } from "@/components/ui/DeleteConfirmRow";
 import { IconButton } from "@/components/ui/IconButton";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -39,30 +40,13 @@ export function BlockRow({ block, isCurrent = false, status, progress, onToggleD
 
   if (confirming && onDelete) {
     return (
-      <View style={[styles.row, styles.confirmRow]} accessibilityLiveRegion="polite">
-        <Ionicons name="trash-outline" size={20} color={mobileTheme.colors.danger} style={styles.confirmIcon} />
-        <Text numberOfLines={2} style={styles.confirmText}>
-          “{block.title}” silinsin mi?
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setConfirming(false)}
-          style={({ pressed }) => [styles.confirmButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.cancelText}>Vazgeç</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${block.title} planını sil`}
-          onPress={() => {
-            onDelete();
-            AccessibilityInfo.announceForAccessibility(`${block.title} silindi`);
-          }}
-          style={({ pressed }) => [styles.confirmButton, styles.deleteButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.deleteText}>Sil</Text>
-        </Pressable>
-      </View>
+      <DeleteConfirmRow
+        title={block.title}
+        label={`${block.title} planını sil`}
+        onCancel={() => setConfirming(false)}
+        onConfirm={onDelete}
+        style={[styles.row, styles.confirmRow]}
+      />
     );
   }
 
@@ -177,25 +161,10 @@ const styles = themedStyles(() => ({
   },
   badgeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.onPrimary },
   endSpacer: { width: 8 },
+  // Plan satırının kenarlığı ve yüksekliği korunur; ezdiği sağ boşluk ve zemin onay satırındaki değerlere döner.
   confirmRow: {
-    gap: 8,
-    paddingLeft: 16,
     paddingRight: 8,
     borderColor: mobileTheme.colors.danger,
     backgroundColor: mobileTheme.colors.dangerSoft,
   },
-  confirmIcon: { marginRight: 2 },
-  confirmText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  confirmButton: {
-    minHeight: mobileTheme.touchTarget.min,
-    minWidth: 64,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 12,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surface,
-  },
-  deleteButton: { backgroundColor: mobileTheme.colors.danger },
-  cancelText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  deleteText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
 }));
