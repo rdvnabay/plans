@@ -9,7 +9,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { TimeStepper } from "@/components/ui/TimeStepper";
 import { metaFor } from "@/features/activity/ActivityRow";
-import { canDeleteActivity, canEditDuration, type ActivityChange } from "@/features/activity/activityRecords";
+import { canEditDuration, type ActivityChange } from "@/features/activity/activityRecords";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type ActivityDetailSheetProps = {
@@ -17,15 +17,13 @@ type ActivityDetailSheetProps = {
   onClose: () => void;
   /** Değişikliği sunucuya yazar; hata fırlatırsa mesajı panelde gösterilir. */
   onSave: (item: DayActivity, change: ActivityChange) => Promise<void>;
-  /** Silmeyi başlatır; ekran "Geri al" bildirimi gösterir. */
-  onDelete: (item: DayActivity) => void;
 };
 
 /**
- * Akıştaki bir kayda dokununca açılan panel: kullanıcı ekrandan ayrılmadan kaydın tamamını görür,
- * düzeltir ya da siler. Alanın ekranına gitmek ikincil bağlantı olarak en altta kalır.
+ * Akıştaki bir kayda dokununca açılan panel: kullanıcı ekrandan ayrılmadan kaydın tamamını görür ve
+ * düzeltir; silme akıştaki satırın çöp kutusundadır. Alanın ekranına gitmek ikincil bağlantı olarak en altta kalır.
  */
-export function ActivityDetailSheet({ target, onClose, onSave, onDelete }: ActivityDetailSheetProps) {
+export function ActivityDetailSheet({ target, onClose, onSave }: ActivityDetailSheetProps) {
   return (
     <Sheet visible={target !== null} title={target?.title ?? ""} onClose={onClose}>
       {target ? (
@@ -34,14 +32,13 @@ export function ActivityDetailSheet({ target, onClose, onSave, onDelete }: Activ
           item={target}
           onClose={onClose}
           onSave={onSave}
-          onDelete={onDelete}
         />
       ) : null}
     </Sheet>
   );
 }
 
-function ActivityDetailBody({ item, onClose, onSave, onDelete }: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
+function ActivityDetailBody({ item, onClose, onSave }: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
   const [editing, setEditing] = useState(false);
   const meta = metaFor(item.module);
   const entry = meta.entry;
@@ -89,7 +86,6 @@ function ActivityDetailBody({ item, onClose, onSave, onDelete }: Omit<ActivityDe
           AccessibilityInfo.announceForAccessibility("Kayıt düzenleniyor");
         }}
       />
-      {canDeleteActivity(item) ? <Button label="Sil" variant="danger" onPress={() => onDelete(item)} /> : null}
 
       {entry ? (
         <Pressable

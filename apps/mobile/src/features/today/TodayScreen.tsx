@@ -125,6 +125,15 @@ export function TodayScreen() {
         ),
     });
   };
+  // Satırdaki onaylı silme: panel bu kayıttaysa kapanır, "Geri al" bildirimi süresince silme bekler.
+  const deleteActivity = (item: DayActivity) => {
+    setDetail(current => (current && current.module === item.module && current.id === item.id ? null : current));
+    setToast({
+      id: `activity-delete-${item.module}-${item.id}`,
+      message: `“${item.title}” silindi.`,
+      onUndo: activityActions.scheduleRemoval(item),
+    });
+  };
   // Bildirim kapanınca (geri alınmadıysa) bekleyen silme sunucuya gider. Sabit referans, bildirimin
   // süresinin her yeniden çizimde sıfırlanmasını önler.
   const { commitRemoval } = activityActions;
@@ -191,7 +200,7 @@ export function TodayScreen() {
         />
         {view === "modules" && hasEntries ? (
           daySummary.items.length ? (
-            <ModuleActivityList summary={daySummary} onPress={setDetail} />
+            <ModuleActivityList summary={daySummary} onPress={setDetail} onDelete={deleteActivity} />
           ) : activities.isSuccess ? (
             <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
           ) : null
@@ -213,6 +222,7 @@ export function TodayScreen() {
               onPress: block => setEditor({ mode: "edit", dateKey: todayKey, block }),
             }}
             onActivityPress={setDetail}
+            onActivityDelete={deleteActivity}
           />
         )}
       </View>
@@ -240,14 +250,6 @@ export function TodayScreen() {
         target={detail}
         onClose={() => setDetail(null)}
         onSave={saveActivity}
-        onDelete={item => {
-          setDetail(null);
-          setToast({
-            id: `activity-delete-${item.module}-${item.id}`,
-            message: `“${item.title}” silindi.`,
-            onUndo: activityActions.scheduleRemoval(item),
-          });
-        }}
       />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>

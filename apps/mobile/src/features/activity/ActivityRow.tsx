@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { formatDuration, formatTimeOfDay, type DayActivity, type DayActivityModule } from "@personalhub/shared";
+import { DeleteConfirmRow } from "@/components/ui/DeleteConfirmRow";
+import { IconButton } from "@/components/ui/IconButton";
+import { canDeleteActivity } from "@/features/activity/activityRecords";
 import { moduleCatalog, type ModuleEntry } from "@/features/modules/moduleCatalog";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -25,11 +29,31 @@ type ActivityRowProps = {
   nested?: boolean;
   /** Verilirse satır dokunulabilir olur (ayrıntı paneli); verilmezse salt okunur gösterilir. */
   onPress?: (item: DayActivity) => void;
+  /** Verilirse ve kaydın silme yolu varsa sağda çöp kutusu çıkar; silme satır içinde onaylanır. */
+  onDelete?: (item: DayActivity) => void;
 };
 
-/** Alan kaydı satırı: saat, alan ikonu, başlık ve ayrıntı. Dokununca kaydın ayrıntı paneli açılır. */
-export function ActivityRow({ item, nested = false, onPress }: ActivityRowProps) {
+/**
+ * Alan kaydı satırı: saat, alan ikonu, başlık ve ayrıntı. Dokununca kaydın ayrıntı paneli açılır; plan satırı
+ * gibi sağdaki çöp kutusuyla onaylı silinir.
+ */
+export function ActivityRow({ item, nested = false, onPress, onDelete }: ActivityRowProps) {
+  const [confirming, setConfirming] = useState(false);
   const meta = metaFor(item.module);
+  const deletable = onDelete !== undefined && canDeleteActivity(item);
+
+  if (confirming && deletable) {
+    return (
+      <DeleteConfirmRow
+        title={item.title}
+        label={`${item.title} kaydını sil`}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => onDelete(item)}
+        style={nested && styles.confirmNested}
+      />
+    );
+  }
+
   const time = formatTimeOfDay(item.occurredAt);
   const parts = [meta.name, item.durationMinutes > 0 ? formatDuration(item.durationMinutes) : "", item.detail ?? ""].filter(Boolean);
   const content = (
@@ -49,15 +73,8 @@ export function ActivityRow({ item, nested = false, onPress }: ActivityRowProps)
     </>
   );
   const label = `${time} ${item.title}, ${parts.join(", ")}`;
-  const rowStyle = [styles.row, nested && styles.rowNested];
-  if (!onPress) {
-    return (
-      <View style={rowStyle} accessible accessibilityLabel={label}>
-        {content}
-      </View>
-    );
-  }
-  return (
+  const rowStyle = [styles.row, nested && styles.rowNested, deletable && styles.rowFill];
+  const row = onPress ? (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -67,12 +84,27 @@ export function ActivityRow({ item, nested = false, onPress }: ActivityRowProps)
     >
       {content}
     </Pressable>
+  ) : (
+    <View style={rowStyle} accessible accessibilityLabel={label}>
+      {content}
+    </View>
+  );
+  if (!deletable) return row;
+  return (
+    <View style={styles.withDelete}>
+      {row}
+      <IconButton icon="trash-outline" label={`${item.title} kaydını sil`} variant="plain" onPress={() => setConfirming(true)} />
+    </View>
   );
 }
 
 const styles = themedStyles(() => ({
   row: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
   rowNested: { minHeight: mobileTheme.touchTarget.min, paddingLeft: 56, gap: 10, paddingVertical: 2 },
+  rowFill: { flex: 1 },
+  withDelete: { flexDirection: "row", alignItems: "center" },
+  // Plan altındaki kaydın onayı kaydın girintisinden başlar.
+  confirmNested: { marginLeft: 56 },
   pressed: { opacity: 0.7 },
   time: {
     width: 44,

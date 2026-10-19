@@ -28,7 +28,16 @@ function describeTotals(count: number, minutes: number): string {
  * Alanlara göre görünüm: her alan ayrı kartta, o gün yapılan kayıtlarıyla. Sporda kayıtlar branşa göre
  * (Koşu, Yüzme…) alt başlıklar altında toplanır.
  */
-export function ModuleActivityList({ summary, onPress }: { summary: DayActivitySummary; onPress?: (item: DayActivity) => void }) {
+export function ModuleActivityList({
+  summary,
+  onPress,
+  onDelete,
+}: {
+  summary: DayActivitySummary;
+  onPress?: (item: DayActivity) => void;
+  onDelete?: (item: DayActivity) => void;
+}) {
+  const rowHandlers = { ...(onPress ? { onPress } : {}), ...(onDelete ? { onDelete } : {}) };
   return (
     <>
       {summary.byModule.map(total => {
@@ -55,11 +64,11 @@ export function ModuleActivityList({ summary, onPress }: { summary: DayActivityS
                       <Text style={styles.totals}>{describeTotals(group.items.length, group.minutes)}</Text>
                     </View>
                     {group.items.map(item => (
-                      <ActivityRow key={item.id} item={item} {...(onPress ? { onPress } : {})} />
+                      <ActivityRow key={item.id} item={item} {...rowHandlers} />
                     ))}
                   </View>
                 ))
-              : items.map(item => <ActivityRow key={item.id} item={item} {...(onPress ? { onPress } : {})} />)}
+              : items.map(item => <ActivityRow key={item.id} item={item} {...rowHandlers} />)}
           </Card>
         );
       })}
