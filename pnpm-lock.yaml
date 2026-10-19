@@ -142,13 +142,6 @@ importers:
         version: 5.9.3
 
   packages/api-client:
-    dependencies:
-      '@personalhub/shared':
-        specifier: workspace:*
-        version: link:../shared
-      '@tanstack/react-query':
-        specifier: ^5.28.0
-        version: 5.104.1(react@19.2.3)
     devDependencies:
       typescript:
         specifier: ^5.4.0
