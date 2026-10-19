@@ -1,6 +1,7 @@
 import type { BookDetailDto, ReadingSessionDto } from "@personalhub/api-client";
 import { parseLibraryPreferences } from "@/features/library/libraryPreferences";
-import { dailyTarget, describeGoalStatus, describeWeekChange, finishedInYear, goalStatus, rollingWeeks, weeklyReading } from "@/features/library/readingStats";
+import { defaultReadingGoals } from "@/features/library/readingGoals";
+import { describeWeekChange, finishedInYear, rollingWeeks, weeklyReading } from "@/features/library/readingStats";
 
 const session = (day: number, pages: number): ReadingSessionDto => ({
   id: `s${day}-${pages}`,
@@ -52,25 +53,6 @@ describe("describeWeekChange", () => {
   });
 });
 
-describe("goalStatus", () => {
-  it("hedefin altında, tam ve üstünde durumlarını ve farkı verir", () => {
-    expect(goalStatus(84, 150)).toEqual({ kind: "below", diff: 66 });
-    expect(goalStatus(150, 150)).toEqual({ kind: "met", diff: 0 });
-    expect(goalStatus(170, 150)).toEqual({ kind: "above", diff: 20 });
-    expect(describeGoalStatus(goalStatus(84, 150))).toBe("Hedefin 66 sayfa altında");
-    expect(describeGoalStatus(goalStatus(150, 150))).toBe("Hedefe tam ulaştın");
-    expect(describeGoalStatus(goalStatus(170, 150))).toBe("Hedefin 20 sayfa üstünde");
-  });
-});
-
-describe("dailyTarget", () => {
-  it("haftalık hedefi güne böler, en az 1 sayfa", () => {
-    expect(dailyTarget(150)).toBe(21);
-    expect(dailyTarget(70)).toBe(10);
-    expect(dailyTarget(3)).toBe(1);
-  });
-});
-
 describe("rollingWeeks", () => {
   it("bugünle biten 7 günlük dönemlere böler (en yeni başta)", () => {
     const books = [book(2, [session(17, 30), session(11, 20), session(10, 50), session(3, 15), session(1, 99)])];
@@ -90,10 +72,12 @@ describe("finishedInYear", () => {
 });
 
 describe("parseLibraryPreferences", () => {
-  it("geçerli hedefi okur, bozuk veride hedefsiz başlar", () => {
-    expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: 150 }))).toEqual({ weeklyPagesGoal: 150 });
-    expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: -5 }))).toEqual({ weeklyPagesGoal: null });
-    expect(parseLibraryPreferences("{bozuk")).toEqual({ weeklyPagesGoal: null });
-    expect(parseLibraryPreferences(null)).toEqual({ weeklyPagesGoal: null });
+  it("eski haftalık hedefi haftalık yaklaşıma taşır, bozuk veride hedefsiz başlar", () => {
+    expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: 150 }))).toEqual({
+      readingGoals: { ...defaultReadingGoals, approach: "weekly", weekly: { pages: 150, days: 5 } },
+    });
+    expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: -5 }))).toEqual({ readingGoals: defaultReadingGoals });
+    expect(parseLibraryPreferences("{bozuk")).toEqual({ readingGoals: defaultReadingGoals });
+    expect(parseLibraryPreferences(null)).toEqual({ readingGoals: defaultReadingGoals });
   });
 });

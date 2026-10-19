@@ -1,10 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { parseReadingGoals, type ReadingGoals } from "@/features/library/readingGoals";
 
 /** Kitaplar alanının cihazda tutulan tercihleri. */
 export type LibraryPreferences = {
-  /** Haftalık sayfa hedefi (son 7 gün); `null` = hedef yok. */
-  weeklyPagesGoal: number | null;
+  /** Okuma hedefi: etkin yaklaşım ve her yaklaşımın ayrı ayarı. */
+  readingGoals: ReadingGoals;
 };
 
 const storageKey = "personalhub.mobile.library.v1";
@@ -12,11 +13,11 @@ export const libraryPreferencesKey = ["library-preferences"] as const;
 
 export function parseLibraryPreferences(raw: string | null): LibraryPreferences {
   try {
-    const parsed = raw ? (JSON.parse(raw) as { weeklyPagesGoal?: unknown }) : {};
-    const goal = parsed.weeklyPagesGoal;
-    return { weeklyPagesGoal: typeof goal === "number" && Number.isFinite(goal) && goal > 0 ? Math.round(goal) : null };
+    // Eski sürüm yalnız `weeklyPagesGoal` saklıyordu; varsa haftalık yaklaşıma taşınır.
+    const parsed = raw ? (JSON.parse(raw) as { readingGoals?: unknown; weeklyPagesGoal?: unknown }) : {};
+    return { readingGoals: parseReadingGoals(parsed.readingGoals, parsed.weeklyPagesGoal) };
   } catch {
-    return { weeklyPagesGoal: null };
+    return { readingGoals: parseReadingGoals(null) };
   }
 }
 
