@@ -1,35 +1,66 @@
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Chip } from "@/components/ui/Chip";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { ChatEntry } from "@/features/test2/ChatEntry";
-import { DialEntry } from "@/features/test2/DialEntry";
+import { AccordionStory } from "@/features/test2/AccordionStory";
 import { EntryList, type Entry } from "@/features/test2/entryKit";
-import { OneTapEntry } from "@/features/test2/OneTapEntry";
-import { SmartLineEntry } from "@/features/test2/SmartLineEntry";
+import { RingStory } from "@/features/test2/RingStory";
+import { SentenceStory } from "@/features/test2/SentenceStory";
+import type { StoryEntryProps } from "@/features/test2/storyKit";
 import { StoryStepsEntry } from "@/features/test2/StoryStepsEntry";
-import { TimelinePlanEntry } from "@/features/test2/TimelinePlanEntry";
+import { SwipeStory } from "@/features/test2/SwipeStory";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type DesignKey = "line" | "story" | "tap" | "dial" | "timeline" | "chat";
+type DesignKey = "story" | "sentence" | "accordion" | "swipe" | "rings";
 
-const designs: readonly { key: DesignKey; label: string; summary: string; inspiration: string }[] = [
-  { key: "line", label: "A · Akıllı satır", summary: "Tek satır yaz, uygulama alanı, miktarı ve zamanı kendisi ayıklasın.", inspiration: "Todoist hızlı ekle, mesaj yazma" },
-  { key: "story", label: "B · Hikâye", summary: "Her ekranda tek soru, büyük döşemeler; 3 dokunuşta biter.", inspiration: "Instagram hikâyeleri" },
-  { key: "tap", label: "C · Tek dokunuş", summary: "Sık yaptıkların döşemede; dokun, kaydedilsin. Basılı tut, miktarı değiştir.", inspiration: "Beğeni düğmesi, kısayollar" },
-  { key: "dial", label: "D · Cetvel", summary: "Halkadan seç, cetveli kaydırarak miktarı ayarla; Yaptım ya da Planla.", inspiration: "Hikâye halkaları, emoji kaydırıcı" },
-  { key: "timeline", label: "E · Zaman çizelgesi", summary: "Plan için: boş saate dokun, alan ve süreyi seç.", inspiration: "Structured, takvim uygulamaları" },
-  { key: "chat", label: "F · Sohbet", summary: "Uygulama sorar, hazır yanıtlara dokunarak cevaplarsın.", inspiration: "Mesajlaşmadaki hazır yanıtlar" },
+type Design = { key: DesignKey; label: string; summary: string; inspiration: string; Component: ComponentType<StoryEntryProps> };
+
+const designs: readonly Design[] = [
+  {
+    key: "story",
+    Component: StoryStepsEntry,
+    label: "Hikâye",
+    summary: "Her adımda tek soru, seçenekler tek satırda. Kayıttan sonra hemen sıradaki; Geri al satırda.",
+    inspiration: "Instagram hikâyeleri",
+  },
+  {
+    key: "sentence",
+    Component: SentenceStory,
+    label: "Cümle",
+    summary: "Üç soru tek cümlede, son girilenle dolu. Aynısıysa tek dokunuş; boşluğa dokun, değiştir.",
+    inspiration: "Arama çubuğundaki Nereye/Ne zaman hapları, şablon düğmeleri",
+  },
+  {
+    key: "accordion",
+    Component: AccordionStory,
+    label: "Akordeon",
+    summary: "Sorular alt alta; yanıtlanan tek satıra kapanır, sıradaki açılır. Seçtiklerin hep görünür.",
+    inspiration: "Aşamalı açılım, ödeme adımı kartları",
+  },
+  {
+    key: "swipe",
+    Component: SwipeStory,
+    label: "Kaydırmalı",
+    summary: "Her soru bir sayfa; seçince kayar, sağa kaydırınca önceki soruya döner.",
+    inspiration: "Hikâye ve tanıtım ekranlarında sayfa sayfa ilerleme",
+  },
+  {
+    key: "rings",
+    Component: RingStory,
+    label: "Halkalar",
+    summary: "Sık yaptıkların halka halka. Dokun, yalnız zamanı seç; basılı tut, hemen kaydet.",
+    inspiration: "Instagram hikâye halkaları, tek dokunuş kayıt düğmeleri",
+  },
 ];
 
 /**
- * Plan ve kayıt girişi için farklı arayüz denemeleri. Backend'e bağlanmaz; eklenenler yalnız bu ekranda,
- * altta tek listede görünür ki denemeler aynı sonuçla karşılaştırılabilsin.
+ * Hikâye usulü (adım adım, her adımda tek soru) plan ve kayıt girişinin kompakt varyasyonları. Backend'e
+ * bağlanmaz; eklenenler yalnız bu ekranda, altta tek listede görünür ki varyasyonlar aynı sonuçla karşılaştırılsın.
  */
 export function Test2Screen() {
-  const [design, setDesign] = useState<DesignKey>("line");
+  const [design, setDesign] = useState<DesignKey>("story");
   const [entries, setEntries] = useState<Entry[]>([]);
   const current = designs.find(item => item.key === design) ?? designs[0];
   const add = (entry: Entry) => setEntries(previous => [entry, ...previous].slice(0, 8));
@@ -37,7 +68,7 @@ export function Test2Screen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Test2" subtitle="Plan ve kayıt girişi · 6 farklı arayüz" />
+      <ScreenHeader title="Test2" subtitle="Hikâye usulü giriş · 5 varyasyon" />
       <View style={styles.picker}>
         {designs.map(item => (
           <Chip key={item.key} label={item.label} selected={item.key === design} onPress={() => setDesign(item.key)} />
@@ -49,19 +80,7 @@ export function Test2Screen() {
       </View>
 
       <View style={styles.stage}>
-        {design === "line" ? (
-          <SmartLineEntry onAdd={add} />
-        ) : design === "story" ? (
-          <StoryStepsEntry onAdd={add} />
-        ) : design === "tap" ? (
-          <OneTapEntry onAdd={add} onRemove={remove} />
-        ) : design === "dial" ? (
-          <DialEntry onAdd={add} />
-        ) : design === "timeline" ? (
-          <TimelinePlanEntry onAdd={add} />
-        ) : (
-          <ChatEntry onAdd={add} />
-        )}
+        <current.Component onAdd={add} onRemove={remove} />
       </View>
 
       <SectionHeader title="Eklenenler" />
@@ -76,7 +95,7 @@ const styles = themedStyles(() => ({
   summary: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   inspiration: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   stage: {
-    padding: 16,
+    padding: 12,
     borderRadius: mobileTheme.radius.lg,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
