@@ -1,0 +1,93 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppState } from "react-native";
+import { router, type Href } from "expo-router";
+import { addDaysToKey, logicalDayKey } from "@personalhub/shared";
+import { useDayPlans } from "@/features/plan/planStore";
+import { cancelAllReminders, getPermissionState, scheduleReminders, subscribeToReminderTaps } from "@/features/notifications/notifications";
+import { useNotificationPreferences, type NotificationPreferences } from "@/features/notifications/notificationPreferences";
+import { buildPlanReminders } from "@/features/notifications/reminderSchedule";
+
+/** Bugün ve sonraki iki gün kurulur; uygulama her öne geldiğinde pencere ileri kayar. */
+const DAYS_AHEAD = 3;
+/** Art arda plan düzenlemelerinde bildirimler bir kez kurulsun. */
+const DEBOUNCE_MS = 500;
+
+/** Bildirimden açılınca Bugün'e döner; üstteki ekranlar kapanır, aynı sekme ikinci kez yığılmaz. */
+function openFromReminder(url: string) {
+  try {
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate(url as Href);
+  } catch {
+    // Gezgin henüz hazır değilse (soğuk başlatma) uygulama zaten Bugün'de açılır.
+  }
+}
+
+/**
+ * Ekran çizmez; bildirimleri plan ve tercihlerle eşit tutar. Oturum yoksa ya da bildirimler kapalıysa bekleyen
+ * her şeyi kaldırır. Kökte, oturum durumundan bağımsız bir kez bağlanır.
+ */
+export function ReminderScheduler({ signedIn }: { signedIn: boolean }) {
+  const preferences = useNotificationPreferences().data;
+  const enabled = signedIn && preferences?.enabled === true;
+
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    return subscribeToReminderTaps(openFromReminder);
+  }, [signedIn]);
+
+  const turnedOff = preferences?.enabled === false;
+  useEffect(() => {
+    // Oturum kapanınca tercihlerin yeniden okunmasını beklemeden temizle; açıkken yalnız kapalı olduğu kesinse.
+    if (!signedIn || turnedOff) {
+      void cancelAllReminders().catch(() => {
+        // Bildirim modülü kullanılamıyorsa (ör. izin hiç verilmedi) kaldırılacak bir şey de yoktur.
+      });
+    }
+  }, [signedIn, turnedOff]);
+
+  return enabled && preferences ? <ActiveScheduler preferences={preferences} /> : null;
+}
+
+function ActiveScheduler({ preferences }: { preferences: NotificationPreferences }) {
+  const [todayKey, setTodayKey] = useState(() => logicalDayKey(new Date()));
+  // Uygulama her öne geldiğinde yeniden hesaplanır: geçen hatırlatmalar düşer, gün değiştiyse pencere kayar.
+  const [foregroundTick, setForegroundTick] = useState(0);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", status => {
+      if (status !== "active") return;
+      setTodayKey(logicalDayKey(new Date()));
+      setForegroundTick(value => value + 1);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const keys = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, index) => addDaysToKey(todayKey, index)), [todayKey]);
+  const plans = useDayPlans(keys);
+  const lastSignature = useRef("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const reminders = buildPlanReminders(
+        keys.map(dateKey => ({ dateKey, plan: plans[dateKey] })),
+        preferences,
+        new Date(),
+      );
+      const eveningMinute = preferences.evening.enabled ? preferences.evening.minute : null;
+      const signature = JSON.stringify([reminders.map(item => [item.id, item.date.getTime(), item.title]), eveningMinute]);
+      if (signature === lastSignature.current) return;
+      void getPermissionState()
+        .then(async state => {
+          // İzin sistem ayarlarından geri alındıysa kurmaya çalışma; Profil ekranı durumu gösterir.
+          if (state !== "granted") return;
+          // İmza yalnız kurulum tamamlanınca saklanır; yarıda kalırsa sonraki tetiklemede yeniden denenir.
+          if (await scheduleReminders({ plans: reminders, eveningMinute })) lastSignature.current = signature;
+        })
+        .catch(() => {
+          // Kurulum hatası kullanıcıyı engellemez; sonraki değişiklikte ya da öne gelişte yeniden denenir.
+        });
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [keys, plans, preferences, foregroundTick]);
+
+  return null;
+}
