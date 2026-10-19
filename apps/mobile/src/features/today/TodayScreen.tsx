@@ -9,9 +9,10 @@ import {
   getCurrentAndNextBlock,
   getFocusTimerView,
   isFeedPlanComplete,
+  logicalDayKey,
+  logicalMinutesOfDay,
   parseClock,
   summarizeDayActivities,
-  toDateKey,
   type DayActivity,
   type PlanBlock,
 } from "@personalhub/shared";
@@ -32,10 +33,14 @@ import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockE
 import { PlanLogSheet, type PlanLogTarget } from "@/features/plan/PlanLogSheet";
 import { planActions, useDayPlan } from "@/features/plan/planStore";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
+import { CloseDaySheet, type CloseDayTarget } from "@/features/today/CloseDaySheet";
 import { DayFeed } from "@/features/today/DayFeed";
+import { DayRitualCard } from "@/features/today/DayRitualCard";
+import { useDayStartSkip } from "@/features/today/dayRituals";
+import { StartDaySheet } from "@/features/today/StartDaySheet";
 import { FocusCard } from "@/features/today/FocusCard";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
-import { minutesOfDay, useNow } from "@/hooks/useNow";
+import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
@@ -58,7 +63,8 @@ function greetingFor(hour: number): string {
 
 export function TodayScreen() {
   const now = useNow();
-  const todayKey = toDateKey(now);
+  // Gece 04:00'e kadar önceki gün sürer (geç yatanın günü yarıda bölünmez).
+  const todayKey = logicalDayKey(now);
   const plan = useDayPlan(todayKey);
   const timer = useFocusTimer();
   const summary = useDashboardSummary();
@@ -70,9 +76,12 @@ export function TodayScreen() {
   const [toast, setToast] = useState<UndoToastState>(null);
   const activityActions = useActivityActions(message => setToast({ id: `activity-error-${Date.now()}`, message }));
   const [view, setView] = useState<DayView>("feed");
+  const [startDay, setStartDay] = useState<string | null>(null);
+  const [closeDay, setCloseDay] = useState<CloseDayTarget | null>(null);
+  const [startSkipped, skipStart] = useDayStartSkip(todayKey);
 
   const blocks = plan?.activities ?? [];
-  const nowMinutes = minutesOfDay(now);
+  const nowMinutes = logicalMinutesOfDay(now);
   const feed = buildDayFeed(blocks, activities.data ?? [], nowMinutes);
   // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
   const completedIds = new Set(
@@ -156,6 +165,17 @@ export function TodayScreen() {
         eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
         title={greetingFor(now.getHours())}
         trailing={<IconButton icon="person-outline" label="Profil ve ayarlar" onPress={() => router.push("/profile")} />}
+      />
+
+      <DayRitualCard
+        rituals={plan?.rituals}
+        sleep={plan?.sleep ?? "23:00"}
+        nowMinutes={nowMinutes}
+        hasProgress={feed.summary.completedPlans > 0 || (activities.data?.length ?? 0) > 0}
+        startSkipped={startSkipped}
+        onStart={() => setStartDay(todayKey)}
+        onSkipStart={skipStart}
+        onCloseDay={() => setCloseDay({ dateKey: todayKey, feed, activities: activities.data ?? [] })}
       />
 
       <FocusCard
@@ -250,6 +270,22 @@ export function TodayScreen() {
         target={detail}
         onClose={() => setDetail(null)}
         onSave={saveActivity}
+      />
+      <StartDaySheet
+        dateKey={startDay}
+        onClose={() => setStartDay(null)}
+        onDone={message => {
+          setStartDay(null);
+          setToast({ id: `start-${Date.now()}`, message });
+        }}
+      />
+      <CloseDaySheet
+        target={closeDay}
+        onClose={() => setCloseDay(null)}
+        onDone={message => {
+          setCloseDay(null);
+          setToast({ id: `close-${Date.now()}`, message });
+        }}
       />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>

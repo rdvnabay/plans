@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { addDaysToKey, formatAccuracy, formatDuration, formatTarget, toDateKey, type ExamKind, type StudySession } from "@personalhub/shared";
+import { addDaysToKey, formatAccuracy, formatDuration, formatTarget, isCalendarToday, logicalDayKey, type ExamKind, type StudySession } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CountRow } from "@/components/ui/CountRow";
@@ -43,7 +43,7 @@ type TopicLogFormProps = {
  */
 export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: TopicLogFormProps) {
   const create = useCreateExamSession();
-  const todayKey = toDateKey(new Date());
+  const todayKey = logicalDayKey(new Date());
   const [dateKey, setDateKey] = useState(carryOver?.dateKey ?? todayKey);
   const [minutes, setMinutes] = useState(carryOver?.minutes ?? plan?.minutes ?? 30);
   const [correct, setCorrect] = useState(0);
@@ -78,7 +78,7 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
         incorrectCount: incorrect,
         emptyCount: empty,
         ...(note.trim() ? { notes: note.trim() } : {}),
-        ...(dateKey !== todayKey ? { dateKey } : {}),
+        ...(isCalendarToday(dateKey) ? {} : { dateKey }),
         ...(plan ? { planBlockId: plan.blockId } : {}),
       },
       {

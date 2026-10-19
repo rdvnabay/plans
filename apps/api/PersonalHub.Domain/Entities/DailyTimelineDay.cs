@@ -6,6 +6,7 @@ public sealed class DailyTimelineDay
 {
     public static readonly TimeOnly DefaultWakeTime = new(7, 0);
     public static readonly TimeOnly DefaultSleepTime = new(23, 0);
+    public const int MaxNoteLength = 500;
 
     private DailyTimelineDay() { }
 
@@ -23,6 +24,13 @@ public sealed class DailyTimelineDay
     /// Bu gün için işlenmiş (tamamlanmış, düzenlenmiş ya da silinmiş) tekrar kuralları; bu güne yeniden eklenmezler.
     /// </summary>
     public List<Guid> HandledRecurringPlanIds { get; private set; } = [];
+
+    // Gün ritüelleri: gerçek uyanış/yatış anı (UTC; WakeTime/SleepTime planlanan aralıktır), ruh hali ve gün sonu notu.
+    public DateTime? StartedAt { get; private set; }
+    public DateTime? ClosedAt { get; private set; }
+    /// <summary>1 (çok kötü) – 5 (çok iyi).</summary>
+    public int? Mood { get; private set; }
+    public string? Note { get; private set; }
 
     public static DailyTimelineDay Create(
         string userId,
@@ -103,6 +111,21 @@ public sealed class DailyTimelineDay
         ArgumentNullException.ThrowIfNull(instance);
         if (instance.Status == DailyTimelineActivityStatus.Completed) instance.LinkToRecurringPlan(null, instance.Content);
         else RemoveActivity(instance.Id, updatedAt);
+    }
+
+    /// <summary>Güne başla / Günü kapat bilgilerini birlikte yazar; boş değerler alanı temizler (kapalı gün yeniden açılabilir).</summary>
+    public void SetRituals(DateTime? startedAt, DateTime? closedAt, int? mood, string? note, DateTime updatedAt)
+    {
+        if (mood is < 1 or > 5) throw new ArgumentOutOfRangeException(nameof(mood), "Ruh hali 1 ile 5 arasında olmalıdır.");
+        var trimmed = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        if (trimmed?.Length > MaxNoteLength) throw new ArgumentOutOfRangeException(nameof(note), "Gün notu çok uzun.");
+        if (startedAt is { } start && closedAt is { } end && end < start)
+            throw new ArgumentException("Günün kapanışı başlangıcından önce olamaz.", nameof(closedAt));
+        StartedAt = startedAt;
+        ClosedAt = closedAt;
+        Mood = mood;
+        Note = trimmed;
+        UpdatedAt = updatedAt;
     }
 
     public void MarkRecurringHandled(IEnumerable<Guid> recurringPlanIds)

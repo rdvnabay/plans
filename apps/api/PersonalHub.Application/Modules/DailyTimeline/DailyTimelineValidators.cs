@@ -21,6 +21,7 @@ public sealed class SaveDailyTimelineDayRequestValidator : AbstractValidator<Sav
         RuleFor(request => request.HandledRecurringPlanIds).Must(ids => ids!.Count <= 200)
             .When(request => request.HandledRecurringPlanIds is not null)
             .WithMessage("En fazla 200 tekrar kuralı işlenebilir.");
+        RuleFor(request => request.Rituals!).SetValidator(new DayRitualsRequestValidator()).When(request => request.Rituals is not null);
     }
 
     internal static bool IsValidTime(string? value) => PlanContentRules<DailyTimelineActivityRequest>.IsValidTime(value);

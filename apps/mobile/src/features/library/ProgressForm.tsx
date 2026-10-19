@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
-import { addDaysToKey, formatDuration, fromDateKey, toDateKey } from "@personalhub/shared";
+import { addDaysToKey, formatDuration, fromDateKey, isCalendarToday, logicalDayKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { NumberStepper } from "@/components/ui/NumberStepper";
@@ -28,7 +28,7 @@ type ProgressFormProps = {
  */
 export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
   const record = useRecordReading();
-  const todayKey = toDateKey(new Date());
+  const todayKey = logicalDayKey(new Date());
   const firstPage = Math.min(book.currentPage + 1, book.totalPages);
   const plannedPages = plan?.target?.unit === "pages" ? plan.target.value : 10;
   const [page, setPage] = useState(Math.min(book.currentPage + plannedPages, book.totalPages));
@@ -57,7 +57,7 @@ export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
           startPage: book.currentPage,
           endPage: page,
           durationMinutes: minutes,
-          sessionDate: (dateKey === todayKey ? new Date() : fromDateKey(dateKey)).toISOString(),
+          sessionDate: (isCalendarToday(dateKey) ? new Date() : fromDateKey(dateKey)).toISOString(),
           ...(plan ? { planBlockId: plan.blockId } : {}),
         },
       },
