@@ -2,8 +2,8 @@
 const { execSync } = require("child_process")
 
 const CODE_TYPES = ["feat", "fix", "perf", "refactor"]
-const APPS = ["api", "web", "mobile"]
-const PACKAGES = ["shared", "ui", "ui-tokens", "api-client"]
+const APPS = ["api", "mobile"]
+const PACKAGES = ["shared", "ui-tokens", "api-client"]
 const CROSS_CUTTING = ["deps", "ci", "repo"]
 const SCOPE_RE = new RegExp(
   `^(${APPS.join("|")})(\\/[a-z][a-z0-9-]*)?$|^(${[...PACKAGES, ...CROSS_CUTTING].join("|")})$`,
@@ -14,7 +14,6 @@ const toKebabCase = name => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerC
 // Modül klasörleri; bunların dışındaki apps/* ve packages/* yolları yalnızca alanı (uygulama/paket) belirler.
 const MODULE_PATHS = [
   [/^apps\/api\/PersonalHub\.Application\/Modules\/([^/]+)\//, "api"],
-  [/^apps\/web\/src\/modules\/([^/]+)\//, "web"],
   [/^apps\/mobile\/src\/features\/([^/]+)\//, "mobile"],
 ]
 
@@ -55,7 +54,7 @@ function scopeMatchesPaths({ type, scope }) {
   if (scopeArea !== areas[0]) {
     return [false, `scope '${scope}' ama değişen dosyalar '${areas[0]}' altında (SCP-03)`]
   }
-  // Modülsüz scope (api, web, mobile) çapraz kesen işler içindir; modül denetimi yalnızca <app>/<modül> scope'unda yapılır.
+  // Modülsüz scope (api, mobile) çapraz kesen işler içindir; modül denetimi yalnızca <app>/<modül> scope'unda yapılır.
   if (!scopeModule) return [true]
 
   const modules = [...new Set(touched.map(t => t.module).filter(Boolean))]
