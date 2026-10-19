@@ -2,7 +2,7 @@ import type { Ionicons } from "@expo/vector-icons";
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
-/** Web uygulamasıyla aynı branş adları (istatistikler branş adına göre gruplanır). */
+/** Branş adları kayıtlarda metin olarak saklanır; istatistikler ada göre gruplandığından adlar değiştirilmez. */
 export const branches: { name: string; icon: IconName }[] = [
   { name: "Yürüyüş", icon: "walk-outline" },
   { name: "Koşu", icon: "speedometer-outline" },
