@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { SportSessionDto } from "@personalhub/api-client";
-import { addDaysToKey, formatDuration, fromDateKey, toDateKey } from "@personalhub/shared";
+import { addDaysToKey, formatDuration, fromDateKey, isCalendarToday, logicalDayKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { NumberStepper } from "@/components/ui/NumberStepper";
@@ -34,7 +34,7 @@ type SportLogFormProps = {
  */
 export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportLogFormProps) {
   const record = useRecordSportSession();
-  const todayKey = toDateKey(new Date());
+  const todayKey = logicalDayKey(new Date());
   const [branch, setBranch] = useState(template?.branch ?? branches[0]!.name);
   const [minutes, setMinutes] = useState(template?.durationMinutes ?? 30);
   const [distance, setDistance] = useState(template?.distanceKm ?? 0);
@@ -65,7 +65,7 @@ export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportL
         durationMinutes: minutes,
         ...(hasDistance && distance > 0 ? { distanceKm: distance } : {}),
         ...(note.trim() ? { notes: note.trim() } : {}),
-        sessionDate: (dateKey === todayKey ? new Date() : fromDateKey(dateKey)).toISOString(),
+        sessionDate: (isCalendarToday(dateKey) ? new Date() : fromDateKey(dateKey)).toISOString(),
         ...(plan ? { planBlockId: plan.blockId } : {}),
       },
       {

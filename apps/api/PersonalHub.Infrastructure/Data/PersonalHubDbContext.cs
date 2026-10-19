@@ -92,6 +92,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
             entity.PrimitiveCollection(day => day.HandledRecurringPlanIds);
             entity.Property(day => day.Version).IsConcurrencyToken();
+            entity.Property(day => day.Note).HasMaxLength(Domain.Entities.DailyTimelineDay.MaxNoteLength);
             entity.HasMany(day => day.Activities)
                 .WithOne()
                 .HasForeignKey(activity => activity.DayId)

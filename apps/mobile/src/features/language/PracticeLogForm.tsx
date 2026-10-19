@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { addDaysToKey, formatDuration, toDateKey } from "@personalhub/shared";
+import { addDaysToKey, formatDuration, isCalendarToday, logicalDayKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { NumberStepper } from "@/components/ui/NumberStepper";
@@ -33,7 +33,7 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, plan
   const [skill, setSkill] = useState<Skill>(initialSkill);
   const [minutes, setMinutes] = useState(plan?.minutes ?? 20);
   const [notes, setNotes] = useState("");
-  const todayKey = toDateKey(new Date());
+  const todayKey = logicalDayKey(new Date());
   const [dateKey, setDateKey] = useState(todayKey);
   const [status, setStatus] = useState<Status>(null);
   const meta = skillMeta(skill);
@@ -41,7 +41,7 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, plan
   const save = () => {
     setStatus(null);
     record.mutate(
-      { languageCode, skill, minutes, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(dateKey !== todayKey ? { dateKey } : {}), ...(plan ? { planBlockId: plan.blockId } : {}) },
+      { languageCode, skill, minutes, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(isCalendarToday(dateKey) ? {} : { dateKey }), ...(plan ? { planBlockId: plan.blockId } : {}) },
       {
         onSuccess: id => onSaved(`${languageName} · ${meta.label} · ${formatDuration(minutes)} kaydedildi.`, id),
         onError: error => setStatus({ tone: "error", text: getMutationError(error, "Pratik kaydedilemedi.") }),

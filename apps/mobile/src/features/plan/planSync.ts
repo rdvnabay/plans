@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createEmptyDayPlan,
   mergeDayPlans,
+  normalizeRituals,
   normalizeWeekdays,
   parseClock,
   type DayPlanData,
@@ -265,6 +266,13 @@ async function sendDay(dateKey: string): Promise<void> {
         activities: day.activities.map(toActivityPayload),
         handledRecurringPlanIds: day.handledRecurring ?? [],
         expectedVersion: base?.version ?? 0,
+        // Taban sürüm eşleşmeden yazılmaz; bu yüzden ritüeller her zaman cihazdaki haliyle gönderilebilir.
+        rituals: {
+          startedAt: day.rituals?.startedAt ?? null,
+          closedAt: day.rituals?.closedAt ?? null,
+          mood: day.rituals?.mood ?? null,
+          note: day.rituals?.note ?? null,
+        },
       });
       await rememberSyncedDay(dateKey, { version: data.version, plan: fromDayDto(data) });
       return;
@@ -421,11 +429,13 @@ export function fromActivityDto(dto: DailyTimelineActivityDto): PlanBlock {
 }
 
 export function fromDayDto(dto: DailyTimelineDayDto): DayPlanData {
+  const rituals = normalizeRituals({ startedAt: dto.startedAt, closedAt: dto.closedAt, mood: dto.mood, note: dto.note });
   return {
     wake: dto.wakeTime,
     sleep: dto.sleepTime,
     activities: dto.activities.filter(activity => !activity.isRecurringInstance).map(fromActivityDto),
     ...(dto.handledRecurringPlanIds.length ? { handledRecurring: dto.handledRecurringPlanIds } : {}),
+    ...(rituals ? { rituals } : {}),
   };
 }
 

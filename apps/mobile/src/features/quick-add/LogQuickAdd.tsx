@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { createEmptyDayPlan, formatClock, toDateKey, type ExamKind } from "@personalhub/shared";
+import { createEmptyDayPlan, formatClock, logicalDayKey, type ExamKind } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { ListRow } from "@/components/ui/ListRow";
@@ -270,7 +270,7 @@ const GENERAL_DURATIONS: { value: GeneralDuration; label: string }[] = [
 
 /** Alana ait olmayan iş: bugünün planına tamamlanmış olarak eklenir, Gün akışında görünür. */
 function GeneralQuickLog({ onDone }: { onDone: (message: string) => void }) {
-  const todayKey = toDateKey(new Date());
+  const todayKey = logicalDayKey(new Date());
   const plan = useDayPlan(todayKey) ?? createEmptyDayPlan();
   const [title, setTitle] = useState("");
   const [duration, setDuration] = useState<GeneralDuration>("0");

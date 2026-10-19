@@ -43,10 +43,14 @@ export function mergeDayPlans(base: DayPlanData | null, local: DayPlanData, remo
 
   const changedLocally = (field: "wake" | "sleep") => !base || local[field] !== base[field];
   const handled = [...new Set([...(remote.handledRecurring ?? []), ...(local.handledRecurring ?? [])])];
+  // Ritüeller tek birim: bu cihazda değiştiyse buradaki, değişmediyse sunucudaki hal.
+  const ritualsChangedLocally = !base || JSON.stringify(local.rituals ?? null) !== JSON.stringify(base.rituals ?? null);
+  const rituals = ritualsChangedLocally ? local.rituals : remote.rituals;
   return {
     wake: changedLocally("wake") ? local.wake : remote.wake,
     sleep: changedLocally("sleep") ? local.sleep : remote.sleep,
     activities: sortBlocks(activities),
     ...(handled.length ? { handledRecurring: handled } : {}),
+    ...(rituals ? { rituals } : {}),
   };
 }
