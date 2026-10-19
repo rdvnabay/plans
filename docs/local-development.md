@@ -25,9 +25,9 @@ dotnet user-secrets set --project apps/api/PersonalHub.Api/PersonalHub.Api.cspro
 
 Replace `<MSSQL_SA_PASSWORD>` locally before running the command. For an existing local SQL Server using Windows authentication, use the trusted connection string shown above instead. In deployment, provide `ConnectionStrings__DefaultConnection` through the environment or the platform's secret store. The API fails fast when the required connection string is missing. Redis is currently only an optional local service and is not configured as an API dependency.
 
-## Frontend origin
+## Browser origins (CORS)
 
-Development allows the Vite origins `http://localhost:3000`, `http://localhost:5173`, and `http://localhost:4173`. For another local port, add it to `Cors:AllowedOrigins` in an untracked local configuration override or set `Cors__AllowedOrigins__0` / `Cors__AllowedOrigins__1` as environment variables. Production must set an explicit origin allowlist.
+The product's only client is the native mobile app, which does not use CORS, so no browser origin is allowed by default in any environment. To call the API from a browser during local work (for example Expo web on `http://localhost:8081`), add the origin to `Cors:AllowedOrigins` in an untracked local configuration override or set `Cors__AllowedOrigins__0` as an environment variable. A deployment that serves browsers must set an explicit origin allowlist.
 
 ## Health endpoints
 
@@ -36,8 +36,8 @@ Development allows the Vite origins `http://localhost:3000`, `http://localhost:5
 
 ## Authentication and existing local data
 
-- Register and sign in in the web app. The API exposes ASP.NET Core Identity's first-party bearer-token endpoints under `/api/v1/auth`; access and refresh tokens are held in the browser session storage.
-- In `Development` only, the sign-in screen also offers **Misafir olarak devam et**. Guest requests use the shared legacy `demo_user` identity, so guest sessions share and can modify the same demo data. The browser session flag is cleared on sign-out. Guest authentication is unavailable outside Development; it is intended only for local use, not private per-user storage.
+- Register and sign in in the mobile app. The API exposes bearer-token endpoints under `/api/v1/auth`; the mobile app keeps access and refresh tokens in SecureStore (see `docs/security/auth.md`).
+- In `Development` only, the sign-in screen also offers **Misafir olarak devam et**. Guest requests use the shared legacy `demo_user` identity, so guest sessions share and can modify the same demo data. Guest authentication is unavailable outside Development; it is intended only for local use, not private per-user storage.
 - New account passwords require at least 12 characters, including uppercase, lowercase, digit, and symbol characters. Account lockout starts after five failed attempts and lasts 15 minutes.
 - Account time zone is stored as an IANA ID (default `Europe/Istanbul`) and can be changed in Settings. In `Development`, API startup applies pending EF migrations when SQL Server is reachable, then seeds curriculum data. For an existing database, take and verify a backup before starting the API with pending migrations.
 - The API migration fallback policy requires an authenticated principal for controller endpoints. Personal data ownership comes from the token's user ID claim; callers cannot select another `userId` in the query string.

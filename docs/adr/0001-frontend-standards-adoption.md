@@ -1,6 +1,6 @@
 # ADR 0001: Frontend standartlarının kademeli uygulanması
 
-- Durum: Kabul edildi
+- Durum: Yerini aldı — [ADR 0004](0004-remove-web-client-mobile-first.md) (2026-10-19: web istemcisi ve `@personalhub/ui` kaldırıldı)
 - Tarih: 2026-10-15
 
 ## Bağlam

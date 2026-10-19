@@ -1,6 +1,6 @@
 # Git Commit ve Modül Bazlı Çalışma Kural Seti
 
-*Conventional Commits 1.0.0 + SemVer tabanlı · web + api + mobile · modüler monolit · Sürüm 1.0 · 18 Ekim 2026*
+*Conventional Commits 1.0.0 + SemVer tabanlı · api + mobile · modüler monolit · Sürüm 1.0 · 18 Ekim 2026*
 
 ## 0. Kullanım ve temel ilkeler
 
@@ -71,7 +71,7 @@ Repo düzeni (tek repo mu, uygulama başına ayrı repo mu) bilinmediği için k
 | TYP-02 | K | **Belirleyici soru: davranış değişti mi?** Gözlemlenebilir davranış değiştiyse `refactor`, `perf` veya `style` olamaz. |
 | TYP-03 | Y | **Test ve doküman, ait olduğu commit’le gider.** Feat/fix’in testi ve dokümanı aynı commit’te; ayrı `test` commit’i yalnızca mevcut koda ek test içindir (ör. refactor öncesi karakterizasyon testi). |
 | TYP-04 | Y | **`fix` yalnızca yayınlanmış davranış içindir.** Aynı PR’da yeni eklediğin kodun hatası `fix` olmaz; `git commit --fixup` + autosquash ile ilgili commit’e eritilir. |
-| TYP-05 | Y | **`style` görsel stil değildir.** Web/mobil’de renk, layout, boşluk gibi kullanıcıya görünen değişiklikler `feat` veya `fix`’tir; `style` yalnızca kod biçimidir. |
+| TYP-05 | Y | **`style` görsel stil değildir.** Mobilde renk, layout, boşluk gibi kullanıcıya görünen değişiklikler `feat` veya `fix`’tir; `style` yalnızca kod biçimidir. |
 | TYP-06 | O | **Emin değilsen:** kullanıcıya veya tüketiciye görünen bir etki var mı? Varsa `feat`/`fix`; yoksa `refactor`/`chore` ailesi. |
 
 **Gri alanlar:**
@@ -81,7 +81,7 @@ Repo düzeni (tek repo mu, uygulama başına ayrı repo mu) bilinmediği için k
 | Hata düzeltirken yanında refactor da yaptın | `refactor` + `fix` (2 commit) | Önce davranışsız refactor, sonra fix; bisect ve geri alma kolaylaşır |
 | Hata düzeltmesi + regresyon testi | tek `fix` | Test aynı commit’te |
 | Yeni özellik + testleri + OpenAPI açıklaması | tek `feat` | Test ve doküman ayrı commit olmaz |
-| Web/mobil’de buton rengi, layout, boşluk değişimi | `feat` / `fix` | Kullanıcıya görünüyor; `style` değil |
+| Mobilde buton rengi, layout, boşluk değişimi | `feat` / `fix` | Kullanıcıya görünüyor; `style` değil |
 | `dotnet format`, using sıralama, boşluk | `style` | Ayrı commit; blame-ignore listesine eklenir (GIT-03) |
 | Kullanıcıya görünen metin veya çeviri değişimi | `feat` / `fix` | Yorum veya README yazım hatası ise `docs` |
 | NuGet/npm bağımlılık güncellemesi | `build(deps)` | Güvenlik güncellemesiyse body’de CVE; kod uyarlaması gerekiyorsa aynı commit |
@@ -93,7 +93,7 @@ Repo düzeni (tek repo mu, uygulama başına ayrı repo mu) bilinmediği için k
 | Feature flag ekleme | `feat` | Yalnızca konfig değerini açıp kapatma ise `chore` |
 | Yeni modül iskeleti | `feat(api/<modül>)` | İlk repo commit’i: `chore: initial commit` |
 
-## 3. Scope: üç uygulama ve modüller (SCP)
+## 3. Scope: uygulamalar ve modüller (SCP)
 
 Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler.
 
@@ -101,8 +101,8 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler.
 |---|---|---|
 | `api/<modül>` | Backend’de tek bir modül | `api/orders` |
 | `api/shared`, `api/host` | BuildingBlocks / composition root | `refactor(api/host): split module registration` |
-| `web/<modül>`, `mobile/<modül>` | İstemcide aynı modülün ekranları ve mantığı | `web/orders`, `mobile/orders` |
-| `api`, `web`, `mobile` | Modüle ait olmayan uygulama geneli | `build(web): upgrade bundler` |
+| `mobile/<modül>` | İstemcide aynı modülün ekranları ve mantığı | `mobile/orders` |
+| `api`, `mobile` | Modüle ait olmayan uygulama geneli | `build(mobile): upgrade expo sdk` |
 | `deps`, `ci`, `repo` | Çapraz kesen konular | `build(deps)`, `ci`, `chore(repo)` |
 
 | Değişen yol (örnek; kendi yapınıza uyarlayın) | Scope |
@@ -110,8 +110,7 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler.
 | `src/Modules/Orders/**` | `api/orders` |
 | `src/BuildingBlocks/**` | `api/shared` |
 | `src/Host/**` | `api/host` |
-| `web/src/modules/orders/**` | `web/orders` |
-| `web/` içinde modül dışı (tema, router, ayar) | `web` |
+| `mobile/` içinde modül dışı (tema, router, ayar) | `mobile` |
 | `mobile/` içinde `orders` modülü | `mobile/orders` |
 | `Directory.Packages.props`, `package.json`, lock dosyaları | `deps` (`build(deps)`) |
 | `.github/**`, `azure-pipelines.yml`, `.gitlab-ci.yml` | `ci` |
@@ -120,14 +119,13 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler.
 | ID | Önem | Kural |
 |---|---|---|
 | SCP-01 | K | **Kod türlerinde scope zorunlu.** `feat`, `fix`, `perf`, `refactor` için scope vardır; diğer türlerde isteğe bağlıdır. |
-| SCP-02 | Y | **Modül adı üç uygulamada aynı.** Kebab-case, iş dilindeki ad (`orders`, `billing`); backend modül adı = web ve mobil klasör adı. Böylece scope her yerde aynı şeyi söyler. |
+| SCP-02 | Y | **Modül adı iki uygulamada aynı.** Kebab-case, iş dilindeki ad (`orders`, `billing`); backend modül adı = mobil klasör adı. Böylece scope her yerde aynı şeyi söyler. |
 | SCP-03 | Y | **Scope, değişen dosya yollarından türetilir** (yukarıdaki tablo). Commit iki modüle dokunuyorsa bölünür (MOD-01). |
 | SCP-04 | O | **Scope küçük harf ve kebab-case.** Sınıf veya dosya adı scope olmaz (`api/orders`, `OrderService` değil). |
-| SCP-05 | Y | **Çok uygulamalı özellik: uygulama başına ayrı commit/PR.** Sıra api → web/mobil; hepsi aynı `Refs:` ile bağlanır. |
+| SCP-05 | Y | **Çok uygulamalı özellik: uygulama başına ayrı commit/PR.** Sıra api → mobil; hepsi aynı `Refs:` ile bağlanır. |
 
 ```
 feat(api/orders): add cancel order endpoint
-feat(web/orders): add cancel button to order detail
 feat(mobile/orders): add cancel action to order detail
 ```
 
@@ -148,7 +146,7 @@ feat(mobile/orders): add cancel action to order detail
 |---|---|---|
 | MOD-01 | K | **Bir commit tek modülün (ve onun Contracts’ının) içine dokunur.** İki modülün iç yapısına dokunan commit ARC-02 ihlali işaretidir: böl veya gerekçelendir. Gerçekten çapraz kesen işte (toplu rename, bağımlılık güncellemesi, format) modül scope’u yerine `api/shared`, `api` veya `repo` kullanılır. |
 | MOD-02 | Y | **Branch ve PR tek modüldür.** Modül başına CODEOWNERS girişi; PR etiketi `module:orders`. Çok modüllü PR yalnızca çapraz kesen işlerde ve iki onayla açılır. |
-| MOD-03 | Y | **Aynı modül adı üç uygulamada** (SCP-02): web ve mobil klasörleri backend modülleriyle aynı adı taşır; böylece bir modülün tüm geçmişi tek scope adıyla aranır. |
+| MOD-03 | Y | **Aynı modül adı iki uygulamada** (SCP-02): mobil klasörleri backend modülleriyle aynı adı taşır; böylece bir modülün tüm geçmişi tek scope adıyla aranır. |
 | MOD-04 | K | **Modüller arası sözleşme değişimi üç adımdır (expand → migrate → contract).** Her adım ayrı PR; kaldırma adımı yalnızca tüketici kalmadığı CI’da (derleme + mimari test) kanıtlandıktan sonra yapılır. |
 | MOD-05 | Y | **Scope–yol doğrulaması otomatik.** commit-msg hook’u staged dosyaların modülünü scope ile karşılaştırır; uyuşmazlık veya birden çok modül hata verir (AUT-04). |
 | MOD-06 | Y | **Yeni modül tek PR’da iskeletle başlar:** proje yapısı, `Add<Modül>Module` kaydı ve mimari test güncellemesi birlikte (`feat(api/<modül>): scaffold module`); özellikler sonraki PR’larda. |
@@ -177,7 +175,7 @@ refactor(api/orders): remove obsolete OrderDto contract
 | BRK-02 | K | **Breaking sayılanlar.** API: route, HTTP metodu, istek/yanıt şeması (alan silme, yeniden adlandırma, tip değişimi, zorunlu alan ekleme), durum kodu, kimlik/yetki gereksinimi, hata sözleşmesi. Modüller arası: Contracts içindeki public tip/imza ve tüketicisi olan integration event şeması. Mobil: desteklenen minimum sürümün yükselmesi, yerel depolama şemasında geri dönüşsüz değişiklik. Veri: eski sürümle çalışmayan migration. |
 | BRK-03 | K | **Mobil istemci kuralı.** Mobil uygulamalar mağaza sürecinden geçer ve eski sürümler sahada kalır. API breaking change’i yeni API sürümü veya expand-contract ile yapılır; eski mobil sürümlerin çalıştığı pencere içinde eski davranış kaldırılmaz. Kaldırma commit’i `!` taşır ve minimum desteklenen sürüm politikasını anar. Yeni API özelliğini tüketen mobil feature flag arkasında yayınlanır. |
 | BRK-04 | Y | **Sürüm etkisi (hedef uygulama için):** `feat` → MINOR, `fix`/`perf` → PATCH, `!` → MAJOR. Modüler monolit tek deploy birimi olduğundan api’nin tek sürümü vardır. |
-| BRK-05 | Y | **Etiketler.** Tek repoda `api/v1.4.0`, `web/v2.1.0`, `mobile/v1.9.0`; ayrı repoda `v1.4.0`. Mobil için mağaza build numarası CI’dan, kullanıcıya görünen sürüm release aracından gelir. |
+| BRK-05 | Y | **Etiketler.** Tek repoda `api/v1.4.0`, `mobile/v1.9.0`; ayrı repoda `v1.4.0`. Mobil için mağaza build numarası CI’dan, kullanıcıya görünen sürüm release aracından gelir. |
 | BRK-06 | Y | **Geri alma.** `git revert` ile atılır, `revert:` türü kullanılır; breaking change geri alınıyorsa sürüm etkisi ayrıca değerlendirilir. |
 
 ## 6. Atomik commit, branch, PR ve birleştirme (GIT)
@@ -211,7 +209,7 @@ refactor(api/orders): remove obsolete OrderDto contract
 ```js
 // commitlint.config.mjs
 const CODE_TYPES = ['feat', 'fix', 'perf', 'refactor'];
-const SCOPE_RE = /^(api|web|mobile)(\/[a-z][a-z0-9-]*)?$|^(deps|ci|repo)$/;
+const SCOPE_RE = /^(api|mobile)(\/[a-z][a-z0-9-]*)?$|^(deps|ci|repo)$/;
 
 export default {
   extends: ['@commitlint/config-conventional'],
@@ -224,7 +222,7 @@ export default {
         ],
         'scope-format': ({ scope }) => [
           !scope || SCOPE_RE.test(scope),
-          'scope: api|web|mobile, <app>/<modül> veya deps|ci|repo olmalı',
+          'scope: api|mobile, <app>/<modül> veya deps|ci|repo olmalı',
         ],
       },
     },
@@ -249,7 +247,7 @@ commit-msg:
 # AUT-04 özeti: staged dosyalar kaç farklı modüle dokunuyor?
 git diff --cached --name-only \
   | sed -n 's#^src/Modules/\([^/]*\)/.*#\1#p' | sort -u | wc -l
-# 1'den büyükse commit reddedilir (MOD-01); web/mobil için aynı mantık kendi klasör yoluyla yazılır.
+# 1'den büyükse commit reddedilir (MOD-01); mobil için aynı mantık kendi klasör yoluyla yazılır.
 ```
 
 `config-conventional` varsayılanları zaten şunları denetler: tür listesi, subject’in büyük harfle başlamaması, nokta ile bitmemesi, header uzunluğunun 100 karakteri geçmemesi (hedef 72, CMT-02).
@@ -318,8 +316,8 @@ Reason: the cancel flow double-refunds paid orders.
 | Yanlış | Sorun | Doğru |
 |---|---|---|
 | `fixed bug` | Tür ve scope yok, içeriksiz | `fix(api/orders): reject cancel for shipped orders` |
-| `feat: Added new stuff.` | Büyük harf, geçmiş zaman, nokta, içeriksiz | `feat(web/orders): add order cancel button` |
-| `style(web/orders): make button blue` | Görsel değişim `style` değildir | `fix(web/orders): use primary color for cancel button` |
+| `feat: Added new stuff.` | Büyük harf, geçmiş zaman, nokta, içeriksiz | `feat(mobile/orders): add order cancel button` |
+| `style(mobile/orders): make button blue` | Görsel değişim `style` değildir | `fix(mobile/orders): use primary color for cancel button` |
 | `feat(api): add cancel endpoint, fix pricing bug, format files` | Üç ayrı değişiklik | Üç commit: `feat`, `fix`, `style` |
 | `refactor(api/orders): extract handler` (davranış da değişti) | Refactor davranış değiştirmez | Yapı ve davranış ayrı commit’ler |
 | `feat(api/orders,billing): …` | İki modül tek commit’te | Ayrı commit/PR (MOD-01, MOD-04) |

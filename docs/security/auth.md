@@ -1,13 +1,13 @@
 # Kimlik doğrulama ve yetkilendirme
 
-İvme API'si ve istemcileri (mobil, web) için oturum mimarisi, tehdit modeli ve kurulum. Tüm bileşenler ücretsizdir:
+İvme API'si ve mobil istemcisi için oturum mimarisi, tehdit modeli ve kurulum. Tüm bileşenler ücretsizdir:
 ASP.NET Core Identity, `Microsoft.AspNetCore.Authentication.JwtBearer`, `expo-secure-store` ve
 `@react-native-google-signin/google-signin` (MIT, ücretsiz sürüm). Harici kimlik servisi veya ücretli plan gerekmez.
 
 ## Akış
 
 ```
-Mobil/Web ──(e-posta+şifre | Google ID token)──▶ POST /api/v1/auth/{login|register|google}
+Mobil ──(e-posta+şifre | Google ID token)──▶ POST /api/v1/auth/{login|register|google}
           ◀── { accessToken (JWT, 15 dk), refreshToken (opak, 30 gün kayan / 90 gün mutlak) }
 
 İstek     ──Authorization: Bearer <access>──▶ API (imza + süre yerelde doğrulanır, DB'ye gidilmez)

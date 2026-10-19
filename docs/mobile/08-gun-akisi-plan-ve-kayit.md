@@ -193,7 +193,7 @@ Her faz tek başına yayınlanabilir ve kullanıcıya değer verir.
 - **Bir plana birden çok kayıt**: ilerleme toplanır; akışta plan altında kayıtlar alt satır olarak listelenir.
 - **Bir kayıt birden çok plana**: izin yok; en erken açık kesin eşleşme seçilir.
 - **Çevrimdışı**: kayıtlar şu an ağ gerektiriyor; F1–F3'te akış son bilinen kayıtları gösterir, hata durumunda plan tarafı yine çalışır. (Kayıt çevrimdışı kuyruğu ayrı iş.)
-- **Web'den gelen kayıt**: `PlanBlockId` boş → istemci F1 tahmini eşleşmesiyle gösterilir.
+- **Plan bloğu olmayan kayıt** (eski kayıtlar, plandan bağımsız girişler): `PlanBlockId` boş → istemci F1 tahmini eşleşmesiyle gösterilir.
 - **Geçmiş gün düzenleme**: kapalı gün düzenlenebilir; özet yeniden hesaplanır.
 
 ## 8. Kabul ölçütleri
