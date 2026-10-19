@@ -9,7 +9,7 @@ import {
   type StudySession,
 } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
-import { applyActivityEdits, useActivityEdits } from "@/features/activity/activityEditsStore";
+import { usePendingRemovals, withoutPendingRemovals } from "@/features/activity/pendingRemovals";
 import { activityQueryKey, dayKeyOf } from "@/features/modules/shared";
 import { DISTANCE_BRANCHES, formatKm } from "@/features/sports/sportsStats";
 
@@ -22,11 +22,10 @@ export const activityKeys = {
  * Seçili günün aktiviteleri. Alan kayıtları ortak kayıt tablosundan gelir; spor doğrudan spor kayıtlarından
  * alınır. Sunucu artık spor seansını günlükte antrenman tarihiyle tutup güncelleme/silmeyi yansıtıyor, ama
  * mesafe yalnız spor kaydında var ve eski sürümlerden kalan (silinmiş seansa ait, bağlanamamış) günlük
- * kayıtları listede görünmesin diye spor buradan okunur. Ayrıntı panelinde yapılan (şimdilik yalnız cihazda
- * tutulan) düzenleme ve silmeler sonuca uygulanır.
+ * kayıtları listede görünmesin diye spor buradan okunur. "Geri al" süresi dolmamış silmeler listeden gizlenir.
  */
 export function useDayActivities(dateKey: string) {
-  const edits = useActivityEdits();
+  const pendingRemovals = usePendingRemovals();
   return useQuery({
     queryKey: activityKeys.day(dateKey),
     queryFn: async (): Promise<DayActivity[]> => {
@@ -41,7 +40,7 @@ export function useDayActivities(dateKey: string) {
         ...sportSessions.map(fromSportSession),
       ];
     },
-    select: items => applyActivityEdits(items, edits),
+    select: items => withoutPendingRemovals(items, pendingRemovals),
   });
 }
 

@@ -32,7 +32,7 @@ const activities: DayActivity[] = [
 const handlers = () => ({ onToggleDone: jest.fn(), onDelete: jest.fn(), onPress: jest.fn() });
 
 describe("DayFeed", () => {
-  it("planları, karşılayan kayıtları, ekstra kayıtları ve şimdi çizgisini en son yapılan üstte gösterir", async () => {
+  it("planları, karşılayan kayıtları, plansız kayıtları ve şimdi çizgisini en son yapılan üstte gösterir", async () => {
     const feed = buildDayFeed(blocks, activities, 14 * 60);
     await render(<DayFeed feed={feed} nowMinutes={14 * 60} latestFirst handlers={handlers()} />);
 
@@ -40,7 +40,7 @@ describe("DayFeed", () => {
     expect(screen.getByRole("checkbox", { name: "TYT Matematik kayıtla tamamlandı" })).toBeDisabled();
     expect(screen.getByText("09:00–10:00 · 1 sa · 40/40 soru · Sınav")).toBeOnTheScreen();
     expect(screen.getByText("Türev")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /Koşu.*ekstra kayıt/ })).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^\d{2}:\d{2} Koşu, /)).toBeOnTheScreen();
     expect(screen.getByLabelText("Şimdi, 14:00")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Gün içinde" })).toBeOnTheScreen();
 

@@ -27,6 +27,6 @@ public static class PersonalHubTime
         return TimeZoneInfo.ConvertTimeToUtc(localStart, GetTimeZone(timeZoneId));
     }
 
-    private static TimeZoneInfo GetTimeZone(string timeZoneId) =>
+    public static TimeZoneInfo GetTimeZone(string timeZoneId) =>
         TimeZoneInfo.FindSystemTimeZoneById(string.IsNullOrWhiteSpace(timeZoneId) ? "Europe/Istanbul" : timeZoneId);
 }

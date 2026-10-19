@@ -2,6 +2,8 @@
 
 > Durum: **Onaylandı.** Açık sorularda önerilen varsayılanlar seçildi (Ekstra, form açılır, 04:00, Günlük). F1, F2 ve F3 uygulandı.
 >
+> Sonraki karar: Akış satırındaki "Ekstra" etiketi kaldırıldı; plansız kayıt etiketsiz görünür (özet şeridindeki sayı kalır). Kayda dokununca alan ekranı yerine kaydın ayrıntı paneli açılır (saat/süre düzeltme, Sil + Geri al, "… alanında gör" bağlantısı).
+>
 > F3 notları: + paneli `Yaptım | Planla` segmentiyle açılır (son mod cihazda hatırlanır). "Son kayıtlar" çipleri + üzerinden girilen kayıtlardan cihazda tutulur (en fazla 6; konu/kitap/branş/dil başına tek çip). Genel kayıt için sunucu uç noktası olmadığından *Genel* bugüne tamamlanmış plan olarak eklenir ve Gün akışında görünür. Bugün ekranındaki Hızlı kayıt şeridi F3 öncesinde kaldırılmıştı. `logicalDayKey` kayıtların sunucudaki gününü de etkilediği için F4 ile birlikte ele alınır.
 >
 > F2 notları: Bağ `StudySession.PlanBlockId` ve `SportSession.PlanBlockId` ile tutulur (migration `LinkActivityToPlanBlock`). Plan durumu kayıtlardan türetilir; kayıt silinince plan kendiliğinden yeniden açılır, ayrıca `completion` alanı gerekmedi. Sınav planı ders tutar, kayıt konu ister: "Tamamla" önce o dersin konu seçicisini açar. Kayıt formlarındaki eşleşme önerisi çipi (4.2-A madde 2) F3'e kaldı; o zamana kadar alan ekranından girilen kayıt istemci tahminiyle eşleşir.
@@ -62,7 +64,7 @@ Sonuçları:
 │ 07:20 ☀ Uyanış                           │
 │ 09:00 ● Matematik · 40/40 soru   ✓       │  ← plan + karşılayan kayıt (dolu)
 │ 10:30 ◐ Kitap: Suç ve Ceza · 12/20 syf   │  ← kısmi ilerleme (yarım halka)
-│ 11:45 ● Koşu · 30 dk · 5 km     Ekstra   │  ← plansız kayıt (dolu, "Ekstra")
+│ 11:45 ● Koşu · 30 dk · 5 km              │  ← plansız kayıt (dolu, etiketsiz)
 │ ─────────── şimdi 14:05 ───────────      │
 │ 16:00 ○ İngilizce dinleme · 30 dk        │  ← bekleyen plan (çerçeve)
 │ Gün içinde ○ 20 sayfa oku                │
@@ -77,9 +79,9 @@ Sonuçları:
 |---|---|---|
 | Bekleyen plan | Çerçeveli daire ○ | Plan düzenle sheet'i; sağda **Başla / Tamamla** |
 | Kısmi plan (hedefin bir kısmı) | Yarım dolu ◐ + `12/20` | Kalanı kaydet |
-| Karşılanmış plan | Dolu ● + ✓, altında kayıt özeti | Kayıt detayı (alan ekranı) |
+| Karşılanmış plan | Dolu ● + ✓, altında kayıt özeti | Plan düzenle; alttaki kayda dokununca kayıt ayrıntı paneli |
 | Elle işaretlenmiş plan (kayıtsız) | Dolu ● + ✓ (soluk) | "Kayıt ekle" önerisi |
-| Ekstra kayıt | Dolu ●, küçük "Ekstra" etiketi | Kayıt detayı |
+| Plansız kayıt | Dolu ●, etiketsiz | Kayıt ayrıntı paneli |
 | Kaçan plan (saati geçti) | Çerçeve, soluk metin, **kırmızı yok** | Tamamla / Yarına taşı / Sil |
 
 ### 4.2 Plan ↔ kayıt bağlantısı (iki yönlü)
@@ -89,7 +91,7 @@ Bir alan kaydı kaydedilince (sınav, kitap, spor, dil) aynı gündeki açık pl
 
 1. Aynı `module` + aynı `refId` (kitap/ders/dil/branş) → **kesin eşleşme**, sessizce bağlanır.
 2. Aynı `module`, farklı/boş `refId` → kayıt formunun altında öneri çipi: *"09:00 Matematik planını karşılasın mı?"* (varsayılan açık).
-3. Eşleşme yok → kayıt **Ekstra** olarak akışa düşer; hiçbir soru sorulmaz.
+3. Eşleşme yok → kayıt plansız (ekstra) olarak, etiketsiz akışa düşer; hiçbir soru sorulmaz.
 
 Hedefli planlarda tamamlanma kayıtların toplamından hesaplanır (12 + 8 sayfa ≥ 20 → tamam). Süre planlarında kayıt süresi ≥ planlanan sürenin %80'i → tamam (eşik `shared`'da sabit).
 
@@ -198,10 +200,10 @@ Her faz tek başına yayınlanabilir ve kullanıcıya değer verir.
 
 - Matematik 40 soru kaydı girilince aynı günün "Matematik 40 soru" planı ek dokunuş olmadan tamamlanır.
 - Alan planında **Tamamla** ile girilen kayıt ilgili alan istatistiğinde görünür.
-- Plansız kayıt Bugün akışında doğru saatte, "Ekstra" etiketiyle görünür.
+- Plansız kayıt Bugün akışında doğru saatte, etiketsiz görünür.
 - **+** → *Yaptım* → son kayıt çipi ile kayıt ≤ 3 dokunuş.
 - Günü kapat sonrası Günlük sekmesinde ruh hali, not ve plan oranı görünür.
-- Erişilebilirlik: her akış öğesinin `accessibilityLabel`'ı durumunu söyler ("Tamamlandı, kayıtla", "Ekstra kayıt"…); dokunma alanları ≥ 48dp; yeni renk çiftleri `tokens-contrast.test.ts`'e eklenir.
+- Erişilebilirlik: her akış öğesinin `accessibilityLabel`'ı durumunu söyler ("Tamamlandı, kayıtla"…); dokunma alanları ≥ 48dp; yeni renk çiftleri `tokens-contrast.test.ts`'e eklenir.
 
 ## 9. Test planı
 
@@ -211,7 +213,7 @@ Her faz tek başına yayınlanabilir ve kullanıcıya değer verir.
 
 ## 10. Açık sorular (onay gerekli)
 
-1. Plansız kayıt etiketi: **"Ekstra"** mı, yoksa etiketsiz mi?
+1. ~~Plansız kayıt etiketi: **"Ekstra"** mı, yoksa etiketsiz mi?~~ Etiketsiz.
 2. Alan planında **Tamamla**, kayıt formunu varsayılan olarak açsın mı (öneri: evet, "Kayıtsız işaretle" kaçış yoluyla)?
 3. Mantıksal gün sınırı saati: **04:00** uygun mu?
 4. Aktiviteler sekmesinin adı: **Günlük** mü, **Geçmiş** mi?

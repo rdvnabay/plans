@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
@@ -22,8 +22,9 @@ import { IconSegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { ActivityDetailSheet, type ActivityDetailTarget } from "@/features/activity/ActivityDetailSheet";
-import { activityEditsActions, activityKeyOf } from "@/features/activity/activityEditsStore";
+import { ActivityDetailSheet } from "@/features/activity/ActivityDetailSheet";
+import type { ActivityChange } from "@/features/activity/activityRecords";
+import { useActivityActions } from "@/features/activity/useActivityActions";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
@@ -65,8 +66,9 @@ export function TodayScreen() {
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
-  const [detail, setDetail] = useState<ActivityDetailTarget | null>(null);
+  const [detail, setDetail] = useState<DayActivity | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
+  const activityActions = useActivityActions(message => setToast({ id: `activity-error-${Date.now()}`, message }));
   const [view, setView] = useState<DayView>("feed");
 
   const blocks = plan?.activities ?? [];
@@ -104,14 +106,32 @@ export function TodayScreen() {
     focusTimerActions.clear();
     setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
   };
-  // Alanlara göre görünümde plan başlığı akıştaki eşleşmeden bulunur; böylece iki görünüm aynı planı gösterir.
-  const planTitleOf = new Map(
-    [...feed.timeline, ...feed.anytime].flatMap(entry =>
-      entry.kind === "plan" ? entry.activities.map(activity => [activityKeyOf(activity), entry.block.title] as const) : []
-    )
-  );
-  const openDetail = (item: DayActivity, planTitle = planTitleOf.get(activityKeyOf(item))) =>
-    setDetail(planTitle ? { item, planTitle } : { item });
+  // Düzeltme kaydedilince "Geri al" eski değerleri yeniden gönderir.
+  const saveActivity = async (item: DayActivity, change: ActivityChange) => {
+    await activityActions.adjust.mutateAsync({ item, change });
+    const previous: ActivityChange = {
+      ...(change.occurredAt ? { occurredAt: item.occurredAt } : {}),
+      ...(change.durationMinutes !== undefined ? { durationMinutes: item.durationMinutes } : {}),
+    };
+    // Kayıt sürerken başka bir kayıt açıldıysa o panel açık kalır.
+    setDetail(current => (current && current.module === item.module && current.id === item.id ? null : current));
+    setToast({
+      id: `activity-edit-${Date.now()}`,
+      message: `“${item.title}” güncellendi.`,
+      onUndo: () =>
+        activityActions.adjust.mutate(
+          { item: { ...item, ...change }, change: previous },
+          { onError: () => setToast({ id: `activity-error-${Date.now()}`, message: "Değişiklik geri alınamadı." }) }
+        ),
+    });
+  };
+  // Bildirim kapanınca (geri alınmadıysa) bekleyen silme sunucuya gider. Sabit referans, bildirimin
+  // süresinin her yeniden çizimde sıfırlanmasını önler.
+  const { commitRemoval } = activityActions;
+  const dismissToast = useCallback(() => {
+    commitRemoval();
+    setToast(null);
+  }, [commitRemoval]);
 
   return (
     <Screen
@@ -171,7 +191,7 @@ export function TodayScreen() {
         />
         {view === "modules" && hasEntries ? (
           daySummary.items.length ? (
-            <ModuleActivityList summary={daySummary} onPress={item => openDetail(item)} />
+            <ModuleActivityList summary={daySummary} onPress={setDetail} />
           ) : activities.isSuccess ? (
             <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
           ) : null
@@ -192,7 +212,7 @@ export function TodayScreen() {
               onDelete: block => void planActions.removeBlock(todayKey, block.id),
               onPress: block => setEditor({ mode: "edit", dateKey: todayKey, block }),
             }}
-            onActivityPress={openDetail}
+            onActivityPress={setDetail}
           />
         )}
       </View>
@@ -219,20 +239,17 @@ export function TodayScreen() {
       <ActivityDetailSheet
         target={detail}
         onClose={() => setDetail(null)}
-        onSaved={(message, undo) => {
-          setDetail(null);
-          setToast({ id: `activity-edit-${Date.now()}`, message, onUndo: undo });
-        }}
-        onDeleted={item => {
+        onSave={saveActivity}
+        onDelete={item => {
           setDetail(null);
           setToast({
             id: `activity-delete-${item.module}-${item.id}`,
             message: `“${item.title}” silindi.`,
-            onUndo: () => activityEditsActions.restore(item),
+            onUndo: activityActions.scheduleRemoval(item),
           });
         }}
       />
-      <UndoToast toast={toast} onDismiss={() => setToast(null)} />
+      <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>
   );
 }

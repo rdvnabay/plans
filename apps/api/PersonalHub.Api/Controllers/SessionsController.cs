@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
@@ -14,7 +15,8 @@ public class SessionsController(
     GetStudySessionsQueryHandler getSessions,
     CreateStudySessionCommandHandler createSession,
     UpdateExamStudySessionCommandHandler updateExamSession,
-    DeleteStudySessionCommandHandler deleteExamSession) : ControllerBase
+    AdjustStudySessionCommandHandler adjustSession,
+    DeleteStudySessionCommandHandler deleteSession) : ControllerBase
 {
     /// <summary>Tüm kayıtlar; `date` verilirse yalnız o günün (kullanıcının saat dilimine göre) kayıtları.</summary>
     [HttpGet]
@@ -45,13 +47,25 @@ public class SessionsController(
         return NoContent();
     }
 
+    /// <summary>Kaydın zamanını ve/veya süresini düzeltir (gönderilmeyen alan değişmez).</summary>
+    [HttpPatch("{id:guid}")]
+    public async Task<IActionResult> Adjust(
+        Guid id,
+        [FromBody] AdjustStudySessionRequest request,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
+    {
+        await adjustSession.HandleAsync(new AdjustStudySessionCommand(currentUser.Id, id, request), cancellationToken);
+        return NoContent();
+    }
+
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> DeleteExamSession(
+    public async Task<IActionResult> Delete(
         Guid id,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await deleteExamSession.HandleAsync(new DeleteStudySessionCommand(currentUser.Id, id), cancellationToken);
+        await deleteSession.HandleAsync(new DeleteStudySessionCommand(currentUser.Id, id), cancellationToken);
         return NoContent();
     }
 }

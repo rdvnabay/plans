@@ -20,8 +20,8 @@ type DayFeedProps = {
   latestFirst?: boolean;
   /** Verilmezse planlar salt okunur gösterilir (geçmiş günler). */
   handlers?: DayFeedPlanHandlers;
-  /** Kayda dokununca; plan altındaki kayıtta planın başlığıyla çağrılır. */
-  onActivityPress?: (activity: DayActivity, planTitle?: string) => void;
+  /** Kayda dokununca (ayrıntı paneli). */
+  onActivityPress?: (activity: DayActivity) => void;
 };
 
 const positionOf = (item: DayFeedItem) =>
@@ -58,7 +58,7 @@ export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, hand
             />
           ) : (
             <View style={styles.extra}>
-              <ActivityRow item={item.activity} extra {...(onActivityPress ? { onPress: activity => onActivityPress(activity) } : {})} />
+              <ActivityRow item={item.activity} {...(onActivityPress ? { onPress: onActivityPress } : {})} />
             </View>
           )}
         </Fragment>
@@ -114,7 +114,7 @@ function PlanItem({
           key={`${activity.module}-${activity.id}`}
           item={activity}
           nested
-          {...(onActivityPress ? { onPress: (pressed: DayActivity) => onActivityPress(pressed, block.title) } : {})}
+          {...(onActivityPress ? { onPress: onActivityPress } : {})}
         />
       ))}
     </View>

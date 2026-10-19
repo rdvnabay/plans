@@ -29,6 +29,18 @@ public class Book
         UpdatedAt = DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Okuma kaydı silinince kalınan sayfayı geri çeker; bitmiş sayılan kitap sona ulaşmıyorsa yeniden
+    /// "okunuyor" olur.
+    /// </summary>
+    public void RollBackProgress(int currentPage, DateTime correctedAt)
+    {
+        CurrentPage = Math.Clamp(currentPage, 0, TotalPages);
+        if (Status == BookStatus.Done && CurrentPage < TotalPages)
+            Status = BookStatus.Reading;
+        UpdatedAt = correctedAt;
+    }
+
     public void StartNewReadingCycle(DateTime startedAt)
     {
         if (Status != BookStatus.Done)
