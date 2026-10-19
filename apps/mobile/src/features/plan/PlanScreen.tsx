@@ -24,6 +24,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimeStepper } from "@/components/ui/TimeStepper";
+import { ReminderPrompt } from "@/features/notifications/ReminderPrompt";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
@@ -75,6 +76,7 @@ export function PlanScreen() {
       />
 
       <SyncIssueNotice />
+      <ReminderPrompt hasTimedPlan={plan.activities.some(block => isTimed(block) && !block.done)} />
 
       <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />
 
