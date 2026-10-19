@@ -22,6 +22,8 @@ type DayFeedProps = {
   handlers?: DayFeedPlanHandlers;
   /** Kayda dokununca (ayrıntı paneli). */
   onActivityPress?: (activity: DayActivity) => void;
+  /** Verilirse silinebilen kayıtların sağında çöp kutusu çıkar (geçmiş günlerde verilmez). */
+  onActivityDelete?: (activity: DayActivity) => void;
 };
 
 const positionOf = (item: DayFeedItem) =>
@@ -31,7 +33,7 @@ const positionOf = (item: DayFeedItem) =>
  * Gün akışı: saatli planlar ve plansız (ekstra) kayıtlar saat sırasıyla (`latestFirst` ile en geç saat üstte),
  * planı karşılayan kayıtlar planın altında; en sonda saatsiz ("gün içinde") planlar.
  */
-export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, handlers, onActivityPress }: DayFeedProps) {
+export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, handlers, onActivityPress, onActivityDelete }: DayFeedProps) {
   const timeline = latestFirst ? [...feed.timeline].reverse() : feed.timeline;
   const nowIndex =
     nowMinutes === undefined || timeline.length === 0
@@ -55,10 +57,15 @@ export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, hand
               latestFirst={latestFirst}
               handlers={handlers}
               onActivityPress={onActivityPress}
+              onActivityDelete={onActivityDelete}
             />
           ) : (
             <View style={styles.extra}>
-              <ActivityRow item={item.activity} {...(onActivityPress ? { onPress: onActivityPress } : {})} />
+              <ActivityRow
+                item={item.activity}
+                {...(onActivityPress ? { onPress: onActivityPress } : {})}
+                {...(onActivityDelete ? { onDelete: onActivityDelete } : {})}
+              />
             </View>
           )}
         </Fragment>
@@ -71,7 +78,14 @@ export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, hand
             Gün içinde
           </Text>
           {feed.anytime.map(item => (
-            <PlanItem key={`plan-${item.block.id}`} item={item} isCurrent={false} handlers={handlers} onActivityPress={onActivityPress} />
+            <PlanItem
+              key={`plan-${item.block.id}`}
+              item={item}
+              isCurrent={false}
+              handlers={handlers}
+              onActivityPress={onActivityPress}
+              onActivityDelete={onActivityDelete}
+            />
           ))}
         </>
       ) : null}
@@ -85,12 +99,14 @@ function PlanItem({
   latestFirst = false,
   handlers,
   onActivityPress,
+  onActivityDelete,
 }: {
   item: DayFeedPlanItem;
   isCurrent: boolean;
   latestFirst?: boolean;
   handlers?: DayFeedPlanHandlers;
   onActivityPress?: DayFeedProps["onActivityPress"];
+  onActivityDelete?: DayFeedProps["onActivityDelete"];
 }) {
   const { block } = item;
   const activities = latestFirst ? [...item.activities].reverse() : item.activities;
@@ -115,6 +131,7 @@ function PlanItem({
           item={activity}
           nested
           {...(onActivityPress ? { onPress: onActivityPress } : {})}
+          {...(onActivityDelete ? { onDelete: onActivityDelete } : {})}
         />
       ))}
     </View>
