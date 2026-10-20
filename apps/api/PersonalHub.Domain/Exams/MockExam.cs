@@ -1,3 +1,5 @@
+using PersonalHub.Domain.Exceptions;
+
 namespace PersonalHub.Domain.Exams;
 
 public sealed class MockExam
@@ -22,6 +24,13 @@ public sealed class MockExam
         DateTime takenAt, int durationMinutes, string? notes, string? studyNotes, string? reviewTopics,
         IEnumerable<MockExamResult> results, DateTime createdAt)
     {
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new DomainRuleViolationException("A mock exam must belong to a user.");
+        if (string.IsNullOrWhiteSpace(title))
+            throw new DomainRuleViolationException("A mock exam must have a title.");
+        if (durationMinutes < 0)
+            throw new DomainRuleViolationException("Mock exam duration cannot be negative.");
+
         var exam = new MockExam
         {
             Id = Guid.NewGuid(),
@@ -37,6 +46,8 @@ public sealed class MockExam
             CreatedAt = createdAt,
         };
         exam.Results = results.ToList();
+        if (exam.Results.Count == 0)
+            throw new DomainRuleViolationException("A mock exam must have at least one result.");
         exam.TotalNet = exam.Results.Sum(result => result.NetScore);
         return exam;
     }
