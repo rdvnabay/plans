@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/api-build-gate.mjs"],
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/quality-gate.mjs"],
             "timeout": 300,
             "statusMessage": "Backend derlemesi denetleniyor"
           }
