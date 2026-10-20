@@ -5,3 +5,7 @@
 .expo/
 expo-env.d.ts
 # @end expo-cli
+
+# Yerel derlemede (npx expo run:android, expo prebuild) üretilen native projeler; CNG ile her derlemede yeniden oluşur.
+/android
+/ios
