@@ -60,7 +60,7 @@ Etiketler: tür (`feature`, `bug`, `tech`, `docs`), alan (`area:api`, `area:mobi
 | docs ve repo ayarı | `pnpm format:check` (Markdown hariç) |
 
 - `pre-commit` hook'u Prettier'ı (mobilde önce ESLint `--fix`) staged dosyalara uygular; `commit-msg` hook'u commitlint'i çalıştırır. Hook'lar atlanmaz.
-- Commit öncesi staged diff alanın inceleme ajanına incelettirilir. Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçimindedir. Yalnız diff'teki satırlar incelenir; eski sorunlar ayrı issue olur.
+- Commit öncesi staged diff alanın inceleme ajanına incelettirilir (api: `backend-reviewer`; mobile ve paketler: `mobile-reviewer`). Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçimindedir. Yalnız diff'teki satırlar incelenir; eski sorunlar ayrı issue olur.
 - Kimlik, yetki, sahiplik veya sırla ilgili değişiklikte PR öncesi `/security-review` çalıştırılır.
 - CI: `api.yml` (api), `mobile.yml` (mobil, paketler, kök araçlar), `commits.yml` (her PR'da commit mesajları).
 
@@ -84,3 +84,12 @@ Etiketler: tür (`feature`, `bug`, `tech`, `docs`), alan (`area:api`, `area:mobi
 - Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren karar `docs/adr/NNNN-baslik.md` olarak yazılır: Durum, Tarih, Bağlam, Karar, Alternatifler, Sonuçlar.
 - ADR değiştirilmez; yerini alan yeni ADR yazılır ve eskisinin durumu "Yerini aldı" olur. Dizin: [adr/README.md](adr/README.md).
 - Standart değişikliği, onu gerektiren ADR ile aynı PR'da yapılır.
+
+## 9. Claude Code ile çalışma
+
+- **Giriş noktası** `AGENTS.md`'dir; kökteki `CLAUDE.md` onu içe aktarır. Alan kuralları (`.claude/rules/`) ilgili dosyaya dokunulunca yüklenir ve o alanın standartlarını listeler.
+- **Akışlar skill'dir:** `commit` (§4–5), `pr` (§4), `sprint` (§1–2), `adr` (§8), `api-endpoint`, `mobile-screen`, `ef-migration`. Kullanıcı `/commit` gibi adıyla da çağırabilir.
+- **Ajanlar:** `backend-reviewer` ve `mobile-reviewer` commit öncesi incelemeyi yapar (§5); `ux-designer` M ve L akışlarda tasarım notu hazırlar (§3).
+- **Hook'lar kuralı zorlar:** oturum sonunda değişen alanın derlemesi veya tip kontrolü; git komutlarında main'e commit, `--no-verify`, force push ve main'e push engellenir.
+- **Hafıza:** Claude'un otomatik hafızası makineye özeldir; repo kuralları hafızaya kopyalanmaz, burada tutulur.
+- **Günlük kullanım:** "#56'yı yap" → issue okunur, worktree ve dal açılır, standarda göre geliştirilir, `commit` ve `pr` ile kapanır. "Sprint durumu" veya "bunu backlog'a ekle" → `sprint` skill'i.
