@@ -41,7 +41,7 @@ _Backend, mobil ve repo · Kimlik doğrulamanın tasarımı ve kurulumu: [../gui
 ## 4. Bağımlılık güvenliği
 
 - NuGet: `NuGetAudit` (`all`), NU1901–NU1904 hata; CI'da zafiyet, kullanımdan kalkma ve lisans denetimi.
-- npm: CI'da üretim bağımlılıkları denetlenir.
+- npm: CI'da üretim bağımlılıkları denetlenir; kritik zafiyet build'i kırar ([dependencies.md](dependencies.md) JS-07).
 - Güncelleme ve lisans kuralları: [dependencies.md](dependencies.md).
 
 ## 5. İnceleme

@@ -50,7 +50,7 @@ Lisans durumu sık değişir; tablo 18 Ekim 2026 itibarıyladır ve her paket ay
 | JS-04 | O | İç paketler `workspace:*` ile bağlanır. |
 | JS-05 | Y | CI `--frozen-lockfile` kullanır; `pnpm-lock.yaml` bağımlılık commit'iyle birlikte gider. |
 | JS-06 | Y | Kurulum script'i çalıştıran bağımlılık `pnpm-workspace.yaml`'daki `allowBuilds` ile açıkça onaylanır ya da engellenir. |
-| JS-07 | Y | Üretim bağımlılıkları CI'da `pnpm audit` ile denetlenir. |
+| JS-07 | Y | Üretim bağımlılıkları CI'da `pnpm audit --prod --audit-level critical` ile denetlenir; kritik zafiyet build'i kırar. Yüksek ve orta bulgular (bugün hepsi yamasız Expo/Metro araç zincirinde) Expo SDK yükseltmesinde gözden geçirilir. |
 
 ## 5. Güncelleme
 
