@@ -1,4 +1,4 @@
-import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from "react-native";
+import { StyleSheet } from "react-native";
 import {
   motion,
   nativeThemes,
@@ -75,14 +75,11 @@ export const mobileTheme = {
   },
 };
 
-/** Stil tablosunun biçimi; React Native'in katı tip API'si `StyleSheet.NamedStyles`'ı dışa aktarmıyor. */
-type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
-
 /**
  * Temaya duyarlı stil tablosu. `StyleSheet.create` gibi kullanılır; tablo her tema için bir kez üretilip saklanır
  * ve `styles.x` erişimi o anki temanın değerini döndürür. Fabrika içinde `mobileTheme.colors` serbestçe kullanılabilir.
  */
-export function themedStyles<T extends NamedStyles<T>>(factory: () => T & NamedStyles<T>): T {
+export function themedStyles<T extends StyleSheet.NamedStyles<T>>(factory: () => T & StyleSheet.NamedStyles<T>): T {
   const cache = new Map<string, T>();
   const resolve = (): T => {
     const key = activeThemeKey();

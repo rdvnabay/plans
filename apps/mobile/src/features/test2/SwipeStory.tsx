@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { favorites } from "@/features/test2/entryKit";
 import {
@@ -21,7 +21,7 @@ import { mobileTheme, themedStyles } from "@/theme";
  * Esin: hikâyelerde ve uygulama tanıtım ekranlarında sayfa sayfa ilerleme.
  */
 export function SwipeStory(props: StoryEntryProps) {
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroller = useRef<ScrollView>(null);
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   const [draft, setDraft] = useState<StoryDraft | null>(null);
