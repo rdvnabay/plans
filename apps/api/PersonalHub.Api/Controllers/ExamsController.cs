@@ -13,6 +13,7 @@ using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
+using PersonalHub.Application.Time;
 using PersonalHub.Domain.Exams;
 namespace PersonalHub.Api.Controllers;
 
@@ -86,7 +87,7 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> GetAnalytics(
         string type,
         [FromServices] ICurrentUser currentUser,
-        [FromQuery] string timeframe = "daily",
+        [FromQuery] string timeframe = AnalyticsTimeframeValues.Daily,
         CancellationToken cancellationToken = default)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))

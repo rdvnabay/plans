@@ -23,7 +23,7 @@ internal static class GoalProgressProjection
     public static GoalDto ToDto(Goal goal, IReadOnlyCollection<StudySession> sessions, IReadOnlyCollection<SportSession> sportSessions, TimeProvider timeProvider, string timeZoneId)
     {
         var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
-        var periodStart = goal.PeriodType == "monthly"
+        var periodStart = goal.PeriodType == GoalPeriods.Monthly
             ? new DateTime(now.Year, now.Month, 1)
             : now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
 
@@ -36,10 +36,10 @@ internal static class GoalProgressProjection
         var historyStart = periodStart;
         for (var index = 0; index < 6; index++)
         {
-            historyStart = goal.PeriodType == "monthly"
+            historyStart = goal.PeriodType == GoalPeriods.Monthly
                 ? historyStart.AddMonths(-1)
                 : historyStart.AddDays(-7);
-            var historyEnd = goal.PeriodType == "monthly" ? historyStart.AddMonths(1) : historyStart.AddDays(7);
+            var historyEnd = goal.PeriodType == GoalPeriods.Monthly ? historyStart.AddMonths(1) : historyStart.AddDays(7);
             if (historyEnd <= firstEligibleDate) break;
 
             var completedMinutes = SumMinutes(historyStart, historyEnd);

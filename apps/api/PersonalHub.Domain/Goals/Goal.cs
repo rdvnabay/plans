@@ -9,7 +9,7 @@ public class Goal
     public string ModuleKey { get; private set; } = string.Empty;
     public string ModuleName { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
-    public string PeriodType { get; private set; } = "weekly";
+    public string PeriodType { get; private set; } = GoalPeriods.Weekly;
     public int TargetMinutes { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
@@ -29,7 +29,7 @@ public class Goal
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("A goal title is required.", nameof(title));
-        if (periodType is not ("weekly" or "monthly"))
+        if (periodType is not (GoalPeriods.Weekly or GoalPeriods.Monthly))
             throw new ArgumentException("Goal period must be weekly or monthly.", nameof(periodType));
         if (targetMinutes <= 0)
             throw new ArgumentOutOfRangeException(nameof(targetMinutes), "Goal target must be greater than zero.");
