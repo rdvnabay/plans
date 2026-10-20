@@ -127,6 +127,35 @@ export function getPlannedMinutes(blocks: readonly PlanBlock[]): number {
   return blocks.reduce((sum, block) => sum + getBlockMinutes(block), 0);
 }
 
+/** Planlama yanılgısına karşı tampon: planlanabilir süre, günün boş süresinin bu oranıdır (ürün kuralı 4). */
+export const PLANNABLE_RATIO = 0.8;
+
+export type PlanLoad = {
+  /** Saatli planların toplamı (dk); "gün içinde" planlarının süresi yoktur. */
+  plannedMinutes: number;
+  /** Günün boş süresi: uyanış ile yatış arası (dk). */
+  availableMinutes: number;
+  /** Planlanabilir süre: boş sürenin `PLANNABLE_RATIO` katı (dk, aşağı yuvarlanır). */
+  plannableMinutes: number;
+  /** Planlanan süre planlanabilir süreyi aşıyor. */
+  overloaded: boolean;
+};
+
+/** Günün plan yükü; gün aralığı geçersizse boş süre 0 sayılır ve uyarı verilmez. */
+export function getPlanLoad(plan: Pick<DayPlanData, "wake" | "sleep" | "activities">): PlanLoad {
+  const wake = parseClock(plan.wake);
+  const sleep = parseClock(plan.sleep);
+  const availableMinutes = wake !== null && sleep !== null && sleep > wake ? sleep - wake : 0;
+  const plannableMinutes = Math.floor(availableMinutes * PLANNABLE_RATIO);
+  const plannedMinutes = getPlannedMinutes(plan.activities);
+  return {
+    plannedMinutes,
+    availableMinutes,
+    plannableMinutes,
+    overloaded: availableMinutes > 0 && plannedMinutes > plannableMinutes,
+  };
+}
+
 /** [start, end) aralığıyla çakışan ilk saatli plan. Düzenlenen plan `ignoreId` ile hariç tutulur. */
 export function findOverlappingBlock(
   blocks: readonly PlanBlock[],
