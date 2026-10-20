@@ -1,4 +1,4 @@
-import * as Notifications from "expo-notifications";
+import type * as NotificationsModule from "expo-notifications";
 import { Linking, Platform } from "react-native";
 import type { PlanReminder } from "@/features/notifications/reminderSchedule";
 
@@ -16,26 +16,40 @@ const DAILY_CHANNEL = "habits";
 /** Bildirime dokununca açılacak ekran. */
 export type ReminderData = { url: string };
 
+/**
+ * Expo Go (Android, SDK 53+) uzak bildirim yerel modüllerini içermez; paket yüklenirken hata fırlatır ve onu
+ * içe aktaran her ekran çöker. Paket burada sarılarak yüklenir; yüklenemezse hatırlatmalar sessizce kapalı kalır.
+ */
+const Notifications: typeof NotificationsModule | null = (() => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- yükleme hatası yakalanabilsin diye statik import değil
+    return require("expo-notifications") as typeof NotificationsModule;
+  } catch (error) {
+    console.warn("Bildirim modülü yüklenemedi; hatırlatmalar kapalı.", error);
+    return null;
+  }
+})();
+
 // Uygulama açıkken gelen bildirim de gösterilir; ilk bildirimden önce hazır olsun diye yüklenirken kurulur.
-Notifications.setNotificationHandler({
+Notifications?.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
 let channels: Promise<void> | null = null;
 
 /** Android kanallarını bir kez oluşturur; hata olursa sonraki çağrı yeniden dener. */
-function ensureChannels(): Promise<void> {
+function ensureChannels(api: typeof NotificationsModule): Promise<void> {
   if (Platform.OS !== "android") return Promise.resolve();
   channels ??= (async () => {
-    await Notifications.setNotificationChannelAsync(PLAN_CHANNEL, {
+    await api.setNotificationChannelAsync(PLAN_CHANNEL, {
       name: "Plan hatırlatmaları",
       description: "Planın başlamadan önce",
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: api.AndroidImportance.HIGH,
     });
-    await Notifications.setNotificationChannelAsync(DAILY_CHANNEL, {
+    await api.setNotificationChannelAsync(DAILY_CHANNEL, {
       name: "Günlük hatırlatma",
       description: "Akşam kayıt hatırlatması",
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: api.AndroidImportance.DEFAULT,
     });
   })().catch(error => {
     channels = null;
@@ -44,19 +58,22 @@ function ensureChannels(): Promise<void> {
   return channels;
 }
 
-function toState(permission: Notifications.NotificationPermissionsStatus): PermissionState {
+function toState(permission: NotificationsModule.NotificationPermissionsStatus): PermissionState {
   if (permission.granted) return "granted";
   return permission.canAskAgain ? "undetermined" : "blocked";
 }
 
+/** Bildirim paketi yüklenemediyse izin verilemez sayılır; izin önerisi gösterilmez. */
 export async function getPermissionState(): Promise<PermissionState> {
+  if (!Notifications) return "blocked";
   return toState(await Notifications.getPermissionsAsync());
 }
 
 /** İzni ister; kullanıcı daha önce kalıcı reddettiyse sistem penceresi açılmaz, `blocked` döner. */
 export async function requestPermission(): Promise<PermissionState> {
+  if (!Notifications) return "blocked";
   // Android 13+ izin penceresi en az bir kanal varken çıkar.
-  await ensureChannels();
+  await ensureChannels(Notifications);
   const current = await Notifications.getPermissionsAsync();
   if (current.granted || !current.canAskAgain) return toState(current);
   return toState(await Notifications.requestPermissionsAsync());
@@ -103,8 +120,8 @@ type ScheduleInput = {
 /** Bekleyen tüm bildirimleri kaldırıp verilenleri yeniden kurar. Daha yeni bir iş araya girdiyse `false` döner. */
 export function scheduleReminders({ plans, eveningMinute }: ScheduleInput): Promise<boolean> {
   return enqueue(async isCurrent => {
-    if (!isCurrent()) return false;
-    await ensureChannels();
+    if (!Notifications || !isCurrent()) return false;
+    await ensureChannels(Notifications);
     await Notifications.cancelAllScheduledNotificationsAsync();
     for (const reminder of plans) {
       if (!isCurrent()) return false;
@@ -143,7 +160,9 @@ export function scheduleReminders({ plans, eveningMinute }: ScheduleInput): Prom
 
 /** Bekleyen tüm hatırlatmaları kaldırır; süren bir kurulum varsa onu da durdurur. */
 export function cancelAllReminders(): Promise<void> {
-  return enqueue(() => Notifications.cancelAllScheduledNotificationsAsync());
+  return enqueue(async () => {
+    await Notifications?.cancelAllScheduledNotificationsAsync();
+  });
 }
 
 /**
@@ -151,6 +170,7 @@ export function cancelAllReminders(): Promise<void> {
  * dokunma ikinci kez yönlendirmez. Soğuk başlatmada uygulama zaten Bugün'de açılır, ayrıca yönlendirilmez.
  */
 export function subscribeToReminderTaps(onOpen: (url: string) => void): () => void {
+  if (!Notifications) return () => undefined;
   const subscription = Notifications.addNotificationResponseReceivedListener(response => {
     const url = (response.notification.request.content.data as Partial<ReminderData> | undefined)?.url;
     Notifications.clearLastNotificationResponse();
