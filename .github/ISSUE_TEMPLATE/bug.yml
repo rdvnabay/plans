@@ -1,0 +1,48 @@
+name: Hata
+description: Yayınlanmış ve yanlış çalışan bir davranış
+labels: ["bug"]
+projects: ["rdvnabay/9"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Sorun
+      description: Ne oluyor? Varsa ekran görüntüsü veya hata mesajı. Sır, token veya kişisel veri yazma.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Yeniden üretme adımları
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen davranış
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Ortam
+      description: Cihaz, Android sürümü, uygulama sürümü veya API ortamı
+  - type: dropdown
+    id: area
+    attributes:
+      label: Alan
+      description: Uygun `area:*` etiketi de eklenir.
+      options:
+        - api
+        - mobile
+        - shared
+        - repo
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Kök neden ve notlar
+      description: Biliniyorsa `dosya:satır` ile kök neden, ilgili commit veya kural ID'si.
