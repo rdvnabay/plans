@@ -57,8 +57,9 @@ public static class PlanContentMapper
 /// <summary>Plan içeriği kuralları; etkinlik ve tekrar doğrulayıcıları <c>Include</c> ile kullanır.</summary>
 public sealed class PlanContentRules<T> : AbstractValidator<T> where T : IPlanContentRequest
 {
-    private static readonly string[] ActivityTypes = ["study", "reading", "sport", "language", "worship", "work", "break", "other"];
-    private static readonly string[] TargetUnits = ["pages", "questions", "words"];
+    // Derived from the enums PlanContentMapper parses into, so validation and parsing accept the same names.
+    private static readonly string[] ActivityTypes = Enum.GetNames<DailyTimelineActivityType>();
+    private static readonly string[] TargetUnits = Enum.GetNames<PlanTargetUnit>();
     private const string LastMinuteOfDay = "23:59";
 
     public PlanContentRules()
