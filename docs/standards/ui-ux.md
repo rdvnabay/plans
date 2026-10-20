@@ -14,7 +14,7 @@ Bu kurallar PR incelemesinde denetlenir; istisna PR açıklamasında gerekçelen
 
 ## 2. Bilgi mimarisi ve navigasyon
 
-- Alt gezinme: **Bugün · Plan · (+) · Günlük · Alanlar** (deneme sekmeleri Test ve Test2 #58 ile kalkar) — ikon + her zaman görünen etiket (12sp).
+- Alt gezinme: **Bugün · Plan · (+) · Günlük · Alanlar** — ikon + her zaman görünen etiket (12sp).
   - **Bugün:** "Şimdi ne yapmalıyım?" — odak kartı (süren veya sıradaki plan, tek dokunuşla tamamla), günün 3 sayacı, Gün akışı (plan + kayıtlar). Gün akışı başlığının sağındaki ikonlu görünüm seçici **Akış** (saat sırası) ile **Alanlara göre** (kayıtlar alan alan, spor branşa göre) arasında geçiş yapar.
   - **Plan:** haftalık gün şeridi, seçili günün planları ve aralarındaki boş zamanlar ("Ekle" ile doğrudan doldurulur), gün aralığı (uyanış–yatış).
   - **(+) Ekle:** her sekmeden erişilen alt panel; üstte **Yaptım | Planla** segmenti (son kullanılan seçili gelir, ilk açılışta *Yaptım*). *Yaptım*: "Son kayıtlar" çipleri (tek dokunuşla aynı alanın formu dolu açılır) ve alan ızgarası (Sınav · Kitap · Spor · Dil · Genel) → alanın kısa formu; *Genel* bugüne tamamlanmış plan olarak eklenir. *Planla*: bugüne plan ekler (aşağıdaki akış). Kayıt sonrası panel kapanır, kısa bildirim gösterilir.
