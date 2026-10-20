@@ -154,18 +154,21 @@ function normalizeBudgetEntry(entry: BudgetEntryDto): BudgetEntryDto {
 }
 
 async function request<T>(path: string, options: Omit<RequestInit, "signal"> = {}, retried = false): Promise<T> {
+  const sessionGeneration = authSession.currentGeneration();
+  let authHeaders: Record<string, string>;
   let response: ApiResponse;
   try {
+    authHeaders = await authSession.authorizationHeaders();
     const headers = new Headers(options.headers);
     headers.set("Content-Type", "application/json");
-    for (const [name, value] of Object.entries(await authSession.authorizationHeaders())) headers.set(name, value);
+    for (const [name, value] of Object.entries(authHeaders)) headers.set(name, value);
     response = await fetchApi(path, { ...options, headers });
   } catch (error) {
     throw error instanceof MobileApiError ? error : new MobileApiError(NETWORK_ERROR_MESSAGE);
   }
 
   // Erişim token'ı sunucuda reddedildiyse bir kez yenileyip tekrar dene (eşzamanlı istekler tek yenileme paylaşır).
-  if (response.status === 401 && !retried && (await authSession.handleUnauthorized())) {
+  if (response.status === 401 && !retried && (await authSession.handleUnauthorized(authHeaders, sessionGeneration))) {
     return request<T>(path, options, true);
   }
 
