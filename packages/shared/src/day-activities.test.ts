@@ -8,7 +8,12 @@ import {
   type DayActivity,
 } from "./day-activities";
 
-const activity = (id: string, module: DayActivity["module"], occurredAt: string, durationMinutes: number): DayActivity => ({
+const activity = (
+  id: string,
+  module: DayActivity["module"],
+  occurredAt: string,
+  durationMinutes: number
+): DayActivity => ({
   id,
   module,
   title: id,
@@ -25,7 +30,12 @@ describe("summarizeDayActivities", () => {
       activity("akşam fizik", "exams", "2026-10-17T18:00:00Z", 25),
     ]);
 
-    expect(summary.items.map(item => item.id)).toEqual(["sabah matematik", "öğle okuma", "akşam koşusu", "akşam fizik"]);
+    expect(summary.items.map(item => item.id)).toEqual([
+      "sabah matematik",
+      "öğle okuma",
+      "akşam koşusu",
+      "akşam fizik",
+    ]);
     expect(summary.totalMinutes).toBe(120);
     expect(summary.byModule).toEqual([
       { module: "exams", minutes: 70, count: 2 },

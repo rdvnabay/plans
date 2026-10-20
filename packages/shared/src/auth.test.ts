@@ -3,7 +3,9 @@ import { isStrongPassword, isValidCode, isValidEmail, passwordRules } from "./au
 
 describe("passwordRules", () => {
   it("API parola politikasının her kuralını ayrı raporlar", () => {
-    const unmet = passwordRules("kisa").filter(rule => !rule.met).map(rule => rule.key);
+    const unmet = passwordRules("kisa")
+      .filter(rule => !rule.met)
+      .map(rule => rule.key);
     expect(unmet).toEqual(["length", "upper", "digit", "symbol"]);
   });
 

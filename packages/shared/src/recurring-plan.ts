@@ -84,14 +84,34 @@ export function formatWeekdays(weekdays: readonly Weekday[]): string {
 }
 
 const monthNames = [
-  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık",
 ] as const;
 
 /** Ay adlarının yönelme hali ("Ekim'e", "Aralık'a"); ünlü uyumu aya göre değişir. */
 const monthDatives = [
-  "Ocak'a", "Şubat'a", "Mart'a", "Nisan'a", "Mayıs'a", "Haziran'a",
-  "Temmuz'a", "Ağustos'a", "Eylül'e", "Ekim'e", "Kasım'a", "Aralık'a",
+  "Ocak'a",
+  "Şubat'a",
+  "Mart'a",
+  "Nisan'a",
+  "Mayıs'a",
+  "Haziran'a",
+  "Temmuz'a",
+  "Ağustos'a",
+  "Eylül'e",
+  "Ekim'e",
+  "Kasım'a",
+  "Aralık'a",
 ] as const;
 
 function splitDateKey(dateKey: string): { year: number; month: number; day: number } {
@@ -109,7 +129,8 @@ export function formatDateLabel(dateKey: string, referenceKey?: string): string 
 /** "31 Aralık'a kadar"; yıl `referenceKey` yılından farklıysa "31 Aralık 2027 tarihine kadar". */
 export function formatRecurrenceEnd(endDate: string, referenceKey?: string): string {
   const { year, month, day } = splitDateKey(endDate);
-  if (referenceKey && splitDateKey(referenceKey).year !== year) return `${formatDateLabel(endDate, referenceKey)} tarihine kadar`;
+  if (referenceKey && splitDateKey(referenceKey).year !== year)
+    return `${formatDateLabel(endDate, referenceKey)} tarihine kadar`;
   return `${day} ${monthDatives[month - 1]} kadar`;
 }
 
@@ -201,11 +222,7 @@ export function createRecurringInstance(rule: RecurringPlan, dateKey: string): P
  * Günün kayıtlı planına, o gün geçerli olan ve henüz işlenmemiş kuralların örneklerini ekler.
  * Kayıtlı plan değişmez; yeni bir nesne döner.
  */
-export function applyRecurringPlans(
-  plan: DayPlanData,
-  rules: readonly RecurringPlan[],
-  dateKey: string
-): DayPlanData {
+export function applyRecurringPlans(plan: DayPlanData, rules: readonly RecurringPlan[], dateKey: string): DayPlanData {
   const handled = new Set(plan.handledRecurring ?? []);
   plan.activities.forEach(block => {
     if (block.recurringId) handled.add(block.recurringId);

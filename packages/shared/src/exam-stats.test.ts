@@ -44,8 +44,19 @@ describe("dönem filtreleri", () => {
 
 describe("totalsOf", () => {
   it("doğruluğu boş hariç hesaplar ve aktif günü sayar", () => {
-    const totals = totalsOf([log(17, 10, { correctCount: 12, incorrectCount: 2, emptyCount: 6, totalCount: 20 }), log(17, 10, { durationMinutes: 15 })]);
-    expect(totals).toMatchObject({ logs: 2, activeDays: 1, minutes: 45, questions: 30, correct: 20, incorrect: 4, empty: 6 });
+    const totals = totalsOf([
+      log(17, 10, { correctCount: 12, incorrectCount: 2, emptyCount: 6, totalCount: 20 }),
+      log(17, 10, { durationMinutes: 15 }),
+    ]);
+    expect(totals).toMatchObject({
+      logs: 2,
+      activeDays: 1,
+      minutes: 45,
+      questions: 30,
+      correct: 20,
+      incorrect: 4,
+      empty: 6,
+    });
     expect(totals.accuracy).toBeCloseTo(20 / 24);
   });
 
@@ -89,9 +100,21 @@ describe("calendarWeeks", () => {
   });
 
   it("30 ve 90 gün dönemle, Tümü son 13 haftayla hizalı", () => {
-    expect(calendarWeeks("30d", today).flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(30);
-    expect(calendarWeeks("90d", today).flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(90);
-    expect(calendarWeeks("all", today).flatMap(week => week.days).filter(day => day.inRange)).toHaveLength(91);
+    expect(
+      calendarWeeks("30d", today)
+        .flatMap(week => week.days)
+        .filter(day => day.inRange)
+    ).toHaveLength(30);
+    expect(
+      calendarWeeks("90d", today)
+        .flatMap(week => week.days)
+        .filter(day => day.inRange)
+    ).toHaveLength(90);
+    expect(
+      calendarWeeks("all", today)
+        .flatMap(week => week.days)
+        .filter(day => day.inRange)
+    ).toHaveLength(91);
   });
 });
 
@@ -102,7 +125,15 @@ describe("subjectBreakdown", () => {
       ["mat_bolme", { id: "tyt_mat", name: "Temel Matematik" }],
       ["tur_sozcuk", { id: "tyt_turkce", name: "Türkçe" }],
     ]);
-    const result = subjectBreakdown([log(17, 10), log(16, 10, { subjectId: "mat_bolme" }), log(16, 10, { subjectId: "tur_sozcuk" }), log(16, 10, { subjectId: "bilinmeyen" })], map);
+    const result = subjectBreakdown(
+      [
+        log(17, 10),
+        log(16, 10, { subjectId: "mat_bolme" }),
+        log(16, 10, { subjectId: "tur_sozcuk" }),
+        log(16, 10, { subjectId: "bilinmeyen" }),
+      ],
+      map
+    );
     expect(result.map(item => [item.subjectName, item.questions])).toEqual([
       ["Temel Matematik", 20],
       ["Türkçe", 10],
@@ -126,7 +157,14 @@ describe("deneme çıkarımları", () => {
   it("yargısız 2-3 madde üretir", () => {
     const insights = mockInsights("tyt", [
       { subjectName: "Türkçe", correctCount: 30, incorrectCount: 6, emptyCount: 4, totalCount: 40, netScore: 28.5 },
-      { subjectName: "Temel Matematik", correctCount: 15, incorrectCount: 5, emptyCount: 20, totalCount: 40, netScore: 13.75 },
+      {
+        subjectName: "Temel Matematik",
+        correctCount: 15,
+        incorrectCount: 5,
+        emptyCount: 20,
+        totalCount: 40,
+        netScore: 13.75,
+      },
     ]);
     expect(insights).toEqual([
       "Yanlışlar 2,75 net götürdü; bunlar kurtarılabilir netler.",

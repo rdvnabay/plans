@@ -20,7 +20,11 @@ function signature(block: PlanBlock | undefined): string {
   ]);
 }
 
-function pick(base: PlanBlock | undefined, local: PlanBlock | undefined, remote: PlanBlock | undefined): PlanBlock | undefined {
+function pick(
+  base: PlanBlock | undefined,
+  local: PlanBlock | undefined,
+  remote: PlanBlock | undefined
+): PlanBlock | undefined {
   const localChanged = signature(local) !== signature(base);
   const remoteChanged = signature(remote) !== signature(base);
   if (local && remote) return localChanged ? local : remote;

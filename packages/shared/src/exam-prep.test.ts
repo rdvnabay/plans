@@ -121,7 +121,12 @@ describe("sınav tarihi", () => {
   });
 });
 
-const mock = (takenAt: string, totalNet: number, scope: MockExamLike["scope"] = "fullExam", results: MockExamLike["results"] = []): MockExamLike => ({
+const mock = (
+  takenAt: string,
+  totalNet: number,
+  scope: MockExamLike["scope"] = "fullExam",
+  results: MockExamLike["results"] = []
+): MockExamLike => ({
   takenAt,
   totalNet,
   scope,
@@ -156,9 +161,13 @@ describe("mockSubjectAverages", () => {
         { subjectId: "tyt_mat", subjectName: "Temel Matematik", netScore: 20, totalCount: 40 },
         { subjectId: "tyt_fen", subjectName: "Fen Bilimleri", netScore: 0, totalCount: 0 },
       ]),
-      mock("2026-10-08T09:00:00Z", 0, "fullExam", [{ subjectId: "tyt_mat", subjectName: "Temel Matematik", netScore: 25, totalCount: 40 }]),
+      mock("2026-10-08T09:00:00Z", 0, "fullExam", [
+        { subjectId: "tyt_mat", subjectName: "Temel Matematik", netScore: 25, totalCount: 40 },
+      ]),
     ]);
-    expect(averages).toEqual([{ subjectId: "tyt_mat", subjectName: "Temel Matematik", averageNet: 22.5, latestNet: 25, attempts: 2 }]);
+    expect(averages).toEqual([
+      { subjectId: "tyt_mat", subjectName: "Temel Matematik", averageNet: 22.5, latestNet: 25, attempts: 2 },
+    ]);
   });
 });
 

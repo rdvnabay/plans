@@ -76,7 +76,10 @@ function distance(block: PlanBlock, minute: number | null): number {
 }
 
 function targetProgress(target: PlanTarget, activities: readonly DayActivity[]): number {
-  return activities.reduce((sum, activity) => sum + (activity.amount?.unit === target.unit ? activity.amount.value : 0), 0);
+  return activities.reduce(
+    (sum, activity) => sum + (activity.amount?.unit === target.unit ? activity.amount.value : 0),
+    0
+  );
 }
 
 function isSatisfied(block: PlanBlock, activities: readonly DayActivity[]): boolean {
@@ -115,9 +118,15 @@ function toPlanItem(block: PlanBlock, activities: DayActivity[], nowMinutes: num
  * dahil). Diğerlerinde aday planlar arasında sırasıyla: kimliği tam eşleşen, henüz
  * karşılanmamış ve saati kayda en yakın olan seçilir.
  */
-export function buildDayFeed(blocks: readonly PlanBlock[], activities: readonly DayActivity[], nowMinutes: number): DayFeed {
+export function buildDayFeed(
+  blocks: readonly PlanBlock[],
+  activities: readonly DayActivity[],
+  nowMinutes: number
+): DayFeed {
   const sortedBlocks = sortBlocks(blocks);
-  const sortedActivities = [...activities].sort((first, second) => Date.parse(first.occurredAt) - Date.parse(second.occurredAt));
+  const sortedActivities = [...activities].sort(
+    (first, second) => Date.parse(first.occurredAt) - Date.parse(second.occurredAt)
+  );
   const linked = new Map<string, DayActivity[]>(sortedBlocks.map(block => [block.id, []]));
   const extras: DayActivity[] = [];
 
@@ -139,7 +148,10 @@ export function buildDayFeed(blocks: readonly PlanBlock[], activities: readonly 
           distance(block, minute),
         ],
       }))
-      .sort((first, second) => first.rank[0]! - second.rank[0]! || first.rank[1]! - second.rank[1]! || first.rank[2]! - second.rank[2]!);
+      .sort(
+        (first, second) =>
+          first.rank[0]! - second.rank[0]! || first.rank[1]! - second.rank[1]! || first.rank[2]! - second.rank[2]!
+      );
     const chosen = ranked[0]?.block;
     if (chosen) linked.get(chosen.id)!.push(activity);
     else extras.push(activity);
@@ -148,11 +160,14 @@ export function buildDayFeed(blocks: readonly PlanBlock[], activities: readonly 
   const planItems = sortedBlocks.map(block => toPlanItem(block, linked.get(block.id) ?? [], nowMinutes));
   const timedItems = planItems.filter(item => isTimed(item.block));
   const position = (item: DayFeedItem) =>
-    item.kind === "plan" ? (parseClock(item.block.start) ?? MINUTES_PER_DAY) : (minutesOfIso(item.activity.occurredAt) ?? MINUTES_PER_DAY);
+    item.kind === "plan"
+      ? (parseClock(item.block.start) ?? MINUTES_PER_DAY)
+      : (minutesOfIso(item.activity.occurredAt) ?? MINUTES_PER_DAY);
   // Kararlı sıralama: aynı dakikada plan, kayıttan önce gelir.
-  const timeline: DayFeedItem[] = [...timedItems, ...extras.map(activity => ({ kind: "extra" as const, activity }))].sort(
-    (first, second) => position(first) - position(second)
-  );
+  const timeline: DayFeedItem[] = [
+    ...timedItems,
+    ...extras.map(activity => ({ kind: "extra" as const, activity })),
+  ].sort((first, second) => position(first) - position(second));
 
   return {
     timeline,

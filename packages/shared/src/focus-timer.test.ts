@@ -27,18 +27,32 @@ describe("odak sayacı", () => {
 
   it("duraklatınca donar, devam edince kaldığı yerden sürer ve bitiş ileri kayar", () => {
     const paused = pauseFocusTimer(null, dateKey, "a", at(9, 15));
-    expect(getFocusTimerView(block, dateKey, paused, at(9, 45))).toMatchObject({ remainingSeconds: 2700, paused: true });
+    expect(getFocusTimerView(block, dateKey, paused, at(9, 45))).toMatchObject({
+      remainingSeconds: 2700,
+      paused: true,
+    });
 
     const resumed = resumeFocusTimer(paused, at(9, 45));
-    expect(getFocusTimerView(block, dateKey, resumed, at(9, 50))).toMatchObject({ remainingSeconds: 2400, paused: false });
+    expect(getFocusTimerView(block, dateKey, resumed, at(9, 50))).toMatchObject({
+      remainingSeconds: 2400,
+      paused: false,
+    });
     // Planın saatteki bitişi geçse de 30 dk duraklatıldığı için sayaç sürer.
-    expect(getFocusTimerView(block, dateKey, resumed, at(10, 20))).toMatchObject({ remainingSeconds: 600, finished: false });
+    expect(getFocusTimerView(block, dateKey, resumed, at(10, 20))).toMatchObject({
+      remainingSeconds: 600,
+      finished: false,
+    });
   });
 
   it("başka plana ya da güne ait durumu yok sayar", () => {
     const paused = pauseFocusTimer(null, dateKey, "b", at(9, 15));
     expect(getFocusTimerView(block, dateKey, paused, at(9, 30))?.paused).toBe(false);
-    expect(pauseFocusTimer(paused, dateKey, "a", at(9, 20))).toEqual({ dateKey, blockId: "a", pausedAt: at(9, 20), pausedMs: 0 });
+    expect(pauseFocusTimer(paused, dateKey, "a", at(9, 20))).toEqual({
+      dateKey,
+      blockId: "a",
+      pausedAt: at(9, 20),
+      pausedMs: 0,
+    });
   });
 
   it("saatsiz planda görünüm yok", () => {

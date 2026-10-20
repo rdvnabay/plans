@@ -50,7 +50,12 @@ function hash128(value: string): number[] {
 
 /** Metinden her seferinde aynı UUID'yi türetir (ör. eski yerel kimlikleri ya da "kural@gün" örneklerini çevirmek için). */
 export function uuidFromString(value: string): string {
-  return format(hash128(value).map(part => part.toString(16).padStart(8, "0")).join(""), "5");
+  return format(
+    hash128(value)
+      .map(part => part.toString(16).padStart(8, "0"))
+      .join(""),
+    "5"
+  );
 }
 
 /** UUID değilse aynı metinden türetilmiş UUID'ye çevirir. */

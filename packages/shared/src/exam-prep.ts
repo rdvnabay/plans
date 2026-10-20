@@ -73,7 +73,15 @@ export const EXAM_DEFINITIONS: Record<ExamKind, ExamDefinition> = {
       { label: "Eşit ağırlık", subjectIds: ["ayt_mat", "ayt_edebiyat", "ayt_tarih1", "ayt_cografya1"] },
       {
         label: "Sözel",
-        subjectIds: ["ayt_edebiyat", "ayt_tarih1", "ayt_cografya1", "ayt_tarih2", "ayt_cografya2", "ayt_felsefe", "ayt_din"],
+        subjectIds: [
+          "ayt_edebiyat",
+          "ayt_tarih1",
+          "ayt_cografya1",
+          "ayt_tarih2",
+          "ayt_cografya2",
+          "ayt_felsefe",
+          "ayt_din",
+        ],
       },
     ],
   },
