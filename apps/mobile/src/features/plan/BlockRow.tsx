@@ -44,7 +44,11 @@ export function BlockRow({
   const logged = !done && status === "fulfilled";
   const checked = done || logged;
   const partial = status === "partial";
-  const muted = checked || status === "missed";
+  const missed = !checked && status === "missed";
+  const muted = checked || missed;
+  // Kutunun adı "… tamamlandı"; işaretli olup olmadığını ekran okuyucu durumdan okur. Kayıtla, kısmen ve
+  // kaçırılan planlar işaretten anlaşılmadığı için adlarında ayrıca söylenir.
+  const stateLabel = logged ? "kayıtla tamamlandı" : partial ? "kısmen yapıldı" : missed ? "kaçırıldı" : "tamamlandı";
 
   if (confirming && onDelete) {
     return (
@@ -62,8 +66,8 @@ export function BlockRow({
     <View style={[styles.row, isCurrent && styles.current]}>
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked, disabled: logged || !onToggleDone }}
-        accessibilityLabel={`${block.title} ${logged ? "kayıtla tamamlandı" : partial ? "kısmen yapıldı" : "tamamlandı"}`}
+        accessibilityState={{ checked: partial ? "mixed" : checked, disabled: logged || !onToggleDone }}
+        accessibilityLabel={`${block.title} ${stateLabel}`}
         disabled={logged || !onToggleDone}
         onPress={onToggleDone}
         style={styles.checkHit}
@@ -71,6 +75,8 @@ export function BlockRow({
         <View style={[styles.check, checked && styles.checkDone, partial && styles.checkPartial]}>
           {checked ? <Ionicons name="checkmark" size={16} color={mobileTheme.colors.onPrimary} /> : null}
           {partial ? <Ionicons name="contrast" size={18} color={mobileTheme.colors.primary} /> : null}
+          {/* Kaçırılan plan yalnız soluk renkle değil, çarpı işaretiyle de ayrılır. */}
+          {missed ? <Ionicons name="close" size={16} color={mobileTheme.colors.textMuted} /> : null}
         </View>
       </Pressable>
       <Pressable
