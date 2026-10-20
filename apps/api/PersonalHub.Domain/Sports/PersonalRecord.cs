@@ -2,6 +2,9 @@ namespace PersonalHub.Domain.Sports;
 
 public class PersonalRecord
 {
+    /// <summary>Unit of the longest-distance record kept per branch.</summary>
+    public const string DistanceUnit = "km";
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public string UserId { get; set; } = string.Empty;
     public string Branch { get; set; } = string.Empty;

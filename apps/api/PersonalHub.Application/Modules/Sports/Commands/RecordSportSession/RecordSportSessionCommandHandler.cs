@@ -32,7 +32,7 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
             if (session.DistanceKm.HasValue)
             {
                 var record = (await sportRepository.GetRecordsAsync(command.UserId, token))
-                    .FirstOrDefault(existing => existing.Branch == session.Branch && existing.Unit == "km");
+                    .FirstOrDefault(existing => existing.Branch == session.Branch && existing.Unit == PersonalRecord.DistanceUnit);
                 if (record == null)
                 {
                     await sportRepository.AddRecordAsync(new PersonalRecord
@@ -41,7 +41,7 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
                         Branch = session.Branch,
                         Title = $"En Uzun {session.Branch} Mesafesi",
                         Value = session.DistanceKm.Value,
-                        Unit = "km"
+                        Unit = PersonalRecord.DistanceUnit
                     }, token);
                 }
                 else if (session.DistanceKm.Value > record.Value)

@@ -7,7 +7,7 @@ public class LanguageProfile
     public string LanguageCode { get; set; } = string.Empty; // en, ar, de
     public string LanguageName { get; set; } = string.Empty;
     public string Flag { get; set; } = string.Empty;
-    public string CurrentLevel { get; set; } = "A1";
+    public string CurrentLevel { get; set; } = LanguageLevels.Default;
     public int ListeningScore { get; set; } = 20;
     public int ReadingScore { get; set; } = 30;
     public int WritingScore { get; set; } = 15;
@@ -51,8 +51,8 @@ public class LanguageProfile
 
     private static string NormalizeLevel(string? level) =>
         string.IsNullOrWhiteSpace(level)
-            ? "A1"
-            : level.Trim().Equals("native", StringComparison.OrdinalIgnoreCase)
-                ? "Native"
+            ? LanguageLevels.Default
+            : level.Trim().Equals(LanguageLevels.Native, StringComparison.OrdinalIgnoreCase)
+                ? LanguageLevels.Native
                 : level.Trim().ToUpperInvariant();
 }
