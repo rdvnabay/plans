@@ -78,6 +78,6 @@ apps/mobile/
 | Kurulum | `pnpm install --frozen-lockfile` (yalnız kökten) |
 | Geliştirme sunucusu | `pnpm --filter @personalhub/mobile start` |
 | Lint / tip kontrolü | `pnpm --filter @personalhub/mobile lint` · `type-check` |
-| Expo sağlık kontrolü | `pnpm --filter @personalhub/mobile doctor` |
+| Expo sağlık kontrolü | `pnpm --filter @personalhub/mobile expo-doctor` (`doctor` pnpm'in yerleşik komutudur, script'i çalıştırmaz) |
 | Development build | `pnpm --filter @personalhub/mobile build:dev` |
 | Preview build / OTA | `pnpm --filter @personalhub/mobile build:preview` · `update:preview` |

@@ -13,7 +13,7 @@
     "type-check": "tsc --noEmit",
     "test": "jest --ci",
     "test:watch": "jest --watch",
-    "doctor": "npx expo-doctor",
+    "expo-doctor": "npx expo-doctor",
     "build:dev": "eas build --platform android --profile development",
     "build:preview": "eas build --platform android --profile preview",
     "update:preview": "eas update --channel preview"
