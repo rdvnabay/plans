@@ -1,7 +1,7 @@
 [
   {
     "Id": "Microsoft.Data.SqlClient.SNI.runtime",
-    "Version": "6.0.2",
+    "Version": "6.0.3",
     "License": "LicenseRef-Microsoft-Software-License-Terms"
   },
   {
