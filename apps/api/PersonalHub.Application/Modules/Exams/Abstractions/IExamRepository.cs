@@ -5,7 +5,8 @@ namespace PersonalHub.Application.Modules.Exams.Abstractions;
 public interface IExamRepository
 {
     Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(ExamType examType, string userId, CancellationToken cancellationToken = default);
-    Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, CancellationToken cancellationToken = default);
+    /// <summary>Tracked subject by id with shared topics and the user's own personal topics.</summary>
+    Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, string userId, CancellationToken cancellationToken = default);
     /// <summary>Read-only subjects by id with shared topics and the user's own personal topics.</summary>
     Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(IReadOnlyCollection<string> subjectIds, string userId, CancellationToken cancellationToken = default);
     Task AddSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default);

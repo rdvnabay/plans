@@ -127,9 +127,9 @@ public class ExamsController : ControllerBase
 
     [HttpPut("subjects/{subjectId}")]
     [Authorize(Roles = "Administrator")]
-    public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var updated = await _updateSubject.HandleAsync(new UpdateExamSubjectCommand(subjectId, request.Name, request.Icon), cancellationToken);
+        var updated = await _updateSubject.HandleAsync(new UpdateExamSubjectCommand(subjectId, currentUser.Id, request.Name, request.Icon), cancellationToken);
         return Ok(new { data = updated });
     }
 

@@ -23,10 +23,10 @@ public class SqlExamRepository : IExamRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, CancellationToken cancellationToken = default)
+    public async Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, string userId, CancellationToken cancellationToken = default)
     {
         return await _context.ExamSubjects
-            .Include(s => s.Topics.OrderBy(t => t.Order))
+            .Include(s => s.Topics.Where(topic => topic.OwnerUserId == null || topic.OwnerUserId == userId).OrderBy(t => t.Order))
             .FirstOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
     }
 
@@ -76,7 +76,7 @@ public class SqlExamRepository : IExamRepository
 
     public async Task<ExamTopic> AddPersonalTopicAsync(string subjectId, string userId, string name, int order, CancellationToken cancellationToken = default)
     {
-        var subject = await GetSubjectByIdAsync(subjectId, cancellationToken)
+        var subject = await GetSubjectByIdAsync(subjectId, userId, cancellationToken)
             ?? throw new KeyNotFoundException($"Subject not found: {subjectId}");
         var topic = subject.AddTopic($"usr_{Guid.NewGuid():N}"[..16], name, order, userId);
         await _context.SaveChangesAsync(cancellationToken);
