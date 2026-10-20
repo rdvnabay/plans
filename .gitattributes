@@ -1,4 +1,3 @@
-# .editorconfig requires CRLF for C# files; check them out that way on every OS (the repository stores LF).
-*.cs text eol=crlf
-# Git hook'ları sh ile çalışır; CRLF ile çıkarılırsa "$1" bozulur.
-.husky/* text eol=lf
+# Metin dosyaları depoda ve her işletim sisteminde çalışma ağacında LF'dir (.editorconfig ile aynı).
+# Kural burada sabitlenir; geliştiricinin core.autocrlf ayarı sonucu değiştirmez. İkili dosyaları git içerikten tanır.
+* text=auto eol=lf
