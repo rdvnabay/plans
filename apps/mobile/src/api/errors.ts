@@ -25,6 +25,16 @@ export class ApiTimeoutError extends MobileApiError {
   }
 }
 
+/**
+ * Tekrar denemekle düzelebilecek hata: yanıt alınamadı (bağlantı kopması), 408, 429 veya 5xx. Zaman aşımı hariç
+ * (kullanıcı zaten uzun bekledi); diğer 4xx'ler tekrarla değişmez, 401'i istemci kendisi yeniler.
+ */
+export function isTransientError(error: unknown): boolean {
+  if (!(error instanceof MobileApiError) || error instanceof ApiTimeoutError) return false;
+  const { status } = error;
+  return status === undefined || status === 408 || status === 429 || status >= 500;
+}
+
 type ProblemDetails = { title?: string; detail?: string; errors?: Record<string, string[]> };
 
 /** API'nin Problem Details gövdesinden kullanıcıya gösterilecek ilk anlamlı mesajı çıkarır. */
