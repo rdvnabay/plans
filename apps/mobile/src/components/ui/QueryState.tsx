@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { FetchStatus } from "@tanstack/react-query";
 import { ActivityIndicator, Text, View } from "react-native";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MobileApiError } from "@/api/client";
@@ -8,6 +9,7 @@ type QueryLike<T> = {
   data: T | undefined;
   isPending: boolean;
   isError: boolean;
+  fetchStatus?: FetchStatus;
   error: unknown;
   refetch: () => unknown;
 };
@@ -19,7 +21,7 @@ type QueryStateProps<T> = {
   children: (data: T) => ReactNode;
 };
 
-/** Sorgu durumları için tek davranış: yükleniyor → hata (yeniden dene) → içerik. */
+/** Sorgu durumları için tek davranış: yükleniyor → çevrimdışı ve veri yok → hata (yeniden dene) → içerik. */
 export function QueryState<T>({
   query,
   loadingText = "Yükleniyor…",
@@ -27,6 +29,17 @@ export function QueryState<T>({
   children,
 }: QueryStateProps<T>) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
+  // Ağ sorgusu bağlantı bekliyor ve cihazda kopyası yok: sonsuz yükleniyor yerine durum açıklanır. Hatadan önce
+  // bakılır; çevrimdışıyken "Yeniden dene"ye basılınca sorgu bekler ve eski hata bunu gizlemez.
+  if (query.fetchStatus === "paused") {
+    return (
+      <EmptyState
+        icon="cloud-offline-outline"
+        title="Çevrimdışısın"
+        message="Bu veri henüz cihazda yok. Bağlantı gelince yüklenecek."
+      />
+    );
+  }
   if (query.isError) {
     return (
       <EmptyState

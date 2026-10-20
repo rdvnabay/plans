@@ -1,7 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type PropsWithChildren } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type PropsWithChildren,
+} from "react";
 import { AppState } from "react-native";
-import { authSession, type AuthSnapshot } from "@/auth/session";
+import { clearQueryCache, startQueryPersistence } from "@/api/queryClient";
+import { authSession, type AuthSnapshot, type AuthStatus } from "@/auth/session";
 import { signOutOfGoogle } from "@/auth/google";
 import { clearPlanStore, refreshPlansFromServer } from "@/features/plan/planStore";
 import { focusTimerActions } from "@/features/today/focusTimerStore";
@@ -19,26 +28,43 @@ type AuthContextValue = AuthSnapshot & {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const isSignedIn = (status: AuthStatus) => status === "user" || status === "guest";
+
 /**
- * Oturum durumunu arayüze taşır. Çıkışta (elle ya da süre dolunca) sorgu önbelleği temizlenir; böylece
- * aynı cihazda başka hesapla girildiğinde önceki kullanıcının verisi bir an bile görünmez.
+ * Oturum durumunu arayüze taşır. Çıkışta (elle ya da süre dolunca) sorgu önbelleği bellekten ve cihazdan temizlenir;
+ * böylece aynı cihazda başka hesapla girildiğinde önceki kullanıcının verisi bir an bile görünmez. Açılışta cihazdaki
+ * sorgu kopyası yalnız kayıtlı oturum varsa geri yüklenir; bu bitene kadar durum "loading" kalır, ekran çizilmez.
  */
 export function AuthSessionProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
   const snapshot = useSyncExternalStore(authSession.subscribe, authSession.getSnapshot);
+  const [cacheReady, setCacheReady] = useState(false);
 
   useEffect(() => {
     authSession.setSignedOutHandler(() => {
-      queryClient.clear();
-      // Plan verisi cihazda tutulur; sonraki hesap görmesin ve ona gönderilmesin diye silinir.
+      // Sorgu önbelleği (bellek ve cihaz) ile plan verisi silinir: sonraki hesap görmesin (MSEC-05), ona gönderilmesin.
+      void clearQueryCache(queryClient);
       void clearPlanStore();
       focusTimerActions.clear();
     });
-    void authSession.hydrate();
-    return () => authSession.setSignedOutHandler(null);
+    let active = true;
+    let stopPersisting: (() => void) | undefined;
+    void authSession
+      .hydrate()
+      .then(() => startQueryPersistence(queryClient, isSignedIn(authSession.getSnapshot().status)))
+      .then(stop => {
+        if (!active) return stop();
+        stopPersisting = stop;
+        setCacheReady(true);
+      });
+    return () => {
+      active = false;
+      stopPersisting?.();
+      authSession.setSignedOutHandler(null);
+    };
   }, [queryClient]);
 
-  const signedIn = snapshot.status === "user" || snapshot.status === "guest";
+  const signedIn = isSignedIn(snapshot.status);
   useEffect(() => {
     if (!signedIn) return;
     // Oturum açılınca ve uygulama her öne geldiğinde bekleyen plan değişiklikleri gönderilir,
@@ -53,13 +79,14 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const value = useMemo<AuthContextValue>(
     () => ({
       ...snapshot,
+      status: cacheReady ? snapshot.status : "loading",
       signIn: authSession.signIn,
       register: authSession.register,
       signInWithGoogle: authSession.signInWithGoogle,
       requestPasswordReset: authSession.requestPasswordReset,
       resetPassword: authSession.resetPassword,
       async continueAsGuest() {
-        queryClient.clear();
+        await clearQueryCache(queryClient);
         await authSession.continueAsGuest();
       },
       async signOut() {
@@ -71,7 +98,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
         await signOutOfGoogle();
       },
     }),
-    [snapshot, queryClient]
+    [snapshot, cacheReady, queryClient]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

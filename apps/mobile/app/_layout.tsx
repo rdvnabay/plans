@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
-import { isTransientError } from "@/api/errors";
+import { QueryClientProvider, focusManager } from "@tanstack/react-query";
+import { connectOnlineManagerToNetInfo } from "@/api/onlineStatus";
+import { createQueryClient } from "@/api/queryClient";
 import { ReminderScheduler } from "@/features/notifications/ReminderScheduler";
 import { QuickAddProvider } from "@/features/quick-add/QuickAddProvider";
 import { AuthSessionProvider, useAuth } from "@/state/AuthSession";
@@ -11,14 +12,7 @@ import { MobilePreferencesProvider } from "@/state/MobilePreferences";
 import { ThemePreferencesProvider, useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme } from "@/theme";
 
-function createQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      // Yalnız geçici hatalar bir kez daha denenir; zaman aşımı ve 4xx hemen gösterilir (QueryState "Yeniden dene").
-      queries: { staleTime: 60_000, retry: (failureCount, error) => failureCount < 1 && isTransientError(error) },
-    },
-  });
-}
+connectOnlineManagerToNetInfo();
 
 /** Uygulama öne geldiğinde sorguları tazele (TanStack Query'nin pencere odağı karşılığı). */
 function useAppFocusRefetch() {
