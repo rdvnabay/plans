@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -28,17 +27,7 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Services.AddSingleton(TimeProvider.System);
 
-var dataProtection = builder.Services
-    .AddDataProtection()
-    .SetApplicationName("PersonalHub");
-if (!builder.Environment.IsDevelopment())
-{
-    var keysPath = builder.Configuration["DataProtection:KeysPath"];
-    if (string.IsNullOrWhiteSpace(keysPath))
-        throw new InvalidOperationException("DataProtection:KeysPath must be configured outside Development.");
-
-    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
-}
+builder.Services.AddPersonalHubDataProtection(builder.Configuration, builder.Environment);
 
 builder.Services.AddControllers(options =>
     {
