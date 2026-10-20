@@ -65,7 +65,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
         {
             entity.ToTable("Users");
             entity.Property(user => user.TimeZoneId).HasMaxLength(100).HasDefaultValue("Europe/Istanbul");
-            entity.Property(user => user.ExamType).HasMaxLength(10).HasDefaultValue("tyt");
+            entity.Property(user => user.ExamType).HasMaxLength(10).HasDefaultValue(ExamTypeKeys.Tyt);
             entity.Property(user => user.ExamTargetNet).HasPrecision(6, 2);
             entity.Property(user => user.EnabledModuleKeysJson).HasColumnType("nvarchar(max)");
         });

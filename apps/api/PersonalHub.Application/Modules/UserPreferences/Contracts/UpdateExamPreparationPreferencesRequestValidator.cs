@@ -1,4 +1,5 @@
 using FluentValidation;
+using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Application.Modules.UserPreferences.Contracts;
 
@@ -7,7 +8,7 @@ public sealed class UpdateExamPreparationPreferencesRequestValidator : AbstractV
     public UpdateExamPreparationPreferencesRequestValidator()
     {
         RuleFor(request => request.ExamType)
-            .Must(examType => examType is "tyt" or "ayt" or "kpss" or "lgs")
+            .Must(examType => ExamTypeKeys.All.Contains(examType, StringComparer.Ordinal))
             .WithMessage("Sınav türü TYT, AYT, KPSS veya LGS olmalıdır.");
         RuleFor(request => request.TargetNet)
             .InclusiveBetween(0, 1000)
