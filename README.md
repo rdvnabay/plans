@@ -104,4 +104,4 @@ See [apps/mobile/README.md](apps/mobile/README.md) for Android/iOS setup and dev
 - `apps/api/PersonalHub.Application` — application use cases and validation
 - `apps/api/PersonalHub.Domain` — domain entities and rules
 - `apps/api/PersonalHub.Infrastructure` — SQL Server and repositories
-- `packages` — shared API types, UI tokens, and shared utilities
+- `packages` — shared API types, UI tokens, shared utilities, and the base TypeScript config (`packages/typescript-config`)
