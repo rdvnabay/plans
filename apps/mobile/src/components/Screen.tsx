@@ -1,6 +1,7 @@
 import { createContext, useContext, type PropsWithChildren, type ReactElement } from "react";
 import { ScrollView, View, type RefreshControlProps } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const CONTENT_BOTTOM = 28;
@@ -24,6 +25,7 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
   const bottomPadding = { paddingBottom: CONTENT_BOTTOM + (insideTabBar ? 0 : insets.bottom) };
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <OfflineBanner />
       {scrollable ? (
         <ScrollView
           contentContainerStyle={[styles.content, bottomPadding]}

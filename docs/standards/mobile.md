@@ -10,7 +10,7 @@ _`apps/mobile` (İvme) · Expo + React Native · Ortak TypeScript kuralları [ty
 |---|---|---|
 | Çatı | Expo (managed) + React Native, New Architecture | SDK 57; SDK 58 ve development build #53 |
 | Navigasyon | Expo Router (typed routes), derin bağlantı `personalhub://` | Mevcut |
-| Sunucu durumu | TanStack Query v5 | Mevcut; kalıcı önbellek ve çevrimdışı bandı #56 |
+| Sunucu durumu | TanStack Query v5; kalıcı önbellek AsyncStorage'ta (izin listesindeki sorgu kökleri, en çok 7 gün, çıkışta silinir); `onlineManager` NetInfo `isConnected`'a bağlı, çevrimdışıyken ekranların üstünde bant | Mevcut (`src/api/queryClient.ts`, `src/api/onlineStatus.ts`) |
 | Cihazdaki veri | Gün planı ve tekrar kuralları AsyncStorage + outbox (`features/plan/planStore.ts`, `planSync.ts`) | Mevcut; SQLite + Drizzle yalnız ölçülen ihtiyaçla (#78) |
 | İstemci durumu | React context (tercihler); global durum asgari, ek store kütüphanesi yok | Mevcut |
 | Doğrulama | Sunucu son sözdür; istemcide yalnız UX için `packages/shared` kuralları | Mevcut |

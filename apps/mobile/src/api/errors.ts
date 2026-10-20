@@ -15,6 +15,8 @@ const CONNECTION_ADVICE = __DEV__
 
 export const NETWORK_ERROR_MESSAGE = `Sunucuya ulaşılamadı. ${CONNECTION_ADVICE}`;
 export const TIMEOUT_ERROR_MESSAGE = `Sunucu zamanında yanıt vermedi. ${CONNECTION_ADVICE}`;
+export const OFFLINE_MESSAGE = "Çevrimdışısın — değişiklikler bağlantı gelince eşitlenecek";
+export const BACK_ONLINE_MESSAGE = "Yeniden çevrimiçisin.";
 export const API_URL_MISSING_MESSAGE = "API adresi ayarlanmamış. apps/mobile/.env dosyasını kontrol edin.";
 
 /** Sunucu süresinde yanıt vermedi; istek iptal edildi. */
