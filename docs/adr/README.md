@@ -1,0 +1,33 @@
+# Mimari karar kayıtları (ADR)
+
+Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren her karar burada numaralı bir dosyadır. ADR değiştirilmez; yerini alan yeni bir ADR yazılır ve eskisinin durumu "Yerini aldı" olur. Yazım kuralı: [../process.md](../process.md) §8.
+
+| No | Karar | Durum | Tarih |
+|---|---|---|---|
+| [0001](0001-frontend-standards-adoption.md) | Frontend standartlarının kademeli uygulanması | Yerini aldı: 0004 | 2026-10-15 |
+| [0002](0002-backend-engineering-standards.md) | Backend mühendislik standartlarının kademeli uygulanması | Kabul edildi | 2026-10-15 |
+| [0003](0003-mobile-stack-and-closed-beta.md) | Mobil teknoloji yığını ve kapalı beta dağıtımı | Kabul edildi; kısmen değiştirildi: 0006 | 2026-10-16 |
+| [0004](0004-remove-web-client-mobile-first.md) | Web istemcisinin kaldırılması ve mobil öncelikli ürün | Kabul edildi | 2026-10-19 |
+| [0005](0005-monorepo-layout.md) | Monorepo düzeni: `apps/` + `packages/`, kökte yalnız repo araçları | Kabul edildi | 2026-10-20 |
+| [0006](0006-decision-consolidation.md) | Kuralların tek kaynağa indirilmesi, GitHub Projects ve Claude Code düzeni | Kabul edildi | 2026-10-20 |
+
+## Şablon
+
+```markdown
+# ADR NNNN: <karar>
+
+- Durum: Önerildi | Kabul edildi | Yerini aldı: NNNN
+- Tarih: YYYY-MM-DD
+
+## Bağlam
+Hangi sorun, hangi kısıtlar, hangi kanıt.
+
+## Karar
+Ne yapılacak; maddeler halinde ve ölçülebilir.
+
+## Alternatifler
+Değerlendirilen seçenekler ve neden reddedildikleri.
+
+## Sonuçlar
+(+) kazanımlar, (−) maliyetler, açık kalan işler (issue bağlantısıyla).
+```
