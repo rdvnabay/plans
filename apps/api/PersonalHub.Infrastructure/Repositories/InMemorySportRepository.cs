@@ -33,7 +33,7 @@ public class InMemorySportRepository : ISportRepository
             Branch = "Koşu",
             Title = "En Uzun Koşu Mesafesi",
             Value = 8.0,
-            Unit = "km",
+            Unit = PersonalRecord.DistanceUnit,
             AchievedAt = DateTime.UtcNow.AddDays(-6)
         };
 
