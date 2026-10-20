@@ -50,6 +50,8 @@ export const focusTimerActions = {
   },
   /** Plan bitirildiğinde ya da çıkışta sayaç durumu silinir. */
   clear: () => set(null),
+  /** "Geri al" ile önceki sayaç durumunu geri yazar. */
+  restore: (previous: FocusTimerState | null) => set(previous),
 };
 
 export function useFocusTimer(): FocusTimerState | null {

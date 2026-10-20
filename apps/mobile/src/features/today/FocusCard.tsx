@@ -29,6 +29,8 @@ export function FocusCard({
   onPause,
   onResume,
   onFinish,
+  onExtend,
+  onMoveToTomorrow,
   onComplete,
   onPlan,
   onOpenPlan,
@@ -43,6 +45,8 @@ export function FocusCard({
         onPause={onPause}
         onResume={onResume}
         onFinish={onFinish}
+        onExtend={onExtend}
+        onMoveToTomorrow={onMoveToTomorrow}
       />
     );
   }
