@@ -104,5 +104,5 @@ Bu kurallar PR incelemesinde denetlenir; istisna PR açıklamasında gerekçelen
 ## 13. Tasarım teslim formatı
 
 - Her yeni ekran için PR'da: açık + koyu tema ekran görüntüsü, 200% font ekran görüntüsü, boş/hata durumu.
-- M ve L boyutlu yeni akışlarda önce kısa bir tasarım notu yazılır ve onaylanır: akış, ekran durumları, Türkçe metinler, erişilebilirlik ve kabul kriterleri. Not `docs/product/` altına konur (örnek: [day-flow.md](../product/day-flow.md)).
+- M ve L boyutlu yeni akışlarda önce `ux-designer` ajanıyla kısa bir tasarım notu yazılır ve onaylanır: akış, ekran durumları, Türkçe metinler, erişilebilirlik ve kabul kriterleri. Not `docs/product/` altına konur (örnek: [day-flow.md](../product/day-flow.md)).
 - Figma kullanılırsa bileşen adları kod primitive'leriyle aynıdır (`Card`, `Button`, `Chip`, `Sheet` …); token adları `ui-tokens/native` ile birebir.

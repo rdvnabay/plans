@@ -9,35 +9,48 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
 
-# Commit öncesi kurallar
+# PersonalHub (İvme)
 
-Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
+Mobil öncelikli kişisel gelişim ve planlama uygulaması: tek istemci Expo (`apps/mobile`, önce Android), .NET 10 API (`apps/api`), paylaşılan TypeScript paketleri (`packages/*`). Kullanıcıyla ve dokümanlarda Türkçe; kod, tanımlayıcı ve commit mesajı İngilizce.
 
-- Commit ve modül kuralları: `docs/standards/git.md` (CMT, TYP, SCP, MOD, BRK, GIT); süreç ve politikalar: `docs/process.md`
-- Backend kod kalitesi: `docs/standards/backend.md` (ARC, DDD, DATA, SOL, SPG, REL, PERF, QLT), `docs/standards/api-http.md` (API), `docs/standards/security.md` (SEC), `docs/standards/dependencies.md` (PKG); klasör/namespace yerleşimi: `docs/standards/backend-modules.md` (YER)
-- Mobil kod kalitesi: `docs/standards/mobile.md`, `docs/standards/ui-ux.md`, `docs/standards/typescript.md`
-- `packages/*`: `docs/standards/typescript.md`; ürün mobil önceliklidir, web istemcisi yoktur (`docs/adr/0004-remove-web-client-mobile-first.md`)
+## Nerede ne var
 
-1. **Böl.** Değişikliği tek mantıksal birime, tek uygulamaya (api, mobile veya tek paket) ve tek modüle indir. Refactor ile davranış değişikliği, format ve rename ayrı commit'tir (TYP-01, GIT-02, GIT-03, MOD-07).
-2. **Türü seç.** Karar ağacı (Bölüm 2) ve tek soru: gözlemlenebilir davranış değişti mi? Kullanıcıya görünen UI/metin değişimi `feat`/`fix`'tir, `style` değildir.
-3. **Scope'u yoldan türet.** Bu repoda:
+- `docs/README.md`: her konunun tek kaynağı. Kurallar `docs/standards/`, süreç `docs/process.md`, kararlar `docs/adr/`.
+- İş takibi GitHub Projects'tedir: https://github.com/users/rdvnabay/projects/9 (sprint, backlog, yol haritası). Dokümanda sprint, plan veya denetim raporu tutulmaz; bulgu issue olur.
+- Alan kuralları ilgili dosyaya dokunulunca `.claude/rules/` ile yüklenir (backend, api-http, mobile, ui, packages, docs).
 
-   | Değişen yol | Scope |
-   |---|---|
-   | `apps/api/PersonalHub.Application/Modules/<Modül>/**` | `api/<modül>` (kebab-case, ör. `api/recurring-plans`) |
-   | `apps/api/**` modül dışı (Domain, Infrastructure, Api, Tests) | `api` veya işin modülü `api/<modül>` |
-   | `apps/mobile/src/features/<modül>/**` | `mobile/<modül>` |
-   | `apps/mobile/**` modül dışı | `mobile` |
-   | `packages/<paket>/**` | `shared`, `ui-tokens`, `api-client`, `typescript-config` |
-   | `package.json`/lock, `apps/api/Directory.Packages.props` (bağımlılık) | `build(deps)` |
-   | `.github/**` | `ci` |
-   | Kök ayar ve script dosyaları | `chore(repo)` |
+## Komutlar (repo kökünden)
 
-4. **Kalite kapısı (değişen uygulama için, yeşil olmadan commit yok — GIT-01).**
-   - api (`apps/api` içinde; `global.json` SDK'yı orada sabitler): `dotnet build PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`
-   - packages: `pnpm --filter <paket> type-check` (yalnızca mobilde `lint` betiği var); betiksiz `typescript-config` değişince onu kullananlar denetlenir: `pnpm --filter "...^@personalhub/typescript-config" type-check`
-   - mobile: `pnpm --filter @personalhub/mobile lint` ve `type-check`
-   - Kullanıcı tercihi gereği yeni test yazılmaz ve testler yerelde çalıştırılmaz (`docs/process.md` §6); CI testleri çalıştırır.
-5. **Kod kalitesi incelemesi.** Staged diff, ilgili kural setine göre ayrı bir inceleme ajanına kontrol ettirilir (api için `.claude/agents/backend-reviewer.md`). Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçiminde raporlanır. K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcıya sorulup açıkça kabul edilir. Yalnızca diff'teki satırlar incelenir; mevcut koddaki eski sorunlar ayrı iş olarak not edilir.
-6. **Mesajı yaz.** `type(scope): subject` — İngilizce, emir kipi, küçük harf, noktasız, hedef 72 karakter. Body nedeni anlatır (`fix` için kök neden ve doğrulama, `refactor` için davranışın değişmediği). Footer: `Refs: #n`, `Rule: SPG-02`, breaking change'de header'da `!` ve `BREAKING CHANGE:` birlikte (BRK-01, BRK-03).
-7. **Doğrula.** `pre-commit` hook'u staged dosyalara lint-staged ile Prettier'ı (mobilde önce ESLint `--fix`) uygular; `commit-msg` hook'u commitlint'i çalıştırır (format, scope, scope–yol uyumu). Hook'lar `--no-verify` ile atlanmaz. CI, PR'daki commit mesajlarını yeniden lint eder ama scope–yol uyumunu yalnızca yerel hook denetler. Birden çok modüle dokunan çapraz iş (toplu rename, format) modülsüz scope alır (`api`, `mobile`). Emin olunmayan tür veya scope için kullanıcıya tek soru sorulur.
+- Kurulum: `pnpm install --frozen-lockfile` (yalnız kökten)
+- Mobil: `pnpm --filter @personalhub/mobile lint` · `type-check` · `start`
+- Paket: `pnpm --filter <paket> type-check`
+- API (`apps/api` içinde): `dotnet build PersonalHub.slnx -c Release` · `dotnet format whitespace PersonalHub.slnx --verify-no-changes` · `dotnet format style PersonalHub.slnx --verify-no-changes`
+- Testler yerelde çalıştırılmaz; CI çalıştırır.
+
+## İş akışı
+
+1. Her iş bir GitHub issue'sudur; yoksa önce `sprint` skill'iyle açılır.
+2. İşe başlamadan güncel main'den ayrı worktree ve `<type>/<app>-<modül>-<kısa-ad>` dalı açılır; main'e commit atılmaz.
+3. Yapısal veya çok dosyalı işte önce bulgu ve öneri raporu sunulur, onaydan sonra uygulanır. Kullanıcının bilmediği teknik ayrıntıda gerekçeli karar verilir ve raporda belirtilir; politika kararı kullanıcıya sorulur.
+4. Commit'ten önce `commit` skill'i uygulanır: böl, tür, scope, kalite kapısı, inceleme ajanı, mesaj.
+5. PR `pr` skill'iyle açılır: Türkçe açıklama, `Closes #n`. Birleştirmeyi kullanıcı merge commit ile yapar.
+6. İş sırasında fark edilen ayrı iş, kapsam büyütülmeden `sprint` skill'iyle issue olarak açılır.
+
+## Kesin sınırlar
+
+- Mevcut API sözleşmesinde kırıcı değişiklik (`docs/standards/git.md` BRK-02), DB şeması, migration veya EF snapshot, yeni bağımlılık ve politika değişikliği açık onay ister. Geriye uyumlu API eklemesi onay gerektirmez.
+- Yeni test yazılmaz; mevcut testler silinmez.
+- Ücretli veya ticari lisanslı paket eklenmez.
+- `.env` ve sır içeren dosyalar okunmaz, yazılmaz, commit edilmez; sır, token ve kişisel veri loglanmaz.
+- Hook'lar atlanmaz (`--no-verify` yok); force push yalnız kendi dalına `--force-with-lease`.
+- Eski kod yalnız dokunulunca veya somut hata için düzeltilir; klasör görünümü için toplu taşıma yapılmaz.
+
+## Claude Code düzeni
+
+| Ne | Nerede |
+|---|---|
+| Alan kuralları | `.claude/rules/`: standartları ilgili dosyaya dokunulunca yükler |
+| Akışlar (skill) | `commit`, `pr`, `sprint`, `adr`, `api-endpoint`, `mobile-screen`, `ef-migration` |
+| İnceleme ve tasarım ajanları | `backend-reviewer`, `mobile-reviewer`, `ux-designer` |
+| Hook'lar | Oturum sonu: api derlemesi ve TypeScript tip kontrolü. Git komutlarında: main'e commit, `--no-verify`, force push ve main'e push engeli |
+| İzinler | `.claude/settings.json`: `.env` dosyaları okunmaz |

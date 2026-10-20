@@ -1,0 +1,3 @@
+# Claude Code worktree'lerine kopyalanan yerel dosyalar; git'te değiller ve commit edilmezler.
+.env
+apps/mobile/.env
