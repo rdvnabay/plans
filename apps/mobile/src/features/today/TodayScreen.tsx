@@ -9,6 +9,7 @@ import {
   formatDurationCompact,
   getCurrentAndNextBlock,
   getFocusTimerView,
+  getRecentlyEndedBlock,
   isFeedPlanComplete,
   logicalDayKey,
   logicalMinutesOfDay,
@@ -50,6 +51,8 @@ import { mobileTheme, themedStyles } from "@/theme";
  */
 type DayView = "feed" | "modules";
 
+const FINISHED_FOCUS_LINGER_MINUTES = 60;
+
 const views: readonly { value: DayView; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: "feed", label: "Akış görünümü", icon: "time-outline" },
   { value: "modules", label: "Alanlara göre görünüm", icon: "grid-outline" },
@@ -90,17 +93,21 @@ export function TodayScreen() {
       item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []
     )
   );
-  const { current, next, anytime } = getCurrentAndNextBlock(
-    blocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block)),
-    nowMinutes
-  );
+  const focusBlocks = blocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block));
+  const { current, next, anytime } = getCurrentAndNextBlock(focusBlocks, nowMinutes);
+  // Süresi dolan plan "Süre doldu" haliyle odakta kalır: "Tamamla"ya basılana, sıradaki saatli plan başlayana
+  // ya da bitişinden bu kadar dakika geçene kadar (kaçırılan sabah planı bütün gün odağı tutmasın).
+  const endedFocus = getRecentlyEndedBlock(focusBlocks, nowMinutes, FINISHED_FOCUS_LINGER_MINUTES);
   // Duraklatılan plan, saatteki bitişi geçse de kalan süresi bitene kadar odakta kalır.
   const timerBlock =
     timer?.dateKey === todayKey
       ? blocks.find(block => block.id === timer.blockId && !block.done && !completedIds.has(block.id))
       : undefined;
   const timerView = timerBlock ? getFocusTimerView(timerBlock, todayKey, timer, now.getTime()) : null;
-  const focus = timerBlock && timerView && !timerView.finished ? timerBlock : current;
+  const runningFocus = timerBlock && timerView && !timerView.finished ? timerBlock : current;
+  // Duraklatılıp sayacı dolan plan, saatteki bitişinden bağımsız olarak "Tamamla"ya basılana kadar odakta kalır.
+  const finishedTimerBlock = timerBlock && timerView?.finished ? timerBlock : undefined;
+  const focus = runningFocus ?? finishedTimerBlock ?? endedFocus;
   const hasEntries = blocks.length > 0 || feed.summary.extras > 0;
   const daySummary = summarizeDayActivities(activities.data ?? []);
   // Alana bağlı, henüz karşılanmamış plan "Tamamla"da kayıt formunu açar; diğerleri tek dokunuşla işaretlenir.
@@ -240,7 +247,7 @@ export function TodayScreen() {
             feed={feed}
             nowMinutes={nowMinutes}
             latestFirst
-            currentId={focus?.id}
+            currentId={runningFocus?.id}
             handlers={{
               onToggleDone: complete,
               onDelete: block => void planActions.removeBlock(todayKey, block.id),
@@ -252,7 +259,7 @@ export function TodayScreen() {
         )}
       </View>
 
-      {next && !focus ? (
+      {next && !runningFocus ? (
         <Text style={styles.footnote}>
           Sıradaki plana {formatDuration((parseClock(next.start) ?? nowMinutes) - nowMinutes)} var.
         </Text>
