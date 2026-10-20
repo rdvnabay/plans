@@ -8,7 +8,7 @@ _`apps/mobile` (İvme) · Expo + React Native · Ortak TypeScript kuralları [ty
 
 | Alan | Karar | Durum |
 |---|---|---|
-| Çatı | Expo (managed) + React Native, New Architecture | SDK 57; SDK 58 ve development build #53 |
+| Çatı | Expo (managed) + React Native, New Architecture | Mevcut: SDK 58 (React Native 0.88), development build (`expo-dev-client`) |
 | Navigasyon | Expo Router (typed routes), derin bağlantı `personalhub://` | Mevcut |
 | Sunucu durumu | TanStack Query v5 | Mevcut; kalıcı önbellek ve çevrimdışı bandı #56 |
 | Cihazdaki veri | Gün planı ve tekrar kuralları AsyncStorage + outbox (`features/plan/planStore.ts`, `planSync.ts`) | Mevcut; SQLite + Drizzle yalnız ölçülen ihtiyaçla (#78) |
