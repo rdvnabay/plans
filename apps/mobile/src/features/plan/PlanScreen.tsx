@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import {
@@ -10,6 +11,7 @@ import {
   getCurrentAndNextBlock,
   getPlannedMinutes,
   getWeekDateKeys,
+  isDateKey,
   isTimed,
   logicalDayKey,
   logicalMinutesOfDay,
@@ -40,7 +42,19 @@ export function PlanScreen() {
   const now = useNow();
   // Gece 04:00'e kadar önceki gün sürer; Bugün ekranıyla aynı günü gösterir.
   const todayKey = logicalDayKey(now);
-  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const params = useLocalSearchParams<{ date?: string }>();
+  const requestedKey = isDateKey(params.date) ? params.date : undefined;
+  const [selectedKey, setSelectedKey] = useState(requestedKey ?? todayKey);
+  // Sekme açık kaldığı için başka ekrandan gelen gün (ör. "Yarını planla") her gelişinde seçilir.
+  const [appliedKey, setAppliedKey] = useState(requestedKey);
+  if (requestedKey !== appliedKey) {
+    setAppliedKey(requestedKey);
+    if (requestedKey) setSelectedKey(requestedKey);
+  }
+  // Parametre kullanılınca temizlenir; aynı gün yeniden istendiğinde yine uygulanır.
+  useEffect(() => {
+    if (params.date) router.setParams({ date: undefined });
+  }, [params.date]);
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
 

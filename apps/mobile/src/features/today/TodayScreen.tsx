@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
 import {
+  addDaysToKey,
   buildDayFeed,
   formatDuration,
   formatDurationCompact,
@@ -196,6 +197,7 @@ export function TodayScreen() {
         onComplete={complete}
         onPlan={() => openQuickAdd("plan")}
         onOpenPlan={() => router.push("/plan")}
+        onPlanTomorrow={() => router.push({ pathname: "/plan", params: { date: addDaysToKey(todayKey, 1) } })}
       />
 
       <View style={styles.stats}>
