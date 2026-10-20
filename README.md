@@ -95,13 +95,15 @@ See [apps/mobile/README.md](apps/mobile/README.md) for Android/iOS setup and dev
 - **The mobile app opens but API calls fail:** check that `api` is healthy and that `EXPO_PUBLIC_API_BASE_URL` points to an address the phone or emulator can reach.
 - **Docker says the SQL Server password is invalid:** set `MSSQL_SA_PASSWORD` in `.env` to at least eight characters with characters from at least three groups: uppercase, lowercase, digits, and symbols. See Microsoft's [SQL Server Docker quickstart](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker) for password requirements and container connection details.
 - **You want a clean database:** `docker compose down --volumes` removes all local SQL Server data in the Compose volume.
+- **A tool inside `apps/mobile` fails with `Cannot find module`:** dependencies were installed from somewhere other than the repository root (for example with `--ignore-workspace` or from WSL), leaving links to a store that no longer exists. Remove `apps/mobile/node_modules` and run `pnpm install` from the repository root.
 
 ## Repository layout
 
+- repository root — workspace and repo-wide tooling only: pnpm workspace, Turborepo, git hooks (Husky, lint-staged, commitlint), Prettier and the local Docker Compose stack. App-specific configuration lives inside each app ([ADR 0005](docs/adr/0005-monorepo-layout.md))
 - `apps/mobile` — Expo mobile app (the product's client)
 - `apps/api` — self-contained .NET solution: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json` and the C# `.editorconfig` rules live here; run `dotnet` commands from this folder
 - `apps/api/PersonalHub.Api` — ASP.NET Core API
 - `apps/api/PersonalHub.Application` — application use cases and validation
 - `apps/api/PersonalHub.Domain` — domain entities and rules
 - `apps/api/PersonalHub.Infrastructure` — SQL Server and repositories
-- `packages` — shared API types, UI tokens, and shared utilities
+- `packages` — shared API types, UI tokens, shared utilities, and the base TypeScript config (`packages/typescript-config`)

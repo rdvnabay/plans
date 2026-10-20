@@ -3,7 +3,7 @@ const { execSync } = require("child_process");
 
 const CODE_TYPES = ["feat", "fix", "perf", "refactor"];
 const APPS = ["api", "mobile"];
-const PACKAGES = ["shared", "ui-tokens", "api-client"];
+const PACKAGES = ["shared", "ui-tokens", "api-client", "typescript-config"];
 const CROSS_CUTTING = ["deps", "ci", "repo"];
 const SCOPE_RE = new RegExp(
   `^(${APPS.join("|")})(\\/[a-z][a-z0-9-]*)?$|^(${[...PACKAGES, ...CROSS_CUTTING].join("|")})$`
