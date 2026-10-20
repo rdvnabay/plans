@@ -1,6 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { focusedMinutes, formatTarget, getFocusTimerView, type FocusTimerState, type PlanBlock } from "@personalhub/shared";
+import {
+  focusedMinutes,
+  formatTarget,
+  getFocusTimerView,
+  type FocusTimerState,
+  type PlanBlock,
+} from "@personalhub/shared";
 import { CountdownRing } from "@/features/today/CountdownRing";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -80,7 +86,11 @@ function ControlButton({ icon, label, variant, onPress }: ControlButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.control, solid ? styles.controlSolid : styles.controlGhost, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.control,
+        solid ? styles.controlSolid : styles.controlGhost,
+        pressed && styles.pressed,
+      ]}
     >
       <Ionicons name={icon} size={18} color={solid ? mobileTheme.colors.onAccent : mobileTheme.colors.onPrimary} />
       <Text style={[styles.controlText, solid ? styles.controlTextSolid : null]}>{label}</Text>

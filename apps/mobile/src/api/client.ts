@@ -1,9 +1,31 @@
 import type {
-  BookDetailDto, BudgetEntryDto, CreateBookPayload, UpdateBookPayload, BudgetEntryPayload, CreateLanguageProfilePayload, CreateSportSessionPayload,
-  CreateMockExamInput, DashboardSummaryDto, ExamSubject, ExamSummaryResponse, IslamSummaryDto, MockExamDto,
-  ExamAnalyticsResponse, LanguageProfileDto, LibrarySummaryDto, PrayerTrackingDayDto, QuranReadingProgressDayDto, QuranReadingProgressDto, QuranReadingStartDto,
-  RecordQuranReadingPayload, RecordReadingSessionPayload,
-  SportsAnalyticsResponse, SportsCalendarResponse, SportSessionDto, SportsSummaryDto, UpsertPrayerTrackingPayload,
+  BookDetailDto,
+  BudgetEntryDto,
+  CreateBookPayload,
+  UpdateBookPayload,
+  BudgetEntryPayload,
+  CreateLanguageProfilePayload,
+  CreateSportSessionPayload,
+  CreateMockExamInput,
+  DashboardSummaryDto,
+  ExamSubject,
+  ExamSummaryResponse,
+  IslamSummaryDto,
+  MockExamDto,
+  ExamAnalyticsResponse,
+  LanguageProfileDto,
+  LibrarySummaryDto,
+  PrayerTrackingDayDto,
+  QuranReadingProgressDayDto,
+  QuranReadingProgressDto,
+  QuranReadingStartDto,
+  RecordQuranReadingPayload,
+  RecordReadingSessionPayload,
+  SportsAnalyticsResponse,
+  SportsCalendarResponse,
+  SportSessionDto,
+  SportsSummaryDto,
+  UpsertPrayerTrackingPayload,
   UserModulesResponse,
 } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
@@ -14,7 +36,14 @@ import { MobileApiError, NETWORK_ERROR_MESSAGE, readProblemMessage } from "./err
 export { apiBaseUrl } from "./config";
 export { MobileApiError } from "./errors";
 
-export type CurrentUserDto = { id: string; email: string | null; emailConfirmed: boolean; roles: string[]; hasPassword: boolean; providers: string[] };
+export type CurrentUserDto = {
+  id: string;
+  email: string | null;
+  emailConfirmed: boolean;
+  roles: string[];
+  hasPassword: boolean;
+  providers: string[];
+};
 export type UpdateSportSessionPayload = {
   branch: string;
   durationMinutes: number;
@@ -56,8 +85,16 @@ export type SaveDailyTimelineDayPayload = {
   rituals?: DayRitualsPayload;
 };
 /** Güne başla / Günü kapat: gerçek uyanış ve yatış anı (ISO UTC), ruh hali 1–5, gün sonu notu. */
-export type DayRitualsPayload = { startedAt: string | null; closedAt: string | null; mood: number | null; note: string | null };
-export type DailyTimelineActivityDto = DailyTimelineActivityPayload & { isRecurringInstance: boolean; linkedBookTitle?: string | null };
+export type DayRitualsPayload = {
+  startedAt: string | null;
+  closedAt: string | null;
+  mood: number | null;
+  note: string | null;
+};
+export type DailyTimelineActivityDto = DailyTimelineActivityPayload & {
+  isRecurringInstance: boolean;
+  linkedBookTitle?: string | null;
+};
 export type DailyTimelineDayDto = {
   date: string;
   wakeTime: string;
@@ -146,13 +183,14 @@ async function request<T>(path: string, options: RequestInit = {}, retried = fal
   }
 
   if (!response.ok) {
-    const message = response.status === 401
-      ? SESSION_EXPIRED_MESSAGE
-      : response.status === 403
-        ? "Bu işlem için yetkin yok."
-        : response.status === 400 || response.status === 429
-          ? await readProblemMessage(response, `Sunucu isteği tamamlayamadı (${response.status}).`)
-          : `Sunucu isteği tamamlayamadı (${response.status}).`;
+    const message =
+      response.status === 401
+        ? SESSION_EXPIRED_MESSAGE
+        : response.status === 403
+          ? "Bu işlem için yetkin yok."
+          : response.status === 400 || response.status === 429
+            ? await readProblemMessage(response, `Sunucu isteği tamamlayamadı (${response.status}).`)
+            : `Sunucu isteği tamamlayamadı (${response.status}).`;
     throw new MobileApiError(message, response.status);
   }
 
@@ -171,7 +209,10 @@ export const mobileApi = {
   getExamSummary(examType: string): Promise<{ data: ExamSummaryResponse }> {
     return request(`/api/v1/exams/${examType}/summary`);
   },
-  getExamAnalytics(examType: string, timeframe: "daily" | "weekly" | "monthly" | "yearly" = "weekly"): Promise<{ data: ExamAnalyticsResponse }> {
+  getExamAnalytics(
+    examType: string,
+    timeframe: "daily" | "weekly" | "monthly" | "yearly" = "weekly"
+  ): Promise<{ data: ExamAnalyticsResponse }> {
     return request(`/api/v1/exams/${examType}/analytics?timeframe=${timeframe}`);
   },
   getMockExams(examType: string): Promise<{ data: MockExamDto[] }> {
@@ -218,18 +259,29 @@ export const mobileApi = {
     return { data: { ...response.data, books: response.data.books.map(normalizeBook) } };
   },
   async recordReadingSession(bookId: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
-    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/sessions`, { method: "POST", body: JSON.stringify(payload) });
+    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/sessions`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
     return { data: normalizeBook(response.data) };
   },
   async createBook(payload: CreateBookPayload): Promise<{ data: BookDetailDto }> {
-    const response = await request<{ data: BookDetailDto }>("/api/v1/books", { method: "POST", body: JSON.stringify(payload) });
+    const response = await request<{ data: BookDetailDto }>("/api/v1/books", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
     return { data: normalizeBook(response.data) };
   },
   async updateBook(bookId: string, payload: UpdateBookPayload): Promise<{ data: BookDetailDto }> {
-    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}`, { method: "PUT", body: JSON.stringify(payload) });
+    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
     return { data: normalizeBook(response.data) };
   },
-  getSportsSummary(): Promise<{ data: SportsSummaryDto }> { return request("/api/v1/sports"); },
+  getSportsSummary(): Promise<{ data: SportsSummaryDto }> {
+    return request("/api/v1/sports");
+  },
   getSportsCalendar(year: number, month: number): Promise<{ data: SportsCalendarResponse }> {
     return request(`/api/v1/sports/calendar?year=${year}&month=${month}`);
   },
@@ -246,12 +298,17 @@ export const mobileApi = {
   deleteSportSession(sessionId: string): Promise<unknown> {
     return request(`/api/v1/sports/sessions/${sessionId}`, { method: "DELETE" });
   },
-  getLanguageProfiles(): Promise<{ data: LanguageProfileDto[] }> { return request("/api/v1/languages/profiles"); },
+  getLanguageProfiles(): Promise<{ data: LanguageProfileDto[] }> {
+    return request("/api/v1/languages/profiles");
+  },
   createLanguageProfile(payload: CreateLanguageProfilePayload): Promise<{ data: LanguageProfileDto }> {
     return request("/api/v1/languages/profiles", { method: "POST", body: JSON.stringify(payload) });
   },
   updateLanguageLevel(languageCode: string, currentLevel: string): Promise<unknown> {
-    return request(`/api/v1/languages/profiles/${encodeURIComponent(languageCode)}`, { method: "PUT", body: JSON.stringify({ currentLevel }) });
+    return request(`/api/v1/languages/profiles/${encodeURIComponent(languageCode)}`, {
+      method: "PUT",
+      body: JSON.stringify({ currentLevel }),
+    });
   },
   deleteLanguageProfile(languageCode: string): Promise<void> {
     return request(`/api/v1/languages/profiles/${encodeURIComponent(languageCode)}`, { method: "DELETE" });
@@ -275,7 +332,9 @@ export const mobileApi = {
       }),
     });
   },
-  getIslamSummary(): Promise<{ data: IslamSummaryDto }> { return request("/api/v1/islam/summary"); },
+  getIslamSummary(): Promise<{ data: IslamSummaryDto }> {
+    return request("/api/v1/islam/summary");
+  },
   getPrayerTracking(from: string, to: string): Promise<{ data: PrayerTrackingDayDto[] }> {
     return request(`/api/v1/islam/prayer-tracking?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
   },
@@ -304,24 +363,33 @@ export const mobileApi = {
     return { data: response.data.map(normalizeBudgetEntry) };
   },
   async createBudgetEntry(payload: BudgetEntryPayload): Promise<{ data: BudgetEntryDto }> {
-    const response = await request<{ data: BudgetEntryDto }>("/api/v1/budget/entries", { method: "POST", body: JSON.stringify(payload) });
+    const response = await request<{ data: BudgetEntryDto }>("/api/v1/budget/entries", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
     return { data: normalizeBudgetEntry(response.data) };
   },
   deleteBudgetEntry(id: string): Promise<void> {
     return request(`/api/v1/budget/entries/${id}`, { method: "DELETE" });
   },
-  getUserModules(): Promise<{ data: UserModulesResponse }> { return request("/api/v1/user-modules"); },
+  getUserModules(): Promise<{ data: UserModulesResponse }> {
+    return request("/api/v1/user-modules");
+  },
   updateUserModules(enabledModuleKeys: string[]): Promise<unknown> {
     return request("/api/v1/user-modules", { method: "PUT", body: JSON.stringify({ enabledModuleKeys }) });
   },
-  getCurrentUser(): Promise<{ data: CurrentUserDto }> { return request("/api/v1/auth/me"); },
+  getCurrentUser(): Promise<{ data: CurrentUserDto }> {
+    return request("/api/v1/auth/me");
+  },
   confirmEmail(code: string): Promise<void> {
     return request("/api/v1/auth/confirm-email", { method: "POST", body: JSON.stringify({ code }) });
   },
   resendEmailConfirmation(): Promise<void> {
     return request("/api/v1/auth/resend-confirmation", { method: "POST", body: "{}" });
   },
-  getUserPreferences(): Promise<{ data: { timeZoneId: string } }> { return request("/api/v1/user-preferences"); },
+  getUserPreferences(): Promise<{ data: { timeZoneId: string } }> {
+    return request("/api/v1/user-preferences");
+  },
   updateTimeZone(timeZoneId: string): Promise<{ data: { timeZoneId: string } }> {
     return request("/api/v1/user-preferences/time-zone", { method: "PUT", body: JSON.stringify({ timeZoneId }) });
   },
@@ -331,7 +399,9 @@ export const mobileApi = {
   saveDailyTimelineDay(date: string, payload: SaveDailyTimelineDayPayload): Promise<{ data: DailyTimelineDayDto }> {
     return request(`/api/v1/daily-timeline/${date}`, { method: "PUT", body: JSON.stringify(payload) });
   },
-  getRecurringPlans(): Promise<{ data: RecurringPlanDto[] }> { return request("/api/v1/recurring-plans"); },
+  getRecurringPlans(): Promise<{ data: RecurringPlanDto[] }> {
+    return request("/api/v1/recurring-plans");
+  },
   createRecurringPlan(payload: CreateRecurringPlanPayload): Promise<unknown> {
     return request("/api/v1/recurring-plans", { method: "POST", body: JSON.stringify(payload) });
   },

@@ -27,7 +27,11 @@ export function statusLabel(status: number): string {
 }
 
 export function useLibrarySummary(enabled = true) {
-  return useQuery({ queryKey: libraryKeys.summary, queryFn: async () => (await mobileApi.getLibrarySummary()).data, enabled });
+  return useQuery({
+    queryKey: libraryKeys.summary,
+    queryFn: async () => (await mobileApi.getLibrarySummary()).data,
+    enabled,
+  });
 }
 
 export function useRecordReading() {
@@ -71,7 +75,10 @@ const DAY_MS = 86_400_000;
  * Son 14 günlük okuma hızı (sayfa/gün) ve kalan sayfa için tahmini gün. Hız, o dönemdeki ilk kayıttan bugüne
  * geçen takvim günlerine bölünür; okunmayan günler de hesaba girer, tahmin iyimser kalmaz. Kayıt yoksa `null`.
  */
-export function estimateFinish(book: BookDetailDto, now = new Date()): { pagesPerDay: number; daysLeft: number } | null {
+export function estimateFinish(
+  book: BookDetailDto,
+  now = new Date()
+): { pagesPerDay: number; daysLeft: number } | null {
   const since = now.getTime() - 14 * DAY_MS;
   const recent = book.readingSessions.filter(session => new Date(session.createdAt).getTime() >= since);
   const pages = recent.reduce((sum, session) => sum + (session.pagesRead ?? 0), 0);

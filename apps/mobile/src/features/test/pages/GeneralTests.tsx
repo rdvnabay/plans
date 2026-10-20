@@ -61,7 +61,12 @@ function WeeklyReview() {
           ))}
         </View>
       ) : step === 1 ? (
-        <TextField label="Bu haftanın kazanımı" value={note} onChangeText={setNote} placeholder="ör. Türev konusunu bitirdim" />
+        <TextField
+          label="Bu haftanın kazanımı"
+          value={note}
+          onChangeText={setNote}
+          placeholder="ör. Türev konusunu bitirdim"
+        />
       ) : (
         <View style={styles.chips}>
           {moduleCatalog.map(entry => {
@@ -72,7 +77,11 @@ function WeeklyReview() {
                 label={entry.title}
                 icon={entry.icon}
                 selected={selected}
-                onPress={() => setFocus(previous => (selected ? previous.filter(key => key !== entry.key) : [...previous, entry.key].slice(-2)))}
+                onPress={() =>
+                  setFocus(previous =>
+                    selected ? previous.filter(key => key !== entry.key) : [...previous, entry.key].slice(-2)
+                  )
+                }
               />
             );
           })}
@@ -86,7 +95,10 @@ function WeeklyReview() {
           </View>
         ) : null}
         <View style={styles.flex}>
-          <Button label={step === 2 ? "Haftayı başlat" : "İleri"} onPress={() => setStep(value => (value === 2 ? 0 : value + 1))} />
+          <Button
+            label={step === 2 ? "Haftayı başlat" : "İleri"}
+            onPress={() => setStep(value => (value === 2 ? 0 : value + 1))}
+          />
         </View>
       </View>
     </FeatureCard>
@@ -140,7 +152,12 @@ function TimeAllocation() {
         return (
           <View key={row.key} style={styles.allocationRow}>
             <View style={styles.flex}>
-              <BarRow label={entry?.title ?? row.key} value={hours(row.minutes)} ratio={row.minutes / max} color={entry?.color} />
+              <BarRow
+                label={entry?.title ?? row.key}
+                value={hours(row.minutes)}
+                ratio={row.minutes / max}
+                color={entry?.color}
+              />
             </View>
             <Text style={[styles.change, change >= 0 ? styles.up : styles.down]}>
               {change >= 0 ? "▲" : "▼"} %{Math.abs(change)}
@@ -198,7 +215,11 @@ function GoalTree() {
               </View>
               <Text style={styles.goalTitle}>{goal.title}</Text>
               <Text style={styles.goalPercent}>%{Math.round(progress * 100)}</Text>
-              <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color={mobileTheme.colors.textMuted} />
+              <Ionicons
+                name={expanded ? "chevron-up" : "chevron-down"}
+                size={18}
+                color={mobileTheme.colors.textMuted}
+              />
             </Pressable>
             {expanded
               ? goal.results.map(result => (
@@ -206,7 +227,11 @@ function GoalTree() {
                     <View style={styles.branch} />
                     <View style={styles.flex}>
                       <Text style={styles.resultLabel}>{result.label}</Text>
-                      <ProgressBar value={result.progress} color={entry?.color} label={`${result.label}, yüzde ${Math.round(result.progress * 100)}`} />
+                      <ProgressBar
+                        value={result.progress}
+                        color={entry?.color}
+                        label={`${result.label}, yüzde ${Math.round(result.progress * 100)}`}
+                      />
                     </View>
                   </View>
                 ))
@@ -247,7 +272,9 @@ function Reminders() {
             <Switch
               accessibilityLabel={item.label}
               value={on}
-              onValueChange={value => setEnabled(previous => (value ? [...previous, item.key] : previous.filter(key => key !== item.key)))}
+              onValueChange={value =>
+                setEnabled(previous => (value ? [...previous, item.key] : previous.filter(key => key !== item.key)))
+              }
               trackColor={{ true: mobileTheme.colors.primary, false: mobileTheme.colors.border }}
               thumbColor={mobileTheme.colors.surface}
             />

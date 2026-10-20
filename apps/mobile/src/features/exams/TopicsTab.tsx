@@ -57,7 +57,12 @@ export function TopicsTab({ examType, onStudy }: TopicsTabProps) {
                 returnKeyType="search"
               />
               {query ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="Aramayı temizle" hitSlop={12} onPress={() => setQuery("")}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Aramayı temizle"
+                  hitSlop={12}
+                  onPress={() => setQuery("")}
+                >
                   <Ionicons name="close-circle" size={20} color={mobileTheme.colors.textMuted} />
                 </Pressable>
               ) : null}
@@ -108,7 +113,17 @@ function subjectStats(subject: ExamSubject, progress: ProgressMap) {
   return { studied, total: subject.topics.length, questions, net, accuracy: accuracyOf(correct, incorrect) };
 }
 
-function SubjectCard({ subject, progress, selected, onPress }: { subject: ExamSubject; progress: ProgressMap; selected: boolean; onPress: () => void }) {
+function SubjectCard({
+  subject,
+  progress,
+  selected,
+  onPress,
+}: {
+  subject: ExamSubject;
+  progress: ProgressMap;
+  selected: boolean;
+  onPress: () => void;
+}) {
   const stats = subjectStats(subject, progress);
   const coverage = stats.total > 0 ? stats.studied / stats.total : 0;
   return (
@@ -178,7 +193,17 @@ function SubjectTopics({ subject, progress, onStudy }: SubjectTopicsProps) {
   );
 }
 
-function SearchResults({ subjects, search, progress, onStudy }: { subjects: ExamSubject[]; search: string; progress: ProgressMap; onStudy: (topic: TopicTarget) => void }) {
+function SearchResults({
+  subjects,
+  search,
+  progress,
+  onStudy,
+}: {
+  subjects: ExamSubject[];
+  search: string;
+  progress: ProgressMap;
+  onStudy: (topic: TopicTarget) => void;
+}) {
   const matches = subjects.flatMap(subject =>
     subject.topics
       .filter(topic => topic.name.toLocaleLowerCase("tr-TR").includes(search))
@@ -201,7 +226,13 @@ function SearchResults({ subjects, search, progress, onStudy }: { subjects: Exam
   );
 }
 
-type TopicRowProps = { name: string; caption?: string; status: TopicStatus; progress?: ExamProgressDto; onPress: () => void };
+type TopicRowProps = {
+  name: string;
+  caption?: string;
+  status: TopicStatus;
+  progress?: ExamProgressDto;
+  onPress: () => void;
+};
 
 function TopicRow({ name, caption, status, progress, onPress }: TopicRowProps) {
   const detail =
@@ -221,9 +252,7 @@ function TopicRow({ name, caption, status, progress, onPress }: TopicRowProps) {
       <View style={[styles.statusDot, { backgroundColor: topicStatusColor[status] }]} />
       <View style={styles.topicCopy}>
         <Text style={styles.topicName}>{name}</Text>
-        <Text style={styles.muted}>
-          {[caption, TOPIC_STATUS_LABELS[status], detail].filter(Boolean).join(" · ")}
-        </Text>
+        <Text style={styles.muted}>{[caption, TOPIC_STATUS_LABELS[status], detail].filter(Boolean).join(" · ")}</Text>
       </View>
       <Ionicons name="add-circle" size={28} color={mobileTheme.colors.primary} />
     </Pressable>

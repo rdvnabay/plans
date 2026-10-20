@@ -37,9 +37,18 @@ describe("TopicLogForm", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Kaydet" }));
 
-    await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ id: "s1" }, false, expect.objectContaining({ minutes: 30 })));
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith({ id: "s1" }, false, expect.objectContaining({ minutes: 30 }))
+    );
     const payload = (mobileApi.createExamSession as jest.Mock).mock.calls[0][0];
-    expect(payload).toMatchObject({ subjectId: "mat_temel", durationMinutes: 30, correctCount: 36, incorrectCount: 4, emptyCount: 1, totalCount: 41 });
+    expect(payload).toMatchObject({
+      subjectId: "mat_temel",
+      durationMinutes: 30,
+      correctCount: 36,
+      incorrectCount: 4,
+      emptyCount: 1,
+      totalCount: 41,
+    });
     expect(payload.sessionDate).toBeUndefined();
   });
 

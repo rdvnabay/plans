@@ -25,8 +25,8 @@
 | Hata izleme | **Sentry** (`@sentry/react-native`, Expo config plugin, EAS secret `SENTRY_AUTH_TOKEN`) + Sentry User Feedback | Planlı (S1) | Source map + native crash; beta geri bildirimi için ekran görüntülü form. Alternatif: EAS Observe (değerlendirme S6). |
 | Ürün analitiği | Kendi API'mize **asgari, anonim olay seti** (ör. `plan_created`, `day_closed`, `focus_completed`) — açık rıza ile | Planlı (S5) | KVKK: kişisel içerik (görev metni) asla gönderilmez; 3. taraf analitik SDK'sı yok. |
 | Test | **Jest (`jest-expo`) + React Native Testing Library** (bileşen/hook), **Vitest** (`packages/shared` saf mantık), **Maestro** (Android E2E akışları) | Jest+RNTL kuruldu (S0), Maestro S2 | Kritik akışlar: giriş, hızlı ekle, blok tamamla, gün kapanışı. |
-| Lint / format | **ESLint 9 flat config (`eslint-config-expo`)** + Prettier (mobil yapılandırması) | Kuruldu (S0) | Kök Prettier eklenti sorunu ayrı iş (bkz. 07 §8). |
-| CI | GitHub Actions: `pnpm lint`, `type-check`, `test` (turbo, mobil dahil); **EAS Build** manuel/etiketli iş akışı | Kuruldu (S0) | `.github/workflows/mobile-eas.yml` (workflow_dispatch). |
+| Lint / format | **ESLint 9 flat config (`eslint-config-expo`)** + Prettier (kökte tek yapılandırma) | Kuruldu (S0) | `pre-commit` hook'u lint-staged ile ikisini staged dosyalara uygular (bkz. 07 §3). |
+| CI | GitHub Actions `mobile.yml`: `pnpm format:check`, turbo ile `lint`, `type-check`, `test` (API ayrı `api.yml`'de); **EAS Build** manuel/etiketli iş akışı | Kuruldu (S0) | `.github/workflows/mobile-eas.yml` (workflow_dispatch). |
 | CD | **EAS Build** profilleri: `development` (dev client APK), `preview` (internal APK, kanal `preview`), `production` (AAB, kanal `production`); **EAS Update** ile OTA; **EAS Submit** → Play kapalı test | `eas.json` eklendi (S0); `eas init` S1 | Native değişiklik → yeni build; JS değişikliği → OTA. `runtimeVersion` politikası: `fingerprint`. |
 | Ortam yapılandırması | `EXPO_PUBLIC_API_BASE_URL` build profiline göre (`eas.json` `env`); sırlar EAS environment variables'da | S1 | Repoya sır girmez; `.env` yalnız yerel. |
 

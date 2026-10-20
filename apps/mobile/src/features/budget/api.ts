@@ -40,6 +40,9 @@ export function formatMoney(value: number): string {
 
 /** "1.250,5" veya "1250.5" → 1250.5; geçersizse NaN. */
 export function parseAmount(text: string): number {
-  const normalized = text.replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  const normalized = text
+    .replace(/\s/g, "")
+    .replace(/\.(?=\d{3}(\D|$))/g, "")
+    .replace(",", ".");
   return normalized ? Number(normalized) : Number.NaN;
 }

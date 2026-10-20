@@ -20,7 +20,11 @@ export function ThemePicker() {
   return (
     <View style={styles.container}>
       <SegmentedControl options={modes} value={mode} onChange={setMode} />
-      {mode === "system" ? <Text style={styles.hint}>Telefonun açık/koyu ayarını izler; şu an {resolvedMode === "dark" ? "koyu" : "açık"}.</Text> : null}
+      {mode === "system" ? (
+        <Text style={styles.hint}>
+          Telefonun açık/koyu ayarını izler; şu an {resolvedMode === "dark" ? "koyu" : "açık"}.
+        </Text>
+      ) : null}
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Renk teması">
         {THEME_IDS.map(id => {
           const theme = nativeThemes[id];
@@ -53,7 +57,11 @@ export function ThemePicker() {
 /** Temanın küçük ekran önizlemesi: zemin, kart, birincil düğme, vurgu ve metin çizgileri. */
 function Preview({ colors }: { colors: NativeColorScheme }) {
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.preview, { backgroundColor: colors.background, borderColor: colors.border }]}>
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.preview, { backgroundColor: colors.background, borderColor: colors.border }]}
+    >
       <View style={[styles.previewCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={[styles.previewLine, { backgroundColor: colors.text, width: "70%" }]} />
         <View style={[styles.previewLine, { backgroundColor: colors.textMuted, width: "45%" }]} />

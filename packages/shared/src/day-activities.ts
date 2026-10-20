@@ -60,12 +60,18 @@ export function summarizeDayActivities(activities: readonly DayActivity[]): DayA
   return {
     items,
     totalMinutes: [...totals.values()].reduce((sum, total) => sum + total.minutes, 0),
-    byModule: [...totals.values()].sort((first, second) => second.minutes - first.minutes || second.count - first.count),
+    byModule: [...totals.values()].sort(
+      (first, second) => second.minutes - first.minutes || second.count - first.count
+    ),
   };
 }
 
 /** "12 D · 3 Y · 1 B"; soru sayısı yoksa boş. */
-export function describeQuestionResult(correct?: number | null, incorrect?: number | null, empty?: number | null): string {
+export function describeQuestionResult(
+  correct?: number | null,
+  incorrect?: number | null,
+  empty?: number | null
+): string {
   if (correct == null && incorrect == null) return "";
   const parts = [`${correct ?? 0} D`, `${incorrect ?? 0} Y`];
   if (empty) parts.push(`${empty} B`);

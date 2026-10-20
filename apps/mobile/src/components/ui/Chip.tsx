@@ -50,7 +50,11 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <Text textBreakStrategy="simple" numberOfLines={1} style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+            <Text
+              textBreakStrategy="simple"
+              numberOfLines={1}
+              style={[styles.segmentText, selected && styles.segmentTextSelected]}
+            >
               {option.label}
             </Text>
           </Pressable>

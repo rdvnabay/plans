@@ -1,6 +1,6 @@
-﻿# PersonalHub – Mühendislik & Kod Kalitesi Standartları (Architecture & Standards)
+# PersonalHub – Mühendislik & Kod Kalitesi Standartları (Architecture & Standards)
 
-Bu doküman, PersonalHub monorepo projesindeki tüm geliştirme süreçlerinde uyulması zorunlu olan mimari prensipleri, tasarım desenlerini ve kodlama kurallarını tanımlar.
+Bu doküman, PersonalHub monorepo'sundaki TypeScript kodu (`apps/mobile`, `packages/*`) için uyulması zorunlu mimari prensipleri, tasarım desenlerini ve kodlama kurallarını tanımlar. Backend (.NET, `apps/api`) kuralları: `docs/backend-architecture.md`, `docs/backend-module-standard.md` ve `docs/rules/dotnet10-backend-refactor-kural-seti.md`. Mobile'a özgü kurallar: `apps/mobile/CLAUDE.md`, `docs/mobile/06-ui-ux-tasarim-kurallari.md` ve `docs/mobile/07-gelistirme-sureci.md`.
 
 ---
 
@@ -21,7 +21,7 @@ Bu doküman, PersonalHub monorepo projesindeki tüm geliştirme süreçlerinde u
   * Üst seviye modüller alt seviye uygulamalara doğrudan bağımlı olamaz; arayüzler (interfaces/types) üzerinden haberleşir.
 
 ### 1.2 DRY (Don't Repeat Yourself) & KISS (Keep It Simple, Stupid)
-* **DRY:** İş mantığı, matematiksel skorlamalar (mastery score, SM-2 vb.) ve doğrulama şemaları asla frontend ve backend'de ayrı ayrı yazılmaz. Tek adres: `packages/shared`.
+* **DRY:** İstemci tarafındaki iş mantığı, matematiksel skorlamalar (mastery score, SM-2 vb.) ve doğrulama şemaları mobil ekranlarda tekrar yazılmaz. Tek adres: `packages/shared`. Backend .NET olduğu için bu paketi kullanamaz; sunucunun doğrulaması ve kuralları API'de kalır, istemcideki doğrulama yalnızca kullanıcı deneyimi içindir.
 * **KISS:** İhtiyaç duyulmayan erken optimizasyonlardan ve karmaşık soyutlamalardan kaçınılır.
 
 ---
@@ -38,7 +38,6 @@ Bu doküman, PersonalHub monorepo projesindeki tüm geliştirme süreçlerinde u
 | **Sabitler (Constants)** | `UPPER_SNAKE_CASE` | `MAX_SESSION_DURATION`, `MODULE_COLORS` |
 | **Tipler & Arayüzler** | `PascalCase` | `StudySession`, `SubjectProgress` |
 | **Zod Şemaları** | `PascalCase` (`Schema` son ekiyle) | `StudySessionSchema`, `BookInputSchema` |
-| **Veritabanı Modelleri** | `PascalCase` (Prisma) | `StudySession`, `Goal` |
 
 > ❌ **Yasak:** `data1`, `temp`, `val`, `fn`, `obj` gibi belirsiz kısaltmalar kesinlikle kullanılamaz.
 
@@ -73,9 +72,7 @@ Bu doküman, PersonalHub monorepo projesindeki tüm geliştirme süreçlerinde u
 
 ## 4. Git & Değişiklik Yönetimi Kuralları
 
-Conventional Commits standardı zorunludur:
-* `feat(exams): add live timer to exam study session`
+Commit kuralları tek yerde tanımlıdır: kök `AGENTS.md` ("Commit öncesi kurallar") ve `docs/rules/git-commit-ve-modul-kural-seti.md`. Scope değişen yoldan türetilir ve commitlint tarafından denetlenir. Örnekler:
+* `feat(mobile/exams): add live timer to exam study session`
 * `fix(shared): correct boundary check in mastery calculation`
 * `refactor(mobile): extract session card into shared component`
-* `test(shared): add unit tests for SM-2 algorithm`
-* `docs(arch): update engineering standards and solid guide`

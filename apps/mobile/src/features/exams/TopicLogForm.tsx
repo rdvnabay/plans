@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { addDaysToKey, formatAccuracy, formatDuration, formatTarget, isCalendarToday, logicalDayKey, type ExamKind, type StudySession } from "@personalhub/shared";
+import {
+  addDaysToKey,
+  formatAccuracy,
+  formatDuration,
+  formatTarget,
+  isCalendarToday,
+  logicalDayKey,
+  type ExamKind,
+  type StudySession,
+} from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CountRow } from "@/components/ui/CountRow";
@@ -143,7 +152,11 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
             </View>
             <View style={styles.chips}>
               <Chip label="Bugün" selected={dateKey === todayKey} onPress={() => setDateKey(todayKey)} />
-              <Chip label="Dün" selected={dateKey === addDaysToKey(todayKey, -1)} onPress={() => setDateKey(addDaysToKey(todayKey, -1))} />
+              <Chip
+                label="Dün"
+                selected={dateKey === addDaysToKey(todayKey, -1)}
+                onPress={() => setDateKey(addDaysToKey(todayKey, -1))}
+              />
             </View>
           </View>
         ) : null}
@@ -162,7 +175,12 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
             </View>
             <View style={styles.chips}>
               {DURATION_PRESETS.map(preset => (
-                <Chip key={preset} label={formatDuration(preset)} selected={preset === minutes} onPress={() => setMinutes(preset)} />
+                <Chip
+                  key={preset}
+                  label={formatDuration(preset)}
+                  selected={preset === minutes}
+                  onPress={() => setMinutes(preset)}
+                />
               ))}
             </View>
           </View>
@@ -171,8 +189,20 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
         {expanded === "questions" ? (
           <View style={styles.editor}>
             <Text style={styles.hint}>Sayıya dokunup doğrudan yazabilirsin.</Text>
-            <CountRow label="Doğru" value={correct} onChange={setCorrect} accent={mobileTheme.colors.success} max={QUESTION_MAX} />
-            <CountRow label="Yanlış" value={incorrect} onChange={setIncorrect} accent={mobileTheme.colors.danger} max={QUESTION_MAX} />
+            <CountRow
+              label="Doğru"
+              value={correct}
+              onChange={setCorrect}
+              accent={mobileTheme.colors.success}
+              max={QUESTION_MAX}
+            />
+            <CountRow
+              label="Yanlış"
+              value={incorrect}
+              onChange={setIncorrect}
+              accent={mobileTheme.colors.danger}
+              max={QUESTION_MAX}
+            />
             <CountRow label="Boş" value={empty} onChange={setEmpty} max={QUESTION_MAX} />
             {total ? (
               <View style={styles.summary} accessible accessibilityLiveRegion="polite">
@@ -221,8 +251,19 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
 
       <StatusMessage status={status} />
       <View style={styles.actions}>
-        <Button label="Kaydet" loading={create.isPending && !savingAgain} disabled={create.isPending} onPress={() => save(false)} />
-        <Button label="Kaydet ve yeni ekle" variant="secondary" loading={create.isPending && savingAgain} disabled={create.isPending} onPress={() => save(true)} />
+        <Button
+          label="Kaydet"
+          loading={create.isPending && !savingAgain}
+          disabled={create.isPending}
+          onPress={() => save(false)}
+        />
+        <Button
+          label="Kaydet ve yeni ekle"
+          variant="secondary"
+          loading={create.isPending && savingAgain}
+          disabled={create.isPending}
+          onPress={() => save(true)}
+        />
       </View>
     </View>
   );

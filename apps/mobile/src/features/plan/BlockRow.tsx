@@ -29,7 +29,15 @@ type BlockRowProps = {
 };
 
 /** Plan satırı: solda tek dokunuşla tamamla, ortaya dokununca düzenle, sağdaki çöp kutusuyla onaylı sil. */
-export function BlockRow({ block, isCurrent = false, status, progress, onToggleDone, onPress, onDelete }: BlockRowProps) {
+export function BlockRow({
+  block,
+  isCurrent = false,
+  status,
+  progress,
+  onToggleDone,
+  onPress,
+  onDelete,
+}: BlockRowProps) {
   const [confirming, setConfirming] = useState(false);
   const done = block.done === true;
   // Kayıtla karşılanan plan tamamlanmış görünür; elle geri alınamaz (kaydı silmek gerekir).
@@ -152,7 +160,12 @@ const styles = themedStyles(() => ({
   titleMuted: { color: mobileTheme.colors.textMuted },
   titleDone: { textDecorationLine: "line-through" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  meta: { flexShrink: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
+  meta: {
+    flexShrink: 1,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
   badge: {
     paddingHorizontal: 10,
     paddingVertical: 4,

@@ -21,8 +21,8 @@ services:
 
   api:
     build:
-      context: .
-      dockerfile: apps/api/PersonalHub.Api/Dockerfile
+      context: apps/api
+      dockerfile: PersonalHub.Api/Dockerfile
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Development

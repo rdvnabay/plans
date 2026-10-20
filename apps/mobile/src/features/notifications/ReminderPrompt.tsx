@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { leadLabel, useEnableNotifications, useNotificationPermission } from "@/features/notifications/notificationPermission";
-import { useNotificationPreferences, useUpdateNotificationPreferences } from "@/features/notifications/notificationPreferences";
+import {
+  leadLabel,
+  useEnableNotifications,
+  useNotificationPermission,
+} from "@/features/notifications/notificationPermission";
+import {
+  useNotificationPreferences,
+  useUpdateNotificationPreferences,
+} from "@/features/notifications/notificationPreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
@@ -16,7 +23,8 @@ export function ReminderPrompt({ hasTimedPlan }: { hasTimedPlan: boolean }) {
   const enable = useEnableNotifications();
   const [asking, setAsking] = useState(false);
 
-  if (!hasTimedPlan || !preferences || preferences.enabled || preferences.promptDismissed || permission === "blocked") return null;
+  if (!hasTimedPlan || !preferences || preferences.enabled || preferences.promptDismissed || permission === "blocked")
+    return null;
 
   const accept = async () => {
     setAsking(true);
@@ -34,13 +42,23 @@ export function ReminderPrompt({ hasTimedPlan }: { hasTimedPlan: boolean }) {
       <View style={styles.copy}>
         <Text style={styles.title}>Plan başlarken hatırlatayım mı?</Text>
         <Text style={styles.body}>
-          Saatli planlarında {leadLabel(preferences.planLead).toLocaleLowerCase("tr-TR")} kısa bir bildirim. Sessiz saatlerde gelmez.
+          Saatli planlarında {leadLabel(preferences.planLead).toLocaleLowerCase("tr-TR")} kısa bir bildirim. Sessiz
+          saatlerde gelmez.
         </Text>
         <View style={styles.actions}>
-          <Pressable accessibilityRole="button" disabled={asking} onPress={() => void accept()} style={[styles.primary, asking && styles.disabled]}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={asking}
+            onPress={() => void accept()}
+            style={[styles.primary, asking && styles.disabled]}
+          >
             <Text style={styles.primaryText}>Hatırlat</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => update.mutate({ ...preferences, promptDismissed: true })} style={styles.secondary}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => update.mutate({ ...preferences, promptDismissed: true })}
+            style={styles.secondary}
+          >
             <Text style={styles.secondaryText}>Şimdi değil</Text>
           </Pressable>
         </View>

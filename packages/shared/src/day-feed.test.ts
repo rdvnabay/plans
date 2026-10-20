@@ -5,7 +5,12 @@ import type { PlanBlock } from "./day-plan";
 
 const at = (hour: number, minute = 0) => new Date(2026, 9, 17, hour, minute).toISOString();
 
-const activity = (id: string, module: DayActivity["module"], hour: number, extra: Partial<DayActivity> = {}): DayActivity => ({
+const activity = (
+  id: string,
+  module: DayActivity["module"],
+  hour: number,
+  extra: Partial<DayActivity> = {}
+): DayActivity => ({
   id,
   module,
   title: id,
@@ -61,7 +66,11 @@ describe("buildDayFeed", () => {
   });
 
   it("hedefe ulaşmayan kayıt kısmi ilerleme, birden çok kayıt toplanarak tamamlanma verir", () => {
-    const partial = buildDayFeed([readPlan], [activity("r1", "library", 10, { refId: "b1", amount: { unit: "pages", value: 12 } })], 14 * 60);
+    const partial = buildDayFeed(
+      [readPlan],
+      [activity("r1", "library", 10, { refId: "b1", amount: { unit: "pages", value: 12 } })],
+      14 * 60
+    );
     expect(partial.anytime[0]).toMatchObject({ status: "partial", progress: { value: 12 } });
 
     const full = buildDayFeed(
@@ -77,15 +86,27 @@ describe("buildDayFeed", () => {
   });
 
   it("farklı kitabın kaydı planı karşılamaz", () => {
-    const feed = buildDayFeed([readPlan], [activity("other", "library", 10, { refId: "b2", amount: { unit: "pages", value: 30 } })], 12 * 60);
+    const feed = buildDayFeed(
+      [readPlan],
+      [activity("other", "library", 10, { refId: "b2", amount: { unit: "pages", value: 30 } })],
+      12 * 60
+    );
     expect(feed.anytime[0]!.status).toBe("pending");
     expect(feed.summary.extras).toBe(1);
   });
 
   it("hedefsiz saatli planı sürenin %80'i karşılar", () => {
-    const short = buildDayFeed([runPlan], [activity("r", "sports", 18, { refId: "Koşu", durationMinutes: 30 })], 19 * 60);
+    const short = buildDayFeed(
+      [runPlan],
+      [activity("r", "sports", 18, { refId: "Koşu", durationMinutes: 30 })],
+      19 * 60
+    );
     expect(short.timeline[0]).toMatchObject({ status: "partial" });
-    const enough = buildDayFeed([runPlan], [activity("r", "sports", 18, { refId: "Koşu", durationMinutes: 36 })], 19 * 60);
+    const enough = buildDayFeed(
+      [runPlan],
+      [activity("r", "sports", 18, { refId: "Koşu", durationMinutes: 36 })],
+      19 * 60
+    );
     expect(enough.timeline[0]).toMatchObject({ status: "fulfilled" });
   });
 
@@ -93,10 +114,18 @@ describe("buildDayFeed", () => {
     const morning: PlanBlock = { ...mathPlan, id: "m1", link: { ...mathPlan.link!, refId: "subject-physics" } };
     const evening: PlanBlock = { ...mathPlan, id: "m2", start: "20:00", end: "21:00" };
     const exact = buildDayFeed([morning, evening], [activity("e", "exams", 9, { refId: "subject-math" })], 22 * 60);
-    expect(exact.timeline.find(item => item.kind === "plan" && item.block.id === "m2")).toMatchObject({ activities: [{ id: "e" }] });
+    expect(exact.timeline.find(item => item.kind === "plan" && item.block.id === "m2")).toMatchObject({
+      activities: [{ id: "e" }],
+    });
 
     const first = { ...mathPlan, id: "a", target: { unit: "questions" as const, value: 10 } };
-    const second = { ...mathPlan, id: "b", start: "12:00", end: "13:00", target: { unit: "questions" as const, value: 10 } };
+    const second = {
+      ...mathPlan,
+      id: "b",
+      start: "12:00",
+      end: "13:00",
+      target: { unit: "questions" as const, value: 10 },
+    };
     const feed = buildDayFeed(
       [first, second],
       [

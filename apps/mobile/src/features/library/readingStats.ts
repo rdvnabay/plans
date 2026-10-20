@@ -30,7 +30,7 @@ export function weeklyReading(books: readonly BookDetailDto[], todayKey: string)
   return { ...result, days: days.size };
 }
 
-export type ReadingWeek ={ start: string; end: string; pages: number };
+export type ReadingWeek = { start: string; end: string; pages: number };
 
 /** Bugünle biten ardışık 7 günlük dönemler (en yeni başta); "Son 7 gün" ile aynı hesap. */
 export function rollingWeeks(books: readonly BookDetailDto[], todayKey: string, count: number): ReadingWeek[] {
@@ -53,12 +53,16 @@ export function describeWeekChange({ pages, previousPages }: WeeklyReading): str
   if (previousPages === 0) return "Önceki hafta kayıt yoktu; güzel bir başlangıç.";
   const diff = pages - previousPages;
   if (diff === 0) return "Önceki haftayla aynı tempodasın.";
-  return diff > 0 ? `Önceki haftadan ${diff} sayfa fazla.` : `Önceki haftadan ${-diff} sayfa az; kısa bir okumayla yakalayabilirsin.`;
+  return diff > 0
+    ? `Önceki haftadan ${diff} sayfa fazla.`
+    : `Önceki haftadan ${-diff} sayfa az; kısa bir okumayla yakalayabilirsin.`;
 }
 
 /** Bu yıl içinde bitirilen kitap sayısı (okuma döngüsünün bitiş tarihine göre). */
 export function finishedInYear(books: readonly BookDetailDto[], year: number): number {
   return books.filter(
-    book => book.status === BOOK_STATUS.done && book.readingCycles.some(cycle => cycle.completedAt && new Date(cycle.completedAt).getFullYear() === year)
+    book =>
+      book.status === BOOK_STATUS.done &&
+      book.readingCycles.some(cycle => cycle.completedAt && new Date(cycle.completedAt).getFullYear() === year)
   ).length;
 }

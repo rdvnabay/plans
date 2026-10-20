@@ -52,7 +52,7 @@ export function QuickAddProvider({ children }: PropsWithChildren) {
       setSession(value => value + 1);
       setVisible(true);
     },
-    [changeMode],
+    [changeMode]
   );
   const close = useCallback(() => setVisible(false), []);
   const finish = useCallback((message: string) => {
@@ -68,7 +68,11 @@ export function QuickAddProvider({ children }: PropsWithChildren) {
       <Sheet visible={visible} title={mode === "log" ? "Kayıt ekle" : "Plan ekle"} onClose={close}>
         <View style={styles.section}>
           <SegmentedControl options={MODE_OPTIONS} value={mode} onChange={changeMode} />
-          {mode === "log" ? <LogQuickAdd key={`log-${session}`} onDone={finish} /> : <PlanQuickAdd key={`plan-${session}`} onDone={finish} />}
+          {mode === "log" ? (
+            <LogQuickAdd key={`log-${session}`} onDone={finish} />
+          ) : (
+            <PlanQuickAdd key={`plan-${session}`} onDone={finish} />
+          )}
         </View>
       </Sheet>
       <UndoToast toast={toast} onDismiss={() => setToast(null)} />

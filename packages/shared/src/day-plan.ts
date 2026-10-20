@@ -279,11 +279,18 @@ export function normalizeTarget(value: unknown): PlanTarget | undefined {
 export function normalizeRituals(value: unknown): DayRituals | undefined {
   if (!value || typeof value !== "object") return undefined;
   const record = value as Record<string, unknown>;
-  const instant = (field: unknown) => (typeof field === "string" && !Number.isNaN(Date.parse(field)) ? field : undefined);
+  const instant = (field: unknown) =>
+    typeof field === "string" && !Number.isNaN(Date.parse(field)) ? field : undefined;
   const startedAt = instant(record.startedAt);
   const closedAt = instant(record.closedAt);
-  const mood = typeof record.mood === "number" && Number.isInteger(record.mood) && record.mood >= 1 && record.mood <= 5 ? record.mood : undefined;
-  const note = typeof record.note === "string" && record.note.trim() ? record.note.trim().slice(0, MAX_DAY_NOTE_LENGTH) : undefined;
+  const mood =
+    typeof record.mood === "number" && Number.isInteger(record.mood) && record.mood >= 1 && record.mood <= 5
+      ? record.mood
+      : undefined;
+  const note =
+    typeof record.note === "string" && record.note.trim()
+      ? record.note.trim().slice(0, MAX_DAY_NOTE_LENGTH)
+      : undefined;
   const rituals: DayRituals = {
     ...(startedAt ? { startedAt } : {}),
     ...(closedAt ? { closedAt } : {}),

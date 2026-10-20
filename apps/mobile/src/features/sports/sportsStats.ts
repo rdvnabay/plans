@@ -68,12 +68,16 @@ export function dayTotalsByBranch(sessions: readonly SportSessionDto[], dateKey:
       count: (current?.count ?? 0) + 1,
       minutes: (current?.minutes ?? 0) + session.durationMinutes,
       distanceKm: Math.round(((current?.distanceKm ?? 0) + (session.distanceKm ?? 0)) * 100) / 100,
-      last: isLatest ? { branch: session.branch, durationMinutes: session.durationMinutes, distanceKm: session.distanceKm } : current!.last,
+      last: isLatest
+        ? { branch: session.branch, durationMinutes: session.durationMinutes, distanceKm: session.distanceKm }
+        : current!.last,
       lastSession: isLatest ? session : current!.lastSession,
       latest: isLatest ? session.sessionDate : current!.latest,
     });
   }
-  return [...totals.values()].sort((a, b) => b.latest.localeCompare(a.latest)).map(({ latest: _latest, ...item }) => item);
+  return [...totals.values()]
+    .sort((a, b) => b.latest.localeCompare(a.latest))
+    .map(({ latest: _latest, ...item }) => item);
 }
 
 /** Tarihin içinde bulunduğu haftanın Pazartesi'si. */
@@ -81,14 +85,28 @@ export function weekStartOf(dateKey: string): string {
   return addDaysToKey(dateKey, -((fromDateKey(dateKey).getDay() + 6) % 7));
 }
 
-export type SportsWeekDay = { key: string; label: string; minutes: number; sessions: SportSessionDto[]; isFuture: boolean };
+export type SportsWeekDay = {
+  key: string;
+  label: string;
+  minutes: number;
+  sessions: SportSessionDto[];
+  isFuture: boolean;
+};
 
 /** Pazartesi'den başlayan bir haftanın 7 günü ve o günlerin antrenmanları. */
 export function sportsWeek(weekStart: string, sessions: readonly SportSessionDto[], todayKey: string): SportsWeekDay[] {
   return WEEKDAYS.map((label, index) => {
     const key = addDaysToKey(weekStart, index);
-    const daySessions = sessions.filter(session => dayKeyOf(session.sessionDate) === key).sort((a, b) => b.sessionDate.localeCompare(a.sessionDate));
-    return { key, label, minutes: daySessions.reduce((sum, item) => sum + item.durationMinutes, 0), sessions: daySessions, isFuture: key > todayKey };
+    const daySessions = sessions
+      .filter(session => dayKeyOf(session.sessionDate) === key)
+      .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate));
+    return {
+      key,
+      label,
+      minutes: daySessions.reduce((sum, item) => sum + item.durationMinutes, 0),
+      sessions: daySessions,
+      isFuture: key > todayKey,
+    };
   });
 }
 
@@ -126,19 +144,36 @@ export type PlannedItem = { plan: SportPlan; status: PlannedStatus; session: Spo
  * O gün planlı antrenmanlar ve durumu: aynı branşta kayıt varsa "yapıldı"; yoksa geçmiş gün "yapılmadı",
  * bugün "bugün", gelecek gün "planlı".
  */
-export function plannedForDay(dateKey: string, plans: readonly SportPlan[], sessions: readonly SportSessionDto[], todayKey: string): PlannedItem[] {
+export function plannedForDay(
+  dateKey: string,
+  plans: readonly SportPlan[],
+  sessions: readonly SportSessionDto[],
+  todayKey: string
+): PlannedItem[] {
   const weekday = weekdayIndex(dateKey);
   return plans
     .filter(plan => plan.weekdays.includes(weekday))
     .map(plan => {
-      const session = sessions.find(item => item.branch === plan.branch && dayKeyOf(item.sessionDate) === dateKey) ?? null;
-      const status: PlannedStatus = session ? "done" : dateKey < todayKey ? "missed" : dateKey === todayKey ? "today" : "upcoming";
+      const session =
+        sessions.find(item => item.branch === plan.branch && dayKeyOf(item.sessionDate) === dateKey) ?? null;
+      const status: PlannedStatus = session
+        ? "done"
+        : dateKey < todayKey
+          ? "missed"
+          : dateKey === todayKey
+            ? "today"
+            : "upcoming";
       return { plan, status, session };
     });
 }
 
 /** Haftanın programa uyumu: bugüne kadar planlanan (`due`), yapılan (`done`) ve haftanın tamamındaki planlı (`total`). */
-export function planAdherence(weekStart: string, plans: readonly SportPlan[], sessions: readonly SportSessionDto[], todayKey: string) {
+export function planAdherence(
+  weekStart: string,
+  plans: readonly SportPlan[],
+  sessions: readonly SportSessionDto[],
+  todayKey: string
+) {
   let due = 0;
   let done = 0;
   let total = 0;

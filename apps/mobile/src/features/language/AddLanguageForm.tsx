@@ -39,7 +39,12 @@ export function AddLanguageForm({ existing, onAdded }: AddLanguageFormProps) {
               accessibilityLabel={`${item.name}${isAdded ? ", eklendi" : ""}`}
               disabled={isAdded}
               onPress={() => setCode(item.code)}
-              style={({ pressed }) => [styles.option, selected && styles.optionSelected, isAdded && styles.optionAdded, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.option,
+                selected && styles.optionSelected,
+                isAdded && styles.optionAdded,
+                pressed && styles.pressed,
+              ]}
             >
               <Text style={styles.flag}>{item.flag}</Text>
               <Text numberOfLines={1} style={[styles.name, selected && styles.nameSelected]}>
@@ -55,13 +60,20 @@ export function AddLanguageForm({ existing, onAdded }: AddLanguageFormProps) {
         <Text style={styles.label}>Seviyen</Text>
         <View style={styles.levels}>
           {LEVELS.map(item => (
-            <Chip key={item.value} label={item.label} selected={item.value === level} onPress={() => setLevel(item.value)} />
+            <Chip
+              key={item.value}
+              label={item.label}
+              selected={item.value === level}
+              onPress={() => setLevel(item.value)}
+            />
           ))}
         </View>
         {levelDetail ? <Text style={styles.detail}>{levelDetail}</Text> : null}
       </View>
 
-      {create.isError ? <StatusMessage status={{ tone: "error", text: getMutationError(create.error, "Dil eklenemedi.") }} /> : null}
+      {create.isError ? (
+        <StatusMessage status={{ tone: "error", text: getMutationError(create.error, "Dil eklenemedi.") }} />
+      ) : null}
       <Button
         label={language ? `${language.flag} ${language.name} ekle` : "Tüm diller eklendi"}
         disabled={!language}

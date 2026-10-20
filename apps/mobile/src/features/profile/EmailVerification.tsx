@@ -62,7 +62,13 @@ export function EmailVerification({ email }: { email: string | null }) {
         editable={!busy}
       />
       <Button label="Doğrula" onPress={submit} loading={confirm.isPending} disabled={busy} />
-      <Button label="Kodu yeniden gönder" variant="secondary" onPress={() => resend.mutate()} loading={resend.isPending} disabled={busy} />
+      <Button
+        label="Kodu yeniden gönder"
+        variant="secondary"
+        onPress={() => resend.mutate()}
+        loading={resend.isPending}
+        disabled={busy}
+      />
     </View>
   );
 }

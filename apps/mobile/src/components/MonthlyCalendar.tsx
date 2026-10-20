@@ -26,7 +26,14 @@ type MonthlyCalendarProps = {
 };
 
 /** Aylık takvim: kayıt olan günler noktalı; gün seçilince altındaki liste güncellenir. */
-export function MonthlyCalendar({ month, values, selectedDate, onSelect, onMonthChange, valueLabel = "kayıt" }: MonthlyCalendarProps) {
+export function MonthlyCalendar({
+  month,
+  values,
+  selectedDate,
+  onSelect,
+  onMonthChange,
+  valueLabel = "kayıt",
+}: MonthlyCalendarProps) {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstOffset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
@@ -36,9 +43,19 @@ export function MonthlyCalendar({ month, values, selectedDate, onSelect, onMonth
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <IconButton icon="chevron-back" label="Önceki ay" variant="plain" onPress={() => onMonthChange(shiftMonth(month, -1))} />
+        <IconButton
+          icon="chevron-back"
+          label="Önceki ay"
+          variant="plain"
+          onPress={() => onMonthChange(shiftMonth(month, -1))}
+        />
         <Text style={styles.month}>{month.toLocaleDateString("tr-TR", { month: "long", year: "numeric" })}</Text>
-        <IconButton icon="chevron-forward" label="Sonraki ay" variant="plain" onPress={() => onMonthChange(shiftMonth(month, 1))} />
+        <IconButton
+          icon="chevron-forward"
+          label="Sonraki ay"
+          variant="plain"
+          onPress={() => onMonthChange(shiftMonth(month, 1))}
+        />
       </View>
       <View style={styles.grid}>
         {weekdays.map(day => (
@@ -64,7 +81,9 @@ export function MonthlyCalendar({ month, values, selectedDate, onSelect, onMonth
               onPress={() => onSelect(key)}
               style={[styles.dayCell, isToday && !selected && styles.today, selected && styles.selectedDay]}
             >
-              <Text style={[styles.dayNumber, value > 0 && styles.activeText, selected && styles.selectedText]}>{day}</Text>
+              <Text style={[styles.dayNumber, value > 0 && styles.activeText, selected && styles.selectedText]}>
+                {day}
+              </Text>
               <View style={[styles.dot, value > 0 && styles.dotVisible, selected && value > 0 && styles.selectedDot]} />
             </Pressable>
           );

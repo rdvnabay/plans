@@ -15,7 +15,16 @@ type ListRowProps = {
   accessibilityHint?: string;
 };
 
-export function ListRow({ title, subtitle, icon, iconColor, iconTint, trailing, onPress, accessibilityHint }: ListRowProps) {
+export function ListRow({
+  title,
+  subtitle,
+  icon,
+  iconColor,
+  iconTint,
+  trailing,
+  onPress,
+  accessibilityHint,
+}: ListRowProps) {
   const content = (
     <>
       {icon ? (
@@ -33,7 +42,8 @@ export function ListRow({ title, subtitle, icon, iconColor, iconTint, trailing, 
           </Text>
         ) : null}
       </View>
-      {trailing ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} /> : null)}
+      {trailing ??
+        (onPress ? <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} /> : null)}
     </>
   );
 

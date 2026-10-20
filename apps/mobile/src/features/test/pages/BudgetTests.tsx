@@ -36,16 +36,27 @@ function CategoryLimits() {
     >
       {limits.map(item => {
         const ratio = item.spent / item.limit;
-        const color = ratio > 1 ? mobileTheme.colors.danger : ratio >= 0.8 ? mobileTheme.colors.warning : mobileTheme.colors.success;
+        const color =
+          ratio > 1
+            ? mobileTheme.colors.danger
+            : ratio >= 0.8
+              ? mobileTheme.colors.warning
+              : mobileTheme.colors.success;
         const left = item.limit - item.spent;
         return (
           <View key={item.label} style={styles.limit}>
             <View style={styles.limitHead}>
               <Ionicons name={item.icon} size={18} color={mobileTheme.colors.textSecondary} />
               <Text style={styles.limitLabel}>{item.label}</Text>
-              <Text style={[styles.limitLeft, { color }]}>{left >= 0 ? `${formatMoney(left)} kaldı` : `${formatMoney(-left)} aşıldı`}</Text>
+              <Text style={[styles.limitLeft, { color }]}>
+                {left >= 0 ? `${formatMoney(left)} kaldı` : `${formatMoney(-left)} aşıldı`}
+              </Text>
             </View>
-            <ProgressBar value={ratio} color={color} label={`${item.label}: ${formatMoney(item.spent)} / ${formatMoney(item.limit)}`} />
+            <ProgressBar
+              value={ratio}
+              color={color}
+              label={`${item.label}: ${formatMoney(item.spent)} / ${formatMoney(item.limit)}`}
+            />
           </View>
         );
       })}
@@ -77,12 +88,18 @@ function SafeToSpend() {
       <PreviewLabel>BU AY BİRİKİME AYIR</PreviewLabel>
       <View style={styles.chips}>
         {[0, 3000, 5000].map(value => (
-          <Chip key={value} label={value === 0 ? "Ayırma" : formatMoney(value)} selected={saving === value} onPress={() => setSaving(value)} />
+          <Chip
+            key={value}
+            label={value === 0 ? "Ayırma" : formatMoney(value)}
+            selected={saving === value}
+            onPress={() => setSaving(value)}
+          />
         ))}
       </View>
       <View style={styles.equation}>
         <Text style={styles.equationText}>
-          {formatMoney(INCOME)} gelir − {formatMoney(FIXED)} sabit − {formatMoney(SPENT)} harcanan − {formatMoney(saving)} birikim
+          {formatMoney(INCOME)} gelir − {formatMoney(FIXED)} sabit − {formatMoney(SPENT)} harcanan −{" "}
+          {formatMoney(saving)} birikim
         </Text>
       </View>
     </FeatureCard>
@@ -118,7 +135,9 @@ function Recurring() {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isPaid }}
             accessibilityLabel={`${bill.label}, her ayın ${bill.day}. günü, ${formatMoney(bill.amount)}`}
-            onPress={() => setPaid(previous => (isPaid ? previous.filter(label => label !== bill.label) : [...previous, bill.label]))}
+            onPress={() =>
+              setPaid(previous => (isPaid ? previous.filter(label => label !== bill.label) : [...previous, bill.label]))
+            }
             style={styles.bill}
           >
             <View style={styles.billDay}>
@@ -127,7 +146,11 @@ function Recurring() {
             <Ionicons name={bill.icon} size={20} color={mobileTheme.colors.textSecondary} />
             <Text style={[styles.billLabel, isPaid && styles.paid]}>{bill.label}</Text>
             <Text style={[styles.billAmount, isPaid && styles.paid]}>{formatMoney(bill.amount)}</Text>
-            <Ionicons name={isPaid ? "checkmark-circle" : "ellipse-outline"} size={22} color={isPaid ? mobileTheme.colors.success : mobileTheme.colors.textMuted} />
+            <Ionicons
+              name={isPaid ? "checkmark-circle" : "ellipse-outline"}
+              size={22}
+              color={isPaid ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+            />
           </Pressable>
         );
       })}
@@ -161,10 +184,16 @@ function SavingsGoal() {
         <Text style={styles.goalPercent}>%{Math.round((saved / goal) * 100)}</Text>
       </View>
       <ProgressBar value={saved / goal} label={`Yaz tatili birikimi yüzde ${Math.round((saved / goal) * 100)}`} />
-      <Text style={styles.body}>{monthsLeft === 0 ? "Hedefe ulaştın." : `Ayda ${formatMoney(monthly)} ile ${monthsLeft} ayda tamam.`}</Text>
+      <Text style={styles.body}>
+        {monthsLeft === 0 ? "Hedefe ulaştın." : `Ayda ${formatMoney(monthly)} ile ${monthsLeft} ayda tamam.`}
+      </Text>
       <View style={styles.chips}>
         {[500, 1000, 2500].map(value => (
-          <Chip key={value} label={`+${formatMoney(value)}`} onPress={() => setSaved(previous => Math.min(goal, previous + value))} />
+          <Chip
+            key={value}
+            label={`+${formatMoney(value)}`}
+            onPress={() => setSaved(previous => Math.min(goal, previous + value))}
+          />
         ))}
       </View>
     </FeatureCard>
@@ -188,13 +217,27 @@ const styles = themedStyles(() => ({
   equation: { padding: 10, borderRadius: mobileTheme.radius.sm, backgroundColor: mobileTheme.colors.surfaceRaised },
   equationText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   bill: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: mobileTheme.touchTarget.min },
-  billDay: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 8, backgroundColor: mobileTheme.colors.surfaceRaised },
+  billDay: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   billDayText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   billLabel: { ...mobileTheme.type.body, flex: 1, color: mobileTheme.colors.text },
   billAmount: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   paid: { color: mobileTheme.colors.textMuted, textDecorationLine: "line-through" },
   goalHead: { flexDirection: "row", alignItems: "center", gap: 12 },
-  goalIcon: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: mobileTheme.colors.primarySoft },
+  goalIcon: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 14,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   goalTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   goalPercent: { ...mobileTheme.type.heading, color: mobileTheme.colors.primaryDeep },
 }));

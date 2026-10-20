@@ -46,7 +46,9 @@ export async function adjustActivity(item: DayActivity, change: ActivityChange):
   }
   await mobileApi.adjustStudySession(item.id, {
     ...(change.occurredAt ? { sessionDate: change.occurredAt } : {}),
-    ...(change.durationMinutes !== undefined && canEditDuration(item) ? { durationMinutes: change.durationMinutes } : {}),
+    ...(change.durationMinutes !== undefined && canEditDuration(item)
+      ? { durationMinutes: change.durationMinutes }
+      : {}),
   });
 }
 

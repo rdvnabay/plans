@@ -24,7 +24,13 @@ export type PrayerKey = (typeof prayerKeys)[number];
 export const fardKeys: readonly PrayerKey[] = ["fajrFard", "dhuhrFard", "asrFard", "maghribFard", "ishaFard"];
 
 export const prayers: { title: string; parts: { key: PrayerKey; label: string }[] }[] = [
-  { title: "Sabah", parts: [{ key: "fajrSunnahBefore", label: "Sünnet" }, { key: "fajrFard", label: "Farz" }] },
+  {
+    title: "Sabah",
+    parts: [
+      { key: "fajrSunnahBefore", label: "Sünnet" },
+      { key: "fajrFard", label: "Farz" },
+    ],
+  },
   {
     title: "Öğle",
     parts: [
@@ -33,8 +39,20 @@ export const prayers: { title: string; parts: { key: PrayerKey; label: string }[
       { key: "dhuhrSunnahAfter", label: "Son sünnet" },
     ],
   },
-  { title: "İkindi", parts: [{ key: "asrSunnahBefore", label: "Sünnet" }, { key: "asrFard", label: "Farz" }] },
-  { title: "Akşam", parts: [{ key: "maghribFard", label: "Farz" }, { key: "maghribSunnahAfter", label: "Sünnet" }] },
+  {
+    title: "İkindi",
+    parts: [
+      { key: "asrSunnahBefore", label: "Sünnet" },
+      { key: "asrFard", label: "Farz" },
+    ],
+  },
+  {
+    title: "Akşam",
+    parts: [
+      { key: "maghribFard", label: "Farz" },
+      { key: "maghribSunnahAfter", label: "Sünnet" },
+    ],
+  },
   {
     title: "Yatsı",
     parts: [
@@ -50,7 +68,10 @@ export function emptyPrayerDay(date: string): UpsertPrayerTrackingPayload {
   return Object.fromEntries([["date", date], ...prayerKeys.map(key => [key, false])]) as UpsertPrayerTrackingPayload;
 }
 
-export function countDone(day: Pick<UpsertPrayerTrackingPayload, PrayerKey> | undefined, keys: readonly PrayerKey[] = prayerKeys): number {
+export function countDone(
+  day: Pick<UpsertPrayerTrackingPayload, PrayerKey> | undefined,
+  keys: readonly PrayerKey[] = prayerKeys
+): number {
   return day ? keys.filter(key => day[key]).length : 0;
 }
 

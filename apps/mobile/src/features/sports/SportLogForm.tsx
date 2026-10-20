@@ -13,7 +13,13 @@ import { useRecordSportSession, useSportsCalendar } from "@/features/sports/api"
 import type { PlanPrefill } from "@/features/plan/planKinds";
 import { BranchGrid } from "@/features/sports/BranchGrid";
 import { branches } from "@/features/sports/branches";
-import { dayTotalsByBranch, DISTANCE_BRANCHES, formatKm, paceLabel, type QuickTemplate } from "@/features/sports/sportsStats";
+import {
+  dayTotalsByBranch,
+  DISTANCE_BRANCHES,
+  formatKm,
+  paceLabel,
+  type QuickTemplate,
+} from "@/features/sports/sportsStats";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type Section = "date" | "duration" | "distance" | "note";
@@ -46,7 +52,10 @@ export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportL
   const pace = hasDistance ? paceLabel(branch, minutes, distance) : null;
   // Aynı gün aynı branşta önceki kayıtlar: yeni kayıtla birlikte toplam gösterilir (ör. sabah + akşam koşusu).
   const month = useSportsCalendar(monthOf(dateKey));
-  const previous = dayTotalsByBranch(month.data?.days.flatMap(day => day.sessions) ?? [], dateKey).find(item => item.branch === branch) ?? null;
+  const previous =
+    dayTotalsByBranch(month.data?.days.flatMap(day => day.sessions) ?? [], dateKey).find(
+      item => item.branch === branch
+    ) ?? null;
   const newDistance = hasDistance ? distance : 0;
   const totalMinutes = (previous?.minutes ?? 0) + minutes;
   const totalDistance = Math.round(((previous?.distanceKm ?? 0) + newDistance) * 100) / 100;
@@ -80,8 +89,20 @@ export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportL
       <BranchGrid value={branch} onChange={setBranch} />
 
       <View style={styles.pills}>
-        <PropertyPill icon="calendar-outline" label="Tarih" value={formatLogDate(dateKey, todayKey)} expanded={expanded === "date"} onPress={() => toggle("date")} />
-        <PropertyPill icon="time-outline" label="Süre" value={formatDuration(minutes)} expanded={expanded === "duration"} onPress={() => toggle("duration")} />
+        <PropertyPill
+          icon="calendar-outline"
+          label="Tarih"
+          value={formatLogDate(dateKey, todayKey)}
+          expanded={expanded === "date"}
+          onPress={() => toggle("date")}
+        />
+        <PropertyPill
+          icon="time-outline"
+          label="Süre"
+          value={formatDuration(minutes)}
+          expanded={expanded === "duration"}
+          onPress={() => toggle("duration")}
+        />
         {hasDistance ? (
           <PropertyPill
             icon="navigate-outline"
@@ -92,18 +113,42 @@ export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportL
             onPress={() => toggle("distance")}
           />
         ) : null}
-        <PropertyPill icon="create-outline" label="Not" value={note.trim() || "Not ekle"} expanded={expanded === "note"} empty={!note.trim()} onPress={() => toggle("note")} />
+        <PropertyPill
+          icon="create-outline"
+          label="Not"
+          value={note.trim() || "Not ekle"}
+          expanded={expanded === "note"}
+          empty={!note.trim()}
+          onPress={() => toggle("note")}
+        />
       </View>
 
       {expanded === "date" ? (
         <View style={styles.chips}>
           <Chip label="Bugün" selected={dateKey === todayKey} onPress={() => setDateKey(todayKey)} />
-          <Chip label="Dün" selected={dateKey === addDaysToKey(todayKey, -1)} onPress={() => setDateKey(addDaysToKey(todayKey, -1))} />
-          <Chip label="2 gün önce" selected={dateKey === addDaysToKey(todayKey, -2)} onPress={() => setDateKey(addDaysToKey(todayKey, -2))} />
+          <Chip
+            label="Dün"
+            selected={dateKey === addDaysToKey(todayKey, -1)}
+            onPress={() => setDateKey(addDaysToKey(todayKey, -1))}
+          />
+          <Chip
+            label="2 gün önce"
+            selected={dateKey === addDaysToKey(todayKey, -2)}
+            onPress={() => setDateKey(addDaysToKey(todayKey, -2))}
+          />
         </View>
       ) : null}
       {expanded === "duration" ? (
-        <NumberStepper label="Süre" unit="dk" value={minutes} onChange={setMinutes} step={5} min={5} max={600} presets={[15, 30, 45, 60, 90]} />
+        <NumberStepper
+          label="Süre"
+          unit="dk"
+          value={minutes}
+          onChange={setMinutes}
+          step={5}
+          min={5}
+          max={600}
+          presets={[15, 30, 45, 60, 90]}
+        />
       ) : null}
       {expanded === "distance" && hasDistance ? (
         <NumberStepper
@@ -133,7 +178,10 @@ export function SportLogForm({ template, initialDateKey, plan, onSaved }: SportL
 
       {previous ? (
         <View style={styles.totals} accessible accessibilityLiveRegion="polite" accessibilityLabel={totalsLabel}>
-          <TotalsRow label={`${formatLogDate(dateKey, todayKey)} daha önce${previous.count > 1 ? ` (${previous.count} kez)` : ""}`} value={formatAmount(previous.minutes, previous.distanceKm)} />
+          <TotalsRow
+            label={`${formatLogDate(dateKey, todayKey)} daha önce${previous.count > 1 ? ` (${previous.count} kez)` : ""}`}
+            value={formatAmount(previous.minutes, previous.distanceKm)}
+          />
           <TotalsRow label="Bu kayıt" value={`+ ${formatAmount(minutes, newDistance)}`} />
           <View style={styles.totalsDivider} />
           <TotalsRow label={`${branch} toplamı`} value={formatAmount(totalMinutes, totalDistance)} strong />
@@ -174,7 +222,12 @@ function TotalsRow({ label, value, strong = false }: { label: string; value: str
 }
 
 const styles = themedStyles(() => ({
-  totals: { gap: 6, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
+  totals: {
+    gap: 6,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   totalsRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
   totalsLabel: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
   totalsValue: { ...mobileTheme.type.label, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },

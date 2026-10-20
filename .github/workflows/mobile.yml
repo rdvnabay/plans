@@ -1,0 +1,32 @@
+name: Mobile
+
+# apps/mobile, packages/* ve kök JS araçları. API ve yalnızca doküman değişikliklerinde çalışmaz.
+# Not: path filtreli iş akışı "required status check" yapılırsa filtre dışı PR'larda bekler.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "apps/api/**"
+      - "docs/**"
+      - "**/*.md"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "apps/api/**"
+      - "docs/**"
+      - "**/*.md"
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      # API testleri API iş akışında koşar; turbo'nun @personalhub/api üzerinden tekrar çalıştırmasını engelle.
+      - run: pnpm turbo run lint type-check test --filter=!@personalhub/api

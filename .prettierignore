@@ -1,0 +1,13 @@
+# Prettier kökteki .gitignore'u da okur; burada yalnızca izlenen ama Prettier'in biçimlemeyeceği dosyalar var.
+pnpm-lock.yaml
+
+# .NET dünyası: biçimi dotnet format ve .editorconfig belirler.
+apps/api/
+
+# Dokümanlar düzyazıdır; Prettier tabloları sütun genişliğine hizalar ve tek hücre değişse bile tüm tabloyu yeniden
+# yazar. Ayrıca AGENTS.md'deki turbo bloğunu turbo kendisi yazar.
+*.md
+
+# Expo'nun ürettiği dosyalar; apps/mobile/.gitignore'da yazılı ama Prettier iç içe .gitignore'ları okumaz.
+apps/mobile/.expo/
+apps/mobile/expo-env.d.ts

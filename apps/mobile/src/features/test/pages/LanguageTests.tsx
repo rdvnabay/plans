@@ -50,7 +50,9 @@ function Flashcards() {
       title="Kelime kartları (aralıklı tekrar)"
       why="Kart yalnız unutulmak üzereyken gelir; düğmede bir sonraki tekrarın ne zaman olacağı yazar. Dil uygulamalarının çekirdeği."
     >
-      <Text style={styles.caption}>Bugün {Math.max(12 - reviewed, 0)} kart kaldı · {reviewed} tekrar</Text>
+      <Text style={styles.caption}>
+        Bugün {Math.max(12 - reviewed, 0)} kart kaldı · {reviewed} tekrar
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={revealed ? `${card.word}: ${card.meaning}` : `${card.word}. Anlamı görmek için dokun`}
@@ -114,7 +116,11 @@ function DailyStreak() {
           return (
             <View key={day} style={styles.weekDay}>
               <View style={[styles.weekDot, ok && styles.weekDotDone, frozen && styles.weekDotFrozen]}>
-                {ok ? <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onAccent} /> : frozen ? <Ionicons name="snow" size={14} color={mobileTheme.colors.primaryDeep} /> : null}
+                {ok ? (
+                  <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onAccent} />
+                ) : frozen ? (
+                  <Ionicons name="snow" size={14} color={mobileTheme.colors.primaryDeep} />
+                ) : null}
               </View>
               <Text style={styles.caption}>{WEEK[day]}</Text>
             </View>
@@ -126,7 +132,12 @@ function DailyStreak() {
           <Button label="+5 dk pratik" variant="secondary" onPress={() => setMinutes(value => value + 5)} />
         </View>
         <View style={styles.flex}>
-          <Button label={freezeUsed ? "Dondurma kullanıldı" : "Çarşambayı dondur"} variant="secondary" onPress={() => setFreezeUsed(true)} disabled={freezeUsed} />
+          <Button
+            label={freezeUsed ? "Dondurma kullanıldı" : "Çarşambayı dondur"}
+            variant="secondary"
+            onPress={() => setFreezeUsed(true)}
+            disabled={freezeUsed}
+          />
         </View>
       </View>
     </FeatureCard>
@@ -156,7 +167,11 @@ function LevelJourney() {
   );
 }
 
-const quiz = { sentence: "We had to ___ the trip because of the storm.", options: ["postpone", "reluctant", "thorough"], answer: "postpone" };
+const quiz = {
+  sentence: "We had to ___ the trip because of the storm.",
+  options: ["postpone", "reluctant", "thorough"],
+  answer: "postpone",
+};
 
 function MiniQuiz() {
   const [picked, setPicked] = useState<string | null>(null);
@@ -180,10 +195,16 @@ function MiniQuiz() {
               accessibilityState={{ selected: chosen }}
               accessibilityLabel={picked && correct ? `${option}, doğru cevap` : chosen ? `${option}, yanlış` : option}
               onPress={() => setPicked(option)}
-              style={[styles.option, picked && correct && styles.optionCorrect, chosen && !correct && styles.optionWrong]}
+              style={[
+                styles.option,
+                picked && correct && styles.optionCorrect,
+                chosen && !correct && styles.optionWrong,
+              ]}
             >
               <Text style={styles.optionText}>{option}</Text>
-              {picked && correct ? <Ionicons name="checkmark-circle" size={20} color={mobileTheme.colors.success} /> : null}
+              {picked && correct ? (
+                <Ionicons name="checkmark-circle" size={20} color={mobileTheme.colors.success} />
+              ) : null}
               {chosen && !correct ? <Ionicons name="close-circle" size={20} color={mobileTheme.colors.danger} /> : null}
             </Pressable>
           );
@@ -213,7 +234,12 @@ const styles = themedStyles(() => ({
   },
   word: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
   meaning: { ...mobileTheme.type.heading, color: mobileTheme.colors.primaryDeep },
-  example: { ...mobileTheme.type.body, fontStyle: "italic", textAlign: "center", color: mobileTheme.colors.textSecondary },
+  example: {
+    ...mobileTheme.type.body,
+    fontStyle: "italic",
+    textAlign: "center",
+    color: mobileTheme.colors.textSecondary,
+  },
   grades: { flexDirection: "row", gap: 6 },
   grade: {
     flex: 1,
@@ -229,11 +255,24 @@ const styles = themedStyles(() => ({
   streakValue: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
   week: { flexDirection: "row", justifyContent: "space-between" },
   weekDay: { alignItems: "center", gap: 4 },
-  weekDot: { width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: mobileTheme.colors.surfaceRaised },
+  weekDot: {
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 14,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   weekDotDone: { backgroundColor: mobileTheme.colors.accent },
   weekDotFrozen: { backgroundColor: mobileTheme.colors.primarySoft },
   levels: { flexDirection: "row", gap: 6 },
-  level: { flex: 1, paddingVertical: 8, alignItems: "center", borderRadius: mobileTheme.radius.sm, backgroundColor: mobileTheme.colors.surfaceRaised },
+  level: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: "center",
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   levelDone: { backgroundColor: mobileTheme.colors.primary },
   levelCurrent: { borderWidth: 2, borderColor: mobileTheme.colors.primary },
   levelText: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },

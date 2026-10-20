@@ -8,7 +8,14 @@ jest.mock("@/api/client", () => ({
   MobileApiError: class MobileApiError extends Error {},
   mobileApi: {
     getQuranProgress: jest.fn(async () => ({
-      data: { currentKhatmNumber: 1, completedKhatms: 0, lastPage: 30, currentJuzNumber: 2, completedJuzNumbers: [1], totalPages: 604 },
+      data: {
+        currentKhatmNumber: 1,
+        completedKhatms: 0,
+        lastPage: 30,
+        currentJuzNumber: 2,
+        completedJuzNumbers: [1],
+        totalPages: 604,
+      },
     })),
     getQuranReading: jest.fn(async () => ({ data: [] })),
     getQuranStart: jest.fn(async () => ({ data: { khatmNumber: 1, startPage: 30 } })),
@@ -40,7 +47,9 @@ describe("QuranSection", () => {
     await fireEvent.press(screen.getByRole("button", { name: "40" }));
     await fireEvent.press(screen.getByRole("button", { name: "İlerlemeyi kaydet" }));
 
-    await waitFor(() => expect(mobileApi.recordQuranReading).toHaveBeenCalledWith(expect.objectContaining({ lastPage: 40 })));
+    await waitFor(() =>
+      expect(mobileApi.recordQuranReading).toHaveBeenCalledWith(expect.objectContaining({ lastPage: 40 }))
+    );
     expect(await screen.findByText("40. sayfaya kadar kaydedildi (+10 sayfa).")).toBeOnTheScreen();
   });
 });

@@ -44,7 +44,8 @@ export function SignInScreen() {
   const showGoogle = googleSignInConfigured && options.data?.googleEnabled === true;
 
   const credentials = useMutation({
-    mutationFn: () => (mode === "signIn" ? auth.signIn(normalizeEmail(email), password) : auth.register(normalizeEmail(email), password)),
+    mutationFn: () =>
+      mode === "signIn" ? auth.signIn(normalizeEmail(email), password) : auth.register(normalizeEmail(email), password),
   });
   const google = useMutation({
     mutationFn: async () => {
@@ -58,7 +59,9 @@ export function SignInScreen() {
   const emailError = submitted && !isValidEmail(email) ? "Geçerli bir e-posta adresi gir." : undefined;
   const passwordError =
     submitted && (mode === "register" ? !isStrongPassword(password) : password.length === 0)
-      ? mode === "register" ? "Şifre aşağıdaki koşulları karşılamalı." : "Şifreni gir."
+      ? mode === "register"
+        ? "Şifre aşağıdaki koşulları karşılamalı."
+        : "Şifreni gir."
       : undefined;
 
   const failure = credentials.error ?? google.error ?? guest.error;
@@ -86,7 +89,9 @@ export function SignInScreen() {
         <View style={styles.mark}>
           <Ionicons name="trending-up" size={30} color={mobileTheme.colors.onPrimary} />
         </View>
-        <Text accessibilityRole="header" style={styles.title}>İvme</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          İvme
+        </Text>
         <Text style={styles.subtitle}>Planların, alışkanlıkların ve ilerlemen tek yerde.</Text>
       </View>
 
@@ -133,11 +138,20 @@ export function SignInScreen() {
               onPress={() => setShowPassword(value => !value)}
               style={styles.reveal}
             >
-              <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={18} color={mobileTheme.colors.textSecondary} />
+              <Ionicons
+                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                size={18}
+                color={mobileTheme.colors.textSecondary}
+              />
               <Text style={styles.revealText}>{showPassword ? "Şifreyi gizle" : "Şifreyi göster"}</Text>
             </Pressable>
             {mode === "signIn" ? (
-              <Pressable accessibilityRole="button" disabled={busy} onPress={() => setResetting(true)} style={styles.reveal}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => setResetting(true)}
+                style={styles.reveal}
+              >
                 <Text style={styles.forgotText}>Şifremi unuttum</Text>
               </Pressable>
             ) : null}
@@ -145,7 +159,12 @@ export function SignInScreen() {
 
           {mode === "register" ? <PasswordChecklist password={password} /> : null}
 
-          <Button label={mode === "signIn" ? "Giriş yap" : "Hesap oluştur"} onPress={submit} loading={credentials.isPending} disabled={busy} />
+          <Button
+            label={mode === "signIn" ? "Giriş yap" : "Hesap oluştur"}
+            onPress={submit}
+            loading={credentials.isPending}
+            disabled={busy}
+          />
         </Card>
       )}
 
@@ -165,19 +184,30 @@ export function SignInScreen() {
               onPress={() => google.mutate()}
               style={({ pressed }) => [styles.google, pressed && styles.pressed, busy && styles.inactive]}
             >
-              {google.isPending ? <ActivityIndicator color={mobileTheme.colors.text} /> : <Ionicons name="logo-google" size={20} color={mobileTheme.colors.text} />}
+              {google.isPending ? (
+                <ActivityIndicator color={mobileTheme.colors.text} />
+              ) : (
+                <Ionicons name="logo-google" size={20} color={mobileTheme.colors.text} />
+              )}
               <Text style={styles.googleText}>Google ile devam et</Text>
             </Pressable>
           ) : null}
           {options.data?.guestEnabled ? (
-            <Pressable accessibilityRole="button" disabled={busy} onPress={() => guest.mutate()} style={({ pressed }) => [styles.guest, pressed && styles.pressed]}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => guest.mutate()}
+              style={({ pressed }) => [styles.guest, pressed && styles.pressed]}
+            >
               <Text style={styles.guestText}>Misafir olarak dene</Text>
             </Pressable>
           ) : null}
         </View>
       ) : null}
 
-      <Text style={styles.footnote}>Oturumun bu cihazda şifreli olarak saklanır. Çıkış yaptığında sunucudaki oturum da kapanır.</Text>
+      <Text style={styles.footnote}>
+        Oturumun bu cihazda şifreli olarak saklanır. Çıkış yaptığında sunucudaki oturum da kapanır.
+      </Text>
     </Screen>
   );
 }

@@ -28,7 +28,9 @@ function BookPicker({ value, onChange }: InnerProps) {
   const library = useLibrarySummary();
   const books = (library.data?.books ?? [])
     .filter(book => book.status !== BOOK_STATUS.done && book.currentPage < book.totalPages)
-    .sort((first, second) => Number(second.status === BOOK_STATUS.reading) - Number(first.status === BOOK_STATUS.reading));
+    .sort(
+      (first, second) => Number(second.status === BOOK_STATUS.reading) - Number(first.status === BOOK_STATUS.reading)
+    );
   const selected = books.find(book => book.id === value?.refId);
 
   if (library.isPending) return <Text style={styles.hint}>Kitapların yükleniyor…</Text>;
@@ -82,7 +84,9 @@ function ExamPicker({ value, onChange }: InnerProps) {
               key={subject.id}
               label={subject.name}
               selected={subject.id === value?.refId}
-              onPress={() => onChange({ module: "exams", refId: subject.id, label: `${examLabel} ${subject.name}`, examType })}
+              onPress={() =>
+                onChange({ module: "exams", refId: subject.id, label: `${examLabel} ${subject.name}`, examType })
+              }
             />
           ))}
         </ScrollView>

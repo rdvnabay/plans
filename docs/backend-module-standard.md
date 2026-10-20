@@ -175,8 +175,8 @@ Geçiş modül modül, her aşama ayrı dal ve PR olarak yapılır. Aşamalar da
 
 **Her aşamanın doğrulama listesi:**
 
-1. `dotnet build apps/api/PersonalHub.slnx -c Release` hatasız; uyarı sayısı artmaz, IDE0130 sıfır kalır, MA0048 azalır.
-2. `dotnet format whitespace|style apps/api/PersonalHub.slnx --verify-no-changes`.
+1. `apps/api` içinde `dotnet build PersonalHub.slnx -c Release` hatasız; uyarı sayısı artmaz, IDE0130 sıfır kalır, MA0048 azalır.
+2. `apps/api` içinde `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`.
 3. Route ve DTO alan adları değişmedi (controller diff'i yalnızca `using` satırları).
 4. EF entity'si taşındıysa: aşağıdaki EF kuralı.
 

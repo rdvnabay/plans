@@ -41,7 +41,14 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, plan
   const save = () => {
     setStatus(null);
     record.mutate(
-      { languageCode, skill, minutes, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(isCalendarToday(dateKey) ? {} : { dateKey }), ...(plan ? { planBlockId: plan.blockId } : {}) },
+      {
+        languageCode,
+        skill,
+        minutes,
+        ...(notes.trim() ? { notes: notes.trim() } : {}),
+        ...(isCalendarToday(dateKey) ? {} : { dateKey }),
+        ...(plan ? { planBlockId: plan.blockId } : {}),
+      },
       {
         onSuccess: id => onSaved(`${languageName} · ${meta.label} · ${formatDuration(minutes)} kaydedildi.`, id),
         onError: error => setStatus({ tone: "error", text: getMutationError(error, "Pratik kaydedilemedi.") }),
@@ -63,7 +70,11 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, plan
               onPress={() => setSkill(item.key)}
               style={({ pressed }) => [styles.tile, selected && styles.tileSelected, pressed && styles.pressed]}
             >
-              <Ionicons name={item.icon} size={24} color={selected ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep} />
+              <Ionicons
+                name={item.icon}
+                size={24}
+                color={selected ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep}
+              />
               <Text style={[styles.tileLabel, selected && styles.tileLabelSelected]}>{item.label}</Text>
             </Pressable>
           );
@@ -75,12 +86,28 @@ export function PracticeLogForm({ languageCode, languageName, initialSkill, plan
         <View style={styles.chips}>
           {[0, 1, 2].map(offset => {
             const key = addDaysToKey(todayKey, -offset);
-            return <Chip key={key} label={offset === 0 ? "Bugün" : offset === 1 ? "Dün" : "2 gün önce"} selected={dateKey === key} onPress={() => setDateKey(key)} />;
+            return (
+              <Chip
+                key={key}
+                label={offset === 0 ? "Bugün" : offset === 1 ? "Dün" : "2 gün önce"}
+                selected={dateKey === key}
+                onPress={() => setDateKey(key)}
+              />
+            );
           })}
         </View>
       </View>
 
-      <NumberStepper label="Süre" unit="dk" value={minutes} onChange={setMinutes} step={5} min={5} max={600} presets={[10, 15, 30, 45, 60]} />
+      <NumberStepper
+        label="Süre"
+        unit="dk"
+        value={minutes}
+        onChange={setMinutes}
+        step={5}
+        min={5}
+        max={600}
+        presets={[10, 15, 30, 45, 60]}
+      />
 
       <View style={styles.field}>
         <Text style={styles.label}>Ne yaptın? (isteğe bağlı)</Text>

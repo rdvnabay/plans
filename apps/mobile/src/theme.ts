@@ -1,5 +1,12 @@
 import { StyleSheet } from "react-native";
-import { motion, nativeThemes, nativeTypography, touchTarget, type NativeColorScheme, type ThemeId } from "@personalhub/ui-tokens/native";
+import {
+  motion,
+  nativeThemes,
+  nativeTypography,
+  touchTarget,
+  type NativeColorScheme,
+  type ThemeId,
+} from "@personalhub/ui-tokens/native";
 
 export type ColorMode = "light" | "dark";
 
@@ -7,14 +14,30 @@ export type ColorMode = "light" | "dark";
  * Aktif tema. Tema seçimi (ThemePreferences) değişince `applyTheme` çağrılır; `mobileTheme.colors` ve
  * `themedStyles` ile tanımlanan stiller bir sonraki çizimde yeni paleti kullanır.
  */
-let active: { id: ThemeId; mode: ColorMode; colors: NativeColorScheme } = { id: "clay", mode: "light", colors: nativeThemes.clay.light };
+let active: { id: ThemeId; mode: ColorMode; colors: NativeColorScheme } = {
+  id: "clay",
+  mode: "light",
+  colors: nativeThemes.clay.light,
+};
 
 function shadowsFor(colors: NativeColorScheme, mode: ColorMode) {
   // Koyu yüzeylerde gölge görünmez; derinlik yüzey açıklığıyla verilir, gölge yalnız Android yükseltisi kadar kalır.
   const color = mode === "dark" ? colors.background : colors.primaryDeep;
   return {
-    card: { shadowColor: color, shadowOpacity: mode === "dark" ? 0 : 0.055, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
-    raised: { shadowColor: color, shadowOpacity: mode === "dark" ? 0.4 : 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+    card: {
+      shadowColor: color,
+      shadowOpacity: mode === "dark" ? 0 : 0.055,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 5 },
+      elevation: 2,
+    },
+    raised: {
+      shadowColor: color,
+      shadowOpacity: mode === "dark" ? 0.4 : 0.16,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 8,
+    },
   } as const;
 }
 

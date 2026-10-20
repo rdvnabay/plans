@@ -10,7 +10,14 @@ describe("prayerWeek", () => {
   const week = prayerWeek(
     "2026-10-12",
     [
-      day("2026-10-12", { fajrFard: true, dhuhrFard: true, asrFard: true, maghribFard: true, ishaFard: true, ishaWitr: true }),
+      day("2026-10-12", {
+        fajrFard: true,
+        dhuhrFard: true,
+        asrFard: true,
+        maghribFard: true,
+        ishaFard: true,
+        ishaWitr: true,
+      }),
       day("2026-10-14T00:00:00", { fajrFard: true, dhuhrSunnahBefore: true }),
     ],
     "2026-10-15"

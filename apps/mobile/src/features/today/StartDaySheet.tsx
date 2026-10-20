@@ -72,7 +72,11 @@ function StartDayBody({ dateKey, onDone }: { dateKey: string; onDone: (message: 
           </View>
         </View>
       ) : null}
-      <Text style={styles.hint}>{plan?.activities.length ? `Bugün ${plan.activities.length} plan var.` : "Bugün için henüz plan yok; + ile ekleyebilirsin."}</Text>
+      <Text style={styles.hint}>
+        {plan?.activities.length
+          ? `Bugün ${plan.activities.length} plan var.`
+          : "Bugün için henüz plan yok; + ile ekleyebilirsin."}
+      </Text>
       <Button label="Güne başla" onPress={start} />
     </View>
   );

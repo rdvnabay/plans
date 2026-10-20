@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { DayPlanData, PlanBlock } from "./day-plan";
 import { mergeDayPlans } from "./day-plan-merge";
 
-const block = (id: string, changes: Partial<PlanBlock> = {}): PlanBlock => ({ id, title: id, category: "Genel", ...changes });
+const block = (id: string, changes: Partial<PlanBlock> = {}): PlanBlock => ({
+  id,
+  title: id,
+  category: "Genel",
+  ...changes,
+});
 const day = (activities: PlanBlock[], changes: Partial<DayPlanData> = {}): DayPlanData => ({
   wake: "07:00",
   sleep: "23:00",

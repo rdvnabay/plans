@@ -72,11 +72,20 @@ export function totalsOf(logs: readonly ExamLog[]): LogTotals {
     totals.empty += empty;
     totals.questions += log.totalCount ?? correct + incorrect + empty;
   }
-  return { logs: logs.length, activeDays: days.size, ...totals, accuracy: accuracyOf(totals.correct, totals.incorrect) };
+  return {
+    logs: logs.length,
+    activeDays: days.size,
+    ...totals,
+    accuracy: accuracyOf(totals.correct, totals.incorrect),
+  };
 }
 
 /** Seçili dönem ve hemen önceki eşit uzunluktaki dönem ("Tümü" için önceki yok). */
-export function compareRanges(logs: readonly ExamLog[], range: StatsRange, todayKey: string): { current: LogTotals; previous: LogTotals | null } {
+export function compareRanges(
+  logs: readonly ExamLog[],
+  range: StatsRange,
+  todayKey: string
+): { current: LogTotals; previous: LogTotals | null } {
   const current = totalsOf(filterLogs(logs, range, todayKey));
   const days = rangeDays(range);
   if (days === null) return { current, previous: null };
@@ -124,7 +133,11 @@ export function bucketLogs(logs: readonly ExamLog[], range: StatsRange, todayKey
     const start = rangeStartKey(range, todayKey)!;
     for (let week = weekStartKey(start); week <= todayKey; week = addDaysToKey(week, 7)) {
       const end = addDaysToKey(week, 6);
-      keys.push({ key: week, label: shortDate(week < start ? start : week), match: dayKey => dayKey >= week && dayKey <= end && dayKey >= start });
+      keys.push({
+        key: week,
+        label: shortDate(week < start ? start : week),
+        match: dayKey => dayKey >= week && dayKey <= end && dayKey >= start,
+      });
     }
   }
   const inRange = range === "all" ? logs : filterLogs(logs, range, todayKey);
@@ -149,7 +162,8 @@ export interface CalendarWeek {
  * Grafik ve tablo ile aynı dönemi gösterir; "Tümü" son 13 haftadır.
  */
 export function calendarWeeks(range: StatsRange, todayKey: string): CalendarWeek[] {
-  const start = range === "all" ? addDaysToKey(todayKey, -(CALENDAR_ALL_WEEKS * 7 - 1)) : rangeStartKey(range, todayKey)!;
+  const start =
+    range === "all" ? addDaysToKey(todayKey, -(CALENDAR_ALL_WEEKS * 7 - 1)) : rangeStartKey(range, todayKey)!;
   const weeks: CalendarWeek[] = [];
   for (let week = weekStartKey(start); week <= todayKey; week = addDaysToKey(week, 7)) {
     weeks.push({
@@ -169,7 +183,10 @@ export interface SubjectStats extends Omit<LogTotals, "logs" | "activeDays"> {
 }
 
 /** Konu kayıtlarını derse toplar (konu → ders eşlemesi müfredattan gelir); en çok soru çözülen ders başta. */
-export function subjectBreakdown(logs: readonly ExamLog[], topicToSubject: ReadonlyMap<string, { id: string; name: string }>): SubjectStats[] {
+export function subjectBreakdown(
+  logs: readonly ExamLog[],
+  topicToSubject: ReadonlyMap<string, { id: string; name: string }>
+): SubjectStats[] {
   const groups = new Map<string, { subject: { id: string; name: string }; logs: ExamLog[] }>();
   for (const log of logs) {
     const subject = topicToSubject.get(log.subjectId);
@@ -213,7 +230,10 @@ export function potentialNet(kind: ExamKind, net: number, attentionErrors: numbe
 }
 
 /** Aynı türdeki son en çok 5 denemenin ortalaması ile fark. */
-export function compareToRecent(net: number, previousNets: readonly number[]): { average: number; diff: number } | null {
+export function compareToRecent(
+  net: number,
+  previousNets: readonly number[]
+): { average: number; diff: number } | null {
   const recent = previousNets.slice(-5);
   if (recent.length === 0) return null;
   const average = Math.round((recent.reduce((sum, value) => sum + value, 0) / recent.length) * 10) / 10;
@@ -228,23 +248,35 @@ const formatNumber = (value: number) => value.toLocaleString("tr-TR", { maximumF
  */
 export function mockInsights(kind: ExamKind, results: readonly MockResultLike[]): string[] {
   const totals = results.reduce(
-    (sum, item) => ({ incorrect: sum.incorrect + item.incorrectCount, empty: sum.empty + item.emptyCount, total: sum.total + item.totalCount }),
+    (sum, item) => ({
+      incorrect: sum.incorrect + item.incorrectCount,
+      empty: sum.empty + item.emptyCount,
+      total: sum.total + item.totalCount,
+    }),
     { incorrect: 0, empty: 0, total: 0 }
   );
   const insights: string[] = [];
   if (totals.incorrect > 0) {
-    insights.push(`Yanlışlar ${formatNumber(netLostToWrongs(kind, totals.incorrect))} net götürdü; bunlar kurtarılabilir netler.`);
+    insights.push(
+      `Yanlışlar ${formatNumber(netLostToWrongs(kind, totals.incorrect))} net götürdü; bunlar kurtarılabilir netler.`
+    );
   }
   if (results.length > 1) {
     const k = EXAM_DEFINITIONS[kind].wrongPenalty;
     const ranked = results
-      .map(item => ({ name: item.topicName ?? item.subjectName, missed: item.incorrectCount * (1 + 1 / k) + item.emptyCount }))
+      .map(item => ({
+        name: item.topicName ?? item.subjectName,
+        missed: item.incorrectCount * (1 + 1 / k) + item.emptyCount,
+      }))
       .sort((a, b) => b.missed - a.missed);
     const top = ranked[0];
-    if (top && top.missed > 0) insights.push(`En çok net ${top.name} bölümünde kaçtı (${formatNumber(Math.round(top.missed * 10) / 10)} net).`);
+    if (top && top.missed > 0)
+      insights.push(`En çok net ${top.name} bölümünde kaçtı (${formatNumber(Math.round(top.missed * 10) / 10)} net).`);
   }
   if (totals.total > 0 && totals.empty / totals.total >= 0.2) {
-    insights.push(`Boş oranı %${Math.round((totals.empty / totals.total) * 100)}; boş kalan konular tekrar listen için iyi bir başlangıç.`);
+    insights.push(
+      `Boş oranı %${Math.round((totals.empty / totals.total) * 100)}; boş kalan konular tekrar listen için iyi bir başlangıç.`
+    );
   }
   if (insights.length === 0 && totals.total > 0) {
     insights.push("Yanlış ve boş yok; bu seviyeyi korumak için düzenli deneme yeterli.");

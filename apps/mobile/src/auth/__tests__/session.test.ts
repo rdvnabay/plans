@@ -44,7 +44,11 @@ describe("authSession", () => {
     await authSession.hydrate();
     expect(authSession.getSnapshot().status).toBe("user");
 
-    const headers = await Promise.all([authSession.authorizationHeaders(), authSession.authorizationHeaders(), authSession.authorizationHeaders()]);
+    const headers = await Promise.all([
+      authSession.authorizationHeaders(),
+      authSession.authorizationHeaders(),
+      authSession.authorizationHeaders(),
+    ]);
 
     expect(calls("/api/v1/auth/refresh")).toHaveLength(1);
     expect(headers.map(item => item.Authorization)).toEqual(["Bearer access-1", "Bearer access-1", "Bearer access-1"]);
@@ -61,7 +65,9 @@ describe("authSession", () => {
   });
 
   it("sunucu hatasını kullanıcıya gösterilecek mesajla iletir", async () => {
-    routes["/api/v1/auth/login"] = [() => json(401, { title: "Giriş başarısız", detail: "E-posta veya şifre hatalı." })];
+    routes["/api/v1/auth/login"] = [
+      () => json(401, { title: "Giriş başarısız", detail: "E-posta veya şifre hatalı." }),
+    ];
 
     await expect(authSession.signIn("ayse@example.com", "yanlis")).rejects.toThrow("E-posta veya şifre hatalı.");
     expect(authSession.getSnapshot().status).toBe("loading");
@@ -136,14 +142,23 @@ describe("şifre sıfırlama", () => {
     await authSession.requestPasswordReset("ayse@example.com");
     await authSession.resetPassword("ayse@example.com", "123456", "Yeni-Guclu-Sifre-2027");
 
-    expect(JSON.parse(String(calls("/api/v1/auth/reset-password")[0][1]!.body))).toEqual({ email: "ayse@example.com", code: "123456", newPassword: "Yeni-Guclu-Sifre-2027" });
+    expect(JSON.parse(String(calls("/api/v1/auth/reset-password")[0][1]!.body))).toEqual({
+      email: "ayse@example.com",
+      code: "123456",
+      newPassword: "Yeni-Guclu-Sifre-2027",
+    });
     expect(authSession.getSnapshot().status).toBe("user");
     expect(secureStore.get(REFRESH_KEY)).toBe("refresh-5");
   });
 
   it("geçersiz kodda sunucu mesajını iletir", async () => {
-    routes["/api/v1/auth/reset-password"] = [() => json(400, { title: "Kod doğrulanamadı", detail: "Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin." })];
+    routes["/api/v1/auth/reset-password"] = [
+      () =>
+        json(400, { title: "Kod doğrulanamadı", detail: "Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin." }),
+    ];
 
-    await expect(authSession.resetPassword("ayse@example.com", "000000", "Yeni-Guclu-Sifre-2027")).rejects.toThrow("Kod geçersiz");
+    await expect(authSession.resetPassword("ayse@example.com", "000000", "Yeni-Guclu-Sifre-2027")).rejects.toThrow(
+      "Kod geçersiz"
+    );
   });
 });

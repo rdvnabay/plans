@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { addDaysToKey, EXAM_DEFINITIONS, fromDateKey, nextOfficialExamDate, toDateKey, type ExamKind } from "@personalhub/shared";
+import {
+  addDaysToKey,
+  EXAM_DEFINITIONS,
+  fromDateKey,
+  nextOfficialExamDate,
+  toDateKey,
+  type ExamKind,
+} from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { InlineStepper } from "@/components/ui/InlineStepper";
@@ -50,19 +57,43 @@ export function GoalForm({ examType, goal, saving, onSave }: GoalFormProps) {
         <Text style={styles.label}>Sınav tarihi</Text>
         {official ? (
           <View style={styles.wrap}>
-            <Chip label={`${official.label} · ${fromDateKey(official.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}`} icon="calendar" selected={examDate === official.date} onPress={() => setExamDate(official.date)} />
+            <Chip
+              label={`${official.label} · ${fromDateKey(official.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}`}
+              icon="calendar"
+              selected={examDate === official.date}
+              onPress={() => setExamDate(official.date)}
+            />
           </View>
         ) : (
-          <Text style={styles.muted}>Yeni dönemin resmî tarihi henüz uygulamada yok; açıklanan tarihi kendin seçebilirsin.</Text>
+          <Text style={styles.muted}>
+            Yeni dönemin resmî tarihi henüz uygulamada yok; açıklanan tarihi kendin seçebilirsin.
+          </Text>
         )}
         {examDate ? (
           <>
             <Text style={styles.date}>
-              {fromDateKey(examDate).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+              {fromDateKey(examDate).toLocaleDateString("tr-TR", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
             </Text>
             <View style={styles.row}>
-              <InlineStepper label="Ay" display={fromDateKey(examDate).toLocaleDateString("tr-TR", { month: "short" })} onDecrease={() => setExamDate(shiftMonthKey(examDate, -1))} onIncrease={() => setExamDate(shiftMonthKey(examDate, 1))} canDecrease={shiftMonthKey(examDate, -1) > todayKey} />
-              <InlineStepper label="Gün" display={String(fromDateKey(examDate).getDate())} onDecrease={() => setExamDate(addDaysToKey(examDate, -1))} onIncrease={() => setExamDate(addDaysToKey(examDate, 1))} canDecrease={addDaysToKey(examDate, -1) > todayKey} />
+              <InlineStepper
+                label="Ay"
+                display={fromDateKey(examDate).toLocaleDateString("tr-TR", { month: "short" })}
+                onDecrease={() => setExamDate(shiftMonthKey(examDate, -1))}
+                onIncrease={() => setExamDate(shiftMonthKey(examDate, 1))}
+                canDecrease={shiftMonthKey(examDate, -1) > todayKey}
+              />
+              <InlineStepper
+                label="Gün"
+                display={String(fromDateKey(examDate).getDate())}
+                onDecrease={() => setExamDate(addDaysToKey(examDate, -1))}
+                onIncrease={() => setExamDate(addDaysToKey(examDate, 1))}
+                canDecrease={addDaysToKey(examDate, -1) > todayKey}
+              />
             </View>
             <View style={styles.wrap}>
               <Chip label="Tarihi kaldır" icon="close" onPress={() => setExamDate(null)} />

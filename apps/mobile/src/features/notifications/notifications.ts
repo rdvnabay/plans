@@ -32,7 +32,12 @@ const Notifications: typeof NotificationsModule | null = (() => {
 
 // Uygulama açıkken gelen bildirim de gösterilir; ilk bildirimden önce hazır olsun diye yüklenirken kurulur.
 Notifications?.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
 });
 
 let channels: Promise<void> | null = null;
@@ -85,7 +90,8 @@ export function openSystemSettings(): Promise<void> {
 }
 
 /** Android 12+: tam zamanlı alarm izni yoksa hatırlatmalar birkaç dakika gecikebilir. */
-export const supportsExactAlarmSetting = Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 31;
+export const supportsExactAlarmSetting =
+  Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 31;
 
 /** "Alarmlar ve hatırlatıcılar" özel erişim ekranını açar; açılamazsa uygulama ayarlarına düşer. */
 export async function openExactAlarmSettings(): Promise<void> {
@@ -131,7 +137,11 @@ export function scheduleReminders({ plans, eveningMinute }: ScheduleInput): Prom
         await Notifications.scheduleNotificationAsync({
           identifier: reminder.id,
           content: { title: reminder.title, body: reminder.body, data: { url: "/" } satisfies ReminderData },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date, channelId: PLAN_CHANNEL },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: reminder.date,
+            channelId: PLAN_CHANNEL,
+          },
         });
       } catch {
         // Tek bir hatırlatma kurulamazsa diğerleri yine kurulur.

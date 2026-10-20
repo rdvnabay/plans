@@ -21,10 +21,19 @@ export function CountdownRing({ view }: { view: FocusTimerView }) {
       {fraction > 0 ? (
         <>
           <View style={[styles.half, styles.rightHalf]}>
-            <View style={[styles.halfRing, styles.rightRing, arcStyle, { transform: [{ rotate: `${Math.min(degrees, 180) - 135}deg` }] }]} />
+            <View
+              style={[
+                styles.halfRing,
+                styles.rightRing,
+                arcStyle,
+                { transform: [{ rotate: `${Math.min(degrees, 180) - 135}deg` }] },
+              ]}
+            />
           </View>
           <View style={[styles.half, styles.leftHalf]}>
-            <View style={[styles.halfRing, arcStyle, { transform: [{ rotate: `${Math.max(degrees, 180) - 135}deg` }] }]} />
+            <View
+              style={[styles.halfRing, arcStyle, { transform: [{ rotate: `${Math.max(degrees, 180) - 135}deg` }] }]}
+            />
           </View>
           <View style={styles.capSlot}>
             <View style={[styles.cap, view.paused ? styles.capPaused : null]} />
@@ -44,7 +53,9 @@ export function CountdownRing({ view }: { view: FocusTimerView }) {
         >
           {text}
         </Text>
-        <Text style={[styles.caption, view.paused && styles.captionPaused]}>{view.paused ? "DURAKLATILDI" : "KALAN SÜRE"}</Text>
+        <Text style={[styles.caption, view.paused && styles.captionPaused]}>
+          {view.paused ? "DURAKLATILDI" : "KALAN SÜRE"}
+        </Text>
       </View>
     </View>
   );

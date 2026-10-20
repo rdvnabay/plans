@@ -27,8 +27,15 @@ export function parseMockDraft(raw: string | null, examType: ExamKind): MockDraf
   try {
     const draft = JSON.parse(raw) as Partial<MockDraft>;
     if (draft.version !== 1 || !isExamKind(draft.examType) || draft.examType !== examType) return null;
-    if (!["fullExam", "subject", "topic"].includes(draft.scope ?? "") || (draft.step !== 1 && draft.step !== 2)) return null;
-    if (typeof draft.dateKey !== "string" || !draft.rows || typeof draft.rows !== "object" || !Array.isArray(draft.included)) return null;
+    if (!["fullExam", "subject", "topic"].includes(draft.scope ?? "") || (draft.step !== 1 && draft.step !== 2))
+      return null;
+    if (
+      typeof draft.dateKey !== "string" ||
+      !draft.rows ||
+      typeof draft.rows !== "object" ||
+      !Array.isArray(draft.included)
+    )
+      return null;
     return draft as MockDraft;
   } catch {
     return null;

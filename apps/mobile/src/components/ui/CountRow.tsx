@@ -24,7 +24,13 @@ export function CountRow({ label, value, onChange, accent, hint, max = 999 }: Co
         <Text style={[styles.label, accent ? { color: accent } : null]}>{label}</Text>
         {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       </View>
-      <IconButton icon="remove" label={`${label} azalt`} variant="plain" disabled={value <= 0} onPress={() => onChange(Math.max(0, value - 1))} />
+      <IconButton
+        icon="remove"
+        label={`${label} azalt`}
+        variant="plain"
+        disabled={value <= 0}
+        onPress={() => onChange(Math.max(0, value - 1))}
+      />
       <TextInput
         accessibilityLabel={label}
         value={String(value)}
@@ -37,7 +43,13 @@ export function CountRow({ label, value, onChange, accent, hint, max = 999 }: Co
         maxLength={String(max).length}
         style={styles.input}
       />
-      <IconButton icon="add" label={`${label} artır`} variant="plain" disabled={value >= max} onPress={() => onChange(Math.min(max, value + 1))} />
+      <IconButton
+        icon="add"
+        label={`${label} artır`}
+        variant="plain"
+        disabled={value >= max}
+        onPress={() => onChange(Math.min(max, value + 1))}
+      />
     </View>
   );
 }

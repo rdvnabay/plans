@@ -25,7 +25,14 @@ const blocks: PlanBlock[] = [
 ];
 
 const activities: DayActivity[] = [
-  { id: "e1", module: "exams", title: "Türev", occurredAt: at(9, 10), durationMinutes: 50, amount: { unit: "questions", value: 40 } },
+  {
+    id: "e1",
+    module: "exams",
+    title: "Türev",
+    occurredAt: at(9, 10),
+    durationMinutes: 50,
+    amount: { unit: "questions", value: 40 },
+  },
   { id: "s1", module: "sports", title: "Koşu", occurredAt: at(12), durationMinutes: 30, refId: "Koşu" },
 ];
 
@@ -44,9 +51,9 @@ describe("DayFeed", () => {
     expect(screen.getByLabelText("Şimdi, 14:00")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Gün içinde" })).toBeOnTheScreen();
 
-    const order = screen.getAllByText(/^(TYT Matematik|Koşu|Şimdi 14:00|Toplantı|20 sayfa oku)$/).map(node =>
-      [node.props.children].flat().join("")
-    );
+    const order = screen
+      .getAllByText(/^(TYT Matematik|Koşu|Şimdi 14:00|Toplantı|20 sayfa oku)$/)
+      .map(node => [node.props.children].flat().join(""));
     expect(order).toEqual(["Toplantı", "Şimdi 14:00", "Koşu", "TYT Matematik", "20 sayfa oku"]);
   });
 

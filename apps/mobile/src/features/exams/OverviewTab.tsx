@@ -48,13 +48,26 @@ type OverviewTabProps = {
   onOpenTopics: () => void;
 };
 
-const topicAccuracy = (progress?: ExamProgressDto) => accuracyOf(progress?.correctCount ?? 0, progress?.incorrectCount ?? 0) ?? 0;
+const topicAccuracy = (progress?: ExamProgressDto) =>
+  accuracyOf(progress?.correctCount ?? 0, progress?.incorrectCount ?? 0) ?? 0;
 
 const weekdayShort = (dateKey: string) => fromDateKey(dateKey).toLocaleDateString("tr-TR", { weekday: "narrow" });
 
 /** Sınavın tek bakışlık özeti: kalan gün, hedefe uzaklık, bu haftaki tempo ve sıradaki adım. */
 export function OverviewTab(props: OverviewTabProps) {
-  const { examType, goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onPickTopic, onAddMock, onOpenTopics } = props;
+  const {
+    examType,
+    goal,
+    subjects,
+    topicProgress,
+    sessions,
+    mocks,
+    onEditGoal,
+    onStudy,
+    onPickTopic,
+    onAddMock,
+    onOpenTopics,
+  } = props;
   const todayKey = toDateKey(new Date());
   const activity = buildExamActivity(sessions, mocks);
   const week = recentDateKeys(todayKey, 7);
@@ -70,7 +83,9 @@ export function OverviewTab(props: OverviewTabProps) {
   const trend = summarizeMockTrend(mocks);
 
   const progressById = new Map(topicProgress.map(item => [item.topicId, item]));
-  const allTopics = subjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic, progress: progressById.get(topic.id) })));
+  const allTopics = subjects.flatMap(subject =>
+    subject.topics.map(topic => ({ subject, topic, progress: progressById.get(topic.id) }))
+  );
   const studied = allTopics.filter(item => classifyTopic(item.progress) !== "new").length;
   const priority = allTopics
     .filter(item => classifyTopic(item.progress) === "needsWork")
@@ -78,7 +93,10 @@ export function OverviewTab(props: OverviewTabProps) {
     .slice(0, 3);
   const recent = recentTopics(sessions, subjects, 3);
   const nextNew = subjects
-    .map(subject => ({ subject, topic: subject.topics.find(topic => classifyTopic(progressById.get(topic.id)) === "new") }))
+    .map(subject => ({
+      subject,
+      topic: subject.topics.find(topic => classifyTopic(progressById.get(topic.id)) === "new"),
+    }))
     .filter(item => item.topic)
     .slice(0, 3 - priority.length);
 
@@ -96,12 +114,22 @@ export function OverviewTab(props: OverviewTabProps) {
 
       <View style={styles.quick}>
         <View style={styles.actions}>
-          <QuickAction icon="add" label={recent.length ? "Kayıt ekle" : "İlk kaydını gir"} primary onPress={onPickTopic} />
+          <QuickAction
+            icon="add"
+            label={recent.length ? "Kayıt ekle" : "İlk kaydını gir"}
+            primary
+            onPress={onPickTopic}
+          />
           <QuickAction icon="document-text-outline" label="Deneme" onPress={onAddMock} />
         </View>
         {recent.length ? (
           // Son çalışılan konular: tek dokunuşla o konunun kaydı açılır.
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.recentScroll} contentContainerStyle={styles.recentRow}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.recentScroll}
+            contentContainerStyle={styles.recentRow}
+          >
             {recent.map(topic => (
               <Chip key={topic.id} icon="time-outline" label={topic.name} onPress={() => onStudy(topic)} />
             ))}
@@ -143,7 +171,9 @@ export function OverviewTab(props: OverviewTabProps) {
           {studied}/{allTopics.length} konuya çalıştın. Doğruluğu düşük konular ve henüz başlamadıkların burada.
         </Text>
         {priority.length + nextNew.length === 0 ? (
-          <Text style={styles.body}>Harika gidiyorsun; tekrar listesi boş. Bir deneme çözerek seviyeni ölçebilirsin.</Text>
+          <Text style={styles.body}>
+            Harika gidiyorsun; tekrar listesi boş. Bir deneme çözerek seviyeni ölçebilirsin.
+          </Text>
         ) : null}
         {priority.map(({ subject, topic, progress }) => (
           <SuggestionRow
@@ -179,7 +209,12 @@ export function OverviewTab(props: OverviewTabProps) {
                     size={18}
                     color={trend.delta >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger}
                   />
-                  <Text style={[styles.deltaText, { color: trend.delta >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger }]}>
+                  <Text
+                    style={[
+                      styles.deltaText,
+                      { color: trend.delta >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger },
+                    ]}
+                  >
                     {trend.delta >= 0 ? "+" : ""}
                     {formatNet(trend.delta)} önceki denemeye göre
                   </Text>
@@ -212,9 +247,10 @@ function HeroCard({ examType, goal, latestNet, todayKey, today, streak, onEditGo
   const daysLeft = examDate ? daysBetweenKeys(todayKey, examDate) : null;
   const hasCountdown = examDate !== null && daysLeft !== null && daysLeft >= 0;
   const target = goal?.targetNet ?? null;
-  const todayText = today && (today.questions || today.minutes)
-    ? `Bugün ${today.questions} soru · ${formatDurationCompact(today.minutes)}`
-    : "Bugün henüz kayıt yok";
+  const todayText =
+    today && (today.questions || today.minutes)
+      ? `Bugün ${today.questions} soru · ${formatDurationCompact(today.minutes)}`
+      : "Bugün henüz kayıt yok";
 
   return (
     <Pressable
@@ -230,7 +266,9 @@ function HeroCard({ examType, goal, latestNet, todayKey, today, streak, onEditGo
             <>
               <Text style={styles.heroNumber}>{daysLeft === 0 ? "Bugün" : daysLeft}</Text>
               <Text style={styles.heroStrong}>{daysLeft === 0 ? "sınav günü" : "gün kaldı"}</Text>
-              <Text style={styles.heroText}>{fromDateKey(examDate!).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</Text>
+              <Text style={styles.heroText}>
+                {fromDateKey(examDate!).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
+              </Text>
             </>
           ) : (
             <>
@@ -273,13 +311,27 @@ function HeroCard({ examType, goal, latestNet, todayKey, today, streak, onEditGo
   );
 }
 
-function QuickAction({ icon, label, primary = false, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; primary?: boolean; onPress: () => void }) {
+function QuickAction({
+  icon,
+  label,
+  primary = false,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  primary?: boolean;
+  onPress: () => void;
+}) {
   const color = primary ? mobileTheme.colors.onPrimary : mobileTheme.colors.text;
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.quickAction, primary ? styles.quickPrimary : styles.quickSecondary, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.quickAction,
+        primary ? styles.quickPrimary : styles.quickSecondary,
+        pressed && styles.pressed,
+      ]}
     >
       <Ionicons name={icon} size={22} color={color} />
       <Text style={[styles.quickLabel, { color }]}>{label}</Text>
@@ -287,7 +339,17 @@ function QuickAction({ icon, label, primary = false, onPress }: { icon: keyof ty
   );
 }
 
-function SuggestionRow({ status, title, subtitle, onPress }: { status: "needsWork" | "new"; title: string; subtitle: string; onPress: () => void }) {
+function SuggestionRow({
+  status,
+  title,
+  subtitle,
+  onPress,
+}: {
+  status: "needsWork" | "new";
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -315,7 +377,14 @@ const styles = themedStyles(() => ({
   },
   heroTop: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
   heroCountdown: { flex: 1 },
-  heroNumber: { fontSize: 48, lineHeight: 52, fontWeight: "800", color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"], letterSpacing: -1 },
+  heroNumber: {
+    fontSize: 48,
+    lineHeight: 52,
+    fontWeight: "800",
+    color: mobileTheme.colors.onPrimary,
+    fontVariant: ["tabular-nums"],
+    letterSpacing: -1,
+  },
   heroText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
   heroStrong: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
   heroGoal: { alignItems: "flex-end" },
@@ -343,7 +412,12 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.md,
   },
   quickPrimary: { flex: 1.6, backgroundColor: mobileTheme.colors.primaryDeep },
-  quickSecondary: { flex: 1, borderWidth: 1, borderColor: mobileTheme.colors.border, backgroundColor: mobileTheme.colors.surface },
+  quickSecondary: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
   quickLabel: { ...mobileTheme.type.bodyStrong },
   recentScroll: { flexGrow: 0 },
   recentRow: { alignItems: "center", gap: 8, paddingRight: 4 },

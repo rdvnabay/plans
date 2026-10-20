@@ -17,7 +17,10 @@ export function useQuranProgress() {
 
 /** Tarih aralığındaki günlük okuma kayıtları. */
 export function useQuranReadings(from: string, to: string) {
-  return useQuery({ queryKey: quranKeys.range(from, to), queryFn: async () => (await mobileApi.getQuranReading(from, to)).data });
+  return useQuery({
+    queryKey: quranKeys.range(from, to),
+    queryFn: async () => (await mobileApi.getQuranReading(from, to)).data,
+  });
 }
 
 /** Seçilen gün için okumaya başlanacak sayfa (önceki günlerin son sayfası). */

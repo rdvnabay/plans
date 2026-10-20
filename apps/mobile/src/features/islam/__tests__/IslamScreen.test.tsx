@@ -8,7 +8,9 @@ import { IslamScreen } from "@/features/islam/IslamScreen";
 
 const mockToday = toDateKey(new Date());
 // Sunucu taklidi kaydı hatırlar; kayıttan sonraki yeniden çekme güncel günü döndürür.
-const mockStore: { day: Record<string, unknown> } = { day: { date: mockToday, fajrFard: true, dhuhrFard: true, updatedAt: "" } };
+const mockStore: { day: Record<string, unknown> } = {
+  day: { date: mockToday, fajrFard: true, dhuhrFard: true, updatedAt: "" },
+};
 
 jest.mock("expo-router", () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
 jest.mock("@/api/client", () => ({
@@ -20,15 +22,29 @@ jest.mock("@/api/client", () => ({
       return { data: mockStore.day };
     }),
     getQuranProgress: jest.fn(async () => ({
-      data: { currentKhatmNumber: 1, completedKhatms: 0, lastPage: 30, currentJuzNumber: 2, completedJuzNumbers: [1], totalPages: 604 },
+      data: {
+        currentKhatmNumber: 1,
+        completedKhatms: 0,
+        lastPage: 30,
+        currentJuzNumber: 2,
+        completedJuzNumbers: [1],
+        totalPages: 604,
+      },
     })),
   },
 }));
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return (
-    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 0, left: 0, right: 0, bottom: 0 },
+      }}
+    >
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </SafeAreaProvider>
   );
@@ -45,7 +61,11 @@ describe("IslamScreen", () => {
 
     await fireEvent.press(screen.getByRole("checkbox", { name: "İkindi farzı" }));
 
-    await waitFor(() => expect(mobileApi.savePrayerTracking).toHaveBeenCalledWith(expect.objectContaining({ date: mockToday, asrFard: true, fajrFard: true })));
+    await waitFor(() =>
+      expect(mobileApi.savePrayerTracking).toHaveBeenCalledWith(
+        expect.objectContaining({ date: mockToday, asrFard: true, fajrFard: true })
+      )
+    );
     expect(await screen.findAllByText("3/5 farz")).toHaveLength(2);
   }, 30_000);
 });

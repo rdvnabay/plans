@@ -28,7 +28,11 @@ export function StoryStepsEntry(props: StoryEntryProps) {
   return (
     <View style={styles.stack}>
       <StoryBars step={step} />
-      {lastAdded && step === 0 ? doneLine : <StoryHeader step={step} draft={draft} onBack={() => setStep(value => value - 1)} />}
+      {lastAdded && step === 0 ? (
+        doneLine
+      ) : (
+        <StoryHeader step={step} draft={draft} onBack={() => setStep(value => value - 1)} />
+      )}
 
       {step === 0 ? (
         <ItemChoices

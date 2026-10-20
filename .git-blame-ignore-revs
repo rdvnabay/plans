@@ -1,0 +1,16 @@
+# Yalnızca biçim değiştiren toplu commit'ler (GIT-03). GitHub blame bu dosyayı kendiliğinden okur; yerelde etkinleştirmek
+# için bir kez: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Hash'ler dal birleşince korunur (merge commit); squash merge edilen bir PR'ın hash'i buraya yazılmaz.
+
+# style(mobile): format with prettier
+39b084ff5f9d1334a5102ef6b96ee11da14c1ad7
+# style(shared): format with prettier
+f4d38943316ec80a21c8c45c56f60e164868a161
+# style(api-client): format with prettier
+22503b7a69a0420bc160166967a46244118cb45e
+# style(ui-tokens): format with prettier
+54011051c8a43ef03217059e4f7f0fed8f2b4029
+# style(ci): format with prettier
+9efb45fc4e3542c21b421ad0cd68f7b0cacd46be
+# style(repo): format root scripts with prettier
+0dc1363d309287008464f05c1bc7fe64dffaa936

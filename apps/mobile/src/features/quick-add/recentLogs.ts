@@ -53,7 +53,12 @@ function isRecentLog(value: unknown): value is RecentLog {
   switch (log.module) {
     case "exams": {
       const topic = log.topic as Record<string, unknown> | undefined;
-      return isExamKind(log.examType) && typeof topic?.id === "string" && typeof topic.name === "string" && typeof topic.subjectName === "string";
+      return (
+        isExamKind(log.examType) &&
+        typeof topic?.id === "string" &&
+        typeof topic.name === "string" &&
+        typeof topic.subjectName === "string"
+      );
     }
     case "library":
       return typeof log.bookId === "string";

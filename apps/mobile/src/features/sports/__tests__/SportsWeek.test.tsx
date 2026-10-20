@@ -8,7 +8,13 @@ import { SportsWeek } from "@/features/sports/SportsWeek";
 
 const mockToday = toDateKey(new Date());
 const mockMonday = weekStartOf(mockToday);
-const mockSession = (id: string, dateKey: string, branch: string, durationMinutes: number, distanceKm: number | null = null) => ({
+const mockSession = (
+  id: string,
+  dateKey: string,
+  branch: string,
+  durationMinutes: number,
+  distanceKm: number | null = null
+) => ({
   id,
   branch,
   durationMinutes,
@@ -23,7 +29,10 @@ jest.mock("@/api/client", () => ({
   MobileApiError: class MobileApiError extends Error {},
   mobileApi: {
     getSportsCalendar: jest.fn(async (year: number, month: number) => {
-      const sessions = [mockSession("today", mockToday, "Koşu", 30, 5), mockSession("monday", mockMonday, "Yoga / Esneme", 20)].filter(item => {
+      const sessions = [
+        mockSession("today", mockToday, "Koşu", 30, 5),
+        mockSession("monday", mockMonday, "Yoga / Esneme", 20),
+      ].filter(item => {
         const date = new Date(item.sessionDate);
         return date.getFullYear() === year && date.getMonth() + 1 === month;
       });
@@ -35,7 +44,14 @@ jest.mock("@/api/client", () => ({
           totalMonthSessions: 0,
           totalMonthDistanceKm: 0,
           totalMonthCalories: 0,
-          days: sessions.map(item => ({ date: item.sessionDate.slice(0, 10), totalMinutes: item.durationMinutes, sessionCount: 1, totalDistanceKm: 0, totalCalories: 0, sessions: [item] })),
+          days: sessions.map(item => ({
+            date: item.sessionDate.slice(0, 10),
+            totalMinutes: item.durationMinutes,
+            sessionCount: 1,
+            totalDistanceKm: 0,
+            totalCalories: 0,
+            sessions: [item],
+          })),
         },
       };
     }),
@@ -49,7 +65,10 @@ function Providers({ children }: PropsWithChildren) {
 
 describe("SportsWeek", () => {
   it("bugün seçili açılır ama bugünün antrenmanlarını tekrarlamaz; başka güne dokununca o günün antrenmanı altta görünür", async () => {
-    await render(<SportsWeek weeklyGoal={140} plans={[]} onAdd={jest.fn()} onLogPlanned={jest.fn()} onEditProgram={jest.fn()} />, { wrapper: Providers });
+    await render(
+      <SportsWeek weeklyGoal={140} plans={[]} onAdd={jest.fn()} onLogPlanned={jest.fn()} onEditProgram={jest.fn()} />,
+      { wrapper: Providers }
+    );
 
     expect(await screen.findByText(/^\d+ antrenman ·/, {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByText("Bu hafta")).toBeOnTheScreen();
@@ -66,7 +85,10 @@ describe("SportsWeek", () => {
   }, 30_000);
 
   it("önceki haftaya geçer; bu haftadan sonrası kapalıdır", async () => {
-    await render(<SportsWeek weeklyGoal={150} plans={[]} onAdd={jest.fn()} onLogPlanned={jest.fn()} onEditProgram={jest.fn()} />, { wrapper: Providers });
+    await render(
+      <SportsWeek weeklyGoal={150} plans={[]} onAdd={jest.fn()} onLogPlanned={jest.fn()} onEditProgram={jest.fn()} />,
+      { wrapper: Providers }
+    );
 
     expect(screen.getByRole("button", { name: "Sonraki hafta" })).toBeDisabled();
     await fireEvent.press(screen.getByRole("button", { name: "Önceki hafta" }));
@@ -81,7 +103,16 @@ describe("SportsWeek", () => {
       { id: "p1", branch: "Koşu", weekdays: [weekday], minutes: 30 },
       { id: "p2", branch: "Yüzme", weekdays: [weekday], minutes: 45 },
     ];
-    await render(<SportsWeek weeklyGoal={150} plans={plans} onAdd={jest.fn()} onLogPlanned={onLogPlanned} onEditProgram={jest.fn()} />, { wrapper: Providers });
+    await render(
+      <SportsWeek
+        weeklyGoal={150}
+        plans={plans}
+        onAdd={jest.fn()}
+        onLogPlanned={onLogPlanned}
+        onEditProgram={jest.fn()}
+      />,
+      { wrapper: Providers }
+    );
 
     expect(await screen.findByText(/^Program: 1\/2 yapıldı/, {}, { timeout: 5000 })).toBeOnTheScreen();
     expect(screen.getByText("Bugün · hedef 45 dk")).toBeOnTheScreen();

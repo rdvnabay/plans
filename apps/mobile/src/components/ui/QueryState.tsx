@@ -20,7 +20,12 @@ type QueryStateProps<T> = {
 };
 
 /** Sorgu durumları için tek davranış: yükleniyor → hata (yeniden dene) → içerik. */
-export function QueryState<T>({ query, loadingText = "Yükleniyor…", errorFallback = "Veriler yüklenemedi.", children }: QueryStateProps<T>) {
+export function QueryState<T>({
+  query,
+  loadingText = "Yükleniyor…",
+  errorFallback = "Veriler yüklenemedi.",
+  children,
+}: QueryStateProps<T>) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.isError) {
     return (

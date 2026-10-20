@@ -27,7 +27,13 @@ type WeekBarsProps = {
  * Haftalık sütunlar (Kitaplar ve Spor'daki desen): Pazartesi–Pazar, seçili gün çerçeveli,
  * tam/hedefe ulaşan gün yeşil ve ✓ işaretli. Gelecek günler soluk ve seçilemez.
  */
-export function WeekBars({ days, maximum, selected, onSelect, formatValue = value => (value ? String(value) : "") }: WeekBarsProps) {
+export function WeekBars({
+  days,
+  maximum,
+  selected,
+  onSelect,
+  formatValue = value => (value ? String(value) : ""),
+}: WeekBarsProps) {
   const scale = Math.max(1, maximum);
   return (
     <View style={styles.week}>
@@ -45,10 +51,18 @@ export function WeekBars({ days, maximum, selected, onSelect, formatValue = valu
           >
             <View style={styles.valueRow}>
               {day.reached ? <Ionicons name="checkmark" size={12} color={mobileTheme.colors.success} /> : null}
-              <Text style={[styles.value, day.reached && styles.valueReached, isSelected && styles.selectedText]}>{formatValue(day.value)}</Text>
+              <Text style={[styles.value, day.reached && styles.valueReached, isSelected && styles.selectedText]}>
+                {formatValue(day.value)}
+              </Text>
             </View>
             <View style={[styles.track, isSelected && styles.trackSelected]}>
-              <View style={[styles.fill, day.reached && styles.fillReached, { height: `${Math.min(100, (day.value / scale) * 100)}%` }]} />
+              <View
+                style={[
+                  styles.fill,
+                  day.reached && styles.fillReached,
+                  { height: `${Math.min(100, (day.value / scale) * 100)}%` },
+                ]}
+              />
             </View>
             <Text style={[styles.label, isSelected && styles.selectedText]}>{day.label}</Text>
           </Pressable>
@@ -65,7 +79,14 @@ const styles = themedStyles(() => ({
   valueRow: { minHeight: 16, flexDirection: "row", alignItems: "center", gap: 1 },
   value: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   valueReached: { color: mobileTheme.colors.success, fontWeight: "700" },
-  track: { width: "100%", height: 64, justifyContent: "flex-end", overflow: "hidden", borderRadius: 8, backgroundColor: mobileTheme.colors.surfaceRaised },
+  track: {
+    width: "100%",
+    height: 64,
+    justifyContent: "flex-end",
+    overflow: "hidden",
+    borderRadius: 8,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   trackSelected: { borderWidth: 2, borderColor: mobileTheme.colors.primaryDeep },
   fill: { width: "100%", backgroundColor: mobileTheme.colors.primary },
   fillReached: { backgroundColor: mobileTheme.colors.success },

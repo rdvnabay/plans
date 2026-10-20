@@ -56,12 +56,18 @@ export function BookGoalDesign() {
         <ProgressBar value={progress} label={`Kitap ilerlemesi yüzde ${Math.round(progress * 100)}`} />
       </Card>
 
-      <View style={styles.finish} accessible accessibilityLabel={`Günde ${selected.pages} sayfa ile ${days} günde, ${finishDate(days)} tarihinde bitirirsin`}>
+      <View
+        style={styles.finish}
+        accessible
+        accessibilityLabel={`Günde ${selected.pages} sayfa ile ${days} günde, ${finishDate(days)} tarihinde bitirirsin`}
+      >
         <Text style={styles.finishLabel}>Günde {selected.pages} sayfa ile</Text>
         <Text style={styles.finishValue}>{days} günde bitirirsin</Text>
         <View style={styles.finishDateRow}>
           <Ionicons name="flag-outline" size={16} color={mobileTheme.colors.textSecondary} />
-          <Text style={styles.finishDate}>{finishDate(days)} · {left} sayfa kaldı</Text>
+          <Text style={styles.finishDate}>
+            {finishDate(days)} · {left} sayfa kaldı
+          </Text>
         </View>
       </View>
 

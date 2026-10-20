@@ -1,6 +1,20 @@
-export interface HealthStepEntry { id: string; userId: string; date: string; steps: number }
-export interface HealthWeightEntry { id: string; measuredAt: string; weightKg: number; note?: string | null }
-export interface HealthSummary { steps: HealthStepEntry[]; weights: HealthWeightEntry[]; stepGoal: number }
+export interface HealthStepEntry {
+  id: string;
+  userId: string;
+  date: string;
+  steps: number;
+}
+export interface HealthWeightEntry {
+  id: string;
+  measuredAt: string;
+  weightKg: number;
+  note?: string | null;
+}
+export interface HealthSummary {
+  steps: HealthStepEntry[];
+  weights: HealthWeightEntry[];
+  stepGoal: number;
+}
 
 export interface StudySessionInput {
   moduleType: string;
@@ -16,14 +30,7 @@ export interface StudySessionInput {
 }
 
 export type DailyTimelineActivityType =
-  | "study"
-  | "reading"
-  | "sport"
-  | "language"
-  | "worship"
-  | "work"
-  | "break"
-  | "other";
+  "study" | "reading" | "sport" | "language" | "worship" | "work" | "break" | "other";
 
 export type DailyTimelineActivityStatus = "planned" | "completed";
 
@@ -64,22 +71,57 @@ export interface ExamPreparationPreferences {
 
 export type MockExamScope = "subject" | "topic" | "fullExam";
 export interface MockExamResultInput {
-  subjectId: string; subjectName: string; topicId?: string | null; topicName?: string | null;
-  correctCount: number; incorrectCount: number; emptyCount: number; durationMinutes: number; notes?: string;
+  subjectId: string;
+  subjectName: string;
+  topicId?: string | null;
+  topicName?: string | null;
+  correctCount: number;
+  incorrectCount: number;
+  emptyCount: number;
+  durationMinutes: number;
+  notes?: string;
 }
 export interface CreateMockExamInput {
-  examType: "tyt" | "ayt" | "kpss" | "lgs"; scope: MockExamScope; title: string; takenAt: string;
-  durationMinutes: number; notes?: string; studyNotes?: string; reviewTopics?: string; results: MockExamResultInput[];
+  examType: "tyt" | "ayt" | "kpss" | "lgs";
+  scope: MockExamScope;
+  title: string;
+  takenAt: string;
+  durationMinutes: number;
+  notes?: string;
+  studyNotes?: string;
+  reviewTopics?: string;
+  results: MockExamResultInput[];
 }
 export interface MockExamResultDto {
-  id: string; subjectId: string; subjectName: string; topicId: string | null; topicName: string | null;
-  correctCount: number; incorrectCount: number; emptyCount: number; totalCount: number; netScore: number;
-  durationMinutes: number; notes: string | null;
+  id: string;
+  subjectId: string;
+  subjectName: string;
+  topicId: string | null;
+  topicName: string | null;
+  correctCount: number;
+  incorrectCount: number;
+  emptyCount: number;
+  totalCount: number;
+  netScore: number;
+  durationMinutes: number;
+  notes: string | null;
 }
 export interface MockExamDto {
-  id: string; examType: "tyt" | "ayt" | "kpss" | "lgs"; scope: MockExamScope; title: string; takenAt: string; durationMinutes: number;
-  totalQuestions: number; correctCount: number; incorrectCount: number; emptyCount: number; totalNet: number;
-  notes: string | null; studyNotes: string | null; reviewTopics: string | null; results: MockExamResultDto[];
+  id: string;
+  examType: "tyt" | "ayt" | "kpss" | "lgs";
+  scope: MockExamScope;
+  title: string;
+  takenAt: string;
+  durationMinutes: number;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  emptyCount: number;
+  totalNet: number;
+  notes: string | null;
+  studyNotes: string | null;
+  reviewTopics: string | null;
+  results: MockExamResultDto[];
 }
 
 export interface AppModuleDefinition {
@@ -607,10 +649,7 @@ export interface PrayerTrackingDayDto {
   updatedAt: string;
 }
 
-export type UpsertPrayerTrackingPayload = Omit<
-  PrayerTrackingDayDto,
-  "updatedAt"
->;
+export type UpsertPrayerTrackingPayload = Omit<PrayerTrackingDayDto, "updatedAt">;
 
 export interface QuranReadingProgressDayDto {
   id: string;

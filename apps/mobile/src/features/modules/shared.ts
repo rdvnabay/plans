@@ -26,7 +26,9 @@ export function useRefreshAfterSave() {
   const queryClient = useQueryClient();
   return useCallback(
     (keys: QueryKey[]) =>
-      Promise.all([...keys, dashboardQueryKey, activityQueryKey].map(queryKey => queryClient.invalidateQueries({ queryKey }))),
+      Promise.all(
+        [...keys, dashboardQueryKey, activityQueryKey].map(queryKey => queryClient.invalidateQueries({ queryKey }))
+      ),
     [queryClient]
   );
 }
@@ -55,7 +57,11 @@ export function dayKeyOf(value: string | Date): string {
 }
 
 export function formatDayTitle(dateKey: string): string {
-  return new Date(`${dateKey}T12:00:00`).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+  return new Date(`${dateKey}T12:00:00`).toLocaleDateString("tr-TR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 }
 
 export function formatShortDate(isoDate: string): string {

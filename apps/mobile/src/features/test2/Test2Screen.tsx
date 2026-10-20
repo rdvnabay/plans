@@ -15,7 +15,13 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type DesignKey = "story" | "sentence" | "accordion" | "swipe" | "rings";
 
-type Design = { key: DesignKey; label: string; summary: string; inspiration: string; Component: ComponentType<StoryEntryProps> };
+type Design = {
+  key: DesignKey;
+  label: string;
+  summary: string;
+  inspiration: string;
+  Component: ComponentType<StoryEntryProps>;
+};
 
 const designs: readonly Design[] = [
   {

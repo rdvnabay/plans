@@ -16,11 +16,12 @@ export function SectionHeader({ title, actionLabel, onAction, trailing }: Sectio
       <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
-      {trailing ?? (actionLabel && onAction ? (
-        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={styles.action}>
-          <Text style={styles.actionText}>{actionLabel}</Text>
-        </Pressable>
-      ) : null)}
+      {trailing ??
+        (actionLabel && onAction ? (
+          <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={styles.action}>
+            <Text style={styles.actionText}>{actionLabel}</Text>
+          </Pressable>
+        ) : null)}
     </View>
   );
 }

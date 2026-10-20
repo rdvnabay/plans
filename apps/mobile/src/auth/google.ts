@@ -48,7 +48,8 @@ export async function requestGoogleIdToken(): Promise<string | null> {
     if (error instanceof GoogleSignInError) throw error;
     if (google.isErrorWithCode(error)) {
       if (error.code === google.statusCodes.IN_PROGRESS) return null;
-      if (error.code === google.statusCodes.PLAY_SERVICES_NOT_AVAILABLE) throw new GoogleSignInError("Google Play Hizmetleri bu cihazda kullanılamıyor.");
+      if (error.code === google.statusCodes.PLAY_SERVICES_NOT_AVAILABLE)
+        throw new GoogleSignInError("Google Play Hizmetleri bu cihazda kullanılamıyor.");
     }
     throw new GoogleSignInError("Google ile giriş tamamlanamadı. Tekrar dene.");
   }

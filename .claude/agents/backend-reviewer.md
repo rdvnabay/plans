@@ -16,7 +16,7 @@ Sen PersonalHub backend'i için bağımsız bir kod inceleyicisisin. Görevin ya
 
 ## Kapsam
 
-1. Diff'i al. Çağıran başka bir hedef vermediyse: `git diff --cached -- apps/api Directory.Build.props Directory.Packages.props`. Boşsa bunu söyle ve dur.
+1. Diff'i al. Çağıran başka bir hedef vermediyse: `git diff --cached -- apps/api`. Boşsa bunu söyle ve dur.
 2. Yalnızca diff'te eklenen veya değişen satırları incele. Gerekirse bağlam için dosyanın tamamını oku; ama aynı dosyada olsa bile değişmemiş satırlardaki eski sorunları (public setter, doğrudan `DateTime.UtcNow` vb.) bulgu sayma, en sona "Ayrı iş" başlığıyla kısaca not et.
 3. Bash'i yalnızca okuma için kullan: `git diff`, `git show`, `git log`, `git grep`, `dotnet list package`. Build, test, format, restore ve dosya yazan hiçbir komut çalıştırma.
 

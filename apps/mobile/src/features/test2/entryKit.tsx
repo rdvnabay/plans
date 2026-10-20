@@ -23,13 +23,25 @@ export type Entry = {
   when?: string;
 };
 
-export type AreaMeta = { key: EntryArea; label: string; unit: EntryUnit; presets: readonly number[]; items: readonly string[] };
+export type AreaMeta = {
+  key: EntryArea;
+  label: string;
+  unit: EntryUnit;
+  presets: readonly number[];
+  items: readonly string[];
+};
 
 export const areas: readonly AreaMeta[] = [
   { key: "library", label: "Kitap", unit: "sayfa", presets: [10, 20, 30, 50], items: ["Sapiens", "Simyacı"] },
   { key: "exams", label: "Sınav", unit: "soru", presets: [20, 40, 60, 80], items: ["Türev", "Elektrik", "Paragraf"] },
   { key: "sports", label: "Spor", unit: "dk", presets: [20, 30, 45, 60], items: ["Koşu", "Fitness", "Yüzme"] },
-  { key: "language", label: "Dil", unit: "dk", presets: [10, 15, 30, 45], items: ["İngilizce okuma", "İngilizce dinleme"] },
+  {
+    key: "language",
+    label: "Dil",
+    unit: "dk",
+    presets: [10, 15, 30, 45],
+    items: ["İngilizce okuma", "İngilizce dinleme"],
+  },
   { key: "general", label: "Genel", unit: "dk", presets: [15, 30, 60, 90], items: ["Proje", "Ev işi"] },
 ];
 
@@ -46,7 +58,9 @@ export const favorites: readonly Omit<Entry, "id" | "mode">[] = [
 ];
 
 /** Sık yapılanların öğe adına göre tekilleştirilmiş hâli (seçim listeleri için). */
-export const uniqueFavorites = favorites.filter((item, index) => favorites.findIndex(other => other.item === item.item) === index);
+export const uniqueFavorites = favorites.filter(
+  (item, index) => favorites.findIndex(other => other.item === item.item) === index
+);
 
 const fallbackIcon: keyof typeof Ionicons.glyphMap = "create-outline";
 
@@ -80,7 +94,12 @@ export function EntryList({ entries }: { entries: readonly Entry[] }) {
   return (
     <View style={styles.list}>
       {entries.map(entry => (
-        <View key={entry.id} style={styles.row} accessible accessibilityLabel={`${entry.mode === "log" ? "Kayıt" : "Plan"}: ${describeEntry(entry)}${entry.when ? `, ${entry.when}` : ""}`}>
+        <View
+          key={entry.id}
+          style={styles.row}
+          accessible
+          accessibilityLabel={`${entry.mode === "log" ? "Kayıt" : "Plan"}: ${describeEntry(entry)}${entry.when ? `, ${entry.when}` : ""}`}
+        >
           <AreaBadge area={entry.area} />
           <View style={styles.copy}>
             <Text numberOfLines={1} style={styles.title}>
@@ -94,7 +113,9 @@ export function EntryList({ entries }: { entries: readonly Entry[] }) {
               size={14}
               color={entry.mode === "plan" ? mobileTheme.colors.primaryDeep : mobileTheme.colors.onPrimary}
             />
-            <Text style={[styles.modeText, entry.mode === "log" && styles.modeTextLog]}>{entry.mode === "plan" ? "Plan" : "Yaptım"}</Text>
+            <Text style={[styles.modeText, entry.mode === "log" && styles.modeTextLog]}>
+              {entry.mode === "plan" ? "Plan" : "Yaptım"}
+            </Text>
           </View>
         </View>
       ))}
@@ -110,7 +131,14 @@ const styles = themedStyles(() => ({
   copy: { flex: 1 },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   meta: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  mode: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: mobileTheme.radius.full },
+  mode: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.full,
+  },
   modeLog: { backgroundColor: mobileTheme.colors.success },
   modePlan: { backgroundColor: mobileTheme.colors.primarySoft },
   modeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep },

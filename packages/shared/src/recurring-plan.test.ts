@@ -101,8 +101,13 @@ describe("updateRecurringPlanFrom", () => {
   it("bitişi yeni değerle değiştirir ya da kaldırır", () => {
     const ending = { ...rule, endDate: "2026-12-31" };
     expect(
-      updateRecurringPlanFrom([ending], "r1", "2026-10-19", { block, weekdays: [2], endDate: "2026-11-30" }, () => "new")
-        .rules
+      updateRecurringPlanFrom(
+        [ending],
+        "r1",
+        "2026-10-19",
+        { block, weekdays: [2], endDate: "2026-11-30" },
+        () => "new"
+      ).rules
     ).toEqual([{ ...rule, block, weekdays: [2], endDate: "2026-11-30" }]);
     expect(updateRecurringPlanFrom([ending], "r1", "2026-10-23", { block, weekdays: [5] }, () => "new").rules).toEqual([
       { ...ending, endDate: "2026-10-22" },

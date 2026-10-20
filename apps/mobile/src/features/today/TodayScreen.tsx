@@ -85,7 +85,9 @@ export function TodayScreen() {
   const feed = buildDayFeed(blocks, activities.data ?? [], nowMinutes);
   // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
   const completedIds = new Set(
-    [...feed.timeline, ...feed.anytime].flatMap(item => (item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []))
+    [...feed.timeline, ...feed.anytime].flatMap(item =>
+      item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []
+    )
   );
   const { current, next, anytime } = getCurrentAndNextBlock(
     blocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block)),
@@ -164,7 +166,9 @@ export function TodayScreen() {
       <ScreenHeader
         eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
         title={greetingFor(now.getHours())}
-        trailing={<IconButton icon="person-outline" label="Profil ve ayarlar" onPress={() => router.push("/profile")} />}
+        trailing={
+          <IconButton icon="person-outline" label="Profil ve ayarlar" onPress={() => router.push("/profile")} />
+        }
       />
 
       <DayRitualCard
@@ -197,10 +201,7 @@ export function TodayScreen() {
       <View style={styles.stats}>
         <StatTile label="Plan" value={blocks.length ? `${feed.summary.completedPlans}/${blocks.length}` : "—"} />
         <StatTile label="Ekstra" value={activities.data ? String(feed.summary.extras) : "—"} />
-        <StatTile
-          label="Çalışma"
-          value={summary.data ? formatDurationCompact(summary.data.todayMinutes) : "—"}
-        />
+        <StatTile label="Çalışma" value={summary.data ? formatDurationCompact(summary.data.todayMinutes) : "—"} />
       </View>
       {summary.isError || activities.isError ? (
         <Pressable
@@ -266,11 +267,7 @@ export function TodayScreen() {
           setToast({ id: `plan-log-${Date.now()}`, message });
         }}
       />
-      <ActivityDetailSheet
-        target={detail}
-        onClose={() => setDetail(null)}
-        onSave={saveActivity}
-      />
+      <ActivityDetailSheet target={detail} onClose={() => setDetail(null)} onSave={saveActivity} />
       <StartDaySheet
         dateKey={startDay}
         onClose={() => setStartDay(null)}

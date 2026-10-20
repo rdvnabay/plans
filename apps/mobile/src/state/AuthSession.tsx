@@ -50,26 +50,29 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
     return () => subscription.remove();
   }, [signedIn]);
 
-  const value = useMemo<AuthContextValue>(() => ({
-    ...snapshot,
-    signIn: authSession.signIn,
-    register: authSession.register,
-    signInWithGoogle: authSession.signInWithGoogle,
-    requestPasswordReset: authSession.requestPasswordReset,
-    resetPassword: authSession.resetPassword,
-    async continueAsGuest() {
-      queryClient.clear();
-      await authSession.continueAsGuest();
-    },
-    async signOut() {
-      await authSession.signOut();
-      await signOutOfGoogle();
-    },
-    async signOutEverywhere() {
-      await authSession.signOutEverywhere();
-      await signOutOfGoogle();
-    },
-  }), [snapshot, queryClient]);
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      ...snapshot,
+      signIn: authSession.signIn,
+      register: authSession.register,
+      signInWithGoogle: authSession.signInWithGoogle,
+      requestPasswordReset: authSession.requestPasswordReset,
+      resetPassword: authSession.resetPassword,
+      async continueAsGuest() {
+        queryClient.clear();
+        await authSession.continueAsGuest();
+      },
+      async signOut() {
+        await authSession.signOut();
+        await signOutOfGoogle();
+      },
+      async signOutEverywhere() {
+        await authSession.signOutEverywhere();
+        await signOutOfGoogle();
+      },
+    }),
+    [snapshot, queryClient]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

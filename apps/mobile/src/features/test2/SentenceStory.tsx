@@ -27,7 +27,11 @@ const first = favorites[0];
  * Esin: arama çubuklarındaki Nereye/Ne zaman/Kim hapları, kayıt uygulamalarındaki şablon düğmeleri.
  */
 export function SentenceStory(props: StoryEntryProps) {
-  const [draft, setDraft] = useState<StoryDraft & { amount: number }>({ area: first.area, item: first.item, amount: first.amount });
+  const [draft, setDraft] = useState<StoryDraft & { amount: number }>({
+    area: first.area,
+    item: first.item,
+    amount: first.amount,
+  });
   const [when, setWhen] = useState<WhenOption>(WHEN_OPTIONS[0]);
   const [open, setOpen] = useState<Slot | null>(null);
   const { record, clear, doneLine } = useLastAdded(props);
@@ -60,7 +64,11 @@ export function SentenceStory(props: StoryEntryProps) {
             <Text numberOfLines={1} style={styles.slotText}>
               {slot.value}
             </Text>
-            <Ionicons name={open === slot.key ? "chevron-up" : "chevron-down"} size={14} color={mobileTheme.colors.textMuted} />
+            <Ionicons
+              name={open === slot.key ? "chevron-up" : "chevron-down"}
+              size={14}
+              color={mobileTheme.colors.textMuted}
+            />
           </Pressable>
         ))}
         <View style={styles.save}>
@@ -79,10 +87,20 @@ export function SentenceStory(props: StoryEntryProps) {
       {open === "item" ? (
         <ItemChoices
           selected={draft.item}
-          onSelect={next => pick({ ...next, amount: favorites.find(item => item.item === next.item)?.amount ?? areaMeta(next.area).presets[1] })}
+          onSelect={next =>
+            pick({
+              ...next,
+              amount: favorites.find(item => item.item === next.item)?.amount ?? areaMeta(next.area).presets[1],
+            })
+          }
         />
       ) : open === "amount" ? (
-        <AmountChoices key={draft.area} area={draft.area} selected={draft.amount} onSelect={amount => pick({ amount })} />
+        <AmountChoices
+          key={draft.area}
+          area={draft.area}
+          selected={draft.amount}
+          onSelect={amount => pick({ amount })}
+        />
       ) : open === "when" ? (
         <WhenChoices
           selected={when.key}

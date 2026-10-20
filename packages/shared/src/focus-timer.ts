@@ -27,7 +27,13 @@ export function clockOnDate(dateKey: string, clock: string | undefined): number 
   const minutes = parseClock(clock);
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
   if (minutes === null || !match) return null;
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Math.floor(minutes / 60), minutes % 60).getTime();
+  return new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    Math.floor(minutes / 60),
+    minutes % 60
+  ).getTime();
 }
 
 function stateFor(state: FocusTimerState | null | undefined, dateKey: string, blockId: string): FocusTimerState | null {

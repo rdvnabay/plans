@@ -11,7 +11,15 @@ import { IconButton } from "@/components/ui/IconButton";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { WeekBars } from "@/components/WeekBars";
-import { countDone, emptyPrayerDay, fardKeys, prayers, usePrayerMonth, useSavePrayerDay, type PrayerKey } from "@/features/islam/api";
+import {
+  countDone,
+  emptyPrayerDay,
+  fardKeys,
+  prayers,
+  usePrayerMonth,
+  useSavePrayerDay,
+  type PrayerKey,
+} from "@/features/islam/api";
 import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/features/islam/prayerStats";
 import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
@@ -45,7 +53,12 @@ export function IslamScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        <IconButton
+          icon="arrow-back"
+          label="Geri"
+          variant="plain"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+        />
         <Text accessibilityRole="header" style={styles.title}>
           İslami gelişim
         </Text>
@@ -96,7 +109,12 @@ function TodayCard({ onOpenQuran }: { onOpenQuran: () => void }) {
           );
         })}
       </View>
-      <Pressable accessibilityRole="button" accessibilityHint="Kur’an sekmesini aç" onPress={onOpenQuran} style={styles.heroFooter}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Kur’an sekmesini aç"
+        onPress={onOpenQuran}
+        style={styles.heroFooter}
+      >
         <Ionicons name="book-outline" size={18} color={mobileTheme.colors.accentSoft} />
         <Text style={styles.heroText}>
           {quran.data
@@ -107,7 +125,9 @@ function TodayCard({ onOpenQuran }: { onOpenQuran: () => void }) {
         </Text>
         <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.accentSoft} />
       </Pressable>
-      {save.isError ? <Text style={styles.heroText}>{getMutationError(save.error, "Kaydedilemedi; işaret geri alındı.")}</Text> : null}
+      {save.isError ? (
+        <Text style={styles.heroText}>{getMutationError(save.error, "Kaydedilemedi; işaret geri alındı.")}</Text>
+      ) : null}
     </View>
   );
 }
@@ -140,10 +160,18 @@ function PrayerWeekSection() {
         <View style={styles.navCopy}>
           <Text style={styles.navTitle}>{weekTitle(weekStart, todayKey)}</Text>
           <Text style={styles.muted}>
-            {startMonth.isPending ? "Yükleniyor…" : `${summary.fard}/${summary.possible} farz · ${summary.fullDays} gün beş vakit tam`}
+            {startMonth.isPending
+              ? "Yükleniyor…"
+              : `${summary.fard}/${summary.possible} farz · ${summary.fullDays} gün beş vakit tam`}
           </Text>
         </View>
-        <IconButton icon="chevron-forward" label="Sonraki hafta" variant="plain" disabled={weekStart >= thisWeek} onPress={() => goToWeek(1)} />
+        <IconButton
+          icon="chevron-forward"
+          label="Sonraki hafta"
+          variant="plain"
+          disabled={weekStart >= thisWeek}
+          onPress={() => goToWeek(1)}
+        />
       </View>
 
       <WeekBars
@@ -169,12 +197,22 @@ function PrayerWeekSection() {
           <Text style={styles.prayerName}>{prayer.title}</Text>
           <View style={styles.parts}>
             {prayer.parts.map(part => (
-              <Chip key={part.key} label={part.label} icon={day[part.key] ? "checkmark" : undefined} selected={day[part.key]} onPress={() => toggle(part.key)} />
+              <Chip
+                key={part.key}
+                label={part.label}
+                icon={day[part.key] ? "checkmark" : undefined}
+                selected={day[part.key]}
+                onPress={() => toggle(part.key)}
+              />
             ))}
           </View>
         </View>
       ))}
-      {save.isError ? <StatusMessage status={{ tone: "error", text: getMutationError(save.error, "Kayıt kaydedilemedi; işaret geri alındı.") }} /> : null}
+      {save.isError ? (
+        <StatusMessage
+          status={{ tone: "error", text: getMutationError(save.error, "Kayıt kaydedilemedi; işaret geri alındı.") }}
+        />
+      ) : null}
     </Card>
   );
 }

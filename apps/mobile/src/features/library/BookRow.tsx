@@ -24,7 +24,10 @@ type BookRowProps = {
 export function BookRow({ book, onStart, onUpdate, busy = false, showStatus = false }: BookRowProps) {
   const isReading = book.status === BOOK_STATUS.reading;
   const isDone = book.status === BOOK_STATUS.done;
-  const meta = [book.author || "Yazar belirtilmemiş", showStatus ? statusLabel(book.status) : `${book.totalPages} sayfa`].join(" · ");
+  const meta = [
+    book.author || "Yazar belirtilmemiş",
+    showStatus ? statusLabel(book.status) : `${book.totalPages} sayfa`,
+  ].join(" · ");
   return (
     <View style={styles.row}>
       <BookCover title={book.title} size="sm" />
@@ -37,7 +40,12 @@ export function BookRow({ book, onStart, onUpdate, busy = false, showStatus = fa
         </Text>
       </View>
       {isDone ? (
-        <Ionicons name="checkmark-circle" size={24} color={mobileTheme.colors.success} accessibilityLabel="Tamamlandı" />
+        <Ionicons
+          name="checkmark-circle"
+          size={24}
+          color={mobileTheme.colors.success}
+          accessibilityLabel="Tamamlandı"
+        />
       ) : isReading ? (
         <Pressable
           accessibilityRole="button"

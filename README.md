@@ -99,6 +99,7 @@ See [apps/mobile/README.md](apps/mobile/README.md) for Android/iOS setup and dev
 ## Repository layout
 
 - `apps/mobile` — Expo mobile app (the product's client)
+- `apps/api` — self-contained .NET solution: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json` and the C# `.editorconfig` rules live here; run `dotnet` commands from this folder
 - `apps/api/PersonalHub.Api` — ASP.NET Core API
 - `apps/api/PersonalHub.Application` — application use cases and validation
 - `apps/api/PersonalHub.Domain` — domain entities and rules

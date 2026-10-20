@@ -61,7 +61,12 @@ function LogMenu({ onPick }: { onPick: (step: Step) => void }) {
           <Text style={styles.label}>Son kayıtlar</Text>
           <View style={styles.chips}>
             {recent.map(log => (
-              <Chip key={`${log.module}:${log.label}`} icon={iconOf(log.module)} label={log.label} onPress={() => onPick(stepFor(log))} />
+              <Chip
+                key={`${log.module}:${log.label}`}
+                icon={iconOf(log.module)}
+                label={log.label}
+                onPress={() => onPick(stepFor(log))}
+              />
             ))}
           </View>
         </View>
@@ -92,7 +97,13 @@ function LogMenu({ onPick }: { onPick: (step: Step) => void }) {
   );
 }
 
-type AreaTileProps = { title: string; icon: keyof typeof Ionicons.glyphMap; color: string; tint: string; onPress: () => void };
+type AreaTileProps = {
+  title: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  tint: string;
+  onPress: () => void;
+};
 
 function AreaTile({ title, icon, color, tint, onPress }: AreaTileProps) {
   return (
@@ -112,12 +123,24 @@ function AreaTile({ title, icon, color, tint, onPress }: AreaTileProps) {
   );
 }
 
-function StepForm({ step, onPick, onDone }: { step: Exclude<Step, { kind: "menu" }>; onPick: (step: Step) => void; onDone: (message: string) => void }) {
+function StepForm({
+  step,
+  onPick,
+  onDone,
+}: {
+  step: Exclude<Step, { kind: "menu" }>;
+  onPick: (step: Step) => void;
+  onDone: (message: string) => void;
+}) {
   switch (step.kind) {
     case "exams":
       return <ExamQuickLog initialTopic={step.topic} onDone={onDone} />;
     case "library":
-      return step.bookId ? <BookQuickLog bookId={step.bookId} onDone={onDone} /> : <BookPicker onPick={bookId => onPick({ kind: "library", bookId })} />;
+      return step.bookId ? (
+        <BookQuickLog bookId={step.bookId} onDone={onDone} />
+      ) : (
+        <BookPicker onPick={bookId => onPick({ kind: "library", bookId })} />
+      );
     case "sports":
       return <SportQuickLog template={step.template} onDone={onDone} />;
     case "language":
@@ -131,7 +154,13 @@ function StepForm({ step, onPick, onDone }: { step: Exclude<Step, { kind: "menu"
   }
 }
 
-function ExamQuickLog({ initialTopic, onDone }: { initialTopic: TopicTarget | undefined; onDone: (message: string) => void }) {
+function ExamQuickLog({
+  initialTopic,
+  onDone,
+}: {
+  initialTopic: TopicTarget | undefined;
+  onDone: (message: string) => void;
+}) {
   const preferences = useExamPreferences();
   const examType = preferences.data?.active ?? null;
   if (!preferences.data) return <Text style={styles.hint}>Sınav tercihlerin yükleniyor…</Text>;
@@ -139,7 +168,11 @@ function ExamQuickLog({ initialTopic, onDone }: { initialTopic: TopicTarget | un
   return <ExamTopicLog examType={examType} initialTopic={initialTopic} onDone={onDone} />;
 }
 
-type ExamTopicLogProps = { examType: ExamKind; initialTopic: TopicTarget | undefined; onDone: (message: string) => void };
+type ExamTopicLogProps = {
+  examType: ExamKind;
+  initialTopic: TopicTarget | undefined;
+  onDone: (message: string) => void;
+};
 
 function ExamTopicLog({ examType, initialTopic, onDone }: ExamTopicLogProps) {
   const curriculum = useExamCurriculum(examType);
@@ -149,7 +182,8 @@ function ExamTopicLog({ examType, initialTopic, onDone }: ExamTopicLogProps) {
   const [carryOver, setCarryOver] = useState<LogCarryOver | undefined>();
 
   if (!topic) {
-    if (!curriculum.data) return <Text style={styles.hint}>{curriculum.isError ? "Konular alınamadı." : "Konular yükleniyor…"}</Text>;
+    if (!curriculum.data)
+      return <Text style={styles.hint}>{curriculum.isError ? "Konular alınamadı." : "Konular yükleniyor…"}</Text>;
     return (
       <View style={styles.field}>
         <Text style={styles.label}>Hangi konuyu çalıştın?</Text>
@@ -178,17 +212,25 @@ function ExamTopicLog({ examType, initialTopic, onDone }: ExamTopicLogProps) {
 
 function BookPicker({ onPick }: { onPick: (bookId: string) => void }) {
   const library = useLibrarySummary();
-  if (!library.data) return <Text style={styles.hint}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
+  if (!library.data)
+    return <Text style={styles.hint}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
   // Okunan kitaplar başta; bitenler kayıt almaz.
   const books = library.data.books
     .filter(book => book.status !== BOOK_STATUS.done)
     .sort((a, b) => Number(b.status === BOOK_STATUS.reading) - Number(a.status === BOOK_STATUS.reading));
-  if (books.length === 0) return <Text style={styles.hint}>Kitaplığında okunacak kitap yok. Kitap alanından ekleyebilirsin.</Text>;
+  if (books.length === 0)
+    return <Text style={styles.hint}>Kitaplığında okunacak kitap yok. Kitap alanından ekleyebilirsin.</Text>;
   return (
     <View style={styles.field}>
       <Text style={styles.label}>Hangi kitabı okudun?</Text>
       {books.map(book => (
-        <ListRow key={book.id} title={book.title} subtitle={`${book.currentPage}/${book.totalPages} sayfa`} icon="book-outline" onPress={() => onPick(book.id)} />
+        <ListRow
+          key={book.id}
+          title={book.title}
+          subtitle={`${book.currentPage}/${book.totalPages} sayfa`}
+          icon="book-outline"
+          onPress={() => onPick(book.id)}
+        />
       ))}
     </View>
   );
@@ -198,7 +240,8 @@ function BookQuickLog({ bookId, onDone }: { bookId: string; onDone: (message: st
   const library = useLibrarySummary();
   const remember = useRememberRecentLog();
   const book = library.data?.books.find(item => item.id === bookId);
-  if (!library.data) return <Text style={styles.hint}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
+  if (!library.data)
+    return <Text style={styles.hint}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
   if (!book) return <Text style={styles.hint}>Bu kitap artık kitaplığında yok.</Text>;
   return (
     <ProgressForm
@@ -211,14 +254,28 @@ function BookQuickLog({ bookId, onDone }: { bookId: string; onDone: (message: st
   );
 }
 
-function SportQuickLog({ template, onDone }: { template: QuickTemplate | undefined; onDone: (message: string) => void }) {
+function SportQuickLog({
+  template,
+  onDone,
+}: {
+  template: QuickTemplate | undefined;
+  onDone: (message: string) => void;
+}) {
   const remember = useRememberRecentLog();
   return (
     <SportLogForm
       {...(template ? { template } : {})}
       onSaved={session => {
-        const saved: QuickTemplate = { branch: session.branch, durationMinutes: session.durationMinutes, distanceKm: session.distanceKm };
-        remember.mutate({ module: "sports", label: `${session.branch} · ${session.durationMinutes} dk`, template: saved });
+        const saved: QuickTemplate = {
+          branch: session.branch,
+          durationMinutes: session.durationMinutes,
+          distanceKm: session.distanceKm,
+        };
+        remember.mutate({
+          module: "sports",
+          label: `${session.branch} · ${session.durationMinutes} dk`,
+          template: saved,
+        });
         onDone(`${session.branch} kaydedildi.`);
       }}
     />
@@ -227,8 +284,10 @@ function SportQuickLog({ template, onDone }: { template: QuickTemplate | undefin
 
 function LanguagePicker({ onPick }: { onPick: (profile: { code: string; name: string }) => void }) {
   const profiles = useLanguageProfiles();
-  if (!profiles.data) return <Text style={styles.hint}>{profiles.isError ? "Diller alınamadı." : "Diller yükleniyor…"}</Text>;
-  if (profiles.data.length === 0) return <Text style={styles.hint}>Henüz dil eklemedin. Dil alanından ekleyebilirsin.</Text>;
+  if (!profiles.data)
+    return <Text style={styles.hint}>{profiles.isError ? "Diller alınamadı." : "Diller yükleniyor…"}</Text>;
+  if (profiles.data.length === 0)
+    return <Text style={styles.hint}>Henüz dil eklemedin. Dil alanından ekleyebilirsin.</Text>;
   return (
     <View style={styles.field}>
       <Text style={styles.label}>Hangi dilde çalıştın?</Text>
@@ -244,7 +303,13 @@ function LanguagePicker({ onPick }: { onPick: (profile: { code: string; name: st
   );
 }
 
-function LanguageQuickLog({ profile, onDone }: { profile: { code: string; name: string }; onDone: (message: string) => void }) {
+function LanguageQuickLog({
+  profile,
+  onDone,
+}: {
+  profile: { code: string; name: string };
+  onDone: (message: string) => void;
+}) {
   const remember = useRememberRecentLog();
   return (
     <PracticeLogForm
@@ -252,7 +317,12 @@ function LanguageQuickLog({ profile, onDone }: { profile: { code: string; name: 
       languageName={profile.name}
       initialSkill="reading"
       onSaved={message => {
-        remember.mutate({ module: "language", label: profile.name, languageCode: profile.code, languageName: profile.name });
+        remember.mutate({
+          module: "language",
+          label: profile.name,
+          languageCode: profile.code,
+          languageName: profile.name,
+        });
         onDone(message);
       }}
     />
@@ -305,7 +375,9 @@ function GeneralQuickLog({ onDone }: { onDone: (message: string) => void }) {
         <SegmentedControl options={GENERAL_DURATIONS} value={duration} onChange={setDuration} />
       </View>
       <Text style={styles.hint}>
-        {plan.activities.length > 0 ? "Bugünün akışına tamamlanmış olarak eklenir." : "Bugünün ilk kaydı olarak akışa eklenir."}
+        {plan.activities.length > 0
+          ? "Bugünün akışına tamamlanmış olarak eklenir."
+          : "Bugünün ilk kaydı olarak akışa eklenir."}
       </Text>
       <Button label="Kaydet" onPress={save} />
     </View>

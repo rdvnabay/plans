@@ -32,7 +32,9 @@ export const notificationPreferencesKey = ["notification-preferences"] as const;
 const MINUTES_PER_DAY = 24 * 60;
 
 function minuteOf(value: unknown, fallback: number): number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value < MINUTES_PER_DAY ? value : fallback;
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value < MINUTES_PER_DAY
+    ? value
+    : fallback;
 }
 
 /** Saklanan veriyi okur; eksik ya da bozuk alanlar varsayılana döner. */
@@ -81,4 +83,3 @@ export function useUpdateNotificationPreferences() {
     },
   });
 }
-

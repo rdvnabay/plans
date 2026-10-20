@@ -59,7 +59,12 @@ export function NumberStepper({
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.row}>
-        <RepeatButton icon="remove" label={`${label} azalt`} disabled={value <= min} onStep={() => onChange(clamp(value - step))} />
+        <RepeatButton
+          icon="remove"
+          label={`${label} azalt`}
+          disabled={value <= min}
+          onStep={() => onChange(clamp(value - step))}
+        />
         <View style={styles.center}>
           <View style={styles.valueLine}>
             <TextInput
@@ -84,7 +89,12 @@ export function NumberStepper({
             </Text>
           ) : null}
         </View>
-        <RepeatButton icon="add" label={`${label} artır`} disabled={value >= max} onStep={() => onChange(clamp(value + step))} />
+        <RepeatButton
+          icon="add"
+          label={`${label} artır`}
+          disabled={value >= max}
+          onStep={() => onChange(clamp(value + step))}
+        />
       </View>
       {presets?.length ? (
         <View style={styles.presets}>
@@ -123,10 +133,13 @@ function RepeatButton({ icon, label, disabled, onStep }: RepeatButtonProps) {
   }, [disabled]);
 
   const repeat = (count: number) => {
-    timer.current = setTimeout(() => {
-      latestStep.current();
-      repeat(count + 1);
-    }, REPEAT_INTERVALS[Math.min(REPEAT_INTERVALS.length - 1, Math.floor(count / 6))]);
+    timer.current = setTimeout(
+      () => {
+        latestStep.current();
+        repeat(count + 1);
+      },
+      REPEAT_INTERVALS[Math.min(REPEAT_INTERVALS.length - 1, Math.floor(count / 6))]
+    );
   };
 
   return (

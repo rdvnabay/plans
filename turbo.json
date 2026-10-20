@@ -1,11 +1,11 @@
-﻿{
+{
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
   "tasks": {
-    "dev":        { "cache": false, "persistent": true, "dependsOn": ["^build"] },
-    "build":      { "dependsOn": ["^build"], "outputs": ["dist/**"] },
-    "lint":       { "dependsOn": ["^build"] },
+    "dev": { "cache": false, "persistent": true, "dependsOn": ["^build"] },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "lint": { "dependsOn": ["^build"] },
     "type-check": { "dependsOn": ["^build"] },
-    "test":       { "dependsOn": ["^build"], "outputs": ["coverage/**"] }
+    "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] }
   }
 }

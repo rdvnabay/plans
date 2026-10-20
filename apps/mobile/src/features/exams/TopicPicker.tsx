@@ -8,8 +8,16 @@ import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /** Son çalışılan, birbirinden farklı en çok `limit` konu (yeniden eskiye). */
-export function recentTopics(sessions: readonly StudySession[], subjects: readonly ExamSubject[], limit = 5): TopicTarget[] {
-  const lookup = new Map(subjects.flatMap(subject => subject.topics.map(topic => [topic.id, { id: topic.id, name: topic.name, subjectName: subject.name }] as const)));
+export function recentTopics(
+  sessions: readonly StudySession[],
+  subjects: readonly ExamSubject[],
+  limit = 5
+): TopicTarget[] {
+  const lookup = new Map(
+    subjects.flatMap(subject =>
+      subject.topics.map(topic => [topic.id, { id: topic.id, name: topic.name, subjectName: subject.name }] as const)
+    )
+  );
   const seen = new Set<string>();
   const result: TopicTarget[] = [];
   for (const session of [...sessions].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))) {
@@ -42,7 +50,11 @@ export function TopicPicker({ subjects, sessions, onPick, initialSubjectId }: To
   const search = query.trim().toLocaleLowerCase("tr-TR");
   const subject = subjects.find(item => item.id === subjectId) ?? subjects[0];
   const matches = search
-    ? subjects.flatMap(item => item.topics.filter(topic => topic.name.toLocaleLowerCase("tr-TR").includes(search)).map(topic => ({ subject: item, topic })))
+    ? subjects.flatMap(item =>
+        item.topics
+          .filter(topic => topic.name.toLocaleLowerCase("tr-TR").includes(search))
+          .map(topic => ({ subject: item, topic }))
+      )
     : (subject?.topics ?? []).map(topic => ({ subject: subject!, topic }));
 
   return (
@@ -73,7 +85,12 @@ export function TopicPicker({ subjects, sessions, onPick, initialSubjectId }: To
       {!search ? (
         <View style={styles.wrap}>
           {subjects.map(item => (
-            <Chip key={item.id} label={item.name} selected={item.id === subject?.id} onPress={() => setSubjectId(item.id)} />
+            <Chip
+              key={item.id}
+              label={item.name}
+              selected={item.id === subject?.id}
+              onPress={() => setSubjectId(item.id)}
+            />
           ))}
         </View>
       ) : null}

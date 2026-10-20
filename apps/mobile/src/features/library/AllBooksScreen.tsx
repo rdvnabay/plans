@@ -12,7 +12,15 @@ import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
 import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
 import { BOOK_ROW_HEIGHT, BookRow } from "@/features/library/BookRow";
-import { bookFilters, bookSorts, describeResults, filterBooks, indexBooks, type BookFilter, type BookSort } from "@/features/library/bookList";
+import {
+  bookFilters,
+  bookSorts,
+  describeResults,
+  filterBooks,
+  indexBooks,
+  type BookFilter,
+  type BookSort,
+} from "@/features/library/bookList";
 import { ProgressForm } from "@/features/library/ProgressForm";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -38,7 +46,10 @@ export function AllBooksScreen() {
   const deferredQuery = useDeferredValue(query);
 
   const index = useMemo(() => indexBooks(summary.data?.books ?? []), [summary.data]);
-  const results = useMemo(() => filterBooks(index, { query: deferredQuery, filter, sort }), [index, deferredQuery, filter, sort]);
+  const results = useMemo(
+    () => filterBooks(index, { query: deferredQuery, filter, sort }),
+    [index, deferredQuery, filter, sort]
+  );
 
   const start = useCallback(
     (book: BookDetailDto) =>
@@ -49,13 +60,19 @@ export function AllBooksScreen() {
     [changeStatus]
   );
   const sortLabel = bookSorts.find(item => item.value === sort)!.label;
-  const nextSort = () => setSort(bookSorts[(bookSorts.findIndex(item => item.value === sort) + 1) % bookSorts.length]!.value);
+  const nextSort = () =>
+    setSort(bookSorts[(bookSorts.findIndex(item => item.value === sort) + 1) % bookSorts.length]!.value);
 
   return (
     <View style={styles.root}>
       <Screen scrollable={false}>
         <View style={styles.header}>
-          <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/library"))} />
+          <IconButton
+            icon="arrow-back"
+            label="Geri"
+            variant="plain"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/library"))}
+          />
           <Text accessibilityRole="header" style={styles.title}>
             Tüm kitaplar
           </Text>
@@ -76,15 +93,31 @@ export function AllBooksScreen() {
             style={styles.searchInput}
           />
           {query ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Aramayı temizle" hitSlop={12} onPress={() => setQuery("")}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Aramayı temizle"
+              hitSlop={12}
+              onPress={() => setQuery("")}
+            >
               <Ionicons name="close-circle" size={20} color={mobileTheme.colors.textMuted} />
             </Pressable>
           ) : null}
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.filterScroll} contentContainerStyle={styles.filterRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={styles.filterScroll}
+          contentContainerStyle={styles.filterRow}
+        >
           {bookFilters.map(item => (
-            <Chip key={item.value} label={item.label} selected={item.value === filter} onPress={() => setFilter(item.value)} />
+            <Chip
+              key={item.value}
+              label={item.label}
+              selected={item.value === filter}
+              onPress={() => setFilter(item.value)}
+            />
           ))}
         </ScrollView>
 
@@ -92,7 +125,13 @@ export function AllBooksScreen() {
           <Text style={styles.muted} accessibilityLiveRegion="polite">
             {summary.data ? describeResults(results.length, { query: deferredQuery, filter }) : ""}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Sıralama: ${sortLabel}, değiştir`} onPress={nextSort} hitSlop={8} style={styles.sort}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Sıralama: ${sortLabel}, değiştir`}
+            onPress={nextSort}
+            hitSlop={8}
+            style={styles.sort}
+          >
             <Ionicons name="swap-vertical" size={16} color={mobileTheme.colors.primaryDeep} />
             <Text style={styles.sortText}>{sortLabel}</Text>
           </Pressable>
@@ -103,8 +142,20 @@ export function AllBooksScreen() {
             <FlatList
               data={results}
               keyExtractor={item => item.id}
-              renderItem={({ item }) => <BookRow book={item} onStart={start} onUpdate={setProgressBook} busy={changeStatus.isPending} showStatus={filter === "all"} />}
-              getItemLayout={(_, position) => ({ length: BOOK_ROW_HEIGHT + ROW_GAP, offset: (BOOK_ROW_HEIGHT + ROW_GAP) * position, index: position })}
+              renderItem={({ item }) => (
+                <BookRow
+                  book={item}
+                  onStart={start}
+                  onUpdate={setProgressBook}
+                  busy={changeStatus.isPending}
+                  showStatus={filter === "all"}
+                />
+              )}
+              getItemLayout={(_, position) => ({
+                length: BOOK_ROW_HEIGHT + ROW_GAP,
+                offset: (BOOK_ROW_HEIGHT + ROW_GAP) * position,
+                index: position,
+              })}
               ItemSeparatorComponent={Separator}
               initialNumToRender={12}
               maxToRenderPerBatch={16}
@@ -168,7 +219,13 @@ const styles = themedStyles(() => ({
   searchInput: { flex: 1, minHeight: 48, ...mobileTheme.type.body, color: mobileTheme.colors.text },
   filterScroll: { flexGrow: 0, marginHorizontal: -20, marginTop: -8 },
   filterRow: { alignItems: "center", gap: 8, paddingHorizontal: 20 },
-  resultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginVertical: -8 },
+  resultBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginVertical: -8,
+  },
   sort: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 4 },
   sortText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
   list: { flex: 1, marginHorizontal: -20 },

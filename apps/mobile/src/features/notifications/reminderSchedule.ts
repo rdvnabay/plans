@@ -15,7 +15,9 @@ const MAX_REMINDERS = 40;
 /** Gün içindeki dakika sessiz saat aralığında mı? Aralık gece yarısını aşabilir (23:00–07:00). */
 export function isQuietMinute(minute: number, quiet: NotificationPreferences["quiet"]): boolean {
   if (!quiet.enabled || quiet.start === quiet.end) return false;
-  return quiet.start < quiet.end ? minute >= quiet.start && minute < quiet.end : minute >= quiet.start || minute < quiet.end;
+  return quiet.start < quiet.end
+    ? minute >= quiet.start && minute < quiet.end
+    : minute >= quiet.start || minute < quiet.end;
 }
 
 /**
@@ -26,7 +28,7 @@ export function isQuietMinute(minute: number, quiet: NotificationPreferences["qu
 export function buildPlanReminders(
   days: readonly { dateKey: string; plan: DayPlanData }[],
   preferences: NotificationPreferences,
-  now: Date,
+  now: Date
 ): PlanReminder[] {
   const reminders: PlanReminder[] = [];
   for (const { dateKey, plan } of days) {
@@ -45,7 +47,10 @@ export function buildPlanReminders(
         id: `plan:${dateKey}:${block.id}`,
         date,
         title: `${block.title}${target}`,
-        body: lead === 0 ? `Başlama zamanı (${block.start}).` : `${lead} dk sonra başlıyor (${block.start}). Hazır olunca başla.`,
+        body:
+          lead === 0
+            ? `Başlama zamanı (${block.start}).`
+            : `${lead} dk sonra başlıyor (${block.start}). Hazır olunca başla.`,
       });
     }
   }

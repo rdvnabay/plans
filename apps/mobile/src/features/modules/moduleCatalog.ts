@@ -86,10 +86,13 @@ const entries: readonly ModuleEntry[] = [
  * ikon açık olur; kontrast oranı aynı kalır ve açık döşemeler koyu ekranda parlamaz.
  */
 export const moduleCatalog: readonly ModuleEntry[] = entries.map(entry =>
-  Object.defineProperties({ ...entry }, {
-    color: { enumerable: true, get: () => (mobileTheme.mode === "dark" ? entry.tint : entry.color) },
-    tint: { enumerable: true, get: () => (mobileTheme.mode === "dark" ? entry.color : entry.tint) },
-  })
+  Object.defineProperties(
+    { ...entry },
+    {
+      color: { enumerable: true, get: () => (mobileTheme.mode === "dark" ? entry.tint : entry.color) },
+      tint: { enumerable: true, get: () => (mobileTheme.mode === "dark" ? entry.color : entry.tint) },
+    }
+  )
 );
 
 export function getVisibleModules(enabledModules: ReadonlySet<string>): readonly ModuleEntry[] {

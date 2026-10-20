@@ -29,15 +29,15 @@ Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
    | `apps/mobile/src/features/<modül>/**` | `mobile/<modül>` |
    | `apps/mobile/**` modül dışı | `mobile` |
    | `packages/<paket>/**` | `shared`, `ui-tokens`, `api-client` |
-   | `package.json`/lock, `Directory.Packages.props` (bağımlılık) | `build(deps)` |
+   | `package.json`/lock, `apps/api/Directory.Packages.props` (bağımlılık) | `build(deps)` |
    | `.github/**` | `ci` |
    | Kök ayar ve script dosyaları | `chore(repo)` |
 
 4. **Kalite kapısı (değişen uygulama için, yeşil olmadan commit yok — GIT-01).**
-   - api: `dotnet build apps/api/PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style apps/api/PersonalHub.slnx --verify-no-changes`
+   - api (`apps/api` içinde; `global.json` SDK'yı orada sabitler): `dotnet build PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`
    - packages: `pnpm --filter <paket> type-check` (yalnızca mobilde `lint` betiği var)
    - mobile: `pnpm --filter @personalhub/mobile lint` ve `type-check`
    - Kullanıcı tercihi gereği yeni test yazılmaz ve testler yerelde çalıştırılmaz (`docs/product-and-engineering-roadmap.md`); CI testleri çalıştırır.
 5. **Kod kalitesi incelemesi.** Staged diff, ilgili kural setine göre ayrı bir inceleme ajanına kontrol ettirilir (api için `.claude/agents/backend-reviewer.md`). Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçiminde raporlanır. K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcıya sorulup açıkça kabul edilir. Yalnızca diff'teki satırlar incelenir; mevcut koddaki eski sorunlar ayrı iş olarak not edilir.
 6. **Mesajı yaz.** `type(scope): subject` — İngilizce, emir kipi, küçük harf, noktasız, hedef 72 karakter. Body nedeni anlatır (`fix` için kök neden ve doğrulama, `refactor` için davranışın değişmediği). Footer: `Refs: #n`, `Rule: SPG-02`, breaking change'de header'da `!` ve `BREAKING CHANGE:` birlikte (BRK-01, BRK-03).
-7. **Doğrula.** `commit-msg` hook'u commitlint'i çalıştırır (format, scope, scope–yol uyumu). Hook `--no-verify` ile atlanmaz. CI, PR'daki commit mesajlarını yeniden lint eder ama scope–yol uyumunu yalnızca yerel hook denetler. Birden çok modüle dokunan çapraz iş (toplu rename, format) modülsüz scope alır (`api`, `mobile`). Emin olunmayan tür veya scope için kullanıcıya tek soru sorulur.
+7. **Doğrula.** `pre-commit` hook'u staged dosyalara lint-staged ile Prettier'ı (mobilde önce ESLint `--fix`) uygular; `commit-msg` hook'u commitlint'i çalıştırır (format, scope, scope–yol uyumu). Hook'lar `--no-verify` ile atlanmaz. CI, PR'daki commit mesajlarını yeniden lint eder ama scope–yol uyumunu yalnızca yerel hook denetler. Birden çok modüle dokunan çapraz iş (toplu rename, format) modülsüz scope alır (`api`, `mobile`). Emin olunmayan tür veya scope için kullanıcıya tek soru sorulur.

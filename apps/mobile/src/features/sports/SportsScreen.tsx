@@ -28,7 +28,13 @@ import {
 import { iconFor } from "@/features/sports/branches";
 import { SportLogForm } from "@/features/sports/SportLogForm";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
-import { currentWeek, dayTotalsByBranch, DEFAULT_WEEKLY_MINUTES, formatKm, type QuickTemplate } from "@/features/sports/sportsStats";
+import {
+  currentWeek,
+  dayTotalsByBranch,
+  DEFAULT_WEEKLY_MINUTES,
+  formatKm,
+  type QuickTemplate,
+} from "@/features/sports/sportsStats";
 import { SportsProgram } from "@/features/sports/SportsProgram";
 import { SportsWeek } from "@/features/sports/SportsWeek";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -67,7 +73,12 @@ export function SportsScreen() {
     <View style={styles.root}>
       <Screen>
         <View style={styles.header}>
-          <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+          <IconButton
+            icon="arrow-back"
+            label="Geri"
+            variant="plain"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          />
           <Text accessibilityRole="header" style={styles.title}>
             Spor
           </Text>
@@ -76,21 +87,41 @@ export function SportsScreen() {
           {data => (
             <>
               <WeekHero summary={data} onEditGoal={() => setGoalOpen(true)} />
-              <QuickActions sessions={data.recentSessions} onLog={() => setLogPanel({})} onRepeat={session => setLogPanel({ repeat: session })} />
+              <QuickActions
+                sessions={data.recentSessions}
+                onLog={() => setLogPanel({})}
+                onRepeat={session => setLogPanel({ repeat: session })}
+              />
               <SegmentedControl options={tabs} value={tab} onChange={setTab} />
-              {tab === "week" ? <SportsWeek
+              {tab === "week" ? (
+                <SportsWeek
                   weeklyGoal={weeklyGoal}
                   plans={preferences.data?.plans ?? []}
                   onAdd={() => setLogPanel({})}
                   onLogPlanned={(template, dateKey) => setLogPanel({ template, dateKey })}
                   onEditProgram={() => setProgramOpen(true)}
-                /> : <StatsSection summary={data} />}
+                />
+              ) : (
+                <StatsSection summary={data} />
+              )}
             </>
           )}
         </QueryState>
       </Screen>
 
-      <Sheet visible={logPanel !== null} title={logPanel?.repeat ? "Bugünkü kaydı güncelle" : logPanel?.dateKey ? "Planlı antrenmanı kaydet" : logPanel?.template ? "Antrenmanı tekrarla" : "Antrenman ekle"} onClose={() => setLogPanel(null)}>
+      <Sheet
+        visible={logPanel !== null}
+        title={
+          logPanel?.repeat
+            ? "Bugünkü kaydı güncelle"
+            : logPanel?.dateKey
+              ? "Planlı antrenmanı kaydet"
+              : logPanel?.template
+                ? "Antrenmanı tekrarla"
+                : "Antrenman ekle"
+        }
+        onClose={() => setLogPanel(null)}
+      >
         {logPanel?.repeat ? (
           <SportRepeatForm
             session={logPanel.repeat}
@@ -167,9 +198,16 @@ function WeekHero({ summary, onEditGoal }: { summary: SportsSummaryDto; onEditGo
             <Text style={styles.heroGoal}> / {goal} dk</Text>
           </Text>
         </View>
-        <Text style={styles.heroText}>{remaining ? `Hedefe ${formatDuration(remaining)} kaldı` : "Haftalık hedefine ulaştın"}</Text>
+        <Text style={styles.heroText}>
+          {remaining ? `Hedefe ${formatDuration(remaining)} kaldı` : "Haftalık hedefine ulaştın"}
+        </Text>
       </View>
-      <ProgressBar value={minutes / goal} color={mobileTheme.colors.accent} trackColor={mobileTheme.colors.textSecondary} label={`Haftalık hedefe ilerleme yüzde ${Math.round((minutes / goal) * 100)}`} />
+      <ProgressBar
+        value={minutes / goal}
+        color={mobileTheme.colors.accent}
+        trackColor={mobileTheme.colors.textSecondary}
+        label={`Haftalık hedefe ilerleme yüzde ${Math.round((minutes / goal) * 100)}`}
+      />
       <View style={styles.heroFooter}>
         <Text style={styles.heroText}>{activeDays} aktif gün</Text>
         {summary.streakDays > 0 ? (
@@ -201,7 +239,11 @@ function QuickActions({
   const today = dayTotalsByBranch(sessions, toDateKey(new Date()));
   return (
     <View style={styles.quick}>
-      <Pressable accessibilityRole="button" onPress={() => onLog()} style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onLog()}
+        style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+      >
         <Ionicons name="add" size={24} color={mobileTheme.colors.onPrimary} />
         <Text style={styles.addText}>{sessions.length ? "Antrenman ekle" : "İlk antrenmanını ekle"}</Text>
       </Pressable>
@@ -253,11 +295,18 @@ function StatsSection({ summary }: { summary: SportsSummaryDto }) {
               <Kpi icon="time-outline" label="Süre" value={formatDurationCompact(data.totalMinutes)} />
               <Kpi icon="barbell-outline" label="Antrenman" value={String(data.totalSessions)} />
               <Kpi icon="calendar-outline" label="Aktif gün" value={String(data.activeDays)} />
-              <Kpi icon="navigate-outline" label="Mesafe" value={data.totalDistanceKm > 0 ? formatKm(data.totalDistanceKm) : "—"} />
+              <Kpi
+                icon="navigate-outline"
+                label="Mesafe"
+                value={data.totalDistanceKm > 0 ? formatKm(data.totalDistanceKm) : "—"}
+              />
             </View>
             <Card>
               <SectionHeader title="Hareket süresi" />
-              <MiniBarChart items={data.periods.map(item => ({ label: item.periodLabel, value: item.totalMinutes }))} formatValue={value => `${value} dk`} />
+              <MiniBarChart
+                items={data.periods.map(item => ({ label: item.periodLabel, value: item.totalMinutes }))}
+                formatValue={value => `${value} dk`}
+              />
             </Card>
             <Card>
               <SectionHeader title="Branşlar" />
@@ -271,7 +320,10 @@ function StatsSection({ summary }: { summary: SportsSummaryDto }) {
                         {formatDuration(item.totalMinutes)} · {item.sessionCount} kez
                       </Text>
                     </View>
-                    <ProgressBar value={item.percentage / 100} label={`${item.branch} payı yüzde ${Math.round(item.percentage)}`} />
+                    <ProgressBar
+                      value={item.percentage / 100}
+                      label={`${item.branch} payı yüzde ${Math.round(item.percentage)}`}
+                    />
                   </View>
                 ))
               ) : (
@@ -292,7 +344,12 @@ function StatsSection({ summary }: { summary: SportsSummaryDto }) {
               <View style={styles.sessionCopy}>
                 <Text style={styles.sessionTitle}>{item.title}</Text>
                 <Text style={styles.muted}>
-                  {item.branch} · {fromDateKey(item.achievedAt.slice(0, 10)).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" })}
+                  {item.branch} ·{" "}
+                  {fromDateKey(item.achievedAt.slice(0, 10)).toLocaleDateString("tr-TR", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
                 </Text>
               </View>
               <Text style={styles.sessionValue}>
@@ -335,8 +392,16 @@ function WeeklyGoalForm({ onDone }: { onDone: () => void }) {
         presets={[90, 150, 300]}
         hint={`Günde yaklaşık ${Math.max(1, Math.round(value / 7))} dk`}
       />
-      <Text style={styles.muted}>Dünya Sağlık Örgütü yetişkinlere haftada en az 150 dakika orta yoğunlukta hareket öneriyor.</Text>
-      <Button label="Hedefi kaydet" loading={update.isPending} onPress={() => update.mutate({ plans: [], ...preferences.data, weeklyMinutesGoal: value }, { onSuccess: onDone })} />
+      <Text style={styles.muted}>
+        Dünya Sağlık Örgütü yetişkinlere haftada en az 150 dakika orta yoğunlukta hareket öneriyor.
+      </Text>
+      <Button
+        label="Hedefi kaydet"
+        loading={update.isPending}
+        onPress={() =>
+          update.mutate({ plans: [], ...preferences.data, weeklyMinutesGoal: value }, { onSuccess: onDone })
+        }
+      />
     </View>
   );
 }
@@ -350,7 +415,14 @@ const styles = themedStyles(() => ({
   heroTop: { flexDirection: "row", alignItems: "flex-end", gap: 16 },
   heroCopy: { flex: 1, gap: 2 },
   heroEyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
-  heroValue: { fontSize: 40, lineHeight: 46, fontWeight: "800", color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"], letterSpacing: -1 },
+  heroValue: {
+    fontSize: 40,
+    lineHeight: 46,
+    fontWeight: "800",
+    color: mobileTheme.colors.onPrimary,
+    fontVariant: ["tabular-nums"],
+    letterSpacing: -1,
+  },
   heroGoal: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.accentSoft },
   heroText: { ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
   heroStrong: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
@@ -379,7 +451,14 @@ const styles = themedStyles(() => ({
   todayTitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, paddingTop: 2 },
   todayEmpty: { ...mobileTheme.type.body, color: mobileTheme.colors.textMuted, paddingVertical: 8 },
   todayRow: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10 },
-  todayIcon: { width: 36, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: mobileTheme.colors.primarySoft },
+  todayIcon: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   todayCopy: { flex: 1, gap: 2 },
   todayBranch: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   template: {
@@ -392,7 +471,14 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   templateText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  iconTile: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: mobileTheme.colors.primarySoft },
+  iconTile: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 14,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   sessionCopy: { flex: 1, gap: 2 },
   sessionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   sessionValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },

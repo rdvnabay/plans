@@ -2,7 +2,15 @@ import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { RefreshControl, Text, View } from "react-native";
-import { addDaysToKey, buildDayFeed, formatDuration, fromDateKey, logicalDayKey, logicalMinutesOfDay, summarizeDayActivities } from "@personalhub/shared";
+import {
+  addDaysToKey,
+  buildDayFeed,
+  formatDuration,
+  fromDateKey,
+  logicalDayKey,
+  logicalMinutesOfDay,
+  summarizeDayActivities,
+} from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
@@ -85,7 +93,9 @@ export function ActivityScreen() {
 
       <DayRitualSummary rituals={plan?.rituals} />
 
-      {summary.items.length || blocks.length ? <SegmentedControl options={views} value={view} onChange={setView} /> : null}
+      {summary.items.length || blocks.length ? (
+        <SegmentedControl options={views} value={view} onChange={setView} />
+      ) : null}
 
       {view === "feed" && summary.byModule.length > 1 ? (
         <View style={styles.totals}>

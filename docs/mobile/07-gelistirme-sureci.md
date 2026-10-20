@@ -37,7 +37,7 @@ apps/mobile/
 │  ├─ state/                 # Küçük global durumlar (tercihler)
 │  ├─ theme/                 # ui-tokens/native → tema sağlayıcı, useTheme (S1)
 │  └─ __tests__/
-├─ eas.json · eslint.config.js · jest.setup.ts · .prettierrc.json · CLAUDE.md
+├─ eas.json · eslint.config.js · jest.setup.ts · lint-staged.config.js · CLAUDE.md
 ```
 
 Kurallar:
@@ -56,7 +56,7 @@ Kurallar:
 6. **Hata yönetimi:** Kullanıcıya eyleme dönük Türkçe mesaj; teknik ayrıntı Sentry'ye. Boş `catch {}` yalnızca yorumla gerekçelendirilirse.
 7. **Gizlilik:** Token yalnız SecureStore. Log/analitik/Sentry olaylarında görev metni, not, e-posta yok.
 8. **Performans:** 50+ öğeli listeler FlashList; pahalı hesaplamalar `useMemo`; görseller `expo-image`.
-9. **Biçim:** Prettier (`apps/mobile/.prettierrc.json`: çift tırnak, noktalı virgül, 120 sütun — mevcut kodun stili). Tek satıra sıkıştırılmış bileşen yazılmaz.
+9. **Biçim:** Prettier, kökteki tek `.prettierrc.json` ile (çift tırnak, noktalı virgül, 120 sütun). `pre-commit` hook'u staged dosyalara ESLint `--fix` ve Prettier uygular (`apps/mobile/lint-staged.config.js`); CI `pnpm format:check` ile denetler. Markdown Prettier dışındadır. Tek satıra sıkıştırılmış bileşen yazılmaz.
 
 ## 4. Test stratejisi
 
@@ -85,13 +85,14 @@ Yeni paket eklemeden önce PR açıklamasında: neden gerekli, alternatifler, ba
 
 ## 7. CI/CD
 
-- `.github/workflows/ci.yml`: her PR'da `pnpm lint`, `type-check`, `test` (turbo; mobil ve shared dahil).
+- `.github/workflows/mobile.yml`: `apps/api`, `docs/` ve Markdown dışındaki her değişiklikte `pnpm format:check` ve turbo ile `lint`, `type-check`, `test` (mobil ve paketler; API hariç).
+- `.github/workflows/api.yml`: yalnızca `apps/api`, API'nin CI betikleri/lisans listeleri veya kök `.editorconfig`, `.gitattributes`, `.nvmrc` değiştiğinde NuGet güvenlik/lisans, `dotnet format`, build ve test.
+- `.github/workflows/commits.yml`: her PR'da commit mesajlarını commitlint ile denetler.
 - `.github/workflows/mobile-eas.yml` (elle): `build` (EAS Build, `preview`/`production`) veya `update` (EAS Update OTA). Ön koşullar: `eas init` (S1), repo secret `EXPO_TOKEN`, EAS ortam değişkenleri (`EXPO_PUBLIC_API_BASE_URL`, `SENTRY_AUTH_TOKEN`).
 - Native değişiklik (yeni native paket, `app.json` plugin/izin) → yeni build; yalnız JS/asset → OTA. `runtimeVersion` politikası `fingerprint` (S1).
 
 ## 8. Bilinen altyapı borçları (Sprint 0 sonrası)
 
-- Kök `.prettierrc` kurulu olmayan `prettier-plugin-tailwindcss`'e işaret ediyor ve fiili kod stiliyle (çift tırnak, noktalı virgül) çelişiyor → kök Prettier çalışmıyor. `apps/mobile/.prettierrc.json` mobil için bunu aşıyor; web/kök kararı ayrı iş.
-- Husky hook'ları kurulu değil (`.husky/` yok, `prepare` script'i yok). Kök Prettier ve web ESLint düzelmeden `pre-commit` etkinleştirilirse commit'ler kırılır; `commit-msg` (commitlint) bağımsız olarak etkinleştirilebilir.
-- `packages/api-client/package.json` UTF-8 BOM ile başlıyor; Jest/Vite JSON okuyucuları BOM'lu `package.json`'u ayrıştıramıyor. Mobil testler bu paketten çalışma zamanı kodu import etmeden önce (S1-4) BOM kaldırılmalı. (`ui-tokens` ve `shared` için Sprint 0'da kaldırıldı.)
+- ~~Kök Prettier yapılandırması bozuk, `pre-commit` hook'u yok~~ — giderildi (2026-10-20): kökte tek `.prettierrc.json`, web döneminden kalan kök ESLint yapılandırması kaldırıldı, `pre-commit` lint-staged çalıştırıyor.
+- ~~`packages/api-client/package.json` UTF-8 BOM ile başlıyor~~ — giderildi (2026-10-20); EF'nin ürettiği migration dosyaları dışında izlenen dosyalarda BOM yok.
 - ~~Legacy ESLint uyarıları~~ — giderildi (2026-10-16); `lint` artık `--max-warnings=0`.

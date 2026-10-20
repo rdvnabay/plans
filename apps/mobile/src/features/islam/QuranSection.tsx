@@ -74,7 +74,9 @@ export function QuranSection() {
                 <Text style={styles.bigNumber}>%{percent}</Text>
                 <View style={styles.overviewCopy}>
                   <Text style={styles.overviewTitle}>
-                    {currentJuz > 0 && currentRange ? `${currentJuz}. cüz · s. ${currentRange.start}–${currentRange.end}` : "Okumaya başla"}
+                    {currentJuz > 0 && currentRange
+                      ? `${currentJuz}. cüz · s. ${currentRange.start}–${currentRange.end}`
+                      : "Okumaya başla"}
                   </Text>
                   <Text style={styles.muted}>
                     {data.currentKhatmNumber}. hatim · {completedJuz.size}/30 cüz · {lastPage}/{QURAN_TOTAL_PAGES} sayfa
@@ -95,7 +97,12 @@ export function QuranSection() {
 
             <Card>
               <View style={styles.dayNav}>
-                <IconButton icon="chevron-back" label="Önceki hafta" variant="plain" onPress={() => setSelectedDate(addDaysToKey(weekStart, -7))} />
+                <IconButton
+                  icon="chevron-back"
+                  label="Önceki hafta"
+                  variant="plain"
+                  onPress={() => setSelectedDate(addDaysToKey(weekStart, -7))}
+                />
                 <View style={styles.dayTitleBox}>
                   <Text style={styles.dayTitle}>{weekTitle(weekStart, todayKey)}</Text>
                   <Text style={styles.muted}>{weekPages ? `${weekPages} sayfa okundu` : "Bu hafta okuma yok"}</Text>
@@ -111,7 +118,12 @@ export function QuranSection() {
                   }}
                 />
               </View>
-              <WeekBars days={weekDays} maximum={Math.max(...weekDays.map(item => item.value), 1)} selected={selectedDate} onSelect={setSelectedDate} />
+              <WeekBars
+                days={weekDays}
+                maximum={Math.max(...weekDays.map(item => item.value), 1)}
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+              />
             </Card>
 
             <ReadingForm
@@ -172,7 +184,9 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
     <Card>
       {/* Gün, üstteki haftalık sütunlardan seçilir; burada yalnız başlık ve bugüne dönüş. */}
       <View style={styles.formHeader}>
-        <Text style={[styles.dayTitle, !isToday && styles.capitalize]}>{isToday ? "Bugünkü okuma" : formatDayTitle(date)}</Text>
+        <Text style={[styles.dayTitle, !isToday && styles.capitalize]}>
+          {isToday ? "Bugünkü okuma" : formatDayTitle(date)}
+        </Text>
         {!isToday ? <Chip label="Bugüne dön" onPress={() => onChangeDate(todayKey)} /> : null}
       </View>
 

@@ -41,7 +41,12 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.cover,
-        { width: dimension.width, height: dimension.height, borderRadius: dimension.radius, backgroundColor: palette.background },
+        {
+          width: dimension.width,
+          height: dimension.height,
+          borderRadius: dimension.radius,
+          backgroundColor: palette.background,
+        },
       ]}
     >
       <View style={[styles.spine, { backgroundColor: palette.text }]} />

@@ -63,7 +63,11 @@ describe("PlanForm", () => {
     expect(screen.getByRole("button", { name: "Saat: 09:00–09:35" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({ title: "Sunum hazırla", category: "Genel", start: "09:00", end: "09:35" }, [], undefined);
+    expect(onSubmit).toHaveBeenCalledWith(
+      { title: "Sunum hazırla", category: "Genel", start: "09:00", end: "09:35" },
+      [],
+      undefined
+    );
   });
 
   it("kitap seçilip sayfa hedefiyle gün içinde planı oluşturur", async () => {
@@ -82,12 +86,16 @@ describe("PlanForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "30 sayfa" }));
     await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({
-      title: "Kitap: Son İmparatorluk",
-      category: "Kitaplar",
-      link: { module: "library", refId: "b1", label: "Son İmparatorluk" },
-      target: { unit: "pages", value: 30 },
-    }, [], undefined);
+    expect(onSubmit).toHaveBeenCalledWith(
+      {
+        title: "Kitap: Son İmparatorluk",
+        category: "Kitaplar",
+        link: { module: "library", refId: "b1", label: "Son İmparatorluk" },
+        target: { unit: "pages", value: 30 },
+      },
+      [],
+      undefined
+    );
   });
 
   it("hedef kaldırılıp saat eklenebilir", async () => {
@@ -101,13 +109,17 @@ describe("PlanForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Saat: Gün içinde" }));
     await fireEvent.press(screen.getByRole("button", { name: "Plana ekle" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({
-      title: "Kitap: Son İmparatorluk",
-      category: "Kitaplar",
-      start: "09:00",
-      end: "09:30",
-      link: { module: "library", refId: "b1", label: "Son İmparatorluk" },
-    }, [], undefined);
+    expect(onSubmit).toHaveBeenCalledWith(
+      {
+        title: "Kitap: Son İmparatorluk",
+        category: "Kitaplar",
+        start: "09:00",
+        end: "09:30",
+        link: { module: "library", refId: "b1", label: "Son İmparatorluk" },
+      },
+      [],
+      undefined
+    );
   });
 
   it("kitap seçilmeden kaydetmez", async () => {
@@ -161,7 +173,10 @@ describe("PlanForm", () => {
   });
 
   // 2026-10-19 Pazartesi.
-  async function renderRepeating(onSubmit = jest.fn(), props: { initialWeekdays?: (1 | 3 | 5)[]; initialEndDate?: string } = {}) {
+  async function renderRepeating(
+    onSubmit = jest.fn(),
+    props: { initialWeekdays?: (1 | 3 | 5)[]; initialEndDate?: string } = {}
+  ) {
     await render(
       <PlanForm
         defaultStart={9 * 60}
@@ -178,7 +193,8 @@ describe("PlanForm", () => {
 
   async function pickMonWedFri() {
     await fireEvent.press(screen.getByRole("button", { name: "Tekrar: Tekrarlanmıyor" }));
-    for (const day of ["Pazartesi", "Çarşamba", "Cuma"]) await fireEvent.press(screen.getByRole("checkbox", { name: day }));
+    for (const day of ["Pazartesi", "Çarşamba", "Cuma"])
+      await fireEvent.press(screen.getByRole("checkbox", { name: day }));
   }
 
   it("yeni tekrar varsayılan olarak ilk hazır bitişi alır", async () => {
@@ -270,7 +286,13 @@ describe("PlanForm", () => {
 
   it("seçili gün tekrara dahil değilse bilgi verir", async () => {
     await render(
-      <PlanForm defaultStart={9 * 60} existingBlocks={existing} submitLabel="Plana ekle" repeatDateKey="2026-10-19" onSubmit={jest.fn()} />,
+      <PlanForm
+        defaultStart={9 * 60}
+        existingBlocks={existing}
+        submitLabel="Plana ekle"
+        repeatDateKey="2026-10-19"
+        onSubmit={jest.fn()}
+      />,
       { wrapper: Providers }
     );
 

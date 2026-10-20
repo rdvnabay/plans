@@ -1,6 +1,6 @@
 # NuGet license gate
 
-CI runs `nuget-license` (local dotnet tool, see `dotnet-tools.json`) over every direct and transitive
+CI runs `nuget-license` (local dotnet tool, see `apps/api/dotnet-tools.json`) over every direct and transitive
 package of `apps/api/PersonalHub.slnx` and fails on a license outside `allowed-licenses.json`.
 
 - `allowed-licenses.json`: SPDX identifiers that may be used without review.
@@ -17,9 +17,9 @@ package of `apps/api/PersonalHub.slnx` and fails on a license outside `allowed-l
 
 Whether these terms are acceptable is a legal/business decision; the gate only makes the exception explicit.
 
-Run locally:
+Run locally from `apps/api` (the tool manifest and `global.json` live there):
 
 ```bash
 dotnet tool restore
-dotnet nuget-license -i apps/api/PersonalHub.slnx -t -a .github/licenses/allowed-licenses.json -mapping .github/licenses/licenseurl-mappings.json -override .github/licenses/reviewed-packages.json -err
+dotnet nuget-license -i PersonalHub.slnx -t -a ../../.github/licenses/allowed-licenses.json -mapping ../../.github/licenses/licenseurl-mappings.json -override ../../.github/licenses/reviewed-packages.json -err
 ```

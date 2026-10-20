@@ -57,7 +57,10 @@ jest.mock("@/api/client", () => {
           date,
           wakeTime: payload.wakeTime as string,
           sleepTime: payload.sleepTime as string,
-          activities: (payload.activities as Record<string, unknown>[]).map(item => ({ ...item, isRecurringInstance: false })),
+          activities: (payload.activities as Record<string, unknown>[]).map(item => ({
+            ...item,
+            isRecurringInstance: false,
+          })),
           updatedAt: "2026-10-17T10:00:00Z",
           handledRecurringPlanIds: (payload.handledRecurringPlanIds as string[]) ?? [],
         };
@@ -195,7 +198,12 @@ describe("planStore tekrarlayan planlar", () => {
     const instance = result.current["2026-10-21"]!.activities[0]!;
     await act(() => planActions.toggleDone("2026-10-21", instance.id));
     await act(() =>
-      recurringActions.updateFrom("2026-10-21", result.current["2026-10-21"]!.activities[0]!, { ...draft, title: "Yürüyüş" }, [5])
+      recurringActions.updateFrom(
+        "2026-10-21",
+        result.current["2026-10-21"]!.activities[0]!,
+        { ...draft, title: "Yürüyüş" },
+        [5]
+      )
     );
 
     const [kept] = result.current["2026-10-21"]!.activities;
@@ -260,7 +268,9 @@ describe("planStore sunucu eşitlemesi", () => {
 
   it("setDone art arda çağrılınca tamamlanmayı geri almaz", async () => {
     const { result } = await renderWeek();
-    await act(() => planActions.addBlock("2026-10-19", { title: "Odak", category: "Çalışma", start: "10:00", end: "11:00" }));
+    await act(() =>
+      planActions.addBlock("2026-10-19", { title: "Odak", category: "Çalışma", start: "10:00", end: "11:00" })
+    );
     const id = result.current["2026-10-19"]!.activities[0]!.id;
     await act(() => planActions.setDone("2026-10-19", id, true));
     await act(() => planActions.setDone("2026-10-19", id, true));
@@ -309,7 +319,13 @@ describe("planStore sunucu eşitlemesi", () => {
     await flush();
 
     expect(api.createRecurringPlan).toHaveBeenCalledWith(
-      expect.objectContaining({ id: instance.recurringId, title: "Sabah koşusu", weekdays: [1, 3, 5], startDate: "2026-10-19", start: "07:00" })
+      expect.objectContaining({
+        id: instance.recurringId,
+        title: "Sabah koşusu",
+        weekdays: [1, 3, 5],
+        startDate: "2026-10-19",
+        start: "07:00",
+      })
     );
     const newRuleId = result.current["2026-10-21"]!.activities[0]!.recurringId;
     expect(newRuleId).not.toBe(instance.recurringId);
@@ -330,14 +346,44 @@ describe("planStore sunucu eşitlemesi", () => {
       wakeTime: "06:30",
       sleepTime: "22:30",
       activities: [
-        { id: "22222222-2222-4222-8222-222222222222", title: "TYT Matematik çalışması", type: "study", start: "09:00", end: "10:00", status: "completed", sourceModuleKey: "exams", sourceRecordId: "math", sourceLabel: "TYT Matematik", examType: "tyt", isRecurringInstance: false },
-        { id: "33333333-3333-4333-8333-333333333333", title: "Sunucu örneği", type: "sport", status: "planned", recurringPlanId: ruleId, isRecurringInstance: true },
+        {
+          id: "22222222-2222-4222-8222-222222222222",
+          title: "TYT Matematik çalışması",
+          type: "study",
+          start: "09:00",
+          end: "10:00",
+          status: "completed",
+          sourceModuleKey: "exams",
+          sourceRecordId: "math",
+          sourceLabel: "TYT Matematik",
+          examType: "tyt",
+          isRecurringInstance: false,
+        },
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          title: "Sunucu örneği",
+          type: "sport",
+          status: "planned",
+          recurringPlanId: ruleId,
+          isRecurringInstance: true,
+        },
       ],
       updatedAt: "2026-10-17T10:00:00Z",
       handledRecurringPlanIds: [],
       version: 1,
     });
-    mockServer.rules = [{ id: ruleId, title: "Yüzme", type: "sport", start: "18:00", end: "19:00", weekdays: [3], startDate: "2026-10-19", endDate: null }];
+    mockServer.rules = [
+      {
+        id: ruleId,
+        title: "Yüzme",
+        type: "sport",
+        start: "18:00",
+        end: "19:00",
+        weekdays: [3],
+        startDate: "2026-10-19",
+        endDate: null,
+      },
+    ];
 
     const { result } = await renderWeek();
 
@@ -364,10 +410,19 @@ describe("planStore sunucu eşitlemesi", () => {
       version: 2,
       activities: [
         ...shared.activities,
-        { id: "44444444-4444-4444-8444-444444444444", title: "Tabletten", type: "other", category: "Genel", status: "planned", isRecurringInstance: false },
+        {
+          id: "44444444-4444-4444-8444-444444444444",
+          title: "Tabletten",
+          type: "other",
+          category: "Genel",
+          status: "planned",
+          isRecurringInstance: false,
+        },
       ],
     });
-    await act(() => planActions.addBlock("2026-10-19", { ...draft, title: "Telefondan", start: "09:00", end: "09:30" }));
+    await act(() =>
+      planActions.addBlock("2026-10-19", { ...draft, title: "Telefondan", start: "09:00", end: "09:30" })
+    );
     await flush();
 
     const expected = ["Ortak plan", "Telefondan", "Tabletten"];
@@ -425,7 +480,14 @@ describe("planStore sunucu eşitlemesi", () => {
       version: 2,
       activities: [
         ...shared.activities,
-        { id: "44444444-4444-4444-8444-444444444444", title: "Tabletten", type: "other", category: "Genel", status: "planned", isRecurringInstance: false },
+        {
+          id: "44444444-4444-4444-8444-444444444444",
+          title: "Tabletten",
+          type: "other",
+          category: "Genel",
+          status: "planned",
+          isRecurringInstance: false,
+        },
       ],
     });
     // Çakışmada sunucu hali çekilirken kullanıcı bir plan daha ekliyor: birleşik hal bu yüzden yazılamıyor.
@@ -434,7 +496,9 @@ describe("planStore sunucu eşitlemesi", () => {
       await planActions.addBlock("2026-10-19", { ...draft, title: "Araya giren", start: "12:00", end: "12:30" });
       return original(date);
     });
-    await act(() => planActions.addBlock("2026-10-19", { ...draft, title: "Telefondan", start: "09:00", end: "09:30" }));
+    await act(() =>
+      planActions.addBlock("2026-10-19", { ...draft, title: "Telefondan", start: "09:00", end: "09:30" })
+    );
     await flush();
 
     const titles = mockServer.days.get("2026-10-19")!.activities.map(item => item.title);
@@ -446,7 +510,11 @@ describe("planStore sunucu eşitlemesi", () => {
   it("eşitleme öncesinden kalan cihaz verisini bir kez gönderir", async () => {
     await AsyncStorage.setItem(
       "personalhub.mobile.timeline.2026-10-19",
-      JSON.stringify({ wake: "07:00", sleep: "23:00", activities: [{ id: "lz3k-abc8", title: "Eski plan", category: "Genel" }] })
+      JSON.stringify({
+        wake: "07:00",
+        sleep: "23:00",
+        activities: [{ id: "lz3k-abc8", title: "Eski plan", category: "Genel" }],
+      })
     );
     await renderWeek(6);
     await flush();

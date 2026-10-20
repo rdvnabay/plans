@@ -1,11 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
-import {
-  normalizeFocusTimer,
-  pauseFocusTimer,
-  resumeFocusTimer,
-  type FocusTimerState,
-} from "@personalhub/shared";
+import { normalizeFocusTimer, pauseFocusTimer, resumeFocusTimer, type FocusTimerState } from "@personalhub/shared";
 
 /**
  * Süren planın odak sayacı (duraklat / devam et). Yalnızca bu cihazda tutulur, sunucuya gönderilmez;
@@ -28,9 +23,11 @@ function subscribe(listener: () => void) {
 function set(next: FocusTimerState | null) {
   state = next;
   listeners.forEach(listener => listener());
-  void (next ? AsyncStorage.setItem(storageKey, JSON.stringify(next)) : AsyncStorage.removeItem(storageKey)).catch(() => {
-    // Cihaza yazılamazsa sayaç bu açılış boyunca bellekte çalışmaya devam eder.
-  });
+  void (next ? AsyncStorage.setItem(storageKey, JSON.stringify(next)) : AsyncStorage.removeItem(storageKey)).catch(
+    () => {
+      // Cihaza yazılamazsa sayaç bu açılış boyunca bellekte çalışmaya devam eder.
+    }
+  );
 }
 
 function ensureLoaded(): Promise<void> {
@@ -59,7 +56,11 @@ export function useFocusTimer(): FocusTimerState | null {
   useEffect(() => {
     void ensureLoaded();
   }, []);
-  return useSyncExternalStore(subscribe, () => state, () => state);
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => state
+  );
 }
 
 /** Yalnızca testler için. */

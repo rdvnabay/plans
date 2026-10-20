@@ -34,7 +34,9 @@ export function useDayActivities(dateKey: string) {
         mobileApi.getStudySessions(dateKey),
         mobileApi.getSportsCalendar(date.getFullYear(), date.getMonth() + 1),
       ]);
-      const sportSessions = sports.data.days.flatMap(day => day.sessions).filter(session => dayKeyOf(session.sessionDate) === dateKey);
+      const sportSessions = sports.data.days
+        .flatMap(day => day.sessions)
+        .filter(session => dayKeyOf(session.sessionDate) === dateKey);
       return [
         ...sessions.data.filter(session => moduleOfSessionType(session.moduleType) !== "sports").map(fromStudySession),
         ...sportSessions.map(fromSportSession),
@@ -69,7 +71,8 @@ export function fromStudySession(session: StudySession): DayActivity {
 /** Plan hedefine sayılan miktar: çözülen soru ya da okunan sayfa. */
 function amountOf(module: DayActivity["module"], session: StudySession): Pick<DayActivity, "amount"> {
   if (module === "exams") {
-    const total = session.totalCount ?? (session.correctCount ?? 0) + (session.incorrectCount ?? 0) + (session.emptyCount ?? 0);
+    const total =
+      session.totalCount ?? (session.correctCount ?? 0) + (session.incorrectCount ?? 0) + (session.emptyCount ?? 0);
     return total > 0 ? { amount: { unit: "questions", value: total } } : {};
   }
   const { startPage, endPage } = session;

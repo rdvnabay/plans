@@ -56,7 +56,8 @@ export function buildEntry(draft: StoryDraft & { amount: number }, option: WhenO
   };
 }
 
-const doneMessage = (entry: Entry) => `${entry.mode === "log" ? "Kaydedildi" : "Plana eklendi"} · ${describeEntry(entry)}`;
+const doneMessage = (entry: Entry) =>
+  `${entry.mode === "log" ? "Kaydedildi" : "Plana eklendi"} · ${describeEntry(entry)}`;
 
 /**
  * Son eklenenin durumu: eklerken ve geri alırken ekran okuyucuya duyurur. Varyasyonlar `record` ile ekler,
@@ -88,7 +89,12 @@ export function useLastAdded({ onAdd, onRemove }: StoryEntryProps) {
 export function ChoiceStrip({ children, wrap = false }: { children: ReactNode; wrap?: boolean }) {
   if (wrap) return <View style={styles.wrap}>{children}</View>;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.strip}
+      keyboardShouldPersistTaps="handled"
+    >
       {children}
     </ScrollView>
   );
@@ -96,7 +102,11 @@ export function ChoiceStrip({ children, wrap = false }: { children: ReactNode; w
 
 type ChoiceProps<T> = { selected?: T; wrap?: boolean };
 
-export function ItemChoices({ selected, onSelect, wrap }: ChoiceProps<string> & { onSelect: (draft: StoryDraft) => void }) {
+export function ItemChoices({
+  selected,
+  onSelect,
+  wrap,
+}: ChoiceProps<string> & { onSelect: (draft: StoryDraft) => void }) {
   return (
     <ChoiceStrip wrap={wrap}>
       {uniqueFavorites.map(item => (
@@ -118,7 +128,12 @@ const AMOUNT_STEP = 5;
  * Hazır miktarlar + "Başka": son çip aynı satırı −/+, vazgeç ve onay düğmelerine çevirir; özel miktar ek yer
  * kaplamaz. Alan değişince özel değer sıfırlansın diye çağıran `key` olarak alanı vermeli.
  */
-export function AmountChoices({ area, selected, onSelect, wrap }: ChoiceProps<number> & { area: EntryArea; onSelect: (amount: number) => void }) {
+export function AmountChoices({
+  area,
+  selected,
+  onSelect,
+  wrap,
+}: ChoiceProps<number> & { area: EntryArea; onSelect: (amount: number) => void }) {
   const meta = areaMeta(area);
   const [custom, setCustom] = useState<number | null>(null);
 
@@ -149,18 +164,37 @@ export function AmountChoices({ area, selected, onSelect, wrap }: ChoiceProps<nu
   return (
     <ChoiceStrip wrap={wrap}>
       {meta.presets.map(value => (
-        <Chip key={value} label={`${value} ${meta.unit}`} selected={value === selected} onPress={() => onSelect(value)} />
+        <Chip
+          key={value}
+          label={`${value} ${meta.unit}`}
+          selected={value === selected}
+          onPress={() => onSelect(value)}
+        />
       ))}
-      <Chip label="Başka" icon="options-outline" onPress={() => setCustom(selected ?? meta.presets[1] ?? meta.presets[0])} />
+      <Chip
+        label="Başka"
+        icon="options-outline"
+        onPress={() => setCustom(selected ?? meta.presets[1] ?? meta.presets[0])}
+      />
     </ChoiceStrip>
   );
 }
 
-export function WhenChoices({ selected, onSelect, wrap }: ChoiceProps<string> & { onSelect: (option: WhenOption) => void }) {
+export function WhenChoices({
+  selected,
+  onSelect,
+  wrap,
+}: ChoiceProps<string> & { onSelect: (option: WhenOption) => void }) {
   return (
     <ChoiceStrip wrap={wrap}>
       {WHEN_OPTIONS.map(option => (
-        <Chip key={option.key} label={option.label} icon={option.icon} selected={option.key === selected} onPress={() => onSelect(option)} />
+        <Chip
+          key={option.key}
+          label={option.label}
+          icon={option.icon}
+          selected={option.key === selected}
+          onPress={() => onSelect(option)}
+        />
       ))}
     </ChoiceStrip>
   );
@@ -234,7 +268,14 @@ const styles = themedStyles(() => ({
   question: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   context: { ...mobileTheme.type.label, flex: 1, textAlign: "right", color: mobileTheme.colors.textMuted },
   done: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: mobileTheme.touchTarget.min },
-  doneIcon: { width: 24, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: mobileTheme.colors.success },
+  doneIcon: {
+    width: 24,
+    height: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: mobileTheme.colors.success,
+  },
   doneText: { ...mobileTheme.type.label, flex: 1, color: mobileTheme.colors.text },
   undo: { minHeight: mobileTheme.touchTarget.min, justifyContent: "center", paddingHorizontal: 8 },
   undoText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primary },

@@ -55,7 +55,11 @@ export function ActivityRow({ item, nested = false, onPress, onDelete }: Activit
   }
 
   const time = formatTimeOfDay(item.occurredAt);
-  const parts = [meta.name, item.durationMinutes > 0 ? formatDuration(item.durationMinutes) : "", item.detail ?? ""].filter(Boolean);
+  const parts = [
+    meta.name,
+    item.durationMinutes > 0 ? formatDuration(item.durationMinutes) : "",
+    item.detail ?? "",
+  ].filter(Boolean);
   const content = (
     <>
       <Text style={styles.time}>{time}</Text>
@@ -93,7 +97,12 @@ export function ActivityRow({ item, nested = false, onPress, onDelete }: Activit
   return (
     <View style={styles.withDelete}>
       {row}
-      <IconButton icon="trash-outline" label={`${item.title} kaydını sil`} variant="plain" onPress={() => setConfirming(true)} />
+      <IconButton
+        icon="trash-outline"
+        label={`${item.title} kaydını sil`}
+        variant="plain"
+        onPress={() => setConfirming(true)}
+      />
     </View>
   );
 }

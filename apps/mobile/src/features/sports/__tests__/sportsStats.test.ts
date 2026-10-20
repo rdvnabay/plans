@@ -1,7 +1,24 @@
 import type { SportSessionDto } from "@personalhub/api-client";
-import { currentWeek, dayTotalsByBranch, describeWeekdays, paceLabel, planAdherence, plannedForDay, sportsWeek, weekStartOf, weekTitle, type SportPlan } from "@/features/sports/sportsStats";
+import {
+  currentWeek,
+  dayTotalsByBranch,
+  describeWeekdays,
+  paceLabel,
+  planAdherence,
+  plannedForDay,
+  sportsWeek,
+  weekStartOf,
+  weekTitle,
+  type SportPlan,
+} from "@/features/sports/sportsStats";
 
-const session = (id: string, branch: string, date: Date, durationMinutes: number, distanceKm: number | null = null): SportSessionDto => ({
+const session = (
+  id: string,
+  branch: string,
+  date: Date,
+  durationMinutes: number,
+  distanceKm: number | null = null
+): SportSessionDto => ({
   id,
   branch,
   durationMinutes,
@@ -39,7 +56,11 @@ describe("haftalık görünüm", () => {
   it("haftayı günlere böler, gün toplamı ve gelecek günleri verir", () => {
     const week = sportsWeek(
       "2026-10-12",
-      [session("1", "Koşu", new Date(2026, 9, 14, 7), 30, 5), session("2", "Yoga / Esneme", new Date(2026, 9, 14, 21), 20), session("3", "Koşu", new Date(2026, 9, 20, 7), 99)],
+      [
+        session("1", "Koşu", new Date(2026, 9, 14, 7), 30, 5),
+        session("2", "Yoga / Esneme", new Date(2026, 9, 14, 21), 20),
+        session("3", "Koşu", new Date(2026, 9, 20, 7), 99),
+      ],
       "2026-10-15"
     );
     expect(week[2]).toMatchObject({ key: "2026-10-14", label: "Çar", minutes: 50 });
@@ -68,7 +89,6 @@ describe("paceLabel", () => {
     expect(paceLabel("Fitness / Ağırlık", 45, 3)).toBeNull();
   });
 });
-
 
 describe("dayTotalsByBranch", () => {
   it("o günün kayıtlarını branş başına toplar; şablon en son kayıttan gelir", () => {
@@ -109,11 +129,18 @@ describe("haftalık program", () => {
     { id: "p2", branch: "Yoga / Esneme", weekdays: [2], minutes: null },
   ];
   // 12 Ekim 2026 Pazartesi; bugün Çarşamba 14 Ekim.
-  const sessions = [session("1", "Koşu", new Date(2026, 9, 14, 7), 32, 5), session("2", "Bisiklet", new Date(2026, 9, 12, 7), 40, 15)];
+  const sessions = [
+    session("1", "Koşu", new Date(2026, 9, 14, 7), 32, 5),
+    session("2", "Bisiklet", new Date(2026, 9, 12, 7), 40, 15),
+  ];
 
   it("günün planlarını ve durumunu verir", () => {
-    expect(plannedForDay("2026-10-12", plans, sessions, "2026-10-14").map(item => [item.plan.branch, item.status])).toEqual([["Koşu", "missed"]]);
-    expect(plannedForDay("2026-10-14", plans, sessions, "2026-10-14").map(item => [item.plan.branch, item.status])).toEqual([
+    expect(
+      plannedForDay("2026-10-12", plans, sessions, "2026-10-14").map(item => [item.plan.branch, item.status])
+    ).toEqual([["Koşu", "missed"]]);
+    expect(
+      plannedForDay("2026-10-14", plans, sessions, "2026-10-14").map(item => [item.plan.branch, item.status])
+    ).toEqual([
       ["Koşu", "done"],
       ["Yoga / Esneme", "today"],
     ]);
