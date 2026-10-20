@@ -26,6 +26,7 @@ using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
 using PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
+using PersonalHub.Application.Modules.Exams.Queries.GetMockExams;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
@@ -109,6 +110,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
         services.AddScoped<FluentValidationFilter>();
         services.AddScoped<GetExamCurriculumQueryHandler>();
+        services.AddScoped<GetMockExamsQueryHandler>();
         services.AddScoped<GetExamSummaryQueryHandler>();
         services.AddScoped<GetExamAnalyticsQueryHandler>();
         services.AddScoped<CreateMockExamCommandHandler>();

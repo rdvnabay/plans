@@ -12,6 +12,7 @@ using PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
 using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
 using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
+using PersonalHub.Application.Modules.Exams.Queries.GetMockExams;
 using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Exams;
@@ -21,7 +22,6 @@ namespace PersonalHub.Api.Controllers;
 [Route("api/v1/exams")]
 public class ExamsController : ControllerBase
 {
-    private readonly PersonalHub.Application.Modules.Exams.Abstractions.IExamRepository _examRepository;
     private readonly GetExamCurriculumQueryHandler _getCurriculum;
     private readonly GetExamSummaryQueryHandler _getSummary;
     private readonly GetExamAnalyticsQueryHandler _getAnalytics;
@@ -32,6 +32,7 @@ public class ExamsController : ControllerBase
     private readonly UpdateExamTopicCommandHandler _updateTopic;
     private readonly DeleteExamTopicCommandHandler _deleteTopic;
     private readonly CreateMockExamCommandHandler _createMockExam;
+    private readonly GetMockExamsQueryHandler _getMockExams;
 
     public ExamsController(
         GetExamCurriculumQueryHandler getCurriculum,
@@ -44,7 +45,7 @@ public class ExamsController : ControllerBase
         UpdateExamTopicCommandHandler updateTopic,
         DeleteExamTopicCommandHandler deleteTopic,
         CreateMockExamCommandHandler createMockExam,
-        PersonalHub.Application.Modules.Exams.Abstractions.IExamRepository examRepository)
+        GetMockExamsQueryHandler getMockExams)
     {
         _getCurriculum = getCurriculum;
         _getSummary = getSummary;
@@ -56,7 +57,7 @@ public class ExamsController : ControllerBase
         _updateTopic = updateTopic;
         _deleteTopic = deleteTopic;
         _createMockExam = createMockExam;
-        _examRepository = examRepository;
+        _getMockExams = getMockExams;
     }
 
     [HttpGet("{type}/curriculum")]
@@ -87,8 +88,8 @@ public class ExamsController : ControllerBase
     [HttpGet("{type}/mock-exams")]
     public async Task<IActionResult> GetMockExams(ExamType type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var exams = await _examRepository.GetMockExamsAsync(currentUser.Id, type, cancellationToken);
-        return Ok(new { data = exams.Select(PersonalHub.Application.Modules.Exams.Mapping.MockExamDtoFactory.From) });
+        var exams = await _getMockExams.HandleAsync(new GetMockExamsQuery(currentUser.Id, type), cancellationToken);
+        return Ok(new { data = exams });
     }
 
     [HttpPost("mock-exams")]
