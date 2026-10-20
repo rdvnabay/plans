@@ -32,6 +32,7 @@ import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockE
 import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
+import { usePlanFeedStatus } from "@/features/plan/usePlanFeedStatus";
 import { WeekStrip } from "@/features/plan/WeekStrip";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -62,7 +63,14 @@ export function PlanScreen() {
   const weekPlans = useDayPlans(getWeekDateKeys(selectedKey));
   const isToday = selectedKey === todayKey;
   const nowMinutes = logicalMinutesOfDay(now);
-  const current = isToday ? getCurrentAndNextBlock(plan.activities, nowMinutes).current : undefined;
+  const feedStatus = usePlanFeedStatus(selectedKey, todayKey, plan.activities, nowMinutes);
+  // Kayıtla karşılanan plan "şimdi" sayılmaz; Bugün ekranındaki odak kartıyla aynı kural.
+  const current = isToday
+    ? getCurrentAndNextBlock(
+        plan.activities.map(block => (feedStatus.isComplete(block) ? { ...block, done: true } : block)),
+        nowMinutes
+      ).current
+    : undefined;
   const plannedMinutes = getPlannedMinutes(plan.activities);
 
   const anytimePlans = plan.activities.filter(block => !isTimed(block));
@@ -92,7 +100,7 @@ export function PlanScreen() {
       />
 
       <SyncIssueNotice />
-      <ReminderPrompt hasTimedPlan={plan.activities.some(block => isTimed(block) && !block.done)} />
+      <ReminderPrompt hasTimedPlan={plan.activities.some(block => isTimed(block) && !feedStatus.isComplete(block))} />
 
       <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />
 
@@ -138,6 +146,8 @@ export function PlanScreen() {
             <BlockRow
               key={block.id}
               block={block}
+              status={feedStatus.itemFor(block.id)?.status}
+              progress={feedStatus.itemFor(block.id)?.progress}
               onToggleDone={() => void planActions.toggleDone(selectedKey, block.id)}
               onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
               onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block })}
@@ -149,6 +159,8 @@ export function PlanScreen() {
               <BlockRow
                 key={item.block.id}
                 block={item.block}
+                status={feedStatus.itemFor(item.block.id)?.status}
+                progress={feedStatus.itemFor(item.block.id)?.progress}
                 isCurrent={item.block.id === current?.id}
                 onToggleDone={() => void planActions.toggleDone(selectedKey, item.block.id)}
                 onDelete={() => void planActions.removeBlock(selectedKey, item.block.id)}
