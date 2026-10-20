@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
@@ -27,9 +27,11 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimeStepper } from "@/components/ui/TimeStepper";
+import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { ReminderPrompt } from "@/features/notifications/ReminderPrompt";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { BlockRow } from "@/features/plan/BlockRow";
+import { PlanLoadAdvice } from "@/features/plan/PlanLoadAdvice";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
 import { usePlanFeedStatus } from "@/features/plan/usePlanFeedStatus";
@@ -58,6 +60,8 @@ export function PlanScreen() {
   }, [params.date]);
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
+  const [toast, setToast] = useState<UndoToastState>(null);
+  const dismissToast = useCallback(() => setToast(null), []);
 
   const plan = useDayPlan(selectedKey) ?? createEmptyDayPlan();
   const weekPlans = useDayPlans(getWeekDateKeys(selectedKey));
@@ -131,6 +135,15 @@ export function PlanScreen() {
         <Text style={styles.rangeAction}>Değiştir</Text>
       </Pressable>
 
+      {/* Uyarı dayandığı gün aralığının hemen altında. */}
+      <PlanLoadAdvice
+        dateKey={selectedKey}
+        isPast={selectedKey < todayKey}
+        plan={plan}
+        isComplete={feedStatus.isComplete}
+        showToast={setToast}
+      />
+
       {plan.activities.length === 0 ? (
         <EmptyState
           icon="calendar-clear-outline"
@@ -189,6 +202,7 @@ export function PlanScreen() {
           setRangeOpen(false);
         }}
       />
+      <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>
   );
 }
