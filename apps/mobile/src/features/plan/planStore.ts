@@ -22,19 +22,23 @@ import {
 } from "@personalhub/shared";
 import {
   configurePlanSync,
+  dismissPlanSyncFailures,
   enqueuePlanSync,
   fetchRecurringPlans,
   fetchStoredDay,
   flushPlanSync,
-  getPlanSyncFailureCount,
   getPlanSyncFailures,
-  subscribePlanSyncFailures,
-  hasPendingDaySync,
-  rememberSyncedDay,
-  syncStoragePrefix,
+  getPlanSyncFailuresSnapshot,
   hasPendingRuleSync,
+  hasUnsyncedDayChanges,
+  persistPlanData,
+  rememberSyncedDay,
   resetPlanSync,
   resetPlanSyncForTests,
+  retryPlanSyncFailures,
+  subscribePlanSyncFailures,
+  syncStoragePrefix,
+  type FailedPlanSync,
   type PlanSyncOp,
 } from "@/features/plan/planSync";
 
@@ -117,6 +121,7 @@ async function readRulesFromDisk(): Promise<RecurringPlan[]> {
  */
 function ensureSyncReady(): Promise<void> {
   syncReady ??= (async () => {
+    const started = generation;
     configurePlanSync({
       readStoredDay: async dateKey => cache.get(dateKey) ?? (await readStoredDayFromDisk(dateKey)),
       applyMergedDay: async (dateKey, merged, expected) => {
@@ -135,8 +140,10 @@ function ensureSyncReady(): Promise<void> {
             .filter(key => key.startsWith(timelinePrefix))
             .map(key => ({ kind: "day" as const, dateKey: key.slice(timelinePrefix.length) })),
         ];
-        if (ops.length) await enqueuePlanSync(...ops);
-        await AsyncStorage.setItem(migratedKey, "1");
+        // Okuma sürerken çıkış yapıldıysa önceki hesabın verisi yeni oturumun kuyruğuna girmez.
+        if (started !== generation) return;
+        // İşlemler ve taşındı işareti tek yazımda: arada kapanırsa taşıma sonraki açılışta baştan yapılır.
+        await enqueuePlanSync(ops, [[migratedKey, "1"]]);
       }
     } catch {
       // Taşıma bir sonraki açılışta yeniden denenir.
@@ -146,26 +153,30 @@ function ensureSyncReady(): Promise<void> {
   return syncReady;
 }
 
-/** Sunucudaki günü çeker; o gün için gönderilmemiş değişiklik varsa ya da bu arada gün değiştiyse dokunmaz. */
+/**
+ * Sunucudaki günü çeker. O gün için gönderilmemiş ya da sunucunun reddettiği değişiklik varsa ya da bu arada gün
+ * değiştiyse dokunmaz (reddedilen değişiklik kullanıcı karar verene kadar cihazda korunur).
+ */
 async function pullDay(dateKey: string): Promise<void> {
   if (pulledDays.has(dateKey)) return;
   pulledDays.add(dateKey);
   const started = generation;
   try {
     await ensureSyncReady();
-    if (await hasPendingDaySync(dateKey)) return;
+    if (await hasUnsyncedDayChanges(dateKey)) return;
     const before = cache.get(dateKey);
     const remote = await fetchStoredDay(dateKey);
-    if (started !== generation || cache.get(dateKey) !== before || (await hasPendingDaySync(dateKey))) return;
+    // Gün değişti mi denetimi son `await`'ten sonra: arada yapılan düzenleme sunucu haliyle ezilmesin.
+    if (started !== generation || (await hasUnsyncedDayChanges(dateKey)) || cache.get(dateKey) !== before) return;
     if (!remote) {
       // Sunucuda hiç kaydı olmayan ama cihazda içeriği olan gün gönderilir (silinmez).
       if (before && (before.activities.length || before.handledRecurring?.length)) {
-        await enqueuePlanSync({ kind: "day", dateKey });
+        await enqueuePlanSync([{ kind: "day", dateKey }]);
       }
       return;
     }
-    await writeDay(dateKey, remote.plan);
-    await rememberSyncedDay(dateKey, remote);
+    // Gün ve taban aynı anda sıraya girer, önce gün: yarıda kalırsa taban geride kalır, sonraki gönderim birleştirir.
+    await Promise.all([writeDay(dateKey, remote.plan), rememberSyncedDay(dateKey, remote)]);
   } catch {
     // Çevrimdışı ya da oturum yok: cihazdaki kopya kullanılmaya devam eder; sonraki açılışta yeniden denenir.
     pulledDays.delete(dateKey);
@@ -181,7 +192,7 @@ async function pullRules(): Promise<void> {
     if (await hasPendingRuleSync()) return;
     const before = rules;
     const remote = await fetchRecurringPlans();
-    if (started !== generation || rules !== before || (await hasPendingRuleSync())) return;
+    if (started !== generation || (await hasPendingRuleSync()) || rules !== before) return;
     await saveRecurringPlans(remote);
   } catch {
     rulesPulled = false;
@@ -241,12 +252,7 @@ export async function clearPlanStore(): Promise<void> {
   rulesPulled = false;
   syncReady = null;
   notify();
-  try {
-    const keys = await AsyncStorage.getAllKeys();
-    await AsyncStorage.multiRemove([...keys.filter(key => key.startsWith(timelinePrefix)), recurringStorageKey]);
-  } finally {
-    await resetPlanSync();
-  }
+  await resetPlanSync(key => key.startsWith(timelinePrefix) || key === recurringStorageKey);
 }
 
 /** Kayıtlı gün + o gün geçerli tekrar örnekleri. Aynı girdiler için aynı nesneyi döner (useSyncExternalStore). */
@@ -260,39 +266,76 @@ function resolveDay(dateKey: string): DayPlanData | null {
   return plan;
 }
 
-/** Günü cihaza yazar (sunucuya göndermez; sunucudan çekilen veri için). */
-async function writeDay(dateKey: string, plan: DayPlanData): Promise<void> {
+/** Günü belleğe alır (ekranlar hemen güncellenir) ve sıralanmış halini döner. */
+function setDay(dateKey: string, plan: DayPlanData): DayPlanData {
   const next = { ...plan, activities: sortBlocks(plan.activities) };
   cache.set(dateKey, next);
   notify();
-  await AsyncStorage.setItem(storageKey(dateKey), JSON.stringify(next));
+  return next;
 }
 
-/** Günü cihaza yazar ve sunucuya gönderilmek üzere kuyruğa alır. */
-export async function saveDayPlan(dateKey: string, plan: DayPlanData): Promise<void> {
-  await writeDay(dateKey, plan);
+/** Günü cihaza yazar (sunucuya göndermez; sunucudan çekilen ya da birleştirilen veri için). */
+function writeDay(dateKey: string, plan: DayPlanData): Promise<void> {
+  return persistPlanData([[storageKey(dateKey), JSON.stringify(setDay(dateKey, plan))]]);
+}
+
+/**
+ * Günü cihaza yazar ve sunucuya gönderilmek üzere kuyruğa alır; gün ve kuyruk kaydı tek yazımda diske gider.
+ * `started`: değişikliğin başladığı oturum; arada çıkış yapıldıysa önceki hesabın günü yeni oturuma yazılmaz.
+ */
+export async function saveDayPlan(dateKey: string, plan: DayPlanData, started = generation): Promise<void> {
+  if (started !== generation) return;
+  const next = setDay(dateKey, plan);
   await ensureSyncReady();
-  await enqueuePlanSync({ kind: "day", dateKey });
+  if (started !== generation) return;
+  await enqueuePlanSync([{ kind: "day", dateKey }], [[storageKey(dateKey), JSON.stringify(next)]]);
+}
+
+function setRules(next: RecurringPlan[]) {
+  rules = next;
+  notify();
 }
 
 async function saveRecurringPlans(next: RecurringPlan[]): Promise<void> {
-  rules = next;
-  notify();
-  await AsyncStorage.setItem(recurringStorageKey, JSON.stringify(next));
+  setRules(next);
+  await persistPlanData([[recurringStorageKey, JSON.stringify(next)]]);
+}
+
+/**
+ * Kuralları belleğe alır; kurallar ve işlem tek yazımda diske ve kuyruğa gider. Değişiklik başladıktan sonra çıkış
+ * yapıldıysa hiçbir şey yazmaz ve false döner.
+ */
+async function saveRulesAndEnqueue(next: RecurringPlan[], op: PlanSyncOp, started: number): Promise<boolean> {
+  if (started !== generation) return false;
+  setRules(next);
+  await ensureSyncReady();
+  if (started !== generation) return false;
+  await enqueuePlanSync([op], [[recurringStorageKey, JSON.stringify(next)]]);
+  return true;
 }
 
 /** Kayıtlı günü doğrudan değiştirir (sanal örnekleri hesaba katmaz). */
-async function updateStoredDay(dateKey: string, change: (plan: DayPlanData) => DayPlanData): Promise<void> {
+async function updateStoredDay(
+  dateKey: string,
+  started: number,
+  change: (plan: DayPlanData) => DayPlanData
+): Promise<void> {
   await ensureDayPlanLoaded(dateKey);
-  return saveDayPlan(dateKey, change(cache.get(dateKey) ?? createEmptyDayPlan()));
+  if (started !== generation) return;
+  return saveDayPlan(dateKey, change(cache.get(dateKey) ?? createEmptyDayPlan()), started);
 }
 
 /**
  * Günün görünen planı (sanal örnekler dahil) üzerinde değişiklik yapar. Değişmeden kalan sanal örnekler
  * kaydedilmez; değişen ya da kaldırılan örneklerin kuralı o gün için "işlendi" sayılır.
  */
-async function updatePlan(dateKey: string, change: (plan: DayPlanData) => DayPlanData): Promise<void> {
+async function updatePlan(
+  dateKey: string,
+  change: (plan: DayPlanData) => DayPlanData,
+  started = generation
+): Promise<void> {
   await ensureDayPlanLoaded(dateKey);
+  if (started !== generation) return;
   const stored = cache.get(dateKey) ?? createEmptyDayPlan();
   const current = resolveDay(dateKey) ?? stored;
   const next = change(current);
@@ -307,13 +350,17 @@ async function updatePlan(dateKey: string, change: (plan: DayPlanData) => DayPla
     else handled.add(block.recurringId);
   }
 
-  return saveDayPlan(dateKey, {
-    wake: next.wake,
-    sleep: next.sleep,
-    activities: next.activities.filter(block => !untouched.has(block)),
-    ...(handled.size ? { handledRecurring: [...handled] } : {}),
-    ...(next.rituals ? { rituals: next.rituals } : {}),
-  });
+  return saveDayPlan(
+    dateKey,
+    {
+      wake: next.wake,
+      sleep: next.sleep,
+      activities: next.activities.filter(block => !untouched.has(block)),
+      ...(handled.size ? { handledRecurring: [...handled] } : {}),
+      ...(next.rituals ? { rituals: next.rituals } : {}),
+    },
+    started
+  );
 }
 
 /** Sunucuya aynı kimlikle gönderilebilsin diye kimlikler cihazda UUID olarak üretilir. */
@@ -369,6 +416,7 @@ export const planActions = {
    * günde açık bir kopya olarak eklenir, kaynak günden kaldırılır. Tekrarlayan örnekler taşınmaz; kendi günlerinde zaten gelir.
    */
   moveBlocks: async (fromKey: string, toKey: string, ids: readonly string[]) => {
+    const started = generation;
     await Promise.all([ensureDayPlanLoaded(fromKey), ensureDayPlanLoaded(toKey)]);
     const source = resolveDay(fromKey) ?? cache.get(fromKey);
     const moving = (source?.activities ?? []).filter(block => ids.includes(block.id) && !block.recurringId);
@@ -377,12 +425,13 @@ export const planActions = {
       ...block,
       id: createId(),
     }));
-    await updatePlan(toKey, plan => ({ ...plan, activities: [...plan.activities, ...copies] }));
+    await updatePlan(toKey, plan => ({ ...plan, activities: [...plan.activities, ...copies] }), started);
     const movedIds = new Set(moving.map(block => block.id));
-    await updatePlan(fromKey, plan => ({
-      ...plan,
-      activities: plan.activities.filter(block => !movedIds.has(block.id)),
-    }));
+    await updatePlan(
+      fromKey,
+      plan => ({ ...plan, activities: plan.activities.filter(block => !movedIds.has(block.id)) }),
+      started
+    );
   },
 };
 
@@ -397,6 +446,7 @@ export const recurringActions = {
     weekdays: readonly Weekday[],
     { endDate, replaceBlockId }: { endDate?: string; replaceBlockId?: string } = {}
   ): Promise<void> => {
+    const started = generation;
     await ensureDayPlanLoaded(dateKey);
     const rule: RecurringPlan = {
       id: createId(),
@@ -405,13 +455,11 @@ export const recurringActions = {
       startDate: dateKey,
       ...(endDate ? { endDate } : {}),
     };
-    await saveRecurringPlans([...(rules ?? []), rule]);
-    await ensureSyncReady();
-    await enqueuePlanSync({ kind: "createRule", rule });
+    if (!(await saveRulesAndEnqueue([...(rules ?? []), rule], { kind: "createRule", rule }, started))) return;
     if (!replaceBlockId) return;
 
     const appliesToday = recurrenceAppliesOn(rule, dateKey);
-    await updateStoredDay(dateKey, plan => {
+    await updateStoredDay(dateKey, started, plan => {
       const single = plan.activities.find(block => block.id === replaceBlockId);
       const activities = plan.activities.filter(block => block.id !== replaceBlockId);
       // Bugün tekrara dahil değilse bugünkü plan tekil olarak (yeni haliyle) kalır.
@@ -437,6 +485,7 @@ export const recurringActions = {
     endDate?: string
   ): Promise<void> => {
     if (!instance.recurringId) return;
+    const started = generation;
     await ensureDayPlanLoaded(dateKey);
     const result = updateRecurringPlanFrom(
       rules ?? [],
@@ -445,13 +494,11 @@ export const recurringActions = {
       { block: toRuleBlock(draft), weekdays, ...(endDate ? { endDate } : {}) },
       createId
     );
-    await saveRecurringPlans(result.rules);
-    await ensureSyncReady();
     // Sunucu da günü değiştirir; çakışmada iki hal birleşirken çift plan oluşmasın diye o günün planı her iki
     // tarafta aynı kimliği taşır: kalıcı örnek kimliğini korur, sanal örnek kendi kimliğiyle kalıcılaşır.
     const keptId = findMaterialized(cache.get(dateKey), instance.recurringId)?.id ?? instance.id;
     // Gün değişikliği bundan sonra kuyruğa girer; sunucunun gün üzerindeki etkisini cihazdaki hal ezer.
-    await enqueuePlanSync({
+    const op: PlanSyncOp = {
       kind: "updateRule",
       ruleId: instance.recurringId,
       from: dateKey,
@@ -460,10 +507,11 @@ export const recurringActions = {
       ...(endDate ? { endDate } : {}),
       ...(result.ruleId && result.ruleId !== instance.recurringId ? { newId: result.ruleId } : {}),
       singleActivityId: keptId,
-    });
+    };
+    if (!(await saveRulesAndEnqueue(result.rules, op, started))) return;
     const nextRule = result.rules.find(rule => rule.id === result.ruleId);
 
-    await updateStoredDay(dateKey, plan => {
+    await updateStoredDay(dateKey, started, plan => {
       const materialized = findMaterialized(plan, instance.recurringId);
       const activities = plan.activities.filter(block => block !== materialized);
       const done = instance.done ? { done: true } : {};
@@ -492,12 +540,12 @@ export const recurringActions = {
   /** Tekrarı bu günden itibaren siler; önceki günlerdeki ve bu günün tamamlanmış kaydı korunur. */
   removeFrom: async (dateKey: string, instance: PlanBlock): Promise<void> => {
     if (!instance.recurringId) return;
+    const started = generation;
     await ensureDayPlanLoaded(dateKey);
     const result = updateRecurringPlanFrom(rules ?? [], instance.recurringId, dateKey, null, createId);
-    await saveRecurringPlans(result.rules);
-    await ensureSyncReady();
-    await enqueuePlanSync({ kind: "deleteRule", ruleId: instance.recurringId, from: dateKey });
-    await updateStoredDay(dateKey, plan => {
+    const op: PlanSyncOp = { kind: "deleteRule", ruleId: instance.recurringId, from: dateKey };
+    if (!(await saveRulesAndEnqueue(result.rules, op, started))) return;
+    await updateStoredDay(dateKey, started, plan => {
       const materialized = findMaterialized(plan, instance.recurringId);
       if (!materialized) return plan;
       return {
@@ -531,13 +579,44 @@ export function useRecurringPlan(ruleId: string | undefined): RecurringPlan | un
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-/** Sunucunun reddettiği, eşitlenemeyen plan değişikliklerinin sayısı. */
-export function usePlanSyncFailureCount(): number {
+/** Sunucunun reddettiği, eşitlenemeyen plan değişiklikleri (en eskisi önce). */
+export function usePlanSyncFailures(): readonly FailedPlanSync[] {
   useEffect(() => {
     void getPlanSyncFailures();
   }, []);
-  return useSyncExternalStore(subscribePlanSyncFailures, getPlanSyncFailureCount, getPlanSyncFailureCount);
+  return useSyncExternalStore(subscribePlanSyncFailures, getPlanSyncFailuresSnapshot, getPlanSyncFailuresSnapshot);
 }
+
+/** Sunucunun reddettiği değişiklikler için kullanıcının seçenekleri (`SyncIssueNotice`). */
+export const planSyncFailureActions = {
+  /**
+   * Yeniden gönderir; gün cihazdaki son haliyle gider. Kayıtlar kuyruğa alınınca döner; kurallar gönderim bitince
+   * sunucudan yeniden çekilir.
+   */
+  retry: async (): Promise<void> => {
+    const started = generation;
+    await retryPlanSyncFailures();
+    void flushPlanSync().then(() => {
+      if (started !== generation || !rules) return;
+      rulesPulled = false;
+      void pullRules();
+    });
+  },
+  /** Cihazdaki değişikliklerden vazgeçer: günler son eşitlenen hale döner ve sunucudan yeniden çekilir. */
+  discard: async (): Promise<void> => {
+    const started = generation;
+    const reverted = await dismissPlanSyncFailures();
+    if (started !== generation) return;
+    await Promise.all(reverted.map(({ dateKey, plan }) => writeDay(dateKey, plan)));
+    reverted.forEach(({ dateKey }) => {
+      pulledDays.delete(dateKey);
+      void pullDay(dateKey);
+    });
+    if (!rules) return;
+    rulesPulled = false;
+    void pullRules();
+  },
+};
 
 /** Tek günün planı (tekrarlayan planlar dahil); yüklenene kadar ya da `dateKey` yoksa `null`. */
 export function useDayPlan(dateKey: string | null): DayPlanData | null {
