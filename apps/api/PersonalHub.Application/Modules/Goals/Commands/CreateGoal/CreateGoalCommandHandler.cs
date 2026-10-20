@@ -5,20 +5,15 @@ using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Mapping;
 using PersonalHub.Application.Modules.Sports.Abstractions;
 using PersonalHub.Domain.Goals;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 
 public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, IStudySessionRepository sessionRepository, ISportRepository sportRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
 {
-    private static readonly IReadOnlyDictionary<string, string> ModuleNames = new Dictionary<string, string>
-    {
-        ["exam"] = "Sınav Hazırlık",
-        ["library"] = "Kitap Rafı",
-        ["sports"] = "Spor Takibi",
-        ["islam"] = "İslami Gelişim",
-        ["language"] = "Dil Öğrenme",
-        ["tech"] = "Yazılım & YZ"
-    };
+    // Case-sensitive lookup kept as is; the validator accepts any casing (#156).
+    private static readonly IReadOnlyDictionary<string, string> ModuleNames =
+        SessionModules.All.ToDictionary(module => module.Key, module => module.Name, StringComparer.Ordinal);
 
     public async Task<GoalDto> HandleAsync(CreateGoalCommand command, CancellationToken cancellationToken = default)
     {
