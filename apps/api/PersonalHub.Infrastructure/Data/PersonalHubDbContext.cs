@@ -18,6 +18,9 @@ namespace PersonalHub.Infrastructure.Data;
 
 public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityRole<Guid>, Guid>
 {
+    /// <summary>Name under <c>ConnectionStrings</c> in configuration.</summary>
+    public const string ConnectionStringName = "DefaultConnection";
+
     public PersonalHubDbContext(DbContextOptions<PersonalHubDbContext> options)
         : base(options)
     {

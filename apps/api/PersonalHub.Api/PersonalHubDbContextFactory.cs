@@ -8,7 +8,7 @@ public sealed class PersonalHubDbContextFactory : IDesignTimeDbContextFactory<Pe
 {
     public PersonalHubDbContext CreateDbContext(string[] args)
     {
-        var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development";
+        var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? Environments.Development;
         var configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: true)
@@ -17,9 +17,9 @@ public sealed class PersonalHubDbContextFactory : IDesignTimeDbContextFactory<Pe
             .AddEnvironmentVariables()
             .Build();
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
+        var connectionString = configuration.GetConnectionString(PersonalHubDbContext.ConnectionStringName)
             ?? throw new InvalidOperationException(
-                "Configure ConnectionStrings:DefaultConnection in Development settings, User Secrets, or environment variables before running EF migrations.");
+                $"Configure ConnectionStrings:{PersonalHubDbContext.ConnectionStringName} in Development settings, User Secrets, or environment variables before running EF migrations.");
 
         var options = new DbContextOptionsBuilder<PersonalHubDbContext>()
             .UseSqlServer(connectionString)
