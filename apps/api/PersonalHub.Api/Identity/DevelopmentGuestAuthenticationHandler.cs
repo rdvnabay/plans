@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace PersonalHub.Api.Identity;
 
@@ -15,6 +16,8 @@ public sealed class DevelopmentGuestAuthenticationHandler(
     public const string SchemeName = "PersonalHub.DevelopmentGuest";
     public const string HeaderName = "X-PersonalHub-Guest";
 
+    private const string GuestUserId = "demo_user";
+
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!environment.IsDevelopment() ||
@@ -26,8 +29,8 @@ public sealed class DevelopmentGuestAuthenticationHandler(
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, "demo_user"),
-            new Claim("sub", "demo_user"),
+            new Claim(ClaimTypes.NameIdentifier, GuestUserId),
+            new Claim(JwtRegisteredClaimNames.Sub, GuestUserId),
             new Claim(ClaimTypes.Name, "Misafir")
         };
         var identity = new ClaimsIdentity(claims, SchemeName);

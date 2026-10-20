@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Application.Modules.Islam.Commands.AddIslamNote;
 using PersonalHub.Application.Modules.Islam.Commands.AddIslamTopic;
 using PersonalHub.Application.Modules.Islam.Commands.DeleteIslamNote;
@@ -71,7 +72,7 @@ public class IslamController : ControllerBase
     }
 
     [HttpPost("categories/{categoryId}/topics")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> AddTopic(
         string categoryId,
         [FromBody] CreateIslamTopicRequest request,
@@ -83,7 +84,7 @@ public class IslamController : ControllerBase
     }
 
     [HttpPut("categories/{categoryId}/topics/{topicId}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> UpdateTopic(
         string categoryId,
         string topicId,
@@ -97,7 +98,7 @@ public class IslamController : ControllerBase
     }
 
     [HttpDelete("categories/{categoryId}/topics/{topicId}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> DeleteTopic(
         string categoryId,
         string topicId,
