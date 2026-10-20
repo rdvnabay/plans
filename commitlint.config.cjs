@@ -70,6 +70,9 @@ function scopeMatchesPaths({ type, scope }) {
 
 module.exports = {
   extends: ["@commitlint/config-conventional"],
+  // Dependabot commit gövdeleri 100 karakteri aşan satırlar (sürüm notları, bağlantılar) içerir; başlığı Dependabot
+  // ayarındaki önekle (build(deps), ci(deps)) zaten uyumludur.
+  ignores: [message => message.includes("Signed-off-by: dependabot[bot]")],
   plugins: [
     {
       rules: {
