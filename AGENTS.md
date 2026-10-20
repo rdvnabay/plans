@@ -29,12 +29,12 @@ Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
    | `apps/mobile/src/features/<modül>/**` | `mobile/<modül>` |
    | `apps/mobile/**` modül dışı | `mobile` |
    | `packages/<paket>/**` | `shared`, `ui-tokens`, `api-client` |
-   | `package.json`/lock, `Directory.Packages.props` (bağımlılık) | `build(deps)` |
+   | `package.json`/lock, `apps/api/Directory.Packages.props` (bağımlılık) | `build(deps)` |
    | `.github/**` | `ci` |
    | Kök ayar ve script dosyaları | `chore(repo)` |
 
 4. **Kalite kapısı (değişen uygulama için, yeşil olmadan commit yok — GIT-01).**
-   - api: `dotnet build apps/api/PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style apps/api/PersonalHub.slnx --verify-no-changes`
+   - api (`apps/api` içinde; `global.json` SDK'yı orada sabitler): `dotnet build PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`
    - packages: `pnpm --filter <paket> type-check` (yalnızca mobilde `lint` betiği var)
    - mobile: `pnpm --filter @personalhub/mobile lint` ve `type-check`
    - Kullanıcı tercihi gereği yeni test yazılmaz ve testler yerelde çalıştırılmaz (`docs/product-and-engineering-roadmap.md`); CI testleri çalıştırır.

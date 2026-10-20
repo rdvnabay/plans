@@ -1,0 +1,12 @@
+# Docker build context = apps/api (docker-compose.yml).
+**/bin
+**/obj
+**/node_modules
+.turbo
+**/TestResults
+**/.vs
+*.user
+*.suo
+*.log
+# SDK sürümünü sdk:10.0 imajı belirler; global.json'daki yerel sabitleme imaj içinde uygulanmaz.
+global.json

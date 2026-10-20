@@ -8,11 +8,14 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const SOLUTION = "apps/api/PersonalHub.slnx";
+// dotnet, global.json'ı çalışma dizininden yukarı arar; derleme bu yüzden apps/api içinde çalışır.
+const API_DIR = "apps/api";
+const SOLUTION = "PersonalHub.slnx";
 const WATCHED = [
   /^apps\/api\/.+\.(cs|csproj|slnx|props|targets)$/,
   /^apps\/api\/.+\/(appsettings[^/]*|packages\.lock|launchSettings)\.json$/,
-  /^(Directory\.(Build|Packages)\.props|global\.json|\.editorconfig|nuget\.config)$/i,
+  /^apps\/api\/(global\.json|\.editorconfig|nuget\.config)$/i,
+  /^\.editorconfig$/,
 ];
 const MAX_OUTPUT_LINES = 40;
 // Dosya kilidi (çalışan süreç) ve NuGet restore/audit hataları kod hatası değildir; oturumu engellemez.
@@ -77,7 +80,7 @@ const build = spawnSync(
   "dotnet",
   ["build", SOLUTION, "-c", "Release", "-nologo", "-v", "q", "-clp:ErrorsOnly;NoSummary"],
   {
-    cwd,
+    cwd: resolve(cwd, API_DIR),
     encoding: "utf8",
     shell: false,
   }
@@ -108,7 +111,7 @@ if (build.status === 0) process.exit(0);
 const shown = (errors.length > 0 ? errors : lines).slice(0, MAX_OUTPUT_LINES);
 console.error(
   [
-    `Backend derlemesi başarısız (dotnet build ${SOLUTION} -c Release). Oturumu bitirmeden önce bu hataları düzelt:`,
+    `Backend derlemesi başarısız (dotnet build ${API_DIR}/${SOLUTION} -c Release). Oturumu bitirmeden önce bu hataları düzelt:`,
     ...shown,
   ].join("\n")
 );

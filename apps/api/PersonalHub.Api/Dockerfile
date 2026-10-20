@@ -1,16 +1,16 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Central package versions and shared build settings live at the repo root.
+# Build context is apps/api; shared build settings and central package versions live there.
 COPY Directory.Build.props Directory.Packages.props ./
-COPY apps/api/PersonalHub.Api/PersonalHub.Api.csproj apps/api/PersonalHub.Api/packages.lock.json apps/api/PersonalHub.Api/
-COPY apps/api/PersonalHub.Application/PersonalHub.Application.csproj apps/api/PersonalHub.Application/packages.lock.json apps/api/PersonalHub.Application/
-COPY apps/api/PersonalHub.Domain/PersonalHub.Domain.csproj apps/api/PersonalHub.Domain/packages.lock.json apps/api/PersonalHub.Domain/
-COPY apps/api/PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj apps/api/PersonalHub.Infrastructure/packages.lock.json apps/api/PersonalHub.Infrastructure/
-RUN dotnet restore apps/api/PersonalHub.Api/PersonalHub.Api.csproj --locked-mode
+COPY PersonalHub.Api/PersonalHub.Api.csproj PersonalHub.Api/packages.lock.json PersonalHub.Api/
+COPY PersonalHub.Application/PersonalHub.Application.csproj PersonalHub.Application/packages.lock.json PersonalHub.Application/
+COPY PersonalHub.Domain/PersonalHub.Domain.csproj PersonalHub.Domain/packages.lock.json PersonalHub.Domain/
+COPY PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj PersonalHub.Infrastructure/packages.lock.json PersonalHub.Infrastructure/
+RUN dotnet restore PersonalHub.Api/PersonalHub.Api.csproj --locked-mode
 
-COPY apps/api/ apps/api/
-RUN dotnet publish apps/api/PersonalHub.Api/PersonalHub.Api.csproj \
+COPY . .
+RUN dotnet publish PersonalHub.Api/PersonalHub.Api.csproj \
     --configuration Release \
     --no-restore \
     --output /app/publish

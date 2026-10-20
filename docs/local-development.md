@@ -48,16 +48,17 @@ The product's only client is the native mobile app, which does not use CORS, so 
 
 ## Database migrations
 
-The EF command-line tool is pinned as a local tool in `dotnet-tools.json` (same version as the EF Core packages). Restore it once:
+The EF command-line tool is pinned as a local tool in `apps/api/dotnet-tools.json` (same version as the EF Core packages). `dotnet` finds the tool manifest and `global.json` from the current directory, so run these commands from `apps/api`. Restore the tool once:
 
 ```powershell
+cd apps/api
 dotnet tool restore
 ```
 
 An empty local database can be created from the current model with:
 
 ```powershell
-dotnet ef database update --project apps/api/PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj --startup-project apps/api/PersonalHub.Api/PersonalHub.Api.csproj --configuration Release
+dotnet ef database update --project PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj --startup-project PersonalHub.Api/PersonalHub.Api.csproj --configuration Release
 ```
 
 `PersonalHubDbContextFactory` reads Development settings, User Secrets, and environment variables without starting the web host. Development curriculum seeding runs after the schema exists.

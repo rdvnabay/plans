@@ -18,24 +18,32 @@ jobs:
           cache: pnpm
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          global-json-file: apps/api/global.json
       - run: pnpm install --frozen-lockfile
       # Hook --no-verify ile atlanabilir; PR'daki commit mesajlarının son kapısı CI'dır (AUT-03).
       - name: Lint commit messages
         if: github.event_name == 'pull_request'
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
-      - run: dotnet restore apps/api/PersonalHub.slnx --locked-mode
+      # dotnet, global.json'ı ve yerel araç manifestini çalışma dizininden yukarı arar; ikisi de apps/api'de.
+      - run: dotnet restore PersonalHub.slnx --locked-mode
+        working-directory: apps/api
       - name: Check NuGet packages (vulnerable, deprecated)
-        run: node .github/scripts/check-nuget-packages.mjs apps/api/PersonalHub.slnx
+        run: node ../../.github/scripts/check-nuget-packages.mjs PersonalHub.slnx
+        working-directory: apps/api
       - run: dotnet tool restore
+        working-directory: apps/api
       - name: Check NuGet licenses
-        run: dotnet nuget-license -i apps/api/PersonalHub.slnx -t -a .github/licenses/allowed-licenses.json -mapping .github/licenses/licenseurl-mappings.json -override .github/licenses/reviewed-packages.json -err
+        run: dotnet nuget-license -i PersonalHub.slnx -t -a ../../.github/licenses/allowed-licenses.json -mapping ../../.github/licenses/licenseurl-mappings.json -override ../../.github/licenses/reviewed-packages.json -err
+        working-directory: apps/api
       - name: Check C# formatting
         run: |
-          dotnet format whitespace apps/api/PersonalHub.slnx --verify-no-changes
-          dotnet format style apps/api/PersonalHub.slnx --verify-no-changes --no-restore
-      - run: dotnet build apps/api/PersonalHub.slnx --no-restore --configuration Release
-      - run: dotnet test apps/api/PersonalHub.slnx --no-build --configuration Release
+          dotnet format whitespace PersonalHub.slnx --verify-no-changes
+          dotnet format style PersonalHub.slnx --verify-no-changes --no-restore
+        working-directory: apps/api
+      - run: dotnet build PersonalHub.slnx --no-restore --configuration Release
+        working-directory: apps/api
+      - run: dotnet test PersonalHub.slnx --no-build --configuration Release
+        working-directory: apps/api
       - run: pnpm lint
       - run: pnpm type-check
       - run: pnpm test
