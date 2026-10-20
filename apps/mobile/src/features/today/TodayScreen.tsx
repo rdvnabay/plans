@@ -229,7 +229,9 @@ export function TodayScreen() {
           <EmptyState
             icon="calendar-clear-outline"
             title="Bugün için plan yok"
-            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Ortadaki + ile ekleyebilirsin. Alanlardan girdiğin kayıtlar da burada görünür."
+            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Alanlardan girdiğin kayıtlar da burada görünür."
+            actionLabel="Günü planla"
+            onAction={() => openQuickAdd("plan")}
           />
         ) : (
           <DayFeed
