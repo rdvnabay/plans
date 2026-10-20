@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
 using PersonalHub.Api.Identity;
+using PersonalHub.Api.Observability;
 
 namespace PersonalHub.Api.Configuration;
 
@@ -24,9 +26,9 @@ public static class FrontendCorsServiceCollectionExtensions
                     return;
 
                 policy.WithOrigins(frontend.Value.AllowedOrigins)
-                      .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                      .WithHeaders("Content-Type", "Authorization", DevelopmentGuestAuthenticationHandler.HeaderName)
-                      .WithExposedHeaders("X-Trace-Id");
+                      .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Put, HttpMethods.Patch, HttpMethods.Delete, HttpMethods.Options)
+                      .WithHeaders(HeaderNames.ContentType, HeaderNames.Authorization, DevelopmentGuestAuthenticationHandler.HeaderName)
+                      .WithExposedHeaders(RequestTraceId.HeaderName);
             }));
 
         return services;
