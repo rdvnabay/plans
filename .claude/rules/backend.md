@@ -5,14 +5,14 @@ paths:
 
 # Backend kuralları (apps/api)
 
-Kısa özet. Ayrıntı ve kural ID'leri: `docs/backend-architecture.md` (repo standardı), `docs/backend-module-standard.md` (bir tipin hangi klasör ve namespace'te duracağı; yerleşimde tek kaynak) ve `docs/rules/dotnet10-backend-refactor-kural-seti.md` (inceleme listesi). Çelişkide repo standardı, yerleşimde modül standardı geçerlidir.
+Kısa özet. Ayrıntı ve kural ID'leri: `docs/standards/backend.md` (backend standardı), `docs/standards/backend-modules.md` (bir tipin hangi klasör ve namespace'te duracağı; yerleşimde tek kaynak), `docs/standards/api-http.md`, `docs/standards/security.md` ve `docs/standards/dependencies.md`. Çelişkide standart, yerleşimde modül standardı geçerlidir.
 
 ## Repo yapısı
 
 - `apps/api` kendi başına bir .NET çözümüdür: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json` ve C# `.editorconfig` kuralları burada. `dotnet` komutları (özellikle `dotnet ef` ve `dotnet tool restore`) `apps/api` içinden çalıştırılır.
 - Tek modüler monolit: `PersonalHub.Api` → `Application` → `Domain`; `Infrastructure` → `Application` → `Domain`. Domain hiçbir projeye, Application Infrastructure/Api'ye bağlanmaz (ARC-01).
 - Modüller ayrı proje değil, `PersonalHub.Application/Modules/<Modül>/` klasörleri. Modül sınırı namespace ile korunur: bir modül başka modülün repository implementasyonuna, `DbSet`'ine veya iç tiplerine erişmez; açık bir application port kullanır (ARC-02). Ortak okuma modelleri `Modules/Activity` altındaki belgelenmiş portlardan geçer.
-- Use case başına bir command/query + handler, `Modules/<Modül>/<Commands|Queries>/<UseCase>/` altında. DTO ve request validator `Contracts/`, port `Abstractions/`, mapping `Mapping/`; modül kökü boş. Ayrıntı ve geçiş aşamaları: `docs/backend-module-standard.md`. Namespace = klasör yolu, dosya başına bir tip. Handler tek `HandleAsync` taşır. Çok amaçlı `*Service`, `Helper`, `Manager`, `Common` yok.
+- Use case başına bir command/query + handler, `Modules/<Modül>/<Commands|Queries>/<UseCase>/` altında. DTO ve request validator `Contracts/`, port `Abstractions/`, mapping `Mapping/`; modül kökü boş. Ayrıntı ve geçiş aşamaları: `docs/standards/backend-modules.md`. Namespace = klasör yolu, dosya başına bir tip. Handler tek `HandleAsync` taşır. Çok amaçlı `*Service`, `Helper`, `Manager`, `Common` yok.
 - Controller ince: bind → handler çağır → HTTP sonucu. EF sorgusu, transaction, iş kuralı yok (ARC-05).
 - Mediator yok; handler'lar doğrudan DI ile enjekte edilir. Mapping elle, modül içi küçük metotlarla.
 
@@ -41,7 +41,7 @@ Mevcut kodun bir kısmı bu maddelere henüz uymuyor (public setter'lar, doğrud
 - Public API sözleşmesi (route, JSON şeması, durum kodu) ve DB şeması açık onay olmadan değişmez; şema değişikliği yalnızca incelenmiş EF Core migration ile.
 - Yeni paket eklemeden önce lisans, bakım ve yerleşik .NET alternatifi kontrol edilir; ticari/ücret modelli paketler (MediatR, AutoMapper, FluentAssertions v8+, MassTransit v9+ vb.) yasak (PKG).
 - Kullanıcı tercihi: yeni test yazılmaz, testler yerelde çalıştırılmaz; mevcut testler silinmez. Doğrulama build ile yapılır.
-- Eski kod yalnızca dokunulduğunda veya somut bir hata için düzeltilir; klasör görünümü için toplu taşıma yapılmaz. Tek istisna `docs/backend-module-standard.md` §9'daki planlı modül aşamalarıdır.
+- Eski kod yalnızca dokunulduğunda veya somut bir hata için düzeltilir; klasör görünümü için toplu taşıma yapılmaz. Tek istisna `docs/standards/backend-modules.md` §9'daki planlı modül aşamalarıdır.
 
 ## Doğrulama
 

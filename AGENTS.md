@@ -13,10 +13,10 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 
 Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
 
-- Commit ve modül kuralları: `docs/rules/git-commit-ve-modul-kural-seti.md` (CMT, TYP, SCP, MOD, BRK, GIT)
-- Backend kod kalitesi: `docs/rules/dotnet10-backend-refactor-kural-seti.md` (PKG, SEC, REL, DATA, ARC, DDD, SOL, SPG, PERF, QLT); klasör/namespace yerleşimi: `docs/backend-module-standard.md` (YER)
-- Mobil kod kalitesi: `apps/mobile/CLAUDE.md`, `docs/mobile/06-ui-ux-tasarim-kurallari.md`, `docs/mobile/07-gelistirme-sureci.md`
-- `packages/*`: `docs/architecture/standards.md`; ürün mobil önceliklidir, web istemcisi yoktur (`docs/adr/0004-remove-web-client-mobile-first.md`)
+- Commit ve modül kuralları: `docs/standards/git.md` (CMT, TYP, SCP, MOD, BRK, GIT); süreç ve politikalar: `docs/process.md`
+- Backend kod kalitesi: `docs/standards/backend.md` (ARC, DDD, DATA, SOL, SPG, REL, PERF, QLT), `docs/standards/api-http.md` (API), `docs/standards/security.md` (SEC), `docs/standards/dependencies.md` (PKG); klasör/namespace yerleşimi: `docs/standards/backend-modules.md` (YER)
+- Mobil kod kalitesi: `docs/standards/mobile.md`, `docs/standards/ui-ux.md`, `docs/standards/typescript.md`
+- `packages/*`: `docs/standards/typescript.md`; ürün mobil önceliklidir, web istemcisi yoktur (`docs/adr/0004-remove-web-client-mobile-first.md`)
 
 1. **Böl.** Değişikliği tek mantıksal birime, tek uygulamaya (api, mobile veya tek paket) ve tek modüle indir. Refactor ile davranış değişikliği, format ve rename ayrı commit'tir (TYP-01, GIT-02, GIT-03, MOD-07).
 2. **Türü seç.** Karar ağacı (Bölüm 2) ve tek soru: gözlemlenebilir davranış değişti mi? Kullanıcıya görünen UI/metin değişimi `feat`/`fix`'tir, `style` değildir.
@@ -37,7 +37,7 @@ Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
    - api (`apps/api` içinde; `global.json` SDK'yı orada sabitler): `dotnet build PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`
    - packages: `pnpm --filter <paket> type-check` (yalnızca mobilde `lint` betiği var); betiksiz `typescript-config` değişince onu kullananlar denetlenir: `pnpm --filter "...^@personalhub/typescript-config" type-check`
    - mobile: `pnpm --filter @personalhub/mobile lint` ve `type-check`
-   - Kullanıcı tercihi gereği yeni test yazılmaz ve testler yerelde çalıştırılmaz (`docs/product-and-engineering-roadmap.md`); CI testleri çalıştırır.
+   - Kullanıcı tercihi gereği yeni test yazılmaz ve testler yerelde çalıştırılmaz (`docs/process.md` §6); CI testleri çalıştırır.
 5. **Kod kalitesi incelemesi.** Staged diff, ilgili kural setine göre ayrı bir inceleme ajanına kontrol ettirilir (api için `.claude/agents/backend-reviewer.md`). Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçiminde raporlanır. K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcıya sorulup açıkça kabul edilir. Yalnızca diff'teki satırlar incelenir; mevcut koddaki eski sorunlar ayrı iş olarak not edilir.
 6. **Mesajı yaz.** `type(scope): subject` — İngilizce, emir kipi, küçük harf, noktasız, hedef 72 karakter. Body nedeni anlatır (`fix` için kök neden ve doğrulama, `refactor` için davranışın değişmediği). Footer: `Refs: #n`, `Rule: SPG-02`, breaking change'de header'da `!` ve `BREAKING CHANGE:` birlikte (BRK-01, BRK-03).
 7. **Doğrula.** `pre-commit` hook'u staged dosyalara lint-staged ile Prettier'ı (mobilde önce ESLint `--fix`) uygular; `commit-msg` hook'u commitlint'i çalıştırır (format, scope, scope–yol uyumu). Hook'lar `--no-verify` ile atlanmaz. CI, PR'daki commit mesajlarını yeniden lint eder ama scope–yol uyumunu yalnızca yerel hook denetler. Birden çok modüle dokunan çapraz iş (toplu rename, format) modülsüz scope alır (`api`, `mobile`). Emin olunmayan tür veya scope için kullanıcıya tek soru sorulur.
