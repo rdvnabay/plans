@@ -51,7 +51,7 @@ This option is useful when editing code with hot reload. It still uses the SQL S
 Requirements:
 
 - .NET 10 SDK
-- Node.js 18 or later
+- Node.js 24 LTS (exact version in `.nvmrc`; `nvm use` picks it up)
 - pnpm 12.10.1 (pinned in `devEngines.packageManager` of the root `package.json`)
 - Docker Compose
 
