@@ -21,33 +21,35 @@ function listPackages(kind) {
   const output = execFileSync(
     "dotnet",
     ["list", target, "package", `--${kind}`, "--include-transitive", "--format", "json"],
-    { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
+    { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
   );
   const report = JSON.parse(output);
   if (report.problems?.length) {
     throw new Error(`dotnet list package --${kind} reported problems: ${JSON.stringify(report.problems)}`);
   }
-  return (report.projects ?? []).flatMap((project) =>
-    (project.frameworks ?? []).flatMap((framework) =>
-      [...(framework.topLevelPackages ?? []), ...(framework.transitivePackages ?? [])].map((pkg) => ({
+  return (report.projects ?? []).flatMap(project =>
+    (project.frameworks ?? []).flatMap(framework =>
+      [...(framework.topLevelPackages ?? []), ...(framework.transitivePackages ?? [])].map(pkg => ({
         project: project.path.split("/").pop(),
         ...pkg,
-      })),
-    ),
+      }))
+    )
   );
 }
 
 const failures = [];
 
 for (const pkg of listPackages("vulnerable")) {
-  const advisories = (pkg.vulnerabilities ?? []).map((v) => `${v.severity} ${v.advisoryurl}`).join(", ");
+  const advisories = (pkg.vulnerabilities ?? []).map(v => `${v.severity} ${v.advisoryurl}`).join(", ");
   failures.push(`vulnerable: ${pkg.id} ${pkg.resolvedVersion} in ${pkg.project} (${advisories})`);
 }
 
 for (const pkg of listPackages("deprecated")) {
   const reasons = (pkg.deprecationReasons ?? []).join(", ");
   if (allowedDeprecations.has(pkg.id)) {
-    console.log(`allowed deprecated: ${pkg.id} ${pkg.resolvedVersion} (${reasons}) - ${allowedDeprecations.get(pkg.id)}`);
+    console.log(
+      `allowed deprecated: ${pkg.id} ${pkg.resolvedVersion} (${reasons}) - ${allowedDeprecations.get(pkg.id)}`
+    );
   } else {
     failures.push(`deprecated: ${pkg.id} ${pkg.resolvedVersion} in ${pkg.project} (${reasons})`);
   }
