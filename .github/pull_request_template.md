@@ -1,24 +1,31 @@
-## Ne değişti?
+<!-- Başlık: Conventional Commit header'ı, ör. feat(mobile/plan): add end-of-block card. Birleştirme merge commit ile yapılır. -->
 
-<!-- Kısa özet. İlgili sprint hikâyesi: ör. S2-3 -->
+Closes #
+
+## Ne değişti?
 
 ## Neden?
 
-## Nasıl test edildi?
+## Nasıl doğrulandı?
 
-- [ ] `pnpm lint`, `pnpm type-check`, `pnpm test` yeşil
-- [ ] (Mobil) Gerçek Android cihaz / emülatör: <!-- cihaz + Android sürümü -->
+- [ ] Kalite kapısı yeşil — api: `dotnet build -c Release` ve `dotnet format --verify-no-changes`; mobile: `lint` ve `type-check`; paket: `type-check`
+- [ ] İnceleme ajanı (`backend-reviewer` / `mobile-reviewer`): K ve Y bulgu yok ya da açıkça kabul edildi
+- [ ] (Mobil) Gerçek Android cihaz veya emülatörde denendi: <!-- cihaz + Android sürümü -->
 
 ## Mobil UI kontrol listesi (UI değiştiyse)
 
-<!-- docs/mobile/06-ui-ux-tasarim-kurallari.md -->
+<!-- docs/standards/ui-ux.md -->
 
-- [ ] Açık + koyu tema ekran görüntüsü eklendi
-- [ ] 200% yazı ölçeğinde kırpılma yok
-- [ ] Etkileşimli öğeler ≥48dp, `accessibilityRole/Label` var; TalkBack ile denendi
+- [ ] Açık ve koyu tema ekran görüntüsü eklendi
+- [ ] %200 yazı ölçeğinde kırpılma yok
+- [ ] Etkileşimli öğeler ≥48dp, `accessibilityRole` ve `accessibilityLabel` var; TalkBack ile denendi
 - [ ] Yükleniyor / boş / hata / çevrimdışı durumları var
 - [ ] Yalnızca `@personalhub/ui-tokens/native` token'ları kullanıldı
 
+## Onay gerektirenler
+
+<!-- Public API sözleşmesi, DB şeması / migration, yeni bağımlılık. Yoksa "Yok" yaz. -->
+
 ## Notlar / riskler
 
-<!-- Yeni bağımlılık, migration, native değişiklik (yeni build gerektirir mi?), geri alma planı -->
+<!-- Native değişiklik (yeni build gerekir mi?), geri alma planı -->
