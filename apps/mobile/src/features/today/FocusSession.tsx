@@ -22,10 +22,26 @@ export type FocusSessionProps = {
   onResume: () => void;
   /** Plan bitirildi (erken ya da süre dolunca); `minutes` odakta geçen süredir. */
   onFinish: (block: PlanBlock, minutes: number) => void;
+  /** Süre dolunca planı 15 dk uzatır; verilmezse (ör. gün sonuna sığmıyorsa) düğme gösterilmez. */
+  onExtend?: (block: PlanBlock) => void;
+  /** Süre dolunca planı yarına taşır; verilmezse düğme gösterilmez. */
+  onMoveToTomorrow?: (block: PlanBlock) => void;
 };
 
-/** Süren planın odak kartı: kalan süre halkası ile duraklat / devam et / bitir. Her saniye yalnızca bu kart çizilir. */
-export function FocusSession({ block, dateKey, timer, onPause, onResume, onFinish }: FocusSessionProps) {
+/**
+ * Süren planın odak kartı: kalan süre halkası ile duraklat / devam et / bitir. Süre dolunca tek dokunuşla karar
+ * verilir: Tamamla · +15 dk · Yarına taşı. Her saniye yalnızca bu kart çizilir.
+ */
+export function FocusSession({
+  block,
+  dateKey,
+  timer,
+  onPause,
+  onResume,
+  onFinish,
+  onExtend,
+  onMoveToTomorrow,
+}: FocusSessionProps) {
   const now = useNow(1000);
   const view = getFocusTimerView(block, dateKey, timer, now.getTime()) ?? {
     totalSeconds: 0,
@@ -79,23 +95,47 @@ export function FocusSession({ block, dateKey, timer, onPause, onResume, onFinis
           onPress={() => onFinish(block, focusedMinutes(view))}
         />
       </View>
+      {view.finished && (onExtend || onMoveToTomorrow) ? (
+        <View style={styles.controls}>
+          {onExtend ? (
+            <ControlButton
+              icon="add"
+              label="+15 dk"
+              accessibilityLabel={`${block.title} planını 15 dakika uzat`}
+              variant="ghost"
+              onPress={() => onExtend(block)}
+            />
+          ) : null}
+          {onMoveToTomorrow ? (
+            <ControlButton
+              icon="arrow-forward"
+              label="Yarına taşı"
+              accessibilityLabel={`${block.title} planını yarına taşı`}
+              variant="ghost"
+              onPress={() => onMoveToTomorrow(block)}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 type ControlButtonProps = {
-  icon: "play" | "pause" | "stop" | "checkmark";
+  icon: "play" | "pause" | "stop" | "checkmark" | "add" | "arrow-forward";
   label: string;
+  /** Görünen etiket kısaysa ekran okuyucuya giden açık ad. */
+  accessibilityLabel?: string;
   variant: "solid" | "ghost";
   onPress: () => void;
 };
 
-function ControlButton({ icon, label, variant, onPress }: ControlButtonProps) {
+function ControlButton({ icon, label, accessibilityLabel, variant, onPress }: ControlButtonProps) {
   const solid = variant === "solid";
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       onPress={onPress}
       style={({ pressed }) => [
         styles.control,

@@ -371,6 +371,9 @@ function toRuleBlock(draft: Omit<PlanBlock, "id">): RecurringPlanBlock {
   return block;
 }
 
+/** Taşınmakta olan planların kimlikleri (aynı planın eşzamanlı ikinci taşınmasını engeller). */
+const movingBlockIds = new Set<string>();
+
 export const planActions = {
   addBlock: (dateKey: string, block: Omit<PlanBlock, "id">) =>
     updatePlan(dateKey, plan => ({ ...plan, activities: [...plan.activities, { ...block, id: createId() }] })),
@@ -433,7 +436,50 @@ export const planActions = {
       started
     );
   },
+  /**
+   * Tek bir planı başka güne taşır; tekrarlayan örnekte yalnız o günün örneği kalkar (kural ve diğer günler
+   * değişmez). Hedef günde açık bir tekil kopya oluşur. Dönen değer `undoMove` ile taşımayı geri almak içindir.
+   */
+  moveBlockToDay: async (fromKey: string, toKey: string, id: string): Promise<PlanMove | undefined> => {
+    // Çift dokunuşta ikinci çağrı plan kaynakta henüz dururken başlar ve ikinci bir kopya eklerdi.
+    if (movingBlockIds.has(id)) return undefined;
+    movingBlockIds.add(id);
+    try {
+      const started = generation;
+      await Promise.all([ensureDayPlanLoaded(fromKey), ensureDayPlanLoaded(toKey)]);
+      const block = (resolveDay(fromKey) ?? cache.get(fromKey))?.activities.find(item => item.id === id);
+      if (!block) return undefined;
+      const { id: _id, done: _done, recurringId: _recurringId, ...rest } = block;
+      const copyId = createId();
+      await updatePlan(
+        toKey,
+        plan => ({ ...plan, activities: [...plan.activities, { ...rest, id: copyId }] }),
+        started
+      );
+      await updatePlan(
+        fromKey,
+        plan => ({ ...plan, activities: plan.activities.filter(item => item.id !== id) }),
+        started
+      );
+      return { fromKey, toKey, block, copyId };
+    } finally {
+      movingBlockIds.delete(id);
+    }
+  },
+  /** `moveBlockToDay`'i geri alır: kopya hedef günden silinir, plan kaynak güne aynı kimlikle döner. */
+  undoMove: async ({ fromKey, toKey, block, copyId }: PlanMove): Promise<void> => {
+    const started = generation;
+    await updatePlan(
+      toKey,
+      plan => ({ ...plan, activities: plan.activities.filter(item => item.id !== copyId) }),
+      started
+    );
+    // Tekrarlayan örnek kalıcı örnek olarak geri yazılır; kural o gün için zaten "işlendi" sayıldığından çiftlenmez.
+    await updateStoredDay(fromKey, started, plan => ({ ...plan, activities: [...plan.activities, block] }));
+  },
 };
+
+export type PlanMove = { fromKey: string; toKey: string; block: PlanBlock; copyId: string };
 
 export const recurringActions = {
   /**

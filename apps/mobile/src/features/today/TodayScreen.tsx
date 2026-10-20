@@ -41,6 +41,7 @@ import { DayRitualCard } from "@/features/today/DayRitualCard";
 import { useDayStartSkip } from "@/features/today/dayRituals";
 import { StartDaySheet } from "@/features/today/StartDaySheet";
 import { FocusCard } from "@/features/today/FocusCard";
+import { createEndedPlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -125,6 +126,7 @@ export function TodayScreen() {
     focusTimerActions.clear();
     setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
   };
+  const endedPlan = createEndedPlanActions(todayKey, focus, timer, setToast);
   // Düzeltme kaydedilince "Geri al" eski değerleri yeniden gönderir.
   const saveActivity = async (item: DayActivity, change: ActivityChange) => {
     await activityActions.adjust.mutateAsync({ item, change });
@@ -201,6 +203,8 @@ export function TodayScreen() {
         onPause={block => focusTimerActions.pause(todayKey, block.id)}
         onResume={focusTimerActions.resume}
         onFinish={finish}
+        onExtend={endedPlan.extend}
+        onMoveToTomorrow={endedPlan.moveToTomorrow}
         onComplete={complete}
         onPlan={() => openQuickAdd("plan")}
         onOpenPlan={() => router.push("/plan")}
