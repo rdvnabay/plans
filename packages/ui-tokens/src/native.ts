@@ -87,7 +87,13 @@ export const nativeColors: { light: NativeColorScheme; dark: NativeColorScheme }
  */
 export type ThemeId = "clay" | "ocean" | "sage" | "lavender" | "contrast";
 
-export type NativeTheme = { id: ThemeId; name: string; description: string; light: NativeColorScheme; dark: NativeColorScheme };
+export type NativeTheme = {
+  id: ThemeId;
+  name: string;
+  description: string;
+  light: NativeColorScheme;
+  dark: NativeColorScheme;
+};
 
 const status = {
   light: { success: "#16803D", warning: "#B45309", danger: "#B42318", dangerSoft: "#FEF2F0" },
