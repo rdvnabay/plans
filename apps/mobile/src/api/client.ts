@@ -30,8 +30,8 @@ import type {
 } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 import { authSession, SESSION_EXPIRED_MESSAGE } from "@/auth/session";
-import { apiBaseUrl } from "./config";
 import { MobileApiError, NETWORK_ERROR_MESSAGE, readProblemMessage } from "./errors";
+import { fetchApi, type ApiResponse } from "./fetchApi";
 
 export { apiBaseUrl } from "./config";
 export { MobileApiError } from "./errors";
@@ -131,15 +131,9 @@ export type UpdateRecurringPlanPayload = PlanContentPayload & {
 
 /** Giriş ekranı için herkese açık ayarlar (oturum gerektirmez). */
 export async function getAuthOptions(): Promise<AuthOptionsDto> {
-  if (!apiBaseUrl) throw new MobileApiError("API adresi ayarlanmamış. apps/mobile/.env dosyasını kontrol edin.");
-  let response: Response;
-  try {
-    response = await fetch(`${apiBaseUrl}/api/v1/auth/options`);
-  } catch {
-    throw new MobileApiError(NETWORK_ERROR_MESSAGE);
-  }
+  const response = await fetchApi("/api/v1/auth/options");
   if (!response.ok) throw new MobileApiError(`Sunucu isteği tamamlayamadı (${response.status}).`, response.status);
-  return response.json() as Promise<AuthOptionsDto>;
+  return JSON.parse(response.text) as AuthOptionsDto;
 }
 
 /** API bazı enum alanlarını metin olarak döndürür; api-client tiplerindeki sayısal değerlere çevrilir. */
@@ -159,20 +153,13 @@ function normalizeBudgetEntry(entry: BudgetEntryDto): BudgetEntryDto {
   };
 }
 
-async function request<T>(path: string, options: RequestInit = {}, retried = false): Promise<T> {
-  if (!apiBaseUrl) {
-    throw new MobileApiError("API adresi ayarlanmamış. apps/mobile/.env dosyasını kontrol edin.");
-  }
-
-  let response: Response;
+async function request<T>(path: string, options: Omit<RequestInit, "signal"> = {}, retried = false): Promise<T> {
+  let response: ApiResponse;
   try {
     const headers = new Headers(options.headers);
     headers.set("Content-Type", "application/json");
     for (const [name, value] of Object.entries(await authSession.authorizationHeaders())) headers.set(name, value);
-    response = await fetch(`${apiBaseUrl}${path}`, {
-      ...options,
-      headers,
-    });
+    response = await fetchApi(path, { ...options, headers });
   } catch (error) {
     throw error instanceof MobileApiError ? error : new MobileApiError(NETWORK_ERROR_MESSAGE);
   }
@@ -189,14 +176,13 @@ async function request<T>(path: string, options: RequestInit = {}, retried = fal
         : response.status === 403
           ? "Bu işlem için yetkin yok."
           : response.status === 400 || response.status === 429
-            ? await readProblemMessage(response, `Sunucu isteği tamamlayamadı (${response.status}).`)
+            ? readProblemMessage(response.text, `Sunucu isteği tamamlayamadı (${response.status}).`)
             : `Sunucu isteği tamamlayamadı (${response.status}).`;
     throw new MobileApiError(message, response.status);
   }
 
   // Silme gibi uç noktalar 204 No Content döner; gövde yoksa JSON ayrıştırılmaz.
-  if (response.status === 204 || response.headers.get("content-length") === "0") return undefined as T;
-  return response.json() as Promise<T>;
+  return (response.text ? JSON.parse(response.text) : undefined) as T;
 }
 
 export const mobileApi = {
