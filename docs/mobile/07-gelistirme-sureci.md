@@ -56,7 +56,7 @@ Kurallar:
 6. **Hata yönetimi:** Kullanıcıya eyleme dönük Türkçe mesaj; teknik ayrıntı Sentry'ye. Boş `catch {}` yalnızca yorumla gerekçelendirilirse.
 7. **Gizlilik:** Token yalnız SecureStore. Log/analitik/Sentry olaylarında görev metni, not, e-posta yok.
 8. **Performans:** 50+ öğeli listeler FlashList; pahalı hesaplamalar `useMemo`; görseller `expo-image`.
-9. **Biçim:** Prettier, kökteki tek `.prettierrc.json` ile (çift tırnak, noktalı virgül, 120 sütun). `pre-commit` hook'u staged dosyalara ESLint `--fix` ve Prettier uygular (`apps/mobile/lint-staged.config.js`). Markdown Prettier dışındadır. Tek satıra sıkıştırılmış bileşen yazılmaz.
+9. **Biçim:** Prettier, kökteki tek `.prettierrc.json` ile (çift tırnak, noktalı virgül, 120 sütun). `pre-commit` hook'u staged dosyalara ESLint `--fix` ve Prettier uygular (`apps/mobile/lint-staged.config.js`); CI `pnpm format:check` ile denetler. Markdown Prettier dışındadır. Tek satıra sıkıştırılmış bileşen yazılmaz.
 
 ## 4. Test stratejisi
 
@@ -85,7 +85,9 @@ Yeni paket eklemeden önce PR açıklamasında: neden gerekli, alternatifler, ba
 
 ## 7. CI/CD
 
-- `.github/workflows/ci.yml`: her PR'da `pnpm lint`, `type-check`, `test` (turbo; mobil ve shared dahil).
+- `.github/workflows/mobile.yml`: `apps/api`, `docs/` ve Markdown dışındaki her değişiklikte `pnpm format:check` ve turbo ile `lint`, `type-check`, `test` (mobil ve paketler; API hariç).
+- `.github/workflows/api.yml`: yalnızca `apps/api`, API'nin CI betikleri/lisans listeleri veya kök `.editorconfig`, `.gitattributes`, `.nvmrc` değiştiğinde NuGet güvenlik/lisans, `dotnet format`, build ve test.
+- `.github/workflows/commits.yml`: her PR'da commit mesajlarını commitlint ile denetler.
 - `.github/workflows/mobile-eas.yml` (elle): `build` (EAS Build, `preview`/`production`) veya `update` (EAS Update OTA). Ön koşullar: `eas init` (S1), repo secret `EXPO_TOKEN`, EAS ortam değişkenleri (`EXPO_PUBLIC_API_BASE_URL`, `SENTRY_AUTH_TOKEN`).
 - Native değişiklik (yeni native paket, `app.json` plugin/izin) → yeni build; yalnız JS/asset → OTA. `runtimeVersion` politikası `fingerprint` (S1).
 

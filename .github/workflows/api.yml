@@ -1,0 +1,53 @@
+name: API
+
+# Yalnızca API'yi etkileyen değişikliklerde çalışır. Not: path filtreli iş akışı "required status check" yapılırsa
+# filtre dışı PR'larda bekler; o durumda filtre bir değişiklik tespiti işine taşınmalıdır.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/api.yml"
+      - ".github/scripts/**"
+      - ".github/licenses/**"
+      - ".editorconfig"
+      - ".gitattributes"
+      - ".nvmrc"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/api.yml"
+      - ".github/scripts/**"
+      - ".github/licenses/**"
+      - ".editorconfig"
+      - ".gitattributes"
+      - ".nvmrc"
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # dotnet, global.json'ı ve yerel araç manifestini çalışma dizininden yukarı arar; ikisi de apps/api'de.
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: apps/api/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: dotnet restore PersonalHub.slnx --locked-mode
+      - name: Check NuGet packages (vulnerable, deprecated)
+        run: node ../../.github/scripts/check-nuget-packages.mjs PersonalHub.slnx
+      - run: dotnet tool restore
+      - name: Check NuGet licenses
+        run: dotnet nuget-license -i PersonalHub.slnx -t -a ../../.github/licenses/allowed-licenses.json -mapping ../../.github/licenses/licenseurl-mappings.json -override ../../.github/licenses/reviewed-packages.json -err
+      - name: Check C# formatting
+        run: |
+          dotnet format whitespace PersonalHub.slnx --verify-no-changes
+          dotnet format style PersonalHub.slnx --verify-no-changes --no-restore
+      - run: dotnet build PersonalHub.slnx --no-restore --configuration Release
+      - run: dotnet test PersonalHub.slnx --no-build --configuration Release
