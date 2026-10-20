@@ -66,7 +66,7 @@ PersonalHub.Application/
 | Başka modülün de kullandığı tip (request arayüzü, ortak validator kuralı, DTO dönüşümü) | sahibi modülün `Contracts/` klasörü                                                           | `IPlanContentRequest`, `PlanContentRules<T>`, `PlanContentMapper` |
 | Repository/reader portu                                                                 | `Abstractions/`                                                                               | `IBookRepository`, `IHealthSummaryReader`                         |
 | Modül içi entity → DTO dönüşümü                                                         | `Mapping/`                                                                                    | `BookMapper` (static extension)                                   |
-| Birden çok handler'ın kullandığı hesaplama/kurucu                                       | `Internal/` (erişim `internal`)                                                               | `RecurringPlanCalendar`                                           |
+| Birden çok handler'ın kullandığı hesaplama/kurucu                                       | `Internal/` (erişim `internal`; handler'a enjekte edilen tip `public`)                           | `RecurringPlanCalendar`                                           |
 | Modüle özel uygulama exception'ı                                                        | `Application/Exceptions/`'daki bir tipten türeyerek `Internal/`                               | — (şu an yok)                                                     |
 
 - `<UseCase>` klasör adı fiil + nesnedir ve `Command`/`Query` son eki taşımaz: `Commands/CreateBook/`, `Queries/GetBookById/`.

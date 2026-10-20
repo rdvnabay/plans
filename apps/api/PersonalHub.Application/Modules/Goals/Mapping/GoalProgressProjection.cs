@@ -1,9 +1,8 @@
 using PersonalHub.Application.Modules.Goals.Contracts;
+using PersonalHub.Application.Modules.Goals.Internal;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.SharedKernel;
-using PersonalHub.Domain.Sports;
-using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Goals.Mapping;
 
@@ -12,8 +11,9 @@ internal static class GoalProgressProjection
     private static readonly IReadOnlyDictionary<string, ModuleType> ModuleTypes =
         SessionModules.All.ToDictionary(module => module.Key, module => module.Type, StringComparer.OrdinalIgnoreCase);
 
-    public static GoalDto ToDto(Goal goal, IReadOnlyCollection<StudySession> sessions, IReadOnlyCollection<SportSession> sportSessions, TimeProvider timeProvider, string timeZoneId)
+    public static GoalDto ToDto(Goal goal, GoalProgressSources sources, TimeProvider timeProvider)
     {
+        var (sessions, sportSessions, timeZoneId) = sources;
         var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
         var periodStart = goal.PeriodType == GoalPeriods.Monthly
             ? new DateTime(now.Year, now.Month, 1)
