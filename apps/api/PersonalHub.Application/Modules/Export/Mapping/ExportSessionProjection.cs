@@ -7,15 +7,7 @@ namespace PersonalHub.Application.Modules.Export.Mapping;
 internal static class ExportSessionProjection
 {
     private static readonly IReadOnlyDictionary<ModuleType, (string Key, string Name)> ModuleMetadata =
-        new Dictionary<ModuleType, (string Key, string Name)>
-        {
-            [ModuleType.Exam] = ("exam", "Sınav Hazırlık"),
-            [ModuleType.Library] = ("library", "Kitap Rafı"),
-            [ModuleType.Sports] = ("sports", "Spor Takibi"),
-            [ModuleType.Islam] = ("islam", "İslami Gelişim"),
-            [ModuleType.Language] = ("language", "Dil Öğrenme"),
-            [ModuleType.Tech] = ("tech", "Yazılım & YZ")
-        };
+        SessionModules.All.ToDictionary(module => module.Type, module => (module.Key, module.Name));
 
     public static ExportSummaryDto CreateSummary(IEnumerable<StudySession> source, string? moduleKey)
     {

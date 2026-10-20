@@ -147,7 +147,7 @@ PersonalHub.Api/
 | UserModules     | —                                                                                                                                | UserModulesController                                             | SqlUserModulesRepository                                                           |
 | UserPreferences | —                                                                                                                                | UserPreferencesController                                         | SqlUserPreferencesRepository                                                       |
 
-Ortak domain tipleri (`Domain/SharedKernel`): `ModuleType` (modül kimliği; `StudySession` entity'si ile Activity, Books, Dashboard, Exams, Export, Goals, Islam, Language, StudySessions ve Tech modüllerinde kullanılır), `PlanContent` (DailyTimeline ve RecurringPlans).
+Ortak domain tipleri (`Domain/SharedKernel`): `ModuleType` (modül kimliği; `StudySession` entity'si ile Activity, Books, Dashboard, Exams, Export, Goals, Islam, Language, StudySessions ve Tech modüllerinde kullanılır), `SessionModule` ve `SessionModules` (oturum modüllerinin API anahtarı ve görünen adı; Dashboard, Export ve Goals), `PlanContent` (DailyTimeline ve RecurringPlans).
 
 ### Modüller arası erişim
 

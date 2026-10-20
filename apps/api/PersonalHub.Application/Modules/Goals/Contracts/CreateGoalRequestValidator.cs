@@ -1,12 +1,13 @@
 using FluentValidation;
 using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Domain.Goals;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Goals.Contracts;
 
 public sealed class CreateGoalRequestValidator : AbstractValidator<CreateGoalRequest>
 {
-    private static readonly string[] ModuleKeys = ["exam", "library", "sports", "islam", "language", "tech"];
+    private static readonly string[] ModuleKeys = SessionModules.All.Select(module => module.Key).ToArray();
 
     public CreateGoalRequestValidator()
     {

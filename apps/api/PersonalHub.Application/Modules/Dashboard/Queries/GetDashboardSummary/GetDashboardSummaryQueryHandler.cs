@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Dashboard.Contracts;
@@ -8,6 +9,17 @@ namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 
 public sealed class GetDashboardSummaryQueryHandler
 {
+    // Every module in SessionModules.All needs a color here.
+    private static readonly FrozenDictionary<ModuleType, string> ModuleColors = new Dictionary<ModuleType, string>
+    {
+        [ModuleType.Exam] = "#f59e0b",
+        [ModuleType.Library] = "#6366f1",
+        [ModuleType.Language] = "#a855f7",
+        [ModuleType.Sports] = "#10b981",
+        [ModuleType.Islam] = "#ec4899",
+        [ModuleType.Tech] = "#14b8a6",
+    }.ToFrozenDictionary();
+
     private readonly IStudySessionRepository _sessionRepository;
     private readonly TimeProvider _timeProvider;
 
@@ -56,15 +68,9 @@ public sealed class GetDashboardSummaryQueryHandler
             checkDate = checkDate.AddDays(-1);
         }
 
-        var moduleMeta = new Dictionary<ModuleType, (string Name, string Key, string Color)>
-        {
-            { ModuleType.Exam, ("Sınav Hazırlık", "exam", "#f59e0b") },
-            { ModuleType.Library, ("Kitap Rafı", "library", "#6366f1") },
-            { ModuleType.Language, ("Dil Öğrenme", "language", "#a855f7") },
-            { ModuleType.Sports, ("Spor Takibi", "sports", "#10b981") },
-            { ModuleType.Islam, ("İslami Gelişim", "islam", "#ec4899") },
-            { ModuleType.Tech, ("Yazılım & YZ", "tech", "#14b8a6") }
-        };
+        var moduleMeta = SessionModules.All.ToDictionary(
+            module => module.Type,
+            module => (module.Name, module.Key, Color: ModuleColors[module.Type]));
 
         var moduleBreakdown = new List<ModuleTimeDistributionDto>();
         foreach (var (moduleType, metadata) in moduleMeta)
@@ -85,8 +91,8 @@ public sealed class GetDashboardSummaryQueryHandler
         }
 
         var topModule = moduleBreakdown.OrderByDescending(m => m.TotalMinutes).FirstOrDefault();
-        string topModuleKey = topModule?.ModuleKey ?? "exam";
-        string topModuleName = topModule?.ModuleName ?? "Sınav Hazırlık";
+        string topModuleKey = topModule?.ModuleKey ?? moduleMeta[ModuleType.Exam].Key;
+        string topModuleName = topModule?.ModuleName ?? moduleMeta[ModuleType.Exam].Name;
 
         var last7DaysTrend = new List<DailyActivityDistributionDto>();
         var turkishCulture = new System.Globalization.CultureInfo("tr-TR");

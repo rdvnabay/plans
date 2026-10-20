@@ -10,15 +10,7 @@ namespace PersonalHub.Application.Modules.Goals.Mapping;
 internal static class GoalProgressProjection
 {
     private static readonly IReadOnlyDictionary<string, ModuleType> ModuleTypes =
-        new Dictionary<string, ModuleType>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["exam"] = ModuleType.Exam,
-            ["library"] = ModuleType.Library,
-            ["sports"] = ModuleType.Sports,
-            ["islam"] = ModuleType.Islam,
-            ["language"] = ModuleType.Language,
-            ["tech"] = ModuleType.Tech
-        };
+        SessionModules.All.ToDictionary(module => module.Key, module => module.Type, StringComparer.OrdinalIgnoreCase);
 
     public static GoalDto ToDto(Goal goal, IReadOnlyCollection<StudySession> sessions, IReadOnlyCollection<SportSession> sportSessions, TimeProvider timeProvider, string timeZoneId)
     {
@@ -27,7 +19,7 @@ internal static class GoalProgressProjection
             ? new DateTime(now.Year, now.Month, 1)
             : now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
 
-        var isSportsGoal = string.Equals(goal.ModuleKey, "sports", StringComparison.OrdinalIgnoreCase);
+        var isSportsGoal = string.Equals(goal.ModuleKey, SessionModules.SportsKey, StringComparison.OrdinalIgnoreCase);
         var moduleType = ModuleTypes.GetValueOrDefault(goal.ModuleKey);
         var currentMinutes = SumMinutes(periodStart, now.Date.AddDays(1));
 
