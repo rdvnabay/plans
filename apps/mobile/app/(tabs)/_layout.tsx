@@ -38,7 +38,9 @@ export default function TabLayout() {
           tabBarStyle: [styles.bar, { height: 74 + insets.bottom, paddingBottom: insets.bottom + 8 }],
           tabBarIcon: ({ color, focused }) => {
             const icons = tabIcons[route.name];
-            return icons ? <Ionicons name={focused ? icons[0] : icons[1]} size={24} color={color} /> : null;
+            // Sekme renkleri tema token'larından gelen metinlerdir; ColorValue tipi null ve sayıyı da kapsar.
+            const tint = typeof color === "string" ? color : undefined;
+            return icons ? <Ionicons name={focused ? icons[0] : icons[1]} size={24} color={tint} /> : null;
           },
         })}
       >
