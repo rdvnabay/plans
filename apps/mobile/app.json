@@ -7,7 +7,19 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "plugins": ["expo-router", "expo-secure-store", "expo-notifications"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F8F6F2"
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     },
@@ -18,11 +30,6 @@
         "backgroundColor": "#29242D"
       },
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
-    },
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F6F2"
     },
     "ios": {
       "supportsTablet": true
