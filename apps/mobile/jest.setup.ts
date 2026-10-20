@@ -19,3 +19,8 @@ jest.mock("expo-secure-store", () => {
     }),
   };
 });
+
+// CI'da Jest önbelleği boş başlar: bir worker'daki ilk RNTL render'ı React Native bileşenlerini ilk kez
+// yükleyip dönüştürür ve lint/type-check ile aynı anda koşunca 5 sn varsayılanını aşabilir. Zaman aşımına
+// uğrayan testin render'ı sonradan bitip `screen`'i kendi ağacına çevirdiği için sonraki test de kırılır (#140).
+jest.setTimeout(15_000);
