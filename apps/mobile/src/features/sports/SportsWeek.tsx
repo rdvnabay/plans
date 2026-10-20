@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SportSessionDto } from "@personalhub/api-client";
 import { addDaysToKey, formatDuration, formatDurationCompact, fromDateKey, toDateKey } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
+import { getMutationError } from "@/components/ui/QueryState";
 import { formatDayTitle } from "@/features/modules/shared";
 import { useSportsCalendar } from "@/features/sports/api";
 import { iconFor } from "@/features/sports/branches";
@@ -84,7 +86,12 @@ export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgr
     { minutes: 0, count: 0, km: 0 }
   );
   const selectedDay = days.find(day => day.key === selected) ?? days[0]!;
-  const loading = startMonth.isPending || endMonth.isPending;
+  // Ayın verisi hiç gelmediyse hafta "antrenman yok" gibi görünmesin. QueryState'teki sırayla: bağlantı bekleyen
+  // sorgu hatadan önce bakılır; yeniden denerken hata durumu sürse de "Yükleniyor…" görünür.
+  const months = [startMonth, endMonth];
+  const offline = months.some(month => month.fetchStatus === "paused" && !month.data);
+  const failedMonth = offline ? undefined : months.find(month => month.isError && !month.data);
+  const loading = !offline && months.some(month => month.isFetching && !month.data);
   const plannedByDay = new Map(days.map(day => [day.key, plannedForDay(day.key, plans, sessions, todayKey)]));
   const selectedPlanned = plannedByDay.get(selectedDay.key) ?? [];
   const showsToday = selectedDay.key === todayKey;
@@ -98,28 +105,67 @@ export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgr
     setSelected(next === thisWeek ? todayKey : next);
   };
 
+  const nav = (
+    <View style={styles.nav}>
+      <IconButton icon="chevron-back" label="Önceki hafta" variant="plain" onPress={() => goToWeek(-1)} />
+      <View style={styles.navCopy}>
+        <Text style={styles.navTitle}>{weekTitle(weekStart, todayKey)}</Text>
+        <Text style={styles.muted}>
+          {offline
+            ? "Çevrimdışısın"
+            : loading
+              ? "Yükleniyor…"
+              : failedMonth
+                ? "Antrenmanlar alınamadı"
+                : totals.count
+                  ? `${totals.count} antrenman · ${formatDurationCompact(totals.minutes)}${totals.km > 0 ? ` · ${formatKm(totals.km)}` : ""}`
+                  : "Antrenman yok"}
+        </Text>
+      </View>
+      <IconButton
+        icon="chevron-forward"
+        label="Sonraki hafta"
+        variant="plain"
+        disabled={weekStart >= thisWeek}
+        onPress={() => goToWeek(1)}
+      />
+    </View>
+  );
+
+  if (offline) {
+    return (
+      <Card>
+        {nav}
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Çevrimdışısın"
+          message="Bu haftanın antrenmanları henüz cihazda yok. Bağlantı gelince yüklenecek."
+        />
+      </Card>
+    );
+  }
+
+  if (failedMonth) {
+    return (
+      <Card>
+        {nav}
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Antrenmanlar alınamadı"
+          message={getMutationError(failedMonth.error, "Bağlantını kontrol edip yeniden dene.")}
+          actionLabel="Yeniden dene"
+          onAction={() => {
+            void startMonth.refetch();
+            void endMonth.refetch();
+          }}
+        />
+      </Card>
+    );
+  }
+
   return (
     <Card>
-      <View style={styles.nav}>
-        <IconButton icon="chevron-back" label="Önceki hafta" variant="plain" onPress={() => goToWeek(-1)} />
-        <View style={styles.navCopy}>
-          <Text style={styles.navTitle}>{weekTitle(weekStart, todayKey)}</Text>
-          <Text style={styles.muted}>
-            {loading
-              ? "Yükleniyor…"
-              : totals.count
-                ? `${totals.count} antrenman · ${formatDurationCompact(totals.minutes)}${totals.km > 0 ? ` · ${formatKm(totals.km)}` : ""}`
-                : "Antrenman yok"}
-          </Text>
-        </View>
-        <IconButton
-          icon="chevron-forward"
-          label="Sonraki hafta"
-          variant="plain"
-          disabled={weekStart >= thisWeek}
-          onPress={() => goToWeek(1)}
-        />
-      </View>
+      {nav}
       <Pressable
         accessibilityRole="button"
         onPress={onEditProgram}
