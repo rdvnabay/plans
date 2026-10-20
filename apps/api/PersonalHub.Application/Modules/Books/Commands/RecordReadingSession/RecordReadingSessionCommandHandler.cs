@@ -3,6 +3,7 @@ using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
 using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
+using PersonalHub.Application.Time;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
@@ -14,7 +15,7 @@ public sealed class RecordReadingSessionCommandHandler(
     IStudySessionRepository sessionRepository,
     ITransactionRunner transactionRunner,
     GetBookByIdQueryHandler getBookByIdHandler,
-    TimeProvider timeProvider)
+    UserClock clock)
 {
     public async Task<BookDetailDto> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
@@ -30,8 +31,12 @@ public sealed class RecordReadingSessionCommandHandler(
                 .Where(session => session.SubjectId == book.Id.ToString() && (session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
                 .OrderBy(session => session.CreatedAt)
                 .ToList();
-            var sessionDate = command.Request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime;
-            var dailyRecord = readingSessions.FirstOrDefault(session => session.CreatedAt.Date == sessionDate.Date);
+            var now = clock.UtcNow();
+            var sessionDate = command.Request.SessionDate?.UtcDateTime ?? now;
+            // One record per book and day, where the day is the user's local calendar day.
+            var timeZoneId = await clock.GetTimeZoneIdAsync(command.UserId, token);
+            var sessionDay = PersonalHubTime.LocalDate(sessionDate, timeZoneId);
+            var dailyRecord = readingSessions.FirstOrDefault(session => PersonalHubTime.LocalDate(session.CreatedAt, timeZoneId) == sessionDay);
             if (dailyRecord is null)
             {
                 dailyRecord = new StudySession
@@ -56,7 +61,7 @@ public sealed class RecordReadingSessionCommandHandler(
                 // Keep one cumulative page range per book and day. Repeated saves
                 // for that date must retain the first starting page.
                 var cumulativeStartPage = dailyRecord.StartPage ?? startPage;
-                dailyRecord.UpdateReadingProgress(cumulativeStartPage, command.Request.EndPage ?? command.Request.NewCurrentPage, command.Request.Notes, timeProvider.GetUtcNow().UtcDateTime);
+                dailyRecord.UpdateReadingProgress(cumulativeStartPage, command.Request.EndPage ?? command.Request.NewCurrentPage, command.Request.Notes, now);
                 // Günün okuma kaydı tektir; ilk bağlanan plan korunur.
                 dailyRecord.PlanBlockId ??= command.Request.PlanBlockId;
                 await sessionRepository.UpdateAsync(dailyRecord, command.UserId, token);

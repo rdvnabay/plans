@@ -20,7 +20,7 @@ public sealed class CreateRecurringPlanCommandHandler(
             return await results.BuildAsync(userId, existing, existing.StartDate, cancellationToken);
 
         var now = calendar.UtcNow();
-        var startDate = request.StartDate ?? calendar.Today();
+        var startDate = request.StartDate ?? await calendar.TodayAsync(userId, cancellationToken);
         var content = PlanContentMapper.ToContent(request);
         var rule = RecurringPlan.Create(userId, content, request.Weekdays, startDate, request.EndDate, now, request.Id);
         await recurringPlans.AddAsync(rule, cancellationToken);

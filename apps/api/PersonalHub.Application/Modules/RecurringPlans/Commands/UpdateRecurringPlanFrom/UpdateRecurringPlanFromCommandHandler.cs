@@ -23,7 +23,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler(
 
         var rule = await recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
             ?? throw new KeyNotFoundException("Tekrarlayan plan bulunamadı.");
-        var date = calendar.ResolveChangeDate(rule, command.From);
+        var date = await calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
         if (request.Weekdays.Count > 0 && request.EndDate < date)
             throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(command));
 

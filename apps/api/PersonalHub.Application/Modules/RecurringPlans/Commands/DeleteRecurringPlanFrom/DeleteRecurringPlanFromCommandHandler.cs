@@ -13,7 +13,7 @@ public sealed class DeleteRecurringPlanFromCommandHandler(
     {
         var rule = await recurringPlans.GetAsync(command.UserId, command.PlanId, cancellationToken)
             ?? throw new KeyNotFoundException("Tekrarlayan plan bulunamadı.");
-        var date = calendar.ResolveChangeDate(rule, command.From);
+        var date = await calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
         var now = calendar.UtcNow();
         if (date <= rule.StartDate) recurringPlans.Remove(rule);
         else rule.SetEndDate(date.AddDays(-1), now);

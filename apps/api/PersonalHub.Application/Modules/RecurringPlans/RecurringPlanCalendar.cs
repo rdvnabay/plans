@@ -4,16 +4,18 @@ using PersonalHub.Domain.Entities;
 namespace PersonalHub.Application.Modules.RecurringPlans;
 
 /// <summary>Clock for recurring-plan changes and the day a "from this day on" change applies to.</summary>
-public sealed class RecurringPlanCalendar(TimeProvider timeProvider)
+public sealed class RecurringPlanCalendar(UserClock clock)
 {
-    public DateTime UtcNow() => timeProvider.GetUtcNow().UtcDateTime;
+    public DateTime UtcNow() => clock.UtcNow();
 
-    public DateOnly Today() => DateOnly.FromDateTime(PersonalHubTime.LocalNow(timeProvider));
+    /// <summary>The user's calendar day in their own timezone.</summary>
+    public Task<DateOnly> TodayAsync(string userId, CancellationToken cancellationToken = default) =>
+        clock.TodayAsync(userId, cancellationToken);
 
-    /// <summary>Defaults to today, never before the rule starts, and rejects days after the rule has ended.</summary>
-    public DateOnly ResolveChangeDate(RecurringPlan rule, DateOnly? from)
+    /// <summary>Defaults to the owner's today, never before the rule starts, and rejects days after the rule has ended.</summary>
+    public async Task<DateOnly> ResolveChangeDateAsync(RecurringPlan rule, DateOnly? from, CancellationToken cancellationToken = default)
     {
-        var date = from ?? Today();
+        var date = from ?? await TodayAsync(rule.UserId, cancellationToken);
         if (date < rule.StartDate) date = rule.StartDate;
         if (rule.EndDate is { } end && date > end)
             throw new ArgumentException("Tekrarlayan plan bu tarihte sona ermiş.", nameof(from));
