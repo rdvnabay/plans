@@ -47,9 +47,9 @@ public sealed class GoogleIdTokenValidator(GoogleAuthOptions options, ILogger<Go
         }
 
         var claims = result.Claims;
-        var subject = claims.TryGetValue("sub", out var sub) ? sub as string : null;
-        var email = claims.TryGetValue("email", out var mail) ? mail as string : null;
-        var verified = claims.TryGetValue("email_verified", out var flag) && flag is true or "true";
+        var subject = claims.TryGetValue(JwtRegisteredClaimNames.Sub, out var sub) ? sub as string : null;
+        var email = claims.TryGetValue(JwtRegisteredClaimNames.Email, out var mail) ? mail as string : null;
+        var verified = claims.TryGetValue(JwtRegisteredClaimNames.EmailVerified, out var flag) && flag is true or "true";
         return string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(email)
             ? null
             : new GoogleIdentity(subject, email, verified);

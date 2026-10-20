@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace PersonalHub.Api.Identity;
 
@@ -10,7 +11,7 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
         {
             var principal = httpContextAccessor.HttpContext?.User;
             var userId = principal?.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? principal?.FindFirstValue("sub");
+                ?? principal?.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
             return !string.IsNullOrWhiteSpace(userId)
                 ? userId
