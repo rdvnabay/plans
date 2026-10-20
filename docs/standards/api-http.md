@@ -90,7 +90,8 @@ Sözleşme = route + HTTP metodu + istek/yanıt şeması + durum kodları + kiml
 ## 10. Mobil istemci tarafı
 
 - Tek HTTP katmanı `apps/mobile/src/api/client.ts`'tir; ekranlar `fetch` çağırmaz, `features/<alan>/api.ts` içindeki TanStack Query tanımlarını kullanır.
-- Her istek zaman aşımına sahiptir; ağ hatasında kullanıcıya Türkçe, eyleme dönük mesaj gösterilir (#57).
+- Her istek `src/api/fetchApi.ts` üzerinden gider ve 15 sn zaman aşımına sahiptir (bağlantı ve gövde okuma birlikte); ağ hatası ve zaman aşımında kullanıcıya Türkçe, eyleme dönük mesaj gösterilir. Aynı ağ ipucu yalnız geliştirmede görünür.
+- Sorgular yalnız geçici hatada (yanıt yok, 408, 429, 5xx) bir kez yeniden denenir; zaman aşımı ve diğer 4xx hemen gösterilir. Mutasyonlar otomatik tekrarlanmaz.
 - ProblemDetails gövdesi `readProblemMessage` ile okunur; doğrulama mesajları alanın altında gösterilir.
 - 401'de tek bir token yenileme isteği paylaşılır; yenileme başarısızsa oturum kapanır ([../guides/auth.md](../guides/auth.md)).
 - Çevrimdışı yazımlar outbox kuyruğundan istemci kimliğiyle gönderilir; 409 birleştirme akışına girer.

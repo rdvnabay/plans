@@ -51,7 +51,9 @@ Yetkilendirme: varsayılan (fallback) politika her uç noktada doğrulanmış ku
 - **Şifre politikası:** en az 12 karakter, büyük/küçük harf, rakam, sembol. İstemci aynı kuralı `packages/shared/src/auth.ts`
   ile önceden gösterir; son söz sunucudadır. Hata mesajları Türkçedir (`TurkishIdentityErrorDescriber`).
 - **Mobil saklama:** refresh token `expo-secure-store` (Android Keystore / iOS Keychain, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`);
-  erişim token'ı yalnız bellekte. Eşzamanlı 401'ler tek yenileme isteği paylaşır. Çıkışta TanStack Query önbelleği temizlenir.
+  erişim token'ı yalnız bellekte. Eşzamanlı 401'ler tek yenileme isteği paylaşır; token
+  bu arada yenilendiyse geç gelen 401 yeni token'la tekrarlanır, çıkıştan sonra eski oturumun isteği tekrarlanmaz.
+  SecureStore işlemleri çağrı sırasıyla çalışır. Çıkışta TanStack Query önbelleği temizlenir.
 - **Şifre sıfırlama ve e-posta doğrulaması** uzun bağlantılar yerine e-postayla gelen **6 haneli kodlarla** yapılır
   (telefonda yazması kolay). Kodlar Identity'nin e-posta TOTP sağlayıcısıyla üretilir: security stamp'e bağlıdır,
   birkaç dakikada (en fazla ~9 dk) geçersizleşir ve şifre değişir değişmez ölür. Her yanlış kod başarısız giriş sayılır;

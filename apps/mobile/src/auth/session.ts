@@ -1,5 +1,5 @@
-import { apiBaseUrl } from "@/api/config";
-import { MobileApiError, NETWORK_ERROR_MESSAGE, readProblemMessage } from "@/api/errors";
+import { MobileApiError, readProblemMessage } from "@/api/errors";
+import { fetchApi, type ApiResponse } from "@/api/fetchApi";
 import { tokenStore } from "./tokenStore";
 
 export type AuthStatus = "loading" | "signedOut" | "user" | "guest";
@@ -9,7 +9,6 @@ type TokenResponse = { accessToken: string; expiresIn: number; refreshToken: str
 
 export const SESSION_EXPIRED_MESSAGE = "Oturumun süresi doldu. Lütfen yeniden giriş yap.";
 const GUEST_HEADER = "X-PersonalHub-Guest";
-const REQUEST_TIMEOUT_MS = 15_000;
 /** Erişim token'ı bitmeden bu kadar önce yenilenir; saat kayması ve yavaş ağ payı. */
 const REFRESH_LEEWAY_MS = 60_000;
 
@@ -24,6 +23,8 @@ let accessToken: string | null = null;
 let accessExpiresAt = 0;
 let refreshToken: string | null = null;
 let refreshInFlight: Promise<boolean> | null = null;
+/** Her çıkışta ve girişte artar: bir oturumda başlayan istek, çıkıştan sonra açılan başka oturumun token'ıyla tekrarlanmaz. */
+let generation = 0;
 let hydration: Promise<void> | null = null;
 let onSignedOut: (() => void) | null = null;
 const listeners = new Set<() => void>();
@@ -33,29 +34,25 @@ function setSnapshot(next: AuthSnapshot) {
   listeners.forEach(listener => listener());
 }
 
-async function post(path: string, body: unknown, headers: Record<string, string> = {}): Promise<Response> {
-  if (!apiBaseUrl) throw new MobileApiError("API adresi ayarlanmamış. apps/mobile/.env dosyasını kontrol edin.");
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    return await fetch(`${apiBaseUrl}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-  } catch {
-    throw new MobileApiError(NETWORK_ERROR_MESSAGE);
-  } finally {
-    clearTimeout(timeout);
-  }
+function post(path: string, body: unknown, headers: Record<string, string> = {}): Promise<ApiResponse> {
+  return fetchApi(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
 }
 
 async function applyTokens(tokens: TokenResponse) {
   accessToken = tokens.accessToken;
   accessExpiresAt = Date.now() + tokens.expiresIn * 1000;
   refreshToken = tokens.refreshToken;
-  await tokenStore.setRefreshToken(tokens.refreshToken);
+  try {
+    await tokenStore.setRefreshToken(tokens.refreshToken);
+  } catch {
+    // Yeni token yazılamadıysa sunucunun tükettiği eski token diskte kalmamalı: sonraki açılışta tekrar kullanım
+    // sayılıp oturum ailesi iptal edilirdi. Oturum bu açılışta bellekteki token'la sürer.
+    await tokenStore.clear().catch(() => undefined);
+  }
 }
 
 async function clearLocal() {
@@ -63,6 +60,7 @@ async function clearLocal() {
   accessExpiresAt = 0;
   refreshToken = null;
   refreshInFlight = null;
+  generation += 1;
   await tokenStore.clear().catch(() => undefined);
   onSignedOut?.();
 }
@@ -74,32 +72,36 @@ async function expire(notice = SESSION_EXPIRED_MESSAGE) {
 
 async function exchange(path: string, body: unknown, fallback: string) {
   const response = await post(path, body);
-  if (!response.ok) throw new MobileApiError(await readProblemMessage(response, fallback), response.status);
-  await applyTokens((await response.json()) as TokenResponse);
+  if (!response.ok) throw new MobileApiError(readProblemMessage(response.text, fallback), response.status);
+  generation += 1;
+  await applyTokens(JSON.parse(response.text) as TokenResponse);
   await tokenStore.setGuest(false);
   setSnapshot({ status: "user" });
 }
 
 /** true: yeni token alındı. false: oturum geçersiz (çıkış yapıldı). Ağ hatasında fırlatır, oturumu korur. */
 function refresh(): Promise<boolean> {
-  refreshInFlight ??= (async () => {
-    const token = refreshToken;
+  if (refreshInFlight) return refreshInFlight;
+  const token = refreshToken;
+  const current: Promise<boolean> = (async () => {
     if (!token) return false;
     const response = await post("/api/v1/auth/refresh", { refreshToken: token });
+    // Yanıt beklenirken çıkış yapıldıysa ya da yeniden girildiyse sonuç yok sayılır: eski yenileme
+    // çıkış yapılmış oturumu diriltmez, yeni oturumu da kapatmaz.
+    if (refreshToken !== token) return false;
     if (response.status === 401 || response.status === 400) {
       await expire();
       return false;
     }
     if (!response.ok) throw new MobileApiError(`Sunucu isteği tamamlayamadı (${response.status}).`, response.status);
-    const tokens = (await response.json()) as TokenResponse;
-    // Yenileme sürerken çıkış yapıldıysa oturumu geri diriltme.
-    if (refreshToken !== token) return false;
-    await applyTokens(tokens);
+    await applyTokens(JSON.parse(response.text) as TokenResponse);
     return true;
   })().finally(() => {
-    refreshInFlight = null;
+    // Çıkıştan sonra başlamış yeni bir yenileme silinmez; silinseydi aynı token iki kez gönderilebilirdi.
+    if (refreshInFlight === current) refreshInFlight = null;
   });
-  return refreshInFlight;
+  refreshInFlight = current;
+  return current;
 }
 
 export const authSession = {
@@ -136,7 +138,7 @@ export const authSession = {
   async requestPasswordReset(email: string) {
     const response = await post("/api/v1/auth/forgot-password", { email });
     if (!response.ok)
-      throw new MobileApiError(await readProblemMessage(response, "Kod gönderilemedi. Tekrar dene."), response.status);
+      throw new MobileApiError(readProblemMessage(response.text, "Kod gönderilemedi. Tekrar dene."), response.status);
   },
 
   /** Kodla yeni şifre belirler; başarılıysa doğrudan oturum açar (diğer cihazlardaki oturumlar kapanır). */
@@ -162,7 +164,7 @@ export const authSession = {
     const headers = await authSession.authorizationHeaders();
     const response = await post("/api/v1/auth/logout-all", {}, headers);
     if (!response.ok && response.status !== 401)
-      throw new MobileApiError(await readProblemMessage(response, "Çıkış yapılamadı."), response.status);
+      throw new MobileApiError(readProblemMessage(response.text, "Çıkış yapılamadı."), response.status);
     await clearLocal();
     setSnapshot({ status: "signedOut" });
   },
@@ -171,13 +173,25 @@ export const authSession = {
   async authorizationHeaders(): Promise<Record<string, string>> {
     if (snapshot.status === "guest") return { [GUEST_HEADER]: "true" };
     if (snapshot.status !== "user") return {};
+    const startedIn = generation;
     if (!accessToken || Date.now() >= accessExpiresAt - REFRESH_LEEWAY_MS) await refresh();
+    // Yenileme beklenirken çıkış yapılıp başka hesapla girildiyse istek o hesabın token'ını almaz.
+    if (generation !== startedIn) return {};
     return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
   },
 
-  /** Sunucu 401 döndürdüğünde: kullanıcı oturumunu bir kez yenilemeyi dener; true ise istek tekrarlanır. */
-  async handleUnauthorized(): Promise<boolean> {
+  /** İsteğin başladığı oturum; `handleUnauthorized`'a geri verilir. */
+  currentGeneration: () => generation,
+
+  /**
+   * Sunucu 401 döndürdüğünde; true ise istek tekrarlanır. `sentHeaders` reddedilen istekteki başlıklar, `sentIn`
+   * isteğin başladığı oturumdur. Token aynı oturumda başka bir istekçe yenilendiyse yeniden yenilenmez, istek yeni
+   * token'la tekrarlanır; oturum değiştiyse (çıkış, başka hesapla giriş) istek tekrarlanmaz.
+   */
+  async handleUnauthorized(sentHeaders: Record<string, string>, sentIn: number): Promise<boolean> {
+    if (sentIn !== generation) return false;
     if (snapshot.status === "user") {
+      if (accessToken && sentHeaders.Authorization !== `Bearer ${accessToken}`) return true;
       accessToken = null;
       return refresh();
     }

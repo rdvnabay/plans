@@ -8,14 +8,39 @@ export class MobileApiError extends Error {
   }
 }
 
-export const NETWORK_ERROR_MESSAGE = "Sunucuya ulaşılamadı. Telefon ve bilgisayarın aynı ağda olduğunu kontrol edin.";
+// Geliştirmede (Expo Go + yerel API) en sık neden budur; üretimde kullanıcıyı yanılttığı için gösterilmez.
+const CONNECTION_ADVICE = __DEV__
+  ? "API'nin çalıştığını ve telefonla bilgisayarın aynı ağda olduğunu kontrol et."
+  : "Bağlantını kontrol edip yeniden dene.";
+
+export const NETWORK_ERROR_MESSAGE = `Sunucuya ulaşılamadı. ${CONNECTION_ADVICE}`;
+export const TIMEOUT_ERROR_MESSAGE = `Sunucu zamanında yanıt vermedi. ${CONNECTION_ADVICE}`;
+export const API_URL_MISSING_MESSAGE = "API adresi ayarlanmamış. apps/mobile/.env dosyasını kontrol edin.";
+
+/** Sunucu süresinde yanıt vermedi; istek iptal edildi. */
+export class ApiTimeoutError extends MobileApiError {
+  constructor() {
+    super(TIMEOUT_ERROR_MESSAGE);
+    this.name = "ApiTimeoutError";
+  }
+}
+
+/**
+ * Tekrar denemekle düzelebilecek hata: yanıt alınamadı (bağlantı kopması), 408, 429 veya 5xx. Zaman aşımı hariç
+ * (kullanıcı zaten uzun bekledi); diğer 4xx'ler tekrarla değişmez, 401'i istemci kendisi yeniler.
+ */
+export function isTransientError(error: unknown): boolean {
+  if (!(error instanceof MobileApiError) || error instanceof ApiTimeoutError) return false;
+  const { status } = error;
+  return status === undefined || status === 408 || status === 429 || status >= 500;
+}
 
 type ProblemDetails = { title?: string; detail?: string; errors?: Record<string, string[]> };
 
 /** API'nin Problem Details gövdesinden kullanıcıya gösterilecek ilk anlamlı mesajı çıkarır. */
-export async function readProblemMessage(response: Response, fallback: string): Promise<string> {
+export function readProblemMessage(body: string, fallback: string): string {
   try {
-    const problem = (await response.json()) as ProblemDetails;
+    const problem = JSON.parse(body) as ProblemDetails;
     const validation = problem.errors ? Object.values(problem.errors).flat().filter(Boolean) : [];
     if (validation.length > 0) return validation.join("\n");
     return problem.detail || problem.title || fallback;

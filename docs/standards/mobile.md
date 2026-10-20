@@ -37,7 +37,7 @@ apps/mobile/
   src/
     features/<alan>/      ekran, özel bileşenler ve hook'lar, api.ts (Query anahtarları ve mutasyonlar)
     components/ui/        ortak UI primitive'leri (ScreenHeader, Card, Button, Chip, Sheet, QueryState …)
-    api/                  HTTP istemcisi: client.ts, config.ts, errors.ts
+    api/                  HTTP istemcisi: client.ts, fetchApi.ts, config.ts, errors.ts
     auth/                 oturum, token saklama, yenileme
     state/                küçük global durumlar (tema ve tercihler, withTheme)
     hooks/                özellikten bağımsız hook'lar
