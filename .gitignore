@@ -4,15 +4,12 @@ node_modules/
 
 # Build outputs and generated compilation artifacts
 dist/
-.next/
-out/
 build/
 **/bin/
 **/obj/
 .codex-build/
 .tmp/
 TestResults/
-**/TestResults/
 *.user
 *.suo
 *.tsbuildinfo
@@ -33,11 +30,13 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Claude Code worktrees live inside the repository; keep tools from scanning them
+.claude/worktrees/
+
 # IDE
 .vscode/settings.json
 .idea/
 **/.vs/
-*.csproj.user
 
 # Test coverage
 coverage/
