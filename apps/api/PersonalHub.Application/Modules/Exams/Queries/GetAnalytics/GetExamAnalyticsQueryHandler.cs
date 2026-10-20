@@ -18,16 +18,16 @@ public sealed class GetExamAnalyticsQueryHandler(
 {
     public async Task<ExamAnalyticsResponse> HandleAsync(GetExamAnalyticsQuery query, CancellationToken cancellationToken = default)
     {
-        var timeframe = NormalizeTimeframe(query.Timeframe);
+        var timeframe = AnalyticsTimeframeValues.TryParse(query.Timeframe, out var parsed) ? parsed : AnalyticsTimeframe.Daily;
         var subjects = await exams.GetCurriculumAsync(query.ExamType, query.UserId, cancellationToken);
         var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
         var startDate = timeframe switch
         {
-            "weekly" => now.Date.AddDays(-28),
-            "monthly" => now.Date.AddMonths(-5),
-            "yearly" => now.Date.AddMonths(-11),
+            AnalyticsTimeframe.Weekly => now.Date.AddDays(-28),
+            AnalyticsTimeframe.Monthly => now.Date.AddMonths(-5),
+            AnalyticsTimeframe.Yearly => now.Date.AddMonths(-11),
             _ => now.Date.AddDays(-6)
         };
         var sinceUtc = PersonalHubTime.LocalStartOfDayUtc(startDate, timeZoneId);
@@ -58,22 +58,14 @@ public sealed class GetExamAnalyticsQueryHandler(
                 questions, Math.Round(correct - incorrect / wrongRatio, 2), subjectAccuracy, 0, null);
         }).ToList();
 
-        return new ExamAnalyticsResponse(query.ExamType, timeframe, totalMinutes, totalQuestions, totalCorrect,
+        return new ExamAnalyticsResponse(query.ExamType, timeframe.ToValue(), totalMinutes, totalQuestions, totalCorrect,
             totalIncorrect, Math.Round(totalCorrect - totalIncorrect / wrongRatio, 2), accuracy, timeline, subjectBreakdown);
     }
 
-    private static string NormalizeTimeframe(string timeframe) => timeframe?.ToLowerInvariant() switch
-    {
-        "weekly" => "weekly",
-        "monthly" => "monthly",
-        "yearly" => "yearly",
-        _ => "daily"
-    };
-
-    private static List<TimeframeStatDto> BuildTimeline(string timeframe, DateTime now, IReadOnlyList<StudySession> sessions, string timeZoneId, double wrongRatio)
+    private static List<TimeframeStatDto> BuildTimeline(AnalyticsTimeframe timeframe, DateTime now, IReadOnlyList<StudySession> sessions, string timeZoneId, double wrongRatio)
     {
         var periods = new List<(string Label, string Key, DateTime Start, DateTime End)>();
-        if (timeframe == "daily")
+        if (timeframe == AnalyticsTimeframe.Daily)
         {
             for (var offset = 6; offset >= 0; offset--)
             {
@@ -81,7 +73,7 @@ public sealed class GetExamAnalyticsQueryHandler(
                 periods.Add((date.ToString("ddd", CultureInfo.GetCultureInfo("tr-TR")), date.ToString("yyyy-MM-dd"), date, date.AddDays(1)));
             }
         }
-        else if (timeframe == "weekly")
+        else if (timeframe == AnalyticsTimeframe.Weekly)
         {
             for (var offset = 3; offset >= 0; offset--)
             {
@@ -92,12 +84,11 @@ public sealed class GetExamAnalyticsQueryHandler(
         }
         else
         {
-            var count = timeframe == "monthly" ? 6 : 12;
+            var count = timeframe == AnalyticsTimeframe.Monthly ? 6 : 12;
             for (var offset = count - 1; offset >= 0; offset--)
             {
                 var start = new DateTime(now.Year, now.Month, 1).AddMonths(-offset);
-                var key = timeframe == "monthly" ? start.ToString("yyyy-MM") : start.ToString("yyyy-MM");
-                periods.Add((start.ToString("MMM", CultureInfo.GetCultureInfo("tr-TR")), key, start, start.AddMonths(1)));
+                periods.Add((start.ToString("MMM", CultureInfo.GetCultureInfo("tr-TR")), start.ToString("yyyy-MM"), start, start.AddMonths(1)));
             }
         }
 

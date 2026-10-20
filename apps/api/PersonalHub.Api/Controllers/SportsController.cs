@@ -7,6 +7,7 @@ using PersonalHub.Application.Modules.Sports.Contracts;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
+using PersonalHub.Application.Time;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]
@@ -50,7 +51,7 @@ public sealed class SportsController : ControllerBase
     public async Task<IActionResult> GetAnalytics(
         [FromServices] GetSportsAnalyticsQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
-        [FromQuery] string timeframe = "daily",
+        [FromQuery] string timeframe = AnalyticsTimeframeValues.Daily,
         CancellationToken cancellationToken = default)
     {
         var result = await handler.HandleAsync(new GetSportsAnalyticsQuery(currentUser.Id, timeframe), cancellationToken);
