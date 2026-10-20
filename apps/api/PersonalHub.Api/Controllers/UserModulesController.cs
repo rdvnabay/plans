@@ -16,16 +16,14 @@ public sealed class UserModulesController(
     [HttpGet]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
-        var userId = Guid.TryParse(currentUser.Id, out var id) ? id : (Guid?)null;
-        var preferences = await getModules.HandleAsync(new GetUserModulesQuery(userId), cancellationToken);
-        return Ok(new { data = new { catalog = ModuleCatalog.All, preferences } });
+        var modules = await getModules.HandleAsync(new GetUserModulesQuery(currentUser.Id), cancellationToken);
+        return Ok(new { data = modules });
     }
 
     [HttpPut]
     public async Task<IActionResult> Update([FromBody] UpdateUserModulesRequest request, CancellationToken cancellationToken)
     {
-        if (!Guid.TryParse(currentUser.Id, out var userId)) return Unauthorized();
-        var result = await updateModules.HandleAsync(new UpdateUserModulesCommand(userId, request.EnabledModuleKeys), cancellationToken);
+        var result = await updateModules.HandleAsync(new UpdateUserModulesCommand(currentUser.Id, request.EnabledModuleKeys), cancellationToken);
         return result is null ? Unauthorized() : Ok(new { data = result });
     }
 }
