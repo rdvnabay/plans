@@ -1,98 +1,83 @@
-# 07 — Mobil Geliştirme Süreci ve Kural Seti
+# Mobil standardı
 
-> Genel mühendislik standartları: [docs/architecture/standards.md](../architecture/standards.md), [ADR 0001](../adr/0001-frontend-standards-adoption.md). Bu doküman mobil için ek ve öncelikli kuralları tanımlar.
+_`apps/mobile` (İvme) · Expo + React Native · Ortak TypeScript kuralları [typescript.md](typescript.md), arayüz kuralları [ui-ux.md](ui-ux.md), API istemcisi [api-http.md](api-http.md) §10, güvenlik [security.md](security.md)_
 
-## 1. Komutlar
+## 1. Yığın
+
+İlke: mevcut yığınla uyumlu kal; yalnız ölçülebilir fayda varsa değiştir. Yeni bağımlılık bir PR kararıdır ([dependencies.md](dependencies.md)).
+
+| Alan | Karar | Durum |
+|---|---|---|
+| Çatı | Expo (managed) + React Native, New Architecture | SDK 57; SDK 58 ve development build #53 |
+| Navigasyon | Expo Router (typed routes), derin bağlantı `personalhub://` | Mevcut |
+| Sunucu durumu | TanStack Query v5 | Mevcut; kalıcı önbellek ve çevrimdışı bandı #56 |
+| Cihazdaki veri | Gün planı ve tekrar kuralları AsyncStorage + outbox (`features/plan/planStore.ts`, `planSync.ts`) | Mevcut; SQLite + Drizzle yalnız ölçülen ihtiyaçla (#78) |
+| İstemci durumu | React context (tercihler); global durum asgari, ek store kütüphanesi yok | Mevcut |
+| Doğrulama | Sunucu son sözdür; istemcide yalnız UX için `packages/shared` kuralları | Mevcut |
+| Tarih ve saat | `Intl` + `packages/shared` hesapları; ek tarih kütüphanesi yok | Mevcut |
+| Kimlik | JWT (15 dk) + dönen refresh token; refresh SecureStore'da; Google ile giriş ([../guides/auth.md](../guides/auth.md)) | Mevcut |
+| Bildirim | `expo-notifications` yerel; kanallar `reminders` ve `habits` (`digest` özet bildirimiyle eklenecek); exact alarm yalnız kullanıcı saat verdiğinde | Mevcut |
+| Tasarım sistemi | `themedStyles` + `@personalhub/ui-tokens/native`, `@expo/vector-icons`; UI kiti yok | Mevcut |
+| Animasyon | Reanimated 4 + Gesture Handler; "hareketi azalt" ayarına saygı | Mevcut |
+| Hata izleme | Sentry (`@sentry/react-native`) | Planlı (#55) |
+| Ürün analitiği | Kendi API'mize anonim asgari olay seti, açık rıza; üçüncü taraf SDK yok | Planlı (#90) |
+| Build ve dağıtım | EAS Build/Update/Submit, `runtimeVersion: fingerprint` ([../guides/mobile-release.md](../guides/mobile-release.md)) | Kısmen: `eas.json` var; projectId, runtimeVersion ve OTA #54 |
+| Lint ve biçim | ESLint 9 flat (`eslint-config-expo`) + Prettier | Mevcut |
+| Test | Jest (`jest-expo`) + RNTL; `packages/shared`'da Vitest. Mevcut testler korunur, yeni test yazılmaz | Mevcut |
+| Çoklu dil | Yok; metinler Türkçe ve bileşende. İkinci dil gelirse ADR ile | Karar |
+| Feature flag | Yok; ihtiyaç doğarsa tek modülle | Karar |
+
+## 2. Klasör yapısı
+
+```text
+apps/mobile/
+  app/                    yalnız Expo Router rotaları; her dosya bir features/* ekranını dışa aktarır
+    (tabs)/               Bugün (index) · Plan · (+) add · Günlük (activity) · Alanlar (areas)
+    <alan>.tsx, profile   geri düğmeli yığın sayfaları
+  src/
+    features/<alan>/      ekran, özel bileşenler ve hook'lar, api.ts (Query anahtarları ve mutasyonlar)
+    components/ui/        ortak UI primitive'leri (ScreenHeader, Card, Button, Chip, Sheet, QueryState …)
+    api/                  HTTP istemcisi: client.ts, config.ts, errors.ts
+    auth/                 oturum, token saklama, yenileme
+    state/                küçük global durumlar (tema ve tercihler, withTheme)
+    hooks/                özellikten bağımsız hook'lar
+    theme.ts              tema ve themedStyles
+```
+
+## 3. Kurallar
+
+| ID | Önem | Kural |
+|---|---|---|
+| MOB-01 | Y | `app/` dosyaları incedir: bir `features/*` ekranını dışa aktarır, veri ve iş mantığı içermez. Yeni rota ekranı `withTheme(...)` ile dışa aktarılır. |
+| MOB-02 | Y | Yeni alan ekranı `src/features/<alan>/` (ekran + `api.ts`) altındadır. Alan ekranı deseni: geri + başlık → 2–3 özet sayaç → bölüm seçici (Kaydet/Çalış/Oku · Geçmiş · İstatistik) → klavyesiz form (adımlayıcı, hazır değer çipleri) → sonuç mesajı. |
+| MOB-03 | Y | Özellikler birbirinin iç dosyasını import etmez; ortak ihtiyaç `components/`, `hooks/` veya `packages/shared`'a taşınır. |
+| MOB-04 | K | Veri çekme TanStack Query ile; `useEffect` içinde `fetch` + `setState` yok. Kayıttan sonra ilgili sorgular (alanın verisi, Bugün özeti, Günlük) invalidate edilir. |
+| MOB-05 | Y | Stiller `themedStyles(() => ({ … }))` ile yazılır; `StyleSheet.create` ve ham hex/px yok, yalnız `@personalhub/ui-tokens/native` token'ları. Renkler modül seviyesinde sabitlenmez (tema değişince güncellenmez). Yeni renk token'ı tüm temalara (`nativeThemes`) eklenir. Satır içi stil yalnız dinamik değer için. |
+| MOB-06 | Y | Platformdan bağımsız iş mantığı (ayrıştırıcı, skor, tarih ve kapasite hesabı) `packages/shared`'dadır; ekranda hesap yapılmaz. |
+| MOB-07 | Y | Bileşen yaklaşık 200 satırı geçmez; dosya başına tek ana bileşen. |
+| MOB-08 | Y | Kullanıcıya eyleme dönük Türkçe hata mesajı, teknik ayrıntı Sentry'ye; boş `catch {}` yalnız gerekçe yorumuyla. |
+| MOB-09 | K | Token yalnız SecureStore'da; log, analitik ve Sentry'ye kişisel içerik (plan ve kayıt metni, not, e-posta) gönderilmez ([security.md](security.md)). |
+| MOB-10 | O | 50+ öğeli liste FlashList, pahalı hesap `useMemo`, görsel `expo-image` ile (paket gerektiğinde eklenir). |
+| MOB-11 | Y | Bağımlılık `apps/mobile` içinde `npx expo install <paket>` ile eklenir; gerekçe PR'da. Expo SDK yükseltmesi ayrı PR'dır (`npx expo install --fix`, `npx expo-doctor` temiz). |
+| MOB-12 | O | Native değişiklik (yeni native paket, `app.config.ts` plugin veya izin) yeni build ister; yalnız JS ve asset değişikliği OTA ile gider. |
+| MOB-13 | Y | `.env` commit edilmez; ortam değerleri `eas.json` profilleri ve EAS ortam değişkenleriyle verilir. Geliştirmede API adresi Metro host'undan türetilir (`apps/mobile/README.md`). |
+| MOB-14 | O | Lint uyarısız kalır (`--max-warnings=0`); kural kapatmak için satır içi `eslint-disable` yalnız gerekçe yorumuyla. |
+| MOB-15 | O | Bildirim kanal kimlikleri (`reminders`, `habits`) yayından sonra değiştirilmez; yeni kanal eklenebilir, var olan yeniden adlandırılmaz. |
+
+## 4. Kalite kapısı
+
+- **Yerel, commit öncesi** (repo kökünden): `pnpm --filter @personalhub/mobile lint` ve `pnpm --filter @personalhub/mobile type-check`; paket değiştiyse `pnpm --filter <paket> type-check`.
+- **Testler yerelde çalıştırılmaz.** CI (`.github/workflows/mobile.yml`) `pnpm format:check` ve turbo ile `lint`, `type-check`, `test` çalıştırır.
+- **İnceleme:** staged diff mobil inceleme ajanına incelettirilir; K ve Y bulgular commit'ten önce düzeltilir.
+- **UI değişikliğinde** PR'a açık ve koyu tema ile %200 yazı ölçeği ekran görüntüsü eklenir ([ui-ux.md](ui-ux.md) §13).
+
+## 5. Komutlar
 
 | Amaç | Komut (repo kökünden) |
 |---|---|
+| Kurulum | `pnpm install --frozen-lockfile` (yalnız kökten) |
 | Geliştirme sunucusu | `pnpm --filter @personalhub/mobile start` |
-| Lint | `pnpm --filter @personalhub/mobile lint` |
-| Tip kontrolü | `pnpm --filter @personalhub/mobile type-check` |
-| Test | `pnpm --filter @personalhub/mobile test` |
-| Paylaşılan mantık testleri | `pnpm --filter @personalhub/shared test` |
-| Tüm kalite kapıları | `pnpm lint && pnpm type-check && pnpm test` |
+| Lint / tip kontrolü | `pnpm --filter @personalhub/mobile lint` · `type-check` |
 | Expo sağlık kontrolü | `pnpm --filter @personalhub/mobile doctor` |
-| Dev build (S1 sonrası) | `pnpm --filter @personalhub/mobile build:dev` |
-
-Bağımlılık eklerken **`npx expo install <paket>`** (apps/mobile içinde) kullanılır; SDK ile uyumlu sürümü seçer.
-
-## 2. Klasör yapısı (hedef)
-
-```
-apps/mobile/
-├─ app/                      # Yalnızca route dosyaları (Expo Router). İnce: veri/iş mantığı yok.
-│  ├─ (auth)/                # giriş, davet kodu (S1)
-│  ├─ (tabs)/                # today, plan, study, goals, more (S2)
-│  └─ _layout.tsx
-├─ src/
-│  ├─ features/<özellik>/    # today, inbox, planner, habits, goals, focus, review, auth …
-│  │  ├─ components/         # Özelliğe özel bileşenler
-│  │  ├─ hooks/              # useTodayPlan, useQuickAdd …
-│  │  ├─ api.ts              # Query/mutation tanımları (query key fabrikası)
-│  │  └─ __tests__/
-│  ├─ components/            # Paylaşılan UI primitive'leri (Screen, Panel, Action …)
-│  ├─ data/                  # SQLite şeması, migration, outbox/sync (S3)
-│  ├─ lib/                   # api istemcisi adaptörü, notifications, haptics, analytics, sentry
-│  ├─ state/                 # Küçük global durumlar (tercihler)
-│  ├─ theme/                 # ui-tokens/native → tema sağlayıcı, useTheme (S1)
-│  └─ __tests__/
-├─ eas.json · eslint.config.js · jest.setup.ts · lint-staged.config.js · CLAUDE.md
-```
-
-Kurallar:
-- `app/` dosyaları bir `features/*` ekran bileşenini dışa aktarmaktan fazlasını yapmaz (S2'den itibaren yeni ekranlar için zorunlu).
-- Platformdan bağımsız iş mantığı (ayrıştırıcı, skor, tarih hesapları) **`packages/shared`** içinde, Vitest testli.
-- Özellikler birbirinin iç dosyalarını import etmez; ortak ihtiyaç `components/`, `lib/` veya `packages/shared`'a taşınır.
-- İsimlendirme: [standards.md §2](../architecture/standards.md). Dosya başına tek ana bileşen; bileşen ≤ ~200 satır.
-
-## 3. Kodlama kuralları (mobil)
-
-1. **TypeScript strict**, `any` yasak (ESLint hata). Dış veri (API, depolama) `unknown` olarak alınır ve zod ile doğrulanır.
-2. **Veri çekme:** TanStack Query; ekranlarda `useEffect` + `fetch` + `setState` deseni yeni kodda yasak (`react-hooks/set-state-in-effect` hata). Tüm ekranlar TanStack Query kullanıyor (2026-10-16).
-3. **Stil:** `StyleSheet.create`, yalnızca tema token'ları; ham hex/px sayıları yerine `nativeSpacing`, `nativeRadius`, `nativeTypography`. Satır içi stil yalnızca dinamik değerler için.
-4. **Erişilebilirlik** her etkileşimli bileşende: `accessibilityRole`, ikon-only ise `accessibilityLabel`, ≥48dp (`hitSlop`). Bkz. [06](06-ui-ux-tasarim-kurallari.md).
-5. **Metinler Türkçe**, kullanıcıya gösterilen tüm metinler S2'den itibaren `src/i18n/tr.ts` içinde (ileride çoklu dil için).
-6. **Hata yönetimi:** Kullanıcıya eyleme dönük Türkçe mesaj; teknik ayrıntı Sentry'ye. Boş `catch {}` yalnızca yorumla gerekçelendirilirse.
-7. **Gizlilik:** Token yalnız SecureStore. Log/analitik/Sentry olaylarında görev metni, not, e-posta yok.
-8. **Performans:** 50+ öğeli listeler FlashList; pahalı hesaplamalar `useMemo`; görseller `expo-image`.
-9. **Biçim:** Prettier, kökteki tek `.prettierrc.json` ile (çift tırnak, noktalı virgül, 120 sütun). `pre-commit` hook'u staged dosyalara ESLint `--fix` ve Prettier uygular (`apps/mobile/lint-staged.config.js`); CI `pnpm format:check` ile denetler. Markdown Prettier dışındadır. Tek satıra sıkıştırılmış bileşen yazılmaz.
-
-## 4. Test stratejisi
-
-| Katman | Araç | Ne test edilir | Hedef |
-|---|---|---|---|
-| Saf mantık | Vitest (`packages/shared`) | Ayrıştırıcı, skorlar, tarih/kapasite hesapları | Kritik fonksiyonlarda dal kapsamı ≥ %90 |
-| Bileşen / hook | Jest (`jest-expo`) + RNTL v14 (`await render`, `await fireEvent`) | Etkileşim, erişilebilirlik rolleri, durum ekranları | Her yeni primitive + özellik bileşeni |
-| Tasarım token'ları | Jest | Kontrast oranları (açık/koyu) | Her token değişikliği |
-| Senkron | Jest (SQLite taklidi) | Outbox, idempotency, çakışma | S3 |
-| E2E | Maestro (Android emülatör) | Giriş, hızlı ekle, blok tamamla, odak, gün kapanışı | Sprint sonu + beta öncesi |
-| Manuel | Gerçek cihaz matrisi | Android 13/14/15/16, düşük-orta-üst segment, 200% font, TalkBack | Sprint demo |
-
-Sorgu önceliği: `getByRole` > `getByLabelText` > `getByText` > `testID`.
-
-## 5. Git akışı, commit ve PR
-
-- **Dallar:** `main` her zaman yayınlanabilir. Çalışma dalları: `feat/mobile-<kısa-ad>`, `fix/mobile-<kısa-ad>`, `chore/…`, `docs/…`. Kısa ömürlü (≤3 gün), `main`'e squash merge.
-- **Commit:** Conventional Commits (commitlint `config-conventional`): `feat(mobile): hızlı ekleme sayfası`, `fix(shared): seri hesabı`. Kapsamlar: `mobile`, `api`, `shared`, `ui-tokens`, `api-client`, `docs`, `ci`.
-- **PR:** `.github/pull_request_template.md` doldurulur; UI değişikliğinde açık/koyu + 200% font ekran görüntüsü; CI yeşil; en az 1 inceleme (tek geliştiricide: kendi kendine inceleme + 24 saat bekleme yerine Claude Code `/code-review`).
-- **PR boyutu:** ≤400 satır değişiklik hedef; büyük işler özellik bayrağı (`src/lib/flags.ts`) arkasında parça parça.
-- **Sürümler:** Beta build'leri `mobile-v0.y.z` etiketiyle; sürüm notu `apps/mobile/CHANGELOG.md`.
-
-## 6. Bağımlılık politikası
-
-Yeni paket eklemeden önce PR açıklamasında: neden gerekli, alternatifler, bakım durumu (son sürüm < 6 ay), New Architecture uyumu, Expo Go/dev build etkisi, boyut. `expo install` ile eklenir; `expo-doctor` temiz olmalı. Expo SDK yükseltmeleri ayrı PR'dır.
-
-## 7. CI/CD
-
-- `.github/workflows/mobile.yml`: `apps/api`, `docs/` ve Markdown dışındaki her değişiklikte `pnpm format:check` ve turbo ile `lint`, `type-check`, `test` (mobil ve paketler; API hariç).
-- `.github/workflows/api.yml`: yalnızca `apps/api`, API'nin CI betikleri/lisans listeleri veya kök `.editorconfig`, `.gitattributes`, `.nvmrc` değiştiğinde NuGet güvenlik/lisans, `dotnet format`, build ve test.
-- `.github/workflows/commits.yml`: her PR'da commit mesajlarını commitlint ile denetler.
-- `.github/workflows/mobile-eas.yml` (elle): `build` (EAS Build, `preview`/`production`) veya `update` (EAS Update OTA). Ön koşullar: `eas init` (S1), repo secret `EXPO_TOKEN`, EAS ortam değişkenleri (`EXPO_PUBLIC_API_BASE_URL`, `SENTRY_AUTH_TOKEN`).
-- Native değişiklik (yeni native paket, `app.json` plugin/izin) → yeni build; yalnız JS/asset → OTA. `runtimeVersion` politikası `fingerprint` (S1).
-
-## 8. Bilinen altyapı borçları (Sprint 0 sonrası)
-
-- ~~Kök Prettier yapılandırması bozuk, `pre-commit` hook'u yok~~ — giderildi (2026-10-20): kökte tek `.prettierrc.json`, web döneminden kalan kök ESLint yapılandırması kaldırıldı, `pre-commit` lint-staged çalıştırıyor.
-- ~~`packages/api-client/package.json` UTF-8 BOM ile başlıyor~~ — giderildi (2026-10-20); EF'nin ürettiği migration dosyaları dışında izlenen dosyalarda BOM yok.
-- ~~Legacy ESLint uyarıları~~ — giderildi (2026-10-16); `lint` artık `--max-warnings=0`.
+| Development build | `pnpm --filter @personalhub/mobile build:dev` |
+| Preview build / OTA | `pnpm --filter @personalhub/mobile build:preview` · `update:preview` |
