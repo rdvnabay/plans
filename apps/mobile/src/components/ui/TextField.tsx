@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -6,13 +7,16 @@ type TextFieldProps = Omit<TextInputProps, "style"> & {
   error?: string;
   /** Büyük ve ortalanmış değer (ör. tutar girişi). */
   emphasized?: boolean;
+  /** İçteki `TextInput`'a iletilir; "ileri" tuşuyla sonraki alana odak geçişi için. */
+  ref?: Ref<TextInput>;
 };
 
-export function TextField({ label, error, emphasized = false, ...inputProps }: TextFieldProps) {
+export function TextField({ label, error, emphasized = false, ref, ...inputProps }: TextFieldProps) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={mobileTheme.colors.textMuted}
         {...inputProps}
