@@ -12,7 +12,7 @@ public sealed class RequestTelemetryMiddleware(
     {
         var startedAt = Stopwatch.GetTimestamp();
         var traceId = RequestTraceId.Get(context);
-        context.Response.Headers["X-Trace-Id"] = traceId;
+        context.Response.Headers[RequestTraceId.HeaderName] = traceId;
 
         try
         {
