@@ -10,7 +10,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 type MovePlansSheetProps = {
   /** Panel açıkken taşınacak günün anahtarı; null ise kapalı. */
   dateKey: string | null;
-  /** Taşınabilecek (bitmemiş) planlar. */
+  /** Taşınabilecek (bitmemiş, saatli) planlar. */
   blocks: readonly PlanBlock[];
   onClose: () => void;
   /**

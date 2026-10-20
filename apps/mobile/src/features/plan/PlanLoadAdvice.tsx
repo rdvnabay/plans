@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getPlanLoad, type DayPlanData, type PlanBlock } from "@personalhub/shared";
+import { getPlanLoad, isTimed, type DayPlanData, type PlanBlock } from "@personalhub/shared";
 import type { UndoToastState } from "@/components/ui/UndoToast";
 import { MovePlansSheet } from "@/features/plan/MovePlansSheet";
 import { PlanLoadNotice } from "@/features/plan/PlanLoadNotice";
@@ -19,7 +19,8 @@ export function PlanLoadAdvice({ dateKey, isPast, plan, isComplete, showToast }:
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const [movingKey, setMovingKey] = useState<string | null>(null);
   const load = getPlanLoad(plan);
-  const movable = plan.activities.filter(block => !isComplete(block));
+  // Yük yalnız saatli planlardan hesaplanır; "gün içinde" planını taşımak günü hafifletmez.
+  const movable = plan.activities.filter(block => isTimed(block) && !isComplete(block));
   // Panel açıkken seçili gün değişirse (ör. derin bağlantı) başka günün listesiyle taşıma yapılmasın diye kapanır;
   // o güne dönülünce kendiliğinden yeniden açılmaz.
   if (movingKey !== null && movingKey !== dateKey) setMovingKey(null);
