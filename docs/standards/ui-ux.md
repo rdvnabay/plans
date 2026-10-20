@@ -94,6 +94,7 @@ Bu kurallar PR incelemesinde denetlenir; istisna PR açıklamasında gerekçelen
 | Hata | `QueryState` hata hali + "Yeniden dene"; ayrıntı Sentry'de |
 | Çevrimdışı | Üstte ince bant "Çevrimdışısın — değişiklikler bağlantı gelince eşitlenecek"; eylemler çalışmaya devam eder |
 | Senkron çakışması | Plan bazında sessiz üç yollu birleştirme; kullanıcı yalnız veri kaybı riskinde bilgilendirilir |
+| Eşitlenemeyen değişiklik | Sunucu kalıcı olarak reddederse değişiklik cihazda kalır, gün sunucudan çekilerek ezilmez. Plan ekranındaki bildirim "Yeniden gönder" ve onaylı "Sunucudakini kullan" sunar; doğrulama hatasında sunucunun gerekçesi gösterilir |
 
 ## 12. Oyunlaştırma ve motivasyon
 
