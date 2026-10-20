@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
 using PersonalHub.Application.Modules.Exams.Commands.AddTopic;
 using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
@@ -113,7 +114,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpPost("{type}/subjects")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> AddSubject(string type, [FromBody] CreateSubjectRequest request, CancellationToken cancellationToken)
     {
         if (!Enum.TryParse<ExamType>(type, true, out var examType))
@@ -126,7 +127,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpPut("subjects/{subjectId}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> UpdateSubject(string subjectId, [FromBody] UpdateSubjectRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         var updated = await _updateSubject.HandleAsync(new UpdateExamSubjectCommand(subjectId, currentUser.Id, request.Name, request.Icon), cancellationToken);
@@ -134,7 +135,7 @@ public class ExamsController : ControllerBase
     }
 
     [HttpDelete("subjects/{subjectId}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> DeleteSubject(string subjectId, CancellationToken cancellationToken)
     {
         await _deleteSubject.HandleAsync(new DeleteExamSubjectCommand(subjectId), cancellationToken);
@@ -151,14 +152,14 @@ public class ExamsController : ControllerBase
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
     public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var updated = await _updateTopic.HandleAsync(new UpdateExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole("Administrator"), request.Name, request.Order), cancellationToken);
+        var updated = await _updateTopic.HandleAsync(new UpdateExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole(AuthEndpoints.AdministratorRole), request.Name, request.Order), cancellationToken);
         return Ok(new { data = updated });
     }
 
     [HttpDelete("subjects/{subjectId}/topics/{topicId}")]
     public async Task<IActionResult> DeleteTopic(string subjectId, string topicId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        await _deleteTopic.HandleAsync(new DeleteExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole("Administrator")), cancellationToken);
+        await _deleteTopic.HandleAsync(new DeleteExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole(AuthEndpoints.AdministratorRole)), cancellationToken);
         return Ok(new { message = "Topic deleted successfully" });
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Application.Modules.Tech.Commands.AddTechProject;
 using PersonalHub.Application.Modules.Tech.Commands.AddTechResource;
 using PersonalHub.Application.Modules.Tech.Commands.AddTechTopic;
@@ -44,7 +45,7 @@ public class TechController(
     }
 
     [HttpPost("resources")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> AddResource([FromBody] CreateTechResourceRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         await addResource.HandleAsync(new AddTechResourceCommand(currentUser.Id, request), cancellationToken);
@@ -73,7 +74,7 @@ public class TechController(
     }
 
     [HttpPost("phases/{phaseId}/topics")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> AddTopic(string phaseId, [FromBody] CreateTechTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         var created = await addTopic.HandleAsync(new AddTechTopicCommand(currentUser.Id, phaseId, request.Title, request.Tag ?? "dev", request.Order), cancellationToken);
@@ -81,7 +82,7 @@ public class TechController(
     }
 
     [HttpPut("phases/{phaseId}/topics/{topicId}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> UpdateTopic(string phaseId, string topicId, [FromBody] CreateTechTopicRequest request, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         var updated = await updateTopic.HandleAsync(new UpdateTechTopicCommand(currentUser.Id, phaseId, topicId, request.Title, request.Tag ?? "dev", request.Order), cancellationToken);
@@ -89,7 +90,7 @@ public class TechController(
     }
 
     [HttpDelete("phases/{phaseId}/topics/{topicId}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = AuthEndpoints.AdministratorRole)]
     public async Task<IActionResult> DeleteTopic(string phaseId, string topicId, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         await deleteTopic.HandleAsync(new DeleteTechTopicCommand(currentUser.Id, phaseId, topicId), cancellationToken);
