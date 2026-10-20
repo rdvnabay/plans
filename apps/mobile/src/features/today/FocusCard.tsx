@@ -14,6 +14,7 @@ type FocusCardProps = Omit<FocusSessionProps, "block"> & {
   onComplete: (block: PlanBlock) => void;
   onPlan: () => void;
   onOpenPlan: () => void;
+  onPlanTomorrow: () => void;
 };
 
 /** Bugün ekranının odağı: "Şimdi ne yapmalıyım?" sorusunun tek kart cevabı. */
@@ -31,6 +32,7 @@ export function FocusCard({
   onComplete,
   onPlan,
   onOpenPlan,
+  onPlanTomorrow,
 }: FocusCardProps) {
   if (current) {
     return (
@@ -83,7 +85,7 @@ export function FocusCard({
       <Text style={styles.meta}>
         {hasBlocks ? "Yarın için bir plan ekleyerek güne hazır başla." : "Ne yapacağını ve hedefini seç; gerisi kolay."}
       </Text>
-      <CardAction label={hasBlocks ? "Yarını planla" : "Plan ekle"} onPress={hasBlocks ? onOpenPlan : onPlan} />
+      <CardAction label={hasBlocks ? "Yarını planla" : "Plan ekle"} onPress={hasBlocks ? onPlanTomorrow : onPlan} />
     </View>
   );
 }

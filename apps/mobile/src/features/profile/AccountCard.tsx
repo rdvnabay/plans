@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { mobileApi } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { getMutationError } from "@/components/ui/QueryState";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { EmailVerification } from "./EmailVerification";
@@ -31,6 +32,15 @@ export function AccountCard() {
   const signOutEverywhere = useMutation({ mutationFn: auth.signOutEverywhere });
   const busy = signOut.isPending || signOutEverywhere.isPending;
   const user = me.data?.data;
+  // Hesap bilgisi hiç gelmediyse "yükleniyor" yazısında takılı kalmasın: çevrimdışılık ve hata ayrı gösterilir.
+  const meOffline = isUser && !user && me.fetchStatus === "paused";
+  const meFailed = isUser && !user && !meOffline && me.isError;
+  const pendingName = meOffline ? "Çevrimdışısın" : meFailed ? "Hesap bilgilerin alınamadı" : "Hesabın yükleniyor…";
+  const pendingCaption = meOffline
+    ? "Bağlantı gelince hesap bilgilerin yüklenecek."
+    : meFailed
+      ? getMutationError(me.error, "Bağlantını kontrol edip yeniden dene.")
+      : "";
 
   return (
     <Card>
@@ -41,17 +51,20 @@ export function AccountCard() {
         </View>
         <View style={styles.copy}>
           <Text style={styles.name} numberOfLines={1}>
-            {isUser ? (user?.email ?? "Hesabın yükleniyor…") : "Misafir"}
+            {isUser ? (user?.email ?? pendingName) : "Misafir"}
           </Text>
           <Text style={styles.caption}>
             {isUser
               ? user
                 ? `Giriş yöntemi: ${providerLabel(user.providers)}`
-                : ""
+                : pendingCaption
               : "Kayıtların geliştirme sunucusundaki ortak deneme hesabına gider."}
           </Text>
         </View>
       </View>
+      {meFailed ? (
+        <Button label="Yeniden dene" variant="secondary" onPress={() => void me.refetch()} loading={me.isFetching} />
+      ) : null}
       {isUser && user && !user.emailConfirmed ? <EmailVerification email={user.email} /> : null}
       <StatusMessage
         status={

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import {
@@ -10,6 +11,7 @@ import {
   getCurrentAndNextBlock,
   getPlannedMinutes,
   getWeekDateKeys,
+  isDateKey,
   isTimed,
   logicalDayKey,
   logicalMinutesOfDay,
@@ -30,6 +32,7 @@ import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockE
 import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
+import { usePlanFeedStatus } from "@/features/plan/usePlanFeedStatus";
 import { WeekStrip } from "@/features/plan/WeekStrip";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -40,7 +43,19 @@ export function PlanScreen() {
   const now = useNow();
   // Gece 04:00'e kadar önceki gün sürer; Bugün ekranıyla aynı günü gösterir.
   const todayKey = logicalDayKey(now);
-  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const params = useLocalSearchParams<{ date?: string }>();
+  const requestedKey = isDateKey(params.date) ? params.date : undefined;
+  const [selectedKey, setSelectedKey] = useState(requestedKey ?? todayKey);
+  // Sekme açık kaldığı için başka ekrandan gelen gün (ör. "Yarını planla") her gelişinde seçilir.
+  const [appliedKey, setAppliedKey] = useState(requestedKey);
+  if (requestedKey !== appliedKey) {
+    setAppliedKey(requestedKey);
+    if (requestedKey) setSelectedKey(requestedKey);
+  }
+  // Parametre kullanılınca temizlenir; aynı gün yeniden istendiğinde yine uygulanır.
+  useEffect(() => {
+    if (params.date) router.setParams({ date: undefined });
+  }, [params.date]);
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
 
@@ -48,7 +63,14 @@ export function PlanScreen() {
   const weekPlans = useDayPlans(getWeekDateKeys(selectedKey));
   const isToday = selectedKey === todayKey;
   const nowMinutes = logicalMinutesOfDay(now);
-  const current = isToday ? getCurrentAndNextBlock(plan.activities, nowMinutes).current : undefined;
+  const feedStatus = usePlanFeedStatus(selectedKey, todayKey, plan.activities, nowMinutes);
+  // Kayıtla karşılanan plan "şimdi" sayılmaz; Bugün ekranındaki odak kartıyla aynı kural.
+  const current = isToday
+    ? getCurrentAndNextBlock(
+        plan.activities.map(block => (feedStatus.isComplete(block) ? { ...block, done: true } : block)),
+        nowMinutes
+      ).current
+    : undefined;
   const plannedMinutes = getPlannedMinutes(plan.activities);
 
   const anytimePlans = plan.activities.filter(block => !isTimed(block));
@@ -78,7 +100,7 @@ export function PlanScreen() {
       />
 
       <SyncIssueNotice />
-      <ReminderPrompt hasTimedPlan={plan.activities.some(block => isTimed(block) && !block.done)} />
+      <ReminderPrompt hasTimedPlan={plan.activities.some(block => isTimed(block) && !feedStatus.isComplete(block))} />
 
       <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />
 
@@ -124,6 +146,8 @@ export function PlanScreen() {
             <BlockRow
               key={block.id}
               block={block}
+              status={feedStatus.itemFor(block.id)?.status}
+              progress={feedStatus.itemFor(block.id)?.progress}
               onToggleDone={() => void planActions.toggleDone(selectedKey, block.id)}
               onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
               onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block })}
@@ -135,6 +159,8 @@ export function PlanScreen() {
               <BlockRow
                 key={item.block.id}
                 block={item.block}
+                status={feedStatus.itemFor(item.block.id)?.status}
+                progress={feedStatus.itemFor(item.block.id)?.progress}
                 isCurrent={item.block.id === current?.id}
                 onToggleDone={() => void planActions.toggleDone(selectedKey, item.block.id)}
                 onDelete={() => void planActions.removeBlock(selectedKey, item.block.id)}

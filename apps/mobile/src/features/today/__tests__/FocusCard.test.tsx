@@ -14,6 +14,7 @@ const handlers = () => ({
   onComplete: jest.fn(),
   onPlan: jest.fn(),
   onOpenPlan: jest.fn(),
+  onPlanTomorrow: jest.fn(),
 });
 
 describe("FocusCard odak sayacı", () => {

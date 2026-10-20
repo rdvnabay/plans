@@ -24,10 +24,11 @@ export const activityKeys = {
  * mesafe yalnız spor kaydında var ve eski sürümlerden kalan (silinmiş seansa ait, bağlanamamış) günlük
  * kayıtları listede görünmesin diye spor buradan okunur. "Geri al" süresi dolmamış silmeler listeden gizlenir.
  */
-export function useDayActivities(dateKey: string) {
+export function useDayActivities(dateKey: string, options: { enabled?: boolean } = {}) {
   const pendingRemovals = usePendingRemovals();
   return useQuery({
     queryKey: activityKeys.day(dateKey),
+    enabled: options.enabled ?? true,
     queryFn: async (): Promise<DayActivity[]> => {
       const date = fromDateKey(dateKey);
       const [sessions, sports] = await Promise.all([

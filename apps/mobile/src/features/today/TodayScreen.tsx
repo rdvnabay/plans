@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
 import {
+  addDaysToKey,
   buildDayFeed,
   formatDuration,
   formatDurationCompact,
@@ -196,6 +197,7 @@ export function TodayScreen() {
         onComplete={complete}
         onPlan={() => openQuickAdd("plan")}
         onOpenPlan={() => router.push("/plan")}
+        onPlanTomorrow={() => router.push({ pathname: "/plan", params: { date: addDaysToKey(todayKey, 1) } })}
       />
 
       <View style={styles.stats}>
@@ -229,7 +231,9 @@ export function TodayScreen() {
           <EmptyState
             icon="calendar-clear-outline"
             title="Bugün için plan yok"
-            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Ortadaki + ile ekleyebilirsin. Alanlardan girdiğin kayıtlar da burada görünür."
+            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Alanlardan girdiğin kayıtlar da burada görünür."
+            actionLabel="Günü planla"
+            onAction={() => openQuickAdd("plan")}
           />
         ) : (
           <DayFeed
