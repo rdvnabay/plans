@@ -7,18 +7,26 @@ type ChipProps = {
   selected?: boolean;
   onPress: () => void;
   icon?: keyof typeof Ionicons.glyphMap;
+  /** Dokunulamaz; ekran okuyucuya devre dışı olarak bildirilir. */
+  disabled?: boolean;
 };
 
-export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
+export function Chip({ label, selected = false, onPress, icon, disabled = false }: ChipProps) {
   const color = selected ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
       onPress={onPress}
       hitSlop={{ top: 4, bottom: 4 }}
-      style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.chip,
+        selected && styles.selected,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
     >
       {icon ? <Ionicons name={icon} size={16} color={color} /> : null}
       {/* MIUI/HyperOS gibi farklı sistem fontlu Android cihazlarda varsayılan "highQuality" kırma stratejisi
@@ -111,6 +119,7 @@ const styles = themedStyles(() => ({
   },
   selected: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primarySoft },
   pressed: { opacity: 0.7 },
+  disabled: { opacity: 0.4 },
   label: { ...mobileTheme.type.label },
   noShrink: { flexShrink: 0 },
   segmented: {
