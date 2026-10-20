@@ -95,3 +95,5 @@ Sözleşme = route + HTTP metodu + istek/yanıt şeması + durum kodları + kiml
 - ProblemDetails gövdesi `readProblemMessage` ile okunur; doğrulama mesajları alanın altında gösterilir.
 - 401'de tek bir token yenileme isteği paylaşılır; yenileme başarısızsa oturum kapanır ([../guides/auth.md](../guides/auth.md)).
 - Çevrimdışı yazımlar outbox kuyruğundan istemci kimliğiyle gönderilir; 409 birleştirme akışına girer.
+- Kuyruk kaydı, cihaz verisiyle aynı yazımda diske alınır; gönderim ancak bundan sonra başlar. Geçici hatada (yanıt yok, zaman aşımı, 408, 429, 5xx) üstel beklemeyle yeniden denenir: 5 sn'den başlar, en çok 5 dk. Açılış, öne gelme ve oturum açma beklemeyi keser.
+- Kalıcı 4xx'te işlem kuyruktan çıkar ama değişiklik cihazda korunur ve kullanıcıya bildirilir; kullanıcı yeniden gönderir ya da sunucudaki hale döner. Çıkışta kuyruk silinir, önceki oturumun yanıtları yok sayılır.
