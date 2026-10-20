@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, Text, type TextInput, View } from "react-native";
 import { isStrongPassword, isValidCode, isValidEmail, normalizeCode, normalizeEmail } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -29,6 +29,7 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
   const [password, setPassword] = useState("");
   const [codeRequested, setCodeRequested] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const passwordInput = useRef<TextInput>(null);
 
   const requestCode = useMutation({
     mutationFn: () => auth.requestPasswordReset(normalizeEmail(email)),
@@ -89,6 +90,8 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
         autoCorrect={false}
         autoComplete="email"
         textContentType="username"
+        returnKeyType="send"
+        onSubmitEditing={sendCode}
         editable={!busy && !codeRequested}
       />
 
@@ -105,9 +108,13 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
             emphasized
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordInput.current?.focus()}
             editable={!busy}
           />
           <TextField
+            ref={passwordInput}
             label="Yeni şifre"
             value={password}
             onChangeText={setPassword}
