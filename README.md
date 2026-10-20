@@ -52,7 +52,7 @@ Requirements:
 
 - .NET 10 SDK
 - Node.js 18 or later
-- pnpm 9 (enable it with Corepack)
+- pnpm 12.10.1 (pinned in `devEngines.packageManager` of the root `package.json`)
 - Docker Compose
 
 Start SQL Server:
@@ -64,8 +64,7 @@ docker compose up -d sqlserver
 Install JavaScript packages from the repository root:
 
 ```bash
-corepack enable
-corepack prepare pnpm@9.0.0 --activate
+npm install -g pnpm@12.10.1
 pnpm install --frozen-lockfile
 ```
 
