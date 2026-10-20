@@ -49,7 +49,7 @@ public sealed class CreateMockExamOwnershipTests
     {
         public MockExam? AddedExam { get; private set; }
 
-        public Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, CancellationToken cancellationToken = default) =>
+        public Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, string userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<ExamSubject?>(subjectId == subject.Id ? subject : null);
 
         // Returns every topic unfiltered so the handler's own ownership check is what the tests exercise.

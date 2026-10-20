@@ -7,7 +7,7 @@ public sealed class UpdateExamSubjectCommandHandler(IExamRepository repository)
 {
     public async Task<ExamSubject> HandleAsync(UpdateExamSubjectCommand command, CancellationToken cancellationToken = default)
     {
-        var subject = await repository.GetSubjectByIdAsync(command.SubjectId, cancellationToken)
+        var subject = await repository.GetSubjectByIdAsync(command.SubjectId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Subject not found: {command.SubjectId}");
         subject.Revise(command.Name, command.Icon);
         await repository.UpdateSubjectAsync(subject, cancellationToken);
