@@ -11,9 +11,10 @@ import {
   getPlannedMinutes,
   getWeekDateKeys,
   isTimed,
+  logicalDayKey,
+  logicalMinutesOfDay,
   parseClock,
   suggestBlockStart,
-  toDateKey,
   type PlanBlock,
   type PlanGap,
 } from "@personalhub/shared";
@@ -30,14 +31,15 @@ import { BlockRow } from "@/features/plan/BlockRow";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
 import { WeekStrip } from "@/features/plan/WeekStrip";
-import { minutesOfDay, useNow } from "@/hooks/useNow";
+import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type TimelineItem = { kind: "block"; block: PlanBlock } | { kind: "gap"; gap: PlanGap };
 
 export function PlanScreen() {
   const now = useNow();
-  const todayKey = toDateKey(now);
+  // Gece 04:00'e kadar önceki gün sürer; Bugün ekranıyla aynı günü gösterir.
+  const todayKey = logicalDayKey(now);
   const [selectedKey, setSelectedKey] = useState(todayKey);
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
@@ -45,7 +47,7 @@ export function PlanScreen() {
   const plan = useDayPlan(selectedKey) ?? createEmptyDayPlan();
   const weekPlans = useDayPlans(getWeekDateKeys(selectedKey));
   const isToday = selectedKey === todayKey;
-  const nowMinutes = minutesOfDay(now);
+  const nowMinutes = logicalMinutesOfDay(now);
   const current = isToday ? getCurrentAndNextBlock(plan.activities, nowMinutes).current : undefined;
   const plannedMinutes = getPlannedMinutes(plan.activities);
 
