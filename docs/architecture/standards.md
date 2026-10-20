@@ -1,4 +1,4 @@
-﻿# PersonalHub – Mühendislik & Kod Kalitesi Standartları (Architecture & Standards)
+# PersonalHub – Mühendislik & Kod Kalitesi Standartları (Architecture & Standards)
 
 Bu doküman, PersonalHub monorepo projesindeki tüm geliştirme süreçlerinde uyulması zorunlu olan mimari prensipleri, tasarım desenlerini ve kodlama kurallarını tanımlar.
 

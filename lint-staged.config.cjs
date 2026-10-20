@@ -1,4 +1,4 @@
-﻿const path = require("path")
+const path = require("path")
 
 const quote = files => files.map(file => `"${file}"`).join(" ")
 const isMobile = file => path.relative(__dirname, file).split(path.sep).join("/").startsWith("apps/mobile/")

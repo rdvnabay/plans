@@ -93,5 +93,5 @@ Yeni paket eklemeden önce PR açıklamasında: neden gerekli, alternatifler, ba
 
 - Kök `.prettierrc` kurulu olmayan `prettier-plugin-tailwindcss`'e işaret ediyor ve fiili kod stiliyle (çift tırnak, noktalı virgül) çelişiyor → kök Prettier çalışmıyor. `apps/mobile/.prettierrc.json` mobil için bunu aşıyor; web/kök kararı ayrı iş.
 - Husky hook'ları kurulu değil (`.husky/` yok, `prepare` script'i yok). Kök Prettier ve web ESLint düzelmeden `pre-commit` etkinleştirilirse commit'ler kırılır; `commit-msg` (commitlint) bağımsız olarak etkinleştirilebilir.
-- `packages/api-client/package.json` UTF-8 BOM ile başlıyor; Jest/Vite JSON okuyucuları BOM'lu `package.json`'u ayrıştıramıyor. Mobil testler bu paketten çalışma zamanı kodu import etmeden önce (S1-4) BOM kaldırılmalı. (`ui-tokens` ve `shared` için Sprint 0'da kaldırıldı.)
+- ~~`packages/api-client/package.json` UTF-8 BOM ile başlıyor~~ — giderildi (2026-10-20); EF'nin ürettiği migration dosyaları dışında izlenen dosyalarda BOM yok.
 - ~~Legacy ESLint uyarıları~~ — giderildi (2026-10-16); `lint` artık `--max-warnings=0`.

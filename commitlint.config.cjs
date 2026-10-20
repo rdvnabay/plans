@@ -1,4 +1,4 @@
-﻿// Kural seti: docs/rules/git-commit-ve-modul-kural-seti.md (CMT, SCP, MOD, AUT)
+// Kural seti: docs/rules/git-commit-ve-modul-kural-seti.md (CMT, SCP, MOD, AUT)
 const { execSync } = require("child_process")
 
 const CODE_TYPES = ["feat", "fix", "perf", "refactor"]
