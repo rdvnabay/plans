@@ -30,7 +30,7 @@ Kurallar ve kararlar: [docs/README.md](../../docs/README.md) (mobil için [docs/
 3. `pnpm --filter @personalhub/mobile start` → terminaldeki QR kodu Expo Go ile tarayın.
 4. Kontrol listesi: alt sekmeler (Bugün · Plan · + · Günlük · Alanlar), + ile plan ekleme, planı tamamlama, Alanlar → her alan ekranında kayıt girme ve **Android geri tuşu**, sistem yazı boyutunu en büyüğe alıp kırpılma olmadığını görme, TalkBack ile + düğmesine ulaşma.
 
-**Olası engel:** Expo Go'nun yeni sürümü yalnızca SDK 58'i destekliyor. "Project is incompatible with this version of Expo Go" uyarısı alırsanız iki yol var: SDK 58 yükseltmesi (#53) ya da development build (`pnpm --filter @personalhub/mobile build:dev`, EAS hesabı gerekir) kurmak.
+**Olası engel:** Play Store'daki Expo Go şimdilik SDK 57'yi çalıştırıyor. Expo Go SDK 58'e güncellenince "Project is incompatible with this version of Expo Go" uyarısı çıkar. O zaman SDK 58 yükseltmesi ve development build gerekir (#53). Development build'in ön koşulları EAS proje bağlantısı (#54) ve `expo-dev-client` paketidir.
 
 ## Uygulama yapısı
 
