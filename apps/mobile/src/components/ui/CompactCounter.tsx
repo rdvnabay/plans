@@ -32,8 +32,18 @@ export function CompactCounter({ label, value, onChange, accent, max = 999 }: Co
         style={styles.value}
       />
       <View style={styles.buttons}>
-        <IconButton icon="remove" label={`${label} azalt`} disabled={value <= 0} onPress={() => onChange(Math.max(0, value - 1))} />
-        <IconButton icon="add" label={`${label} artır`} disabled={value >= max} onPress={() => onChange(Math.min(max, value + 1))} />
+        <IconButton
+          icon="remove"
+          label={`${label} azalt`}
+          disabled={value <= 0}
+          onPress={() => onChange(Math.max(0, value - 1))}
+        />
+        <IconButton
+          icon="add"
+          label={`${label} artır`}
+          disabled={value >= max}
+          onPress={() => onChange(Math.min(max, value + 1))}
+        />
       </View>
     </View>
   );

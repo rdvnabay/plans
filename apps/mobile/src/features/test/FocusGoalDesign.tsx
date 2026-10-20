@@ -44,7 +44,9 @@ export function FocusGoalDesign() {
         </View>
         <View style={styles.statusRow}>
           <Ionicons name={visual.icon} size={18} color={visual.color} />
-          <Text style={[styles.status, { color: visual.color }]}>{level === "none" ? `Minimum ${minimum} sayfa ile başla` : describeDay(goals, today)}</Text>
+          <Text style={[styles.status, { color: visual.color }]}>
+            {level === "none" ? `Minimum ${minimum} sayfa ile başla` : describeDay(goals, today)}
+          </Text>
         </View>
 
         <View
@@ -52,7 +54,13 @@ export function FocusGoalDesign() {
           accessibilityLabel={`Bugün ${today} sayfa; minimum ${minimum}, standart ${standard}, üst hedef ${stretch}`}
           style={styles.track}
         >
-          <View style={[styles.fill, level === "met" || level === "stretch" ? styles.fillReached : null, { width: `${fill * 100}%` }]} />
+          <View
+            style={[
+              styles.fill,
+              level === "met" || level === "stretch" ? styles.fillReached : null,
+              { width: `${fill * 100}%` },
+            ]}
+          />
           {[minimum, standard].map(mark => (
             <View key={mark} style={[styles.mark, { left: `${(mark / stretch) * 100}%` }]} />
           ))}
@@ -75,7 +83,12 @@ export function FocusGoalDesign() {
               <Text style={styles.quickText}>+{step}</Text>
             </Pressable>
           ))}
-          <IconButton icon="arrow-undo-outline" label="Son kaydı geri al" onPress={undo} disabled={history.length === 0} />
+          <IconButton
+            icon="arrow-undo-outline"
+            label="Son kaydı geri al"
+            onPress={undo}
+            disabled={history.length === 0}
+          />
         </View>
       </Card>
 
@@ -114,13 +127,33 @@ const styles = themedStyles(() => ({
   valueUnit: { ...mobileTheme.type.heading, color: mobileTheme.colors.textSecondary },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   status: { ...mobileTheme.type.bodyStrong, flexShrink: 1 },
-  track: { height: 14, marginTop: 6, borderRadius: 7, overflow: "hidden", backgroundColor: mobileTheme.colors.surfaceRaised },
+  track: {
+    height: 14,
+    marginTop: 6,
+    borderRadius: 7,
+    overflow: "hidden",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   fill: { height: "100%", borderRadius: 7, backgroundColor: mobileTheme.colors.primary },
   fillReached: { backgroundColor: mobileTheme.colors.success },
-  mark: { position: "absolute", top: 0, bottom: 0, width: 2, marginLeft: -1, backgroundColor: mobileTheme.colors.surface },
+  mark: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 2,
+    marginLeft: -1,
+    backgroundColor: mobileTheme.colors.surface,
+  },
   tierLabels: { height: 18 },
   // Etiket işaretin altında ortalanır: sabit genişlikli kutu, yarısı kadar sola kaydırılır.
-  tierLabel: { ...mobileTheme.type.caption, position: "absolute", width: 88, marginLeft: -44, textAlign: "center", color: mobileTheme.colors.textMuted },
+  tierLabel: {
+    ...mobileTheme.type.caption,
+    position: "absolute",
+    width: 88,
+    marginLeft: -44,
+    textAlign: "center",
+    color: mobileTheme.colors.textMuted,
+  },
   tierEnd: { right: 0, width: "auto", marginLeft: 0, textAlign: "right" },
   quickRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   quick: {
@@ -135,7 +168,14 @@ const styles = themedStyles(() => ({
   pressed: { opacity: 0.7 },
   week: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 4 },
   weekDay: { flex: 1, alignItems: "center", gap: 6 },
-  futureDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: mobileTheme.colors.border },
+  futureDot: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.border,
+  },
   weekLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   weekLabelToday: { color: mobileTheme.colors.text, fontWeight: "700" },
 }));

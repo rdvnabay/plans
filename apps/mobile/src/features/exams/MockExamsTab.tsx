@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { MockExamDto } from "@personalhub/api-client";
-import { findExamSection, mockInsights, mockSubjectAverages, summarizeMockTrend, type ExamKind, type MockScope } from "@personalhub/shared";
+import {
+  findExamSection,
+  mockInsights,
+  mockSubjectAverages,
+  summarizeMockTrend,
+  type ExamKind,
+  type MockScope,
+} from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
@@ -62,7 +69,14 @@ export function MockExamsTab({ examType, targetNet, onAddMock }: MockExamsTabPro
             ) : (
               <>
                 <StatRow>
-                  <StatTile label={trend.delta === null ? "Son net" : `Son net (${trend.delta >= 0 ? "+" : ""}${formatNet(trend.delta)})`} value={formatNet(trend.latestNet ?? 0)} />
+                  <StatTile
+                    label={
+                      trend.delta === null
+                        ? "Son net"
+                        : `Son net (${trend.delta >= 0 ? "+" : ""}${formatNet(trend.delta)})`
+                    }
+                    value={formatNet(trend.latestNet ?? 0)}
+                  />
                   <StatTile label="En iyi" value={formatNet(trend.bestNet ?? 0)} />
                   <StatTile label="Ortalama" value={formatNet(trend.averageNet ?? 0)} />
                 </StatRow>
@@ -91,7 +105,12 @@ export function MockExamsTab({ examType, targetNet, onAddMock }: MockExamsTabPro
                               {questions ? <Text style={styles.muted}> / {questions}</Text> : null}
                             </Text>
                           </View>
-                          {questions ? <ProgressBar value={item.averageNet / questions} label={`${item.subjectName} ortalama net oranı`} /> : null}
+                          {questions ? (
+                            <ProgressBar
+                              value={item.averageNet / questions}
+                              label={`${item.subjectName} ortalama net oranı`}
+                            />
+                          ) : null}
                           <Text style={styles.muted}>
                             Son: {formatNet(item.latestNet)} net · {item.attempts} deneme
                           </Text>
@@ -129,7 +148,8 @@ function MockExamDetail({ mock, examType }: { mock: MockExamDto; examType: ExamK
   return (
     <View style={styles.detail}>
       <Text style={styles.muted}>
-        {new Date(mock.takenAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} · {scopeLabels[mock.scope]}
+        {new Date(mock.takenAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} ·{" "}
+        {scopeLabels[mock.scope]}
         {mock.durationMinutes ? ` · ${mock.durationMinutes} dk` : ""}
       </Text>
       <Card>
@@ -153,7 +173,9 @@ function MockExamDetail({ mock, examType }: { mock: MockExamDto; examType: ExamK
               <Text style={styles.averageName}>{result.topicName ?? result.subjectName}</Text>
               <Text style={styles.averageValue}>{formatNet(result.netScore)} net</Text>
             </View>
-            {questions ? <ProgressBar value={result.netScore / questions} label={`${result.subjectName} net oranı`} /> : null}
+            {questions ? (
+              <ProgressBar value={result.netScore / questions} label={`${result.subjectName} net oranı`} />
+            ) : null}
             <Text style={styles.muted}>
               {result.correctCount} D · {result.incorrectCount} Y · {result.emptyCount} B
             </Text>

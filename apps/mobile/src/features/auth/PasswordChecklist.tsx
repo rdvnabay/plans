@@ -8,7 +8,12 @@ export function PasswordChecklist({ password }: { password: string }) {
   return (
     <View style={styles.rules}>
       {passwordRules(password).map(rule => (
-        <View key={rule.key} style={styles.rule} accessible accessibilityLabel={`${rule.label}: ${rule.met ? "tamam" : "eksik"}`}>
+        <View
+          key={rule.key}
+          style={styles.rule}
+          accessible
+          accessibilityLabel={`${rule.label}: ${rule.met ? "tamam" : "eksik"}`}
+        >
           <Ionicons
             name={rule.met ? "checkmark-circle" : "ellipse-outline"}
             size={16}

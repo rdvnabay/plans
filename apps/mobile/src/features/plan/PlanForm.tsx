@@ -171,12 +171,17 @@ export function PlanForm({
   };
 
   const toggleWeekday = (day: Weekday) =>
-    setWeekdays(current => ALL_WEEKDAYS.filter(item => (item === day ? !current.includes(day) : current.includes(item))));
-  const skipsSelectedDay = Boolean(repeatDateKey) && weekdays.length > 0 && !weekdays.includes(getWeekday(repeatDateKey!));
+    setWeekdays(current =>
+      ALL_WEEKDAYS.filter(item => (item === day ? !current.includes(day) : current.includes(item)))
+    );
+  const skipsSelectedDay =
+    Boolean(repeatDateKey) && weekdays.length > 0 && !weekdays.includes(getWeekday(repeatDateKey!));
 
   const endPresets = repeatDateKey ? recurrenceEndPresets(repeatDateKey, weekdays) : [];
   const activePreset =
-    endChoice.mode === "preset" ? (endPresets.find(preset => preset.label === endChoice.label) ?? endPresets[0]) : undefined;
+    endChoice.mode === "preset"
+      ? (endPresets.find(preset => preset.label === endChoice.label) ?? endPresets[0])
+      : undefined;
   // Bitiş her zaman son gün olarak saklanır; hazır seçenek ve "Sayıyla" seçimi güne çevrilir.
   const finalEndDate =
     !repeatDateKey || weekdays.length === 0
@@ -191,7 +196,9 @@ export function PlanForm({
   const occurrences = repeatDateKey && finalEndDate ? countOccurrences(weekdays, repeatDateKey, finalEndDate) : 0;
   const endInvalid = Boolean(finalEndDate) && occurrences === 0;
   const shiftEndDate = (days: number) =>
-    setEndChoice(current => (current.mode === "date" ? { mode: "date", date: addDaysToKey(current.date, days) } : current));
+    setEndChoice(current =>
+      current.mode === "date" ? { mode: "date", date: addDaysToKey(current.date, days) } : current
+    );
   // Elle tarih seçimi o anki bitişten (yoksa bir aylık süreden) başlar.
   const pickEndDate = () =>
     setEndChoice({ mode: "date", date: finalEndDate ?? addDaysToKey(addMonthsToKey(repeatDateKey!, 1), -1) });
@@ -201,14 +208,18 @@ export function PlanForm({
     if (missing || overlap || endInvalid) return;
     const category =
       kind === "general" ? "Genel" : (moduleCatalog.find(entry => entry.key === meta.module)?.title ?? meta.label);
-    onSubmit({
-      title: finalTitle,
-      category,
-      ...(timed ? { start: formatClock(start), end: formatClock(end) } : {}),
-      ...(link?.refId ? { link } : {}),
-      ...(target ? { target } : {}),
-      ...(initial?.done ? { done: true } : {}),
-    }, repeatDateKey ? weekdays : [], finalEndDate);
+    onSubmit(
+      {
+        title: finalTitle,
+        category,
+        ...(timed ? { start: formatClock(start), end: formatClock(end) } : {}),
+        ...(link?.refId ? { link } : {}),
+        ...(target ? { target } : {}),
+        ...(initial?.done ? { done: true } : {}),
+      },
+      repeatDateKey ? weekdays : [],
+      finalEndDate
+    );
   };
 
   return (
@@ -303,7 +314,11 @@ export function PlanForm({
                     accessibilityLabel={weekdayLongLabels[day]}
                     accessibilityState={{ checked: selected }}
                     onPress={() => toggleWeekday(day)}
-                    style={({ pressed }) => [styles.weekday, selected && styles.weekdaySelected, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.weekday,
+                      selected && styles.weekdaySelected,
+                      pressed && styles.pressed,
+                    ]}
                   >
                     <Text style={[styles.weekdayText, selected && styles.weekdayTextSelected]}>
                       {weekdayShortLabels[day]}
@@ -327,12 +342,18 @@ export function PlanForm({
                       onPress={() => setEndChoice({ mode: "preset", label: preset.label })}
                     />
                   ))}
-                  <Chip label="Süresiz" selected={endChoice.mode === "never"} onPress={() => setEndChoice({ mode: "never" })} />
+                  <Chip
+                    label="Süresiz"
+                    selected={endChoice.mode === "never"}
+                    onPress={() => setEndChoice({ mode: "never" })}
+                  />
                   <Chip label="Tarih seç" selected={endChoice.mode === "date"} onPress={pickEndDate} />
                   <Chip
                     label="Sayıyla"
                     selected={endChoice.mode === "count"}
-                    onPress={() => setEndChoice(current => (current.mode === "count" ? current : { mode: "count", count: 12 }))}
+                    onPress={() =>
+                      setEndChoice(current => (current.mode === "count" ? current : { mode: "count", count: 12 }))
+                    }
                   />
                 </View>
                 {endChoice.mode === "date" ? (
@@ -381,8 +402,8 @@ export function PlanForm({
                 ) : null}
                 {finalEndDate && !endInvalid ? (
                   <Text style={styles.editorHint}>
-                    Bu günden itibaren {occurrences} kez · son gün {formatDateLabel(finalEndDate, repeatDateKey)}. Sonra tekrar kendiliğinden
-                    biter; geçmiş kayıtlar kalır.
+                    Bu günden itibaren {occurrences} kez · son gün {formatDateLabel(finalEndDate, repeatDateKey)}. Sonra
+                    tekrar kendiliğinden biter; geçmiş kayıtlar kalır.
                   </Text>
                 ) : null}
                 {endInvalid ? (

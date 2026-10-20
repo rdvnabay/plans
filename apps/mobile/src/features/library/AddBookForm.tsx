@@ -35,7 +35,12 @@ export function AddBookForm({ onSaved }: { onSaved: (book: BookDetailDto) => voi
       return;
     }
     create.mutate(
-      { title: title.trim(), author: author.trim() || UNKNOWN_AUTHOR, totalPages: pages, status: status === "reading" ? BOOK_STATUS.reading : BOOK_STATUS.planned },
+      {
+        title: title.trim(),
+        author: author.trim() || UNKNOWN_AUTHOR,
+        totalPages: pages,
+        status: status === "reading" ? BOOK_STATUS.reading : BOOK_STATUS.planned,
+      },
       {
         onSuccess: onSaved,
         onError: error => setMessage({ tone: "error", text: getMutationError(error, "Kitap eklenemedi.") }),
@@ -48,11 +53,33 @@ export function AddBookForm({ onSaved }: { onSaved: (book: BookDetailDto) => voi
       <View style={styles.top}>
         <BookCover title={title.trim() || "Kitap adı"} author={author.trim()} size="md" />
         <View style={styles.fields}>
-          <TextField label="Kitabın adı" value={title} onChangeText={setTitle} placeholder="ör. Kürk Mantolu Madonna" maxLength={200} autoFocus />
-          <TextField label="Yazar (isteğe bağlı)" value={author} onChangeText={setAuthor} placeholder="ör. Sabahattin Ali" maxLength={150} />
+          <TextField
+            label="Kitabın adı"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="ör. Kürk Mantolu Madonna"
+            maxLength={200}
+            autoFocus
+          />
+          <TextField
+            label="Yazar (isteğe bağlı)"
+            value={author}
+            onChangeText={setAuthor}
+            placeholder="ör. Sabahattin Ali"
+            maxLength={150}
+          />
         </View>
       </View>
-      <NumberStepper label="Sayfa sayısı" unit="sayfa" value={pages} onChange={setPages} step={10} min={1} max={5000} presets={[150, 250, 400]} />
+      <NumberStepper
+        label="Sayfa sayısı"
+        unit="sayfa"
+        value={pages}
+        onChange={setPages}
+        step={10}
+        min={1}
+        max={5000}
+        presets={[150, 250, 400]}
+      />
       <SegmentedControl options={statuses} value={status} onChange={setStatus} />
       <StatusMessage status={message} />
       <Button label="Rafa ekle" loading={create.isPending} onPress={save} />

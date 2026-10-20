@@ -30,7 +30,12 @@ export function ManageLanguageForm({ profile, onUpdated, onRemoved }: ManageLang
         <Text style={styles.label}>Seviyen</Text>
         <View style={styles.levels}>
           {LEVELS.map(item => (
-            <Chip key={item.value} label={item.label} selected={item.value === level} onPress={() => setLevel(item.value)} />
+            <Chip
+              key={item.value}
+              label={item.label}
+              selected={item.value === level}
+              onPress={() => setLevel(item.value)}
+            />
           ))}
         </View>
         <Text style={styles.detail}>{LEVELS.find(item => item.value === level)?.detail}</Text>
@@ -51,20 +56,27 @@ export function ManageLanguageForm({ profile, onUpdated, onRemoved }: ManageLang
       {confirming ? (
         <View style={styles.field}>
           <Text style={styles.warning}>
-            {profile.languageName} listenden çıkarılsın mı? Pratik geçmişin silinmez; dili yeniden eklersen geri görünür.
+            {profile.languageName} listenden çıkarılsın mı? Pratik geçmişin silinmez; dili yeniden eklersen geri
+            görünür.
           </Text>
           <Button
             label={`${profile.languageName} dilini çıkar`}
             variant="danger"
             loading={remove.isPending}
-            onPress={() => remove.mutate(profile.languageCode, { onSuccess: () => onRemoved(`${profile.languageName} listeden çıkarıldı.`) })}
+            onPress={() =>
+              remove.mutate(profile.languageCode, {
+                onSuccess: () => onRemoved(`${profile.languageName} listeden çıkarıldı.`),
+              })
+            }
           />
           <Button label="Vazgeç" variant="secondary" onPress={() => setConfirming(false)} />
         </View>
       ) : (
         <Button label="Dili listeden çıkar" variant="danger" onPress={() => setConfirming(true)} />
       )}
-      {error ? <StatusMessage status={{ tone: "error", text: getMutationError(error, "İşlem tamamlanamadı.") }} /> : null}
+      {error ? (
+        <StatusMessage status={{ tone: "error", text: getMutationError(error, "İşlem tamamlanamadı.") }} />
+      ) : null}
     </View>
   );
 }

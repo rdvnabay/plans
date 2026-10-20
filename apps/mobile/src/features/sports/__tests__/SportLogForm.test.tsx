@@ -9,21 +9,61 @@ jest.mock("@/api/client", () => ({
   MobileApiError: class MobileApiError extends Error {},
   mobileApi: {
     recordSportSession: jest.fn(async (payload: { branch: string; durationMinutes: number }) => ({
-      data: { id: "s1", ...payload, distanceKm: null, caloriesBurned: null, notes: null, sessionDate: "", createdAt: "" },
+      data: {
+        id: "s1",
+        ...payload,
+        distanceKm: null,
+        caloriesBurned: null,
+        notes: null,
+        sessionDate: "",
+        createdAt: "",
+      },
     })),
     // Bugün sabah 30 dk / 5 km koşu yapılmış.
     getSportsCalendar: jest.fn(async (year: number, month: number) => {
       const morning = new Date();
       morning.setHours(7, 0, 0, 0);
-      const session = { id: "m1", branch: "Koşu", durationMinutes: 30, distanceKm: 5, caloriesBurned: null, notes: null, sessionDate: morning.toISOString(), createdAt: morning.toISOString() };
+      const session = {
+        id: "m1",
+        branch: "Koşu",
+        durationMinutes: 30,
+        distanceKm: 5,
+        caloriesBurned: null,
+        notes: null,
+        sessionDate: morning.toISOString(),
+        createdAt: morning.toISOString(),
+      };
       const inMonth = morning.getFullYear() === year && morning.getMonth() + 1 === month;
-      return { data: { year, month, totalMonthMinutes: 0, totalMonthSessions: 0, totalMonthDistanceKm: 0, totalMonthCalories: 0, days: inMonth ? [{ date: "", totalMinutes: 30, sessionCount: 1, totalDistanceKm: 5, totalCalories: 0, sessions: [session] }] : [] } };
+      return {
+        data: {
+          year,
+          month,
+          totalMonthMinutes: 0,
+          totalMonthSessions: 0,
+          totalMonthDistanceKm: 0,
+          totalMonthCalories: 0,
+          days: inMonth
+            ? [
+                {
+                  date: "",
+                  totalMinutes: 30,
+                  sessionCount: 1,
+                  totalDistanceKm: 5,
+                  totalCalories: 0,
+                  sessions: [session],
+                },
+              ]
+            : [],
+        },
+      };
     }),
   },
 }));
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -32,7 +72,9 @@ describe("SportLogForm", () => {
 
   it("tekrarda bugünkü önceki kayıtla yeni kaydın toplamını gösterir ve tek dokunuşta kaydeder", async () => {
     const onSaved = jest.fn();
-    await render(<SportLogForm template={{ branch: "Koşu", durationMinutes: 30, distanceKm: 5 }} onSaved={onSaved} />, { wrapper: Providers });
+    await render(<SportLogForm template={{ branch: "Koşu", durationMinutes: 30, distanceKm: 5 }} onSaved={onSaved} />, {
+      wrapper: Providers,
+    });
 
     expect(await screen.findByText("Koşu toplamı")).toBeOnTheScreen();
     expect(screen.getByText("Bugün daha önce")).toBeOnTheScreen();
@@ -42,7 +84,9 @@ describe("SportLogForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Kaydet" }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(mobileApi.recordSportSession).toHaveBeenCalledWith(expect.objectContaining({ branch: "Koşu", durationMinutes: 30, distanceKm: 5 }));
+    expect(mobileApi.recordSportSession).toHaveBeenCalledWith(
+      expect.objectContaining({ branch: "Koşu", durationMinutes: 30, distanceKm: 5 })
+    );
   });
 
   it("mesafesi anlamsız branşta mesafe alanını gizler ve göndermez", async () => {
@@ -59,7 +103,10 @@ describe("SportLogForm", () => {
 
 describe("parseSportsPreferences", () => {
   it("geçerli hedefi okur, yoksa varsayılana bırakır", () => {
-    expect(parseSportsPreferences(JSON.stringify({ weeklyMinutesGoal: 200 }))).toEqual({ weeklyMinutesGoal: 200, plans: [] });
+    expect(parseSportsPreferences(JSON.stringify({ weeklyMinutesGoal: 200 }))).toEqual({
+      weeklyMinutesGoal: 200,
+      plans: [],
+    });
     expect(parseSportsPreferences(null)).toEqual({ weeklyMinutesGoal: null, plans: [] });
     expect(parseSportsPreferences("x")).toEqual({ weeklyMinutesGoal: null, plans: [] });
   });

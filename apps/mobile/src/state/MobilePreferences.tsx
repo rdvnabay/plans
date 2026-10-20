@@ -1,5 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  type PropsWithChildren,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 export const mobileModules = [
   { key: "exams", name: "Sınav hazırlığı", description: "Ders, konu ve deneme performansını takip et." },
@@ -42,7 +51,9 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
         const record = parsed as { enabledModules?: unknown; timeZone?: unknown };
         if (Array.isArray(record.enabledModules)) {
           const validKeys = new Set<string>(mobileModules.map(module => module.key));
-          const next = new Set(record.enabledModules.filter((key): key is string => typeof key === "string" && validKeys.has(key)));
+          const next = new Set(
+            record.enabledModules.filter((key): key is string => typeof key === "string" && validKeys.has(key))
+          );
           if (active) {
             enabledRef.current = next;
             setEnabledModules(next);
@@ -59,7 +70,9 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
       }
     };
     void hydrate();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const persist = useCallback((modules: ReadonlySet<string>, zone: string) => {
@@ -69,41 +82,51 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
     return writeQueue.current;
   }, []);
 
-  const setModuleEnabled = useCallback(async (key: string, enabled: boolean) => {
-    if (!mobileModules.some(module => module.key === key)) return;
-    const previous = enabledRef.current;
-    const next = new Set(previous);
-    if (enabled) next.add(key); else next.delete(key);
-    enabledRef.current = next;
-    setEnabledModules(next);
-    try {
-      await persist(next, timeZoneRef.current);
-    } catch (error) {
-      if (enabledRef.current === next) {
-        enabledRef.current = previous;
-        setEnabledModules(previous);
+  const setModuleEnabled = useCallback(
+    async (key: string, enabled: boolean) => {
+      if (!mobileModules.some(module => module.key === key)) return;
+      const previous = enabledRef.current;
+      const next = new Set(previous);
+      if (enabled) next.add(key);
+      else next.delete(key);
+      enabledRef.current = next;
+      setEnabledModules(next);
+      try {
+        await persist(next, timeZoneRef.current);
+      } catch (error) {
+        if (enabledRef.current === next) {
+          enabledRef.current = previous;
+          setEnabledModules(previous);
+        }
+        throw error;
       }
-      throw error;
-    }
-  }, [persist]);
+    },
+    [persist]
+  );
 
-  const setTimeZone = useCallback(async (zone: string) => {
-    if (!(["Europe/Istanbul", "UTC"] as string[]).includes(zone)) return;
-    const previous = timeZoneRef.current;
-    timeZoneRef.current = zone;
-    setTimeZoneState(zone);
-    try {
-      await persist(enabledRef.current, zone);
-    } catch (error) {
-      if (timeZoneRef.current === zone) {
-        timeZoneRef.current = previous;
-        setTimeZoneState(previous);
+  const setTimeZone = useCallback(
+    async (zone: string) => {
+      if (!(["Europe/Istanbul", "UTC"] as string[]).includes(zone)) return;
+      const previous = timeZoneRef.current;
+      timeZoneRef.current = zone;
+      setTimeZoneState(zone);
+      try {
+        await persist(enabledRef.current, zone);
+      } catch (error) {
+        if (timeZoneRef.current === zone) {
+          timeZoneRef.current = previous;
+          setTimeZoneState(previous);
+        }
+        throw error;
       }
-      throw error;
-    }
-  }, [persist]);
+    },
+    [persist]
+  );
 
-  const value = useMemo(() => ({ ready, enabledModules, timeZone, setModuleEnabled, setTimeZone }), [ready, enabledModules, timeZone, setModuleEnabled, setTimeZone]);
+  const value = useMemo(
+    () => ({ ready, enabledModules, timeZone, setModuleEnabled, setTimeZone }),
+    [ready, enabledModules, timeZone, setModuleEnabled, setTimeZone]
+  );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
 

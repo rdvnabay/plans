@@ -40,7 +40,10 @@ export function PeriodHeatmap({ weeks, activity, sessions, mocks, selectedDate, 
   const daySessions = sessions.filter(session => dayKeyOf(session.createdAt) === selectedDate);
   const dayMocks = mocks.filter(mock => dayKeyOf(mock.takenAt) === selectedDate);
   const dayTotals = daySessions.reduce(
-    (sum, session) => ({ correct: sum.correct + (session.correctCount ?? 0), incorrect: sum.incorrect + (session.incorrectCount ?? 0) }),
+    (sum, session) => ({
+      correct: sum.correct + (session.correctCount ?? 0),
+      incorrect: sum.incorrect + (session.incorrectCount ?? 0),
+    }),
     { correct: 0, incorrect: 0 }
   );
 
@@ -76,7 +79,9 @@ export function PeriodHeatmap({ weeks, activity, sessions, mocks, selectedDate, 
                   >
                     <View style={[styles.fill, { opacity: levelOpacity[level] }]} />
                     {!compact ? (
-                      <Text style={[styles.dayNumber, level > 0 && styles.dayActive, level === 3 && styles.dayStrong]}>{fromDateKey(key).getDate()}</Text>
+                      <Text style={[styles.dayNumber, level > 0 && styles.dayActive, level === 3 && styles.dayStrong]}>
+                        {fromDateKey(key).getDate()}
+                      </Text>
                     ) : null}
                     {mockDays.has(key) ? <View style={[styles.mark, level === 3 && styles.markOnStrong]} /> : null}
                   </Pressable>
@@ -108,7 +113,9 @@ export function PeriodHeatmap({ weeks, activity, sessions, mocks, selectedDate, 
         {day ? (
           <Text style={styles.detailSummary}>
             {day.questions} soru · {formatDurationCompact(day.minutes)}
-            {dayTotals.correct + dayTotals.incorrect > 0 ? ` · ${formatAccuracy(dayTotals.correct, dayTotals.incorrect)} doğruluk` : ""}
+            {dayTotals.correct + dayTotals.incorrect > 0
+              ? ` · ${formatAccuracy(dayTotals.correct, dayTotals.incorrect)} doğruluk`
+              : ""}
           </Text>
         ) : (
           <Text style={styles.muted}>Bu gün kayıt yok.</Text>
@@ -162,10 +169,24 @@ const styles = themedStyles(() => ({
   dayNumber: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   dayActive: { color: mobileTheme.colors.text, fontWeight: "700" },
   dayStrong: { color: mobileTheme.colors.onPrimary },
-  mark: { position: "absolute", top: 3, right: 3, width: 6, height: 6, borderRadius: 3, backgroundColor: mobileTheme.colors.primaryDeep },
+  mark: {
+    position: "absolute",
+    top: 3,
+    right: 3,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: mobileTheme.colors.primaryDeep,
+  },
   markOnStrong: { backgroundColor: mobileTheme.colors.onPrimary },
   legend: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 6 },
-  swatch: { width: 14, height: 14, overflow: "hidden", borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised },
+  swatch: {
+    width: 14,
+    height: 14,
+    overflow: "hidden",
+    borderRadius: 4,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   legendMark: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: "auto" },
   markStatic: { width: 6, height: 6, borderRadius: 3, backgroundColor: mobileTheme.colors.primaryDeep },
   detail: {

@@ -1,6 +1,15 @@
 import { Fragment } from "react";
 import { Text, View } from "react-native";
-import { formatClock, minutesOfIso, parseClock, type DayFeed as DayFeedData, type DayActivity, type DayFeedItem, type DayFeedPlanItem, type PlanBlock } from "@personalhub/shared";
+import {
+  formatClock,
+  minutesOfIso,
+  parseClock,
+  type DayFeed as DayFeedData,
+  type DayActivity,
+  type DayFeedItem,
+  type DayFeedPlanItem,
+  type PlanBlock,
+} from "@personalhub/shared";
 import { ActivityRow } from "@/features/activity/ActivityRow";
 import { BlockRow } from "@/features/plan/BlockRow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -33,7 +42,15 @@ const positionOf = (item: DayFeedItem) =>
  * Gün akışı: saatli planlar ve plansız (ekstra) kayıtlar saat sırasıyla (`latestFirst` ile en geç saat üstte),
  * planı karşılayan kayıtlar planın altında; en sonda saatsiz ("gün içinde") planlar.
  */
-export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, handlers, onActivityPress, onActivityDelete }: DayFeedProps) {
+export function DayFeed({
+  feed,
+  nowMinutes,
+  currentId,
+  latestFirst = false,
+  handlers,
+  onActivityPress,
+  onActivityDelete,
+}: DayFeedProps) {
   const timeline = latestFirst ? [...feed.timeline].reverse() : feed.timeline;
   const nowIndex =
     nowMinutes === undefined || timeline.length === 0
@@ -48,7 +65,9 @@ export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, hand
   return (
     <View style={styles.feed}>
       {timeline.map((item, index) => (
-        <Fragment key={item.kind === "plan" ? `plan-${item.block.id}` : `extra-${item.activity.module}-${item.activity.id}`}>
+        <Fragment
+          key={item.kind === "plan" ? `plan-${item.block.id}` : `extra-${item.activity.module}-${item.activity.id}`}
+        >
           {index === nowIndex ? <NowLine minutes={nowMinutes!} /> : null}
           {item.kind === "plan" ? (
             <PlanItem
@@ -70,7 +89,7 @@ export function DayFeed({ feed, nowMinutes, currentId, latestFirst = false, hand
           )}
         </Fragment>
       ))}
-      {nowIndex === timeline.length ?<NowLine minutes={nowMinutes!} /> : null}
+      {nowIndex === timeline.length ? <NowLine minutes={nowMinutes!} /> : null}
 
       {feed.anytime.length ? (
         <>

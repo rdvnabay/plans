@@ -70,20 +70,46 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
 
   const { current, previous } = compareRanges(sessions, range, todayKey);
   const buckets = bucketLogs(sessions, range, todayKey);
-  const topicToSubject = new Map(subjects.flatMap(subject => subject.topics.map(topic => [topic.id, { id: subject.id, name: subject.name }] as const)));
+  const topicToSubject = new Map(
+    subjects.flatMap(subject =>
+      subject.topics.map(topic => [topic.id, { id: subject.id, name: subject.name }] as const)
+    )
+  );
   const bySubject = subjectBreakdown(filterLogs(sessions, range, todayKey), topicToSubject);
 
   const activity = buildExamActivity(sessions, mocks);
 
   return (
     <>
-      <SegmentedControl options={STATS_RANGES.map(item => ({ value: item.value, label: item.label }))} value={range} onChange={setRange} />
+      <SegmentedControl
+        options={STATS_RANGES.map(item => ({ value: item.value, label: item.label }))}
+        value={range}
+        onChange={setRange}
+      />
 
       <View style={styles.kpis}>
-        <Kpi label="Çözülen soru" value={String(current.questions)} diff={previous ? current.questions - previous.questions : null} />
-        <Kpi label="Çalışma süresi" value={formatDurationCompact(current.minutes)} diff={previous ? current.minutes - previous.minutes : null} unit="dk" />
-        <Kpi label="Doğruluk" value={formatAccuracy(current.correct, current.incorrect)} diff={accuracyDiff(current, previous)} unit="puan" />
-        <Kpi label="Kayıtlı gün" value={String(current.activeDays)} diff={previous ? current.activeDays - previous.activeDays : null} />
+        <Kpi
+          label="Çözülen soru"
+          value={String(current.questions)}
+          diff={previous ? current.questions - previous.questions : null}
+        />
+        <Kpi
+          label="Çalışma süresi"
+          value={formatDurationCompact(current.minutes)}
+          diff={previous ? current.minutes - previous.minutes : null}
+          unit="dk"
+        />
+        <Kpi
+          label="Doğruluk"
+          value={formatAccuracy(current.correct, current.incorrect)}
+          diff={accuracyDiff(current, previous)}
+          unit="puan"
+        />
+        <Kpi
+          label="Kayıtlı gün"
+          value={String(current.activeDays)}
+          diff={previous ? current.activeDays - previous.activeDays : null}
+        />
       </View>
       <Text style={styles.muted}>Doğruluk = doğru ÷ (doğru + yanlış); boş bıraktığın sorular doğruluğu düşürmez.</Text>
 
@@ -101,7 +127,8 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
           />
         ) : current.activeDays < MIN_ACTIVE_DAYS ? (
           <Text style={styles.empty}>
-            Grafik için {MIN_ACTIVE_DAYS - current.activeDays} gün daha kayıt gerekiyor. Takvim görünümünde günlerini şimdiden görebilirsin.
+            Grafik için {MIN_ACTIVE_DAYS - current.activeDays} gün daha kayıt gerekiyor. Takvim görünümünde günlerini
+            şimdiden görebilirsin.
           </Text>
         ) : view === "table" ? (
           <BucketTable buckets={buckets} />
@@ -124,9 +151,15 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
                   <Text style={styles.subjectName}>{item.subjectName}</Text>
                   <Text style={styles.value}>{formatAccuracy(item.correct, item.incorrect)}</Text>
                 </View>
-                <StackedBar correct={item.correct} incorrect={item.incorrect} empty={item.empty} label={item.subjectName} />
+                <StackedBar
+                  correct={item.correct}
+                  incorrect={item.incorrect}
+                  empty={item.empty}
+                  label={item.subjectName}
+                />
                 <Text style={styles.muted}>
-                  {item.questions} soru · {item.correct} D · {item.incorrect} Y · {item.empty} B · {formatDuration(item.minutes)}
+                  {item.questions} soru · {item.correct} D · {item.incorrect} Y · {item.empty} B ·{" "}
+                  {formatDuration(item.minutes)}
                 </Text>
               </View>
             ))}
@@ -147,7 +180,11 @@ function accuracyDiff(current: LogTotals, previous: LogTotals | null): number | 
 function Kpi({ label, value, diff, unit }: { label: string; value: string; diff: number | null; unit?: string }) {
   const diffText = diff === null || diff === 0 ? null : `${diff > 0 ? "+" : ""}${diff}${unit ? ` ${unit}` : ""}`;
   return (
-    <View style={styles.kpi} accessible accessibilityLabel={`${label}: ${value}${diffText ? `, önceki döneme göre ${diffText}` : ""}`}>
+    <View
+      style={styles.kpi}
+      accessible
+      accessibilityLabel={`${label}: ${value}${diffText ? `, önceki döneme göre ${diffText}` : ""}`}
+    >
       <Text numberOfLines={1} adjustsFontSizeToFit style={styles.kpiValue}>
         {value}
       </Text>
@@ -168,7 +205,11 @@ const metricValue = (bucket: StatsBucket, metric: Metric) =>
   metric === "questions" ? bucket.questions : metric === "minutes" ? bucket.minutes : (bucket.accuracy ?? 0) * 100;
 
 const formatMetric = (value: number, metric: Metric) =>
-  metric === "questions" ? String(value) : metric === "minutes" ? formatDurationCompact(value) : `%${Math.round(value)}`;
+  metric === "questions"
+    ? String(value)
+    : metric === "minutes"
+      ? formatDurationCompact(value)
+      : `%${Math.round(value)}`;
 
 /** Tek vurgu renkli sütun grafik; 14 sütuna kadar, kalabalıkta etiketler seyrekleşir. */
 function BucketChart({ buckets, metric }: { buckets: StatsBucket[]; metric: Metric }) {
@@ -181,8 +222,19 @@ function BucketChart({ buckets, metric }: { buckets: StatsBucket[]; metric: Metr
       <Text style={styles.muted}>En yüksek: {formatMetric(peak, metric)}</Text>
       <View style={styles.chart}>
         {buckets.map((bucket, index) => (
-          <View key={bucket.key} style={styles.column} accessible accessibilityLabel={`${bucket.label}: ${formatMetric(values[index]!, metric)}`}>
-            <View style={[styles.bar, { height: `${Math.max(2, (values[index]! / maximum) * 100)}%` }, values[index] === 0 && styles.barEmpty]} />
+          <View
+            key={bucket.key}
+            style={styles.column}
+            accessible
+            accessibilityLabel={`${bucket.label}: ${formatMetric(values[index]!, metric)}`}
+          >
+            <View
+              style={[
+                styles.bar,
+                { height: `${Math.max(2, (values[index]! / maximum) * 100)}%` },
+                values[index] === 0 && styles.barEmpty,
+              ]}
+            />
           </View>
         ))}
       </View>
@@ -238,10 +290,24 @@ function LegendItem({ icon, color, label }: { icon: keyof typeof Ionicons.glyphM
   );
 }
 
-function StackedBar({ correct, incorrect, empty, label }: { correct: number; incorrect: number; empty: number; label: string }) {
+function StackedBar({
+  correct,
+  incorrect,
+  empty,
+  label,
+}: {
+  correct: number;
+  incorrect: number;
+  empty: number;
+  label: string;
+}) {
   const total = correct + incorrect + empty;
   return (
-    <View style={styles.stack} accessible accessibilityLabel={`${label}: ${correct} doğru, ${incorrect} yanlış, ${empty} boş`}>
+    <View
+      style={styles.stack}
+      accessible
+      accessibilityLabel={`${label}: ${correct} doğru, ${incorrect} yanlış, ${empty} boş`}
+    >
       {total === 0 ? null : (
         <>
           <View style={[styles.segment, { flex: correct, backgroundColor: mobileTheme.colors.success }]} />
@@ -278,7 +344,12 @@ const styles = themedStyles(() => ({
   barEmpty: { backgroundColor: mobileTheme.colors.border },
   labels: { flexDirection: "row", gap: 4 },
   label: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
-  empty: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, paddingVertical: 20, textAlign: "center" },
+  empty: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.textSecondary,
+    paddingVertical: 20,
+    textAlign: "center",
+  },
   tableRow: {
     minHeight: 40,
     flexDirection: "row",
@@ -295,7 +366,14 @@ const styles = themedStyles(() => ({
   subject: { gap: 6, paddingVertical: 4 },
   subjectHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
   subjectName: { flex: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  stack: { height: 10, flexDirection: "row", gap: 2, overflow: "hidden", borderRadius: 5, backgroundColor: mobileTheme.colors.surfaceRaised },
+  stack: {
+    height: 10,
+    flexDirection: "row",
+    gap: 2,
+    overflow: "hidden",
+    borderRadius: 5,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   segment: { height: "100%" },
   value: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },

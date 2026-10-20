@@ -18,7 +18,9 @@ export function AreasScreen() {
       <ScreenHeader
         title="Alanlar"
         subtitle="Takip ettiğin alanlar. Birine dokun, kaydını gir."
-        trailing={<IconButton icon="options-outline" label="Alanları düzenle" onPress={() => router.push("/profile")} />}
+        trailing={
+          <IconButton icon="options-outline" label="Alanları düzenle" onPress={() => router.push("/profile")} />
+        }
       />
 
       {modules.length === 0 ? (

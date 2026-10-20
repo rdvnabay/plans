@@ -13,8 +13,12 @@ export const tokenStore = {
   async isGuest() {
     return (await SecureStore.getItemAsync(GUEST_KEY, options)) === "true";
   },
-  setGuest: (guest: boolean) => (guest ? SecureStore.setItemAsync(GUEST_KEY, "true", options) : SecureStore.deleteItemAsync(GUEST_KEY, options)),
+  setGuest: (guest: boolean) =>
+    guest ? SecureStore.setItemAsync(GUEST_KEY, "true", options) : SecureStore.deleteItemAsync(GUEST_KEY, options),
   async clear() {
-    await Promise.all([SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options), SecureStore.deleteItemAsync(GUEST_KEY, options)]);
+    await Promise.all([
+      SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options),
+      SecureStore.deleteItemAsync(GUEST_KEY, options),
+    ]);
   },
 };

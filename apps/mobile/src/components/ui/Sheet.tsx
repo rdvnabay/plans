@@ -23,7 +23,12 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
       navigationBarTranslucent
     >
       <View style={styles.root}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Paneli kapat" onPress={onClose} style={styles.scrim} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Paneli kapat"
+          onPress={onClose}
+          style={styles.scrim}
+        />
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.avoider}>
           <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             <View style={styles.handle} />

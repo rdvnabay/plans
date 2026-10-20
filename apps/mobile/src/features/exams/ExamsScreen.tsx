@@ -12,9 +12,20 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AnalysisTab } from "@/features/exams/AnalysisTab";
-import { useDeleteExamSession, useExamCurriculum, useExamSessions, useExamSummary, useMockExams } from "@/features/exams/api";
+import {
+  useDeleteExamSession,
+  useExamCurriculum,
+  useExamSessions,
+  useExamSummary,
+  useMockExams,
+} from "@/features/exams/api";
 import { ExamPicker } from "@/features/exams/ExamPicker";
-import { useExamPreferences, useUpdateExamPreferences, withExams, type ExamPreferences } from "@/features/exams/examPreferences";
+import {
+  useExamPreferences,
+  useUpdateExamPreferences,
+  withExams,
+  type ExamPreferences,
+} from "@/features/exams/examPreferences";
 import { GoalForm } from "@/features/exams/GoalForm";
 import { MockExamsTab } from "@/features/exams/MockExamsTab";
 import { OverviewTab } from "@/features/exams/OverviewTab";
@@ -33,7 +44,8 @@ const tabs = [
 type Tab = (typeof tabs)[number]["value"];
 
 /** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
-type LogPanel = { mode: "pick"; carryOver?: LogCarryOver } | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver } | null;
+type LogPanel =
+  { mode: "pick"; carryOver?: LogCarryOver } | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver } | null;
 
 type ShowToast = (toast: NonNullable<UndoToastState>) => void;
 
@@ -65,13 +77,21 @@ function ExamOnboarding({ preferences }: { preferences: ExamPreferences }) {
   const [selected, setSelected] = useState<ExamKind[]>([]);
   return (
     <>
-      <ScreenHeader showBack title="Hangi sınava hazırlanıyorsun?" subtitle="Yalnız seçtiğin sınavların dersleri, denemeleri ve istatistikleri görünür. Diğerlerini istediğin zaman ekleyebilirsin." />
+      <ScreenHeader
+        showBack
+        title="Hangi sınava hazırlanıyorsun?"
+        subtitle="Yalnız seçtiğin sınavların dersleri, denemeleri ve istatistikleri görünür. Diğerlerini istediğin zaman ekleyebilirsin."
+      />
       <ExamPicker
         selected={selected}
-        onToggle={kind => setSelected(current => (current.includes(kind) ? current.filter(item => item !== kind) : [...current, kind]))}
+        onToggle={kind =>
+          setSelected(current => (current.includes(kind) ? current.filter(item => item !== kind) : [...current, kind]))
+        }
       />
       <Button
-        label={selected.length ? `Başla (${selected.map(kind => EXAM_DEFINITIONS[kind].label).join(", ")})` : "Sınav seç"}
+        label={
+          selected.length ? `Başla (${selected.map(kind => EXAM_DEFINITIONS[kind].label).join(", ")})` : "Sınav seç"
+        }
         disabled={selected.length === 0}
         loading={update.isPending}
         onPress={() => update.mutate(withExams(preferences, selected))}
@@ -106,7 +126,12 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   return (
     <>
       <View style={styles.header}>
-        <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        <IconButton
+          icon="arrow-back"
+          label="Geri"
+          variant="plain"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+        />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Sınav: ${definition.label}, ${definition.title}`}
@@ -149,7 +174,12 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
       ) : tab === "mocks" ? (
         <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} onAddMock={openMockWizard} />
       ) : (
-        <AnalysisTab examType={examType} subjects={curriculum.data ?? []} sessions={examSessions} mocks={mocks.data ?? []} />
+        <AnalysisTab
+          examType={examType}
+          subjects={curriculum.data ?? []}
+          sessions={examSessions}
+          mocks={mocks.data ?? []}
+        />
       )}
 
       <Sheet
@@ -220,7 +250,12 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   );
 }
 
-type ExamSwitcherProps = { preferences: ExamPreferences; active: ExamKind; onSwitch: (kind: ExamKind) => void; onDone: () => void };
+type ExamSwitcherProps = {
+  preferences: ExamPreferences;
+  active: ExamKind;
+  onSwitch: (kind: ExamKind) => void;
+  onDone: () => void;
+};
 
 /** Tek giriş noktası: hazırlanılan sınavlar arasında geçiş; altında sınav ekleme/çıkarma. */
 function ExamSwitcher({ preferences, active, onSwitch, onDone }: ExamSwitcherProps) {
@@ -236,7 +271,11 @@ function ExamSwitcher({ preferences, active, onSwitch, onDone }: ExamSwitcherPro
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             onPress={() => onSwitch(kind)}
-            style={({ pressed }) => [styles.examOption, selected && styles.examOptionSelected, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.examOption,
+              selected && styles.examOptionSelected,
+              pressed && styles.pressed,
+            ]}
           >
             <View style={styles.examOptionCopy}>
               <Text style={styles.examOptionTitle}>{EXAM_DEFINITIONS[kind].label}</Text>
@@ -250,7 +289,11 @@ function ExamSwitcher({ preferences, active, onSwitch, onDone }: ExamSwitcherPro
           </Pressable>
         );
       })}
-      <Pressable accessibilityRole="button" onPress={() => setEditing(true)} style={({ pressed }) => [styles.editExams, pressed && styles.pressed]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setEditing(true)}
+        style={({ pressed }) => [styles.editExams, pressed && styles.pressed]}
+      >
         <Ionicons name="add-circle-outline" size={22} color={mobileTheme.colors.primaryDeep} />
         <Text style={styles.editExamsText}>Sınav ekle veya çıkar</Text>
       </Pressable>
@@ -266,7 +309,9 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
       <Text style={styles.muted}>Çıkardığın sınavın kayıtları silinmez; yeniden eklediğinde geri gelir.</Text>
       <ExamPicker
         selected={selected}
-        onToggle={kind => setSelected(current => (current.includes(kind) ? current.filter(item => item !== kind) : [...current, kind]))}
+        onToggle={kind =>
+          setSelected(current => (current.includes(kind) ? current.filter(item => item !== kind) : [...current, kind]))
+        }
       />
       <Button
         label="Kaydet"
@@ -308,7 +353,13 @@ const styles = themedStyles(() => ({
   examOptionSelected: { borderColor: mobileTheme.colors.primary },
   examOptionCopy: { flex: 1, gap: 2 },
   examOptionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  editExams: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
+  editExams: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 4,
+  },
   editExamsText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primaryDeep },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
 }));

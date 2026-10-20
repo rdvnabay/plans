@@ -21,7 +21,13 @@ export function ExamsTests() {
 
 type Mistake = { id: number; subject: string; topic: string; note: string; solved: boolean };
 const mistakes: Mistake[] = [
-  { id: 1, subject: "Matematik", topic: "Türev", note: "Zincir kuralında iç fonksiyonun türevini unuttum.", solved: false },
+  {
+    id: 1,
+    subject: "Matematik",
+    topic: "Türev",
+    note: "Zincir kuralında iç fonksiyonun türevini unuttum.",
+    solved: false,
+  },
   { id: 2, subject: "Fizik", topic: "Elektrik", note: "Paralel dirençte toplamı ters almadım.", solved: false },
   { id: 3, subject: "Kimya", topic: "Mol", note: "Birim çevirisi: gram → mol.", solved: true },
   { id: 4, subject: "Matematik", topic: "Olasılık", note: "Koşullu olasılıkta paydayı yanlış seçtim.", solved: false },
@@ -31,7 +37,8 @@ function MistakeNotebook() {
   const [items, setItems] = useState(mistakes);
   const [filter, setFilter] = useState<"open" | "all">("open");
   const visible = items.filter(item => filter === "all" || !item.solved);
-  const toggle = (id: number) => setItems(previous => previous.map(item => (item.id === id ? { ...item, solved: !item.solved } : item)));
+  const toggle = (id: number) =>
+    setItems(previous => previous.map(item => (item.id === id ? { ...item, solved: !item.solved } : item)));
 
   return (
     <FeatureCard
@@ -41,7 +48,11 @@ function MistakeNotebook() {
       why="Yanlış yapılan soru sebebiyle saklanır ve sınava kadar tekrar çözülür; hazırlık uygulamalarının en çok kullanılan bölümü."
     >
       <View style={styles.chips}>
-        <Chip label={`Çözülmedi · ${items.filter(item => !item.solved).length}`} selected={filter === "open"} onPress={() => setFilter("open")} />
+        <Chip
+          label={`Çözülmedi · ${items.filter(item => !item.solved).length}`}
+          selected={filter === "open"}
+          onPress={() => setFilter("open")}
+        />
         <Chip label={`Tümü · ${items.length}`} selected={filter === "all"} onPress={() => setFilter("all")} />
       </View>
       {visible.map(item => (
@@ -97,16 +108,29 @@ function WeakTopics() {
         return (
           <View key={item.topic} style={styles.weakRow}>
             <View style={styles.weakCopy}>
-              <BarRow label={item.topic} value={`%${Math.round(item.accuracy * 100)}`} ratio={item.accuracy} color={item.accuracy < 0.5 ? mobileTheme.colors.danger : mobileTheme.colors.warning} />
+              <BarRow
+                label={item.topic}
+                value={`%${Math.round(item.accuracy * 100)}`}
+                ratio={item.accuracy}
+                color={item.accuracy < 0.5 ? mobileTheme.colors.danger : mobileTheme.colors.warning}
+              />
               <Text style={styles.caption}>{item.subject}</Text>
             </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={isPlanned ? `${item.topic} plandan çıkar` : `${item.topic} bugünün planına ekle`}
-              onPress={() => setPlanned(previous => (isPlanned ? previous.filter(topic => topic !== item.topic) : [...previous, item.topic]))}
+              onPress={() =>
+                setPlanned(previous =>
+                  isPlanned ? previous.filter(topic => topic !== item.topic) : [...previous, item.topic]
+                )
+              }
               style={[styles.planButton, isPlanned && styles.planButtonDone]}
             >
-              <Ionicons name={isPlanned ? "checkmark" : "add"} size={20} color={isPlanned ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep} />
+              <Ionicons
+                name={isPlanned ? "checkmark" : "add"}
+                size={20}
+                color={isPlanned ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep}
+              />
             </Pressable>
           </View>
         );
@@ -138,10 +162,16 @@ function RevisionQueue() {
             key={item.topic}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isDone }}
-            onPress={() => setDone(previous => (isDone ? previous.filter(topic => topic !== item.topic) : [...previous, item.topic]))}
+            onPress={() =>
+              setDone(previous => (isDone ? previous.filter(topic => topic !== item.topic) : [...previous, item.topic]))
+            }
             style={styles.revision}
           >
-            <Ionicons name={isDone ? "checkmark-circle" : "refresh-circle-outline"} size={26} color={isDone ? mobileTheme.colors.success : mobileTheme.colors.primary} />
+            <Ionicons
+              name={isDone ? "checkmark-circle" : "refresh-circle-outline"}
+              size={26}
+              color={isDone ? mobileTheme.colors.success : mobileTheme.colors.primary}
+            />
             <View style={styles.mistakeCopy}>
               <Text style={[styles.revisionTopic, isDone && styles.solved]}>{item.topic}</Text>
               <Text style={styles.caption}>
@@ -207,7 +237,14 @@ const styles = themedStyles(() => ({
   stack: { gap: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   mistake: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64 },
-  photo: { width: 52, height: 52, alignItems: "center", justifyContent: "center", borderRadius: mobileTheme.radius.sm, backgroundColor: mobileTheme.colors.surfaceRaised },
+  photo: {
+    width: 52,
+    height: 52,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   mistakeCopy: { flex: 1, gap: 2 },
   mistakeTopic: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   mistakeNote: { ...mobileTheme.type.body, color: mobileTheme.colors.textSecondary },

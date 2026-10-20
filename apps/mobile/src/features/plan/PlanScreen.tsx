@@ -123,7 +123,7 @@ export function PlanScreen() {
               key={block.id}
               block={block}
               onToggleDone={() => void planActions.toggleDone(selectedKey, block.id)}
-                onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
+              onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
               onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block })}
             />
           ))}

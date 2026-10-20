@@ -55,12 +55,22 @@ function PlanLogBody({ target, onDone }: { target: PlanLogTarget; onDone: (messa
   );
 }
 
-function LinkedForm({ block, plan, onDone }: { block: PlanBlock; plan: PlanPrefill; onDone: (message: string) => void }) {
+function LinkedForm({
+  block,
+  plan,
+  onDone,
+}: {
+  block: PlanBlock;
+  plan: PlanPrefill;
+  onDone: (message: string) => void;
+}) {
   const link = block.link;
   if (!link) return null;
   switch (link.module) {
     case "exams":
-      return <ExamLog subjectId={link.refId} examType={(link.examType ?? "tyt") as ExamKind} plan={plan} onDone={onDone} />;
+      return (
+        <ExamLog subjectId={link.refId} examType={(link.examType ?? "tyt") as ExamKind} plan={plan} onDone={onDone} />
+      );
     case "library":
       return <ReadingLog bookId={link.refId} plan={plan} onDone={onDone} />;
     case "sports":
@@ -84,18 +94,34 @@ function LinkedForm({ block, plan, onDone }: { block: PlanBlock; plan: PlanPrefi
   }
 }
 
-function ExamLog({ subjectId, examType, plan, onDone }: { subjectId: string; examType: ExamKind; plan: PlanPrefill; onDone: (message: string) => void }) {
+function ExamLog({
+  subjectId,
+  examType,
+  plan,
+  onDone,
+}: {
+  subjectId: string;
+  examType: ExamKind;
+  plan: PlanPrefill;
+  onDone: (message: string) => void;
+}) {
   const curriculum = useExamCurriculum(examType);
   const sessions = useExamSessions();
   const [topic, setTopic] = useState<TopicTarget | null>(null);
   const [carryOver, setCarryOver] = useState<LogCarryOver | undefined>();
 
-  if (!curriculum.data) return <Text style={styles.hint}>{curriculum.isError ? "Konular alınamadı." : "Konular yükleniyor…"}</Text>;
+  if (!curriculum.data)
+    return <Text style={styles.hint}>{curriculum.isError ? "Konular alınamadı." : "Konular yükleniyor…"}</Text>;
   if (!topic) {
     return (
       <View style={styles.body}>
         <Text style={styles.label}>Hangi konuyu çalıştın?</Text>
-        <TopicPicker subjects={curriculum.data} sessions={sessions.data ?? []} initialSubjectId={subjectId} onPick={setTopic} />
+        <TopicPicker
+          subjects={curriculum.data}
+          sessions={sessions.data ?? []}
+          initialSubjectId={subjectId}
+          onPick={setTopic}
+        />
       </View>
     );
   }
@@ -119,10 +145,19 @@ function ExamLog({ subjectId, examType, plan, onDone }: { subjectId: string; exa
   );
 }
 
-function ReadingLog({ bookId, plan, onDone }: { bookId: string; plan: PlanPrefill; onDone: (message: string) => void }) {
+function ReadingLog({
+  bookId,
+  plan,
+  onDone,
+}: {
+  bookId: string;
+  plan: PlanPrefill;
+  onDone: (message: string) => void;
+}) {
   const library = useLibrarySummary();
   const book = library.data?.books.find(item => item.id === bookId);
-  if (!library.data) return <Text style={styles.hint}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
+  if (!library.data)
+    return <Text style={styles.hint}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
   if (!book) return <Text style={styles.hint}>Bu plandaki kitap artık kitaplığında yok.</Text>;
   return <ProgressForm book={book} plan={plan} onSaved={onDone} />;
 }

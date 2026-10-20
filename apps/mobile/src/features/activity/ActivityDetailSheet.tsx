@@ -27,30 +27,23 @@ export function ActivityDetailSheet({ target, onClose, onSave }: ActivityDetailS
   return (
     <Sheet visible={target !== null} title={target?.title ?? ""} onClose={onClose}>
       {target ? (
-        <ActivityDetailBody
-          key={`${target.module}-${target.id}`}
-          item={target}
-          onClose={onClose}
-          onSave={onSave}
-        />
+        <ActivityDetailBody key={`${target.module}-${target.id}`} item={target} onClose={onClose} onSave={onSave} />
       ) : null}
     </Sheet>
   );
 }
 
-function ActivityDetailBody({ item, onClose, onSave }: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
+function ActivityDetailBody({
+  item,
+  onClose,
+  onSave,
+}: Omit<ActivityDetailSheetProps, "target"> & { item: DayActivity }) {
   const [editing, setEditing] = useState(false);
   const meta = metaFor(item.module);
   const entry = meta.entry;
 
   if (editing) {
-    return (
-      <ActivityEditForm
-        item={item}
-        onCancel={() => setEditing(false)}
-        onSave={change => onSave(item, change)}
-      />
-    );
+    return <ActivityEditForm item={item} onCancel={() => setEditing(false)} onSave={change => onSave(item, change)} />;
   }
 
   const rows: { label: string; value: string }[] = [
@@ -105,7 +98,15 @@ function ActivityDetailBody({ item, onClose, onSave }: Omit<ActivityDetailSheetP
   );
 }
 
-function ActivityEditForm({ item, onCancel, onSave }: { item: DayActivity; onCancel: () => void; onSave: (change: ActivityChange) => Promise<void> }) {
+function ActivityEditForm({
+  item,
+  onCancel,
+  onSave,
+}: {
+  item: DayActivity;
+  onCancel: () => void;
+  onSave: (change: ActivityChange) => Promise<void>;
+}) {
   const [minuteOfDay, setMinuteOfDay] = useState(() => minutesOfIso(item.occurredAt) ?? 0);
   const [duration, setDuration] = useState(item.durationMinutes);
   const [saving, setSaving] = useState(false);
@@ -138,7 +139,16 @@ function ActivityEditForm({ item, onCancel, onSave }: { item: DayActivity; onCan
     <View style={styles.body}>
       <TimeStepper label="Saat" value={minuteOfDay} onChange={setMinuteOfDay} step={5} />
       {editsDuration ? (
-        <NumberStepper label="Süre" unit="dk" value={duration} onChange={setDuration} step={5} min={1} max={24 * 60} presets={[15, 30, 45, 60]} />
+        <NumberStepper
+          label="Süre"
+          unit="dk"
+          value={duration}
+          onChange={setDuration}
+          step={5}
+          min={1}
+          max={24 * 60}
+          presets={[15, 30, 45, 60]}
+        />
       ) : null}
       <StatusMessage status={error ? { tone: "error", text: error } : null} />
       <Button label="Kaydet" loading={saving} onPress={() => void save()} />
@@ -161,7 +171,13 @@ const styles = themedStyles(() => ({
   },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 10 },
   rowLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  rowValue: { flexShrink: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "right", fontVariant: ["tabular-nums"] },
+  rowValue: {
+    flexShrink: 1,
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+    textAlign: "right",
+    fontVariant: ["tabular-nums"],
+  },
   link: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",

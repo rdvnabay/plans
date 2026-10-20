@@ -69,7 +69,10 @@ export function ProfileScreen() {
                   value={enabled}
                   disabled={!ready}
                   onValueChange={value =>
-                    void run(() => setModuleEnabled(entry.key, value), value ? `${entry.title} açıldı.` : `${entry.title} gizlendi.`)
+                    void run(
+                      () => setModuleEnabled(entry.key, value),
+                      value ? `${entry.title} açıldı.` : `${entry.title} gizlendi.`
+                    )
                   }
                   trackColor={{ false: mobileTheme.colors.border, true: mobileTheme.colors.primary }}
                   thumbColor={mobileTheme.colors.surface}

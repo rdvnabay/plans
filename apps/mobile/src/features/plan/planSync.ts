@@ -429,7 +429,12 @@ export function fromActivityDto(dto: DailyTimelineActivityDto): PlanBlock {
 }
 
 export function fromDayDto(dto: DailyTimelineDayDto): DayPlanData {
-  const rituals = normalizeRituals({ startedAt: dto.startedAt, closedAt: dto.closedAt, mood: dto.mood, note: dto.note });
+  const rituals = normalizeRituals({
+    startedAt: dto.startedAt,
+    closedAt: dto.closedAt,
+    mood: dto.mood,
+    note: dto.note,
+  });
   return {
     wake: dto.wakeTime,
     sleep: dto.sleepTime,
@@ -438,4 +443,3 @@ export function fromDayDto(dto: DailyTimelineDayDto): DayPlanData {
     ...(rituals ? { rituals } : {}),
   };
 }
-

@@ -16,7 +16,15 @@ import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddLanguageForm } from "@/features/language/AddLanguageForm";
 import { ManageLanguageForm } from "@/features/language/ManageLanguageForm";
 import { useDeletePractice, useLanguagePractices, useLanguageProfiles } from "@/features/language/api";
-import { leastPracticed, recentDays, SKILLS, skillMeta, weekSkills, type Practice, type Skill } from "@/features/language/practice";
+import {
+  leastPracticed,
+  recentDays,
+  SKILLS,
+  skillMeta,
+  weekSkills,
+  type Practice,
+  type Skill,
+} from "@/features/language/practice";
 import { PracticeLogForm } from "@/features/language/PracticeLogForm";
 import { formatDayTitle } from "@/features/modules/shared";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -34,7 +42,12 @@ export function LanguageScreen() {
     <View style={styles.root}>
       <Screen>
         <View style={styles.header}>
-          <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+          <IconButton
+            icon="arrow-back"
+            label="Geri"
+            variant="plain"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          />
           <Text accessibilityRole="header" style={styles.title}>
             Dil öğrenme
           </Text>
@@ -45,7 +58,11 @@ export function LanguageScreen() {
               <LanguageContent
                 profiles={data}
                 onSaved={(message, sessionId) =>
-                  setToast({ id: sessionId ?? `practice-${Date.now()}`, message, ...(sessionId ? { onUndo: () => removePractice.mutate(sessionId) } : {}) })
+                  setToast({
+                    id: sessionId ?? `practice-${Date.now()}`,
+                    message,
+                    ...(sessionId ? { onUndo: () => removePractice.mutate(sessionId) } : {}),
+                  })
                 }
               />
             ) : (
@@ -72,7 +89,13 @@ function StartLanguage() {
   );
 }
 
-function LanguageContent({ profiles, onSaved }: { profiles: LanguageProfileDto[]; onSaved: (message: string, sessionId: string | null) => void }) {
+function LanguageContent({
+  profiles,
+  onSaved,
+}: {
+  profiles: LanguageProfileDto[];
+  onSaved: (message: string, sessionId: string | null) => void;
+}) {
   const [selectedCode, setSelectedCode] = useState(profiles[0]?.languageCode ?? "en");
   const [logSkill, setLogSkill] = useState<Skill | null>(null);
   const [adding, setAdding] = useState(false);
@@ -83,7 +106,12 @@ function LanguageContent({ profiles, onSaved }: { profiles: LanguageProfileDto[]
   return (
     <>
       {/* Dil değiştirici: her dil bir çip, sonda "Dil ekle". Tek dil olsa da ekleme yolu görünür. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.switcher} contentContainerStyle={styles.chips}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.switcher}
+        contentContainerStyle={styles.chips}
+      >
         {profiles.map(item => (
           <Chip
             key={item.id}
@@ -96,7 +124,11 @@ function LanguageContent({ profiles, onSaved }: { profiles: LanguageProfileDto[]
         <Chip icon="options-outline" label="Düzenle" onPress={() => setManaging(true)} />
       </ScrollView>
 
-      <Sheet visible={managing} title={`${profile.flag || "🌐"} ${profile.languageName}`} onClose={() => setManaging(false)}>
+      <Sheet
+        visible={managing}
+        title={`${profile.flag || "🌐"} ${profile.languageName}`}
+        onClose={() => setManaging(false)}
+      >
         {managing ? (
           <ManageLanguageForm
             key={profile.languageCode}
@@ -172,13 +204,20 @@ function WeekBalance({ profile, practices }: { profile: LanguageProfileDto; prac
         {week.days ? <Text style={styles.days}>{week.days} gün</Text> : null}
       </View>
       {SKILLS.map(item => (
-        <View key={item.key} style={styles.skillRow} accessible accessibilityLabel={`${item.label}: ${week.minutes[item.key]} dakika`}>
+        <View
+          key={item.key}
+          style={styles.skillRow}
+          accessible
+          accessibilityLabel={`${item.label}: ${week.minutes[item.key]} dakika`}
+        >
           <Ionicons name={item.icon} size={18} color={mobileTheme.colors.primaryDeep} />
           <Text style={styles.skillLabel}>{item.label}</Text>
           <View style={styles.skillTrack}>
             <View style={[styles.skillFill, { width: `${(week.minutes[item.key] / maximum) * 100}%` }]} />
           </View>
-          <Text style={styles.skillValue}>{week.minutes[item.key] ? formatDurationCompact(week.minutes[item.key]) : "—"}</Text>
+          <Text style={styles.skillValue}>
+            {week.minutes[item.key] ? formatDurationCompact(week.minutes[item.key]) : "—"}
+          </Text>
         </View>
       ))}
       <Text style={styles.muted}>
@@ -209,7 +248,9 @@ function SkillTiles({ practices, onPick }: { practices: Practice[]; onPick: (ski
             <Ionicons name={item.icon} size={22} color={mobileTheme.colors.onPrimary} />
           </View>
           <Text style={styles.tileLabel}>{item.label}</Text>
-          <Text style={styles.muted}>{week.minutes[item.key] ? `Bu hafta ${formatDurationCompact(week.minutes[item.key])}` : "Kaydet"}</Text>
+          <Text style={styles.muted}>
+            {week.minutes[item.key] ? `Bu hafta ${formatDurationCompact(week.minutes[item.key])}` : "Kaydet"}
+          </Text>
         </Pressable>
       ))}
     </View>
@@ -220,7 +261,15 @@ function RecentPractices({ practices, onAdd }: { practices: Practice[]; onAdd: (
   const todayKey = toDateKey(new Date());
   const days = recentDays(practices);
   if (days.length === 0) {
-    return <EmptyState icon="chatbubbles-outline" title="İlk pratiğini kaydet" message="Okuduğun, yazdığın, dinlediğin ya da konuştuğun her pratik burada birikir." actionLabel="Pratik kaydet" onAction={onAdd} />;
+    return (
+      <EmptyState
+        icon="chatbubbles-outline"
+        title="İlk pratiğini kaydet"
+        message="Okuduğun, yazdığın, dinlediğin ya da konuştuğun her pratik burada birikir."
+        actionLabel="Pratik kaydet"
+        onAction={onAdd}
+      />
+    );
   }
   return (
     <>
@@ -273,9 +322,21 @@ const styles = themedStyles(() => ({
   days: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
   skillRow: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 8 },
   skillLabel: { width: 72, ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  skillTrack: { flex: 1, height: 8, overflow: "hidden", borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised },
+  skillTrack: {
+    flex: 1,
+    height: 8,
+    overflow: "hidden",
+    borderRadius: 4,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   skillFill: { height: "100%", borderRadius: 4, backgroundColor: mobileTheme.colors.primary },
-  skillValue: { width: 56, textAlign: "right", ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
+  skillValue: {
+    width: 56,
+    textAlign: "right",
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   tile: {
     flexBasis: "47%",
@@ -288,16 +349,37 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
-  tileIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: mobileTheme.colors.primaryDeep, marginBottom: 4 },
+  tileIcon: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 13,
+    backgroundColor: mobileTheme.colors.primaryDeep,
+    marginBottom: 4,
+  },
   tileLabel: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   pressed: { opacity: 0.8 },
   dayGroup: { gap: 8 },
-  dayHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingHorizontal: 4 },
+  dayHeader: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 4,
+  },
   dayTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, textTransform: "capitalize" },
   dayCard: { gap: 0, paddingVertical: 4 },
   practiceRow: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: mobileTheme.colors.border },
-  practiceIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: mobileTheme.colors.primarySoft },
+  practiceIcon: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 13,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   practiceCopy: { flex: 1, gap: 2 },
   practiceTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   practiceValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },

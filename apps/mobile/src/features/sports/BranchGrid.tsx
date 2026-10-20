@@ -18,7 +18,11 @@ export function BranchGrid({ value, onChange }: { value: string; onChange: (bran
             onPress={() => onChange(item.name)}
             style={({ pressed }) => [styles.tile, selected && styles.tileSelected, pressed && styles.pressed]}
           >
-            <Ionicons name={item.icon} size={24} color={selected ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep} />
+            <Ionicons
+              name={item.icon}
+              size={24}
+              color={selected ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep}
+            />
             <Text numberOfLines={2} style={[styles.label, selected && styles.labelSelected]}>
               {item.name}
             </Text>

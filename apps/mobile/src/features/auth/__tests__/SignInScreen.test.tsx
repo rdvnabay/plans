@@ -29,7 +29,9 @@ jest.mock("react-native-safe-area-context", () => {
 });
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -119,11 +121,15 @@ describe("Şifremi unuttum", () => {
 
     await fireEvent.changeText(screen.getByLabelText("Yeni şifre"), "Yeni-Guclu-Sifre-2027");
     await fireEvent.press(screen.getByRole("button", { name: "Şifreyi değiştir ve giriş yap" }));
-    await waitFor(() => expect(mockAuth.resetPassword).toHaveBeenCalledWith("ayse@example.com", "123456", "Yeni-Guclu-Sifre-2027"));
+    await waitFor(() =>
+      expect(mockAuth.resetPassword).toHaveBeenCalledWith("ayse@example.com", "123456", "Yeni-Guclu-Sifre-2027")
+    );
   });
 
   it("sunucu hatasını gösterir ve girişe dönülebilir", async () => {
-    mockAuth.resetPassword.mockRejectedValueOnce(new Error("Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin."));
+    mockAuth.resetPassword.mockRejectedValueOnce(
+      new Error("Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin.")
+    );
     await render(<SignInScreen />, { wrapper: Providers });
     await fireEvent.press(screen.getByRole("button", { name: "Şifremi unuttum" }));
     await fireEvent.changeText(screen.getByLabelText("E-posta"), "ayse@example.com");

@@ -11,7 +11,9 @@ import { useAuth } from "@/state/AuthSession";
 import { mobileTheme, themedStyles } from "@/theme";
 
 function providerLabel(providers: string[]) {
-  const names = providers.map(provider => (provider === "google" ? "Google" : provider === "password" ? "E-posta ve şifre" : provider));
+  const names = providers.map(provider =>
+    provider === "google" ? "Google" : provider === "password" ? "E-posta ve şifre" : provider
+  );
   return names.length > 0 ? names.join(" · ") : "—";
 }
 
@@ -19,7 +21,12 @@ function providerLabel(providers: string[]) {
 export function AccountCard() {
   const auth = useAuth();
   const isUser = auth.status === "user";
-  const me = useQuery({ queryKey: ["auth", "me"], queryFn: mobileApi.getCurrentUser, enabled: isUser, staleTime: 5 * 60_000 });
+  const me = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: mobileApi.getCurrentUser,
+    enabled: isUser,
+    staleTime: 5 * 60_000,
+  });
   const signOut = useMutation({ mutationFn: auth.signOut });
   const signOutEverywhere = useMutation({ mutationFn: auth.signOutEverywhere });
   const busy = signOut.isPending || signOutEverywhere.isPending;
@@ -37,17 +44,37 @@ export function AccountCard() {
             {isUser ? (user?.email ?? "Hesabın yükleniyor…") : "Misafir"}
           </Text>
           <Text style={styles.caption}>
-            {isUser ? (user ? `Giriş yöntemi: ${providerLabel(user.providers)}` : "") : "Kayıtların geliştirme sunucusundaki ortak deneme hesabına gider."}
+            {isUser
+              ? user
+                ? `Giriş yöntemi: ${providerLabel(user.providers)}`
+                : ""
+              : "Kayıtların geliştirme sunucusundaki ortak deneme hesabına gider."}
           </Text>
         </View>
       </View>
       {isUser && user && !user.emailConfirmed ? <EmailVerification email={user.email} /> : null}
       <StatusMessage
-        status={signOutEverywhere.error ? { tone: "error", text: signOutEverywhere.error.message || "Çıkış yapılamadı." } : null}
+        status={
+          signOutEverywhere.error
+            ? { tone: "error", text: signOutEverywhere.error.message || "Çıkış yapılamadı." }
+            : null
+        }
       />
-      <Button label={isUser ? "Çıkış yap" : "Giriş yap veya hesap oluştur"} variant="secondary" onPress={() => signOut.mutate()} loading={signOut.isPending} disabled={busy} />
+      <Button
+        label={isUser ? "Çıkış yap" : "Giriş yap veya hesap oluştur"}
+        variant="secondary"
+        onPress={() => signOut.mutate()}
+        loading={signOut.isPending}
+        disabled={busy}
+      />
       {isUser ? (
-        <Button label="Tüm cihazlardan çıkış yap" variant="danger" onPress={() => signOutEverywhere.mutate()} loading={signOutEverywhere.isPending} disabled={busy} />
+        <Button
+          label="Tüm cihazlardan çıkış yap"
+          variant="danger"
+          onPress={() => signOutEverywhere.mutate()}
+          loading={signOutEverywhere.isPending}
+          disabled={busy}
+        />
       ) : null}
     </Card>
   );

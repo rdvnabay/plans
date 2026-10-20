@@ -4,8 +4,16 @@ import { Pressable, Switch, Text, View } from "react-native";
 import { Chip } from "@/components/ui/Chip";
 import { ListRow } from "@/components/ui/ListRow";
 import { TimeStepper } from "@/components/ui/TimeStepper";
-import { leadLabel, useEnableNotifications, useNotificationPermission } from "@/features/notifications/notificationPermission";
-import { openExactAlarmSettings, openSystemSettings, supportsExactAlarmSetting } from "@/features/notifications/notifications";
+import {
+  leadLabel,
+  useEnableNotifications,
+  useNotificationPermission,
+} from "@/features/notifications/notificationPermission";
+import {
+  openExactAlarmSettings,
+  openSystemSettings,
+  supportsExactAlarmSetting,
+} from "@/features/notifications/notifications";
 import {
   PLAN_LEAD_OPTIONS,
   defaultNotificationPreferences,
@@ -72,12 +80,21 @@ export function NotificationSettings() {
             <Text style={styles.label}>Plan hatırlatması</Text>
             <View style={styles.chips}>
               {PLAN_LEAD_OPTIONS.map(option => (
-                <Chip key={option} label={leadLabel(option)} selected={preferences.planLead === option} onPress={() => set({ planLead: option })} />
+                <Chip
+                  key={option}
+                  label={leadLabel(option)}
+                  selected={preferences.planLead === option}
+                  onPress={() => set({ planLead: option })}
+                />
               ))}
             </View>
             <Text style={styles.caption}>Yalnız saatli planlar için; tamamladığın planlar hatırlatılmaz.</Text>
             {supportsExactAlarmSetting ? (
-              <Pressable accessibilityRole="button" onPress={() => void openExactAlarmSettings()} style={styles.exactLink}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void openExactAlarmSettings()}
+                style={styles.exactLink}
+              >
                 <Ionicons name="alarm-outline" size={18} color={mobileTheme.colors.primaryDeep} />
                 <Text style={styles.exactText}>Geç geliyorsa: Alarmlar ve hatırlatıcılar iznini aç</Text>
               </Pressable>
@@ -100,7 +117,11 @@ export function NotificationSettings() {
           />
           {preferences.evening.enabled ? (
             <View style={styles.row}>
-              <TimeStepper label="Saat" value={preferences.evening.minute} onChange={minute => set({ evening: { ...preferences.evening, minute } })} />
+              <TimeStepper
+                label="Saat"
+                value={preferences.evening.minute}
+                onChange={minute => set({ evening: { ...preferences.evening, minute } })}
+              />
             </View>
           ) : null}
 
@@ -120,8 +141,16 @@ export function NotificationSettings() {
           />
           {preferences.quiet.enabled ? (
             <View style={styles.row}>
-              <TimeStepper label="Başlangıç" value={preferences.quiet.start} onChange={start => set({ quiet: { ...preferences.quiet, start } })} />
-              <TimeStepper label="Bitiş" value={preferences.quiet.end} onChange={end => set({ quiet: { ...preferences.quiet, end } })} />
+              <TimeStepper
+                label="Başlangıç"
+                value={preferences.quiet.start}
+                onChange={start => set({ quiet: { ...preferences.quiet, start } })}
+              />
+              <TimeStepper
+                label="Bitiş"
+                value={preferences.quiet.end}
+                onChange={end => set({ quiet: { ...preferences.quiet, end } })}
+              />
             </View>
           ) : null}
         </>

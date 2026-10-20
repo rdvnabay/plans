@@ -28,7 +28,8 @@ const PREVIOUS = [
 
 function SetLogger() {
   const [sets, setSets] = useState<WorkSet[]>(PREVIOUS.map(item => ({ ...item, done: false })));
-  const update = (index: number, change: Partial<WorkSet>) => setSets(previous => previous.map((item, i) => (i === index ? { ...item, ...change } : item)));
+  const update = (index: number, change: Partial<WorkSet>) =>
+    setSets(previous => previous.map((item, i) => (i === index ? { ...item, ...change } : item)));
 
   return (
     <FeatureCard
@@ -54,10 +55,20 @@ function SetLogger() {
             <Text style={[styles.prev, styles.colPrev]}>
               {PREVIOUS[index].weight.toLocaleString("tr-TR")}×{PREVIOUS[index].reps}
             </Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Set ${index + 1} ağırlığı ${item.weight} kilo, artır`} onPress={() => update(index, { weight: item.weight + 2.5 })} style={styles.colValue}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Set ${index + 1} ağırlığı ${item.weight} kilo, artır`}
+              onPress={() => update(index, { weight: item.weight + 2.5 })}
+              style={styles.colValue}
+            >
               <Text style={styles.value}>{item.weight.toLocaleString("tr-TR")}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Set ${index + 1} tekrarı ${item.reps}, artır`} onPress={() => update(index, { reps: item.reps + 1 })} style={styles.colValue}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Set ${index + 1} tekrarı ${item.reps}, artır`}
+              onPress={() => update(index, { reps: item.reps + 1 })}
+              style={styles.colValue}
+            >
               <Text style={styles.value}>{item.reps}</Text>
             </Pressable>
             <Pressable
@@ -67,9 +78,15 @@ function SetLogger() {
               onPress={() => update(index, { done: !item.done })}
               style={styles.colCheck}
             >
-              <Ionicons name={item.done ? "checkmark-circle" : "ellipse-outline"} size={26} color={item.done ? mobileTheme.colors.success : mobileTheme.colors.textMuted} />
+              <Ionicons
+                name={item.done ? "checkmark-circle" : "ellipse-outline"}
+                size={26}
+                color={item.done ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+              />
             </Pressable>
-            {record ? <Ionicons name="trophy" size={16} color={mobileTheme.colors.accent} style={styles.record} /> : null}
+            {record ? (
+              <Ionicons name="trophy" size={16} color={mobileTheme.colors.accent} style={styles.record} />
+            ) : null}
           </View>
         );
       })}
@@ -99,16 +116,27 @@ function RestTimer() {
     >
       <View style={styles.chips}>
         {REST_OPTIONS.map(option => (
-          <Chip key={option} label={formatClock(option)} selected={duration === option} onPress={() => !running && setDuration(option)} />
+          <Chip
+            key={option}
+            label={formatClock(option)}
+            selected={duration === option}
+            onPress={() => !running && setDuration(option)}
+          />
         ))}
       </View>
       <View style={styles.restBox}>
         <View style={[styles.restFill, { width: `${ratio * 100}%` }]} />
-        <Text style={styles.restClock}>{left === null ? formatClock(duration) : left === 0 ? "Hazır!" : formatClock(left)}</Text>
+        <Text style={styles.restClock}>
+          {left === null ? formatClock(duration) : left === 0 ? "Hazır!" : formatClock(left)}
+        </Text>
       </View>
       <View style={styles.row}>
         <View style={styles.flex}>
-          <Button label={running ? "Atla" : "Dinlenmeyi başlat"} variant={running ? "secondary" : "primary"} onPress={() => setLeft(running ? null : duration)} />
+          <Button
+            label={running ? "Atla" : "Dinlenmeyi başlat"}
+            variant={running ? "secondary" : "primary"}
+            onPress={() => setLeft(running ? null : duration)}
+          />
         </View>
         {running ? (
           <View style={styles.flex}>
@@ -137,7 +165,9 @@ function BodyTrend() {
         <Text style={styles.trendValue}>{last.toLocaleString("tr-TR")} kg</Text>
         <View style={styles.delta}>
           <Ionicons name="trending-down" size={16} color={mobileTheme.colors.success} />
-          <Text style={styles.deltaText}>{(weights[0] - last).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} kg · 8 hafta</Text>
+          <Text style={styles.deltaText}>
+            {(weights[0] - last).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} kg · 8 hafta
+          </Text>
         </View>
       </View>
       <View style={styles.trend} accessible accessibilityLabel="Son 8 haftanın kilo grafiği, düşüş eğiliminde">
@@ -205,7 +235,12 @@ const styles = themedStyles(() => ({
   exercise: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   setHeader: { flexDirection: "row", alignItems: "center" },
   th: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  setRow: { flexDirection: "row", alignItems: "center", minHeight: mobileTheme.touchTarget.min, borderRadius: mobileTheme.radius.sm },
+  setRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: mobileTheme.touchTarget.min,
+    borderRadius: mobileTheme.radius.sm,
+  },
   setDone: { backgroundColor: mobileTheme.colors.surfaceRaised },
   colSet: { width: 40, textAlign: "center" },
   colPrev: { width: 64 },
@@ -215,18 +250,56 @@ const styles = themedStyles(() => ({
   prev: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   value: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   record: { position: "absolute", right: 52, top: 6 },
-  restBox: { height: 72, justifyContent: "center", overflow: "hidden", borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
+  restBox: {
+    height: 72,
+    justifyContent: "center",
+    overflow: "hidden",
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   restFill: { position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: mobileTheme.colors.primarySoft },
-  restClock: { fontSize: 34, lineHeight: 40, fontWeight: "800", textAlign: "center", fontVariant: ["tabular-nums"], color: mobileTheme.colors.text },
+  restClock: {
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: "800",
+    textAlign: "center",
+    fontVariant: ["tabular-nums"],
+    color: mobileTheme.colors.text,
+  },
   trendHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   trendValue: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
   delta: { flexDirection: "row", alignItems: "center", gap: 4 },
   deltaText: { ...mobileTheme.type.label, color: mobileTheme.colors.success },
-  trend: { flexDirection: "row", height: 84, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: mobileTheme.colors.border },
+  trend: {
+    flexDirection: "row",
+    height: 84,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: mobileTheme.colors.border,
+  },
   trendColumn: { flex: 1, alignItems: "center" },
-  trendDot: { position: "absolute", width: 10, height: 10, borderRadius: 5, backgroundColor: mobileTheme.colors.primary },
-  measure: { flex: 1, paddingVertical: 8, alignItems: "center", borderRadius: mobileTheme.radius.sm, backgroundColor: mobileTheme.colors.surfaceRaised },
+  trendDot: {
+    position: "absolute",
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  measure: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: "center",
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   measureText: { ...mobileTheme.type.caption, color: mobileTheme.colors.text },
-  tip: { flexDirection: "row", alignItems: "flex-start", gap: 8, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.accentSoft },
+  tip: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.accentSoft,
+  },
   tipText: { ...mobileTheme.type.label, flex: 1, color: mobileTheme.colors.text },
 }));

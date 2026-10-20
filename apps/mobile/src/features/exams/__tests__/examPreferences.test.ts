@@ -11,7 +11,11 @@ describe("parseExamPreferences", () => {
       JSON.stringify({
         exams: ["ayt", "ales", "tyt", "ayt"],
         active: "lgs",
-        goals: { tyt: { targetNet: 85, examDate: "2027-06-19" }, ales: { targetNet: 1 }, ayt: { targetNet: -3, examDate: "yarın" } },
+        goals: {
+          tyt: { targetNet: 85, examDate: "2027-06-19" },
+          ales: { targetNet: 1 },
+          ayt: { targetNet: -3, examDate: "yarın" },
+        },
       })
     );
     expect(parsed).toEqual({

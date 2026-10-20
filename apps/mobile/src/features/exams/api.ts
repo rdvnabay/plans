@@ -26,7 +26,10 @@ export function useExamCurriculum(type: ExamType) {
 }
 
 export function useExamSummary(type: ExamType) {
-  return useQuery({ queryKey: examKeys.summary(type), queryFn: async () => (await mobileApi.getExamSummary(type)).data });
+  return useQuery({
+    queryKey: examKeys.summary(type),
+    queryFn: async () => (await mobileApi.getExamSummary(type)).data,
+  });
 }
 
 export function useExamAnalytics(type: ExamType, period: StatsPeriod) {

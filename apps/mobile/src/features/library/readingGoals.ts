@@ -118,12 +118,15 @@ export function adjustmentHint(goals: ReadingGoals, pagesByDay: readonly number[
   switch (goals.approach) {
     case "tiered":
       if (counts.stretch >= 4) return "Üst hedefi sık aşıyorsun; standardı yükseltebilirsin.";
-      if (counts.met + counts.stretch <= 1 && counts.kept >= 3) return "Devamlılık sürüyor; standart zorsa okuma saatini değiştir.";
+      if (counts.met + counts.stretch <= 1 && counts.kept >= 3)
+        return "Devamlılık sürüyor; standart zorsa okuma saatini değiştir.";
       if (counts.readDays <= 2 && days >= 7) return "Günün sabit bir anında okumak minimumu kolaylaştırır.";
       return null;
     case "weekly":
-      if (counts.pages >= goals.weekly.pages * 1.5 && counts.readDays >= goals.weekly.days) return "Hedefi rahat aşıyorsun; yükseltebilirsin.";
-      if (counts.pages >= goals.weekly.pages && counts.readDays < goals.weekly.days) return "Okuma birkaç güne yığıldı; kısa okumalarla yay.";
+      if (counts.pages >= goals.weekly.pages * 1.5 && counts.readDays >= goals.weekly.days)
+        return "Hedefi rahat aşıyorsun; yükseltebilirsin.";
+      if (counts.pages >= goals.weekly.pages && counts.readDays < goals.weekly.days)
+        return "Okuma birkaç güne yığıldı; kısa okumalarla yay.";
       return null;
     default:
       return null;
@@ -152,7 +155,11 @@ export function parseReadingGoals(raw: unknown, legacyWeeklyPages?: unknown): Re
   const stretch = Math.max(standard, positiveInt(tiered.stretch, defaults.tiered.stretch));
 
   const legacy = positiveInt(legacyWeeklyPages, 0, WEEKLY_MAX);
-  const approach = goalApproaches.some(item => item.value === source.approach) ? (source.approach as GoalApproach) : legacy ? "weekly" : null;
+  const approach = goalApproaches.some(item => item.value === source.approach)
+    ? (source.approach as GoalApproach)
+    : legacy
+      ? "weekly"
+      : null;
 
   return {
     approach,

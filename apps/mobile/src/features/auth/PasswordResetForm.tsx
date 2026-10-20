@@ -34,12 +34,15 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
     mutationFn: () => auth.requestPasswordReset(normalizeEmail(email)),
     onSuccess: () => setCodeRequested(true),
   });
-  const reset = useMutation({ mutationFn: () => auth.resetPassword(normalizeEmail(email), normalizeCode(code), password) });
+  const reset = useMutation({
+    mutationFn: () => auth.resetPassword(normalizeEmail(email), normalizeCode(code), password),
+  });
   const busy = requestCode.isPending || reset.isPending;
 
   const emailError = submitted && !isValidEmail(email) ? "Geçerli bir e-posta adresi gir." : undefined;
   const codeError = submitted && codeRequested && !isValidCode(code) ? "E-postadaki 6 haneli kodu gir." : undefined;
-  const passwordError = submitted && codeRequested && !isStrongPassword(password) ? "Şifre aşağıdaki koşulları karşılamalı." : undefined;
+  const passwordError =
+    submitted && codeRequested && !isStrongPassword(password) ? "Şifre aşağıdaki koşulları karşılamalı." : undefined;
 
   const failure = reset.error ?? requestCode.error;
   const status: Status = failure
@@ -64,9 +67,13 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
   return (
     <Card>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>Şifreni sıfırla</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Şifreni sıfırla
+        </Text>
         <Text style={styles.caption}>
-          {codeRequested ? "E-postana gelen kodu ve yeni şifreni gir." : "Hesabının e-posta adresini yaz; sana bir doğrulama kodu gönderelim."}
+          {codeRequested
+            ? "E-postana gelen kodu ve yeni şifreni gir."
+            : "Hesabının e-posta adresini yaz; sana bir doğrulama kodu gönderelim."}
         </Text>
       </View>
       <StatusMessage status={status} />
@@ -115,8 +122,19 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
             editable={!busy}
           />
           <PasswordChecklist password={password} />
-          <Button label="Şifreyi değiştir ve giriş yap" onPress={submitReset} loading={reset.isPending} disabled={busy} />
-          <Button label="Kodu yeniden gönder" variant="secondary" onPress={sendCode} loading={requestCode.isPending} disabled={busy} />
+          <Button
+            label="Şifreyi değiştir ve giriş yap"
+            onPress={submitReset}
+            loading={reset.isPending}
+            disabled={busy}
+          />
+          <Button
+            label="Kodu yeniden gönder"
+            variant="secondary"
+            onPress={sendCode}
+            loading={requestCode.isPending}
+            disabled={busy}
+          />
         </>
       ) : (
         <Button label="Kod gönder" onPress={sendCode} loading={requestCode.isPending} disabled={busy} />

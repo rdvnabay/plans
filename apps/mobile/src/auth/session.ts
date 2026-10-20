@@ -128,13 +128,15 @@ export const authSession = {
   },
 
   signIn: (email: string, password: string) => exchange("/api/v1/auth/login", { email, password }, "Giriş yapılamadı."),
-  register: (email: string, password: string) => exchange("/api/v1/auth/register", { email, password }, "Hesap oluşturulamadı."),
+  register: (email: string, password: string) =>
+    exchange("/api/v1/auth/register", { email, password }, "Hesap oluşturulamadı."),
   signInWithGoogle: (idToken: string) => exchange("/api/v1/auth/google", { idToken }, "Google ile giriş yapılamadı."),
 
   /** Sıfırlama kodu ister. Sunucu, adres kayıtlı olsun olmasın aynı yanıtı verir. */
   async requestPasswordReset(email: string) {
     const response = await post("/api/v1/auth/forgot-password", { email });
-    if (!response.ok) throw new MobileApiError(await readProblemMessage(response, "Kod gönderilemedi. Tekrar dene."), response.status);
+    if (!response.ok)
+      throw new MobileApiError(await readProblemMessage(response, "Kod gönderilemedi. Tekrar dene."), response.status);
   },
 
   /** Kodla yeni şifre belirler; başarılıysa doğrudan oturum açar (diğer cihazlardaki oturumlar kapanır). */
@@ -159,7 +161,8 @@ export const authSession = {
   async signOutEverywhere() {
     const headers = await authSession.authorizationHeaders();
     const response = await post("/api/v1/auth/logout-all", {}, headers);
-    if (!response.ok && response.status !== 401) throw new MobileApiError(await readProblemMessage(response, "Çıkış yapılamadı."), response.status);
+    if (!response.ok && response.status !== 401)
+      throw new MobileApiError(await readProblemMessage(response, "Çıkış yapılamadı."), response.status);
     await clearLocal();
     setSnapshot({ status: "signedOut" });
   },

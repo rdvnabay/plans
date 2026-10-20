@@ -21,7 +21,14 @@ import { BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ProgressForm } from "@/features/library/ProgressForm";
-import { chartLines, dayLevel, defaultReadingGoals, describeDay, type DayLevel, type ReadingGoals } from "@/features/library/readingGoals";
+import {
+  chartLines,
+  dayLevel,
+  defaultReadingGoals,
+  describeDay,
+  type DayLevel,
+  type ReadingGoals,
+} from "@/features/library/readingGoals";
 import { levelVisual, ReadingGoalCard } from "@/features/library/ReadingGoalCard";
 import { describeWeekChange, rollingWeeks, weeklyReading } from "@/features/library/readingStats";
 import { dayKeyOf, formatDayTitle } from "@/features/modules/shared";
@@ -42,15 +49,27 @@ export function LibraryScreen() {
     <View style={styles.root}>
       <Screen>
         <View style={styles.header}>
-          <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+          <IconButton
+            icon="arrow-back"
+            label="Geri"
+            variant="plain"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          />
           <Text accessibilityRole="header" style={styles.title}>
             Kitaplar
           </Text>
-          <IconButton icon="search" label="Kitaplarda ara" variant="plain" onPress={() => router.push("/library-books?focus=search" as Href)} />
+          <IconButton
+            icon="search"
+            label="Kitaplarda ara"
+            variant="plain"
+            onPress={() => router.push("/library-books?focus=search" as Href)}
+          />
           <IconButton icon="add" label="Kitap ekle" variant="filled" onPress={() => setAdding(true)} />
         </View>
         <QueryState query={summary} loadingText="Kitapların yükleniyor…">
-          {data => <Library data={data} onUpdate={setProgressBook} onAdd={() => setAdding(true)} showToast={setToast} />}
+          {data => (
+            <Library data={data} onUpdate={setProgressBook} onAdd={() => setAdding(true)} showToast={setToast} />
+          )}
         </QueryState>
       </Screen>
 
@@ -115,9 +134,21 @@ function Library({ data, onUpdate, onAdd, showToast }: LibraryProps) {
         weeks={rollingWeeks(data.books, todayKey, 4)}
         onChange={(next, onSaved) => updatePreferences.mutate({ readingGoals: next }, { onSuccess: onSaved })}
       />
-      <DayCard books={data.books} dateKey={selectedDay} todayKey={todayKey} goals={goals} onShowToday={() => setSelectedDay(todayKey)} />
+      <DayCard
+        books={data.books}
+        dateKey={selectedDay}
+        todayKey={todayKey}
+        goals={goals}
+        onShowToday={() => setSelectedDay(todayKey)}
+      />
       <BooksSection books={data.books} onUpdate={onUpdate} showToast={showToast} />
-      <WeekChart books={data.books} todayKey={todayKey} goals={goals} selected={selectedDay} onSelect={setSelectedDay} />
+      <WeekChart
+        books={data.books}
+        todayKey={todayKey}
+        goals={goals}
+        selected={selectedDay}
+        onSelect={setSelectedDay}
+      />
     </>
   );
 }
@@ -127,14 +158,21 @@ const READING_PREVIEW = 3;
 const LIST_PREVIEW = 5;
 
 /** "Tümü" listesinde önce okunanlar, sonra ara verilenler, okunacaklar ve bitenler. */
-const statusOrder: Record<number, number> = { [BOOK_STATUS.reading]: 0, [BOOK_STATUS.paused]: 1, [BOOK_STATUS.planned]: 2, [BOOK_STATUS.done]: 3 };
+const statusOrder: Record<number, number> = {
+  [BOOK_STATUS.reading]: 0,
+  [BOOK_STATUS.paused]: 1,
+  [BOOK_STATUS.planned]: 2,
+  [BOOK_STATUS.done]: 3,
+};
 
 /** Önizlemede en anlamlı kitaplar önde: okunacaklarda ada göre, diğerlerinde son okunan. */
 function sortBooks(books: readonly BookDetailDto[], filter: BookFilter): BookDetailDto[] {
   const byTitle = (a: BookDetailDto, b: BookDetailDto) => a.title.localeCompare(b.title, "tr-TR");
-  const byRecent = (a: BookDetailDto, b: BookDetailDto) => (b.lastReadAt ?? "").localeCompare(a.lastReadAt ?? "") || byTitle(a, b);
+  const byRecent = (a: BookDetailDto, b: BookDetailDto) =>
+    (b.lastReadAt ?? "").localeCompare(a.lastReadAt ?? "") || byTitle(a, b);
   if (filter === "planned") return [...books].sort(byTitle);
-  if (filter === "all") return [...books].sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || byRecent(a, b));
+  if (filter === "all")
+    return [...books].sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || byRecent(a, b));
   return [...books].sort(byRecent);
 }
 
@@ -143,14 +181,27 @@ function sortBooks(books: readonly BookDetailDto[], filter: BookFilter): BookDet
  * kaydırma yok; her filtrede kitap sayısı yazar ve boş filtreler gizlenir. Okunanlar ilerleme kartıyla,
  * diğerleri tek eylemli satırla gösterilir.
  */
-function BooksSection({ books, onUpdate, showToast }: { books: BookDetailDto[]; onUpdate: LibraryProps["onUpdate"]; showToast: LibraryProps["showToast"] }) {
+function BooksSection({
+  books,
+  onUpdate,
+  showToast,
+}: {
+  books: BookDetailDto[];
+  onUpdate: LibraryProps["onUpdate"];
+  showToast: LibraryProps["showToast"];
+}) {
   const changeStatus = useChangeBookStatus();
-  const counts = bookFilters.map(item => ({ ...item, count: item.status === undefined ? books.length : books.filter(book => book.status === item.status).length }));
+  const counts = bookFilters.map(item => ({
+    ...item,
+    count: item.status === undefined ? books.length : books.filter(book => book.status === item.status).length,
+  }));
   const available = counts.filter(item => item.value === "all" || item.count > 0);
   const [selected, setSelected] = useState<BookFilter | null>(null);
   const [expanded, setExpanded] = useState(false);
   // Varsayılan: okunan kitap varsa "Okunuyor", yoksa "Tümü". Seçili filtre boşalırsa (ör. son kitap bitti) "Tümü"ne düşer.
-  const filter = available.find(item => item.value === selected)?.value ?? (available.some(item => item.value === "reading") ? "reading" : "all");
+  const filter =
+    available.find(item => item.value === selected)?.value ??
+    (available.some(item => item.value === "reading") ? "reading" : "all");
   const status = bookFilters.find(item => item.value === filter)?.status;
   const list = sortBooks(status === undefined ? books : books.filter(book => book.status === status), filter);
   const isReading = filter === "reading";
@@ -190,7 +241,14 @@ function BooksSection({ books, onUpdate, showToast }: { books: BookDetailDto[]; 
       ) : (
         <Card style={styles.listCard}>
           {visible.map(book => (
-            <BookRow key={book.id} book={book} onStart={start} onUpdate={onUpdate} busy={changeStatus.isPending} showStatus={filter === "all"} />
+            <BookRow
+              key={book.id}
+              book={book}
+              onStart={start}
+              onUpdate={onUpdate}
+              busy={changeStatus.isPending}
+              showStatus={filter === "all"}
+            />
           ))}
         </Card>
       )}
@@ -202,8 +260,18 @@ function BooksSection({ books, onUpdate, showToast }: { books: BookDetailDto[]; 
           onPress={() => (isReading ? setExpanded(value => !value) : router.push(allBooksHref))}
           style={({ pressed }) => [styles.more, pressed && styles.pressed]}
         >
-          <Text style={styles.moreText}>{isReading ? (expanded ? "Daha az göster" : `${hidden} kitap daha göster`) : `${hidden} kitap daha · Tümünü gör`}</Text>
-          <Ionicons name={isReading ? (expanded ? "chevron-up" : "chevron-down") : "chevron-forward"} size={18} color={mobileTheme.colors.primaryDeep} />
+          <Text style={styles.moreText}>
+            {isReading
+              ? expanded
+                ? "Daha az göster"
+                : `${hidden} kitap daha göster`
+              : `${hidden} kitap daha · Tümünü gör`}
+          </Text>
+          <Ionicons
+            name={isReading ? (expanded ? "chevron-up" : "chevron-down") : "chevron-forward"}
+            size={18}
+            color={mobileTheme.colors.primaryDeep}
+          />
         </Pressable>
       ) : null}
     </View>
@@ -251,7 +319,14 @@ function ReadingCard({ book, onUpdate }: { book: BookDetailDto; onUpdate: (book:
   );
 }
 
-type DayBook = { bookId: string; title: string; pages: number; minutes: number; startPage: number | null; endPage: number | null };
+type DayBook = {
+  bookId: string;
+  title: string;
+  pages: number;
+  minutes: number;
+  startPage: number | null;
+  endPage: number | null;
+};
 
 /** Bir gündeki okumaları kitap başına toplar (aynı gün iki kez okunan kitap tek satır). */
 export function booksReadOn(dateKey: string, books: readonly BookDetailDto[]): DayBook[] {
@@ -301,7 +376,8 @@ type WeekChartProps = {
 };
 
 /** Hedef düzeyine göre sütun rengi: hedef ve üstü yeşil, kademeli yaklaşımda yalnız minimum vurgu rengi. */
-const barStyle = (level: DayLevel | null) => (level === "met" || level === "stretch" ? styles.weekFillReached : level === "kept" ? styles.weekFillKept : null);
+const barStyle = (level: DayLevel | null) =>
+  level === "met" || level === "stretch" ? styles.weekFillReached : level === "kept" ? styles.weekFillKept : null;
 
 /** Son 7 günün sayfa sütunları; bir güne dokununca o günün ayrıntısı hedef kartının altındaki gün kartında açılır. */
 function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProps) {
@@ -322,7 +398,11 @@ function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProp
         <Text style={styles.headValue}>{week.pages} sayfa</Text>
       </View>
       <Text style={styles.secondary}>
-        {week.days === 0 ? "Bu hafta henüz okuma yok." : week.days === 7 ? "Her gün okudun." : `7 günün ${week.days}'inde okudun.`}
+        {week.days === 0
+          ? "Bu hafta henüz okuma yok."
+          : week.days === 7
+            ? "Her gün okudun."
+            : `7 günün ${week.days}'inde okudun.`}
         {change ? ` ${change}` : ""}
       </Text>
       {/* Sütunlar ince ve aralıklı: tam genişlikte dolgular yan yana gelince yatay bir şerit gibi okunuyordu. */}
@@ -340,7 +420,11 @@ function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProp
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${formatDayTitle(key)}: ${pages} sayfa${level ? `, ${describeDay(goals, pages).toLocaleLowerCase("tr-TR")}` : ""}`}
                 onPress={() => onSelect(key)}
-                style={({ pressed }) => [styles.weekDay, isSelected && styles.weekDaySelected, pressed && styles.pressed]}
+                style={({ pressed }) => [
+                  styles.weekDay,
+                  isSelected && styles.weekDaySelected,
+                  pressed && styles.pressed,
+                ]}
               >
                 <View style={styles.weekValueRow}>
                   {reached ? <Ionicons name="checkmark" size={12} color={mobileTheme.colors.success} /> : null}
@@ -348,11 +432,19 @@ function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProp
                 </View>
                 <View style={styles.weekTrack}>
                   {/* Okuma olmayan gün boş bırakılmaz; tabanda kısa gri bir iz gösterilir. */}
-                  <View style={pages ? [styles.weekBar, barStyle(level), { height: `${(pages / maximum) * 100}%` }] : styles.weekBarEmpty} />
+                  <View
+                    style={
+                      pages
+                        ? [styles.weekBar, barStyle(level), { height: `${(pages / maximum) * 100}%` }]
+                        : styles.weekBarEmpty
+                    }
+                  />
                 </View>
                 {/* Seçili gün kalın kenarlık yerine takvimlerdeki gibi dolgulu gün etiketiyle belirtilir. */}
                 <View style={[styles.weekLabelPill, isSelected && styles.weekLabelPillSelected]}>
-                  <Text style={[styles.weekLabel, isSelected && styles.weekLabelSelected]}>{fromDateKey(key).toLocaleDateString("tr-TR", { weekday: "short" })}</Text>
+                  <Text style={[styles.weekLabel, isSelected && styles.weekLabelSelected]}>
+                    {fromDateKey(key).toLocaleDateString("tr-TR", { weekday: "short" })}
+                  </Text>
                 </View>
               </Pressable>
             );
@@ -361,7 +453,14 @@ function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProp
         {/* Taban ve hedef çizgileri tüm grafiği tek parça keser; hedef çizgileri gri ve kesikli. */}
         <View pointerEvents="none" style={[styles.baseline, { top: CHART_TOP + CHART_HEIGHT }]} />
         {lines.map(line => (
-          <DashedLine key={line.label} count={48} style={[styles.targetLine, { top: CHART_TOP + CHART_HEIGHT * (1 - Math.min(0.96, line.value / maximum)) - 1 }]} />
+          <DashedLine
+            key={line.label}
+            count={48}
+            style={[
+              styles.targetLine,
+              { top: CHART_TOP + CHART_HEIGHT * (1 - Math.min(0.96, line.value / maximum)) - 1 },
+            ]}
+          />
         ))}
       </View>
       {goals.approach ? (
@@ -435,7 +534,9 @@ function DayCard({ books, dateKey, todayKey, goals, onShowToday }: DayCardProps)
                   {item.title}
                 </Text>
                 <Text style={styles.muted}>
-                  {item.startPage !== null && item.endPage !== null ? `s. ${item.startPage}–${item.endPage}` : "Sayfa aralığı yok"}
+                  {item.startPage !== null && item.endPage !== null
+                    ? `s. ${item.startPage}–${item.endPage}`
+                    : "Sayfa aralığı yok"}
                   {item.minutes ? ` · ${formatDuration(item.minutes)}` : ""}
                 </Text>
               </View>
@@ -444,10 +545,18 @@ function DayCard({ books, dateKey, todayKey, goals, onShowToday }: DayCardProps)
           ))}
         </View>
       ) : (
-        <Text style={styles.muted}>{isToday ? "Bugün henüz okuma kaydın yok. Okuduğun kitaba dokunup kaldığın sayfayı gir." : "Bu gün okuma kaydı yok."}</Text>
+        <Text style={styles.muted}>
+          {isToday
+            ? "Bugün henüz okuma kaydın yok. Okuduğun kitaba dokunup kaldığın sayfayı gir."
+            : "Bu gün okuma kaydı yok."}
+        </Text>
       )}
       {isToday ? null : (
-        <Pressable accessibilityRole="button" onPress={onShowToday} style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onShowToday}
+          style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}
+        >
           <Ionicons name="today-outline" size={16} color={mobileTheme.colors.primaryDeep} />
           <Text style={styles.goalLinkText}>Bugüne dön</Text>
         </Pressable>
@@ -480,7 +589,13 @@ const styles = themedStyles(() => ({
   author: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, marginTop: -2 },
   progressLine: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2 },
   progressBar: { flex: 1 },
-  percent: { ...mobileTheme.type.label, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"], minWidth: 36, textAlign: "right" },
+  percent: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+    minWidth: 36,
+    textAlign: "right",
+  },
   update: {
     width: mobileTheme.touchTarget.min,
     height: mobileTheme.touchTarget.min,
@@ -496,16 +611,47 @@ const styles = themedStyles(() => ({
   goalLinkText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
   goalRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   shelfCopy: { flex: 1, gap: 2 },
-  more: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  more: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
   moreText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  textAction: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginBottom: -8 },
+  textAction: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
+    marginBottom: -8,
+  },
   chart: { position: "relative", marginTop: 4 },
   week: { flexDirection: "row", gap: 4 },
-  weekDay: { flex: 1, alignItems: "center", gap: 6, paddingTop: 6, paddingBottom: 6, borderRadius: mobileTheme.radius.md },
+  weekDay: {
+    flex: 1,
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 6,
+    paddingBottom: 6,
+    borderRadius: mobileTheme.radius.md,
+  },
   weekDaySelected: { backgroundColor: mobileTheme.colors.surfaceRaised },
-  weekValue: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"], minHeight: 16 },
+  weekValue: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+    minHeight: 16,
+  },
   weekTrack: { width: "100%", height: CHART_HEIGHT, alignItems: "center", justifyContent: "flex-end" },
-  weekBar: { width: "50%", maxWidth: 22, borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: mobileTheme.colors.primary },
+  weekBar: {
+    width: "50%",
+    maxWidth: 22,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    backgroundColor: mobileTheme.colors.primary,
+  },
   weekBarEmpty: { width: "50%", maxWidth: 22, height: 3, borderRadius: 2, backgroundColor: mobileTheme.colors.border },
   baseline: { position: "absolute", left: 0, right: 0, height: 1, backgroundColor: mobileTheme.colors.border },
   weekFillReached: { backgroundColor: mobileTheme.colors.success },

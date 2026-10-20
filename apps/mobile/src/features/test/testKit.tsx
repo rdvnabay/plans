@@ -55,7 +55,13 @@ export function PreviewLabel({ children }: { children: string }) {
 const styles = themedStyles(() => ({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   label: { ...mobileTheme.type.label, width: 92, color: mobileTheme.colors.text },
-  track: { flex: 1, height: 10, overflow: "hidden", borderRadius: 5, backgroundColor: mobileTheme.colors.surfaceRaised },
+  track: {
+    flex: 1,
+    height: 10,
+    overflow: "hidden",
+    borderRadius: 5,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   fill: { height: "100%", borderRadius: 5 },
   value: { ...mobileTheme.type.caption, minWidth: 48, textAlign: "right", color: mobileTheme.colors.textSecondary },
   previewLabel: { ...mobileTheme.type.caption, letterSpacing: 0.8, color: mobileTheme.colors.textMuted },

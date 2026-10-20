@@ -14,7 +14,9 @@ jest.mock("@/api/client", () => ({
 }));
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -83,7 +85,12 @@ describe("ProgressForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "30 dk" }));
     await fireEvent.press(screen.getByRole("button", { name: "Kaydet" }));
 
-    await waitFor(() => expect(mobileApi.recordReadingSession).toHaveBeenLastCalledWith("b1", expect.objectContaining({ durationMinutes: 30 })));
+    await waitFor(() =>
+      expect(mobileApi.recordReadingSession).toHaveBeenLastCalledWith(
+        "b1",
+        expect.objectContaining({ durationMinutes: 30 })
+      )
+    );
     const payload = (mobileApi.recordReadingSession as jest.Mock).mock.calls.at(-1)![1] as { sessionDate: string };
     expect(new Date(payload.sessionDate).getDate()).toBe(new Date(Date.now() - 86_400_000).getDate());
   });
@@ -99,10 +106,23 @@ describe("booksReadOn", () => {
   it("bir günün okumalarını kitap başına toplar", () => {
     const at = (hour: number) => new Date(2026, 9, 17, hour).toISOString();
     const session = (id: string, createdAt: string, startPage: number, endPage: number) => ({
-      id, createdAt, durationMinutes: 10, startPage, endPage, pagesRead: endPage - startPage, readingCycleNumber: 1, notes: null,
+      id,
+      createdAt,
+      durationMinutes: 10,
+      startPage,
+      endPage,
+      pagesRead: endPage - startPage,
+      readingCycleNumber: 1,
+      notes: null,
     });
     const books = [
-      book({ readingSessions: [session("s1", at(9), 40, 55), session("s2", at(21), 55, 70), session("s3", new Date(2026, 9, 16, 9).toISOString(), 20, 40)] }),
+      book({
+        readingSessions: [
+          session("s1", at(9), 40, 55),
+          session("s2", at(21), 55, 70),
+          session("s3", new Date(2026, 9, 16, 9).toISOString(), 20, 40),
+        ],
+      }),
       book({ id: "b2", title: "Tutunamayanlar", readingSessions: [] }),
     ];
     expect(booksReadOn("2026-10-17", books)).toEqual([
@@ -116,8 +136,26 @@ describe("estimateFinish", () => {
   it("son 14 günün takvim günlerine göre hız ve kalan gün", () => {
     const now = new Date(2026, 9, 17, 20);
     const sessions = [
-      { id: "s1", createdAt: new Date(2026, 9, 13, 20).toISOString(), durationMinutes: 0, startPage: 0, endPage: 20, pagesRead: 20, readingCycleNumber: 1, notes: null },
-      { id: "s2", createdAt: new Date(2026, 9, 16, 20).toISOString(), durationMinutes: 0, startPage: 20, endPage: 40, pagesRead: 20, readingCycleNumber: 1, notes: null },
+      {
+        id: "s1",
+        createdAt: new Date(2026, 9, 13, 20).toISOString(),
+        durationMinutes: 0,
+        startPage: 0,
+        endPage: 20,
+        pagesRead: 20,
+        readingCycleNumber: 1,
+        notes: null,
+      },
+      {
+        id: "s2",
+        createdAt: new Date(2026, 9, 16, 20).toISOString(),
+        durationMinutes: 0,
+        startPage: 20,
+        endPage: 40,
+        pagesRead: 20,
+        readingCycleNumber: 1,
+        notes: null,
+      },
     ];
     expect(estimateFinish(book({ readingSessions: sessions }), now)).toEqual({ pagesPerDay: 10, daysLeft: 12 });
     expect(estimateFinish(book(), now)).toBeNull();

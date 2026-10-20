@@ -20,7 +20,16 @@ type DayRitualCardProps = {
 };
 
 /** Bugün'ün gün ritüelleri: sabah "Güne başla", akşam "Günü kapat", kapandıysa özet. */
-export function DayRitualCard({ rituals, sleep, nowMinutes, hasProgress, startSkipped, onStart, onSkipStart, onCloseDay }: DayRitualCardProps) {
+export function DayRitualCard({
+  rituals,
+  sleep,
+  nowMinutes,
+  hasProgress,
+  startSkipped,
+  onStart,
+  onSkipStart,
+  onCloseDay,
+}: DayRitualCardProps) {
   if (rituals?.closedAt) {
     const mood = moodLabel(rituals.mood);
     return (
@@ -76,7 +85,13 @@ export function DayRitualCard({ rituals, sleep, nowMinutes, hasProgress, startSk
 
 function TextAction({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}
+    >
       <Text style={styles.textActionLabel}>{label}</Text>
     </Pressable>
   );

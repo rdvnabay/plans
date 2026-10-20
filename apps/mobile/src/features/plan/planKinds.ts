@@ -1,5 +1,11 @@
 import type { Ionicons } from "@expo/vector-icons";
-import { getBlockMinutes, type PlanBlock, type PlanLink, type PlanTarget, type PlanTargetUnit } from "@personalhub/shared";
+import {
+  getBlockMinutes,
+  type PlanBlock,
+  type PlanLink,
+  type PlanTarget,
+  type PlanTargetUnit,
+} from "@personalhub/shared";
 import type { ModuleKey } from "@/features/modules/moduleCatalog";
 
 /** Plan türü: genel bir iş ya da bir alana bağlı çalışma. */

@@ -12,7 +12,10 @@ export const languageKeys = {
 };
 
 export function useLanguageProfiles() {
-  return useQuery({ queryKey: languageKeys.profiles, queryFn: async () => (await mobileApi.getLanguageProfiles()).data });
+  return useQuery({
+    queryKey: languageKeys.profiles,
+    queryFn: async () => (await mobileApi.getLanguageProfiles()).data,
+  });
 }
 
 /** Seçili dilin beceri pratikleri (okuma, yazma, dinleme, konuşma); yeni kayıt başta. */
@@ -40,7 +43,8 @@ export function useCreateLanguageProfile() {
 export function useUpdateLanguageLevel() {
   const refresh = useRefreshAfterSave();
   return useMutation({
-    mutationFn: ({ languageCode, level }: { languageCode: string; level: string }) => mobileApi.updateLanguageLevel(languageCode, level),
+    mutationFn: ({ languageCode, level }: { languageCode: string; level: string }) =>
+      mobileApi.updateLanguageLevel(languageCode, level),
     onSuccess: () => refresh([languageKeys.all]),
   });
 }

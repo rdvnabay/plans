@@ -92,7 +92,13 @@ export function WeeklyGoalDesign() {
           })}
         </View>
         <Text style={styles.chartNote}>
-          {selectedDay.label} · {selectedDay.pages === null ? "henüz gelmedi" : selectedDay.pages === 0 ? "okuma yok" : `${selectedDay.pages} sayfa`} · çizgi günlük pay ({share})
+          {selectedDay.label} ·{" "}
+          {selectedDay.pages === null
+            ? "henüz gelmedi"
+            : selectedDay.pages === 0
+              ? "okuma yok"
+              : `${selectedDay.pages} sayfa`}{" "}
+          · çizgi günlük pay ({share})
         </Text>
       </Card>
 
@@ -127,7 +133,14 @@ const styles = themedStyles(() => ({
   dayPill: { flex: 1, borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised },
   dayPillDone: { backgroundColor: mobileTheme.colors.primary },
   chart: { flexDirection: "row", alignItems: "flex-end", paddingTop: 8 },
-  goalLine: { position: "absolute", left: 0, right: 0, height: 1, backgroundColor: mobileTheme.colors.textMuted, opacity: 0.5 },
+  goalLine: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: mobileTheme.colors.textMuted,
+    opacity: 0.5,
+  },
   column: { flex: 1, alignItems: "center", gap: 8, minHeight: mobileTheme.touchTarget.min },
   barArea: { height: CHART_HEIGHT, justifyContent: "flex-end" },
   bar: { width: 22, borderRadius: 8, backgroundColor: mobileTheme.colors.primary, opacity: 0.55 },

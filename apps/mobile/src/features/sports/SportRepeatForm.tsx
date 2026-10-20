@@ -81,7 +81,13 @@ export function SportRepeatForm({ session, onSaved }: SportRepeatFormProps) {
       </View>
 
       <View style={styles.pills}>
-        <PropertyPill icon="time-outline" label="Eklenecek süre" value={`+ ${formatDuration(minutes)}`} expanded={expanded === "duration"} onPress={() => toggle("duration")} />
+        <PropertyPill
+          icon="time-outline"
+          label="Eklenecek süre"
+          value={`+ ${formatDuration(minutes)}`}
+          expanded={expanded === "duration"}
+          onPress={() => toggle("duration")}
+        />
         {hasDistance ? (
           <PropertyPill
             icon="navigate-outline"
@@ -92,7 +98,14 @@ export function SportRepeatForm({ session, onSaved }: SportRepeatFormProps) {
             onPress={() => toggle("distance")}
           />
         ) : null}
-        <PropertyPill icon="create-outline" label="Not" value={note.trim() || "Not ekle"} expanded={expanded === "note"} empty={!note.trim()} onPress={() => toggle("note")} />
+        <PropertyPill
+          icon="create-outline"
+          label="Not"
+          value={note.trim() || "Not ekle"}
+          expanded={expanded === "note"}
+          empty={!note.trim()}
+          onPress={() => toggle("note")}
+        />
       </View>
 
       {expanded === "duration" ? (
@@ -139,8 +152,20 @@ export function SportRepeatForm({ session, onSaved }: SportRepeatFormProps) {
         accessibilityLabel={`${branch}: mevcut ${formatAmount(session.durationMinutes, currentDistance)}, eklenen ${formatAmount(addedMinutes, addedDistance)}, yeni toplam ${formatAmount(totalMinutes, totalDistance)}`}
       >
         <Text style={styles.totalsTitle}>Bugünkü toplam</Text>
-        <TotalsRow icon="time-outline" current={formatDuration(session.durationMinutes)} added={formatDuration(addedMinutes)} total={formatDuration(totalMinutes)} />
-        {addedDistance > 0 ? <TotalsRow icon="navigate-outline" current={formatKm(currentDistance)} added={formatKm(addedDistance)} total={formatKm(totalDistance)} /> : null}
+        <TotalsRow
+          icon="time-outline"
+          current={formatDuration(session.durationMinutes)}
+          added={formatDuration(addedMinutes)}
+          total={formatDuration(totalMinutes)}
+        />
+        {addedDistance > 0 ? (
+          <TotalsRow
+            icon="navigate-outline"
+            current={formatKm(currentDistance)}
+            added={formatKm(addedDistance)}
+            total={formatKm(totalDistance)}
+          />
+        ) : null}
         {totalPace ? <Text style={styles.pace}>Ortalama {totalPace}</Text> : null}
       </View>
       <StatusMessage status={status} />
@@ -154,7 +179,17 @@ function formatAmount(minutes: number, distanceKm: number): string {
 }
 
 /** Tek satırlık denklem: "30 dk + 5 dk" solda, "35 dk" sağda kalın. */
-function TotalsRow({ icon, current, added, total }: { icon: keyof typeof Ionicons.glyphMap; current: string; added: string; total: string }) {
+function TotalsRow({
+  icon,
+  current,
+  added,
+  total,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  current: string;
+  added: string;
+  total: string;
+}) {
   return (
     <View style={styles.totalsRow}>
       <Ionicons name={icon} size={18} color={mobileTheme.colors.textSecondary} />
@@ -190,10 +225,20 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.text,
     ...mobileTheme.type.body,
   },
-  totals: { gap: 6, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
+  totals: {
+    gap: 6,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   totalsTitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   totalsRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  totalsLabel: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
+  totalsLabel: {
+    flex: 1,
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
   totalsStrong: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   pace: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
 }));

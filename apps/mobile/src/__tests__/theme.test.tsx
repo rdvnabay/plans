@@ -25,8 +25,14 @@ describe("themedStyles", () => {
 
 describe("parseThemePreferences", () => {
   it("geçersiz değerlerde Kil + Sistem'e döner", () => {
-    expect(parseThemePreferences(JSON.stringify({ themeId: "sage", mode: "dark" }))).toEqual({ themeId: "sage", mode: "dark" });
-    expect(parseThemePreferences(JSON.stringify({ themeId: "neon", mode: "dim" }))).toEqual({ themeId: "clay", mode: "system" });
+    expect(parseThemePreferences(JSON.stringify({ themeId: "sage", mode: "dark" }))).toEqual({
+      themeId: "sage",
+      mode: "dark",
+    });
+    expect(parseThemePreferences(JSON.stringify({ themeId: "neon", mode: "dim" }))).toEqual({
+      themeId: "clay",
+      mode: "system",
+    });
     expect(parseThemePreferences("{bozuk")).toEqual({ themeId: "clay", mode: "system" });
   });
 });
@@ -52,7 +58,12 @@ describe("ThemePicker", () => {
 
     expect(screen.getByText("sage-dark")).toBeOnTheScreen();
     expect(mobileTheme.colors.background).toBe(nativeThemes.sage.dark.background);
-    await waitFor(async () => expect(JSON.parse((await AsyncStorage.getItem("personalhub.mobile.theme.v1")) ?? "{}")).toEqual({ themeId: "sage", mode: "dark" }));
+    await waitFor(async () =>
+      expect(JSON.parse((await AsyncStorage.getItem("personalhub.mobile.theme.v1")) ?? "{}")).toEqual({
+        themeId: "sage",
+        mode: "dark",
+      })
+    );
   });
 
   it("kayıtlı tercihle açılır", async () => {

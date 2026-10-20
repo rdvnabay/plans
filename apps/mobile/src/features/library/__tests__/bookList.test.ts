@@ -1,7 +1,13 @@
 import type { BookDetailDto } from "@personalhub/api-client";
 import { describeResults, filterBooks, indexBooks } from "@/features/library/bookList";
 
-const book = (id: string, title: string, author: string, status: number, lastReadAt: string | null = null): BookDetailDto => ({
+const book = (
+  id: string,
+  title: string,
+  author: string,
+  status: number,
+  lastReadAt: string | null = null
+): BookDetailDto => ({
   id,
   title,
   author,
@@ -31,12 +37,18 @@ const index = indexBooks([
 
 describe("filterBooks", () => {
   it("Türkçe karakter yazmadan ad ve yazarda arar", () => {
-    expect(filterBooks(index, { query: "sabahattin", filter: "all", sort: "title" }).map(item => item.id)).toEqual(["3", "1"]);
+    expect(filterBooks(index, { query: "sabahattin", filter: "all", sort: "title" }).map(item => item.id)).toEqual([
+      "3",
+      "1",
+    ]);
     expect(filterBooks(index, { query: "calikusu", filter: "all", sort: "title" }).map(item => item.id)).toEqual(["4"]);
   });
 
   it("rafa göre süzer", () => {
-    expect(filterBooks(index, { query: "", filter: "planned", sort: "title" }).map(item => item.id)).toEqual(["4", "3"]);
+    expect(filterBooks(index, { query: "", filter: "planned", sort: "title" }).map(item => item.id)).toEqual([
+      "4",
+      "3",
+    ]);
   });
 
   it("Türkçe alfabe sırası ve son okunan sıralaması", () => {
@@ -46,7 +58,11 @@ describe("filterBooks", () => {
       "Kürk Mantolu Madonna",
       "Tutunamayanlar",
     ]);
-    expect(filterBooks(index, { query: "", filter: "all", sort: "recent" }).map(item => item.id).slice(0, 2)).toEqual(["2", "1"]);
+    expect(
+      filterBooks(index, { query: "", filter: "all", sort: "recent" })
+        .map(item => item.id)
+        .slice(0, 2)
+    ).toEqual(["2", "1"]);
   });
 });
 

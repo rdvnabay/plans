@@ -58,7 +58,6 @@ describe("FocusCard odak sayacı", () => {
 });
 
 describe("FocusCard", () => {
-
   it("sıradaki bloğa kalan süreyi gösterir", async () => {
     await render(<FocusCard next={block} nowMinutes={8 * 60} hasBlocks {...handlers()} />);
 

@@ -8,7 +8,9 @@ import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
 jest.mock("@/api/client", () => ({
   MobileApiError: class MobileApiError extends Error {},
   mobileApi: {
-    updateSportSession: jest.fn(async (id: string, payload: Record<string, unknown>) => ({ data: { id, ...payload, createdAt: "" } })),
+    updateSportSession: jest.fn(async (id: string, payload: Record<string, unknown>) => ({
+      data: { id, ...payload, createdAt: "" },
+    })),
     recordSportSession: jest.fn(),
   },
 }));
@@ -25,7 +27,9 @@ const morningRun: SportSessionDto = {
 };
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 

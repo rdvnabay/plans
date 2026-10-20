@@ -57,7 +57,8 @@ export const levelVisual: Record<DayLevel, { icon: keyof typeof Ionicons.glyphMa
 };
 
 /** İlerleme dolgusunun rengi: hedef ve üstü yeşil, yalnız minimum vurgu rengi, altı ana renk. */
-const fillStyle = (level: DayLevel) => (level === "met" || level === "stretch" ? styles.fillReached : level === "kept" ? styles.fillKept : null);
+const fillStyle = (level: DayLevel) =>
+  level === "met" || level === "stretch" ? styles.fillReached : level === "kept" ? styles.fillKept : null;
 
 type ReadingGoalCardProps = {
   goals: ReadingGoals;
@@ -79,7 +80,13 @@ export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: Reading
 
   const sheet = (
     <Sheet visible={editing !== null} title="Okuma hedefi" onClose={() => setEditing(null)}>
-      {editing ? <ReadingGoalForm goals={goals} initialApproach={editing} onSave={next => onChange(next, () => setEditing(null))} /> : null}
+      {editing ? (
+        <ReadingGoalForm
+          goals={goals}
+          initialApproach={editing}
+          onSave={next => onChange(next, () => setEditing(null))}
+        />
+      ) : null}
     </Sheet>
   );
 
@@ -141,7 +148,19 @@ export function ReadingGoalCard({ goals, recentPages, weeks, onChange }: Reading
 }
 
 /** Büyük değer ve yanında küçük referans (ör. "12 / 10 sayfa"), altında ikonlu tek satır durum. */
-function Hero({ value, of, status, level, label }: { value: number; of: string; status: string; level: DayLevel; label: string }) {
+function Hero({
+  value,
+  of,
+  status,
+  level,
+  label,
+}: {
+  value: number;
+  of: string;
+  status: string;
+  level: DayLevel;
+  label: string;
+}) {
   const visual = levelVisual[level];
   return (
     <View style={styles.hero} accessible accessibilityLabel={label}>
@@ -167,7 +186,13 @@ function TieredBody({ goals, recentPages }: { goals: ReadingGoals; recentPages: 
   const counts = countLevels(goals, recentPages);
   return (
     <>
-      <Hero value={today} of={`/ ${standard} sayfa`} status={status} level={level} label={`Bugün ${today} sayfa. ${status}.`} />
+      <Hero
+        value={today}
+        of={`/ ${standard} sayfa`}
+        status={status}
+        level={level}
+        label={`Bugün ${today} sayfa. ${status}.`}
+      />
       <View style={styles.track}>
         <View style={[styles.fill, fillStyle(level), { width: `${Math.min(100, (today / scale) * 100)}%` }]} />
         {[minimum, standard].map((mark, index) => (
@@ -187,7 +212,15 @@ function TieredBody({ goals, recentPages }: { goals: ReadingGoals; recentPages: 
 const weekLabels = ["Son 7 gün", "Önceki 7 gün", "2 hafta önce", "3 hafta önce"];
 
 /** Haftalık: toplam sayfa çubukta, okuma günleri yedi küçük noktada. */
-function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPages: readonly number[]; weeks: readonly ReadingWeek[] }) {
+function WeeklyBody({
+  goal,
+  recentPages,
+  weeks,
+}: {
+  goal: WeeklyGoal;
+  recentPages: readonly number[];
+  weeks: readonly ReadingWeek[];
+}) {
   const [showHistory, setShowHistory] = useState(false);
   const pages = recentPages.reduce((sum, value) => sum + value, 0);
   const readDays = recentPages.filter(value => value > 0).length;
@@ -203,9 +236,15 @@ function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPage
         label={`Son 7 günde ${pages} sayfa, hedef ${goal.pages}. ${status}.`}
       />
       <View style={styles.track}>
-        <View style={[styles.fill, done && styles.fillReached, { width: `${Math.min(100, (pages / goal.pages) * 100)}%` }]} />
+        <View
+          style={[styles.fill, done && styles.fillReached, { width: `${Math.min(100, (pages / goal.pages) * 100)}%` }]}
+        />
       </View>
-      <View style={styles.row} accessible accessibilityLabel={`Son 7 günün ${readDays}'inde okudun, hedef ${goal.days} gün`}>
+      <View
+        style={styles.row}
+        accessible
+        accessibilityLabel={`Son 7 günün ${readDays}'inde okudun, hedef ${goal.days} gün`}
+      >
         <View style={styles.dots}>
           {recentPages.map((value, index) => (
             <View key={index} style={[styles.dot, value > 0 && styles.dotRead]} />
@@ -253,15 +292,33 @@ function WeeklyBody({ goal, recentPages, weeks }: { goal: WeeklyGoal; recentPage
 /** Kademeleri sırada tutar: biri değişince diğerleri gerekirse onu izler. */
 function orderTiers(next: TieredGoal, changed: keyof TieredGoal): TieredGoal {
   const value = next[changed];
-  if (changed === "minimum") return { minimum: value, standard: Math.max(value, next.standard), stretch: Math.max(value, next.stretch) };
-  if (changed === "stretch") return { minimum: Math.min(value, next.minimum), standard: Math.min(value, next.standard), stretch: value };
+  if (changed === "minimum")
+    return { minimum: value, standard: Math.max(value, next.standard), stretch: Math.max(value, next.stretch) };
+  if (changed === "stretch")
+    return { minimum: Math.min(value, next.minimum), standard: Math.min(value, next.standard), stretch: value };
   return { minimum: Math.min(value, next.minimum), standard: value, stretch: Math.max(value, next.stretch) };
 }
 
 const DAILY_MAX = 500;
 
 /** Tek satır −/+ seçici; sınırları uygular. */
-function Stepper({ label, value, unit, step = 1, min = 1, max = DAILY_MAX, onChange }: { label: string; value: number; unit: string; step?: number; min?: number; max?: number; onChange: (value: number) => void }) {
+function Stepper({
+  label,
+  value,
+  unit,
+  step = 1,
+  min = 1,
+  max = DAILY_MAX,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  unit: string;
+  step?: number;
+  min?: number;
+  max?: number;
+  onChange: (value: number) => void;
+}) {
   return (
     <InlineStepper
       label={label}
@@ -280,7 +337,11 @@ const tierFields: readonly { key: keyof TieredGoal; label: string }[] = [
   { key: "stretch", label: "Üst · iyi gün" },
 ];
 
-type ReadingGoalFormProps = { goals: ReadingGoals; initialApproach: GoalApproach; onSave: (goals: ReadingGoals) => void };
+type ReadingGoalFormProps = {
+  goals: ReadingGoals;
+  initialApproach: GoalApproach;
+  onSave: (goals: ReadingGoals) => void;
+};
 
 /** Yaklaşımı seç ve kompakt −/+ satırlarıyla ayarla; diğer yaklaşımların ayarı korunur. */
 function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProps) {
@@ -288,7 +349,8 @@ function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProp
   const [tiered, setTiered] = useState(goals.tiered);
   const [weekly, setWeekly] = useState(goals.weekly);
   const summary = goalApproaches.find(item => item.value === approach)?.summary;
-  const setTier = (key: keyof TieredGoal) => (value: number) => setTiered(current => orderTiers({ ...current, [key]: value }, key));
+  const setTier = (key: keyof TieredGoal) => (value: number) =>
+    setTiered(current => orderTiers({ ...current, [key]: value }, key));
 
   return (
     <View style={styles.form}>
@@ -308,16 +370,34 @@ function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProp
       {approach === "weekly" ? (
         <View style={styles.fields}>
           <View style={styles.pair}>
-            <Stepper label="Haftalık sayfa" unit="sayfa" value={weekly.pages} step={10} min={10} max={3000} onChange={pages => setWeekly(current => ({ ...current, pages }))} />
+            <Stepper
+              label="Haftalık sayfa"
+              unit="sayfa"
+              value={weekly.pages}
+              step={10}
+              min={10}
+              max={3000}
+              onChange={pages => setWeekly(current => ({ ...current, pages }))}
+            />
           </View>
           <View style={styles.pair}>
-            <Stepper label="Okuma günü" unit="gün" value={weekly.days} max={7} onChange={days => setWeekly(current => ({ ...current, days }))} />
+            <Stepper
+              label="Okuma günü"
+              unit="gün"
+              value={weekly.days}
+              max={7}
+              onChange={days => setWeekly(current => ({ ...current, days }))}
+            />
           </View>
         </View>
       ) : null}
       <Button label="Kaydet" onPress={() => onSave({ approach, tiered, weekly })} />
       {goals.approach ? (
-        <Pressable accessibilityRole="button" onPress={() => onSave({ ...goals, approach: null })} style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onSave({ ...goals, approach: null })}
+          style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+        >
           <Text style={styles.removeText}>Hedefi kaldır</Text>
         </Pressable>
       ) : null}
@@ -331,12 +411,24 @@ const styles = themedStyles(() => ({
   copy: { flex: 1, gap: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   pressed: { opacity: 0.8 },
-  eyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, textTransform: "uppercase", letterSpacing: 0.6 },
+  eyebrow: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+  },
   secondary: { ...mobileTheme.type.label, fontWeight: "500", color: mobileTheme.colors.textSecondary },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
   link: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
   empty: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 12 },
-  emptyIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: mobileTheme.colors.primarySoft },
+  emptyIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   emptyTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   head: { minHeight: 32, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   pill: {
@@ -354,17 +446,44 @@ const styles = themedStyles(() => ({
   heroOf: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.textSecondary },
   status: { flex: 1, ...mobileTheme.type.label },
   track: { height: 8, borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised, overflow: "hidden" },
-  fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 4, backgroundColor: mobileTheme.colors.primary },
+  fill: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 4,
+    backgroundColor: mobileTheme.colors.primary,
+  },
   fillKept: { backgroundColor: mobileTheme.colors.accent },
   fillReached: { backgroundColor: mobileTheme.colors.success },
-  tick: { position: "absolute", top: 0, bottom: 0, width: 2, marginLeft: -1, backgroundColor: mobileTheme.colors.textMuted },
+  tick: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 2,
+    marginLeft: -1,
+    backgroundColor: mobileTheme.colors.textMuted,
+  },
   dots: { flex: 1, flexDirection: "row", gap: 6 },
   dot: { flex: 1, height: 6, borderRadius: 3, backgroundColor: mobileTheme.colors.border },
   dotRead: { backgroundColor: mobileTheme.colors.success },
-  historyToggle: { minHeight: mobileTheme.touchTarget.min, flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginVertical: -8 },
+  historyToggle: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    alignSelf: "flex-start",
+    marginVertical: -8,
+  },
   historyRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 2 },
   historyTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  historyValue: { ...mobileTheme.type.bodyStrong, minWidth: 36, textAlign: "right", color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  historyValue: {
+    ...mobileTheme.type.bodyStrong,
+    minWidth: 36,
+    textAlign: "right",
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+  },
   form: { gap: 16 },
   formIntro: { gap: 8 },
   // InlineStepper satır içinde esner; dikey listede her biri kendi satırına (pair) sarılır.

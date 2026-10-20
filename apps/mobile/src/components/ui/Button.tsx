@@ -11,7 +11,14 @@ type ButtonProps = {
   block?: boolean;
 };
 
-export function Button({ label, onPress, variant = "primary", loading = false, disabled = false, block = true }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  variant = "primary",
+  loading = false,
+  disabled = false,
+  block = true,
+}: ButtonProps) {
   const inactive = disabled || loading;
   const textColor =
     variant === "primary"

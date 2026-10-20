@@ -24,7 +24,10 @@ export function SportsProgram({ onDone }: { onDone: () => void }) {
   const [editing, setEditing] = useState<SportPlan | "new" | null>(plans.length ? null : "new");
 
   const save = (next: SportPlan[]) =>
-    update.mutate({ weeklyMinutesGoal: preferences.data?.weeklyMinutesGoal ?? null, plans: next }, { onSuccess: () => setEditing(null) });
+    update.mutate(
+      { weeklyMinutesGoal: preferences.data?.weeklyMinutesGoal ?? null, plans: next },
+      { onSuccess: () => setEditing(null) }
+    );
 
   if (editing) {
     return (
@@ -32,7 +35,9 @@ export function SportsProgram({ onDone }: { onDone: () => void }) {
         plan={editing === "new" ? null : editing}
         saving={update.isPending}
         onCancel={plans.length ? () => setEditing(null) : onDone}
-        onSave={plan => save(editing === "new" ? [...plans, plan] : plans.map(item => (item.id === plan.id ? plan : item)))}
+        onSave={plan =>
+          save(editing === "new" ? [...plans, plan] : plans.map(item => (item.id === plan.id ? plan : item)))
+        }
         onDelete={editing === "new" ? undefined : () => save(plans.filter(item => item.id !== editing.id))}
       />
     );
@@ -40,7 +45,9 @@ export function SportsProgram({ onDone }: { onDone: () => void }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.muted}>Planlı günler haftalık görünümde işaretlenir; o gün antrenmanı tek dokunuşla kaydedebilirsin.</Text>
+      <Text style={styles.muted}>
+        Planlı günler haftalık görünümde işaretlenir; o gün antrenmanı tek dokunuşla kaydedebilirsin.
+      </Text>
       {plans.map(plan => (
         <Pressable
           key={plan.id}
@@ -82,7 +89,9 @@ function PlanEditor({ plan, saving, onSave, onCancel, onDelete }: PlanEditorProp
   const [minutes, setMinutes] = useState(plan?.minutes ?? 30);
 
   const toggleDay = (day: number) =>
-    setWeekdays(current => (current.includes(day) ? current.filter(item => item !== day) : [...current, day].sort((a, b) => a - b)));
+    setWeekdays(current =>
+      current.includes(day) ? current.filter(item => item !== day) : [...current, day].sort((a, b) => a - b)
+    );
 
   return (
     <View style={styles.container}>
@@ -131,13 +140,17 @@ function PlanEditor({ plan, saving, onSave, onCancel, onDelete }: PlanEditorProp
       />
 
       <Text style={styles.summary} accessibilityLiveRegion="polite">
-        {weekdays.length ? `${branch} · ${describeWeekdays(weekdays)}${minutes ? ` · ${minutes} dk` : ""}` : "En az bir gün seç."}
+        {weekdays.length
+          ? `${branch} · ${describeWeekdays(weekdays)}${minutes ? ` · ${minutes} dk` : ""}`
+          : "En az bir gün seç."}
       </Text>
       <Button
         label={plan ? "Planı kaydet" : "Plana ekle"}
         disabled={weekdays.length === 0}
         loading={saving}
-        onPress={() => onSave({ id: plan?.id ?? `plan-${Date.now()}`, branch, weekdays, minutes: minutes > 0 ? minutes : null })}
+        onPress={() =>
+          onSave({ id: plan?.id ?? `plan-${Date.now()}`, branch, weekdays, minutes: minutes > 0 ? minutes : null })
+        }
       />
       {onDelete ? <Button label="Planı sil" variant="danger" onPress={onDelete} /> : null}
       <Button label="Vazgeç" variant="secondary" onPress={onCancel} />
@@ -166,7 +179,14 @@ const styles = themedStyles(() => ({
   dayText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   dayTextSelected: { color: mobileTheme.colors.onPrimary },
   planRow: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12 },
-  iconTile: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: mobileTheme.colors.primarySoft },
+  iconTile: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 14,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   planCopy: { flex: 1, gap: 2 },
   planTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   summary: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "center" },

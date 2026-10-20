@@ -28,7 +28,13 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
 import { formatNet, useCreateMockExam, useExamCurriculum, useMockExams } from "@/features/exams/api";
-import { clearMockDraft, saveMockDraft, useMockDraft, type MockDraft, type MockRowDraft } from "@/features/exams/mockDraft";
+import {
+  clearMockDraft,
+  saveMockDraft,
+  useMockDraft,
+  type MockDraft,
+  type MockRowDraft,
+} from "@/features/exams/mockDraft";
 import { formatLogDate } from "@/features/modules/shared";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -91,7 +97,14 @@ function freshDraft(examType: ExamKind, subjects: ExamSubject[]): MockDraft {
   };
 }
 
-type ResolvedRow = { key: string; subject: ExamSubject; name: string; questions: number; row: MockRowDraft; empty: number | null };
+type ResolvedRow = {
+  key: string;
+  subject: ExamSubject;
+  name: string;
+  questions: number;
+  row: MockRowDraft;
+  empty: number | null;
+};
 
 export function resolveRows(draft: MockDraft, subjects: ExamSubject[]): ResolvedRow[] {
   const subject = subjects.find(item => item.id === draft.subjectId) ?? subjects[0];
@@ -99,15 +112,23 @@ export function resolveRows(draft: MockDraft, subjects: ExamSubject[]): Resolved
     draft.scope === "fullExam"
       ? subjects.flatMap(item => {
           const section = findExamSection(draft.examType, item.id);
-          return section && draft.included.includes(item.id) ? [{ key: item.id, subject: item, name: item.name, questions: section.questions }] : [];
+          return section && draft.included.includes(item.id)
+            ? [{ key: item.id, subject: item, name: item.name, questions: section.questions }]
+            : [];
         })
       : subject
         ? [
             {
               key: `${draft.scope}:${subject.id}`,
               subject,
-              name: draft.scope === "topic" ? (subject.topics.find(topic => topic.id === draft.topicId)?.name ?? subject.name) : subject.name,
-              questions: draft.scope === "subject" ? (findExamSection(draft.examType, subject.id)?.questions ?? 20) : TOPIC_TEST_QUESTIONS,
+              name:
+                draft.scope === "topic"
+                  ? (subject.topics.find(topic => topic.id === draft.topicId)?.name ?? subject.name)
+                  : subject.name,
+              questions:
+                draft.scope === "subject"
+                  ? (findExamSection(draft.examType, subject.id)?.questions ?? 20)
+                  : TOPIC_TEST_QUESTIONS,
             },
           ]
         : [];
@@ -144,7 +165,10 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
   const updateRow = (key: string, patch: Partial<MockRowDraft>) => {
     setTouched(true);
     setStatus(null);
-    setDraft(current => ({ ...current, rows: { ...current.rows, [key]: { ...(current.rows[key] ?? emptyRow), ...patch } } }));
+    setDraft(current => ({
+      ...current,
+      rows: { ...current.rows, [key]: { ...(current.rows[key] ?? emptyRow), ...patch } },
+    }));
   };
 
   const rows = resolveRows(draft, subjects);
@@ -158,7 +182,14 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
     { correct: 0, incorrect: 0, empty: 0, net: 0 }
   );
   const sources = useMemo(
-    () => [...new Set((mocks.data ?? []).map(mock => mock.title).filter(title => !title.endsWith("denemesi") && !title.endsWith("testi")))].slice(0, 4),
+    () =>
+      [
+        ...new Set(
+          (mocks.data ?? [])
+            .map(mock => mock.title)
+            .filter(title => !title.endsWith("denemesi") && !title.endsWith("testi"))
+        ),
+      ].slice(0, 4),
     [mocks.data]
   );
 
@@ -168,7 +199,8 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
         <ScreenHeader showBack eyebrow={definition.label} title="Yarım kalan deneme" />
         <Card>
           <Text style={styles.body}>
-            {formatLogDate(savedDraft.dateKey, todayKey)} tarihli {savedDraft.source || `${definition.label} denemesi`} taslağın duruyor.
+            {formatLogDate(savedDraft.dateKey, todayKey)} tarihli {savedDraft.source || `${definition.label} denemesi`}{" "}
+            taslağın duruyor.
           </Text>
           <Button
             label="Kaldığın yerden devam et"
@@ -228,7 +260,11 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
     }
     const topic = draft.scope === "topic" ? rows[0]?.subject.topics.find(item => item.id === draft.topicId) : undefined;
     const fallbackTitle =
-      draft.scope === "fullExam" ? `${definition.label} denemesi` : draft.scope === "subject" ? `${rows[0]!.name} branş denemesi` : `${rows[0]!.name} testi`;
+      draft.scope === "fullExam"
+        ? `${definition.label} denemesi`
+        : draft.scope === "subject"
+          ? `${rows[0]!.name} branş denemesi`
+          : `${rows[0]!.name} testi`;
     const input: CreateMockExamInput = {
       examType,
       scope: draft.scope,
@@ -261,13 +297,23 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
         showBack
         eyebrow={`${definition.label} · Adım ${draft.step}/2`}
         title={draft.step === 1 ? "Deneme bilgisi" : "Sonuçlar"}
-        subtitle={draft.step === 1 ? "Yarıda bırakırsan taslak olarak saklanır." : "Doğru ve yanlışı yaz; boş otomatik hesaplanır."}
+        subtitle={
+          draft.step === 1
+            ? "Yarıda bırakırsan taslak olarak saklanır."
+            : "Doğru ve yanlışı yaz; boş otomatik hesaplanır."
+        }
       />
       <ProgressBar value={draft.step / 2} label={`Adım ${draft.step} / 2`} />
 
       {draft.step === 1 ? (
         <>
-          <SegmentedControl options={scopes} value={draft.scope} onChange={scope => update({ scope, minutes: scope === "fullExam" ? definition.minutes : scope === "subject" ? 40 : 20 })} />
+          <SegmentedControl
+            options={scopes}
+            value={draft.scope}
+            onChange={scope =>
+              update({ scope, minutes: scope === "fullExam" ? definition.minutes : scope === "subject" ? 40 : 20 })
+            }
+          />
 
           {draft.scope === "fullExam" ? (
             <View style={styles.block}>
@@ -278,7 +324,10 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
                     <Chip
                       key={preset.label}
                       label={preset.label}
-                      selected={preset.subjectIds.length === draft.included.length && preset.subjectIds.every(id => draft.included.includes(id))}
+                      selected={
+                        preset.subjectIds.length === draft.included.length &&
+                        preset.subjectIds.every(id => draft.included.includes(id))
+                      }
                       onPress={() => update({ included: preset.subjectIds.slice() })}
                     />
                   ))}
@@ -295,7 +344,13 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
                         label={item.name}
                         icon={included ? "checkmark" : "add"}
                         selected={included}
-                        onPress={() => update({ included: included ? draft.included.filter(id => id !== item.id) : [...draft.included, item.id] })}
+                        onPress={() =>
+                          update({
+                            included: included
+                              ? draft.included.filter(id => id !== item.id)
+                              : [...draft.included, item.id],
+                          })
+                        }
                       />
                     );
                   })}
@@ -306,7 +361,12 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
               <Text style={styles.label}>Ders</Text>
               <View style={styles.wrap}>
                 {subjects.map(item => (
-                  <Chip key={item.id} label={item.name} selected={item.id === draft.subjectId} onPress={() => update({ subjectId: item.id, topicId: null })} />
+                  <Chip
+                    key={item.id}
+                    label={item.name}
+                    selected={item.id === draft.subjectId}
+                    onPress={() => update({ subjectId: item.id, topicId: null })}
+                  />
                 ))}
               </View>
               {draft.scope === "topic" ? (
@@ -314,7 +374,12 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
                   <Text style={styles.label}>Konu</Text>
                   <View style={styles.wrap}>
                     {(subjects.find(item => item.id === draft.subjectId) ?? subjects[0])?.topics.map(topic => (
-                      <Chip key={topic.id} label={topic.name} selected={topic.id === draft.topicId} onPress={() => update({ topicId: topic.id })} />
+                      <Chip
+                        key={topic.id}
+                        label={topic.name}
+                        selected={topic.id === draft.topicId}
+                        onPress={() => update({ topicId: topic.id })}
+                      />
                     ))}
                   </View>
                 </>
@@ -328,20 +393,40 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
               display={formatLogDate(draft.dateKey, todayKey)}
               canIncrease={draft.dateKey < todayKey}
               onDecrease={() => update({ dateKey: addDaysToKey(draft.dateKey, -1) })}
-              onIncrease={() => update({ dateKey: draft.dateKey < todayKey ? addDaysToKey(draft.dateKey, 1) : draft.dateKey })}
+              onIncrease={() =>
+                update({ dateKey: draft.dateKey < todayKey ? addDaysToKey(draft.dateKey, 1) : draft.dateKey })
+              }
             />
           </View>
           <View style={styles.block}>
-            <TextField label="Kaynak / yayın (isteğe bağlı)" placeholder="ör. Yayın adı ve deneme no" value={draft.source} onChangeText={source => update({ source })} maxLength={160} />
+            <TextField
+              label="Kaynak / yayın (isteğe bağlı)"
+              placeholder="ör. Yayın adı ve deneme no"
+              value={draft.source}
+              onChangeText={source => update({ source })}
+              maxLength={160}
+            />
             {sources.length ? (
               <View style={styles.wrap}>
                 {sources.map(source => (
-                  <Chip key={source} label={source} selected={source === draft.source} onPress={() => update({ source })} />
+                  <Chip
+                    key={source}
+                    label={source}
+                    selected={source === draft.source}
+                    onPress={() => update({ source })}
+                  />
                 ))}
               </View>
             ) : null}
           </View>
-          <NumberStepper label="Toplam süre (isteğe bağlı)" unit="dk" value={draft.minutes} onChange={minutes => update({ minutes })} step={5} max={600} />
+          <NumberStepper
+            label="Toplam süre (isteğe bağlı)"
+            unit="dk"
+            value={draft.minutes}
+            onChange={minutes => update({ minutes })}
+            step={5}
+            max={600}
+          />
           <StatusMessage status={status} />
           <Button
             label="Sonuçlara geç"
@@ -384,9 +469,23 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
                     </Text>
                   </View>
                 </View>
-                <NumberInput label={`${item.name} doğru`} value={item.row.correct} max={item.questions} onChange={correct => updateRow(item.key, { correct })} />
-                <NumberInput label={`${item.name} yanlış`} value={item.row.incorrect} max={item.questions} onChange={incorrect => updateRow(item.key, { incorrect })} />
-                <View style={[styles.numberColumn, styles.derived]} accessible accessibilityLabel={`${item.name} boş: ${item.empty ?? "hatalı"}`}>
+                <NumberInput
+                  label={`${item.name} doğru`}
+                  value={item.row.correct}
+                  max={item.questions}
+                  onChange={correct => updateRow(item.key, { correct })}
+                />
+                <NumberInput
+                  label={`${item.name} yanlış`}
+                  value={item.row.incorrect}
+                  max={item.questions}
+                  onChange={incorrect => updateRow(item.key, { incorrect })}
+                />
+                <View
+                  style={[styles.numberColumn, styles.derived]}
+                  accessible
+                  accessibilityLabel={`${item.name} boş: ${item.empty ?? "hatalı"}`}
+                >
                   <Text style={[styles.derivedText, item.empty === null && styles.error]}>{item.empty ?? "!"}</Text>
                 </View>
               </View>
@@ -401,7 +500,13 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
   );
 }
 
-type NumberInputProps = { label: string; value: number; max: number; compact?: boolean; onChange: (value: number) => void };
+type NumberInputProps = {
+  label: string;
+  value: number;
+  max: number;
+  compact?: boolean;
+  onChange: (value: number) => void;
+};
 
 function NumberInput({ label, value, max, compact = false, onChange }: NumberInputProps) {
   return (
@@ -430,7 +535,12 @@ function MockResult({ examType, mock, previousNets, onAnother }: MockResultProps
   const comparison = compareToRecent(mock.totalNet, previousNets);
   return (
     <>
-      <ScreenHeader showBack eyebrow={EXAM_DEFINITIONS[examType].label} title="Deneme kaydedildi" subtitle={mock.title} />
+      <ScreenHeader
+        showBack
+        eyebrow={EXAM_DEFINITIONS[examType].label}
+        title="Deneme kaydedildi"
+        subtitle={mock.title}
+      />
       <Card>
         <Text accessibilityRole="header" style={styles.heading}>
           Bu denemeden çıkarımlar
@@ -457,7 +567,10 @@ function MockResult({ examType, mock, previousNets, onAnother }: MockResultProps
               <Text style={styles.rowName}>{result.topicName ?? result.subjectName}</Text>
               <Text style={styles.rowName}>{formatNet(result.netScore)} net</Text>
             </View>
-            <ProgressBar value={result.totalCount ? result.netScore / result.totalCount : 0} label={`${result.subjectName} net oranı`} />
+            <ProgressBar
+              value={result.totalCount ? result.netScore / result.totalCount : 0}
+              label={`${result.subjectName} net oranı`}
+            />
             <Text style={styles.muted}>
               {result.correctCount} D · {result.incorrectCount} Y · {result.emptyCount} B
             </Text>
@@ -519,7 +632,11 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
-  derivedText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
+  derivedText: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
   insight: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   bullet: { width: 8, height: 8, marginTop: 7, borderRadius: 4, backgroundColor: mobileTheme.colors.accent },
   subjectResult: { gap: 6, paddingVertical: 4 },

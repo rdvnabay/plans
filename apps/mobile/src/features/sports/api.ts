@@ -73,9 +73,16 @@ function parsePlan(value: unknown): SportPlan | null {
   if (!value || typeof value !== "object") return null;
   const { id, branch, weekdays, minutes } = value as Record<string, unknown>;
   if (typeof id !== "string" || typeof branch !== "string" || !branch.trim() || !Array.isArray(weekdays)) return null;
-  const days = [...new Set(weekdays.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b);
+  const days = [
+    ...new Set(weekdays.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6)),
+  ].sort((a, b) => a - b);
   if (days.length === 0) return null;
-  return { id, branch, weekdays: days, minutes: typeof minutes === "number" && minutes > 0 ? Math.round(minutes) : null };
+  return {
+    id,
+    branch,
+    weekdays: days,
+    minutes: typeof minutes === "number" && minutes > 0 ? Math.round(minutes) : null,
+  };
 }
 
 export function parseSportsPreferences(raw: string | null): SportsPreferences {
@@ -85,7 +92,9 @@ export function parseSportsPreferences(raw: string | null): SportsPreferences {
     const goal = parsed.weeklyMinutesGoal;
     return {
       weeklyMinutesGoal: typeof goal === "number" && Number.isFinite(goal) && goal > 0 ? Math.round(goal) : null,
-      plans: Array.isArray(parsed.plans) ? parsed.plans.map(parsePlan).filter((plan): plan is SportPlan => plan !== null) : [],
+      plans: Array.isArray(parsed.plans)
+        ? parsed.plans.map(parsePlan).filter((plan): plan is SportPlan => plan !== null)
+        : [],
     };
   } catch {
     return emptyPreferences;

@@ -22,15 +22,33 @@ export function weekTitle(weekStart: string, todayKey: string): string {
     : `${start.getDate()} ${month(start)} – ${end.getDate()} ${month(end)}`;
 }
 
-export type PrayerWeekDay = { key: string; label: string; name: string; fard: number; total: number; isFuture: boolean };
+export type PrayerWeekDay = {
+  key: string;
+  label: string;
+  name: string;
+  fard: number;
+  total: number;
+  isFuture: boolean;
+};
 
 /** Haftanın 7 günü: kılınan farz (0–5) ve tüm işaretler. */
-export function prayerWeek(weekStart: string, days: readonly PrayerTrackingDayDto[], todayKey: string): PrayerWeekDay[] {
+export function prayerWeek(
+  weekStart: string,
+  days: readonly PrayerTrackingDayDto[],
+  todayKey: string
+): PrayerWeekDay[] {
   const byDate = new Map(days.map(day => [day.date.slice(0, 10), day]));
   return WEEKDAYS.map((label, index) => {
     const key = addDaysToKey(weekStart, index);
     const day = byDate.get(key);
-    return { key, label, name: WEEKDAY_NAMES[index]!, fard: countDone(day, fardKeys), total: countDone(day, prayerKeys), isFuture: key > todayKey };
+    return {
+      key,
+      label,
+      name: WEEKDAY_NAMES[index]!,
+      fard: countDone(day, fardKeys),
+      total: countDone(day, prayerKeys),
+      isFuture: key > todayKey,
+    };
   });
 }
 

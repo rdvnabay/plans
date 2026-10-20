@@ -19,7 +19,9 @@ export function moodLabel(mood: number | undefined): string | undefined {
 export function unfinishedPlans(feed: DayFeed): DayFeedPlanItem[] {
   return [...feed.timeline, ...feed.anytime].filter(
     (item): item is DayFeedPlanItem =>
-      item.kind === "plan" && (item.status === "pending" || item.status === "partial" || item.status === "missed") && !item.block.recurringId
+      item.kind === "plan" &&
+      (item.status === "pending" || item.status === "partial" || item.status === "missed") &&
+      !item.block.recurringId
   );
 }
 

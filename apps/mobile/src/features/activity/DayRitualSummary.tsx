@@ -10,13 +10,25 @@ export function DayRitualSummary({ rituals }: { rituals: DayRituals | undefined 
   const started = clockOfIso(rituals.startedAt);
   const closed = clockOfIso(rituals.closedAt);
   const mood = moodLabel(rituals.mood);
-  const parts = [started ? `Uyanış ${started}` : null, closed ? `Yatış ${closed}` : null, mood ? `Gün: ${mood}` : null].filter(Boolean);
+  const parts = [
+    started ? `Uyanış ${started}` : null,
+    closed ? `Yatış ${closed}` : null,
+    mood ? `Gün: ${mood}` : null,
+  ].filter(Boolean);
 
   return (
-    <View style={styles.card} accessible accessibilityLabel={[...parts, rituals.note ? `Not: ${rituals.note}` : null].filter(Boolean).join(". ")}>
+    <View
+      style={styles.card}
+      accessible
+      accessibilityLabel={[...parts, rituals.note ? `Not: ${rituals.note}` : null].filter(Boolean).join(". ")}
+    >
       {parts.length ? (
         <View style={styles.row}>
-          <Ionicons name={closed ? "moon-outline" : "sunny-outline"} size={18} color={mobileTheme.colors.textSecondary} />
+          <Ionicons
+            name={closed ? "moon-outline" : "sunny-outline"}
+            size={18}
+            color={mobileTheme.colors.textSecondary}
+          />
           <Text style={styles.meta}>{parts.join(" · ")}</Text>
         </View>
       ) : null}

@@ -43,12 +43,16 @@ describe("Chip ve SegmentedControl", () => {
 describe("NumberStepper", () => {
   it("adımla artırır, sınırda durur ve hazır değeri seçer", async () => {
     const onChange = jest.fn();
-    const view = await render(<NumberStepper label="Süre" unit="dk" value={55} onChange={onChange} step={5} max={60} presets={[30]} />);
+    const view = await render(
+      <NumberStepper label="Süre" unit="dk" value={55} onChange={onChange} step={5} max={60} presets={[30]} />
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Süre artır" }));
     expect(onChange).toHaveBeenLastCalledWith(60);
 
-    await view.rerender(<NumberStepper label="Süre" unit="dk" value={60} onChange={onChange} step={5} max={60} presets={[30]} />);
+    await view.rerender(
+      <NumberStepper label="Süre" unit="dk" value={60} onChange={onChange} step={5} max={60} presets={[30]} />
+    );
     expect(screen.getByRole("button", { name: "Süre artır" })).toBeDisabled();
 
     await fireEvent.press(screen.getByRole("button", { name: "30 dk" }));

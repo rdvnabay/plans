@@ -23,7 +23,10 @@ export type IndexedBook = { book: BookDetailDto; searchText: string };
 
 /** Arama metni kitap başına bir kez katlanır; binlerce kitapta her tuş vuruşunda yeniden hesaplanmaz. */
 export function indexBooks(books: readonly BookDetailDto[]): IndexedBook[] {
-  return books.map(book => ({ book, searchText: foldTurkish([book.title, book.author, book.category, book.isbn].filter(Boolean).join(" ")) }));
+  return books.map(book => ({
+    book,
+    searchText: foldTurkish([book.title, book.author, book.category, book.isbn].filter(Boolean).join(" ")),
+  }));
 }
 
 const collator = new Intl.Collator("tr-TR", { sensitivity: "base" });
@@ -35,17 +38,25 @@ const comparators: Record<BookSort, (a: BookDetailDto, b: BookDetailDto) => numb
   author: (a, b) => collator.compare(a.author, b.author) || collator.compare(a.title, b.title),
 };
 
-export function filterBooks(index: readonly IndexedBook[], options: { query: string; filter: BookFilter; sort: BookSort }): BookDetailDto[] {
+export function filterBooks(
+  index: readonly IndexedBook[],
+  options: { query: string; filter: BookFilter; sort: BookSort }
+): BookDetailDto[] {
   const status = bookFilters.find(item => item.value === options.filter)?.status;
   return index
-    .filter(item => (status === undefined || item.book.status === status) && matchesFolded(item.searchText, options.query))
+    .filter(
+      item => (status === undefined || item.book.status === status) && matchesFolded(item.searchText, options.query)
+    )
     .map(item => item.book)
     .sort(comparators[options.sort]);
 }
 
 /** Sonuç sayısını cümleyle anlatır (ör. "Okunacak 12 kitap", "“kurk” için 2 kitap"). */
 export function describeResults(count: number, options: { query: string; filter: BookFilter }): string {
-  const scope = options.filter === "all" ? "" : `${bookFilters.find(item => item.value === options.filter)!.label.toLocaleLowerCase("tr-TR")} `;
+  const scope =
+    options.filter === "all"
+      ? ""
+      : `${bookFilters.find(item => item.value === options.filter)!.label.toLocaleLowerCase("tr-TR")} `;
   const query = options.query.trim();
   if (count === 0) return query ? `“${query}” için ${scope}kitap bulunamadı.` : `Bu rafta kitap yok.`;
   return query ? `“${query}” için ${count} ${scope}kitap` : `${count} ${scope}kitap`;

@@ -48,7 +48,9 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
   const [moving, setMoving] = useState<ReadonlySet<string> | null>(null);
   // Varsayılan: bitmeyenlerin hepsi yarına taşınır.
   const selected = moving ?? new Set(leftovers.map(item => item.block.id));
-  const awake = rituals?.startedAt ? Math.round((instantOnLogicalDay(dateKey, bedMinutes).getTime() - Date.parse(rituals.startedAt)) / 60_000) : null;
+  const awake = rituals?.startedAt
+    ? Math.round((instantOnLogicalDay(dateKey, bedMinutes).getTime() - Date.parse(rituals.startedAt)) / 60_000)
+    : null;
 
   const toggle = (id: string) => {
     const next = new Set(selected);
@@ -61,7 +63,9 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
     const closedAt = instantOnLogicalDay(dateKey, bedMinutes).toISOString();
     const trimmed = note.trim();
     void planActions.setRituals(dateKey, {
-      ...(rituals?.startedAt && Date.parse(rituals.startedAt) <= Date.parse(closedAt) ? { startedAt: rituals.startedAt } : {}),
+      ...(rituals?.startedAt && Date.parse(rituals.startedAt) <= Date.parse(closedAt)
+        ? { startedAt: rituals.startedAt }
+        : {}),
       closedAt,
       ...(mood ? { mood } : {}),
       ...(trimmed ? { note: trimmed } : {}),
@@ -74,13 +78,21 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
   return (
     <View style={styles.body}>
       <View style={styles.summary} accessible accessibilityLabel={summaryLabel(feed, awake)}>
-        <SummaryItem label="Plan" value={feed.summary.plans ? `${feed.summary.completedPlans}/${feed.summary.plans}` : "—"} />
+        <SummaryItem
+          label="Plan"
+          value={feed.summary.plans ? `${feed.summary.completedPlans}/${feed.summary.plans}` : "—"}
+        />
         <SummaryItem label="Ekstra" value={String(feed.summary.extras)} />
-        <SummaryItem label="Kayıt" value={feed.summary.loggedMinutes ? formatDuration(feed.summary.loggedMinutes) : "—"} />
+        <SummaryItem
+          label="Kayıt"
+          value={feed.summary.loggedMinutes ? formatDuration(feed.summary.loggedMinutes) : "—"}
+        />
         {awake !== null && awake > 0 ? <SummaryItem label="Uyanık" value={formatDuration(awake)} /> : null}
       </View>
       {byModule.length > 1 ? (
-        <Text style={styles.hint}>{byModule.map(total => `${metaFor(total.module).name} ${formatDuration(total.minutes)}`).join(" · ")}</Text>
+        <Text style={styles.hint}>
+          {byModule.map(total => `${metaFor(total.module).name} ${formatDuration(total.minutes)}`).join(" · ")}
+        </Text>
       ) : null}
 
       {leftovers.length > 0 ? (
@@ -105,7 +117,12 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
         <Text style={styles.label}>Gün nasıldı?</Text>
         <View style={styles.chips}>
           {MOODS.map(item => (
-            <Chip key={item.value} label={item.label} selected={mood === item.value} onPress={() => setMood(mood === item.value ? undefined : item.value)} />
+            <Chip
+              key={item.value}
+              label={item.label}
+              selected={mood === item.value}
+              onPress={() => setMood(mood === item.value ? undefined : item.value)}
+            />
           ))}
         </View>
       </View>

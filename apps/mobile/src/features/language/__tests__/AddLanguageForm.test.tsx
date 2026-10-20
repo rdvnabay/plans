@@ -11,11 +11,19 @@ jest.mock("@/api/client", () => ({
 }));
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-const english = { id: "p1", languageCode: "en", languageName: "İngilizce", flag: "🇬🇧", currentLevel: "B1" } as LanguageProfileDto;
+const english = {
+  id: "p1",
+  languageCode: "en",
+  languageName: "İngilizce",
+  flag: "🇬🇧",
+  currentLevel: "B1",
+} as LanguageProfileDto;
 
 describe("AddLanguageForm", () => {
   it("eklenmiş dili kapatır, seçilen dili seviyesiyle ekler", async () => {
@@ -29,6 +37,11 @@ describe("AddLanguageForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "🇯🇵 Japonca ekle" }));
 
     await waitFor(() => expect(onAdded).toHaveBeenCalledWith("ja", "Japonca"));
-    expect(mobileApi.createLanguageProfile).toHaveBeenCalledWith({ languageCode: "ja", languageName: "Japonca", currentLevel: "B2", flag: "🇯🇵" });
+    expect(mobileApi.createLanguageProfile).toHaveBeenCalledWith({
+      languageCode: "ja",
+      languageName: "Japonca",
+      currentLevel: "B2",
+      flag: "🇯🇵",
+    });
   });
 });

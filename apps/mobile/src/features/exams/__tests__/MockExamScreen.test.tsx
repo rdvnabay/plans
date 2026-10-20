@@ -8,7 +8,12 @@ import { MockExamScreen } from "@/features/exams/MockExamScreen";
 
 const subjects: ExamSubject[] = [
   { id: "tyt_turkce", name: "Türkçe", icon: "book", topics: [{ id: "tur_sozcuk", name: "Sözcükte Anlam", order: 1 }] },
-  { id: "tyt_mat", name: "Temel Matematik", icon: "calculator", topics: [{ id: "mat_temel", name: "Temel Kavramlar & Sayılar", order: 1 }] },
+  {
+    id: "tyt_mat",
+    name: "Temel Matematik",
+    icon: "calculator",
+    topics: [{ id: "mat_temel", name: "Temel Kavramlar & Sayılar", order: 1 }],
+  },
 ];
 
 jest.mock("expo-router", () => ({
@@ -21,29 +26,47 @@ jest.mock("@/api/client", () => ({
   mobileApi: {
     getExamCurriculum: jest.fn(async () => ({ data: subjects })),
     getMockExams: jest.fn(async () => ({ data: [] })),
-    createMockExam: jest.fn(async (input: { title: string; results: { subjectId: string; subjectName: string; correctCount: number; incorrectCount: number; emptyCount: number }[] }) => ({
-      data: {
-        id: "m1",
-        scope: "fullExam",
-        title: input.title,
-        totalNet: 58.25,
-        results: input.results.map((result, index) => ({
-          ...result,
-          id: `r${index}`,
-          topicName: null,
-          totalCount: result.correctCount + result.incorrectCount + result.emptyCount,
-          netScore: result.correctCount - result.incorrectCount / 4,
-        })),
-      },
-    })),
+    createMockExam: jest.fn(
+      async (input: {
+        title: string;
+        results: {
+          subjectId: string;
+          subjectName: string;
+          correctCount: number;
+          incorrectCount: number;
+          emptyCount: number;
+        }[];
+      }) => ({
+        data: {
+          id: "m1",
+          scope: "fullExam",
+          title: input.title,
+          totalNet: 58.25,
+          results: input.results.map((result, index) => ({
+            ...result,
+            id: `r${index}`,
+            topicName: null,
+            totalCount: result.correctCount + result.incorrectCount + result.emptyCount,
+            netScore: result.correctCount - result.incorrectCount / 4,
+          })),
+        },
+      })
+    ),
   },
 }));
 
 function Providers({ children }: PropsWithChildren) {
   // gcTime: Infinity → önbellek temizleme zamanlayıcısı kurulmaz; Jest test bitince beklemeden çıkar.
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return (
-    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 24 } }}>
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 0, left: 0, right: 0, bottom: 24 },
+      }}
+    >
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </SafeAreaProvider>
   );

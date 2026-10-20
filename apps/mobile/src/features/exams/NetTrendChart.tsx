@@ -26,11 +26,22 @@ export function NetTrendChart({ points, target }: NetTrendChartProps) {
         {visible.map((point, index) => {
           const isLast = index === visible.length - 1;
           return (
-            <View key={`${point.label}-${index}`} style={styles.column} accessible accessibilityLabel={`${point.label}: ${formatNet(point.net)} net`}>
+            <View
+              key={`${point.label}-${index}`}
+              style={styles.column}
+              accessible
+              accessibilityLabel={`${point.label}: ${formatNet(point.net)} net`}
+            >
               <Text numberOfLines={1} style={[styles.value, isLast && styles.valueLast]}>
                 {formatNet(Math.round(point.net * 10) / 10)}
               </Text>
-              <View style={[styles.bar, { height: `${Math.max(3, (point.net / maximum) * BAR_SCALE)}%` }, isLast && styles.barLast]} />
+              <View
+                style={[
+                  styles.bar,
+                  { height: `${Math.max(3, (point.net / maximum) * BAR_SCALE)}%` },
+                  isLast && styles.barLast,
+                ]}
+              />
             </View>
           );
         })}
@@ -62,7 +73,12 @@ const styles = themedStyles(() => ({
     borderStyle: "dashed",
     borderTopColor: mobileTheme.colors.primaryDeep,
   },
-  targetText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep, alignSelf: "flex-end", marginTop: -18 },
+  targetText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.primaryDeep,
+    alignSelf: "flex-end",
+    marginTop: -18,
+  },
   labels: { flexDirection: "row", gap: 6 },
   label: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
 }));

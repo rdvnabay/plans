@@ -29,7 +29,9 @@ const book = (index: number, title: string, author: string, status: number): Boo
 const mockBooks = [
   book(0, "Kürk Mantolu Madonna", "Sabahattin Ali", 3),
   book(1, "İçimizdeki Şeytan", "Sabahattin Ali", 1),
-  ...Array.from({ length: 1998 }, (_, index) => book(index + 2, `Deneme Kitabı ${index + 1}`, `Yazar ${index % 50}`, 1 + (index % 4))),
+  ...Array.from({ length: 1998 }, (_, index) =>
+    book(index + 2, `Deneme Kitabı ${index + 1}`, `Yazar ${index % 50}`, 1 + (index % 4))
+  ),
 ];
 
 jest.mock("expo-router", () => ({
@@ -40,14 +42,30 @@ jest.mock("expo-router", () => ({
 jest.mock("@/api/client", () => ({
   MobileApiError: class MobileApiError extends Error {},
   mobileApi: {
-    getLibrarySummary: jest.fn(async () => ({ data: { totalBooks: mockBooks.length, currentlyReading: 0, completedBooks: 0, totalPagesRead: 0, totalMinutesRead: 0, books: mockBooks } })),
+    getLibrarySummary: jest.fn(async () => ({
+      data: {
+        totalBooks: mockBooks.length,
+        currentlyReading: 0,
+        completedBooks: 0,
+        totalPagesRead: 0,
+        totalMinutesRead: 0,
+        books: mockBooks,
+      },
+    })),
   },
 }));
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return (
-    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 0, left: 0, right: 0, bottom: 0 },
+      }}
+    >
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </SafeAreaProvider>
   );

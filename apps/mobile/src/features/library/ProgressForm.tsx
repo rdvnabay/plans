@@ -37,7 +37,12 @@ export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
   const [status, setStatus] = useState<Status>(null);
   const read = page - book.currentPage;
   const finishing = page === book.totalPages;
-  const presets = [...new Set([...PAGE_JUMPS.map(jump => book.currentPage + jump).filter(value => value < book.totalPages), book.totalPages])];
+  const presets = [
+    ...new Set([
+      ...PAGE_JUMPS.map(jump => book.currentPage + jump).filter(value => value < book.totalPages),
+      book.totalPages,
+    ]),
+  ];
   const currentPercent = Math.round((book.currentPage / book.totalPages) * 100);
   // Plandan gelen süre hazır seçeneklerde yoksa o da seçenek olarak gösterilir.
   const durations = [...new Set([...DURATIONS, ...(minutes ? [minutes] : [])])].sort((a, b) => a - b);
@@ -62,7 +67,8 @@ export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
         },
       },
       {
-        onSuccess: () => onSaved(finishing ? `Tebrikler, “${book.title}” bitti!` : `+${read} sayfa kaydedildi; ${page}. sayfadasın.`),
+        onSuccess: () =>
+          onSaved(finishing ? `Tebrikler, “${book.title}” bitti!` : `+${read} sayfa kaydedildi; ${page}. sayfadasın.`),
         onError: error => setStatus({ tone: "error", text: getMutationError(error, "Okuma kaydedilemedi.") }),
       }
     );
@@ -71,7 +77,11 @@ export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
   return (
     <View style={styles.form}>
       {/* Nerede kaldığın formun başında: eskiden düğmenin altında küçük yazıyla kalıyordu. */}
-      <View style={styles.context} accessible accessibilityLabel={`Son kaydın ${book.currentPage}. sayfa, yüzde ${currentPercent}. ${book.totalPages - book.currentPage} sayfa kaldı.`}>
+      <View
+        style={styles.context}
+        accessible
+        accessibilityLabel={`Son kaydın ${book.currentPage}. sayfa, yüzde ${currentPercent}. ${book.totalPages - book.currentPage} sayfa kaldı.`}
+      >
         <BookCover title={book.title} size="sm" />
         <View style={styles.contextCopy}>
           {book.author ? (
@@ -110,7 +120,12 @@ export function ProgressForm({ book, plan, onSaved }: ProgressFormProps) {
         <View style={styles.chips}>
           <Chip label="Belirtme" selected={minutes === 0} onPress={() => setMinutes(0)} />
           {durations.map(value => (
-            <Chip key={value} label={formatDuration(value)} selected={minutes === value} onPress={() => setMinutes(value)} />
+            <Chip
+              key={value}
+              label={formatDuration(value)}
+              selected={minutes === value}
+              onPress={() => setMinutes(value)}
+            />
           ))}
         </View>
       </View>

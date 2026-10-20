@@ -16,7 +16,13 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
-import { formatMoney, parseAmount, useBudgetEntries, useCreateBudgetEntry, useDeleteBudgetEntry } from "@/features/budget/api";
+import {
+  formatMoney,
+  parseAmount,
+  useBudgetEntries,
+  useCreateBudgetEntry,
+  useDeleteBudgetEntry,
+} from "@/features/budget/api";
 import { dayKeyOf, formatDayTitle, useMonthSelection, type ModuleSection } from "@/features/modules/shared";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -114,7 +120,14 @@ function AddEntrySection({ scope }: { scope: number }) {
     setStatus(null);
     if (amountInvalid || !finalCategory) return;
     create.mutate(
-      { scope, type: Number(type), amount, category: finalCategory, description: note.trim() || undefined, entryDate: toDateKey(new Date()) },
+      {
+        scope,
+        type: Number(type),
+        amount,
+        category: finalCategory,
+        description: note.trim() || undefined,
+        entryDate: toDateKey(new Date()),
+      },
       {
         onSuccess: () => {
           setStatus({ tone: "success", text: `${finalCategory} · ${formatMoney(amount)} kaydedildi.` });
@@ -141,7 +154,12 @@ function AddEntrySection({ scope }: { scope: number }) {
       />
       <View style={styles.chips}>
         {amountPresets.map(preset => (
-          <Chip key={preset} label={formatMoney(preset)} selected={amount === preset} onPress={() => setAmountText(String(preset))} />
+          <Chip
+            key={preset}
+            label={formatMoney(preset)}
+            selected={amount === preset}
+            onPress={() => setAmountText(String(preset))}
+          />
         ))}
       </View>
       <Text style={styles.label}>Kategori</Text>
@@ -214,7 +232,12 @@ function HistorySection({ entries, selection }: HistoryProps) {
                       onPress={() => remove.mutate(entry.id, { onSettled: () => setPendingDelete(null) })}
                     />
                   ) : (
-                    <IconButton icon="trash-outline" label={`${entry.category} kaydını sil`} variant="plain" onPress={() => setPendingDelete(entry.id)} />
+                    <IconButton
+                      icon="trash-outline"
+                      label={`${entry.category} kaydını sil`}
+                      variant="plain"
+                      onPress={() => setPendingDelete(entry.id)}
+                    />
                   )
                 }
               />

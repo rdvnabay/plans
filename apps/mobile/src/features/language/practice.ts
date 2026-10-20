@@ -5,7 +5,12 @@ import { dayKeyOf } from "@/features/modules/shared";
 /** Dört temel dil becerisi; değerler API'nin kabul ettiği etkinlik türleridir. */
 export type Skill = "reading" | "writing" | "listening" | "speaking";
 
-export const SKILLS: readonly { key: Skill; label: string; icon: keyof typeof Ionicons.glyphMap; placeholder: string }[] = [
+export const SKILLS: readonly {
+  key: Skill;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  placeholder: string;
+}[] = [
   { key: "reading", label: "Okuma", icon: "book-outline", placeholder: "ör. Graded reader, 2. bölüm" },
   { key: "writing", label: "Yazma", icon: "create-outline", placeholder: "ör. Günlük, 150 kelimelik paragraf" },
   { key: "listening", label: "Dinleme", icon: "headset-outline", placeholder: "ör. 6 Minute English podcast" },
@@ -53,7 +58,12 @@ export function weekSkills(practices: readonly Practice[], todayKey: string): We
       previousTotal += practice.minutes;
     }
   }
-  return { minutes, total: Object.values(minutes).reduce((sum, value) => sum + value, 0), days: days.size, previousTotal };
+  return {
+    minutes,
+    total: Object.values(minutes).reduce((sum, value) => sum + value, 0),
+    days: days.size,
+    previousTotal,
+  };
 }
 
 /**

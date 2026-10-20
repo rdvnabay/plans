@@ -28,7 +28,8 @@ const times = [
   { name: "Yatsı", minute: 19 * 60 + 43 },
 ];
 
-const hhmm = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+const hhmm = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 
 function secondsNow() {
   const now = new Date();
@@ -90,9 +91,16 @@ function MissedPrayers() {
       {Object.entries(missed)
         .slice(0, 3)
         .map(([name, value]) => (
-          <CountRow key={name} label={name} value={value} onChange={next => setMissed(previous => ({ ...previous, [name]: next }))} />
+          <CountRow
+            key={name}
+            label={name}
+            value={value}
+            onChange={next => setMissed(previous => ({ ...previous, [name]: next }))}
+          />
         ))}
-      <Text style={styles.caption}>Önizlemede ilk üç vakit; günde 2 kaza ile ~{Math.ceil(total / 2 / 30)} ayda biter.</Text>
+      <Text style={styles.caption}>
+        Önizlemede ilk üç vakit; günde 2 kaza ile ~{Math.ceil(total / 2 / 30)} ayda biter.
+      </Text>
     </FeatureCard>
   );
 }
@@ -171,13 +179,20 @@ function KhatmPlan() {
     >
       <View style={styles.chips}>
         {[5, 10, 20].map(value => (
-          <Chip key={value} label={`Günde ${value} sayfa`} selected={perDay === value} onPress={() => setPerDay(value)} />
+          <Chip
+            key={value}
+            label={`Günde ${value} sayfa`}
+            selected={perDay === value}
+            onPress={() => setPerDay(value)}
+          />
         ))}
       </View>
       <View style={styles.khatm}>
         <Ionicons name="calendar-outline" size={22} color={mobileTheme.colors.primaryDeep} />
         <View style={styles.flex}>
-          <Text style={styles.khatmValue}>{finish.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</Text>
+          <Text style={styles.khatmValue}>
+            {finish.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
+          </Text>
           <Text style={styles.caption}>
             {PAGES_LEFT} sayfa · {days} gün · {ramadan ? "Ramazan’dan önce biter" : "Ramazan’a yetişmez"}
           </Text>
@@ -193,9 +208,22 @@ const styles = themedStyles(() => ({
   flex: { flex: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   countdown: { alignItems: "center", gap: 2, paddingVertical: 8 },
-  countdownValue: { fontSize: 44, lineHeight: 50, fontWeight: "800", fontVariant: ["tabular-nums"], color: mobileTheme.colors.text },
+  countdownValue: {
+    fontSize: 44,
+    lineHeight: 50,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
+    color: mobileTheme.colors.text,
+  },
   times: { flexDirection: "row", gap: 4 },
-  time: { flex: 1, alignItems: "center", gap: 2, paddingVertical: 8, borderRadius: mobileTheme.radius.sm, backgroundColor: mobileTheme.colors.surfaceRaised },
+  time: {
+    flex: 1,
+    alignItems: "center",
+    gap: 2,
+    paddingVertical: 8,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   timeNext: { backgroundColor: mobileTheme.colors.primary },
   timeName: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   timeValue: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
@@ -210,7 +238,20 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   dhikrPressed: { transform: [{ scale: 0.98 }] },
-  dhikrCount: { fontSize: 64, lineHeight: 70, fontWeight: "800", fontVariant: ["tabular-nums"], color: mobileTheme.colors.primaryDeep },
-  khatm: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: mobileTheme.radius.md, backgroundColor: mobileTheme.colors.surfaceRaised },
+  dhikrCount: {
+    fontSize: 64,
+    lineHeight: 70,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
+    color: mobileTheme.colors.primaryDeep,
+  },
+  khatm: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   khatmValue: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
 }));

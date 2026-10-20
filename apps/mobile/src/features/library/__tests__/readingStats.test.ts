@@ -14,7 +14,11 @@ const session = (day: number, pages: number): ReadingSessionDto => ({
   notes: null,
 });
 
-const book = (status: number, readingSessions: ReadingSessionDto[], completedAt: string | null = null): BookDetailDto => ({
+const book = (
+  status: number,
+  readingSessions: ReadingSessionDto[],
+  completedAt: string | null = null
+): BookDetailDto => ({
   id: `b-${status}-${readingSessions.length}-${completedAt}`,
   title: "Kitap",
   author: "Yazar",
@@ -32,7 +36,18 @@ const book = (status: number, readingSessions: ReadingSessionDto[], completedAt:
   notes: [],
   currentReadingCycle: 1,
   readingCycles: completedAt
-    ? [{ cycleNumber: 1, startedAt: completedAt, completedAt, pagesRead: 300, activeReadingDays: 5, daysToComplete: 5, totalMinutesRead: 0, sessionCount: 5 }]
+    ? [
+        {
+          cycleNumber: 1,
+          startedAt: completedAt,
+          completedAt,
+          pagesRead: 300,
+          activeReadingDays: 5,
+          daysToComplete: 5,
+          totalMinutesRead: 0,
+          sessionCount: 5,
+        },
+      ]
     : [],
   readingSessions,
 });
@@ -47,8 +62,12 @@ describe("weeklyReading", () => {
 describe("describeWeekChange", () => {
   it("farkı yargısız cümleyle anlatır", () => {
     expect(describeWeekChange({ pages: 60, days: 2, previousPages: 50 })).toBe("Önceki haftadan 10 sayfa fazla.");
-    expect(describeWeekChange({ pages: 30, days: 1, previousPages: 50 })).toBe("Önceki haftadan 20 sayfa az; kısa bir okumayla yakalayabilirsin.");
-    expect(describeWeekChange({ pages: 40, days: 2, previousPages: 0 })).toBe("Önceki hafta kayıt yoktu; güzel bir başlangıç.");
+    expect(describeWeekChange({ pages: 30, days: 1, previousPages: 50 })).toBe(
+      "Önceki haftadan 20 sayfa az; kısa bir okumayla yakalayabilirsin."
+    );
+    expect(describeWeekChange({ pages: 40, days: 2, previousPages: 0 })).toBe(
+      "Önceki hafta kayıt yoktu; güzel bir başlangıç."
+    );
     expect(describeWeekChange({ pages: 0, days: 0, previousPages: 0 })).toBeNull();
   });
 });
@@ -76,7 +95,9 @@ describe("parseLibraryPreferences", () => {
     expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: 150 }))).toEqual({
       readingGoals: { ...defaultReadingGoals, approach: "weekly", weekly: { pages: 150, days: 5 } },
     });
-    expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: -5 }))).toEqual({ readingGoals: defaultReadingGoals });
+    expect(parseLibraryPreferences(JSON.stringify({ weeklyPagesGoal: -5 }))).toEqual({
+      readingGoals: defaultReadingGoals,
+    });
     expect(parseLibraryPreferences("{bozuk")).toEqual({ readingGoals: defaultReadingGoals });
     expect(parseLibraryPreferences(null)).toEqual({ readingGoals: defaultReadingGoals });
   });

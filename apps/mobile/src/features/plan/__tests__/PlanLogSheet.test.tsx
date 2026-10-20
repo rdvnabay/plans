@@ -20,9 +20,16 @@ jest.mock("@/api/client", () => ({
 jest.mock("@/features/plan/planStore", () => ({ planActions: { setDone: jest.fn(async () => undefined) } }));
 
 function Providers({ children }: PropsWithChildren) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return (
-    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 0, left: 0, right: 0, bottom: 0 },
+      }}
+    >
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </SafeAreaProvider>
   );
@@ -50,36 +57,51 @@ describe("PlanLogSheet", () => {
 
   it("alan formunu plandaki süreyle açar ve kaydı plana bağlar", async () => {
     const onDone = jest.fn();
-    await render(<PlanLogSheet target={{ dateKey: "2026-10-17", block: languagePlan }} onClose={jest.fn()} onDone={onDone} />, {
-      wrapper: Providers,
-    });
+    await render(
+      <PlanLogSheet target={{ dateKey: "2026-10-17", block: languagePlan }} onClose={jest.fn()} onDone={onDone} />,
+      {
+        wrapper: Providers,
+      }
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Okuma pratiğini kaydet" }));
 
     // Tam pakette yük altında mutasyon 1 sn'yi aşabiliyor.
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith("İngilizce · Okuma · 30 dk kaydedildi."), { timeout: 5000 });
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith("İngilizce · Okuma · 30 dk kaydedildi."), {
+      timeout: 5000,
+    });
     expect(mobileApi.recordLanguageSession).toHaveBeenCalledWith("en", 30, "reading", undefined, undefined, "plan-en");
     expect(planActions.setDone).not.toHaveBeenCalled();
   });
 
   it("kitap planında sayfa hedefini öne doldurur", async () => {
-    await render(<PlanLogSheet target={{ dateKey: "2026-10-17", block: readingPlan }} onClose={jest.fn()} onDone={jest.fn()} />, {
-      wrapper: Providers,
-    });
+    await render(
+      <PlanLogSheet target={{ dateKey: "2026-10-17", block: readingPlan }} onClose={jest.fn()} onDone={jest.fn()} />,
+      {
+        wrapper: Providers,
+      }
+    );
 
     expect(await screen.findByText("+20 sayfa · %10")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Kaydet" }));
-    await waitFor(() =>
-      expect(mobileApi.recordReadingSession).toHaveBeenCalledWith("b1", expect.objectContaining({ startPage: 40, endPage: 60, planBlockId: "plan-read" })),
+    await waitFor(
+      () =>
+        expect(mobileApi.recordReadingSession).toHaveBeenCalledWith(
+          "b1",
+          expect.objectContaining({ startPage: 40, endPage: 60, planBlockId: "plan-read" })
+        ),
       { timeout: 5000 }
     );
   });
 
   it("Kayıtsız işaretle planı veri girmeden tamamlar", async () => {
     const onDone = jest.fn();
-    await render(<PlanLogSheet target={{ dateKey: "2026-10-17", block: languagePlan }} onClose={jest.fn()} onDone={onDone} />, {
-      wrapper: Providers,
-    });
+    await render(
+      <PlanLogSheet target={{ dateKey: "2026-10-17", block: languagePlan }} onClose={jest.fn()} onDone={onDone} />,
+      {
+        wrapper: Providers,
+      }
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Kayıtsız işaretle" }));
 

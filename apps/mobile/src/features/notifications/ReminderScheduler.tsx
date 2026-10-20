@@ -3,8 +3,16 @@ import { AppState } from "react-native";
 import { router, type Href } from "expo-router";
 import { addDaysToKey, logicalDayKey } from "@personalhub/shared";
 import { useDayPlans } from "@/features/plan/planStore";
-import { cancelAllReminders, getPermissionState, scheduleReminders, subscribeToReminderTaps } from "@/features/notifications/notifications";
-import { useNotificationPreferences, type NotificationPreferences } from "@/features/notifications/notificationPreferences";
+import {
+  cancelAllReminders,
+  getPermissionState,
+  scheduleReminders,
+  subscribeToReminderTaps,
+} from "@/features/notifications/notifications";
+import {
+  useNotificationPreferences,
+  type NotificationPreferences,
+} from "@/features/notifications/notificationPreferences";
 import { buildPlanReminders } from "@/features/notifications/reminderSchedule";
 
 /** Bugün ve sonraki iki gün kurulur; uygulama her öne geldiğinde pencere ileri kayar. */
@@ -61,7 +69,10 @@ function ActiveScheduler({ preferences }: { preferences: NotificationPreferences
     return () => subscription.remove();
   }, []);
 
-  const keys = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, index) => addDaysToKey(todayKey, index)), [todayKey]);
+  const keys = useMemo(
+    () => Array.from({ length: DAYS_AHEAD }, (_, index) => addDaysToKey(todayKey, index)),
+    [todayKey]
+  );
   const plans = useDayPlans(keys);
   const lastSignature = useRef("");
 
@@ -70,10 +81,13 @@ function ActiveScheduler({ preferences }: { preferences: NotificationPreferences
       const reminders = buildPlanReminders(
         keys.map(dateKey => ({ dateKey, plan: plans[dateKey] })),
         preferences,
-        new Date(),
+        new Date()
       );
       const eveningMinute = preferences.evening.enabled ? preferences.evening.minute : null;
-      const signature = JSON.stringify([reminders.map(item => [item.id, item.date.getTime(), item.title]), eveningMinute]);
+      const signature = JSON.stringify([
+        reminders.map(item => [item.id, item.date.getTime(), item.title]),
+        eveningMinute,
+      ]);
       if (signature === lastSignature.current) return;
       void getPermissionState()
         .then(async state => {

@@ -26,9 +26,19 @@ export function WeekStrip({ selectedKey, todayKey, plans, onSelect }: WeekStripP
   return (
     <View style={styles.container}>
       <View style={styles.navRow}>
-        <IconButton icon="chevron-back" label="Önceki hafta" variant="plain" onPress={() => onSelect(addDaysToKey(selectedKey, -7))} />
+        <IconButton
+          icon="chevron-back"
+          label="Önceki hafta"
+          variant="plain"
+          onPress={() => onSelect(addDaysToKey(selectedKey, -7))}
+        />
         <Text style={styles.weekLabel}>{weekLabel(week)}</Text>
-        <IconButton icon="chevron-forward" label="Sonraki hafta" variant="plain" onPress={() => onSelect(addDaysToKey(selectedKey, 7))} />
+        <IconButton
+          icon="chevron-forward"
+          label="Sonraki hafta"
+          variant="plain"
+          onPress={() => onSelect(addDaysToKey(selectedKey, 7))}
+        />
       </View>
       <View style={styles.days}>
         {week.map((dateKey, index) => {
@@ -47,7 +57,13 @@ export function WeekStrip({ selectedKey, todayKey, plans, onSelect }: WeekStripP
             >
               <Text style={[styles.weekday, selected && styles.textSelected]}>{weekdayLabels[index]}</Text>
               <Text style={[styles.dayNumber, selected && styles.textSelected]}>{date.getDate()}</Text>
-              <View style={[styles.dot, blockCount > 0 && styles.dotVisible, selected && blockCount > 0 && styles.dotSelected]} />
+              <View
+                style={[
+                  styles.dot,
+                  blockCount > 0 && styles.dotVisible,
+                  selected && blockCount > 0 && styles.dotSelected,
+                ]}
+              />
             </Pressable>
           );
         })}

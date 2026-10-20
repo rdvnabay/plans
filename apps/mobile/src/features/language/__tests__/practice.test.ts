@@ -2,13 +2,31 @@ import type { StudySession } from "@personalhub/shared";
 import { leastPracticed, recentDays, toPractice, weekSkills, type Practice } from "@/features/language/practice";
 
 const session = (id: string, subjectName: string, minutes: number, date: Date, subjectId = "en"): StudySession =>
-  ({ id, moduleType: "language", subjectId, subjectName, durationMinutes: minutes, notes: "  ", createdAt: date.toISOString() }) as unknown as StudySession;
+  ({
+    id,
+    moduleType: "language",
+    subjectId,
+    subjectName,
+    durationMinutes: minutes,
+    notes: "  ",
+    createdAt: date.toISOString(),
+  }) as unknown as StudySession;
 
-const practice = (id: string, skill: Practice["skill"], minutes: number, date: Date): Practice => ({ id, skill, minutes, notes: null, createdAt: date.toISOString() });
+const practice = (id: string, skill: Practice["skill"], minutes: number, date: Date): Practice => ({
+  id,
+  skill,
+  minutes,
+  notes: null,
+  createdAt: date.toISOString(),
+});
 
 describe("toPractice", () => {
   it("API adından beceriyi okur; beceri olmayan ve başka dildeki kayıtları atlar", () => {
-    expect(toPractice(session("1", "EN - listening", 20, new Date(2026, 9, 17)), "en")).toMatchObject({ skill: "listening", minutes: 20, notes: null });
+    expect(toPractice(session("1", "EN - listening", 20, new Date(2026, 9, 17)), "en")).toMatchObject({
+      skill: "listening",
+      minutes: 20,
+      notes: null,
+    });
     expect(toPractice(session("2", "EN - vocabulary-review", 1, new Date(2026, 9, 17)), "en")).toBeNull();
     expect(toPractice(session("3", "DE - reading", 10, new Date(2026, 9, 17), "de"), "en")).toBeNull();
   });
@@ -26,7 +44,12 @@ describe("weekSkills", () => {
       ],
       "2026-10-17"
     );
-    expect(week).toEqual({ minutes: { reading: 30, writing: 0, listening: 0, speaking: 15 }, total: 45, days: 2, previousTotal: 40 });
+    expect(week).toEqual({
+      minutes: { reading: 30, writing: 0, listening: 0, speaking: 15 },
+      total: 45,
+      days: 2,
+      previousTotal: 40,
+    });
   });
 });
 

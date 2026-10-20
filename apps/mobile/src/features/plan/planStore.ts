@@ -355,7 +355,8 @@ export const planActions = {
       ...plan,
       activities: plan.activities.map(block => (block.id === id ? { ...block, done } : block)),
     })),
-  setDayRange: (dateKey: string, wake: string, sleep: string) => updatePlan(dateKey, plan => ({ ...plan, wake, sleep })),
+  setDayRange: (dateKey: string, wake: string, sleep: string) =>
+    updatePlan(dateKey, plan => ({ ...plan, wake, sleep })),
   /** Güne başla / Günü kapat bilgilerini birlikte yazar; boş bırakılanlar silinir. */
   setRituals: (dateKey: string, rituals: DayRituals) =>
     updatePlan(dateKey, plan => {
@@ -372,10 +373,16 @@ export const planActions = {
     const source = resolveDay(fromKey) ?? cache.get(fromKey);
     const moving = (source?.activities ?? []).filter(block => ids.includes(block.id) && !block.recurringId);
     if (moving.length === 0) return;
-    const copies = moving.map(({ id: _id, done: _done, recurringId: _recurringId, ...block }) => ({ ...block, id: createId() }));
+    const copies = moving.map(({ id: _id, done: _done, recurringId: _recurringId, ...block }) => ({
+      ...block,
+      id: createId(),
+    }));
     await updatePlan(toKey, plan => ({ ...plan, activities: [...plan.activities, ...copies] }));
     const movedIds = new Set(moving.map(block => block.id));
-    await updatePlan(fromKey, plan => ({ ...plan, activities: plan.activities.filter(block => !movedIds.has(block.id)) }));
+    await updatePlan(fromKey, plan => ({
+      ...plan,
+      activities: plan.activities.filter(block => !movedIds.has(block.id)),
+    }));
   },
 };
 
@@ -463,7 +470,8 @@ export const recurringActions = {
       if (!nextRule) return { ...plan, activities: [...activities, { ...toRuleBlock(draft), ...done, id: keptId }] };
       if (!materialized) return { ...plan, activities };
       // Bu gün artık tekrara dahil değil: tamamlanmış örnek geçmiş kaybolmasın diye tekil plan olarak kalır.
-      if (!recurrenceAppliesOn(nextRule, dateKey)) return { ...plan, activities: keepIfCompleted(activities, materialized) };
+      if (!recurrenceAppliesOn(nextRule, dateKey))
+        return { ...plan, activities: keepIfCompleted(activities, materialized) };
       // Sanal örnek yeni kuraldan kendiliğinden gelir; yalnızca kalıcılaşmış örnek yeni içerikle yazılır.
       return {
         ...plan,
@@ -492,7 +500,13 @@ export const recurringActions = {
     await updateStoredDay(dateKey, plan => {
       const materialized = findMaterialized(plan, instance.recurringId);
       if (!materialized) return plan;
-      return { ...plan, activities: keepIfCompleted(plan.activities.filter(block => block !== materialized), materialized) };
+      return {
+        ...plan,
+        activities: keepIfCompleted(
+          plan.activities.filter(block => block !== materialized),
+          materialized
+        ),
+      };
     });
   },
 };
@@ -540,7 +554,11 @@ export function useDayPlans(dateKeys: readonly string[]): Record<string, DayPlan
   useEffect(() => {
     joinedKeys.split("|").forEach(key => void ensureDayPlanLoaded(key));
   }, [joinedKeys]);
-  const storeVersion = useSyncExternalStore(subscribe, () => version, () => version);
+  const storeVersion = useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => version
+  );
   return useMemo(() => {
     void storeVersion;
     return Object.fromEntries(joinedKeys.split("|").map(key => [key, resolveDay(key) ?? createEmptyDayPlan()]));
