@@ -1,0 +1,29 @@
+# Bağımlılık güncellemeleri: docs/standards/dependencies.md §5.
+# Expo ve React Native paketleri burada değil, Expo SDK yükseltmesiyle (npx expo install --fix) güncellenir.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      nuget:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+      include: scope
+    labels: [tech, area:api]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
+    labels: [tech, area:repo]

@@ -4,28 +4,29 @@
 
 ## Önce oku
 
-- Ürün ve sprint kapsamı: `docs/mobile/05-sprint-plani.md` (ürün kuralları dahil)
-- Teknoloji kararları: `docs/mobile/03-teknoloji-kararlari.md`
-- UI/UX kuralları: `docs/mobile/06-ui-ux-tasarim-kurallari.md`
-- Süreç, klasör yapısı, kodlama kuralları: `docs/mobile/07-gelistirme-sureci.md`
+- Ürün ve ürün kuralları: `docs/product/vision.md`; sprint ve backlog GitHub Projects'te
+- Yığın, klasör yapısı, kodlama kuralları: `docs/standards/mobile.md` ve `docs/standards/typescript.md`
+- UI/UX kuralları: `docs/standards/ui-ux.md`
+- Süreç: `docs/process.md`
 
 ## Kalite kapıları (değişiklikten sonra çalıştır)
 
 ```bash
 pnpm --filter @personalhub/mobile lint
 pnpm --filter @personalhub/mobile type-check
-pnpm --filter @personalhub/mobile test
-pnpm --filter @personalhub/shared test   # shared değiştiyse
+pnpm --filter @personalhub/shared type-check   # shared değiştiyse
 ```
+
+Testler yerelde çalıştırılmaz; CI çalıştırır (`docs/process.md` §6).
 
 ## Kesin kurallar
 
 - Bağımlılığı `npx expo install <paket>` ile ekle (apps/mobile içinde); yeni bağımlılık gerekçesini PR'a yaz.
 - Stiller `themedStyles(() => ({ ... }))` ile yazılır (`StyleSheet.create` değil); renkler modül seviyesinde sabitlenmez (tema değişince güncellenmez). Yeni rota ekranı `withTheme(...)` ile dışa aktarılır. Yeni renk token'ı tüm temalara (`nativeThemes`) eklenir.
-- Renk/boşluk/tipografi yalnızca `@personalhub/ui-tokens/native`; ham hex yazma. Yeni metin/yüzey çifti → `src/__tests__/tokens-contrast.test.ts`'e ekle.
+- Renk/boşluk/tipografi yalnızca `@personalhub/ui-tokens/native`; ham hex yazma. Yeni metin/yüzey çiftinin kontrastı AA olmalı (oran PR'da belirtilir).
 - Etkileşimli öğe: `accessibilityRole`, ikon-only ise `accessibilityLabel`, ≥48dp dokunma alanı. 12sp altı metin yok.
-- Yeni kodda `useEffect` içinde veri çekip `setState` yapma → TanStack Query (S1'den itibaren).
-- Platformdan bağımsız iş mantığı `packages/shared`'a (Vitest testli); `app/` dosyaları ince kalır.
+- Yeni kodda `useEffect` içinde veri çekip `setState` yapma → TanStack Query.
+- Platformdan bağımsız iş mantığı `packages/shared`'a; `app/` dosyaları ince kalır.
 - Token'lar yalnızca SecureStore'da; log/analitik/Sentry'ye kişisel içerik (görev metni, not, e-posta) gönderme.
 - Bildirim izni ilk açılışta istenmez; utandırıcı/korkutucu metin yok ("serin ölüyor!" gibi).
 - RNTL v14: `await render(...)`, `await fireEvent.press(...)`; sorgu önceliği `getByRole`.

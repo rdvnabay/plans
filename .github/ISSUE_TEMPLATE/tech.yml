@@ -1,0 +1,49 @@
+name: Teknik iş
+description: Altyapı, araç, refactor veya teknik borç; kullanıcı davranışı değişmez
+labels: ["tech"]
+projects: ["rdvnabay/9"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Amaç
+      description: Hangi sorunu çözüyor, neden şimdi?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Kapsam
+      description: İşaretlenebilir maddeler; standart bulgusuysa kural ID'siyle (ör. DATA-02).
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Alan
+      description: Uygun `area:*` etiketi de eklenir.
+      options:
+        - api
+        - mobile
+        - shared
+        - repo
+    validations:
+      required: true
+  - type: dropdown
+    id: approval
+    attributes:
+      label: Açık onay gerekiyor mu?
+      description: Gerekiyorsa `needs-approval` etiketi eklenir.
+      options:
+        - Hayır
+        - Evet, API sözleşmesi değişiyor
+        - Evet, DB şeması veya migration
+        - Evet, yeni bağımlılık
+        - Evet, politika değişikliği
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notlar
+      description: Kaynak, kanıt (`dosya:satır`), riskler, bağımlı işler.

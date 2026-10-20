@@ -1,4 +1,4 @@
-// ESLint 9 flat config — kurallar: docs/mobile/07-gelistirme-sureci.md
+// ESLint 9 flat config — kurallar: docs/standards/mobile.md
 const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
 

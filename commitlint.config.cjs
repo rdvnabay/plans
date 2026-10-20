@@ -1,4 +1,4 @@
-// Kural seti: docs/rules/git-commit-ve-modul-kural-seti.md (CMT, SCP, MOD, AUT)
+// Kural seti: docs/standards/git.md (CMT, SCP, MOD, AUT)
 const { execSync } = require("child_process");
 
 const CODE_TYPES = ["feat", "fix", "perf", "refactor"];
@@ -70,6 +70,9 @@ function scopeMatchesPaths({ type, scope }) {
 
 module.exports = {
   extends: ["@commitlint/config-conventional"],
+  // Dependabot commit gövdeleri 100 karakteri aşan satırlar (sürüm notları, bağlantılar) içerir; başlığı Dependabot
+  // ayarındaki önekle (build(deps), ci(deps)) zaten uyumludur.
+  ignores: [message => message.includes("Signed-off-by: dependabot[bot]")],
   plugins: [
     {
       rules: {

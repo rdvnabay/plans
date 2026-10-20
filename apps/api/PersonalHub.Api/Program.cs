@@ -81,7 +81,7 @@ builder.Services.AddRequestTimeouts(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
-// JWT access tokens + rotating refresh tokens + Google sign-in; see Identity/Auth and docs/security/auth.md.
+// JWT access tokens + rotating refresh tokens + Google sign-in; see Identity/Auth and docs/guides/auth.md.
 builder.Services.AddPersonalHubAuth(builder.Configuration, builder.Environment);
 builder.Services
     .AddHealthChecks()

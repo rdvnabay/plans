@@ -1,0 +1,173 @@
+# Backend standardı
+
+_`apps/api` · .NET 10, ASP.NET Core, EF Core, SQL Server · Backend kurallarının tek kaynağı_
+
+İlgili standartlar: tiplerin klasör ve namespace yerleşimi [backend-modules.md](backend-modules.md), HTTP sözleşmesi [api-http.md](api-http.md), güvenlik [security.md](security.md), paketler [dependencies.md](dependencies.md), commit [git.md](git.md).
+
+## 0. Uygulama ilkesi
+
+- Yeni ve dokunulan kod bu standarda uyar. Eski kod yalnız dokunulunca ya da somut bir doğruluk, güvenlik veya işletme sorunu için düzeltilir; klasör görünümü için toplu taşıma yapılmaz (tek istisna planlı modül aşamaları).
+- Mevcut koddaki uymayan örnekler (public setter'lar, doğrudan `DateTime.UtcNow`, repository içinde `SaveChanges`) örnek alınmaz.
+- Önem: **K** kritik, **Y** yüksek, **O** orta. İnceleme bulgusu `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçiminde yazılır.
+- Öncelik sırası: güvenlik ve veri doğruluğu → mimari → okunurluk → performans.
+
+## 1. Mimari (ARC)
+
+```text
+PersonalHub.Api ─▶ PersonalHub.Application ─▶ PersonalHub.Domain
+PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Domain
+```
+
+| ID | Önem | Kural |
+|---|---|---|
+| ARC-01 | K | **Bağımlılık yönü.** Domain hiçbir projeye bağlı değildir; Application yalnız Domain'e, Infrastructure Application'a bağlanır; Api hepsini birleştirir. Ters veya döngüsel referans yok. Mevcut ArchUnitNET testi (`PersonalHub.Tests/Architecture`) CI'da denetler. |
+| ARC-02 | K | **Modül sınırı.** Modül ayrı proje değil, `Application/Modules/<Modül>/` klasörüdür. Bir modül başka modülün yalnız `Contracts/` ve `Abstractions/` tiplerini kullanır; `DbSet`'ine, repository implementasyonuna, `Commands/`, `Queries/`, `Mapping/`, `Internal/` tiplerine erişmez. İzinli bağımlılıklar [backend-modules.md §7](backend-modules.md)'dedir; listede olmayan bağımlılık önce orada tanımlanır. |
+| ARC-03 | Y | **Çöp kutusu klasör yok** (`Common`, `Helpers`, `Utils`, `Managers`, `Services`, `Shared`). Her tip sahibinin yanında durur (YER kuralları). |
+| ARC-04 | O | **Bir dosya bir üst düzey tiptir;** namespace proje adı + klasör yoludur (IDE0130, MA0048). |
+| ARC-05 | Y | **İnce controller.** Bind → tek handler çağrısı → HTTP sonucu. EF sorgusu, transaction, iş kuralı, varsayılan değer mantığı ve try/catch içermez. |
+| ARC-06 | Y | **Composition yalnız Api'de.** Kayıtlar katman başına `AddPersonalHub…` extension'larıyla; handler ve validator kayıtları `Api/DependencyInjection.cs`'te. `Program.cs` yalnız servis kaydı ve pipeline sırasıdır. |
+| ARC-07 | O | **Model ayrımı.** Domain entity'si API'den dönmez; request/response DTO, command/query ve entity ayrı tiplerdir. |
+| ARC-09 | O | **Çözüm hijyeni.** `PersonalHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `dotnet-tools.json` `apps/api`'dedir; `dotnet` komutları (özellikle `dotnet ef`) `apps/api` içinden çalıştırılır. |
+
+## 2. Use case şekli
+
+- **CQRS-lite.** Durum değiştiren her işlem `<Ad>Command` + `<Ad>CommandHandler`, her okuma `<Ad>Query` + `<Ad>QueryHandler`'dır. Handler tek bir `HandleAsync` taşır.
+- **Mediator yok.** Handler'lar ASP.NET Core DI ile doğrudan enjekte edilir; MediatR veya kendi dispatcher'ımız yazılmaz.
+- **Doğrulama.** İstek kuralları FluentValidation validator'ındadır (`<DoğrulananTip>Validator`) ve global `FluentValidationFilter` ile çalışır; DTO'da doğrulama attribute'u yoktur. Aynı kural birden çok katmanda tekrarlanmaz; domain invariant'ları Domain'dedir.
+- **Mapping elle** yapılır: modül içi küçük metotlar (`Mapping/`). AutoMapper, Mapster ve reflection tabanlı mapper yok.
+- **Transaction sınırı use case'tir.** Birden çok kayıt yazan iş `ITransactionRunner` içinde çalışır; hedef, use case başına tek `SaveChanges`'tir (DATA-03).
+- **Hata.** İş kuralı ihlali tipli domain exception'ıdır (`DomainRuleViolationException` türevleri); HTTP'ye çevrilmesi yalnız `GlobalExceptionHandler`'dadır ([api-http.md](api-http.md)).
+
+## 3. İsimlendirme
+
+- Tip ve public üyeler PascalCase; parametre ve yereller camelCase; private alanlar `_camelCase`; sabitler PascalCase.
+- Arayüz `I` + rol (`IBookRepository`). Asenkron metot `Async` ile biter ve son parametresi `CancellationToken`'dır.
+- Command emir kipinde (`CreateBookCommand`, `RecordReadingCommand`); query `Get…`/`List…` (`GetBookByIdQuery`); handler istek adı + `Handler`; domain event geçmiş zaman iş olgusu (`ReadingSessionRecorded`).
+- HTTP sınırındaki DTO `…Request`/`…Response`; anlamsız adlar (`Manager`, `Helper`, `Processor`, `Data`, `Info`, `Common`) ve açıklanmamış kısaltmalar yok.
+- Son kullanımı kalkan uç, DTO, metot ve yorum satırına alınmış kod silinir; public route silmeden önce mobil istemci de aranır.
+
+## 4. Domain (DDD)
+
+| ID | Önem | Kural |
+|---|---|---|
+| DDD-01 | K | **Anemik model yok.** Durum anlamlı metotlarla değişir (`book.RecordProgress(...)`); setter'lar `private`/`init`. |
+| DDD-02 | K | **Invariant'lar aggregate içinde.** Nesne `Create(...)` fabrikası veya ctor ile geçerli doğar; geçersiz durum üretilemez. EF için private parametresiz ctor yeterlidir. |
+| DDD-03 | Y | **Aggregate sınırı.** Bir işlemde tek aggregate değişir; diğerlerine Id ile referans verilir; koleksiyonlar `IReadOnlyCollection` olarak açılır. |
+| DDD-04 | Y | **Primitive obsession'dan kaçın.** Anlamı olan değerler için enum, `record` value object veya strongly-typed id (mevcut şemada değişiklik açık onay ister). |
+| DDD-05 | Y | **Yan etkiler açık.** Modüller arası yazım bugün senkron Activity portuyla yapılır. Domain event ve Outbox yalnız gerçek ayrıştırma veya asenkron teslim ihtiyacında eklenir; tüketiciler idempotent olur. |
+| DDD-06 | Y | **Repository yalnız aggregate root için.** Arayüz `Abstractions/`'ta, implementasyon Infrastructure'da; `IQueryable` dışarı sızmaz; generic `IRepository<T>` yok. |
+| DDD-07 | O | Tek aggregate'e sığmayan saf iş kuralı domain servisine (ör. sınav neti hesabı tek yerde). |
+| DDD-08 | O | İş dilindeki adlar kullanılır; `Manager`, `Helper`, `Data`, `Info`, `Process` gibi adlar yeniden adlandırılır. |
+| DDD-09 | Y | **Domain'de saat, rastgelelik ve IO yok.** Zaman ve id dışarıdan verilir (`TimeProvider`, `Guid.CreateVersion7()`). |
+| DDD-10 | O | **Tipli iş hataları.** Modüle özel exception `Domain/<Modül>/` altında `DomainRuleViolationException`'dan türer; genel `Exception`/`ArgumentException` ile iş hatası anlatılmaz. |
+
+## 5. Kimlik, sahiplik ve zaman
+
+- Kullanıcıya ait her sorgu ve değişiklik, istek principal'ından gelen kullanıcı kimliğiyle sınırlanır (`ICurrentUser`); kullanıcı kimliği query string veya gövdeden alınmaz (SEC-02).
+- Anlık zaman UTC saklanır (yeni sözleşmelerde `DateTimeOffset`); takvim günü `DateOnly`'dir. Gün sınırı ve takvim hesapları kullanıcının IANA saat diliminde yapılır (`IUserTimeZoneProvider`, `PersonalHubTime`).
+- Zaman `TimeProvider` ile alınır; `DateTime.Now`/`UtcNow` doğrudan çağrılmaz (REL-07).
+
+## 6. Veri erişimi (DATA)
+
+| ID | Önem | Kural |
+|---|---|---|
+| DATA-01 | K | **N+1 yok.** Döngüde sorgu ve lazy loading yok; `Select` projeksiyonu veya kontrollü `Include`. |
+| DATA-02 | Y | **Okumalar** `AsNoTracking` + DTO projeksiyonu; filtre, sıralama, sayfalama ve toplama SQL'de; `ToList()` sonrası bellekte `Where` yok. |
+| DATA-03 | Y | **İş birimi.** Use case başına bir `SaveChanges`/transaction; toplu işlemde `ExecuteUpdateAsync`/`ExecuteDeleteAsync`; döngüde tek tek `SaveChanges` yok. Yüklenmiş ve izlenen entity için `Update(entity)` çağrılmaz. |
+| DATA-04 | Y | **Eşzamanlılık.** Kritik aggregate'lerde concurrency token; çakışma 409. |
+| DATA-05 | Y | **Konfigürasyon** entity başına `IEntityTypeConfiguration<T>` (`Data/Configurations/<Modül>/`); string uzunluğu ve precision açık; indeksler gerçek sorgulara göre. |
+| DATA-06 | K | **Ham SQL'de string birleştirme yok;** `FromSql` interpolasyonu parametreleşir. |
+| DATA-07 | Y | **Migration.** Şema yalnız incelenmiş EF Core migration'ıyla değişir; geriye uyumlu (expand-contract). Development'ta açılışta otomatik uygulanır; diğer ortamlarda açık dağıtım adımıdır. Migration ve snapshot değişikliği açık onay ister. `EnsureCreated` yok. |
+| DATA-08 | O | Tekrarlanan filtreler global query filter ile; audit alanları `SaveChangesInterceptor` + `TimeProvider` ile. |
+| DATA-09 | O | DbContext scoped'dır, thread'ler arasında paylaşılmaz; paralel iş için `IDbContextFactory`. |
+| DATA-10 | O | Yoğun raporlama okumalarında Dapper değerlendirilebilir; repository `IQueryable` döndürmez. |
+
+## 7. SOLID, DRY ve karmaşıklık (SOL, SPG, DRY)
+
+| Metrik | Eşik |
+|---|---|
+| Metot uzunluğu | ≤ 30 satır |
+| Cyclomatic / cognitive complexity | ≤ 10 / ≤ 15 |
+| Parametre | ≤ 4 (fazlası parametre nesnesi/record) |
+| İç içe blok derinliği | ≤ 3 |
+| Sınıf / dosya | ≤ 300 / ≤ 400 satır |
+| Ctor bağımlılığı | ≤ 5 |
+| Tekrar | ≥ 6 satırlık benzer blok 3. kez görünüyorsa soyutla |
+
+| ID | Önem | Kural |
+|---|---|---|
+| SOL-01 | Y | **SRP.** Eşiği aşan sınıf, 5'ten fazla ctor bağımlılığı veya 10+ public metotlu `*Service` bölünür (use case başına handler). |
+| SOL-02 | Y | **OCP.** Aynı tür/enum üzerinde birden çok yerde `switch` zinciri → strategy veya keyed services. |
+| SOL-03 | O | **LSP.** Override'da `NotImplementedException` veya tip kontrolü yok; kalıtım yerine kompozisyon. |
+| SOL-04 | O | **ISP.** 7+ üyeli arayüz rol arayüzlerine bölünür. |
+| SOL-05 | K | **DIP.** İç katmanda `new ConcreteService()`, static IO ve service locator yok; ctor injection. |
+| SOL-06 | O | Kalıtım derinliği ≤ 2; sınıflar varsayılan `sealed`; arayüz yalnız gerçek sözleşme veya ikinci implementasyon için açılır. |
+| SPG-01 | Y | Guard clause ve erken dönüş; derin `if` piramidi yok. |
+| SPG-02 | Y | God handler yok: doğrulama + iş kuralı + DB + HTTP tek metotta toplanmaz; `// 1. validate` gibi bölüm yorumları metot çıkarma işaretidir. |
+| SPG-03 | Y | Sihirli değer yok: `const`, `enum`, Options veya domain tipi. |
+| SPG-04 | O | Boolean flag parametresi yerine ayrı metot veya options record. |
+| SPG-05 | Y | Paylaşılan değişken durum (static mutable alan, singleton içinde thread-safe olmayan koleksiyon) yok. |
+| SPG-06 | O | Ölü kod silinir (kullanılmayan using, parametre, metot, yorum satırına alınmış kod). |
+| SPG-07 | Y | Tekrarlanan çapraz kesen kod (try/catch, loglama, yetki, transaction) middleware, filter veya `IExceptionHandler`'a taşınır. |
+| DRY-01 | Y | Aynı doğrulama, mapping ve sorgu blokları tek yere alınır. |
+| DRY-02 | O | Yalnız şekli benzeyen ama farklı nedenle değişen kurallar birleştirilmez. |
+| DRY-03 | O | Entity → DTO dönüşümü modülün `Mapping/` klasöründe tek yerde; handler'lara kopyalanmaz. |
+
+## 8. Güvenilirlik (REL)
+
+| ID | Önem | Kural |
+|---|---|---|
+| REL-01 | Y | Beklenen iş hataları tipli domain exception ile; kontrol akışı için genel exception kullanılmaz. |
+| REL-02 | K | **Hata yutma yok.** Boş `catch`, sessiz `catch (Exception)` ve `throw ex;` yok: logla ve `throw;` ya da anlamlı sonuca çevir. |
+| REL-03 | Y | Dış çağrılarda timeout ve sınırlı retry (jitter); retry edilen işlem idempotenttir. |
+| REL-04 | Y | DB yazımı + mesaj yayını gerekiyorsa Outbox (bugün yok; ihtiyaçta). |
+| REL-05 | Y | `BackgroundService` scope açar, `stoppingToken`'ı dinler, istisnayı loglar, düzgün kapanır. |
+| REL-06 | O | `/health/live` ve `/health/ready` ayrı; zorunlu ayarlar açılışta doğrulanır (`ValidateOnStart`). |
+| REL-07 | O | Zaman `TimeProvider` ile, anlık zamanlar UTC. |
+| REL-08 | Y | `Nullable` açık; gerekçesiz `!` (null-forgiving) yok. |
+
+## 9. Performans (PERF)
+
+| ID | Önem | Kural |
+|---|---|---|
+| PERF-01 | K | Baştan sona async: `.Result`, `.Wait()`, `.GetAwaiter().GetResult()`, sahte `Task.Run` ve `async void` yok. |
+| PERF-02 | Y | `new HttpClient()` yok; `IHttpClientFactory` + timeout + resilience. |
+| PERF-03 | Y | Önbellek gerektiğinde `HybridCache`; süre ve invalidation tanımlı; elle sözlük önbelleği yok. |
+| PERF-04 | O | Sıcak yolda `LoggerMessage`; log mesajında string interpolasyonu yok. |
+| PERF-05 | O | JSON `System.Text.Json` ile. |
+| PERF-06 | O | Ölçmeden optimize edilmez. |
+| PERF-07 | Y | Büyük yanıt ve dosyalar stream veya `IAsyncEnumerable` ile; tamamı belleğe alınmaz. |
+| PERF-08 | O | Bağımsız I/O `Task.WhenAll` ile; sınırsız paralellik yok. |
+| PERF-09 | O | Container için GC, bağlantı havuzu ve ReadyToRun bilinçli ayarlanır. |
+
+## 10. Gözlemlenebilirlik, konfigürasyon ve kod kalitesi (OBS, CFG, QLT)
+
+| ID | Önem | Kural |
+|---|---|---|
+| OBS-01 | Y | Yapılandırılmış log (message template + parametre); her yanıtta korelasyon kimliği (`X-Trace-Id`, ProblemDetails `traceId`). Sır, token ve kişisel veri loglanmaz (SEC-06). |
+| OBS-02 | O | İz ve metrik için OpenTelemetry (ücretsiz, vendor-neutral). |
+| OBS-03 | O | Doğru log seviyesi; aynı hata katman katman tekrar loglanmaz. |
+| CFG-01 | Y | Options pattern: `AddOptions<T>().Bind().ValidateDataAnnotations().ValidateOnStart()` + `IOptions<T>`; iş sınıfında `IConfiguration` okunmaz. |
+| CFG-02 | Y | Yaşam süresi hataları yok (singleton içinde scoped bağımlılık); Development'ta `ValidateScopes` ve `ValidateOnBuild`. |
+| CFG-03 | O | Service locator ve static servis erişimi yok; birden çok implementasyon için keyed services. |
+| CFG-04 | O | Ortam farkı yalnız konfigürasyonla; `#if DEBUG` ile iş mantığı değişmez. |
+| QLT-01 | Y | `Nullable` açık, .NET analyzer'ları ve Meziantou etkin; uyarı kusurdur: yeni uyarı eklenmez (mevcut uyarılar baseline). Hedef `TreatWarningsAsErrors`. |
+| QLT-02 | O | Analyzer önem dereceleri `apps/api/.editorconfig`'te; CI'da `dotnet format --verify-no-changes`. |
+| QLT-03 | O | Modern C#: file-scoped namespace, primary constructor, `record`, `required`/`init`, collection expression, pattern matching, `sealed`. |
+| QLT-04 | O | Async metotlar `Async` ile biter; `Helper/Utils/Manager/Common/Base` adları yeniden adlandırılır. |
+| QLT-05 | O | Yorum "neden"i anlatır; `#region` yok; XML doc yalnız public sözleşmelerde. |
+| QLT-06 | O | Varsayılan erişim `internal`; `InternalsVisibleTo` yalnız test projesine. |
+
+## 11. Test
+
+Yeni test yazılmaz ve testler yerelde çalıştırılmaz ([process.md](../process.md) §6). Mevcut test projesi (`PersonalHub.Tests`, xUnit, ArchUnitNET) silinmez ve CI'da koşar. Refactor öncesi karakterizasyon testi zorunluluğu yoktur; davranışın korunduğu derleme, inceleme ve CI'daki mevcut testlerle gösterilir.
+
+## 12. Kalite kapısı ve CI
+
+- **Yerel, commit öncesi** (`apps/api` içinde; `global.json` SDK'yı orada sabitler):
+  - `dotnet build PersonalHub.slnx -c Release` (yeni uyarı yok)
+  - `dotnet format whitespace PersonalHub.slnx --verify-no-changes`
+  - `dotnet format style PersonalHub.slnx --verify-no-changes`
+- **Release ile derlenir:** çalışan Debug API'nin `bin/Debug` dosyalarını kilitlemesi derlemeyi bozmaz.
+- **CI (`.github/workflows/api.yml`):** kilitli restore, NuGet zafiyet ve kullanımdan kalkma denetimi, lisans denetimi, format, Release build, mevcut testler.
+- **İnceleme:** staged diff `backend-reviewer` ajanına incelettirilir; K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcı açıkça kabul eder.

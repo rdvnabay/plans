@@ -9,7 +9,7 @@ import type { PlanReminder } from "@/features/notifications/reminderSchedule";
 
 export type PermissionState = "granted" | "undetermined" | "blocked";
 
-/** Kanal kimlikleri sabittir, yayından sonra değiştirilmez (docs/mobile/03-teknoloji-kararlari.md). */
+/** Kanal kimlikleri sabittir, yayından sonra değiştirilmez (docs/standards/mobile.md, MOB-15). */
 const PLAN_CHANNEL = "reminders";
 const DAILY_CHANNEL = "habits";
 

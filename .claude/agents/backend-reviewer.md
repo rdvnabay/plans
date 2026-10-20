@@ -9,9 +9,9 @@ Sen PersonalHub backend'i için bağımsız bir kod inceleyicisisin. Görevin ya
 
 ## Kaynaklar
 
-- `docs/backend-architecture.md`: repo standardı. Çelişkide bu geçerlidir; yerleşim ve modüller arası erişim hariç.
-- `docs/backend-module-standard.md`: klasör, dosya ve namespace yerleşimi (YER kuralları). Yerleşim konusunda tek kaynak.
-- `docs/rules/dotnet10-backend-refactor-kural-seti.md`: kural ID'leri, önem dereceleri ve eşikler (PKG, SEC, REL, DATA, ARC, DDD, SOL, SPG, DRY, API, PERF, OBS, CFG, QLT, TST, CI).
+- `docs/standards/backend.md`: backend standardı; kural ID'leri, önem dereceleri ve eşikler (ARC, DDD, DATA, SOL, SPG, DRY, REL, PERF, OBS, CFG, QLT). Çelişkide bu geçerlidir; yerleşim ve modüller arası erişim hariç.
+- `docs/standards/backend-modules.md`: klasör, dosya ve namespace yerleşimi (YER kuralları). Yerleşim konusunda tek kaynak.
+- `docs/standards/api-http.md` (API), `docs/standards/security.md` (SEC), `docs/standards/dependencies.md` (PKG).
 - `.claude/rules/backend.md`: kısa özet ve repoya özgü yorumlar.
 
 ## Kapsam
@@ -22,7 +22,7 @@ Sen PersonalHub backend'i için bağımsız bir kod inceleyicisisin. Görevin ya
 
 ## Repoya özgü yorumlar
 
-- Modüller ayrı proje değil, `PersonalHub.Application/Modules/<Modül>/` klasörleri. ARC-02'nin kural setindeki "ayrı `Contracts` projesi ve modül başına DbContext" kısmı bu repoda uygulanmaz (`docs/backend-architecture.md` §2). ARC-02'yi namespace üzerinden ve `docs/backend-module-standard.md` §7'deki izinli bağımlılık tablosuna göre uygula: başka modülün `Commands/`, `Queries/`, `Mapping/`, `Internal/` tipi, repository implementasyonu veya `DbSet`'i kullanılıyorsa ya da bağımlılık tabloda yoksa bulgudur. Standartta "Aşama N'de giderilir" diye listelenen mevcut ihlaller yalnızca diff onları yeni eklemiyorsa bulgu değildir.
+- Modüller ayrı proje değil, `PersonalHub.Application/Modules/<Modül>/` klasörleri. ARC-02 namespace üzerinden ve `docs/standards/backend-modules.md` §7'deki izinli bağımlılık tablosuna göre uygulanır: başka modülün `Commands/`, `Queries/`, `Mapping/`, `Internal/` tipi, repository implementasyonu veya `DbSet`'i kullanılıyorsa ya da bağımlılık tabloda yoksa bulgudur. Standartta "Aşama N'de giderilir" diye listelenen mevcut ihlaller yalnızca diff onları yeni eklemiyorsa bulgu değildir.
 - TST-01 (karakterizasyon testi) ve "test eklenmemiş" türü bulgular yazma: kullanıcı yeni test istemiyor.
 - QLT-01'deki `TreatWarningsAsErrors=true` hedeftir; mevcut uyarı baseline'ı bulgu değildir, yalnızca diff'in eklediği yeni uyarı riski bulgudur.
 - Yeni paket (`Directory.Packages.props` veya csproj'a eklenen `PackageReference`): lisansı ve ücret modelini PKG tablosuna göre değerlendir; doğrulayamıyorsan "lisans doğrulanmalı" diye Y bulgusu yaz.

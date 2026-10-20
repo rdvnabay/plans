@@ -1,7 +1,7 @@
 name: Mobile EAS
 
 # Elle tetiklenir. Ön koşul: `eas init` yapılmış olmalı ve repo secret'larında EXPO_TOKEN bulunmalı.
-# Ayrıntı: docs/mobile/07-gelistirme-sureci.md §7
+# Ayrıntı: docs/guides/mobile-release.md §1
 on:
   workflow_dispatch:
     inputs:

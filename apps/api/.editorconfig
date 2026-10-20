@@ -18,7 +18,7 @@ csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_elsewhere = false:suggestion
 csharp_style_expression_bodied_methods = false:suggestion
 csharp_style_namespace_declarations = file_scoped:suggestion
-# Namespace = proje adı + klasör yolu (docs/backend-module-standard.md, YER-01).
+# Namespace = proje adı + klasör yolu (docs/standards/backend-modules.md, YER-01).
 dotnet_style_namespace_match_folder = true
 dotnet_diagnostic.IDE0130.severity = warning
 

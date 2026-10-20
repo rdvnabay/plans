@@ -85,8 +85,9 @@ Yetkilendirme: varsayılan (fallback) politika her uç noktada doğrulanmış ku
 
 Bilinen sınırlar: JWT durumsuz olduğu için "tüm cihazlardan çıkış" ve şifre sıfırlama sonrası mevcut erişim token'ları
 en fazla 15 dk daha geçerlidir. E-posta kuyruğu bellektedir; API yeniden başlarken kuyruktaki e-postalar kaybolabilir
-(kullanıcı yeni kod isteyebilir). Ters vekil (proxy) arkasında çalışırken IP tabanlı sınırların doğru çalışması için
-`ForwardedHeaders` yapılandırılmalıdır.
+(kullanıcı yeni kod isteyebilir). Ters vekil (proxy) arkasında `ReverseProxy:KnownProxies` veya `ReverseProxy:KnownNetworks`
+verilmelidir; verilmezse HSTS ve HTTPS yönlendirmesi düz HTTP görür ve IP tabanlı sınırlar bütün istemcileri vekilin
+kovasına koyar ([local-development.md](local-development.md)).
 
 ## Kurulum
 
@@ -95,10 +96,13 @@ en fazla 15 dk daha geçerlidir. E-posta kuyruğu bellektedir; API yeniden başl
 Sırlar `appsettings*.json`'a yazılmaz. Development'ta imza anahtarı verilmezse her açılışta rastgele üretilir
 (istemciler yeniden açılışta otomatik yenilenir). Diğer ortamlarda anahtar zorunludur, yoksa API açılmaz.
 
+Komutlar `apps/api` içinden çalıştırılır:
+
 ```bash
-dotnet user-secrets set "Auth:Jwt:SigningKey" "<en az 32 bayt rastgele değer>" --project apps/api/PersonalHub.Api
-dotnet user-secrets set "Auth:Google:ClientIds:0" "<web-istemci-kimliği>.apps.googleusercontent.com" --project apps/api/PersonalHub.Api
-dotnet user-secrets set "Auth:AdministratorEmails:0" "sen@gmail.com" --project apps/api/PersonalHub.Api
+cd apps/api
+dotnet user-secrets set "Auth:Jwt:SigningKey" "<en az 32 bayt rastgele değer>" --project PersonalHub.Api
+dotnet user-secrets set "Auth:Google:ClientIds:0" "<web-istemci-kimliği>.apps.googleusercontent.com" --project PersonalHub.Api
+dotnet user-secrets set "Auth:AdministratorEmails:0" "sen@gmail.com" --project PersonalHub.Api
 ```
 
 Üretimde ortam değişkenleri: `Auth__Jwt__SigningKey`, `Auth__Google__ClientIds__0`, `Auth__AdministratorEmails__0`.
@@ -109,10 +113,11 @@ tanımlı değilse API çalışır ama e-posta gönderilmez ve uyarı loglanır.
 açıkken "Uygulama şifreleri"nden alınan 16 karakterlik şifre):
 
 ```bash
-dotnet user-secrets set "Auth:Email:Smtp:Host" "smtp.gmail.com" --project apps/api/PersonalHub.Api
-dotnet user-secrets set "Auth:Email:Smtp:UserName" "sen@gmail.com" --project apps/api/PersonalHub.Api
-dotnet user-secrets set "Auth:Email:Smtp:Password" "<uygulama-şifresi>" --project apps/api/PersonalHub.Api
-dotnet user-secrets set "Auth:Email:FromAddress" "sen@gmail.com" --project apps/api/PersonalHub.Api
+cd apps/api
+dotnet user-secrets set "Auth:Email:Smtp:Host" "smtp.gmail.com" --project PersonalHub.Api
+dotnet user-secrets set "Auth:Email:Smtp:UserName" "sen@gmail.com" --project PersonalHub.Api
+dotnet user-secrets set "Auth:Email:Smtp:Password" "<uygulama-şifresi>" --project PersonalHub.Api
+dotnet user-secrets set "Auth:Email:FromAddress" "sen@gmail.com" --project PersonalHub.Api
 ```
 
 Gerçek e-postayı Development'ta da denemek için ayrıca `Auth:Email:Mode` = `Smtp` ver. Üretimde ortam değişkenleri

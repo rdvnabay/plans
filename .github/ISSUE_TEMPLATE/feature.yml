@@ -1,0 +1,47 @@
+name: Özellik
+description: Kullanıcının veya API tüketicisinin göreceği yeni yetenek
+labels: ["feature"]
+projects: ["rdvnabay/9"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Amaç
+      description: Kim, ne istiyor ve neden? Tek uygulama × tek modül; çok uygulamalı iş api → shared → mobile sırasıyla ayrı issue'lara bölünür.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kabul kriterleri
+      description: İşaretlenebilir ve doğrulanabilir maddeler. UI işinde yükleniyor, boş, hata ve çevrimdışı durumları da yazılır.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Alan
+      description: Uygun `area:*` etiketi de eklenir.
+      options:
+        - api
+        - mobile
+        - shared
+        - repo
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Boyut
+      options:
+        - S (1 güne kadar)
+        - M (2–3 gün)
+        - L (4–5 gün)
+        - XL (bölünmeli)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notlar
+      description: Tasarım notu (M/L akışlarda zorunlu), API bağımlılığı, kaynak, riskler.
