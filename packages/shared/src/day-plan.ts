@@ -207,6 +207,11 @@ export function fromDateKey(dateKey: string): Date {
   return new Date(`${dateKey}T12:00:00`);
 }
 
+/** Geçerli bir "YYYY-AA-GG" takvim günü mü? Biçime ek olarak gidiş-dönüşle 2026-13-45 gibi olmayan günleri de reddeder. */
+export function isDateKey(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && toDateKey(fromDateKey(value)) === value;
+}
+
 /** Bu saatten önce (gece 00:00–04:00) yapılanlar önceki güne sayılır; geç yatanın günü yarıda bölünmez. */
 export const LOGICAL_DAY_BOUNDARY_HOUR = 4;
 
