@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { ActivityIndicator, Pressable, Text, type TextInput, View } from "react-native";
 import { isStrongPassword, isValidEmail, normalizeEmail } from "@personalhub/shared";
 import { getAuthOptions } from "@/api/client";
 import { googleSignInConfigured, requestGoogleIdToken } from "@/auth/google";
@@ -39,6 +39,7 @@ export function SignInScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const passwordInput = useRef<TextInput>(null);
 
   const options = useQuery({ queryKey: ["auth-options"], queryFn: getAuthOptions, staleTime: 5 * 60_000, retry: 1 });
   const showGoogle = googleSignInConfigured && options.data?.googleEnabled === true;
@@ -114,9 +115,12 @@ export function SignInScreen() {
             autoComplete="email"
             textContentType="username"
             returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordInput.current?.focus()}
             editable={!busy}
           />
           <TextField
+            ref={passwordInput}
             label="Şifre"
             value={password}
             onChangeText={setPassword}
