@@ -28,14 +28,14 @@ Commit atmadan önce aşağıdaki adımlar sırayla uygulanır. Kural setleri:
    | `apps/api/**` modül dışı (Domain, Infrastructure, Api, Tests) | `api` veya işin modülü `api/<modül>` |
    | `apps/mobile/src/features/<modül>/**` | `mobile/<modül>` |
    | `apps/mobile/**` modül dışı | `mobile` |
-   | `packages/<paket>/**` | `shared`, `ui-tokens`, `api-client` |
+   | `packages/<paket>/**` | `shared`, `ui-tokens`, `api-client`, `typescript-config` |
    | `package.json`/lock, `apps/api/Directory.Packages.props` (bağımlılık) | `build(deps)` |
    | `.github/**` | `ci` |
    | Kök ayar ve script dosyaları | `chore(repo)` |
 
 4. **Kalite kapısı (değişen uygulama için, yeşil olmadan commit yok — GIT-01).**
    - api (`apps/api` içinde; `global.json` SDK'yı orada sabitler): `dotnet build PersonalHub.slnx -c Release` (yeni uyarı eklenmeden; mevcut uyarılar baseline) ve `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`
-   - packages: `pnpm --filter <paket> type-check` (yalnızca mobilde `lint` betiği var)
+   - packages: `pnpm --filter <paket> type-check` (yalnızca mobilde `lint` betiği var); betiksiz `typescript-config` değişince onu kullananlar denetlenir: `pnpm --filter "...^@personalhub/typescript-config" type-check`
    - mobile: `pnpm --filter @personalhub/mobile lint` ve `type-check`
    - Kullanıcı tercihi gereği yeni test yazılmaz ve testler yerelde çalıştırılmaz (`docs/product-and-engineering-roadmap.md`); CI testleri çalıştırır.
 5. **Kod kalitesi incelemesi.** Staged diff, ilgili kural setine göre ayrı bir inceleme ajanına kontrol ettirilir (api için `.claude/agents/backend-reviewer.md`). Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçiminde raporlanır. K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcıya sorulup açıkça kabul edilir. Yalnızca diff'teki satırlar incelenir; mevcut koddaki eski sorunlar ayrı iş olarak not edilir.
