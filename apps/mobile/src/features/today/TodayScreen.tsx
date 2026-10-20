@@ -303,7 +303,7 @@ export function TodayScreen() {
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.statTile} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.statValue}>
+      <Text numberOfLines={2} style={styles.statValue}>
         {value}
       </Text>
       <Text numberOfLines={1} style={styles.statLabel}>

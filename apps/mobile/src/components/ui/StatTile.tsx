@@ -5,7 +5,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 export function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
+      <Text numberOfLines={2} style={styles.value}>
         {value}
       </Text>
       <Text numberOfLines={1} style={styles.label}>

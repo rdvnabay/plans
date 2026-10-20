@@ -185,7 +185,7 @@ function Kpi({ label, value, diff, unit }: { label: string; value: string; diff:
       accessible
       accessibilityLabel={`${label}: ${value}${diffText ? `, önceki döneme göre ${diffText}` : ""}`}
     >
-      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.kpiValue}>
+      <Text numberOfLines={2} style={styles.kpiValue}>
         {value}
       </Text>
       <Text numberOfLines={1} style={styles.muted}>
