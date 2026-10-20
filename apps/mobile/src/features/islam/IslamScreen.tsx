@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { PrayerTrackingDayDto } from "@personalhub/api-client";
 import { addDaysToKey, fromDateKey, QURAN_TOTAL_PAGES, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
@@ -146,6 +147,9 @@ function PrayerWeekSection() {
   const summary = prayerWeekSummary(week);
   const day = dayRecord(records, selected);
   const toggle = (key: PrayerKey) => save.mutate({ ...day, [key]: !day[key] });
+  // Haftanın kayıtları gelmeden işaretlenirse gün boş kayıtla ezilir; gelecek güne de namaz işaretlenmez.
+  const canEdit = startMonth.data !== undefined && endMonth.data !== undefined && selected <= todayKey;
+  const failedMonth = [startMonth, endMonth].find(month => month.isError && !month.data);
 
   const goToWeek = (offset: number) => {
     const next = addDaysToKey(weekStart, offset * 7);
@@ -160,9 +164,11 @@ function PrayerWeekSection() {
         <View style={styles.navCopy}>
           <Text style={styles.navTitle}>{weekTitle(weekStart, todayKey)}</Text>
           <Text style={styles.muted}>
-            {startMonth.isPending
-              ? "Yükleniyor…"
-              : `${summary.fard}/${summary.possible} farz · ${summary.fullDays} gün beş vakit tam`}
+            {failedMonth
+              ? "Namaz kayıtları alınamadı"
+              : !canEdit && selected <= todayKey
+                ? "Yükleniyor…"
+                : `${summary.fard}/${summary.possible} farz · ${summary.fullDays} gün beş vakit tam`}
           </Text>
         </View>
         <IconButton
@@ -202,6 +208,7 @@ function PrayerWeekSection() {
                 label={part.label}
                 icon={day[part.key] ? "checkmark" : undefined}
                 selected={day[part.key]}
+                disabled={!canEdit}
                 onPress={() => toggle(part.key)}
               />
             ))}
@@ -212,6 +219,28 @@ function PrayerWeekSection() {
         <StatusMessage
           status={{ tone: "error", text: getMutationError(save.error, "Kayıt kaydedilemedi; işaret geri alındı.") }}
         />
+      ) : null}
+      {failedMonth ? (
+        <>
+          <StatusMessage
+            status={{
+              tone: "error",
+              text: getMutationError(
+                failedMonth.error,
+                "Namaz kayıtları alınamadı; bağlantını kontrol edip yeniden dene."
+              ),
+            }}
+          />
+          <Button
+            label="Yeniden dene"
+            variant="secondary"
+            loading={startMonth.isFetching || endMonth.isFetching}
+            onPress={() => {
+              void startMonth.refetch();
+              void endMonth.refetch();
+            }}
+          />
+        </>
       ) : null}
     </Card>
   );

@@ -46,15 +46,16 @@ export function CountdownRing({ view }: { view: FocusTimerView }) {
       <View style={styles.center}>
         <Text
           accessibilityRole="timer"
-          accessibilityLabel={`Kalan süre ${text}${view.paused ? ", duraklatıldı" : ""}`}
+          accessibilityLabel={view.finished ? "Süre doldu" : `Kalan süre ${text}${view.paused ? ", duraklatıldı" : ""}`}
           numberOfLines={1}
           adjustsFontSizeToFit
+          minimumFontScale={mobileTheme.type.caption.fontSize / mobileTheme.type.display.fontSize}
           style={[styles.time, view.paused && styles.timePaused]}
         >
           {text}
         </Text>
         <Text style={[styles.caption, view.paused && styles.captionPaused]}>
-          {view.paused ? "DURAKLATILDI" : "KALAN SÜRE"}
+          {view.finished ? "SÜRE DOLDU" : view.paused ? "DURAKLATILDI" : "KALAN SÜRE"}
         </Text>
       </View>
     </View>

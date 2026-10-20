@@ -20,7 +20,8 @@ function hash(text: string): number {
 }
 
 const sizes = {
-  sm: { width: 44, height: 64, title: 9, radius: 6 },
+  // Küçük kapak (44×64) 12sp başlığa yer bırakmaz; adın baş harfi büyük gösterilir, ad yanındaki satırda yazar.
+  sm: { width: 44, height: 64, title: 20, radius: 6 },
   md: { width: 72, height: 106, title: 12, radius: 8 },
   lg: { width: 96, height: 142, title: 14, radius: 10 },
 } as const;
@@ -51,12 +52,12 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
     >
       <View style={[styles.spine, { backgroundColor: palette.text }]} />
       <Text
-        numberOfLines={size === "sm" ? 3 : 4}
-        // Kapak süsü: 12sp altı metin yalnız dekoratif öğede ve ölçek sınırıyla kullanılır.
+        numberOfLines={size === "sm" ? 1 : 4}
+        // Kapak sabit boyutlu bir süs olduğu için yazı ölçeği sınırlıdır; metin yine de 12sp altına inmez.
         maxFontSizeMultiplier={1.2}
         style={[styles.title, { color: palette.text, fontSize: dimension.title, lineHeight: dimension.title * 1.2 }]}
       >
-        {title}
+        {size === "sm" ? initialOf(title) : title}
       </Text>
       {author && size !== "sm" ? (
         <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.author, { color: palette.text }]}>
@@ -65,6 +66,11 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
       ) : null}
     </View>
   );
+}
+
+function initialOf(title: string): string {
+  // Array.from kod noktasıyla böler; emoji gibi vekil çiftle başlayan adda yarım karakter çizilmez.
+  return (Array.from(title.trim())[0] ?? "").toLocaleUpperCase("tr-TR");
 }
 
 const styles = themedStyles(() => ({
@@ -78,5 +84,5 @@ const styles = themedStyles(() => ({
   },
   spine: { position: "absolute", left: 3, top: 0, bottom: 0, width: 2, opacity: 0.35 },
   title: { fontWeight: "800" },
-  author: { fontSize: 9, lineHeight: 11, fontWeight: "600", opacity: 0.85 },
+  author: { ...mobileTheme.type.caption, fontWeight: "600", opacity: 0.85 },
 }));

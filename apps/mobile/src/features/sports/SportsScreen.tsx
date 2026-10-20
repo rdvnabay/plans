@@ -367,7 +367,7 @@ function Kpi({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; lab
   return (
     <View style={styles.kpi} accessible accessibilityLabel={`${label}: ${value}`}>
       <Ionicons name={icon} size={18} color={mobileTheme.colors.textSecondary} />
-      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.kpiValue}>
+      <Text numberOfLines={2} style={styles.kpiValue}>
         {value}
       </Text>
       <Text style={styles.muted}>{label}</Text>

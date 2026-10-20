@@ -165,6 +165,32 @@ export function getCurrentAndNextBlock(
   return { current, next, anytime };
 }
 
+/**
+ * Saatteki bitişi geçmiş, tamamlanmamış en son saatli plan; bitişinin üzerinden `withinMinutes` geçtiyse ya da
+ * bitişinden sonra başka bir saatli plan başladıysa (tamamlanmış olsa da) yoktur. Süresi dolan plan sıradaki
+ * plan başlayana kadar odakta kalsın diye kullanılır; o planı bitirmek kullanıcıyı eski plana geri atmaz.
+ */
+export function getRecentlyEndedBlock(
+  blocks: readonly PlanBlock[],
+  nowMinutes: number,
+  withinMinutes: number
+): PlanBlock | undefined {
+  let latest: { block: PlanBlock; end: number } | undefined;
+  for (const block of blocks) {
+    const end = parseClock(block.end);
+    if (block.done || !isTimed(block) || end === null) continue;
+    if (end > nowMinutes || nowMinutes - end >= withinMinutes) continue;
+    if (!latest || end > latest.end) latest = { block, end };
+  }
+  if (!latest) return undefined;
+  const { block: ended, end: endedAt } = latest;
+  const laterStarted = blocks.some(block => {
+    const start = parseClock(block.start);
+    return block.id !== ended.id && start !== null && start >= endedAt && start <= nowMinutes;
+  });
+  return laterStarted ? undefined : ended;
+}
+
 /** Uyanış–yatış aralığında, saatli planlar arasındaki `minMinutes` ve üzeri boşluklar. */
 export function findFreeGaps(plan: DayPlanData, minMinutes = 30): PlanGap[] {
   const dayStart = parseClock(plan.wake) ?? parseClock(DEFAULT_WAKE) ?? 0;

@@ -1,5 +1,6 @@
+import { useEffect, useRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import {
   focusedMinutes,
   formatTarget,
@@ -10,6 +11,8 @@ import {
 import { CountdownRing } from "@/features/today/CountdownRing";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
+
+const FINISHED_ANNOUNCEMENT = "Süre doldu. Planı tamamlayabilirsin.";
 
 export type FocusSessionProps = {
   block: PlanBlock;
@@ -31,16 +34,24 @@ export function FocusSession({ block, dateKey, timer, onPause, onResume, onFinis
     paused: false,
     finished: true,
   };
+  // Süre dolduğu an ekran okuyucuya bir kez duyurulur; kart zaten bitmiş açılırsa tekrar edilmez.
+  const wasFinished = useRef(view.finished);
+  useEffect(() => {
+    if (view.finished && !wasFinished.current) AccessibilityInfo.announceForAccessibility(FINISHED_ANNOUNCEMENT);
+    wasFinished.current = view.finished;
+  }, [view.finished]);
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>
-          ŞU AN · {block.start}–{block.end}
+          {view.finished ? "BİTTİ" : "ŞU AN"} · {block.start}–{block.end}
         </Text>
         <View style={styles.status}>
-          <View style={[styles.statusDot, view.paused && styles.statusDotPaused]} />
-          <Text style={styles.statusText}>{view.paused ? "Duraklatıldı" : "Odakta"}</Text>
+          <View style={[styles.statusDot, (view.paused || view.finished) && styles.statusDotPaused]} />
+          <Text style={styles.statusText}>
+            {view.finished ? "Süre doldu" : view.paused ? "Duraklatıldı" : "Odakta"}
+          </Text>
         </View>
       </View>
       <Text numberOfLines={2} style={styles.title}>
