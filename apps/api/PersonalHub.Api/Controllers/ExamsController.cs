@@ -60,50 +60,34 @@ public class ExamsController : ControllerBase
     }
 
     [HttpGet("{type}/curriculum")]
-    public async Task<IActionResult> GetCurriculum(string type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetCurriculum(ExamType type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<ExamType>(type, true, out var examType))
-        {
-            throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
-        }
-
-        var curriculum = await _getCurriculum.HandleAsync(new GetExamCurriculumQuery(examType, currentUser.Id), cancellationToken);
+        var curriculum = await _getCurriculum.HandleAsync(new GetExamCurriculumQuery(type, currentUser.Id), cancellationToken);
         return Ok(new { data = curriculum });
     }
 
     [HttpGet("{type}/summary")]
-    public async Task<IActionResult> GetSummary(string type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetSummary(ExamType type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<ExamType>(type, true, out var examType))
-        {
-            throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
-        }
-
-        var summary = await _getSummary.HandleAsync(new GetExamSummaryQuery(currentUser.Id, examType), cancellationToken);
+        var summary = await _getSummary.HandleAsync(new GetExamSummaryQuery(currentUser.Id, type), cancellationToken);
         return Ok(new { data = summary });
     }
 
     [HttpGet("{type}/analytics")]
     public async Task<IActionResult> GetAnalytics(
-        string type,
+        ExamType type,
         [FromServices] ICurrentUser currentUser,
         [FromQuery] string timeframe = AnalyticsTimeframeValues.Daily,
         CancellationToken cancellationToken = default)
     {
-        if (!Enum.TryParse<ExamType>(type, true, out var examType))
-        {
-            throw new ArgumentException($"Geçersiz sınav türü: {type}. Geçerli türler: tyt, ayt, kpss, lgs.", nameof(type));
-        }
-
-        var analytics = await _getAnalytics.HandleAsync(new GetExamAnalyticsQuery(currentUser.Id, examType, timeframe), cancellationToken);
+        var analytics = await _getAnalytics.HandleAsync(new GetExamAnalyticsQuery(currentUser.Id, type, timeframe), cancellationToken);
         return Ok(new { data = analytics });
     }
 
     [HttpGet("{type}/mock-exams")]
-    public async Task<IActionResult> GetMockExams(string type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetMockExams(ExamType type, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<ExamType>(type, true, out var examType)) throw new ArgumentException($"Geçersiz sınav türü: {type}.", nameof(type));
-        var exams = await _examRepository.GetMockExamsAsync(currentUser.Id, examType, cancellationToken);
+        var exams = await _examRepository.GetMockExamsAsync(currentUser.Id, type, cancellationToken);
         return Ok(new { data = exams.Select(PersonalHub.Application.Modules.Exams.Mapping.MockExamDtoFactory.From) });
     }
 
@@ -116,14 +100,9 @@ public class ExamsController : ControllerBase
 
     [HttpPost("{type}/subjects")]
     [Authorize(Roles = AuthEndpoints.AdministratorRole)]
-    public async Task<IActionResult> AddSubject(string type, [FromBody] CreateSubjectRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddSubject(ExamType type, [FromBody] CreateSubjectRequest request, CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<ExamType>(type, true, out var examType))
-        {
-            throw new ArgumentException($"Geçersiz sınav türü: {type}.", nameof(type));
-        }
-
-        var created = await _addSubject.HandleAsync(new AddExamSubjectCommand(examType, request.Name, request.Icon), cancellationToken);
+        var created = await _addSubject.HandleAsync(new AddExamSubjectCommand(type, request.Name, request.Icon), cancellationToken);
         return Ok(new { data = created });
     }
 
