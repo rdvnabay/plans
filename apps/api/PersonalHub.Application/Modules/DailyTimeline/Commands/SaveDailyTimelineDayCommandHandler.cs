@@ -52,7 +52,7 @@ public sealed class SaveDailyTimelineDayCommandHandler(
         request.RecurringPlanId);
 
     internal static DailyTimelineActivityStatus ParseStatus(string? status) =>
-        string.Equals(status, "completed", StringComparison.OrdinalIgnoreCase)
+        string.Equals(status, nameof(DailyTimelineActivityStatus.Completed), StringComparison.OrdinalIgnoreCase)
             ? DailyTimelineActivityStatus.Completed
             : DailyTimelineActivityStatus.Planned;
 }

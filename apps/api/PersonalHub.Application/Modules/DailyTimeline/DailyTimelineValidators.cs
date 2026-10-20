@@ -1,4 +1,5 @@
 using FluentValidation;
+using PersonalHub.Domain.Enums;
 
 namespace PersonalHub.Application.Modules.DailyTimeline;
 
@@ -39,8 +40,8 @@ public sealed class DailyTimelineActivityRequestValidator : AbstractValidator<Da
 
     internal static bool IsValidStatus(string? status) =>
         status is null ||
-        status.Equals("planned", StringComparison.OrdinalIgnoreCase) ||
-        status.Equals("completed", StringComparison.OrdinalIgnoreCase);
+        status.Equals(nameof(DailyTimelineActivityStatus.Planned), StringComparison.OrdinalIgnoreCase) ||
+        status.Equals(nameof(DailyTimelineActivityStatus.Completed), StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed class SaveDailyTimelineActivityRequestValidator : AbstractValidator<SaveDailyTimelineActivityRequest>

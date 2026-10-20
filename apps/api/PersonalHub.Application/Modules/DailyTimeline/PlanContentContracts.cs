@@ -59,6 +59,7 @@ public sealed class PlanContentRules<T> : AbstractValidator<T> where T : IPlanCo
 {
     private static readonly string[] ActivityTypes = ["study", "reading", "sport", "language", "worship", "work", "break", "other"];
     private static readonly string[] TargetUnits = ["pages", "questions", "words"];
+    private const string LastMinuteOfDay = "23:59";
 
     public PlanContentRules()
     {
@@ -101,7 +102,7 @@ public sealed class PlanContentRules<T> : AbstractValidator<T> where T : IPlanCo
         var minutes = (int)(PlanContentMapper.ParseTime(request.End!) - PlanContentMapper.ParseTime(request.Start!)).TotalMinutes;
         if (minutes <= 0) minutes += 1440;
         // Mobil istemci gün sonuna taşan planı 23:59'a kırpar (ör. 23:45–23:59); bu kısa süre kabul edilir.
-        if (request.End == "23:59" && minutes < 15) return true;
+        if (request.End == LastMinuteOfDay && minutes < 15) return true;
         return minutes is >= 15 and <= 1440;
     }
 }
