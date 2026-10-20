@@ -1,4 +1,4 @@
-import { parseClock, type PlanBlock } from "./day-plan";
+import { formatClock, parseClock, type PlanBlock } from "./day-plan";
 
 /**
  * Saatli planın odak sayacı. Sayaç planın başlangıç saatinde kendiliğinden başlar; cihazda yalnızca
@@ -57,6 +57,31 @@ export function getFocusTimerView(
   const elapsedSeconds = Math.min(totalSeconds, Math.max(0, Math.floor((nowMs - start - pausedMs) / 1000)));
   const remainingSeconds = totalSeconds - elapsedSeconds;
   return { totalSeconds, elapsedSeconds, remainingSeconds, paused, finished: remainingSeconds === 0 };
+}
+
+const LAST_MINUTE_OF_DAY = 24 * 60 - 1;
+
+/**
+ * Planı `minutes` dk uzatmak için yeni bitiş ("SS:DD"). Bitiş, sayaçta tam o kadar süre kalacak biçimde
+ * hesaplanır: duraklatmalar düşülür, plan bitişten sonra açıldıysa süre şimdiden sayılır, dakika yukarı
+ * yuvarlanır. Günün son dakikasını aşarsa (gece yarısından sonra dahil) ya da plan saatli değilse null.
+ */
+export function extendedBlockEnd(
+  block: Pick<PlanBlock, "id" | "start">,
+  dateKey: string,
+  state: FocusTimerState | null | undefined,
+  nowMs: number,
+  minutes: number
+): string | null {
+  const start = clockOnDate(dateKey, block.start);
+  const dayStart = clockOnDate(dateKey, "00:00");
+  if (start === null || dayStart === null) return null;
+  const own = stateFor(state, dateKey, block.id);
+  const pausedMs = (own?.pausedMs ?? 0) + (own?.pausedAt != null ? Math.max(0, nowMs - own.pausedAt) : 0);
+  // Sayacın "şimdi"si: duraklatılan süre kadar geride.
+  const focusNowMs = Math.max(start, nowMs - pausedMs);
+  const endMinute = Math.ceil((focusNowMs - dayStart) / 60_000) + minutes;
+  return endMinute > LAST_MINUTE_OF_DAY ? null : formatClock(endMinute);
 }
 
 export function pauseFocusTimer(
