@@ -27,6 +27,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Kritik zafiyet build'i kırar; yüksek ve orta bulgular Expo SDK yükseltmesinde gözden geçirilir (dependencies.md JS-07).
+      - run: pnpm audit --prod --audit-level critical
       - run: pnpm format:check
       # API testleri API iş akışında koşar; turbo'nun @personalhub/api üzerinden tekrar çalıştırmasını engelle.
       - run: pnpm turbo run lint type-check test --filter=!@personalhub/api
