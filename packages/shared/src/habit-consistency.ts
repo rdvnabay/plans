@@ -1,6 +1,6 @@
 /**
- * Alışkanlık tutarlılığı hesapları — docs/mobile/05-sprint-plani.md "Ürün kuralları" ve
- * docs/mobile/02-arastirma.md §2.5 (streak araştırması, "never miss twice", Loop güç skoru).
+ * Alışkanlık tutarlılığı hesapları — docs/product/vision.md "Ürün kuralları" ve
+ * docs/product/research.md §2.5 (streak araştırması, "never miss twice", Loop güç skoru).
  *
  * Günler `YYYY-MM-DD` anahtarlarıyla, en eskiden en yeniye sıralı verilir.
  */
