@@ -32,6 +32,7 @@ using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
 using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
+using PersonalHub.Application.Modules.Goals.Internal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
 using PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
@@ -192,6 +193,7 @@ public static class DependencyInjection
         services.AddScoped<UpdateRecurringPlanFromCommandHandler>();
         services.AddScoped<DeleteRecurringPlanFromCommandHandler>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
+        services.AddScoped<GoalProgressSourceReader>();
         services.AddScoped<GetGoalsQueryHandler>();
         services.AddScoped<GetGoalQueryHandler>();
         services.AddScoped<CreateGoalCommandHandler>();
