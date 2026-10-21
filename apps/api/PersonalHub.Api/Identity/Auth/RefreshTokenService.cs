@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -45,7 +46,7 @@ public sealed class RefreshTokenService(
     {
         if (!LooksLikeToken(rawToken)) return new(RefreshRotationStatus.Invalid);
 
-        var hash = Hash(rawToken!);
+        var hash = Hash(rawToken);
         var current = await db.RefreshTokens.AsNoTracking()
             .SingleOrDefaultAsync(token => token.TokenHash == hash, cancellationToken);
         if (current is null || current.RevokedAt is not null) return new(RefreshRotationStatus.Invalid);
@@ -82,7 +83,7 @@ public sealed class RefreshTokenService(
     public async Task RevokeAsync(string? rawToken, CancellationToken cancellationToken)
     {
         if (!LooksLikeToken(rawToken)) return;
-        var hash = Hash(rawToken!);
+        var hash = Hash(rawToken);
         var familyId = await db.RefreshTokens.Where(token => token.TokenHash == hash)
             .Select(token => (Guid?)token.FamilyId)
             .SingleOrDefaultAsync(cancellationToken);
@@ -130,7 +131,7 @@ public sealed class RefreshTokenService(
     }
 
     // 32 random bytes encode to 43 base64url characters; reject anything else before touching the database.
-    private static bool LooksLikeToken(string? value) => value is { Length: 43 };
+    private static bool LooksLikeToken([NotNullWhen(true)] string? value) => value is { Length: 43 };
 
     private static byte[] Hash(string raw) => SHA256.HashData(Encoding.ASCII.GetBytes(raw));
 }
