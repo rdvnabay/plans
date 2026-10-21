@@ -2,7 +2,9 @@ using System.Collections.Frozen;
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Dashboard.Contracts;
+using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Time;
+using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
@@ -24,12 +26,18 @@ public sealed class GetDashboardSummaryQueryHandler
     private readonly TimeProvider _timeProvider;
 
     private readonly IUserTimeZoneProvider _timeZoneProvider;
+    private readonly IExamTopicTypeReader _examTopicTypeReader;
 
-    public GetDashboardSummaryQueryHandler(IStudySessionRepository sessionRepository, TimeProvider timeProvider, IUserTimeZoneProvider timeZoneProvider)
+    public GetDashboardSummaryQueryHandler(
+        IStudySessionRepository sessionRepository,
+        TimeProvider timeProvider,
+        IUserTimeZoneProvider timeZoneProvider,
+        IExamTopicTypeReader examTopicTypeReader)
     {
         _sessionRepository = sessionRepository;
         _timeProvider = timeProvider;
         _timeZoneProvider = timeZoneProvider;
+        _examTopicTypeReader = examTopicTypeReader;
     }
 
     public async Task<DashboardSummaryDto> HandleAsync(
@@ -120,13 +128,19 @@ public sealed class GetDashboardSummaryQueryHandler
             new("Mesleki (Yazılım)", CalculateDimensionScore(SumMinutes(ModuleType.Tech), 180), SumMinutes(ModuleType.Tech))
         };
 
+        var examTopicIds = dashboardData.RecentSessions
+            .Where(session => session.ModuleType == ModuleType.Exam)
+            .Select(session => session.SubjectId)
+            .ToHashSet(StringComparer.Ordinal);
+        var examTypes = await _examTopicTypeReader.GetExamTypesAsync(examTopicIds, query.UserId, cancellationToken);
         var recentActivities = dashboardData.RecentSessions.Select(session =>
         {
             var (moduleName, moduleKey, _) = moduleMeta.TryGetValue(session.ModuleType, out var metadata)
                 ? metadata
                 : ("Genel", "general", "#71717a");
+            ExamType? examType = examTypes.TryGetValue(session.SubjectId, out var type) ? type : null;
             double? net = session.CorrectCount.HasValue || session.IncorrectCount.HasValue
-                ? Math.Round((session.CorrectCount ?? 0) - ((session.IncorrectCount ?? 0) / 4.0), 2)
+                ? ExamNetRule.Calculate(examType, session.CorrectCount ?? 0, session.IncorrectCount ?? 0)
                 : null;
 
             return new RecentActivityItemDto(
