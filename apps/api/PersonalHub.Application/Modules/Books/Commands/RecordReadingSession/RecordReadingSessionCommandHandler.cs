@@ -27,10 +27,7 @@ public sealed class RecordReadingSessionCommandHandler(
             var startPage = command.Request.StartPage ?? book.CurrentPage;
             recordedBookId = book.Id;
 
-            var readingSessions = (await sessionRepository.GetByModuleAsync(command.UserId, ModuleType.Library, token))
-                .Where(session => session.SubjectId == book.Id.ToString() && (session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
-                .OrderBy(session => session.CreatedAt)
-                .ToList();
+            var readingSessions = await sessionRepository.GetReadingsAsync(command.UserId, book.Id.ToString(), book.ReadingCycleNumber, token);
             var now = clock.UtcNow();
             var sessionDate = command.Request.SessionDate?.UtcDateTime ?? now;
             // One record per book and day, where the day is the user's local calendar day.
