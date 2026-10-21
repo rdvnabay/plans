@@ -60,6 +60,9 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 | DDD-08 | O | İş dilindeki adlar kullanılır; `Manager`, `Helper`, `Data`, `Info`, `Process` gibi adlar yeniden adlandırılır. |
 | DDD-09 | Y | **Domain'de saat, rastgelelik ve IO yok.** Zaman ve id dışarıdan verilir (`TimeProvider`, `Guid.CreateVersion7()`). |
 | DDD-10 | O | **Tipli iş hataları.** Modüle özel exception `Domain/<Modül>/` altında `DomainRuleViolationException`'dan türer; genel `Exception`/`ArgumentException` ile iş hatası anlatılmaz. |
+| DDD-11 | Y | **Entity şekli, taban sınıf yok.** Entity `sealed` sınıftır (SOL-06) ve taban sınıftan türemez: `Entity`, `BaseEntity`, `AggregateRoot`, `ValueObject` yok; value object `record`'dur. Durum `private set`/`init` ile tutulur, EF için private parametresiz ctor bulunur, yeni nesne id ve zamanı parametre alan `Create(...)` ile doğar (DDD-02, DDD-09). |
+| DDD-12 | O | **Aggregate root tanımı.** Root, modülün `Abstractions/` portuyla doğrudan yüklenip kaydedilen entity'dir; işaretleyici arayüzle belirtilmez. Aggregate içi entity yalnız root'u üzerinden yüklenir ve değişir. Entity'ler için ortak arayüz yalnız onu kullanan altyapıyla birlikte eklenir (ör. DATA-08 interceptor'ı için `IAuditable`). |
+| DDD-13 | Y | **Ortak alanlar.** Kullanıcı verisinin kimliği `Guid Id`'dir: çevrimdışı oluşturulan kayıtta istemcinin UUID'si (API-15), değilse dışarıdan verilen `Guid.CreateVersion7()`. Seed edilen katalog entity'sinin kimliği kararlı bir `string` anahtardır; kullanıcının eklediği katalog öğesi `string? OwnerUserId` taşır. Kullanıcıya ait aggregate root `string UserId` taşır; aggregate içi entity sahipliği root'undan alır. Oluşturma ve değişiklik zamanı tutulan entity'de alanlar `CreatedAt` ve `UpdatedAt` adını taşır ve UTC'dir (§5). İstemcinin `expectedVersion` gönderdiği aggregate (API-16) `int Version` taşır ve concurrency token olarak yapılandırılır (DATA-04). |
 
 ## 5. Kimlik, sahiplik ve zaman
 

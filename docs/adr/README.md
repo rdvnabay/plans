@@ -10,6 +10,7 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | [0004](0004-remove-web-client-mobile-first.md) | Web istemcisinin kaldırılması ve mobil öncelikli ürün | Kabul edildi | 2026-10-19 |
 | [0005](0005-monorepo-layout.md) | Monorepo düzeni: `apps/` + `packages/`, kökte yalnız repo araçları | Kabul edildi | 2026-10-20 |
 | [0006](0006-decision-consolidation.md) | Kuralların tek kaynağa indirilmesi, GitHub Projects ve Claude Code düzeni | Kabul edildi | 2026-10-20 |
+| [0007](0007-domain-entity-shape-without-base-class.md) | Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli | Kabul edildi | 2026-10-21 |
 
 ## Şablon
 
