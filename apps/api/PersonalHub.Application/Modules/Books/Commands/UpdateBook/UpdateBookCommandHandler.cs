@@ -1,10 +1,14 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
 using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 
 namespace PersonalHub.Application.Modules.Books.Commands.UpdateBook;
 
-public sealed class UpdateBookCommandHandler(IBookRepository bookRepository, GetBookByIdQueryHandler getBookByIdHandler)
+public sealed class UpdateBookCommandHandler(
+    IBookRepository bookRepository,
+    IUnitOfWork unitOfWork,
+    GetBookByIdQueryHandler getBookByIdHandler)
 {
     public async Task<BookDetailDto> HandleAsync(UpdateBookCommand command, CancellationToken cancellationToken = default)
     {
@@ -13,7 +17,7 @@ public sealed class UpdateBookCommandHandler(IBookRepository bookRepository, Get
         var request = command.Request;
         book.UpdateDetails(request.Title, request.Author, request.Isbn, request.Category,
             request.TotalPages, request.CurrentPage, request.Status);
-        await bookRepository.UpdateAsync(book, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(command.UserId, book.Id), cancellationToken);
     }
 }

@@ -89,12 +89,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
             .OrderBy(session => session.CreatedAt)
             .ToList());
 
-    public async Task<StudySession?> GetLatestReadingAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default) =>
-        (await GetByModuleAsync(userId, ModuleType.Library, cancellationToken))
-            .Where(session => string.Equals(session.SubjectId, bookId, StringComparison.Ordinal)
-                && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
-            .MaxBy(session => session.CreatedAt);
-
     public Task UpdateEntryAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
     {
         if (!_sessions.TryGetValue(session.Id, out var existing) || !string.Equals(existing.UserId, userId, StringComparison.Ordinal))

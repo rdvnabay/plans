@@ -27,35 +27,13 @@ public class SqlBookRepository : IBookRepository
         return await _context.Books.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, cancellationToken);
     }
 
-    public async Task AddAsync(Book book, CancellationToken cancellationToken = default)
-    {
-        await _context.Books.AddAsync(book, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void Add(Book book) => _context.Books.Add(book);
 
-    public async Task UpdateAsync(Book book, CancellationToken cancellationToken = default)
-    {
-        _context.Books.Update(book);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void Remove(Book book) => _context.Books.Remove(book);
 
-    public async Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
-    {
-        var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, cancellationToken);
-        if (book != null)
-        {
-            var notes = await _context.BookNotes.Where(n => n.BookId == id).ToListAsync(cancellationToken);
-            _context.BookNotes.RemoveRange(notes);
-            _context.Books.Remove(book);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-    }
+    public void AddNote(BookNote note) => _context.BookNotes.Add(note);
 
-    public async Task AddNoteAsync(BookNote note, CancellationToken cancellationToken = default)
-    {
-        await _context.BookNotes.AddAsync(note, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void RemoveNotes(IEnumerable<BookNote> notes) => _context.BookNotes.RemoveRange(notes);
 
     public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default)
     {
