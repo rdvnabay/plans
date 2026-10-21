@@ -1,10 +1,23 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 
 const REFRESH_TOKEN_KEY = "personalhub.auth.refresh-token.v1";
 const GUEST_KEY = "personalhub.auth.guest.v1";
+/** Kayıtlı oturumun art arda kaç açılışta çözülemediği; sır değildir, AsyncStorage'da durur. */
+const UNREADABLE_OPENS_KEY = "personalhub.auth.unreadable-opens.v1";
 
 // Yalnız bu cihazda ve kilit açıkken okunabilir; yedeklere/başka cihaza taşınmaz (iOS Keychain, Android Keystore).
 const options: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+
+/**
+ * Hata kodları expo-secure-store 57.x'e göredir. Android: kayıt çözülemedi. Geçersizleşen anahtarda kütüphane `null`
+ * döndürür, uyuşmayan kaydı (BadPadding) kendisi siler; bu kod Keystore'un geçici hatalarını da kapsar.
+ */
+const ANDROID_DECRYPT_ERROR = "ERR_DECRYPT";
+/** iOS errSecDecode; tüm Keychain hataları aynı kodu taşıdığı için mesajdan tanınır. Kilitli cihaz hatası buna girmez. */
+const IOS_DECODE_ERROR = "Unable to decode the provided data";
+/** Android'in geçici Keystore hatası tek açılışta kaydı sildirmesin diye silme ikinci ardışık açılışı bekler. */
+const UNREADABLE_OPENS_BEFORE_CLEAR = 2;
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -33,5 +46,35 @@ export const tokenStore = {
         SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options),
         SecureStore.deleteItemAsync(GUEST_KEY, options),
       ]);
+      await AsyncStorage.removeItem(UNREADABLE_OPENS_KEY).catch(() => undefined);
     }),
+
+  /** Açılışta kayıt okunabildi; çözülemeyen açılış sayacı sıfırlanır. */
+  markReadable: () => AsyncStorage.removeItem(UNREADABLE_OPENS_KEY).catch(() => undefined),
+
+  /**
+   * Bu açılışta kayıt çözülemedi. Art arda yeterince açılışta çözülemediyse `true` döner: kayıt artık okunamaz ve
+   * silinmelidir. Sayaç okunamaz ya da yazılamazsa `false` döner; şüphede kayıt silinmez.
+   */
+  async countUnreadableOpen(): Promise<boolean> {
+    try {
+      // Bozuk değer (sayı değil) sayacı kilitlemesin diye sıfırdan sayılır.
+      const stored = Number.parseInt((await AsyncStorage.getItem(UNREADABLE_OPENS_KEY)) ?? "", 10);
+      const opens = (Number.isInteger(stored) && stored > 0 ? stored : 0) + 1;
+      await AsyncStorage.setItem(UNREADABLE_OPENS_KEY, String(opens));
+      return opens >= UNREADABLE_OPENS_BEFORE_CLEAR;
+    } catch {
+      return false;
+    }
+  },
 };
+
+/**
+ * Okuma hatası kaydın kendisinden mi gelebilir? Öyleyse kayıt hiçbir açılışta okunamayabilir. Değilse (ör. iOS'ta
+ * kilitli cihazda arka plan açılışı) sonraki denemede okunur; sayılmaz, kayıt silinmez.
+ */
+export function isUnreadableRecordError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if ("code" in error && error.code === ANDROID_DECRYPT_ERROR) return true;
+  return error.message.includes(IOS_DECODE_ERROR);
+}
