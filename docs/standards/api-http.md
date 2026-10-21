@@ -49,7 +49,7 @@ Sözleşme = route + HTTP metodu + istek/yanıt şeması + durum kodları + kiml
 | ID | Önem | Kural |
 |---|---|---|
 | API-02 | Y | Hata yanıtı RFC 9457 ProblemDetails'tır (`application/problem+json`): `type`, `title`, `status`, `detail`, `traceId`; doğrulamada `errors: { alan: [mesajlar] }`. `title`/`detail` Türkçe ve kullanıcıya gösterilebilir; stack trace ve iç mesaj dönmez. |
-| API-13 | Y | Exception → HTTP eşlemesi yalnız `ErrorHandling/GlobalExceptionHandler`'dadır; controller'da exception yakalanıp duruma çevrilmez. Yalnız tipli domain hataları 4xx'e eşlenir; framework'ün genel exception'ları 500 + log olur (geçiş #106). |
+| API-13 | Y | Exception → HTTP eşlemesi yalnız `ErrorHandling/GlobalExceptionHandler`'dadır; controller'da exception yakalanıp duruma çevrilmez. Yalnız tipli domain hataları 4xx'e eşlenir; framework'ün genel exception'ları 500 + log olur (geçiş #106). Veritabanı unique ihlali Infrastructure'da `ConflictException`'a çevrilir ve 409 döner ([backend.md](backend.md) DATA-12). |
 | API-01 | Y | Girdi doğrulaması uç sınırında FluentValidation ile (global filtre); domain invariant'ları ayrıdır. |
 
 ## 5. Tarih, kimlik ve eşzamanlılık

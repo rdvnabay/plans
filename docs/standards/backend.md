@@ -85,7 +85,7 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 | DATA-09 | O | DbContext scoped'dır, thread'ler arasında paylaşılmaz; paralel iş için `IDbContextFactory`. |
 | DATA-10 | O | Yoğun raporlama okumalarında Dapper değerlendirilebilir; repository `IQueryable` döndürmez. |
 | DATA-11 | Y | **Repository kaydetmez.** Port yalnız sorgu, `Add` ve `Remove` sunar; `SaveChanges` ve kaydetme üyesi yoktur. Komut, değiştireceği entity'yi izlenen halde yükler ve domain metoduyla değiştirir; `AsNoTracking` sonucu değiştirilmez. Kayıttan sonra yapılan okuma `SaveChangesAsync`'ten sonra gelir. |
-| DATA-12 | Y | **Veritabanı hataları sınırda çevrilir.** Kısıt ve eşzamanlılık hataları Infrastructure'da veya `GlobalExceptionHandler`'da tipli hata olarak ele alınır; handler ve repository `DbUpdateException` yakalamaz. |
+| DATA-12 | Y | **Veritabanı hataları sınırda çevrilir.** Unique index veya anahtar ihlali `Data/Interceptors/UniqueConstraintViolationInterceptor`'da `ConflictException` olur; `DbUpdateConcurrencyException` `GlobalExceptionHandler`'da 409'a eşlenir. Handler ve repository `DbUpdateException` yakalamaz. |
 | DATA-13 | O | **Transaction ayarları.** İzolasyon varsayılandır (READ COMMITTED); okuyup karar veren işte yarış unique index veya concurrency token ile kapatılır. `ITransactionRunner` içinde dış I/O (HTTP, e-posta) yapılmaz; `CancellationToken` commit'e kadar geçer. `EnableRetryOnFailure` açılırsa `EfTransactionRunner` execution strategy ile sarılır. |
 
 ## 7. SOLID, DRY ve karmaşıklık (SOL, SPG, DRY)
