@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using FluentValidation;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
@@ -20,7 +21,7 @@ public interface IPlanContentRequest
     string? SourceModuleKey { get; }
     string? SourceLabel { get; }
     string? ExamType { get; }
-    /// <summary>"pages", "questions" ya da "words"; <see cref="TargetValue"/> ile birlikte verilir.</summary>
+    /// <summary>Geçerli <see cref="PlanTargetUnit"/> değeri; <see cref="TargetValue"/> ile birlikte verilir.</summary>
     string? TargetUnit { get; }
     int? TargetValue { get; }
     /// <summary>Gösterilen kategori (ör. "Kitaplar"); boşsa istemci bağlı modülden türetir.</summary>
@@ -49,7 +50,8 @@ public static class PlanContentMapper
 
     public static string? FormatTime(TimeOnly? value) => value?.ToString("HH:mm", CultureInfo.InvariantCulture);
 
-    public static string? FormatTargetUnit(PlanTargetUnit? value) => value?.ToString().ToLowerInvariant();
+    public static string? FormatTargetUnit(PlanTargetUnit? value) =>
+        value.HasValue ? JsonNamingPolicy.CamelCase.ConvertName(value.Value.ToString()) : null;
 
     private static TimeOnly? ParseOptionalTime(string? value) => string.IsNullOrWhiteSpace(value) ? null : ParseTime(value);
 }
@@ -60,6 +62,8 @@ public sealed class PlanContentRules<T> : AbstractValidator<T> where T : IPlanCo
     // Derived from the enums PlanContentMapper parses into, so validation and parsing accept the same names.
     private static readonly string[] ActivityTypes = Enum.GetNames<DailyTimelineActivityType>();
     private static readonly string[] TargetUnits = Enum.GetNames<PlanTargetUnit>();
+    private static readonly string TargetUnitsMessage =
+        $"Hedef birimi {FormatAllowedTargetUnits(TargetUnits)} olmalıdır.";
     private const string LastMinuteOfDay = "23:59";
 
     public PlanContentRules()
@@ -84,7 +88,7 @@ public sealed class PlanContentRules<T> : AbstractValidator<T> where T : IPlanCo
         RuleFor(request => request.Category).MaximumLength(60);
         RuleFor(request => request.TargetUnit).Must(unit => TargetUnits.Contains(unit, StringComparer.OrdinalIgnoreCase))
             .When(request => !string.IsNullOrWhiteSpace(request.TargetUnit))
-            .WithMessage("Hedef birimi pages, questions ya da words olmalıdır.");
+            .WithMessage(TargetUnitsMessage);
         RuleFor(request => request.TargetValue).InclusiveBetween(1, 100_000).When(request => request.TargetValue.HasValue);
         RuleFor(request => request).Must(request => string.IsNullOrWhiteSpace(request.TargetUnit) == !request.TargetValue.HasValue)
             .WithName("TargetValue")
@@ -105,5 +109,17 @@ public sealed class PlanContentRules<T> : AbstractValidator<T> where T : IPlanCo
         // Mobil istemci gün sonuna taşan planı 23:59'a kırpar (ör. 23:45–23:59); bu kısa süre kabul edilir.
         if (request.End == LastMinuteOfDay && minutes < 15) return true;
         return minutes is >= 15 and <= 1440;
+    }
+
+    private static string FormatAllowedTargetUnits(string[] units)
+    {
+        var names = units.Select(unit => JsonNamingPolicy.CamelCase.ConvertName(unit)).ToArray();
+        return names.Length switch
+        {
+            0 => string.Empty,
+            1 => names[0],
+            2 => $"{names[0]} ya da {names[1]}",
+            _ => $"{string.Join(", ", names[..^1])} ya da {names[^1]}"
+        };
     }
 }
