@@ -31,9 +31,7 @@ internal static class ExportSessionProjection
                     ? found
                     : ("unknown", "Bilinmiyor");
                 ExamType? examType = examTypes.TryGetValue(session.SubjectId, out var type) ? type : null;
-                double? net = session.CorrectCount.HasValue && session.IncorrectCount.HasValue
-                    ? ExamNetRule.Calculate(examType, session.CorrectCount.Value, session.IncorrectCount.Value)
-                    : null;
+                var net = ExamNetRule.Calculate(examType, session.CorrectCount, session.IncorrectCount);
 
                 return new ExportSessionDto(
                     session.Id.ToString(),
