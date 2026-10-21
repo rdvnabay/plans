@@ -5,6 +5,8 @@ const REFRESH_TOKEN_KEY = "personalhub.auth.refresh-token.v1";
 const GUEST_KEY = "personalhub.auth.guest.v1";
 /** Kayıtlı oturumun art arda kaç açılışta çözülemediği; sır değildir, AsyncStorage'da durur. */
 const UNREADABLE_OPENS_KEY = "personalhub.auth.unreadable-opens.v1";
+/** Çıkış başladı ama cihazdaki temizlik henüz bitmedi; sır değildir, AsyncStorage'da durur. */
+const SIGN_OUT_PENDING_KEY = "personalhub.auth.sign-out-pending.v1";
 
 // Yalnız bu cihazda ve kilit açıkken okunabilir; yedeklere/başka cihaza taşınmaz (iOS Keychain, Android Keystore).
 const options: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
@@ -63,6 +65,19 @@ export const tokenStore = {
       const opens = (Number.isInteger(stored) && stored > 0 ? stored : 0) + 1;
       await AsyncStorage.setItem(UNREADABLE_OPENS_KEY, String(opens));
       return opens >= UNREADABLE_OPENS_BEFORE_CLEAR;
+    } catch {
+      return false;
+    }
+  },
+
+  /** Çıkış başlıyor; token silinmeden önce yazılır. Yazılamazsa çıkış yine sürer. */
+  markSignOutPending: () => AsyncStorage.setItem(SIGN_OUT_PENDING_KEY, "true").catch(() => undefined),
+  /** Çıkışın cihazdaki temizliği bitti. */
+  clearSignOutPending: () => AsyncStorage.removeItem(SIGN_OUT_PENDING_KEY).catch(() => undefined),
+  /** Önceki çıkışın temizliği yarıda kaldıysa `true`. İşaret okunamazsa `false`; şüphede veri silinmez. */
+  async isSignOutPending(): Promise<boolean> {
+    try {
+      return (await AsyncStorage.getItem(SIGN_OUT_PENDING_KEY)) === "true";
     } catch {
       return false;
     }

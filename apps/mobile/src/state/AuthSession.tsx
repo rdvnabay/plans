@@ -37,16 +37,18 @@ const isSignedIn = (status: AuthStatus) => status === "user" || status === "gues
 
 /**
  * Alanların cihazda tuttuğu, hesaba ait kayıtları siler (MSEC-05): son kayıtlar, sınav ve kitap tercihleri, deneme
- * taslakları, spor programı. Çıkışta ve açılışta oturum yoksa çalışır; çıkış yarıda kaldıysa kalanlar sonraki hesap
- * girmeden silinir. Bildirim tercihleri içerik taşımayan cihaz ayarıdır ve kalır; kurulu bildirimleri ReminderScheduler
- * oturum kapanınca kaldırır.
+ * taslakları, spor programı. Çıkışta ve açılışta oturum yoksa çalışır; her biri silme hatasını kendisi yutar, silinemeyen
+ * kalanlar sonraki oturumsuz açılışta silinir. Bildirim tercihleri içerik taşımayan cihaz ayarıdır ve kalır; kurulu
+ * bildirimleri ReminderScheduler oturum kapanınca kaldırır.
  */
-function clearDeviceRecords() {
-  void clearRecentLogs();
-  void clearExamPreferences();
-  void clearAllMockDrafts();
-  void clearLibraryPreferences();
-  void clearSportsPreferences();
+async function clearDeviceRecords(): Promise<void> {
+  await Promise.all([
+    clearRecentLogs(),
+    clearExamPreferences(),
+    clearAllMockDrafts(),
+    clearLibraryPreferences(),
+    clearSportsPreferences(),
+  ]);
 }
 
 /**
@@ -60,12 +62,11 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
   const [cacheReady, setCacheReady] = useState(false);
 
   useEffect(() => {
-    authSession.setSignedOutHandler(() => {
+    authSession.setSignedOutHandler(async () => {
       // Sorgu önbelleği (bellek ve cihaz) ile plan verisi silinir: sonraki hesap görmesin (MSEC-05), ona gönderilmesin.
-      void clearQueryCache(queryClient);
-      void clearPlanStore();
+      // Plan silmesi hata verirse çıkış tamamlanmamış sayılır; sonraki açılış ya da giriş önce onu yeniden dener.
       focusTimerActions.clear();
-      clearDeviceRecords();
+      await Promise.all([clearQueryCache(queryClient), clearPlanStore(), clearDeviceRecords()]);
     });
     let active = true;
     let stopPersisting: (() => void) | undefined;
@@ -73,7 +74,8 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       .hydrate()
       .then(() => {
         const signedIn = isSignedIn(authSession.getSnapshot().status);
-        if (!signedIn) clearDeviceRecords();
+        // Alan kayıtları ve sorgu kopyası silme hatasını yuttuğu için oturumsuz her açılışta yeniden silinir.
+        if (!signedIn) void clearDeviceRecords();
         return startQueryPersistence(queryClient, signedIn);
       })
       .then(stop => {
