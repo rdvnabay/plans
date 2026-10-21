@@ -139,9 +139,7 @@ public sealed class GetDashboardSummaryQueryHandler
                 ? metadata
                 : ("Genel", "general", "#71717a");
             ExamType? examType = examTypes.TryGetValue(session.SubjectId, out var type) ? type : null;
-            double? net = session.CorrectCount.HasValue || session.IncorrectCount.HasValue
-                ? ExamNetRule.Calculate(examType, session.CorrectCount ?? 0, session.IncorrectCount ?? 0)
-                : null;
+            var net = ExamNetRule.Calculate(examType, session.CorrectCount, session.IncorrectCount);
 
             return new RecentActivityItemDto(
                 session.Id,
