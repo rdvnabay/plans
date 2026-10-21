@@ -2,6 +2,7 @@ using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Modules.Exams.Mapping;
 using PersonalHub.Domain.Exams;
+using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 
@@ -17,7 +18,7 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
             var subject = subjects.GetValueOrDefault(result.SubjectId)
                 ?? throw new KeyNotFoundException($"Ders bulunamadı: {result.SubjectId}");
             if (subject.ExamType != request.ExamType)
-                throw new ArgumentException("Deneme dersi seçilen sınav türüne ait değil.");
+                throw new DomainRuleViolationException("Deneme dersi seçilen sınav türüne ait değil.");
 
             var topicName = result.TopicName;
             if (!string.IsNullOrWhiteSpace(result.TopicId))
