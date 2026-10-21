@@ -32,8 +32,7 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
 
     private async Task TrackDistanceRecordAsync(SportSession session, double distanceKm, DateTime now, CancellationToken cancellationToken)
     {
-        var record = (await sportRepository.GetRecordsAsync(session.UserId, cancellationToken))
-            .FirstOrDefault(existing => existing.Branch == session.Branch && existing.Unit == PersonalRecord.DistanceUnit);
+        var record = await sportRepository.GetDistanceRecordAsync(session.UserId, session.Branch, cancellationToken);
         if (record == null)
             sportRepository.AddRecord(PersonalRecord.ForDistance(session.UserId, session.Branch, distanceKm, now));
         else

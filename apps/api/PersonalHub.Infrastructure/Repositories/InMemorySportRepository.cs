@@ -76,5 +76,15 @@ public class InMemorySportRepository : ISportRepository
         return Task.FromResult(result);
     }
 
+    public Task<PersonalRecord?> GetDistanceRecordAsync(string userId, string branch, CancellationToken cancellationToken = default)
+    {
+        var record = _records.Values
+            .Where(r => string.Equals(r.UserId, userId, StringComparison.Ordinal)
+                && string.Equals(r.Branch, branch, StringComparison.Ordinal)
+                && string.Equals(r.Unit, PersonalRecord.DistanceUnit, StringComparison.Ordinal))
+            .MaxBy(r => r.AchievedAt);
+        return Task.FromResult(record);
+    }
+
     public void AddRecord(PersonalRecord record) => _records.TryAdd(record.Id, record);
 }
