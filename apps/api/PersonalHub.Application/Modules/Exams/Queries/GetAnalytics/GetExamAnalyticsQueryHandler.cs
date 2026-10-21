@@ -38,8 +38,7 @@ public sealed class GetExamAnalyticsQueryHandler(
                 cancellationToken))
             .Where(session => topicIds.Contains(session.SubjectId))
             .ToList();
-        var wrongRatio = query.ExamType == ExamType.Lgs ? 3d : 4d;
-        var timeline = BuildTimeline(timeframe, now, selectedSessions, timeZoneId, wrongRatio);
+        var timeline = BuildTimeline(timeframe, now, selectedSessions, timeZoneId, query.ExamType);
         var totalMinutes = selectedSessions.Sum(session => session.DurationMinutes);
         var totalCorrect = selectedSessions.Sum(session => session.CorrectCount ?? 0);
         var totalIncorrect = selectedSessions.Sum(session => session.IncorrectCount ?? 0);
@@ -55,14 +54,14 @@ public sealed class GetExamAnalyticsQueryHandler(
             var subjectAccuracy = questions > 0 ? Math.Round((double)correct / questions * 100, 1) : 0;
             return new ExamProgressDto(subject.Id, subject.Name, string.Empty, subject.Name,
                 subjectSessions.Sum(session => session.DurationMinutes), subjectSessions.Count, correct, incorrect,
-                questions, Math.Round(correct - incorrect / wrongRatio, 2), subjectAccuracy, 0, null);
+                questions, ExamNetRule.Calculate(query.ExamType, correct, incorrect), subjectAccuracy, 0, null);
         }).ToList();
 
         return new ExamAnalyticsResponse(query.ExamType, timeframe.ToValue(), totalMinutes, totalQuestions, totalCorrect,
-            totalIncorrect, Math.Round(totalCorrect - totalIncorrect / wrongRatio, 2), accuracy, timeline, subjectBreakdown);
+            totalIncorrect, ExamNetRule.Calculate(query.ExamType, totalCorrect, totalIncorrect), accuracy, timeline, subjectBreakdown);
     }
 
-    private static List<TimeframeStatDto> BuildTimeline(AnalyticsTimeframe timeframe, DateTime now, IReadOnlyList<StudySession> sessions, string timeZoneId, double wrongRatio)
+    private static List<TimeframeStatDto> BuildTimeline(AnalyticsTimeframe timeframe, DateTime now, IReadOnlyList<StudySession> sessions, string timeZoneId, ExamType examType)
     {
         var periods = new List<(string Label, string Key, DateTime Start, DateTime End)>();
         if (timeframe == AnalyticsTimeframe.Daily)
@@ -102,7 +101,7 @@ public sealed class GetExamAnalyticsQueryHandler(
             var correct = bucket.Sum(session => session.CorrectCount ?? 0);
             var incorrect = bucket.Sum(session => session.IncorrectCount ?? 0);
             return new TimeframeStatDto(period.Label, period.Key, bucket.Sum(session => session.DurationMinutes),
-                bucket.Sum(QuestionCount), correct, incorrect, Math.Round(correct - incorrect / wrongRatio, 2));
+                bucket.Sum(QuestionCount), correct, incorrect, ExamNetRule.Calculate(examType, correct, incorrect));
         }).ToList();
     }
 

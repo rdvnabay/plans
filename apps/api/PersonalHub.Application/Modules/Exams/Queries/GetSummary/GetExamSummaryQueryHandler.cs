@@ -15,7 +15,6 @@ public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IStudySess
         var examSessions = (await sessions.GetAllAsync(query.UserId, cancellationToken))
             .Where(session => session.ModuleType == ModuleType.Exam && topicIds.Contains(session.SubjectId))
             .ToList();
-        var wrongRatio = query.ExamType == ExamType.Lgs ? 3d : 4d;
         var progresses = subjects.SelectMany(subject => subject.Topics.Select(topic =>
         {
             var topicSessions = examSessions.Where(session => session.SubjectId == topic.Id).ToList();
@@ -29,7 +28,7 @@ public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IStudySess
                 + Math.Min(20, topicSessions.Count * 4);
 
             return new ExamProgressDto(subject.Id, subject.Name, topic.Id, topic.Name, minutes, topicSessions.Count,
-                correct, incorrect, total, Math.Round(correct - incorrect / wrongRatio, 2), accuracy, mastery,
+                correct, incorrect, total, ExamNetRule.Calculate(query.ExamType, correct, incorrect), accuracy, mastery,
                 topicSessions.Count == 0 ? null : topicSessions.Max(session => session.CreatedAt));
         })).ToList();
 
@@ -39,7 +38,7 @@ public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IStudySess
         var totalIncorrect = progresses.Sum(item => item.IncorrectCount);
         var overallAccuracy = totalQuestions > 0 ? Math.Round((double)totalCorrect / totalQuestions * 100, 1) : 0;
         return new ExamSummaryResponse(query.ExamType, totalMinutes, totalQuestions, totalCorrect, totalIncorrect,
-            Math.Round(totalCorrect - totalIncorrect / wrongRatio, 2), overallAccuracy, progresses,
+            ExamNetRule.Calculate(query.ExamType, totalCorrect, totalIncorrect), overallAccuracy, progresses,
             progresses.OrderBy(item => item.MasteryScore).Take(4).ToList());
     }
 }

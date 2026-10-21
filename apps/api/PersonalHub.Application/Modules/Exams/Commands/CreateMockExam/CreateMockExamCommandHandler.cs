@@ -30,7 +30,7 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
             }
             results.Add(MockExamResult.Create(subject.Id, subject.Name, result.TopicId, topicName,
                 result.CorrectCount, result.IncorrectCount, result.EmptyCount, result.DurationMinutes, result.Notes,
-                request.ExamType == PersonalHub.Domain.Exams.ExamType.Lgs ? 3d : 4d));
+                request.ExamType));
         }
         var exam = MockExam.Create(userId, request.ExamType, request.Scope, request.Title, request.TakenAt,
             request.DurationMinutes, request.Notes, request.StudyNotes, request.ReviewTopics, results, timeProvider.GetUtcNow().UtcDateTime);

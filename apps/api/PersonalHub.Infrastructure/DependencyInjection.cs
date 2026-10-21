@@ -50,6 +50,7 @@ public static class DependencyInjection
 
         services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
         services.AddScoped<IExamRepository, SqlExamRepository>();
+        services.AddScoped<IExamTopicTypeReader, SqlExamTopicTypeReader>();
         services.AddScoped<IBookRepository, SqlBookRepository>();
         services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
         services.AddScoped<ISportRepository, SqlSportRepository>();
