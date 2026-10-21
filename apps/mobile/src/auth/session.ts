@@ -8,6 +8,8 @@ export type AuthSnapshot = { status: AuthStatus; notice?: string };
 type TokenResponse = { accessToken: string; expiresIn: number; refreshToken: string };
 
 export const SESSION_EXPIRED_MESSAGE = "Oturumun süresi doldu. Lütfen yeniden giriş yap.";
+const PENDING_SIGN_OUT_MESSAGE =
+  "Önceki oturumun verisi bu cihazdan silinemedi. Uygulamayı kapatıp yeniden aç; sorun sürerse cihazda yer açıp tekrar dene.";
 const GUEST_HEADER = "X-PersonalHub-Guest";
 /** Erişim token'ı bitmeden bu kadar önce yenilenir; saat kayması ve yavaş ağ payı. */
 const REFRESH_LEEWAY_MS = 60_000;
@@ -26,7 +28,7 @@ let refreshInFlight: Promise<boolean> | null = null;
 /** Her çıkışta ve girişte artar: bir oturumda başlayan istek, çıkıştan sonra açılan başka oturumun token'ıyla tekrarlanmaz. */
 let generation = 0;
 let hydration: Promise<void> | null = null;
-let onSignedOut: (() => void) | null = null;
+let onSignedOut: (() => Promise<void> | void) | null = null;
 const listeners = new Set<() => void>();
 
 function setSnapshot(next: AuthSnapshot) {
@@ -61,8 +63,16 @@ async function clearLocal() {
   refreshToken = null;
   refreshInFlight = null;
   generation += 1;
+  // İşaret token silinmeden önce yazılır, temizlik bitince kalkar. Uygulama arada kapanırsa sonraki açılış çıkışı
+  // tamamlar. Token'ın yokluğu çıkış sayılmaz: token başka nedenle de silinmiş olabilir (ör. yazım hatası).
+  await tokenStore.markSignOutPending();
   await tokenStore.clear().catch(() => undefined);
-  onSignedOut?.();
+  try {
+    await onSignedOut?.();
+    await tokenStore.clearSignOutPending();
+  } catch {
+    // Temizlik tamamlanmadıysa işaret kalır; sonraki açılış yeniden dener.
+  }
 }
 
 async function expire(notice = SESSION_EXPIRED_MESSAGE) {
@@ -70,7 +80,22 @@ async function expire(notice = SESSION_EXPIRED_MESSAGE) {
   setSnapshot({ status: "signedOut", notice });
 }
 
+/**
+ * Önceki çıkışın temizliği yarıda kaldıysa yeni oturumdan önce tamamlanır. Tamamlanamazsa oturum açılmaz: önceki
+ * hesabın kuyruğu yeni hesaba gönderilmez (MSEC-05), sonraki açılıştaki temizlik de yeni oturumu kapatmaz.
+ */
+async function finishPendingSignOut() {
+  if (!(await tokenStore.isSignOutPending())) return;
+  try {
+    await onSignedOut?.();
+  } catch {
+    throw new Error(PENDING_SIGN_OUT_MESSAGE);
+  }
+  await tokenStore.clearSignOutPending();
+}
+
 async function exchange(path: string, body: unknown, fallback: string) {
+  await finishPendingSignOut();
   const response = await post(path, body);
   if (!response.ok) throw new MobileApiError(readProblemMessage(response.text, fallback), response.status);
   generation += 1;
@@ -111,13 +136,23 @@ export const authSession = {
   },
   getSnapshot: () => snapshot,
 
-  /** Çıkışta (kullanıcı ya da süre dolması) çağrılır; ör. önbelleği temizlemek için. */
-  setSignedOutHandler(handler: (() => void) | null) {
+  /**
+   * Çıkışta (kullanıcı ya da süre dolması) ve yarıda kalan çıkış açılışta tamamlanırken çağrılır; ör. önbelleği
+   * temizlemek için. Döndürdüğü iş bitince çıkış tamamlanmış sayılır; hata verirse sonraki açılış yeniden çağırır.
+   */
+  setSignedOutHandler(handler: (() => Promise<void> | void) | null) {
     onSignedOut = handler;
   },
 
   hydrate(): Promise<void> {
     hydration ??= (async () => {
+      // Önceki çıkış yarıda kaldıysa önce tamamlanır; token silinmemiş olsa da oturum açılmaz. Sonraki hesap önceki
+      // kullanıcının cihazdaki verisini görmez, kuyruğu ona gönderilmez (MSEC-05).
+      if (await tokenStore.isSignOutPending()) {
+        await clearLocal();
+        setSnapshot({ status: "signedOut" });
+        return;
+      }
       try {
         const [storedRefreshToken, guest] = await Promise.all([tokenStore.getRefreshToken(), tokenStore.isGuest()]);
         refreshToken = storedRefreshToken;
@@ -157,6 +192,7 @@ export const authSession = {
 
   async continueAsGuest() {
     await clearLocal();
+    if (await tokenStore.isSignOutPending()) throw new Error(PENDING_SIGN_OUT_MESSAGE);
     await tokenStore.setGuest(true);
     setSnapshot({ status: "guest" });
   },
