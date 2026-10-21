@@ -33,7 +33,7 @@ import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { PlanLogSheet, type PlanLogTarget } from "@/features/plan/PlanLogSheet";
-import { planActions, useDayPlan } from "@/features/plan/planStore";
+import { planActions, refreshPlansFromServer, useDayPlan } from "@/features/plan/planStore";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { CloseDaySheet, type CloseDayTarget } from "@/features/today/CloseDaySheet";
 import { DayFeed } from "@/features/today/DayFeed";
@@ -168,7 +168,11 @@ export function TodayScreen() {
       refreshControl={
         <RefreshControl
           refreshing={summary.isRefetching || activities.isRefetching}
-          onRefresh={() => void Promise.all([summary.refetch(), activities.refetch()])}
+          onRefresh={() => {
+            // Plan da sunucudan tazelenir; gönderilmemiş değişikliği olan gün ezilmez.
+            refreshPlansFromServer();
+            void Promise.all([summary.refetch(), activities.refetch()]);
+          }}
           tintColor={mobileTheme.colors.primary}
         />
       }
