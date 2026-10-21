@@ -10,6 +10,13 @@ public static class ExamNetRule
     public static double Calculate(ExamType? examType, int correct, int incorrect) =>
         Math.Round(correct - incorrect / WrongAnswersPerCorrect(examType), 2);
 
+    /// <summary>
+    /// Net score of a study session. A missing count is zero, as in the exam summaries; a session that recorded
+    /// neither count has no net.
+    /// </summary>
+    public static double? Calculate(ExamType? examType, int? correct, int? incorrect) =>
+        correct.HasValue || incorrect.HasValue ? Calculate(examType, correct ?? 0, incorrect ?? 0) : null;
+
     private static double WrongAnswersPerCorrect(ExamType? examType) =>
         examType == ExamType.Lgs ? LgsWrongAnswersPerCorrect : DefaultWrongAnswersPerCorrect;
 }
