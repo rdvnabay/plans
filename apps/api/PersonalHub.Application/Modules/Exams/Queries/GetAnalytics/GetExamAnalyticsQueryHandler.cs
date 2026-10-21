@@ -18,7 +18,7 @@ public sealed class GetExamAnalyticsQueryHandler(
 {
     public async Task<ExamAnalyticsResponse> HandleAsync(GetExamAnalyticsQuery query, CancellationToken cancellationToken = default)
     {
-        var timeframe = AnalyticsTimeframeValues.TryParse(query.Timeframe, out var parsed) ? parsed : AnalyticsTimeframe.Daily;
+        var timeframe = query.Timeframe;
         var subjects = await exams.GetCurriculumAsync(query.ExamType, query.UserId, cancellationToken);
         var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
