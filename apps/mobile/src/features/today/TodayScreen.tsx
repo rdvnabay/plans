@@ -116,15 +116,23 @@ export function TodayScreen() {
     if (block.link && !block.done && !completedIds.has(block.id)) setLogTarget({ dateKey: todayKey, block });
     else void planActions.toggleDone(todayKey, block.id);
   };
-  // Odak sayacından bitirme: alana bağlı planda kayıt formu odakta geçen süreyle açılır.
+  // Odak sayacından bitirme: alana bağlı planda kayıt formu odakta geçen süreyle açılır; süre kaydetmeden önce
+  // görünür ve değiştirilebilir.
   const finish = (block: PlanBlock, minutes: number) => {
     if (block.link && !block.done && !completedIds.has(block.id)) {
       setLogTarget({ dateKey: todayKey, block, minutes });
       return;
     }
     if (!block.done && !completedIds.has(block.id)) void planActions.setDone(todayKey, block.id, true);
-    focusTimerActions.clear();
-    setToast({ id: `focus-${block.id}`, message: `“${block.title}” bitti · ${formatDuration(minutes)} odak.` });
+    // Sayaç kendiliğinden başlar, cihazda yalnız duraklatma saklanır. Kaydı olmayan planda süre yalnız saatten
+    // hesaplanmıştır (uygulama hiç açılmamış olabilir); bildirim odak süresi iddia etmez.
+    const tracked = timer?.dateKey === todayKey && timer.blockId === block.id;
+    // Başka bir planın duraklatma kaydı silinmez; o plan odağa dönünce kalan süresi doğru kalır.
+    if (tracked) focusTimerActions.clear();
+    setToast({
+      id: `focus-${block.id}`,
+      message: tracked ? `“${block.title}” bitti · ${formatDuration(minutes)} odak.` : `“${block.title}” tamamlandı.`,
+    });
   };
   const endedPlan = createEndedPlanActions(todayKey, focus, timer, setToast);
   // Düzeltme kaydedilince "Geri al" eski değerleri yeniden gönderir.
