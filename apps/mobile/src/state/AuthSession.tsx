@@ -12,7 +12,12 @@ import { AppState } from "react-native";
 import { clearQueryCache, startQueryPersistence } from "@/api/queryClient";
 import { authSession, type AuthSnapshot, type AuthStatus } from "@/auth/session";
 import { signOutOfGoogle } from "@/auth/google";
+import { clearExamPreferences } from "@/features/exams/examPreferences";
+import { clearAllMockDrafts } from "@/features/exams/mockDraft";
+import { clearLibraryPreferences } from "@/features/library/libraryPreferences";
 import { clearPlanStore, refreshPlansFromServer } from "@/features/plan/planStore";
+import { clearRecentLogs } from "@/features/quick-add/recentLogs";
+import { clearSportsPreferences } from "@/features/sports/api";
 import { focusTimerActions } from "@/features/today/focusTimerStore";
 
 type AuthContextValue = AuthSnapshot & {
@@ -31,6 +36,20 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const isSignedIn = (status: AuthStatus) => status === "user" || status === "guest";
 
 /**
+ * Alanların cihazda tuttuğu, hesaba ait kayıtları siler (MSEC-05): son kayıtlar, sınav ve kitap tercihleri, deneme
+ * taslakları, spor programı. Çıkışta ve açılışta oturum yoksa çalışır; çıkış yarıda kaldıysa kalanlar sonraki hesap
+ * girmeden silinir. Bildirim tercihleri içerik taşımayan cihaz ayarıdır ve kalır; kurulu bildirimleri ReminderScheduler
+ * oturum kapanınca kaldırır.
+ */
+function clearDeviceRecords() {
+  void clearRecentLogs();
+  void clearExamPreferences();
+  void clearAllMockDrafts();
+  void clearLibraryPreferences();
+  void clearSportsPreferences();
+}
+
+/**
  * Oturum durumunu arayüze taşır. Çıkışta (elle ya da süre dolunca) sorgu önbelleği bellekten ve cihazdan temizlenir;
  * böylece aynı cihazda başka hesapla girildiğinde önceki kullanıcının verisi bir an bile görünmez. Açılışta cihazdaki
  * sorgu kopyası yalnız kayıtlı oturum varsa geri yüklenir; bu bitene kadar durum "loading" kalır, ekran çizilmez.
@@ -46,12 +65,17 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       void clearQueryCache(queryClient);
       void clearPlanStore();
       focusTimerActions.clear();
+      clearDeviceRecords();
     });
     let active = true;
     let stopPersisting: (() => void) | undefined;
     void authSession
       .hydrate()
-      .then(() => startQueryPersistence(queryClient, isSignedIn(authSession.getSnapshot().status)))
+      .then(() => {
+        const signedIn = isSignedIn(authSession.getSnapshot().status);
+        if (!signedIn) clearDeviceRecords();
+        return startQueryPersistence(queryClient, signedIn);
+      })
       .then(stop => {
         if (!active) return stop();
         stopPersisting = stop;

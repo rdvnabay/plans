@@ -44,3 +44,12 @@ export function useUpdateLibraryPreferences() {
     },
   });
 }
+
+/** Çıkışta: okuma hedefi hesaba aittir; sonraki hesap görmesin (MSEC-05). */
+export async function clearLibraryPreferences(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(storageKey);
+  } catch {
+    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
+  }
+}
