@@ -38,7 +38,8 @@ builder.Services.AddControllers(options =>
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
-    });
+    })
+    .AddTurkishRequestBindingMessages();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
@@ -47,7 +48,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
             .GetRequiredService<ProblemDetailsFactory>();
         var problem = problemDetailsFactory.CreateValidationProblemDetails(
             context.HttpContext,
-            context.ModelState,
+            RequestBindingMessages.WithReadableMessages(context.ModelState),
             StatusCodes.Status400BadRequest);
         problem.Title = "İstek doğrulaması başarısız oldu.";
         problem.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
