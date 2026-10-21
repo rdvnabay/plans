@@ -5,6 +5,7 @@ import { addDaysToKey, logicalDayKey } from "@personalhub/shared";
 import { useDayPlans } from "@/features/plan/planStore";
 import {
   cancelAllReminders,
+  cancelAndDismissAllReminders,
   getPermissionState,
   scheduleReminders,
   subscribeToReminderTaps,
@@ -32,7 +33,7 @@ function openFromReminder(url: string) {
 
 /**
  * Ekran çizmez; bildirimleri plan ve tercihlerle eşit tutar. Oturum yoksa ya da bildirimler kapalıysa bekleyen
- * her şeyi kaldırır. Kökte, oturum durumundan bağımsız bir kez bağlanır.
+ * her şeyi, oturum yoksa çekmecedekileri de kaldırır. Kökte, oturum durumundan bağımsız bir kez bağlanır.
  */
 export function ReminderScheduler({ signedIn }: { signedIn: boolean }) {
   const preferences = useNotificationPreferences().data;
@@ -45,12 +46,12 @@ export function ReminderScheduler({ signedIn }: { signedIn: boolean }) {
 
   const turnedOff = preferences?.enabled === false;
   useEffect(() => {
-    // Oturum kapanınca tercihlerin yeniden okunmasını beklemeden temizle; açıkken yalnız kapalı olduğu kesinse.
-    if (!signedIn || turnedOff) {
-      void cancelAllReminders().catch(() => {
-        // Bildirim modülü kullanılamıyorsa (ör. izin hiç verilmedi) kaldırılacak bir şey de yoktur.
-      });
-    }
+    if (signedIn && !turnedOff) return;
+    // Oturum kapanınca tercihlerin yeniden okunmasını beklemeden çekmecedekilerle birlikte temizle. Açıkken yalnız
+    // kapalı olduğu kesinse bekleyenleri kaldır; gösterilmiş olanlar oturumdaki kullanıcıya aittir.
+    void (signedIn ? cancelAllReminders() : cancelAndDismissAllReminders()).catch(() => {
+      // Bildirim modülü kullanılamıyorsa (ör. izin hiç verilmedi) kaldırılacak bir şey de yoktur.
+    });
   }, [signedIn, turnedOff]);
 
   return enabled && preferences ? <ActiveScheduler preferences={preferences} /> : null;
