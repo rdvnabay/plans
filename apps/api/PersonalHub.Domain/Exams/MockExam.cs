@@ -48,7 +48,7 @@ public sealed class MockExam
         exam.Results = results.ToList();
         if (exam.Results.Count == 0)
             throw new DomainRuleViolationException("A mock exam must have at least one result.");
-        exam.TotalNet = exam.Results.Sum(result => result.NetScore);
+        exam.TotalNet = ExamNetRule.Total(exam.Results.Select(result => result.NetScore));
         return exam;
     }
 
