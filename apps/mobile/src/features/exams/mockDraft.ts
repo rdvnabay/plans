@@ -19,7 +19,8 @@ export type MockDraft = {
   rows: Record<string, MockRowDraft>;
 };
 
-const storageKey = (examType: ExamKind) => `personalhub.mobile.exam-mock-draft.v1.${examType}`;
+const storagePrefix = "personalhub.mobile.exam-mock-draft.v1.";
+const storageKey = (examType: ExamKind) => `${storagePrefix}${examType}`;
 export const mockDraftKey = (examType: ExamKind) => ["exam-mock-draft", examType] as const;
 
 export function parseMockDraft(raw: string | null, examType: ExamKind): MockDraft | null {
@@ -66,5 +67,15 @@ export async function clearMockDraft(examType: ExamKind): Promise<void> {
     await AsyncStorage.removeItem(storageKey(examType));
   } catch {
     // Silinemeyen taslak bir sonraki açılışta "Yeni başla" ile temizlenebilir.
+  }
+}
+
+/** Çıkışta: her sınav türünün yarım taslağı silinir; sonraki hesap görmesin (MSEC-05). */
+export async function clearAllMockDrafts(): Promise<void> {
+  try {
+    const keys = await AsyncStorage.getAllKeys();
+    await AsyncStorage.multiRemove(keys.filter(key => key.startsWith(storagePrefix)));
+  } catch {
+    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
   }
 }

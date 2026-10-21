@@ -70,6 +70,15 @@ export function useUpdateExamPreferences() {
   });
 }
 
+/** Çıkışta: hazırlanılan sınavlar, hedef net ve sınav tarihi hesaba aittir; sonraki hesap görmesin (MSEC-05). */
+export async function clearExamPreferences(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(storageKey);
+  } catch {
+    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
+  }
+}
+
 /** Sınav listesini değiştirir; açık sınav listeden çıktıysa ilk sınava geçer. */
 export function withExams(preferences: ExamPreferences, exams: ExamKind[]): ExamPreferences {
   const active = preferences.active && exams.includes(preferences.active) ? preferences.active : (exams[0] ?? null);

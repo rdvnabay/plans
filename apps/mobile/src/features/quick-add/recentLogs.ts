@@ -92,3 +92,12 @@ export function useRememberRecentLog() {
     },
   });
 }
+
+/** Çıkışta: çipler kitap, konu ve dil adları taşır; sonraki hesap görmesin (MSEC-05). */
+export async function clearRecentLogs(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(storageKey);
+  } catch {
+    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
+  }
+}
