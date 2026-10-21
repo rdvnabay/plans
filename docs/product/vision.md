@@ -30,6 +30,7 @@ Araştırmadan çıkarılan ve her işte geçerli kurallar ([research.md](resear
 5. Sabah planlama ≤ 2 dk, akşam kapanış ≤ 2 dk, haftalık gözden geçirme ≤ 10 dk; atlamak cezasızdır.
 6. Liderlik tablosu, ceza mekaniği ve upsell yok; oyunlaştırma kapatılabilir.
 7. Bildirimler bağlam içinde izinle, günde en fazla 3 proaktif bildirim, sessiz saatler varsayılan açık.
+8. Kitap silinince o kitap için geçmişte tutulan okuma kayıtları ve günlükteki kayıt anında saklanan kitap adı korunur.
 
 ## Kapsam dışı
 
