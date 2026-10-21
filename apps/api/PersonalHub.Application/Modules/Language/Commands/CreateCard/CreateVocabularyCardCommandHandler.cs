@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Language.Abstractions;
 using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.Language.Mapping;
@@ -7,6 +8,7 @@ namespace PersonalHub.Application.Modules.Language.Commands.CreateCard;
 
 public sealed class CreateVocabularyCardCommandHandler(
     ILanguageRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task<VocabularyCardDto> HandleAsync(
@@ -24,7 +26,8 @@ public sealed class CreateVocabularyCardCommandHandler(
             request.Phonetic,
             now);
 
-        await repository.AddCardAsync(card, cancellationToken);
+        repository.AddCard(card);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return VocabularyCardDtoFactory.Create(card, now);
     }
 }

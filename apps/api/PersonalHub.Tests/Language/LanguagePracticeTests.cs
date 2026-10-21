@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Language.Commands.RecordSession;
 using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
@@ -10,12 +11,13 @@ namespace PersonalHub.Tests.Language;
 public sealed class LanguagePracticeTests
 {
     private const string UserId = "language-user";
+    private static readonly IUnitOfWork UnitOfWork = new NoOpUnitOfWork();
 
     [Fact]
     public async Task RecordReturnsIdAndUsesSessionDate()
     {
         var repository = new InMemoryStudySessionRepository();
-        var handler = new RecordLanguageSessionCommandHandler(repository);
+        var handler = new RecordLanguageSessionCommandHandler(repository, UnitOfWork);
         var yesterday = new DateTimeOffset(2026, 10, 16, 9, 0, 0, TimeSpan.FromHours(3));
 
         var id = await handler.HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(25, "listening", "podcast", yesterday)));
@@ -33,7 +35,7 @@ public sealed class LanguagePracticeTests
         var repository = new InMemoryStudySessionRepository();
         var before = DateTime.UtcNow.AddSeconds(-1);
 
-        var id = await new RecordLanguageSessionCommandHandler(repository)
+        var id = await new RecordLanguageSessionCommandHandler(repository, UnitOfWork)
             .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(10, "reading", null)));
 
         Assert.True((await repository.GetByIdAsync(id, UserId))!.CreatedAt >= before);
@@ -53,7 +55,7 @@ public sealed class LanguagePracticeTests
     public async Task LanguageSessionCanBeDeletedForUndo()
     {
         var repository = new InMemoryStudySessionRepository();
-        var id = await new RecordLanguageSessionCommandHandler(repository)
+        var id = await new RecordLanguageSessionCommandHandler(repository, UnitOfWork)
             .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(15, "writing", null)));
 
         await new DeleteStudySessionCommandHandler(repository).HandleAsync(new DeleteStudySessionCommand(UserId, id));
@@ -70,5 +72,10 @@ public sealed class LanguagePracticeTests
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id)));
         Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));
+    }
+
+    private sealed class NoOpUnitOfWork : IUnitOfWork
+    {
+        public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

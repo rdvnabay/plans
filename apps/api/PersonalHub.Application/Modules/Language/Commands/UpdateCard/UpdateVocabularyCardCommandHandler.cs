@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Language.Abstractions;
 using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.Language.Mapping;
@@ -6,6 +7,7 @@ namespace PersonalHub.Application.Modules.Language.Commands.UpdateCard;
 
 public sealed class UpdateVocabularyCardCommandHandler(
     ILanguageRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task<VocabularyCardDto> HandleAsync(
@@ -17,7 +19,7 @@ public sealed class UpdateVocabularyCardCommandHandler(
         var request = command.Request;
         card.UpdateContent(request.Word, request.Meaning, request.ExampleSentence, request.Phonetic);
 
-        await repository.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return VocabularyCardDtoFactory.Create(card, timeProvider.GetUtcNow().UtcDateTime);
     }
 }
