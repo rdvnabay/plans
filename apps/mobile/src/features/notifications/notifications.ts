@@ -176,6 +176,21 @@ export function cancelAllReminders(): Promise<void> {
 }
 
 /**
+ * Oturum kapanınca: bekleyenlerle birlikte bildirim çekmecesinde duranları da kaldırır. Gösterilmiş bildirimler
+ * önceki hesabın plan başlıklarını taşır; aynı cihazda giren sonraki kişi görmemeli (MSEC-05).
+ */
+export function cancelAndDismissAllReminders(): Promise<void> {
+  return enqueue(async () => {
+    try {
+      await Notifications?.cancelAllScheduledNotificationsAsync();
+    } finally {
+      // İptal başarısız olsa da çekmece temizlenir.
+      await Notifications?.dismissAllNotificationsAsync();
+    }
+  });
+}
+
+/**
  * Bildirime dokunulunca hedef ekranı verir. Yanıt okunduktan sonra temizlenir; oturum yeniden açılınca aynı
  * dokunma ikinci kez yönlendirmez. Soğuk başlatmada uygulama zaten Bugün'de açılır, ayrıca yönlendirilmez.
  */
