@@ -7,8 +7,8 @@ import { useRefreshAfterSave } from "@/features/modules/shared";
 
 /**
  * Akıştaki kaydı düzeltme ve silme. Silme "Geri al" süresi boyunca bekletilir: kayıt hemen listeden
- * gizlenir, istek `commitRemoval` ile (bildirim kapanınca, yeni bir silme gelince ya da ekrandan çıkınca)
- * gönderilir; geri alınırsa hiç gönderilmez. `onRemoveError` silinemeyen kayıt için mesaj gösterir.
+ * gizlenir, istek `commitRemoval` ile (bildirim kapanınca ya da başka bir bildirimle değişince, yeni bir silme
+ * gelince, ekrandan çıkınca) gönderilir; geri alınırsa hiç gönderilmez. `onRemoveError` silinemeyen kayıt için mesaj gösterir.
  */
 export function useActivityActions(onRemoveError: (message: string) => void) {
   const refresh = useRefreshAfterSave();
