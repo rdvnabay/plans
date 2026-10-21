@@ -14,11 +14,6 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
     public async Task<SportSessionDto> HandleAsync(RecordSportSessionCommand command, CancellationToken cancellationToken = default)
     {
         var request = command.Request;
-        if (string.IsNullOrWhiteSpace(request.Branch))
-            throw new ArgumentException("Sport branch is required.", nameof(request));
-        if (request.DurationMinutes <= 0)
-            throw new ArgumentOutOfRangeException(nameof(request), "Duration must be greater than zero.");
-
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var session = SportSession.Record(command.UserId, request.Branch, request.DurationMinutes,
             request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? now, request.PlanBlockId);
