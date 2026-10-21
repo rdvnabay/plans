@@ -37,9 +37,9 @@ const isSignedIn = (status: AuthStatus) => status === "user" || status === "gues
 
 /**
  * Alanların cihazda tuttuğu, hesaba ait kayıtları siler (MSEC-05): son kayıtlar, sınav ve kitap tercihleri, deneme
- * taslakları, spor programı. Çıkışta ve açılışta oturum yoksa çalışır; her biri silme hatasını kendisi yutar, silinemeyen
- * kalanlar sonraki oturumsuz açılışta silinir. Bildirim tercihleri içerik taşımayan cihaz ayarıdır ve kalır; kurulu
- * bildirimleri ReminderScheduler oturum kapanınca kaldırır.
+ * taslakları, spor programı. Çıkışta çağrılır; silme hatası yukarı iletilir, silinemezse çıkış tamamlanmamış sayılır
+ * ve sonraki oturumdan önce yeniden denenir (#223). Bildirim tercihleri içerik taşımayan cihaz ayarıdır ve kalır;
+ * kurulu bildirimleri ReminderScheduler oturum kapanınca kaldırır.
  */
 async function clearDeviceRecords(): Promise<void> {
   await Promise.all([
@@ -74,8 +74,6 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       .hydrate()
       .then(() => {
         const signedIn = isSignedIn(authSession.getSnapshot().status);
-        // Alan kayıtları ve sorgu kopyası silme hatasını yuttuğu için oturumsuz her açılışta yeniden silinir.
-        if (!signedIn) void clearDeviceRecords();
         return startQueryPersistence(queryClient, signedIn);
       })
       .then(stop => {
