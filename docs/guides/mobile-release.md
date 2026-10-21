@@ -10,7 +10,7 @@ _Amaç: uygulamayı herkese açık yayınlamadan **belirli kişilere, belirli bi
 | `preview` | Internal APK | `preview` | Geliştirici cihazlarında hızlı doğrulama, internal halka |
 | `production` | AAB | `production` | Play kapalı test ve sonrası |
 
-- **Bugünkü durum:** profiller `eas.json`'da hazır; `eas init` (projectId), `runtimeVersion: fingerprint` ve `expo-updates` #54 ile eklenir. O zamana kadar OTA kullanılmaz.
+- **Bugünkü durum:** profiller `eas.json`'da hazır; `eas init` (projectId), `runtimeVersion: fingerprint` ve `expo-updates` yayın aşamasında eklenir. O zamana kadar OTA kullanılmaz.
 - **Ön koşullar:** `eas init` ile `projectId`, repo secret `EXPO_TOKEN`, EAS ortam değişkenleri (`EXPO_PUBLIC_API_BASE_URL`, `SENTRY_AUTH_TOKEN`). Sırlar repoya girmez.
 - **İş akışı:** `.github/workflows/mobile-eas.yml` elle tetiklenir: `build` (EAS Build, `preview`/`production`) veya `update` (EAS Update OTA).
 - **Yerelden:** `pnpm --filter @personalhub/mobile build:dev`, `build:preview`, `update:preview`.
@@ -41,7 +41,7 @@ dev (development build) ─▶ internal (Play internal / EAS preview) ─▶ kap
 ## 3. Süre ve erişim sınırlama
 
 1. **Kanal:** kapalı teste yalnız beta Google Group'u eklenir; beta sonunda grup kapatılır veya test durdurulur.
-2. **Uygulama (çift güvence):** API'nin yapılandırma ucu `betaEndsAt` ve `minSupportedVersion` döner (#94). `betaEndsAt`'ten 3 gün önce bilgilendirme kartı, sonrasında salt okunur mod ve veri dışa aktarma; `minSupportedVersion` altındaki build "Güncelle" ekranı gösterir (#95).
+2. **Uygulama (çift güvence):** API'nin yapılandırma ucu `betaEndsAt` ve `minSupportedVersion` döner. `betaEndsAt`'ten 3 gün önce bilgilendirme kartı, sonrasında salt okunur mod ve veri dışa aktarma; `minSupportedVersion` altındaki build "Güncelle" ekranı gösterir.
 3. **Hesap:** beta hesapları davetle açılır; beta sunucusunda kayıt kapalı veya davet kodu zorunlu.
 4. **Veri:** beta sonunda dışa aktarma ve hesap silme seçeneği; beta sunucusu verisi ilan edilen tarihte silinir (gizlilik metninde yazılı).
 

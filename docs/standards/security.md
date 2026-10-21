@@ -28,7 +28,7 @@ _Backend, mobil ve repo · Kimlik doğrulamanın tasarımı ve kurulumu: [../gui
 | MSEC-03 | Y | Üretim ve beta API'si yalnız HTTPS; açık metin trafiği yalnız development profilinde. |
 | MSEC-04 | Y | `.env` commit edilmez; build sırları EAS ortam değişkenlerindedir. `EXPO_PUBLIC_*` değerleri uygulamaya gömülür, sır değildir. |
 | MSEC-05 | Y | Çıkışta kişisel veri, eşitleme kuyruğu ve sorgu önbelleği cihazdan temizlenir; sonraki hesap görmez. |
-| MSEC-06 | Y | Beta öncesi: hesap silme ve veri dışa aktarma mobilde erişilebilir (#93, #95); gizlilik politikası ve KVKK aydınlatma metni yayında; Play Data Safety formu doldurulmuş (#97). |
+| MSEC-06 | Y | Beta öncesi: hesap silme ve veri dışa aktarma mobilde erişilebilir; gizlilik politikası ve KVKK aydınlatma metni yayında; Play Data Safety formu doldurulmuş. |
 | MSEC-07 | O | Derin bağlantı ve bildirimden açılan ekranlar parametreleri doğrular ve oturum denetimini atlamaz. |
 | MSEC-08 | O | İnceleme listesi: OWASP MASVS-L1. |
 
