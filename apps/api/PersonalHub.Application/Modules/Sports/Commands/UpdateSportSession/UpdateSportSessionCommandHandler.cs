@@ -18,11 +18,6 @@ public sealed class UpdateSportSessionCommandHandler(
         var session = await sportRepository.GetSessionByIdAsync(command.SessionId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Sport session not found: {command.SessionId}");
         var request = command.Request;
-        if (string.IsNullOrWhiteSpace(request.Branch))
-            throw new ArgumentException("Sport branch is required.", nameof(request));
-        if (request.DurationMinutes <= 0)
-            throw new ArgumentOutOfRangeException(nameof(request), "Duration must be greater than zero.");
-
         session.UpdateDetails(request.Branch, request.DurationMinutes, request.DistanceKm,
             request.CaloriesBurned, request.Notes, request.SessionDate ?? session.SessionDate);
         await SportActivityLog.SyncAsync(activityRepository, session, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);

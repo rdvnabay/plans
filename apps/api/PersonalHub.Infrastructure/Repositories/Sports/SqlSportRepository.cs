@@ -39,5 +39,11 @@ public class SqlSportRepository : ISportRepository
             .ToListAsync(cancellationToken);
     }
 
+    public Task<PersonalRecord?> GetDistanceRecordAsync(string userId, string branch, CancellationToken cancellationToken = default) =>
+        _context.PersonalRecords
+            .Where(r => r.UserId == userId && r.Branch == branch && r.Unit == PersonalRecord.DistanceUnit)
+            .OrderByDescending(r => r.AchievedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public void AddRecord(PersonalRecord record) => _context.PersonalRecords.Add(record);
 }
