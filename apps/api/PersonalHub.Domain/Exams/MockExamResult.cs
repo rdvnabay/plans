@@ -21,15 +21,12 @@ public sealed class MockExamResult
     public string? Notes { get; private set; }
 
     public static MockExamResult Create(string subjectId, string subjectName, string? topicId, string? topicName,
-        int correct, int incorrect, int empty, int durationMinutes, string? notes, double wrongAnswerDivisor)
+        int correct, int incorrect, int empty, int durationMinutes, string? notes, ExamType examType)
     {
         if (string.IsNullOrWhiteSpace(subjectId) || string.IsNullOrWhiteSpace(subjectName))
             throw new DomainRuleViolationException("A mock exam result must reference a subject.");
         if (correct < 0 || incorrect < 0 || empty < 0 || durationMinutes < 0)
             throw new DomainRuleViolationException("Mock exam answer counts and duration cannot be negative.");
-        // A zero divisor makes the net score infinite; a negative one rewards wrong answers.
-        if (!double.IsFinite(wrongAnswerDivisor) || wrongAnswerDivisor <= 0)
-            throw new DomainRuleViolationException("The wrong answer divisor must be a positive number.");
 
         return new MockExamResult
         {
@@ -41,7 +38,7 @@ public sealed class MockExamResult
             CorrectCount = correct,
             IncorrectCount = incorrect,
             EmptyCount = empty,
-            NetScore = correct - incorrect / wrongAnswerDivisor,
+            NetScore = ExamNetRule.Calculate(examType, correct, incorrect),
             DurationMinutes = durationMinutes,
             Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
         };
