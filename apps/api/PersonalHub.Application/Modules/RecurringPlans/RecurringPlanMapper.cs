@@ -1,3 +1,4 @@
+using System.Text.Json;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Domain.Entities;
 
@@ -8,7 +9,7 @@ public static class RecurringPlanMapper
     public static RecurringPlanDto ToDto(RecurringPlan plan) => new(
         plan.Id,
         plan.Title,
-        plan.Type.ToString().ToLowerInvariant(),
+        JsonNamingPolicy.CamelCase.ConvertName(plan.Type.ToString()),
         PlanContentMapper.FormatTime(plan.Start),
         PlanContentMapper.FormatTime(plan.End),
         plan.Note ?? string.Empty,

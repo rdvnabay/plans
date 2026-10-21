@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Domain.Entities;
 
@@ -60,7 +61,7 @@ public sealed class GetDailyTimelineDayQueryHandler(
     internal static DailyTimelineActivityDto ToDto(DailyTimelineActivity activity, bool isRecurringInstance) => new(
         activity.Id,
         activity.Title,
-        activity.Type.ToString().ToLowerInvariant(),
+        JsonNamingPolicy.CamelCase.ConvertName(activity.Type.ToString()),
         PlanContentMapper.FormatTime(activity.Start),
         PlanContentMapper.FormatTime(activity.End),
         activity.Note ?? string.Empty,
@@ -68,7 +69,7 @@ public sealed class GetDailyTimelineDayQueryHandler(
         activity.LinkedBookTitle,
         activity.SourceRecordId,
         activity.SourceModuleKey,
-        activity.Status.ToString().ToLowerInvariant(),
+        JsonNamingPolicy.CamelCase.ConvertName(activity.Status.ToString()),
         activity.PagesRead,
         activity.SourceLabel,
         activity.ExamType,
