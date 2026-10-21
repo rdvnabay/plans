@@ -17,6 +17,7 @@ using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Books;
@@ -42,7 +43,9 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString(PersonalHubDbContext.ConnectionStringName)
             ?? throw new InvalidOperationException($"Connection string '{PersonalHubDbContext.ConnectionStringName}' is not configured.");
 
-        services.AddDbContext<PersonalHubDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<PersonalHubDbContext>(options => options
+            .UseSqlServer(connectionString)
+            .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();

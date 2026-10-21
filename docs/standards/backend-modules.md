@@ -83,6 +83,7 @@ PersonalHub.Infrastructure/
   Data/
     PersonalHubDbContext.cs
     EfUnitOfWork.cs, EfTransactionRunner.cs, SqlUserTimeZoneProvider.cs   ortak portların EF implementasyonları
+    Interceptors/             EF interceptor'ları (UniqueConstraintViolationInterceptor)
     Configurations/<Modül>/   IEntityTypeConfiguration<T> sınıfları, entity başına bir dosya
     Identity/                 Identity persistence tipleri (PersonalHubUser, RefreshToken)
     Seeding/                  geliştirme verisi ve katalog seed'leri
