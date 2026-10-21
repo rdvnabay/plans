@@ -137,6 +137,16 @@ public class SqlStudySessionRepository : IStudySessionRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<List<StudySession>> GetReadingsAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default) =>
+        _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId
+                && session.ModuleType == ModuleType.Library
+                && session.SubjectId == bookId
+                && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
+            .OrderBy(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
     public Task<StudySession?> GetLatestReadingAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default) =>
         _context.StudySessions
             .AsNoTracking()

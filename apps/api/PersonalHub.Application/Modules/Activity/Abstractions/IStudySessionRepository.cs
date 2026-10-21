@@ -28,6 +28,8 @@ public interface IStudySessionRepository
     void Add(StudySession session);
     /// <summary>İzlenen kaydı siler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>
     void Remove(StudySession session);
+    /// <summary>Kitabın verilen okuma turundaki günlük okuma kayıtları (SubjectId = kitap kimliği), eskiden yeniye.</summary>
+    Task<List<StudySession>> GetReadingsAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default);
     /// <summary>Kitabın verilen okuma turundaki en son günlük okuma kaydı (SubjectId = kitap kimliği).</summary>
     Task<StudySession?> GetLatestReadingAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default);
     Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default);
