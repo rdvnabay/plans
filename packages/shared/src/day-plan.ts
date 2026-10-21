@@ -239,9 +239,10 @@ export function findFreeGaps(plan: DayPlanData, minMinutes = 30): PlanGap[] {
 
 /**
  * Yeni plan için önerilen başlangıç: şimdiden (veya uyanıştan) sonraki ilk çeyrek saat;
- * mevcut bir planla çakışıyorsa o planın bitişine kaydırılır.
+ * mevcut bir planla çakışıyorsa o planın bitişine kaydırılır. Gün içinde çakışmasız yer kalmadıysa
+ * (ör. 00:00–04:00 arasında biten mantıksal gün, `nowMinutes` ≥ 1440) `null` döner; geçmiş saat önerilmez.
  */
-export function suggestBlockStart(plan: DayPlanData, nowMinutes: number, durationMinutes = 30): number {
+export function suggestBlockStart(plan: DayPlanData, nowMinutes: number, durationMinutes = 30): number | null {
   const dayStart = parseClock(plan.wake) ?? 0;
   let candidate = Math.ceil(Math.max(nowMinutes, dayStart) / 15) * 15;
   for (let guard = 0; guard < plan.activities.length + 1; guard += 1) {
@@ -249,7 +250,7 @@ export function suggestBlockStart(plan: DayPlanData, nowMinutes: number, duratio
     if (!overlap) break;
     candidate = parseClock(overlap.end) ?? candidate;
   }
-  return Math.min(candidate, MINUTES_PER_DAY - durationMinutes);
+  return candidate + durationMinutes <= MINUTES_PER_DAY ? candidate : null;
 }
 
 /** Yerel tarih → "YYYY-AA-GG". */
