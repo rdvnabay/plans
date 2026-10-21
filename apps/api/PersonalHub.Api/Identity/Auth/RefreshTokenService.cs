@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
 
@@ -23,7 +24,11 @@ public sealed record RefreshRotationResult(RefreshRotationStatus Status, Guid Us
 /// Rotating refresh tokens with reuse detection (OAuth 2.0 Security BCP). Raw tokens are 256-bit random
 /// values returned to the client once; the database stores only their SHA-256 hash.
 /// </summary>
-public sealed class RefreshTokenService(PersonalHubDbContext db, RefreshTokenOptions options, TimeProvider timeProvider)
+public sealed class RefreshTokenService(
+    PersonalHubDbContext db,
+    ITransactionRunner transactionRunner,
+    RefreshTokenOptions options,
+    TimeProvider timeProvider)
 {
     public async Task<IssuedRefreshToken> IssueAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -53,17 +58,23 @@ public sealed class RefreshTokenService(PersonalHubDbContext db, RefreshTokenOpt
         }
         if (current.ExpiresAt <= now || current.FamilyExpiresAt <= now) return new(RefreshRotationStatus.Invalid);
 
-        // Atomic claim: two concurrent requests with the same token cannot both rotate it.
-        var claimed = await db.RefreshTokens
-            .Where(token => token.Id == current.Id && token.ConsumedAt == null && token.RevokedAt == null)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.ConsumedAt, now), cancellationToken);
-        if (claimed == 0)
+        // Claim and successor commit together: if the insert fails the token stays unconsumed, so the client's
+        // retry is not mistaken for reuse and the family is not revoked.
+        IssuedRefreshToken? next = null;
+        await transactionRunner.ExecuteAsync(async cancellation =>
+        {
+            // Atomic claim: two concurrent requests with the same token cannot both rotate it.
+            var claimed = await db.RefreshTokens
+                .Where(token => token.Id == current.Id && token.ConsumedAt == null && token.RevokedAt == null)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.ConsumedAt, now), cancellation);
+            if (claimed > 0) next = await AddAsync(current.UserId, current.FamilyId, current.FamilyExpiresAt, now, cancellation);
+        }, cancellationToken);
+        if (next is null)
         {
             await RevokeFamilyAsync(current.FamilyId, "reuse-detected", cancellationToken);
             return new(RefreshRotationStatus.ReuseDetected, current.UserId);
         }
 
-        var next = await AddAsync(current.UserId, current.FamilyId, current.FamilyExpiresAt, now, cancellationToken);
         return new(RefreshRotationStatus.Rotated, current.UserId, next);
     }
 
