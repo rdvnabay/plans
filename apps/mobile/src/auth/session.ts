@@ -1,6 +1,6 @@
 import { MobileApiError, readProblemMessage } from "@/api/errors";
 import { fetchApi, type ApiResponse } from "@/api/fetchApi";
-import { tokenStore } from "./tokenStore";
+import { isUnreadableRecordError, tokenStore } from "./tokenStore";
 
 export type AuthStatus = "loading" | "signedOut" | "user" | "guest";
 export type AuthSnapshot = { status: AuthStatus; notice?: string };
@@ -121,8 +121,18 @@ export const authSession = {
       try {
         const [storedRefreshToken, guest] = await Promise.all([tokenStore.getRefreshToken(), tokenStore.isGuest()]);
         refreshToken = storedRefreshToken;
+        void tokenStore.markReadable();
         setSnapshot({ status: storedRefreshToken ? "user" : guest ? "guest" : "signedOut" });
-      } catch {
+      } catch (error) {
+        // Art arda açılışlarda çözülemeyen kayıt silinir, yoksa aynı hata her açılışta tekrarlanırdı. Tek açılışa
+        // bakılmaz: Android Keystore'un geçici hataları da aynı kodla gelir. Geçici hatada kayıt kalır ve oturum
+        // sonraki açılışta geri gelir.
+        if (isUnreadableRecordError(error) && (await tokenStore.countUnreadableOpen())) {
+          await tokenStore.clear().then(
+            () => console.warn("Kayıtlı oturum art arda çözülemedi; kayıt silindi."),
+            () => undefined
+          );
+        }
         setSnapshot({ status: "signedOut" });
       }
     })();
