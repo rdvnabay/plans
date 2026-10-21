@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using PersonalHub.Api.Observability;
 
 namespace PersonalHub.Api.ErrorHandling;
 
@@ -10,19 +13,38 @@ namespace PersonalHub.Api.ErrorHandling;
 /// </summary>
 public static class RequestBindingMessages
 {
-    public const string UnreadableValue = "Gönderilen veri okunamadı. Biçimini kontrol edin.";
+    private const string UnreadableValue = "Gönderilen veri okunamadı. Biçimini kontrol edin.";
     private const string InvalidValue = "Gönderilen değer geçersiz.";
     private const string TooManyErrors = "Çok fazla hatalı alan gönderildi.";
 
-    public static IMvcBuilder AddTurkishRequestBindingMessages(this IMvcBuilder builder) => builder
-        .AddMvcOptions(options => Apply(options.ModelBindingMessageProvider))
-        .AddJsonOptions(options => options.AllowInputFormatterExceptionMessages = false);
+    /// <summary>Sets the binding messages and the invalid model state response (400 validation problem details).</summary>
+    public static IMvcBuilder AddTurkishRequestBindingMessages(this IMvcBuilder builder)
+    {
+        builder.Services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = CreateInvalidModelStateResponse);
+        return builder
+            .AddMvcOptions(options => Apply(options.ModelBindingMessageProvider))
+            .AddJsonOptions(options => options.AllowInputFormatterExceptionMessages = false);
+    }
 
-    /// <summary>
-    /// Copies the binding errors, giving the ones that carry only an exception (JSON reader errors, the error limit) a
-    /// Turkish message; otherwise the framework would fall back to an English default.
-    /// </summary>
-    public static ModelStateDictionary WithReadableMessages(ModelStateDictionary source)
+    private static BadRequestObjectResult CreateInvalidModelStateResponse(ActionContext context)
+    {
+        var problemDetailsFactory = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
+        var problem = problemDetailsFactory.CreateValidationProblemDetails(
+            context.HttpContext,
+            WithReadableMessages(context.ModelState),
+            StatusCodes.Status400BadRequest);
+        problem.Title = "İstek doğrulaması başarısız oldu.";
+        problem.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
+
+        return new BadRequestObjectResult(problem)
+        {
+            ContentTypes = { "application/problem+json" }
+        };
+    }
+
+    // Copies the binding errors, giving the ones that carry only an exception (JSON reader errors, the error limit) a
+    // Turkish message; otherwise the framework would fall back to an English default.
+    private static ModelStateDictionary WithReadableMessages(ModelStateDictionary source)
     {
         var target = new ModelStateDictionary(source.MaxAllowedErrors);
         foreach (var (key, entry) in source)
