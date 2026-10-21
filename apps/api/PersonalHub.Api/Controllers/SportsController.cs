@@ -51,7 +51,7 @@ public sealed class SportsController : ControllerBase
     public async Task<IActionResult> GetAnalytics(
         [FromServices] GetSportsAnalyticsQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
-        [FromQuery] string timeframe = AnalyticsTimeframeValues.Daily,
+        [FromQuery] AnalyticsTimeframe timeframe = AnalyticsTimeframe.Daily,
         CancellationToken cancellationToken = default)
     {
         var result = await handler.HandleAsync(new GetSportsAnalyticsQuery(currentUser.Id, timeframe), cancellationToken);

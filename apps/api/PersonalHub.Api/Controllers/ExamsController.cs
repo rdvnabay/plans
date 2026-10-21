@@ -78,7 +78,7 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> GetAnalytics(
         ExamType type,
         [FromServices] ICurrentUser currentUser,
-        [FromQuery] string timeframe = AnalyticsTimeframeValues.Daily,
+        [FromQuery] AnalyticsTimeframe timeframe = AnalyticsTimeframe.Daily,
         CancellationToken cancellationToken = default)
     {
         var analytics = await _getAnalytics.HandleAsync(new GetExamAnalyticsQuery(currentUser.Id, type, timeframe), cancellationToken);

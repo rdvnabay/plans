@@ -16,9 +16,7 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
         CancellationToken cancellationToken = default)
     {
         var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
-        // The response echoes the requested value even when it falls back to yearly (#155).
-        var requestedTimeframe = query.Timeframe.Trim().ToLowerInvariant();
-        var timeframe = AnalyticsTimeframeValues.TryParse(requestedTimeframe, out var parsed) ? parsed : AnalyticsTimeframe.Yearly;
+        var timeframe = query.Timeframe;
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var now = PersonalHubTime.LocalNow(timeProvider, timeZoneId);
         var periods = timeframe switch
@@ -42,7 +40,7 @@ public sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportReposit
             .ToList();
 
         return new SportsAnalyticsResponse(
-            requestedTimeframe,
+            timeframe.ToValue(),
             totalMinutes,
             selectedSessions.Count,
             Math.Round(selectedSessions.Sum(session => session.DistanceKm ?? 0), 2),
