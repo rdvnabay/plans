@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Islam.Abstractions;
 using PersonalHub.Application.Modules.Islam.Contracts;
 using PersonalHub.Domain.Islam;
@@ -6,6 +7,7 @@ namespace PersonalHub.Application.Modules.Islam.Commands.AddIslamNote;
 
 public sealed class AddIslamNoteCommandHandler(
     IIslamRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task<IslamNoteDto> HandleAsync(
@@ -20,7 +22,8 @@ public sealed class AddIslamNoteCommandHandler(
             request.Content,
             request.ReferenceSource,
             timeProvider.GetUtcNow().UtcDateTime);
-        await repository.AddNoteAsync(note, cancellationToken);
+        repository.AddNote(note);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new IslamNoteDto(
             note.Id,

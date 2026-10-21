@@ -2,6 +2,7 @@ using PersonalHub.Domain.Islam;
 
 namespace PersonalHub.Application.Modules.Islam.Abstractions;
 
+/// <summary>Günlük namaz takibi. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile yazılır.</summary>
 public interface IPrayerTrackingRepository
 {
     Task<IReadOnlyList<PrayerTrackingDay>> GetRangeAsync(
@@ -10,10 +11,11 @@ public interface IPrayerTrackingRepository
         DateOnly to,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Günü izlenen halde yükler; değişiklik <c>IUnitOfWork</c> ile yazılır.</summary>
     Task<PrayerTrackingDay?> GetByDateAsync(
         string userId,
         DateOnly date,
         CancellationToken cancellationToken = default);
 
-    Task SaveAsync(PrayerTrackingDay day, bool isNew, CancellationToken cancellationToken = default);
+    void Add(PrayerTrackingDay day);
 }
