@@ -235,7 +235,10 @@ export async function hasPendingRuleSync(): Promise<boolean> {
 
 // --- Gönderim ---
 
-/** Kuyruğu hemen göndermeyi dener (açılış, öne gelme, oturum açma, yeniden gönderme); bekleyen denemeyi öne çeker. */
+/**
+ * Kuyruğu hemen göndermeyi dener (açılış, öne gelme, oturum açma, aşağı çekerek yenileme, yeniden gönderme);
+ * bekleyen denemeyi öne çeker.
+ */
 export function flushPlanSync(): Promise<void> {
   cancelRetry();
   return startFlush();

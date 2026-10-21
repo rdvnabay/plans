@@ -229,8 +229,8 @@ export function ensureDayPlanLoaded(dateKey: string): Promise<void> {
 }
 
 /**
- * Oturum açıldığında (ör. açılışta çevrimdışıydı, sonra giriş yapıldı) bekleyenleri gönderir ve
- * açık günleri sunucudan yeniden çeker.
+ * Oturum açılınca (ör. açılışta çevrimdışıydı, sonra giriş yapıldı), uygulama öne gelince ve Bugün'de aşağı
+ * çekilince bekleyenleri gönderir ve açık günleri sunucudan yeniden çeker.
  */
 export function refreshPlansFromServer(): void {
   pulledDays.clear();
