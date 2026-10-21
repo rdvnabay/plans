@@ -28,6 +28,22 @@ public sealed class GlobalExceptionHandler(
             ConflictException or DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt başka bir yerde değişti.", "Güncel hali alıp tekrar deneyin."),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", "İstenen kaynak bulunamadı."),
             ArgumentException => (StatusCodes.Status400BadRequest, "İstek geçersiz.", "Gönderilen değerleri kontrol edin."),
+            BadHttpRequestException badRequest => (
+                badRequest.StatusCode,
+                badRequest.StatusCode switch
+                {
+                    StatusCodes.Status413PayloadTooLarge => "İstek boyutu çok büyük.",
+                    StatusCodes.Status415UnsupportedMediaType => "Desteklenmeyen içerik türü.",
+                    _ when badRequest.StatusCode < StatusCodes.Status500InternalServerError => "İstek geçersiz.",
+                    _ => "Beklenmeyen bir hata oluştu."
+                },
+                badRequest.StatusCode switch
+                {
+                    StatusCodes.Status413PayloadTooLarge => "Gönderilen veri izin verilen sınırı aşıyor.",
+                    StatusCodes.Status415UnsupportedMediaType => "İçerik türünü kontrol edin.",
+                    _ when badRequest.StatusCode < StatusCodes.Status500InternalServerError => "Gönderilen veri okunamadı. Biçimini kontrol edin.",
+                    _ => "İşlem şu anda tamamlanamıyor."
+                }),
             _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "İşlem şu anda tamamlanamıyor.")
         };
 
@@ -52,6 +68,8 @@ public sealed class GlobalExceptionHandler(
                     StatusCodes.Status403Forbidden => "15.5.4",
                     StatusCodes.Status404NotFound => "15.5.5",
                     StatusCodes.Status409Conflict => "15.5.10",
+                    StatusCodes.Status413PayloadTooLarge => "15.5.14",
+                    StatusCodes.Status415UnsupportedMediaType => "15.5.16",
                     _ => "15.6.1"
                 }}",
                 Instance = httpContext.Request.Path

@@ -8,6 +8,7 @@ using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Middleware;
+using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Seeding;
@@ -37,7 +38,20 @@ builder.Services.AddControllers(options =>
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
     })
     .AddTurkishRequestBindingMessages();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        if (context.ProblemDetails.Status == StatusCodes.Status400BadRequest &&
+            context.ProblemDetails.Title is null or "Bad Request")
+        {
+            context.ProblemDetails.Title = "İstek geçersiz.";
+            context.ProblemDetails.Detail ??= "Gönderilen veri okunamadı. Biçimini kontrol edin.";
+        }
+
+        context.ProblemDetails.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
+    };
+});
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddRequestTimeouts(options =>
 {
