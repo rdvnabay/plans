@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { moduleCatalog } from "@/features/modules/moduleCatalog";
-import { PlanForm } from "@/features/plan/PlanForm";
+import { FALLBACK_START, PlanForm } from "@/features/plan/PlanForm";
 import { planActions, recurringActions, useDayPlan, useRecurringPlan } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export type BlockEditorTarget =
-  | { mode: "create"; dateKey: string; start: number; duration?: number }
+  | { mode: "create"; dateKey: string; start: number | null; duration?: number }
   | { mode: "edit"; dateKey: string; block: PlanBlock };
 
 type BlockEditorSheetProps = {
@@ -66,7 +66,7 @@ export function BlockEditorSheet({ target, onClose }: BlockEditorSheetProps) {
       <PlanForm
         key={formKey}
         initial={isEdit ? target.block : undefined}
-        defaultStart={isEdit ? 9 * 60 : target.start}
+        defaultStart={isEdit ? FALLBACK_START : target.start}
         defaultDuration={isEdit ? 30 : (target.duration ?? 30)}
         existingBlocks={plan.activities}
         submitLabel={isEdit ? "Kaydet" : "Plana ekle"}
