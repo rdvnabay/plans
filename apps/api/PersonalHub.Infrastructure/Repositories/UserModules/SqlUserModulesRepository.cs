@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
+using PersonalHub.Application.Exceptions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Contracts;
 using PersonalHub.Infrastructure.Data.Identity;
@@ -37,7 +38,15 @@ public sealed class SqlUserModulesRepository(UserManager<PersonalHubUser> userMa
             .Order(StringComparer.OrdinalIgnoreCase));
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
+        {
+            if (result.Errors.Any(error => string.Equals(error.Code, nameof(IdentityErrorDescriber.ConcurrencyFailure), StringComparison.Ordinal)))
+            {
+                throw new ConflictException("Kullanıcı modül tercihleri başka bir yerde değiştirildi.");
+            }
+
             throw new InvalidOperationException("Kullanıcı modül tercihleri kaydedilemedi.");
+        }
+
         return true;
     }
 }
