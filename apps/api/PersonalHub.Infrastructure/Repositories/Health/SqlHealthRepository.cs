@@ -23,6 +23,4 @@ public sealed class SqlHealthRepository(PersonalHubDbContext context) : IHealthR
     public void Add(WeightMeasurement weight) => context.WeightMeasurements.Add(weight);
 
     public void Remove(WeightMeasurement weight) => context.WeightMeasurements.Remove(weight);
-
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => context.SaveChangesAsync(cancellationToken);
 }
