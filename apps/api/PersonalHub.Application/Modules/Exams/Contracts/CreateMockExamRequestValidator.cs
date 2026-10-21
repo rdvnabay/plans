@@ -5,12 +5,13 @@ namespace PersonalHub.Application.Modules.Exams.Contracts;
 
 public sealed class CreateMockExamRequestValidator : AbstractValidator<CreateMockExamRequest>
 {
-    public CreateMockExamRequestValidator()
+    public CreateMockExamRequestValidator(TimeProvider timeProvider)
     {
         RuleFor(request => request.ExamType).IsInEnum();
         RuleFor(request => request.Scope).IsInEnum();
         RuleFor(request => request.Title).NotEmpty().MaximumLength(160);
-        RuleFor(request => request.TakenAt).NotEmpty().LessThanOrEqualTo(DateTime.UtcNow.AddDays(1));
+        RuleFor(request => request.TakenAt).NotEmpty()
+            .LessThanOrEqualTo(_ => timeProvider.GetUtcNow().UtcDateTime.AddDays(1));
         RuleFor(request => request.DurationMinutes).InclusiveBetween(0, 1440);
         RuleFor(request => request.Notes).MaximumLength(2000);
         RuleFor(request => request.StudyNotes).MaximumLength(2000);
