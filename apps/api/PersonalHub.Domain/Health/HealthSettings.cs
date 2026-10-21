@@ -8,6 +8,8 @@ public sealed class HealthSettings
     public Guid Id { get; private set; } = Guid.NewGuid();
     public string UserId { get; private set; } = string.Empty;
     public const int DefaultStepGoal = 8000;
+    public const int MinStepGoal = 500;
+    public const int MaxStepGoal = 100_000;
 
     public int StepGoal { get; private set; } = DefaultStepGoal;
     public static HealthSettings Create(string userId, int stepGoal)
@@ -18,5 +20,7 @@ public sealed class HealthSettings
     }
 
     public void UpdateStepGoal(int stepGoal) => StepGoal = Validate(stepGoal);
-    private static int Validate(int value) => value is >= 500 and <= 100000 ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    private static int Validate(int value) => value is >= MinStepGoal and <= MaxStepGoal
+        ? value
+        : throw new DomainRuleViolationException("The step goal is outside the allowed range.");
 }
