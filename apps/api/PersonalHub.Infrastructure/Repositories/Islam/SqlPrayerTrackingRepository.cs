@@ -25,11 +25,5 @@ public sealed class SqlPrayerTrackingRepository(PersonalHubDbContext context) : 
         context.PrayerTrackingDays
             .FirstOrDefaultAsync(day => day.UserId == userId && day.Date == date, cancellationToken);
 
-    public async Task SaveAsync(PrayerTrackingDay day, bool isNew, CancellationToken cancellationToken = default)
-    {
-        if (isNew)
-            await context.PrayerTrackingDays.AddAsync(day, cancellationToken);
-
-        await context.SaveChangesAsync(cancellationToken);
-    }
+    public void Add(PrayerTrackingDay day) => context.PrayerTrackingDays.Add(day);
 }

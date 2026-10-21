@@ -21,14 +21,7 @@ public sealed class SqlQuranReadingProgressRepository(PersonalHubDbContext conte
     public Task<QuranReadingProgressDay?> GetByIdAsync(string userId, Guid id, CancellationToken cancellationToken = default) =>
         context.QuranReadingProgressDays.FirstOrDefaultAsync(item => item.UserId == userId && item.Id == id, cancellationToken);
 
-    public async Task AddAsync(QuranReadingProgressDay record, CancellationToken cancellationToken = default) =>
-        await context.QuranReadingProgressDays.AddAsync(record, cancellationToken);
+    public void Add(QuranReadingProgressDay record) => context.QuranReadingProgressDays.Add(record);
 
-    public Task SaveAsync(CancellationToken cancellationToken = default) => context.SaveChangesAsync(cancellationToken);
-
-    public async Task DeleteAsync(QuranReadingProgressDay record, CancellationToken cancellationToken = default)
-    {
-        context.QuranReadingProgressDays.Remove(record);
-        await context.SaveChangesAsync(cancellationToken);
-    }
+    public void Remove(QuranReadingProgressDay record) => context.QuranReadingProgressDays.Remove(record);
 }

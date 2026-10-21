@@ -1,10 +1,11 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Islam.Abstractions;
 using PersonalHub.Application.Modules.Islam.Contracts;
 using PersonalHub.Domain.Islam;
 
 namespace PersonalHub.Application.Modules.Islam.Commands.RecordQuranReadingProgress;
 
-public sealed class RecordQuranReadingProgressCommandHandler(IQuranReadingProgressRepository repository)
+public sealed class RecordQuranReadingProgressCommandHandler(IQuranReadingProgressRepository repository, IUnitOfWork unitOfWork)
 {
     public async Task<QuranReadingProgressDayDto> HandleAsync(RecordQuranReadingProgressCommand command, CancellationToken cancellationToken = default)
     {
@@ -24,10 +25,10 @@ public sealed class RecordQuranReadingProgressCommandHandler(IQuranReadingProgre
             var khatmNumber = previous is null ? 1 : startsNewKhatm ? previous.KhatmNumber + 1 : previous.KhatmNumber;
             var startPage = previous is null || startsNewKhatm ? 0 : previous.LastPage;
             existing = QuranReadingProgressDay.Create(command.UserId, khatmNumber, command.Request.Date, startPage, command.Request.LastPage);
-            await repository.AddAsync(existing, cancellationToken);
+            repository.Add(existing);
         }
 
-        await repository.SaveAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return new QuranReadingProgressDayDto(existing.Id, existing.Date, existing.KhatmNumber, existing.StartPage, existing.LastPage);
     }
 }

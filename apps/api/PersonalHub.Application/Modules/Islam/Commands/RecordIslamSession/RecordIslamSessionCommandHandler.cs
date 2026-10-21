@@ -7,10 +7,11 @@ using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Islam.Commands.RecordIslamSession;
 
+/// <summary>Çalışma oturumunu ve varsa çalışma notunu tek kayıtta yazar.</summary>
 public sealed class RecordIslamSessionCommandHandler(
     IIslamRepository islamRepository,
     IStudySessionRepository sessionRepository,
-    ITransactionRunner transactionRunner,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task HandleAsync(
@@ -18,7 +19,7 @@ public sealed class RecordIslamSessionCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var request = command.Request;
-        var session = new StudySession
+        sessionRepository.Add(new StudySession
         {
             UserId = command.UserId,
             ModuleType = ModuleType.Islam,
@@ -27,22 +28,19 @@ public sealed class RecordIslamSessionCommandHandler(
             DurationMinutes = request.DurationMinutes,
             Notes = request.Notes,
             CreatedAt = timeProvider.GetUtcNow().UtcDateTime
-        };
+        });
 
-        await transactionRunner.ExecuteAsync(async token =>
+        if (!string.IsNullOrWhiteSpace(request.Notes))
         {
-            await sessionRepository.AddAsync(session, token);
-            if (!string.IsNullOrWhiteSpace(request.Notes))
-            {
-                var note = IslamStudyNote.Create(
-                    command.UserId,
-                    request.TopicId,
-                    $"{request.TopicTitle} - Çalışma Notu",
-                    request.Notes,
-                    request.ReferenceSource,
-                    timeProvider.GetUtcNow().UtcDateTime);
-                await islamRepository.AddNoteAsync(note, token);
-            }
-        }, cancellationToken);
+            islamRepository.AddNote(IslamStudyNote.Create(
+                command.UserId,
+                request.TopicId,
+                $"{request.TopicTitle} - Çalışma Notu",
+                request.Notes,
+                request.ReferenceSource,
+                timeProvider.GetUtcNow().UtcDateTime));
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
