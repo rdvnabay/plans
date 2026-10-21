@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using PersonalHub.Application.Exceptions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Contracts;
 using PersonalHub.Infrastructure.Data.Identity;
@@ -25,7 +26,15 @@ public sealed class SqlUserPreferencesRepository(UserManager<PersonalHubUser> us
         user.ExamDate = request.ExamDate;
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
+        {
+            if (result.Errors.Any(error => string.Equals(error.Code, nameof(IdentityErrorDescriber.ConcurrencyFailure), StringComparison.Ordinal)))
+            {
+                throw new ConflictException("Exam preparation preferences were modified concurrently.");
+            }
+
             throw new InvalidOperationException("Exam preparation preferences could not be saved.");
+        }
+
         return true;
     }
 
@@ -38,7 +47,15 @@ public sealed class SqlUserPreferencesRepository(UserManager<PersonalHubUser> us
         user.TimeZoneId = timeZoneId;
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
+        {
+            if (result.Errors.Any(error => string.Equals(error.Code, nameof(IdentityErrorDescriber.ConcurrencyFailure), StringComparison.Ordinal)))
+            {
+                throw new ConflictException("User time zone was modified concurrently.");
+            }
+
             throw new InvalidOperationException("User time zone could not be saved.");
+        }
+
         return true;
     }
 }
