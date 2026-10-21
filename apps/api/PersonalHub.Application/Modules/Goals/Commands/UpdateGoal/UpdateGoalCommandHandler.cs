@@ -11,7 +11,7 @@ public sealed class UpdateGoalCommandHandler(IGoalRepository goalRepository, Goa
     {
         var goal = await goalRepository.GetByIdAsync(command.GoalId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Goal {command.GoalId} not found.");
-        goal.Update(command.Request.Title, command.Request.PeriodType, command.Request.TargetMinutes);
+        goal.Update(command.Request.Title, GoalCanonicalValues.PeriodType(command.Request.PeriodType), command.Request.TargetMinutes);
         await goalRepository.UpdateAsync(goal, cancellationToken);
 
         var sources = await progressSources.ReadAsync(command.UserId, cancellationToken);
