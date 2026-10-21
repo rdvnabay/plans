@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AccessibilityInfo, Text, View } from "react-native";
-import { createEmptyDayPlan, logicalDayKey, suggestBlockStart } from "@personalhub/shared";
+import { createEmptyDayPlan, logicalDayKey, logicalMinutesOfDay, suggestBlockStart } from "@personalhub/shared";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -87,10 +87,11 @@ export function useQuickAdd(): QuickAddContextValue {
 }
 
 function PlanQuickAdd({ onDone }: { onDone: (message: string) => void }) {
-  const todayKey = logicalDayKey(new Date());
-  const plan = useDayPlan(todayKey) ?? createEmptyDayPlan();
   const now = new Date();
-  const initialStart = suggestBlockStart(plan, now.getHours() * 60 + now.getMinutes());
+  const todayKey = logicalDayKey(now);
+  const plan = useDayPlan(todayKey) ?? createEmptyDayPlan();
+  // Gün ve dakika aynı mantıksal günden: 01:30 önceki günün 25:30'udur, o güne geçmiş saat önerilmez.
+  const initialStart = suggestBlockStart(plan, logicalMinutesOfDay(now));
 
   return (
     <View style={styles.section}>
