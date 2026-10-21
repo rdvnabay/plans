@@ -103,6 +103,10 @@ public class SqlStudySessionRepository : IStudySessionRepository
         await _context.SaveChangesAsync(cancellationToken);
     }
 
+    public void Add(StudySession session) => _context.StudySessions.Add(session);
+
+    public void Remove(StudySession session) => _context.StudySessions.Remove(session);
+
     public Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
         _context.StudySessions.FirstOrDefaultAsync(session => session.Id == id && session.UserId == userId, cancellationToken);
 

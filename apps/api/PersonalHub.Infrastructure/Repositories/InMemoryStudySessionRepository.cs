@@ -67,6 +67,10 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         return Task.CompletedTask;
     }
 
+    public void Add(StudySession session) => _sessions.TryAdd(session.Id, session);
+
+    public void Remove(StudySession session) => _sessions.TryRemove(session.Id, out _);
+
     public Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
     {
         var session = _sessions.TryGetValue(id, out var found) && found.UserId == userId ? found : null;
