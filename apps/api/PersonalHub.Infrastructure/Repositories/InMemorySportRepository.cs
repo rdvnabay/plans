@@ -66,24 +66,9 @@ public class InMemorySportRepository : ISportRepository
         return Task.FromResult(session?.UserId == userId ? session : null);
     }
 
-    public Task AddSessionAsync(SportSession session, CancellationToken cancellationToken = default)
-    {
-        _sessions.TryAdd(session.Id, session);
-        return Task.CompletedTask;
-    }
+    public void AddSession(SportSession session) => _sessions.TryAdd(session.Id, session);
 
-    public Task UpdateSessionAsync(SportSession session, CancellationToken cancellationToken = default)
-    {
-        _sessions[session.Id] = session;
-        return Task.CompletedTask;
-    }
-
-    public Task DeleteSessionAsync(Guid id, string userId, CancellationToken cancellationToken = default)
-    {
-        if (_sessions.TryGetValue(id, out var session) && session.UserId == userId)
-            _sessions.TryRemove(id, out _);
-        return Task.CompletedTask;
-    }
+    public void RemoveSession(SportSession session) => _sessions.TryRemove(session.Id, out _);
 
     public Task<IEnumerable<PersonalRecord>> GetRecordsAsync(string userId, CancellationToken cancellationToken = default)
     {
@@ -91,15 +76,5 @@ public class InMemorySportRepository : ISportRepository
         return Task.FromResult(result);
     }
 
-    public Task AddRecordAsync(PersonalRecord record, CancellationToken cancellationToken = default)
-    {
-        _records.TryAdd(record.Id, record);
-        return Task.CompletedTask;
-    }
-
-    public Task UpdateRecordAsync(PersonalRecord record, CancellationToken cancellationToken = default)
-    {
-        _records[record.Id] = record;
-        return Task.CompletedTask;
-    }
+    public void AddRecord(PersonalRecord record) => _records.TryAdd(record.Id, record);
 }

@@ -27,27 +27,9 @@ public class SqlSportRepository : ISportRepository
         return await _context.SportSessions.FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId, cancellationToken);
     }
 
-    public async Task AddSessionAsync(SportSession session, CancellationToken cancellationToken = default)
-    {
-        await _context.SportSessions.AddAsync(session, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void AddSession(SportSession session) => _context.SportSessions.Add(session);
 
-    public async Task UpdateSessionAsync(SportSession session, CancellationToken cancellationToken = default)
-    {
-        _context.SportSessions.Update(session);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task DeleteSessionAsync(Guid id, string userId, CancellationToken cancellationToken = default)
-    {
-        var session = await _context.SportSessions.FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId, cancellationToken);
-        if (session != null)
-        {
-            _context.SportSessions.Remove(session);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
-    }
+    public void RemoveSession(SportSession session) => _context.SportSessions.Remove(session);
 
     public async Task<IEnumerable<PersonalRecord>> GetRecordsAsync(string userId, CancellationToken cancellationToken = default)
     {
@@ -57,15 +39,5 @@ public class SqlSportRepository : ISportRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task AddRecordAsync(PersonalRecord record, CancellationToken cancellationToken = default)
-    {
-        await _context.PersonalRecords.AddAsync(record, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task UpdateRecordAsync(PersonalRecord record, CancellationToken cancellationToken = default)
-    {
-        _context.PersonalRecords.Update(record);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void AddRecord(PersonalRecord record) => _context.PersonalRecords.Add(record);
 }

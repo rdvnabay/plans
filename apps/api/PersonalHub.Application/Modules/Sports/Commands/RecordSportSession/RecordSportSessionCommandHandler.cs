@@ -8,7 +8,8 @@ using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 
-public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepository, IStudySessionRepository activityRepository, ITransactionRunner transactionRunner, TimeProvider timeProvider)
+/// <summary>Spor seansını, günlükteki yansımasını ve mesafe rekorunu tek kayıtta yazar.</summary>
+public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepository, IStudySessionRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
 {
     public async Task<SportSessionDto> HandleAsync(RecordSportSessionCommand command, CancellationToken cancellationToken = default)
     {
@@ -18,41 +19,29 @@ public sealed class RecordSportSessionCommandHandler(ISportRepository sportRepos
         if (request.DurationMinutes <= 0)
             throw new ArgumentOutOfRangeException(nameof(request), "Duration must be greater than zero.");
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var session = SportSession.Record(command.UserId, request.Branch, request.DurationMinutes,
-            request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? timeProvider.GetUtcNow().UtcDateTime, request.PlanBlockId);
-        await transactionRunner.ExecuteAsync(async token =>
-        {
-            await sportRepository.AddSessionAsync(session, token);
+            request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate ?? now, request.PlanBlockId);
+        sportRepository.AddSession(session);
 
-            // Günlükteki zaman antrenman tarihidir; geçmiş güne girilen antrenman o güne sayılır.
-            var activity = StudySession.ForSport(command.UserId, session.Id, session.Branch, session.DurationMinutes,
-                session.Notes, session.SessionDate, timeProvider.GetUtcNow().UtcDateTime);
-            await activityRepository.AddAsync(activity, token);
+        // Günlükteki zaman antrenman tarihidir; geçmiş güne girilen antrenman o güne sayılır.
+        activityRepository.Add(StudySession.ForSport(command.UserId, session.Id, session.Branch, session.DurationMinutes,
+            session.Notes, session.SessionDate, now));
 
-            if (session.DistanceKm.HasValue)
-            {
-                var record = (await sportRepository.GetRecordsAsync(command.UserId, token))
-                    .FirstOrDefault(existing => existing.Branch == session.Branch && existing.Unit == PersonalRecord.DistanceUnit);
-                if (record == null)
-                {
-                    await sportRepository.AddRecordAsync(new PersonalRecord
-                    {
-                        UserId = command.UserId,
-                        Branch = session.Branch,
-                        Title = $"En Uzun {session.Branch} Mesafesi",
-                        Value = session.DistanceKm.Value,
-                        Unit = PersonalRecord.DistanceUnit
-                    }, token);
-                }
-                else if (session.DistanceKm.Value > record.Value)
-                {
-                    record.Value = session.DistanceKm.Value;
-                    record.AchievedAt = timeProvider.GetUtcNow().UtcDateTime;
-                    await sportRepository.UpdateRecordAsync(record, token);
-                }
-            }
-        }, cancellationToken);
+        if (session.DistanceKm is { } distanceKm)
+            await TrackDistanceRecordAsync(session, distanceKm, now, cancellationToken);
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return SportSessionProjection.ToDto(session);
+    }
+
+    private async Task TrackDistanceRecordAsync(SportSession session, double distanceKm, DateTime now, CancellationToken cancellationToken)
+    {
+        var record = (await sportRepository.GetRecordsAsync(session.UserId, cancellationToken))
+            .FirstOrDefault(existing => existing.Branch == session.Branch && existing.Unit == PersonalRecord.DistanceUnit);
+        if (record == null)
+            sportRepository.AddRecord(PersonalRecord.ForDistance(session.UserId, session.Branch, distanceKm, now));
+        else
+            record.KeepBest(distanceKm, now);
     }
 }

@@ -21,7 +21,7 @@ public sealed class InMemorySportRepositoryTests
         var repository = new InMemorySportRepository();
         var otherUserSession = SportSession.Record(
             "another-user", "Yürüyüş", 20, null, null, null, DateTime.UtcNow);
-        await repository.AddSessionAsync(otherUserSession);
+        repository.AddSession(otherUserSession);
 
         var sessions = (await repository.GetAllSessionsAsync("demo_user")).ToArray();
 
@@ -36,7 +36,9 @@ public sealed class InMemorySportRepositoryTests
         var ownerSessions = (await repository.GetAllSessionsAsync("demo_user")).ToArray();
         var session = ownerSessions[0];
 
-        await repository.DeleteSessionAsync(session.Id, "another-user");
+        // Silme önce sahibine göre yükler; başka kullanıcı kaydı bulamaz, kaldıracak bir şey kalmaz.
+        if (await repository.GetSessionByIdAsync(session.Id, "another-user") is { } foreign)
+            repository.RemoveSession(foreign);
 
         Assert.NotNull(await repository.GetSessionByIdAsync(session.Id, "demo_user"));
     }

@@ -12,4 +12,25 @@ public class PersonalRecord
     public double Value { get; set; }
     public string Unit { get; set; } = string.Empty;  // km, dk, kg
     public DateTime AchievedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>The first longest-distance record of a branch.</summary>
+    public static PersonalRecord ForDistance(string userId, string branch, double distanceKm, DateTime achievedAt) => new()
+    {
+        UserId = userId,
+        Branch = branch,
+        Title = $"En Uzun {branch} Mesafesi",
+        Value = distanceKm,
+        Unit = DistanceUnit,
+        AchievedAt = achievedAt
+    };
+
+    /// <summary>Keeps the higher value; a value that does not beat the record changes nothing.</summary>
+    public void KeepBest(double value, DateTime achievedAt)
+    {
+        if (value <= Value)
+            return;
+
+        Value = value;
+        AchievedAt = achievedAt;
+    }
 }
