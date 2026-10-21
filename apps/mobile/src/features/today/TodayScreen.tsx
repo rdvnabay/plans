@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
@@ -53,6 +53,8 @@ import { mobileTheme, themedStyles } from "@/theme";
 type DayView = "feed" | "modules";
 
 const FINISHED_FOCUS_LINGER_MINUTES = 60;
+/** Kayıt silme bildiriminin kimlik öneki; bu bildirim açıkken silme "Geri al" için bekletilir. */
+const DELETE_TOAST_PREFIX = "activity-delete-";
 
 const views: readonly { value: DayView; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: "feed", label: "Akış görünümü", icon: "time-outline" },
@@ -158,7 +160,7 @@ export function TodayScreen() {
   const deleteActivity = (item: DayActivity) => {
     setDetail(current => (current && current.module === item.module && current.id === item.id ? null : current));
     setToast({
-      id: `activity-delete-${item.module}-${item.id}`,
+      id: `${DELETE_TOAST_PREFIX}${item.module}-${item.id}`,
       message: `“${item.title}” silindi.`,
       onUndo: activityActions.scheduleRemoval(item),
     });
@@ -170,6 +172,12 @@ export function TodayScreen() {
     commitRemoval();
     setToast(null);
   }, [commitRemoval]);
+  // Başka bir bildirim silme bildiriminin yerini alınca onun "Geri al"ı kaybolur; bekleyen silme o anda gönderilir,
+  // yeni bildirim kapanana kadar askıda kalmaz. Bekleyen silme yoksa `commitRemoval` bir şey yapmaz.
+  const showsDeleteToast = toast?.id.startsWith(DELETE_TOAST_PREFIX) ?? false;
+  useEffect(() => {
+    if (!showsDeleteToast) commitRemoval();
+  }, [showsDeleteToast, commitRemoval]);
 
   return (
     <Screen
