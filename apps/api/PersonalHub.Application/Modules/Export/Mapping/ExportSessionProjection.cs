@@ -31,7 +31,7 @@ internal static class ExportSessionProjection
                     ? found
                     : ("unknown", "Bilinmiyor");
                 ExamType? examType = examTypes.TryGetValue(session.SubjectId, out var type) ? type : null;
-                var net = ExamNetRule.Calculate(examType, session.CorrectCount, session.IncorrectCount);
+                var net = ExamNetRule.ForSession(session, examType);
 
                 return new ExportSessionDto(
                     session.Id.ToString(),
