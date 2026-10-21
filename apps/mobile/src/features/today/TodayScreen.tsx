@@ -79,7 +79,15 @@ export function TodayScreen() {
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
   const [detail, setDetail] = useState<DayActivity | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
+  // Silme hatası bekleyen silmeyi göndermez (hook ile döngü olurdu); hata bildirimi kapanınca `dismissToast` gönderir.
   const activityActions = useActivityActions(message => setToast({ id: `activity-error-${Date.now()}`, message }));
+  const { commitRemoval } = activityActions;
+  // Bekleyen silmenin "Geri al"ı bildirimiyle gider: bildirim başka bir bildirimle değişince silme askıda kalmasın
+  // diye o anda gönderilir. Silme bildirimi bunu kullanmaz; `scheduleRemoval` öncekini kendisi gönderir.
+  const showToast = (next: UndoToastState) => {
+    commitRemoval();
+    setToast(next);
+  };
   const [view, setView] = useState<DayView>("feed");
   const [startDay, setStartDay] = useState<string | null>(null);
   const [closeDay, setCloseDay] = useState<CloseDayTarget | null>(null);
@@ -129,12 +137,12 @@ export function TodayScreen() {
     const tracked = timer?.dateKey === todayKey && timer.blockId === block.id;
     // Başka bir planın duraklatma kaydı silinmez; o plan odağa dönünce kalan süresi doğru kalır.
     if (tracked) focusTimerActions.clear();
-    setToast({
+    showToast({
       id: `focus-${block.id}`,
       message: tracked ? `“${block.title}” bitti · ${formatDuration(minutes)} odak.` : `“${block.title}” tamamlandı.`,
     });
   };
-  const endedPlan = createEndedPlanActions(todayKey, focus, timer, setToast);
+  const endedPlan = createEndedPlanActions(todayKey, focus, timer, showToast);
   // Düzeltme kaydedilince "Geri al" eski değerleri yeniden gönderir.
   const saveActivity = async (item: DayActivity, change: ActivityChange) => {
     await activityActions.adjust.mutateAsync({ item, change });
@@ -144,13 +152,13 @@ export function TodayScreen() {
     };
     // Kayıt sürerken başka bir kayıt açıldıysa o panel açık kalır.
     setDetail(current => (current && current.module === item.module && current.id === item.id ? null : current));
-    setToast({
+    showToast({
       id: `activity-edit-${Date.now()}`,
       message: `“${item.title}” güncellendi.`,
       onUndo: () =>
         activityActions.adjust.mutate(
           { item: { ...item, ...change }, change: previous },
-          { onError: () => setToast({ id: `activity-error-${Date.now()}`, message: "Değişiklik geri alınamadı." }) }
+          { onError: () => showToast({ id: `activity-error-${Date.now()}`, message: "Değişiklik geri alınamadı." }) }
         ),
     });
   };
@@ -165,7 +173,6 @@ export function TodayScreen() {
   };
   // Bildirim kapanınca (geri alınmadıysa) bekleyen silme sunucuya gider. Sabit referans, bildirimin
   // süresinin her yeniden çizimde sıfırlanmasını önler.
-  const { commitRemoval } = activityActions;
   const dismissToast = useCallback(() => {
     commitRemoval();
     setToast(null);
@@ -291,7 +298,7 @@ export function TodayScreen() {
           if (logTarget?.minutes !== undefined) void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
           if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
           setLogTarget(null);
-          setToast({ id: `plan-log-${Date.now()}`, message });
+          showToast({ id: `plan-log-${Date.now()}`, message });
         }}
       />
       <ActivityDetailSheet target={detail} onClose={() => setDetail(null)} onSave={saveActivity} />
@@ -300,7 +307,7 @@ export function TodayScreen() {
         onClose={() => setStartDay(null)}
         onDone={message => {
           setStartDay(null);
-          setToast({ id: `start-${Date.now()}`, message });
+          showToast({ id: `start-${Date.now()}`, message });
         }}
       />
       <CloseDaySheet
@@ -308,7 +315,7 @@ export function TodayScreen() {
         onClose={() => setCloseDay(null)}
         onDone={message => {
           setCloseDay(null);
-          setToast({ id: `close-${Date.now()}`, message });
+          showToast({ id: `close-${Date.now()}`, message });
         }}
       />
       <UndoToast toast={toast} onDismiss={dismissToast} />
