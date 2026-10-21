@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Net.Http.Headers;
 using PersonalHub.Api;
@@ -10,7 +8,6 @@ using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Middleware;
-using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Seeding;
@@ -38,26 +35,8 @@ builder.Services.AddControllers(options =>
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
-    });
-builder.Services.Configure<ApiBehaviorOptions>(options =>
-{
-    options.InvalidModelStateResponseFactory = context =>
-    {
-        var problemDetailsFactory = context.HttpContext.RequestServices
-            .GetRequiredService<ProblemDetailsFactory>();
-        var problem = problemDetailsFactory.CreateValidationProblemDetails(
-            context.HttpContext,
-            context.ModelState,
-            StatusCodes.Status400BadRequest);
-        problem.Title = "İstek doğrulaması başarısız oldu.";
-        problem.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
-
-        return new BadRequestObjectResult(problem)
-        {
-            ContentTypes = { "application/problem+json" }
-        };
-    };
-});
+    })
+    .AddTurkishRequestBindingMessages();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddRequestTimeouts(options =>
