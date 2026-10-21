@@ -1,17 +1,20 @@
 using System.Text;
 using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Application.Modules.Export.Mapping;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 
 namespace PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 
-public sealed class ExportAsCsvQueryHandler(IStudySessionRepository sessionRepository)
+public sealed class ExportAsCsvQueryHandler(IStudySessionRepository sessionRepository, IExamTopicTypeReader examTopicTypeReader)
 {
     public async Task<string> HandleAsync(ExportAsCsvQuery query, CancellationToken cancellationToken = default)
     {
         var sessions = await sessionRepository.GetAllAsync(query.UserId, cancellationToken);
-        var data = ExportSessionProjection.CreateSummary(sessions, query.ModuleKey);
+        var examTypes = await examTopicTypeReader.GetExamTypesAsync(
+            ExportSessionProjection.ExamTopicIds(sessions), query.UserId, cancellationToken);
+        var data = ExportSessionProjection.CreateSummary(sessions, examTypes, query.ModuleKey);
         var csv = new StringBuilder();
         csv.AppendLine("Id,ModulKey,ModulAdi,KonuAdi,SureDakika,Dogru,Yanlis,Toplam,Net,Notlar,Tarih");
 
