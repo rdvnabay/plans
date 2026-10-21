@@ -66,13 +66,7 @@ public sealed class SportsController : ControllerBase
         [FromQuery] int? month,
         CancellationToken cancellationToken = default)
     {
-        var now = DateTime.UtcNow;
-        var targetYear = year ?? now.Year;
-        var targetMonth = month ?? now.Month;
-        if (targetMonth is < 1 or > 12)
-            throw new ArgumentOutOfRangeException(nameof(month), "Ay 1 ile 12 arasında olmalıdır.");
-
-        var result = await handler.HandleAsync(new GetSportsCalendarQuery(currentUser.Id, targetYear, targetMonth), cancellationToken);
+        var result = await handler.HandleAsync(new GetSportsCalendarQuery(currentUser.Id, year, month), cancellationToken);
         return Ok(new { data = result });
     }
 

@@ -6,26 +6,30 @@ using PersonalHub.Application.Time;
 
 namespace PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
 
-public sealed class GetSportsCalendarQueryHandler(ISportRepository sportRepository, IUserTimeZoneProvider timeZoneProvider)
+public sealed class GetSportsCalendarQueryHandler(ISportRepository sportRepository, IUserTimeZoneProvider timeZoneProvider, TimeProvider timeProvider)
 {
     public async Task<SportsCalendarResponse> HandleAsync(GetSportsCalendarQuery query, CancellationToken cancellationToken = default)
     {
-        if (query.Month is < 1 or > 12)
+        // A missing year or month defaults to the current UTC month.
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var year = query.Year ?? now.Year;
+        var month = query.Month ?? now.Month;
+        if (month is < 1 or > 12)
             throw new ArgumentOutOfRangeException(nameof(query.Month), "Month must be from 1 to 12.");
 
         var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
-        var monthStart = new DateTime(query.Year, query.Month, 1);
+        var monthStart = new DateTime(year, month, 1);
         var monthEnd = monthStart.AddMonths(1);
         var monthSessions = sessions.Where(session =>
         {
             var localDate = PersonalHubTime.LocalDate(session.SessionDate, timeZoneId);
             return localDate >= monthStart && localDate < monthEnd;
         }).ToList();
-        var days = Enumerable.Range(1, DateTime.DaysInMonth(query.Year, query.Month))
+        var days = Enumerable.Range(1, DateTime.DaysInMonth(year, month))
             .Select(dayNumber =>
             {
-                var date = new DateTime(query.Year, query.Month, dayNumber);
+                var date = new DateTime(year, month, dayNumber);
                 var daySessions = monthSessions.Where(session => PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) == date)
                     .OrderBy(session => session.SessionDate).ToList();
                 return new SportsCalendarDayDto(
@@ -37,7 +41,7 @@ public sealed class GetSportsCalendarQueryHandler(ISportRepository sportReposito
                     daySessions.Select(SportSessionProjection.ToDto).ToList());
             }).ToList();
 
-        return new SportsCalendarResponse(query.Year, query.Month,
+        return new SportsCalendarResponse(year, month,
             monthSessions.Sum(session => session.DurationMinutes),
             monthSessions.Count,
             Math.Round(monthSessions.Sum(session => session.DistanceKm ?? 0), 2),

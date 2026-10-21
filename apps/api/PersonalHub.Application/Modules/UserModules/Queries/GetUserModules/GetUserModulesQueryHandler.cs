@@ -5,12 +5,12 @@ namespace PersonalHub.Application.Modules.UserModules.Queries.GetUserModules;
 
 public sealed class GetUserModulesQueryHandler(IUserModulesRepository repository)
 {
-    public async Task<IReadOnlyList<ModulePreference>> HandleAsync(GetUserModulesQuery query, CancellationToken cancellationToken = default)
+    public async Task<UserModulesResponse> HandleAsync(GetUserModulesQuery query, CancellationToken cancellationToken = default)
     {
-        var userId = query.UserId;
-        if (userId is null) return ModuleCatalog.Defaults;
+        // Callers without a user account (the development guest) get the default selection.
+        if (!Guid.TryParse(query.UserId, out var userId)) return new(ModuleCatalog.All, ModuleCatalog.Defaults);
 
-        var enabledKeys = await repository.GetEnabledModuleKeysAsync(userId.Value, cancellationToken);
+        var enabledKeys = await repository.GetEnabledModuleKeysAsync(userId, cancellationToken);
         var enabled = enabledKeys is null
             ? ModuleCatalog.All.Where(module => module.EnabledByDefault).Select(module => module.Key).ToHashSet(StringComparer.OrdinalIgnoreCase)
             : enabledKeys.Where(key => !string.Equals(key, ModuleCatalog.PreferenceVersionMarker, StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -19,6 +19,6 @@ public sealed class GetUserModulesQueryHandler(IUserModulesRepository repository
             enabled.Add("daily-flow");
 
         foreach (var coreModule in ModuleCatalog.All.Where(module => module.IsCore)) enabled.Add(coreModule.Key);
-        return ModuleCatalog.All.Select(module => new ModulePreference(module.Key, enabled.Contains(module.Key))).ToArray();
+        return new(ModuleCatalog.All, ModuleCatalog.All.Select(module => new ModulePreference(module.Key, enabled.Contains(module.Key))).ToArray());
     }
 }

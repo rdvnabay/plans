@@ -5,9 +5,11 @@ namespace PersonalHub.Application.Modules.UserModules.Commands.UpdateUserModules
 
 public sealed class UpdateUserModulesCommandHandler(IUserModulesRepository repository)
 {
+    /// <summary>Returns null when the caller has no user account to store preferences on.</summary>
     public async Task<IReadOnlyList<ModulePreference>?> HandleAsync(UpdateUserModulesCommand command, CancellationToken cancellationToken = default)
     {
-        var (userId, enabledModuleKeys) = (command.UserId, command.EnabledModuleKeys);
+        if (!Guid.TryParse(command.UserId, out var userId)) return null;
+        var enabledModuleKeys = command.EnabledModuleKeys;
         var catalogKeys = ModuleCatalog.All.Select(module => module.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (enabledModuleKeys.Any(key => !catalogKeys.Contains(key)))
             throw new ArgumentException("Bilinmeyen bir modül anahtarı gönderildi.", nameof(command));

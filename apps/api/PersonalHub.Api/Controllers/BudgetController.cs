@@ -5,7 +5,6 @@ using PersonalHub.Application.Modules.Budget.Commands.DeleteEntry;
 using PersonalHub.Application.Modules.Budget.Commands.UpdateEntry;
 using PersonalHub.Application.Modules.Budget.Contracts;
 using PersonalHub.Application.Modules.Budget.Queries.GetEntries;
-using PersonalHub.Domain.Budget;
 
 namespace PersonalHub.Api.Controllers;
 
@@ -15,16 +14,13 @@ public sealed class BudgetController : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetMonth(
-        [FromQuery] BudgetScope scope,
-        [FromQuery] DateOnly from,
-        [FromQuery] DateOnly to,
+        [FromQuery] GetBudgetEntriesRequest request,
         [FromServices] GetBudgetEntriesQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        if (to < from || to.DayNumber - from.DayNumber > 370)
-            return BadRequest(new { error = "The date range must be valid and no longer than 12 months." });
-        var entries = await handler.HandleAsync(new GetBudgetEntriesQuery(currentUser.Id, scope, from, to), cancellationToken);
+        var entries = await handler.HandleAsync(
+            new GetBudgetEntriesQuery(currentUser.Id, request.Scope, request.From, request.To), cancellationToken);
         return Ok(new { data = entries });
     }
 
