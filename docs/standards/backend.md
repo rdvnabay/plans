@@ -35,8 +35,8 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 - **Mediator yok.** Handler'lar ASP.NET Core DI ile doğrudan enjekte edilir; MediatR veya kendi dispatcher'ımız yazılmaz.
 - **Doğrulama.** İstek kuralları FluentValidation validator'ındadır (`<DoğrulananTip>Validator`) ve global `FluentValidationFilter` ile çalışır; DTO'da doğrulama attribute'u yoktur. Aynı kural birden çok katmanda tekrarlanmaz; domain invariant'ları Domain'dedir.
 - **Mapping elle** yapılır: modül içi küçük metotlar (`Mapping/`). AutoMapper, Mapster ve reflection tabanlı mapper yok.
-- **Transaction sınırı use case'tir.** Birden çok kayıt yazan iş `ITransactionRunner` içinde çalışır; hedef, use case başına tek `SaveChanges`'tir (DATA-03).
-- **Hata.** İş kuralı ihlali tipli domain exception'ıdır (`DomainRuleViolationException` türevleri); HTTP'ye çevrilmesi yalnız `GlobalExceptionHandler`'dadır ([api-http.md](api-http.md)).
+- **Unit of work use case'tir.** Command handler değişiklikleri repository'nin `Add`/`Remove`'u ve domain metotlarıyla yapar, en sonda bir kez `IUnitOfWork.SaveChangesAsync` çağırır. Tek `SaveChanges` tek transaction'dır; birden çok aggregate yazan iş için ek transaction gerekmez. `ITransactionRunner` yalnız çok ifadeli yazımdadır: `ExecuteUpdateAsync`/`ExecuteDeleteAsync` ile `SaveChanges` aynı use case'teyse (DATA-03, DATA-11, DATA-13; [ADR 0008](../adr/0008-unit-of-work-and-transaction-boundary.md)).
+- **Hata.** İş kuralı ihlali tipli domain exception'ıdır (`DomainRuleViolationException` türevleri); veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12). HTTP'ye çevrilmesi yalnız `GlobalExceptionHandler`'dadır ([api-http.md](api-http.md)).
 
 ## 3. İsimlendirme
 
@@ -76,7 +76,7 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 |---|---|---|
 | DATA-01 | K | **N+1 yok.** Döngüde sorgu ve lazy loading yok; `Select` projeksiyonu veya kontrollü `Include`. |
 | DATA-02 | Y | **Okumalar** `AsNoTracking` + DTO projeksiyonu; filtre, sıralama, sayfalama ve toplama SQL'de; `ToList()` sonrası bellekte `Where` yok. |
-| DATA-03 | Y | **İş birimi.** Use case başına bir `SaveChanges`/transaction; toplu işlemde `ExecuteUpdateAsync`/`ExecuteDeleteAsync`; döngüde tek tek `SaveChanges` yok. Yüklenmiş ve izlenen entity için `Update(entity)` çağrılmaz. |
+| DATA-03 | Y | **İş birimi.** Use case başına tek `IUnitOfWork.SaveChangesAsync`, handler'ın sonunda; toplu işlemde `ExecuteUpdateAsync`/`ExecuteDeleteAsync`; döngüde tek tek `SaveChanges` yok. Yüklenmiş ve izlenen entity için `Update(entity)` çağrılmaz. |
 | DATA-04 | Y | **Eşzamanlılık.** Kritik aggregate'lerde concurrency token; çakışma 409. |
 | DATA-05 | Y | **Konfigürasyon** entity başına `IEntityTypeConfiguration<T>` (`Data/Configurations/<Modül>/`); string uzunluğu ve precision açık; indeksler gerçek sorgulara göre. |
 | DATA-06 | K | **Ham SQL'de string birleştirme yok;** `FromSql` interpolasyonu parametreleşir. |
@@ -84,6 +84,9 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 | DATA-08 | O | Tekrarlanan filtreler global query filter ile; audit alanları `SaveChangesInterceptor` + `TimeProvider` ile. |
 | DATA-09 | O | DbContext scoped'dır, thread'ler arasında paylaşılmaz; paralel iş için `IDbContextFactory`. |
 | DATA-10 | O | Yoğun raporlama okumalarında Dapper değerlendirilebilir; repository `IQueryable` döndürmez. |
+| DATA-11 | Y | **Repository kaydetmez.** Port yalnız sorgu, `Add` ve `Remove` sunar; `SaveChanges` ve kaydetme üyesi yoktur. Komut, değiştireceği entity'yi izlenen halde yükler ve domain metoduyla değiştirir; `AsNoTracking` sonucu değiştirilmez. Kayıttan sonra yapılan okuma `SaveChangesAsync`'ten sonra gelir. |
+| DATA-12 | Y | **Veritabanı hataları sınırda çevrilir.** Kısıt ve eşzamanlılık hataları Infrastructure'da veya `GlobalExceptionHandler`'da tipli hata olarak ele alınır; handler ve repository `DbUpdateException` yakalamaz. |
+| DATA-13 | O | **Transaction ayarları.** İzolasyon varsayılandır (READ COMMITTED); okuyup karar veren işte yarış unique index veya concurrency token ile kapatılır. `ITransactionRunner` içinde dış I/O (HTTP, e-posta) yapılmaz; `CancellationToken` commit'e kadar geçer. `EnableRetryOnFailure` açılırsa `EfTransactionRunner` execution strategy ile sarılır. |
 
 ## 7. SOLID, DRY ve karmaşıklık (SOL, SPG, DRY)
 
