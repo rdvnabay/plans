@@ -127,9 +127,5 @@ export function useUpdateSportsPreferences() {
 
 /** Çıkışta: hareket hedefi ve haftalık program hesaba aittir; sonraki hesap görmesin (MSEC-05). */
 export async function clearSportsPreferences(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(preferencesKey);
-  } catch {
-    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
-  }
+  await AsyncStorage.removeItem(preferencesKey);
 }

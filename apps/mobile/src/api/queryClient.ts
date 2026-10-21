@@ -90,8 +90,6 @@ export async function clearQueryCache(queryClient: QueryClient): Promise<void> {
   queryClient.clear();
   try {
     await persister.removeClient();
-  } catch {
-    // Silinemezse sonraki açılışta kayıtlı oturum olmadığı için `startQueryPersistence` siler.
   } finally {
     persistenceEnabled = true;
   }

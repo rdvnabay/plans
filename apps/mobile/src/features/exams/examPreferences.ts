@@ -72,11 +72,7 @@ export function useUpdateExamPreferences() {
 
 /** Çıkışta: hazırlanılan sınavlar, hedef net ve sınav tarihi hesaba aittir; sonraki hesap görmesin (MSEC-05). */
 export async function clearExamPreferences(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(storageKey);
-  } catch {
-    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
-  }
+  await AsyncStorage.removeItem(storageKey);
 }
 
 /** Sınav listesini değiştirir; açık sınav listeden çıktıysa ilk sınava geçer. */

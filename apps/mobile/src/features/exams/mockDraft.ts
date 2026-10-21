@@ -72,10 +72,6 @@ export async function clearMockDraft(examType: ExamKind): Promise<void> {
 
 /** Çıkışta: her sınav türünün yarım taslağı silinir; sonraki hesap görmesin (MSEC-05). */
 export async function clearAllMockDrafts(): Promise<void> {
-  try {
-    const keys = await AsyncStorage.getAllKeys();
-    await AsyncStorage.multiRemove(keys.filter(key => key.startsWith(storagePrefix)));
-  } catch {
-    // Silinemezse açılışta oturum yoksa yeniden silinir (AuthSession).
-  }
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.multiRemove(keys.filter(key => key.startsWith(storagePrefix)));
 }
