@@ -1,9 +1,10 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
 using PersonalHub.Domain.Books;
 
 namespace PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 
-public sealed class AddBookNoteCommandHandler(IBookRepository bookRepository)
+public sealed class AddBookNoteCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
     {
@@ -14,11 +15,12 @@ public sealed class AddBookNoteCommandHandler(IBookRepository bookRepository)
         if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
             throw new ArgumentOutOfRangeException(nameof(command), "Page number cannot exceed the book's total pages.");
 
-        await bookRepository.AddNoteAsync(new BookNote
+        bookRepository.AddNote(new BookNote
         {
             BookId = book.Id,
             Content = command.Content.Trim(),
             PageNumber = command.PageNumber
-        }, cancellationToken);
+        });
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

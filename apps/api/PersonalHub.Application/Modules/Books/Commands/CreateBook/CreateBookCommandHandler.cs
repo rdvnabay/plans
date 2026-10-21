@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
 using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
@@ -5,7 +6,10 @@ using PersonalHub.Domain.Books;
 
 namespace PersonalHub.Application.Modules.Books.Commands.CreateBook;
 
-public sealed class CreateBookCommandHandler(IBookRepository bookRepository, GetBookByIdQueryHandler getBookByIdHandler)
+public sealed class CreateBookCommandHandler(
+    IBookRepository bookRepository,
+    IUnitOfWork unitOfWork,
+    GetBookByIdQueryHandler getBookByIdHandler)
 {
     public async Task<BookDetailDto> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
     {
@@ -20,7 +24,8 @@ public sealed class CreateBookCommandHandler(IBookRepository bookRepository, Get
             TotalPages = request.TotalPages,
             Status = request.Status
         };
-        await bookRepository.AddAsync(book, cancellationToken);
+        bookRepository.Add(book);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(command.UserId, book.Id), cancellationToken);
     }
 }
