@@ -15,8 +15,8 @@ Standartlar `docs/standards/backend.md`, `backend-modules.md` ve `api-http.md`'d
    - Okuma: `Queries/<FiilNesne>/<Ad>Query.cs` ve `<Ad>QueryHandler.cs`; `AsNoTracking` + projeksiyon, filtre ve sayfalama SQL'de (DATA-02).
    - Request/response DTO ve request validator `Contracts/`'ta; port `Abstractions/`'ta; entity → DTO `Mapping/`'te.
    - Kullanıcı kimliği `ICurrentUser`'dan gelir; her sorgu ve değişiklik sahibe göre filtrelenir (SEC-02).
-   - Birden çok kayıt yazan iş `ITransactionRunner` içinde, tek `SaveChanges` hedefiyle.
-4. **Infrastructure.** Port implementasyonu `Repositories/<Modül>/Sql<Ad>Repository.cs`; EF konfigürasyonu `Data/Configurations/<Modül>/`. Şema değişiyorsa `ef-migration` skill'i.
+   - Command handler değiştireceği entity'yi izlenen halde yükler, domain metoduyla değiştirir, yenisini repository'nin `Add`'iyle ekler ve en sonda bir kez `IUnitOfWork.SaveChangesAsync` çağırır; birden çok aggregate için de tek çağrı yeter. `ITransactionRunner` yalnız `ExecuteUpdate`/`ExecuteDelete` ile `SaveChanges` birlikteyse (DATA-03, DATA-11, ADR 0008).
+4. **Infrastructure.** Port implementasyonu `Repositories/<Modül>/Sql<Ad>Repository.cs`; yalnız sorgu, `Add` ve `Remove` içerir, `SaveChanges` ve `Update(entity)` çağırmaz (DATA-11). EF konfigürasyonu `Data/Configurations/<Modül>/`. Şema değişiyorsa `ef-migration` skill'i.
 5. **Api.**
    - Handler ve validator kaydı `Api/DependencyInjection.cs` (`AddPersonalHubApplication`).
    - Controller incedir: `[Route("api/v1/<kaynak>")]`, bind → handler → sonuç; yanıt `{ data }` zarfında; oluşturma 201 ve doğru `Location`, silme 204; `CancellationToken` aşağı geçer; try/catch yok.

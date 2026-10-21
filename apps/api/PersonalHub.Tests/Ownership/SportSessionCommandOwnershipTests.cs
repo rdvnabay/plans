@@ -13,7 +13,7 @@ public sealed class SportSessionCommandOwnershipTests
     {
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();
-        var handler = new UpdateSportSessionCommandHandler(repository, new InMemoryStudySessionRepository(), new InlineTransactionRunner(), TimeProvider.System);
+        var handler = new UpdateSportSessionCommandHandler(repository, new InMemoryStudySessionRepository(), new NoOpUnitOfWork(), TimeProvider.System);
         var command = new UpdateSportSessionCommand(
             "another-user",
             ownerSession.Id,
@@ -32,7 +32,7 @@ public sealed class SportSessionCommandOwnershipTests
     {
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();
-        var handler = new DeleteSportSessionCommandHandler(repository, new InMemoryStudySessionRepository(), new InlineTransactionRunner());
+        var handler = new DeleteSportSessionCommandHandler(repository, new InMemoryStudySessionRepository(), new NoOpUnitOfWork());
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => handler.HandleAsync(
             new DeleteSportSessionCommand("another-user", ownerSession.Id)));
@@ -40,9 +40,8 @@ public sealed class SportSessionCommandOwnershipTests
         Assert.NotNull(await repository.GetSessionByIdAsync(ownerSession.Id, "demo_user"));
     }
 
-    private sealed class InlineTransactionRunner : ITransactionRunner
+    private sealed class NoOpUnitOfWork : IUnitOfWork
     {
-        public Task ExecuteAsync(Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default) =>
-            operation(cancellationToken);
+        public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

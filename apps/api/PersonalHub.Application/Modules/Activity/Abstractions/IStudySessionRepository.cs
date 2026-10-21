@@ -24,6 +24,10 @@ public interface IStudySessionRepository
     /// <summary>Bir alan kaydının (ör. spor seansı) günlükteki yansıması.</summary>
     Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default);
     Task AddAsync(StudySession session, CancellationToken cancellationToken = default);
+    /// <summary>Kaydı ekler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>
+    void Add(StudySession session);
+    /// <summary>İzlenen kaydı siler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>
+    void Remove(StudySession session);
     /// <summary>Kitabın verilen okuma turundaki en son günlük okuma kaydı (SubjectId = kitap kimliği).</summary>
     Task<StudySession?> GetLatestReadingAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default);
     Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default);

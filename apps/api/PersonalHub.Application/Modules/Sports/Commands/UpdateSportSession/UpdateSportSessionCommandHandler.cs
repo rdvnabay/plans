@@ -6,11 +6,11 @@ using PersonalHub.Application.Modules.Sports.Mapping;
 
 namespace PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 
-/// <summary>Spor seansını ve ortak aktivite günlüğündeki yansımasını aynı işlemde günceller.</summary>
+/// <summary>Spor seansını ve ortak aktivite günlüğündeki yansımasını tek kayıtta günceller.</summary>
 public sealed class UpdateSportSessionCommandHandler(
     ISportRepository sportRepository,
     IStudySessionRepository activityRepository,
-    ITransactionRunner transactionRunner,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task<SportSessionDto> HandleAsync(UpdateSportSessionCommand command, CancellationToken cancellationToken = default)
@@ -25,12 +25,9 @@ public sealed class UpdateSportSessionCommandHandler(
 
         session.UpdateDetails(request.Branch, request.DurationMinutes, request.DistanceKm,
             request.CaloriesBurned, request.Notes, request.SessionDate ?? session.SessionDate);
+        await SportActivityLog.SyncAsync(activityRepository, session, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
 
-        await transactionRunner.ExecuteAsync(async token =>
-        {
-            await sportRepository.UpdateSessionAsync(session, token);
-            await SportActivityLog.SyncAsync(activityRepository, session, timeProvider.GetUtcNow().UtcDateTime, token);
-        }, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return SportSessionProjection.ToDto(session);
     }
 }

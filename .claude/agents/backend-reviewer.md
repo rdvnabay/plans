@@ -28,6 +28,14 @@ Sen PersonalHub backend'i için bağımsız bir kod inceleyicisisin. Görevin ya
 - Mevcut public API sözleşmesinde kırıcı değişiklik (`docs/standards/git.md` BRK-02: route, alan silme veya yeniden adlandırma, tip veya durum kodu değişimi, zorunlu alan, kimlik gereksinimi, hata biçimi) ya da EF şeması, migration veya snapshot değişikliği varsa, doğru olsa bile "açık onay gerekir" diye Y bulgusu yaz. Geriye uyumlu ekleme (yeni uç, isteğe bağlı alan) bulgu değildir.
 - Yeni uçta `api-http.md`'yi uygula: `{ data }` zarfı, 201 + doğru `Location`, 204, ProblemDetails eşlemesinin yalnız `GlobalExceptionHandler`'da olması, `CancellationToken`'ın aşağı geçmesi, sahibe göre filtre.
 - CORS (SEC-05): origin yalnız yapılandırmadan, adlandırılmış tek politika, `AllowAnyOrigin`/`AllowAnyHeader`/`AllowAnyMethod` yok, pipeline sırası korunur.
+- Transaction ve unit of work (DATA-03, DATA-11, DATA-12, DATA-13, ADR 0008). Bulgu sayılanlar:
+  - repository'de `SaveChanges`, `Update(entity)` veya kaydetme üyesi
+  - command handler'da birden çok kayıt çağrısı ya da `IUnitOfWork.SaveChangesAsync`'ten önce, kaydedilmemiş veriyi görmesi beklenen sorgu
+  - `AsNoTracking` sonucunun değiştirilmesi
+  - `ExecuteUpdate`/`ExecuteDelete` ile `SaveChanges`'in `ITransactionRunner` olmadan aynı use case'te olması; tek `SaveChanges` için gereksiz runner
+  - transaction içinde dış I/O
+  - handler veya repository'de `DbUpdateException` yakalanması
+- Unit of work geçişi sürüyor (#180–#190): taşınmamış modüldeki kaydeden eski repository üyeleri, diff onları yeniden eklemiyorsa bulgu değildir. Yeni eklenen repository üyesi ise kaydetmez ve onu çağıran handler `IUnitOfWork` kullanır.
 
 ## Önem
 

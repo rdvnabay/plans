@@ -43,6 +43,7 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException($"Connection string '{PersonalHubDbContext.ConnectionStringName}' is not configured.");
 
         services.AddDbContext<PersonalHubDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
         services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();

@@ -52,7 +52,7 @@ PersonalHub.Application/
     Abstractions/             modülün portları (Infrastructure implement eder)
     Mapping/                  modül içi entity → DTO dönüşümleri
     Internal/                 2+ handler'ın paylaştığı modül içi uygulama mantığı
-  Abstractions/               modüller arası ortak portlar (ITransactionRunner, IUserTimeZoneProvider)
+  Abstractions/               modüller arası ortak portlar (IUnitOfWork, ITransactionRunner, IUserTimeZoneProvider)
   Exceptions/                 modülden bağımsız uygulama exception'ları (ConflictException, ForbiddenAccessException)
   Time/                       ortak zaman yardımcıları (PersonalHubTime)
 ```
@@ -82,7 +82,7 @@ PersonalHub.Application/
 PersonalHub.Infrastructure/
   Data/
     PersonalHubDbContext.cs
-    EfTransactionRunner.cs, SqlUserTimeZoneProvider.cs   ortak portların EF implementasyonları
+    EfUnitOfWork.cs, EfTransactionRunner.cs, SqlUserTimeZoneProvider.cs   ortak portların EF implementasyonları
     Configurations/<Modül>/   IEntityTypeConfiguration<T> sınıfları, entity başına bir dosya
     Identity/                 Identity persistence tipleri (PersonalHubUser, RefreshToken)
     Seeding/                  geliştirme verisi ve katalog seed'leri

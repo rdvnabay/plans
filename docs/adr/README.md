@@ -11,6 +11,7 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | [0005](0005-monorepo-layout.md) | Monorepo düzeni: `apps/` + `packages/`, kökte yalnız repo araçları | Kabul edildi | 2026-10-20 |
 | [0006](0006-decision-consolidation.md) | Kuralların tek kaynağa indirilmesi, GitHub Projects ve Claude Code düzeni | Kabul edildi | 2026-10-20 |
 | [0007](0007-domain-entity-shape-without-base-class.md) | Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli | Kabul edildi | 2026-10-21 |
+| [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi | 2026-10-21 |
 
 ## Şablon
 

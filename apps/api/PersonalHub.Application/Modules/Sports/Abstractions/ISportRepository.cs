@@ -2,15 +2,14 @@ using PersonalHub.Domain.Sports;
 
 namespace PersonalHub.Application.Modules.Sports.Abstractions;
 
+/// <summary>Spor seansları ve kişisel rekorlar. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile yazılır.</summary>
 public interface ISportRepository
 {
     Task<IEnumerable<SportSession>> GetAllSessionsAsync(string userId, CancellationToken cancellationToken = default);
     Task<SportSession?> GetSessionByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
-    Task AddSessionAsync(SportSession session, CancellationToken cancellationToken = default);
-    Task UpdateSessionAsync(SportSession session, CancellationToken cancellationToken = default);
-    Task DeleteSessionAsync(Guid id, string userId, CancellationToken cancellationToken = default);
+    void AddSession(SportSession session);
+    void RemoveSession(SportSession session);
 
     Task<IEnumerable<PersonalRecord>> GetRecordsAsync(string userId, CancellationToken cancellationToken = default);
-    Task AddRecordAsync(PersonalRecord record, CancellationToken cancellationToken = default);
-    Task UpdateRecordAsync(PersonalRecord record, CancellationToken cancellationToken = default);
+    void AddRecord(PersonalRecord record);
 }
