@@ -80,6 +80,15 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
     public Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default) =>
         Task.FromResult(_sessions.Values.FirstOrDefault(session => session.UserId == userId && session.SourceRecordId == sourceRecordId));
 
+    public Task<List<StudySession>> GetReadingsAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_sessions.Values
+            .Where(session => string.Equals(session.UserId, userId, StringComparison.Ordinal)
+                && session.ModuleType == ModuleType.Library
+                && string.Equals(session.SubjectId, bookId, StringComparison.Ordinal)
+                && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
+            .OrderBy(session => session.CreatedAt)
+            .ToList());
+
     public async Task<StudySession?> GetLatestReadingAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default) =>
         (await GetByModuleAsync(userId, ModuleType.Library, cancellationToken))
             .Where(session => string.Equals(session.SubjectId, bookId, StringComparison.Ordinal)
