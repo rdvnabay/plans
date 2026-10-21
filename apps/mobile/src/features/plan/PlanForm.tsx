@@ -38,14 +38,19 @@ import { mobileTheme, themedStyles } from "@/theme";
 const MINUTES_PER_DAY = 24 * 60;
 const TIME_STEP = 5;
 const DURATION_LIMITS = { min: 15, max: 240 };
+/** Önerilecek saat yoksa ya da saatsiz bir plan düzenlenirken saat açılırsa başlanan saat. */
+export const FALLBACK_START = 9 * 60;
 
 export type PlanDraft = Omit<PlanBlock, "id">;
 
 type PlanFormProps = {
   /** Düzenlenen plan (yoksa yeni plan). */
   initial?: PlanBlock;
-  /** Yeni plan için önerilen başlangıç (gün içindeki dakika). */
-  defaultStart: number;
+  /**
+   * Yeni plan için önerilen başlangıç (gün içindeki dakika). `null`: günde önerilecek saat kalmadı (ör. gece
+   * yarısından sonra biten gün); plan "Gün içinde" açılır, geçmiş bir saat önerilmez.
+   */
+  defaultStart: number | null;
   defaultDuration?: number;
   existingBlocks: readonly PlanBlock[];
   submitLabel: string;
@@ -120,8 +125,9 @@ export function PlanForm({
   const [kind, setKind] = useState<PlanKind>(initialKind);
   const [title, setTitle] = useState(initial && !initial.link ? initial.title : "");
   const [link, setLink] = useState<PlanLink | null>(initial?.link ?? null);
-  const [timed, setTimed] = useState(initial ? isTimed(initial) : defaultsFor(initialKind).timed);
-  const [start, setStart] = useState(parseClock(initial?.start) ?? defaultStart);
+  const canSuggestTime = defaultStart !== null;
+  const [timed, setTimed] = useState(initial ? isTimed(initial) : canSuggestTime && defaultsFor(initialKind).timed);
+  const [start, setStart] = useState(parseClock(initial?.start) ?? defaultStart ?? FALLBACK_START);
   const [duration, setDuration] = useState(initial && isTimed(initial) ? getInitialDuration(initial) : defaultDuration);
   const [hasTarget, setHasTarget] = useState(initial ? Boolean(initial.target) : defaultsFor(initialKind).hasTarget);
   const [amount, setAmount] = useState(initial?.target?.value ?? getKindMeta(initialKind).amountPresets?.[1] ?? 20);
@@ -157,7 +163,7 @@ export function PlanForm({
     setAmount(getKindMeta(next).amountPresets?.[1] ?? 20);
     if (!initial) {
       const defaults = defaultsFor(next);
-      setTimed(defaults.timed);
+      setTimed(canSuggestTime && defaults.timed);
       setHasTarget(defaults.hasTarget);
     }
     setExpanded(null);

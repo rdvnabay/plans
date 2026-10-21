@@ -54,6 +54,13 @@ export function PlanScreen() {
     setAppliedKey(requestedKey);
     if (requestedKey) setSelectedKey(requestedKey);
   }
+  // Ekran açıkken 04:00'te gün değişince "Bugün" seçiliyse yeni güne geçilir; başka bir gün seçiliyse dokunulmaz.
+  const [shownTodayKey, setShownTodayKey] = useState(todayKey);
+  if (todayKey !== shownTodayKey) {
+    setShownTodayKey(todayKey);
+    // Güncelleyiciyle: aynı render'da parametreyle gelen gün kuyruğa alındıysa o korunur.
+    setSelectedKey(current => (current === shownTodayKey ? todayKey : current));
+  }
   // Parametre kullanılınca temizlenir; aynı gün yeniden istendiğinde yine uygulanır.
   useEffect(() => {
     if (params.date) router.setParams({ date: undefined });
