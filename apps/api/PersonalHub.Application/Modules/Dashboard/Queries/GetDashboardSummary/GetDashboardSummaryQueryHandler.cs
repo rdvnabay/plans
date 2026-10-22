@@ -49,9 +49,10 @@ public sealed class GetDashboardSummaryQueryHandler
         var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var today = PersonalHubTime.LocalNow(_timeProvider, timeZoneId).Date;
         var trendStart = today.AddDays(-6);
+        var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
         var dashboardData = await _sessionRepository.GetDashboardDataAsync(
             query.UserId,
-            PersonalHubTime.LocalStartOfDayUtc(trendStart, timeZoneId),
+            PersonalHubTime.LocalStartOfDayUtc(weekStart, timeZoneId),
             PersonalHubTime.LocalStartOfDayUtc(trendStart, timeZoneId),
             PersonalHubTime.LocalStartOfDayUtc(today.AddDays(1), timeZoneId),
             cancellationToken);
