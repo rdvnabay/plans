@@ -45,6 +45,7 @@ import { DayFeed } from "@/features/today/DayFeed";
 import { DayRitualCard } from "@/features/today/DayRitualCard";
 import { useDayStartSkip } from "@/features/today/dayRituals";
 import { StartDaySheet } from "@/features/today/StartDaySheet";
+import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { FocusCard } from "@/features/today/FocusCard";
 import { FocusModeSheet } from "@/features/today/FocusModeSheet";
 import { createEndedPlanActions } from "@/features/today/endedPlanActions";
