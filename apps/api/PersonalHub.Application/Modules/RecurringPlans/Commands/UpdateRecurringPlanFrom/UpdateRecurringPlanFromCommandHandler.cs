@@ -34,9 +34,8 @@ public sealed class UpdateRecurringPlanFromCommandHandler(
         var next = await ChangeRuleAsync(rule, change, cancellationToken);
         var dayToSave = AdjustChangeDay(change, dayState, next);
 
-        // The day repository also saves rule changes tracked in the same unit of work.
-        if (dayToSave.Day is not null) await days.SaveAsync(dayToSave.Day, dayToSave.IsNew, cancellationToken);
-        else await unitOfWork.SaveChangesAsync(cancellationToken);
+        if (dayToSave.Day is not null && dayToSave.IsNew) days.Add(dayToSave.Day);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return await results.BuildAsync(userId, next, date, cancellationToken);
     }
 

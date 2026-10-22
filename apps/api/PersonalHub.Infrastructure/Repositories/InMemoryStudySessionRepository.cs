@@ -61,12 +61,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
             sessions.Where(session => session.CreatedAt >= weekStartUtc).Sum(session => session.DurationMinutes));
     }
 
-    public Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
-    {
-        _sessions.TryAdd(session.Id, session);
-        return Task.CompletedTask;
-    }
-
     public void Add(StudySession session) => _sessions.TryAdd(session.Id, session);
 
     public void Remove(StudySession session) => _sessions.TryRemove(session.Id, out _);
@@ -96,29 +90,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
         existing.CreatedAt = session.CreatedAt;
         existing.DurationMinutes = session.DurationMinutes;
         existing.UpdatedAt = session.UpdatedAt;
-        return Task.CompletedTask;
-    }
-
-    public Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
-    {
-        if (_sessions.TryGetValue(session.Id, out var existing) && existing.UserId == userId)
-        {
-            if (existing.ModuleType == ModuleType.Library)
-                existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
-            else if (existing.ModuleType == ModuleType.Sports)
-                existing.MirrorSport(session.SourceRecordId ?? existing.SourceRecordId ?? Guid.Empty, session.SubjectId,
-                    session.DurationMinutes, session.Notes, session.CreatedAt, session.UpdatedAt);
-            else
-                existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
-                    session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
-    {
-        if (_sessions.TryGetValue(id, out var session) && session.UserId == userId)
-            _sessions.TryRemove(id, out _);
         return Task.CompletedTask;
     }
 

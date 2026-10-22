@@ -97,12 +97,6 @@ public class SqlStudySessionRepository : IStudySessionRepository
             currentWeekMinutes);
     }
 
-    public async Task AddAsync(StudySession session, CancellationToken cancellationToken = default)
-    {
-        await _context.StudySessions.AddAsync(session, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
-
     public void Add(StudySession session) => _context.StudySessions.Add(session);
 
     public void Remove(StudySession session) => _context.StudySessions.Remove(session);
@@ -112,30 +106,6 @@ public class SqlStudySessionRepository : IStudySessionRepository
 
     public Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default) =>
         _context.StudySessions.FirstOrDefaultAsync(session => session.UserId == userId && session.SourceRecordId == sourceRecordId, cancellationToken);
-
-    public async Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
-    {
-        var existing = await GetByIdAsync(session.Id, userId, cancellationToken);
-        if (existing is null)
-            return;
-
-        if (existing.ModuleType == ModuleType.Library)
-        {
-            existing.UpdateReadingProgress(session.StartPage ?? 0, session.EndPage ?? 0, session.Notes, session.UpdatedAt);
-            existing.PlanBlockId ??= session.PlanBlockId;
-        }
-        else if (existing.ModuleType == ModuleType.Sports)
-        {
-            existing.MirrorSport(session.SourceRecordId ?? existing.SourceRecordId ?? Guid.Empty, session.SubjectId,
-                session.DurationMinutes, session.Notes, session.CreatedAt, session.UpdatedAt);
-        }
-        else
-        {
-            existing.UpdateExamResults(session.DurationMinutes, session.CorrectCount ?? 0, session.IncorrectCount ?? 0,
-                session.EmptyCount ?? 0, session.Notes, session.UpdatedAt);
-        }
-        await _context.SaveChangesAsync(cancellationToken);
-    }
 
     public Task<List<StudySession>> GetReadingsAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default) =>
         _context.StudySessions
@@ -156,16 +126,6 @@ public class SqlStudySessionRepository : IStudySessionRepository
                 .SetProperty(existing => existing.UpdatedAt, session.UpdatedAt), cancellationToken);
         if (updated == 0)
             throw new KeyNotFoundException($"Study session not found: {session.Id}");
-    }
-
-    public async Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default)
-    {
-        var session = await GetByIdAsync(id, userId, cancellationToken);
-        if (session is null)
-            return;
-
-        _context.StudySessions.Remove(session);
-        await _context.SaveChangesAsync(cancellationToken);
     }
 
 }

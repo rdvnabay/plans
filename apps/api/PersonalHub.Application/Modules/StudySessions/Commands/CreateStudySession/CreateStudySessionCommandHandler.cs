@@ -1,10 +1,11 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.StudySessions.Contracts;
 using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 
-public sealed class CreateStudySessionCommandHandler(IStudySessionRepository repository, TimeProvider timeProvider)
+public sealed class CreateStudySessionCommandHandler(IStudySessionRepository repository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
 {
     public async Task<StudySession> HandleAsync(CreateStudySessionCommand command, CancellationToken cancellationToken = default)
     {
@@ -28,7 +29,8 @@ public sealed class CreateStudySessionCommandHandler(IStudySessionRepository rep
             CreatedAt = request.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime
         };
 
-        await repository.AddAsync(session, cancellationToken);
+        repository.Add(session);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return session;
     }
 }
