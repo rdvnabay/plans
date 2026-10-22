@@ -5,6 +5,7 @@ import {
   focusedMinutes,
   formatTarget,
   getFocusTimerView,
+  type FocusMode,
   type FocusTimerState,
   type PlanBlock,
 } from "@personalhub/shared";
@@ -22,6 +23,9 @@ export type FocusSessionProps = {
   onResume: () => void;
   /** Plan bitirildi (erken ya da süre dolunca); `minutes` odakta geçen süredir. */
   onFinish: (block: PlanBlock, minutes: number) => void;
+  onChooseMode?: (block: PlanBlock, focusedSeconds: number) => void;
+  onStartBreak?: (block: PlanBlock) => void;
+  onContinue?: (block: PlanBlock, mode: FocusMode, focusedSeconds: number) => void;
   /** Süre dolunca planı 15 dk uzatır; verilmezse (ör. gün sonuna sığmıyorsa) düğme gösterilmez. */
   onExtend?: (block: PlanBlock) => void;
   /** Süre dolunca planı yarına taşır; verilmezse düğme gösterilmez. */
@@ -39,6 +43,9 @@ export function FocusSession({
   onPause,
   onResume,
   onFinish,
+  onChooseMode,
+  onStartBreak,
+  onContinue,
   onExtend,
   onMoveToTomorrow,
 }: FocusSessionProps) {
@@ -52,21 +59,45 @@ export function FocusSession({
   };
   // Süre dolduğu an ekran okuyucuya bir kez duyurulur; kart zaten bitmiş açılırsa tekrar edilmez.
   const wasFinished = useRef(view.finished);
+  const previousPhase = useRef(view.phase);
   useEffect(() => {
-    if (view.finished && !wasFinished.current) AccessibilityInfo.announceForAccessibility(FINISHED_ANNOUNCEMENT);
+    if (view.finished && !wasFinished.current) {
+      AccessibilityInfo.announceForAccessibility(
+        view.phase === "break" ? "Mola tamamlandı. Hazır olduğunda odağa devam edebilirsin." : FINISHED_ANNOUNCEMENT
+      );
+    }
+    if (view.phase && previousPhase.current && view.phase !== previousPhase.current) {
+      AccessibilityInfo.announceForAccessibility(
+        view.phase === "break" ? "Odak tamamlandı. Mola başladı." : "Odak başladı."
+      );
+    }
     wasFinished.current = view.finished;
-  }, [view.finished]);
+    previousPhase.current = view.phase;
+  }, [view.finished, view.phase]);
+
+  const session = view.mode !== undefined;
+  const finishedBreak = session && view.phase === "break" && view.finished;
+  const phaseLabel = session ? (view.phase === "break" ? "MOLA" : "ODAK") : view.finished ? "BİTTİ" : "ŞU AN";
+  const modeLabel = view.mode ? modeLabels[view.mode] : null;
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>
-          {view.finished ? "BİTTİ" : "ŞU AN"} · {block.start}–{block.end}
+          {session ? `${modeLabel} · ${phaseLabel}` : `${phaseLabel} · ${block.start}–${block.end}`}
         </Text>
         <View style={styles.status}>
           <View style={[styles.statusDot, (view.paused || view.finished) && styles.statusDotPaused]} />
           <Text style={styles.statusText}>
-            {view.finished ? "Süre doldu" : view.paused ? "Duraklatıldı" : "Odakta"}
+            {finishedBreak
+              ? "Mola bitti"
+              : view.finished
+                ? "Süre doldu"
+                : view.paused
+                  ? "Duraklatıldı"
+                  : view.phase === "break"
+                    ? "Mola"
+                    : "Odakta"}
           </Text>
         </View>
       </View>
@@ -80,7 +111,7 @@ export function FocusSession({
       </View>
 
       <View style={styles.controls}>
-        {view.finished ? null : (
+        {view.finished || finishedBreak ? null : (
           <ControlButton
             icon={view.paused ? "play" : "pause"}
             label={view.paused ? "Devam et" : "Duraklat"}
@@ -88,14 +119,44 @@ export function FocusSession({
             onPress={() => (view.paused ? onResume() : onPause(block))}
           />
         )}
-        <ControlButton
-          icon={view.finished ? "checkmark" : "stop"}
-          label={view.finished ? "Tamamla" : "Bitir"}
-          variant="solid"
-          onPress={() => onFinish(block, focusedMinutes(view))}
-        />
+        {finishedBreak && onContinue ? (
+          <ControlButton
+            icon="play"
+            label="Odaklanmaya devam et"
+            variant="solid"
+            onPress={() => onContinue(block, view.mode!, view.focusedSeconds ?? 0)}
+          />
+        ) : session && view.phase === "focus" && view.mode === "flowtime" && onStartBreak ? (
+          <ControlButton icon="cafe-outline" label="Mola ver" variant="ghost" onPress={() => onStartBreak(block)} />
+        ) : null}
+        {!finishedBreak ? (
+          <ControlButton
+            icon={view.finished ? "checkmark" : "stop"}
+            label={view.finished ? "Tamamla" : "Bitir"}
+            variant="solid"
+            onPress={() => onFinish(block, focusedMinutes(view))}
+          />
+        ) : null}
       </View>
-      {view.finished && (onExtend || onMoveToTomorrow) ? (
+      {finishedBreak ? (
+        <View style={styles.controls}>
+          {onChooseMode ? (
+            <ControlButton
+              icon="options-outline"
+              label="Mod seç"
+              variant="ghost"
+              onPress={() => onChooseMode(block, view.focusedSeconds ?? 0)}
+            />
+          ) : null}
+          <ControlButton
+            icon="checkmark"
+            label="Planı tamamla"
+            variant="ghost"
+            onPress={() => onFinish(block, focusedMinutes(view))}
+          />
+        </View>
+      ) : null}
+      {finishedBreak && (onExtend || onMoveToTomorrow) ? (
         <View style={styles.controls}>
           {onExtend ? (
             <ControlButton
@@ -117,12 +178,42 @@ export function FocusSession({
           ) : null}
         </View>
       ) : null}
+      {view.finished && !session && (onExtend || onMoveToTomorrow) ? (
+        <View style={styles.controls}>
+          {onExtend ? (
+            <ControlButton
+              icon="add"
+              label="+15 dk"
+              accessibilityLabel={`${block.title} planını 15 dakika uzat`}
+              variant="ghost"
+              onPress={() => onExtend(block)}
+            />
+          ) : null}
+          {onMoveToTomorrow ? (
+            <ControlButton
+              icon="arrow-forward"
+              label="Yarına taşı"
+              accessibilityLabel={`${block.title} planını yarına taşı`}
+              variant="ghost"
+              onPress={() => onMoveToTomorrow(block)}
+            />
+          ) : null}
+        </View>
+      ) : null}
+      {!session && onChooseMode ? (
+        <ControlButton
+          icon="options-outline"
+          label="Odak yöntemi seç"
+          variant="ghost"
+          onPress={() => onChooseMode(block, view.focusedSeconds ?? view.elapsedSeconds)}
+        />
+      ) : null}
     </View>
   );
 }
 
 type ControlButtonProps = {
-  icon: "play" | "pause" | "stop" | "checkmark" | "add" | "arrow-forward";
+  icon: keyof typeof Ionicons.glyphMap;
   label: string;
   /** Görünen etiket kısaysa ekran okuyucuya giden açık ad. */
   accessibilityLabel?: string;
@@ -148,6 +239,13 @@ function ControlButton({ icon, label, accessibilityLabel, variant, onPress }: Co
     </Pressable>
   );
 }
+
+const modeLabels: Record<FocusMode, string> = {
+  pomodoro25: "25/5",
+  pomodoro50: "50/10",
+  flowtime: "Akışına göre",
+  free: "Serbest",
+};
 
 const styles = themedStyles(() => ({
   card: {

@@ -125,12 +125,54 @@ type ScheduleInput = {
   weeklyReviewDate: Date | null;
 };
 
+export type FocusStageNotification = {
+  id: "focus:stage" | "focus:break";
+  title: string;
+  body: string;
+  date: Date;
+};
+
+const FOCUS_NOTIFICATION_IDS = ["focus:stage", "focus:break"] as const;
+
+/** Odak aşamalarını plan hatırlatmalarından bağımsız zamanlar; mevcut hatırlatma kuyruğunu temizlemez. */
+export async function scheduleFocusStageNotifications(items: readonly FocusStageNotification[]): Promise<void> {
+  const run = queue.then(async () => {
+    if (!Notifications) return;
+    await ensureChannels(Notifications);
+    const permissions = await Notifications.getPermissionsAsync();
+    for (const id of FOCUS_NOTIFICATION_IDS) {
+      await Notifications.cancelScheduledNotificationAsync(id);
+    }
+    if (!permissions.granted) return;
+    for (const item of items) {
+      if (item.date.getTime() <= Date.now()) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier: item.id,
+        content: { title: item.title, body: item.body, data: { url: "/" } satisfies ReminderData },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: item.date,
+          channelId: PLAN_CHANNEL,
+        },
+      });
+    }
+  });
+  queue = run.catch(() => undefined);
+  await run;
+}
+
 /** Bekleyen tüm bildirimleri kaldırıp verilenleri yeniden kurar. Daha yeni bir iş araya girdiyse `false` döner. */
 export function scheduleReminders({ plans, eveningMinute, weeklyReviewDate }: ScheduleInput): Promise<boolean> {
   return enqueue(async isCurrent => {
     if (!Notifications || !isCurrent()) return false;
     await ensureChannels(Notifications);
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    // Plan refreshes replace plan/evening reminders while preserving independently scheduled focus stages.
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    for (const notification of scheduled) {
+      if (!isCurrent()) return false;
+      if ((FOCUS_NOTIFICATION_IDS as readonly string[]).includes(notification.identifier)) continue;
+      await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+    }
     for (const reminder of plans) {
       if (!isCurrent()) return false;
       // Kuyrukta beklerken geçmişe düşen hatırlatma kurulmaz.

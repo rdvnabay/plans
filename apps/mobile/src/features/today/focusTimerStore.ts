@@ -1,6 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
-import { normalizeFocusTimer, pauseFocusTimer, resumeFocusTimer, type FocusTimerState } from "@personalhub/shared";
+import {
+  normalizeFocusTimer,
+  pauseFocusTimer,
+  resumeFocusTimer,
+  startFocusBreak,
+  startFocusSession,
+  type FocusMode,
+  type FocusTimerState,
+} from "@personalhub/shared";
+import { scheduleFocusStageNotifications, type FocusStageNotification } from "@/features/notifications/notifications";
 
 /**
  * Süren planın odak sayacı (duraklat / devam et). Yalnızca bu cihazda tutulur, sunucuya gönderilmez;
@@ -12,6 +21,43 @@ const storageKey = "personalhub.mobile.focusTimer";
 let state: FocusTimerState | null = null;
 let loaded: Promise<void> | null = null;
 const listeners = new Set<() => void>();
+let notificationQueue: Promise<void> = Promise.resolve();
+
+function focusStageNotifications(next: FocusTimerState | null): FocusStageNotification[] {
+  const session = next?.session;
+  if (!next || !session || next.pausedAt !== null) return [];
+  const notifications: FocusStageNotification[] = [];
+  if (session.phase === "break") {
+    if (session.durationSeconds !== null) {
+      notifications.push({
+        id: "focus:break",
+        title: "Mola tamamlandı",
+        body: "Hazır olduğunda odağa devam edebilirsin.",
+        date: new Date(session.startedAt + session.durationSeconds * 1000 + next.pausedMs),
+      });
+    }
+    return notifications;
+  }
+  if (session.durationSeconds !== null) {
+    notifications.push({
+      id: "focus:stage",
+      title: "Odak tamamlandı",
+      body: "Mola zamanı.",
+      date: new Date(session.startedAt + session.durationSeconds * 1000 + next.pausedMs),
+    });
+    if (session.breakDurationSeconds > 0) {
+      notifications.push({
+        id: "focus:break",
+        title: "Mola tamamlandı",
+        body: "Hazır olduğunda odağa devam edebilirsin.",
+        date: new Date(
+          session.startedAt + (session.durationSeconds + session.breakDurationSeconds) * 1000 + next.pausedMs
+        ),
+      });
+    }
+  }
+  return notifications;
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -28,6 +74,13 @@ function set(next: FocusTimerState | null) {
       // Cihaza yazılamazsa sayaç bu açılış boyunca bellekte çalışmaya devam eder.
     }
   );
+  const notifications = focusStageNotifications(next);
+  notificationQueue = notificationQueue
+    .catch(() => undefined)
+    .then(() => scheduleFocusStageNotifications(notifications))
+    .catch(() => {
+      // Bildirim kurulamazsa cihaz içi sayaç çalışmayı sürdürür.
+    });
 }
 
 function ensureLoaded(): Promise<void> {
@@ -50,6 +103,13 @@ export const focusTimerActions = {
   },
   /** Plan bitirildiğinde ya da çıkışta sayaç durumu silinir. */
   clear: () => set(null),
+  startSession: (dateKey: string, blockId: string, mode: FocusMode, focusedSeconds = 0) =>
+    set(startFocusSession(dateKey, blockId, mode, Date.now(), focusedSeconds)),
+  startBreak: (userSelectedBreakSeconds?: number) => {
+    if (!state) return;
+    const next = startFocusBreak(state, Date.now(), userSelectedBreakSeconds);
+    if (next) set(next);
+  },
   /** "Geri al" ile önceki sayaç durumunu geri yazar. */
   restore: (previous: FocusTimerState | null) => set(previous),
 };
