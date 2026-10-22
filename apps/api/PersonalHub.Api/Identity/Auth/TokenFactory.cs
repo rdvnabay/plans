@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Api.Identity.Auth;
@@ -9,8 +10,10 @@ public sealed class TokenFactory(
     RefreshTokenService refreshTokens,
     UserManager<PersonalHubUser> users,
     RoleManager<IdentityRole<Guid>> roles,
-    AuthOptions options)
+    IOptions<AuthOptions> options)
 {
+    private readonly AuthOptions _authOptions = options.Value;
+
     public async Task<TokenResponse> CreateAsync(PersonalHubUser user, CancellationToken cancellationToken)
     {
         await GrantConfiguredRolesAsync(user);
@@ -33,7 +36,7 @@ public sealed class TokenFactory(
     private async Task GrantConfiguredRolesAsync(PersonalHubUser user)
     {
         if (!user.EmailConfirmed || user.Email is null) return;
-        if (!options.AdministratorEmails.Contains(user.Email, StringComparer.OrdinalIgnoreCase)) return;
+        if (!_authOptions.AdministratorEmails.Contains(user.Email, StringComparer.OrdinalIgnoreCase)) return;
         if (await users.IsInRoleAsync(user, AuthEndpoints.AdministratorRole)) return;
 
         if (!await roles.RoleExistsAsync(AuthEndpoints.AdministratorRole))

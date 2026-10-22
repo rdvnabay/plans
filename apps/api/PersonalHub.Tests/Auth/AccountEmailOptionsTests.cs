@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace PersonalHub.Tests.Auth;
 
@@ -10,7 +11,7 @@ public sealed class AccountEmailOptionsTests
         using var factory = new AuthApiFactory().WithWebHostBuilder(builder =>
             builder.UseSetting("Auth:Email:FromAddress", "not-an-address"));
 
-        var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+        var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
         Assert.Contains("Auth:Email:FromAddress", error.Message, StringComparison.Ordinal);
     }
 
@@ -24,7 +25,7 @@ public sealed class AccountEmailOptionsTests
             builder.UseSetting("Auth:Email:Smtp:Port", "70000");
         });
 
-        var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+        var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
         Assert.Contains("Auth:Email:Smtp:Port", error.Message, StringComparison.Ordinal);
     }
 }

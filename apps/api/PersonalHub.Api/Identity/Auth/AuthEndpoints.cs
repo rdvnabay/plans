@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using PersonalHub.Api.Identity.Auth.Email;
 using PersonalHub.Infrastructure.Data.Identity;
@@ -30,10 +31,10 @@ public static class AuthEndpoints
     {
         var group = app.MapGroup("/api/v1/auth").WithTags("Auth");
 
-        group.MapGet("/options", (IHostEnvironment environment, AuthOptions options) => Results.Ok(new
+        group.MapGet("/options", (IHostEnvironment environment, IOptions<AuthOptions> options) => Results.Ok(new
         {
             guestEnabled = environment.IsDevelopment(),
-            googleEnabled = options.Google.Enabled,
+            googleEnabled = options.Value.Google.Enabled,
             passwordEnabled = true,
         })).AllowAnonymous();
 
@@ -94,11 +95,11 @@ public static class AuthEndpoints
         IGoogleIdTokenValidator validator,
         UserManager<PersonalHubUser> users,
         RefreshTokenService refreshTokens,
-        AuthOptions options,
+        IOptions<AuthOptions> options,
         TokenFactory tokens,
         CancellationToken cancellationToken)
     {
-        if (!options.Google.Enabled)
+        if (!options.Value.Google.Enabled)
             return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Google ile giriş kapalı.");
 
         var identity = await validator.ValidateAsync(request.IdToken, cancellationToken);

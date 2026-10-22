@@ -1,19 +1,21 @@
 using System.Security.Claims;
 using System.Text;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace PersonalHub.Api.Identity.Auth;
 
 /// <summary>Issues short-lived, signed JWT access tokens. Tokens carry only the user id and roles (no e-mail/PII).</summary>
-public sealed class AccessTokenIssuer(JwtOptions options, TimeProvider timeProvider)
+public sealed class AccessTokenIssuer(IOptions<AuthOptions> options, TimeProvider timeProvider)
 {
     private const string RoleClaim = "role";
 
+    private readonly JwtOptions _jwt = options.Value.Jwt;
     private readonly JsonWebTokenHandler handler = new();
-    private readonly SigningCredentials credentials = new(CreateKey(options), SecurityAlgorithms.HmacSha256);
+    private readonly SigningCredentials credentials = new(CreateKey(options.Value.Jwt), SecurityAlgorithms.HmacSha256);
 
-    public TimeSpan Lifetime { get; } = TimeSpan.FromMinutes(options.AccessTokenMinutes);
+    public TimeSpan Lifetime { get; } = TimeSpan.FromMinutes(options.Value.Jwt.AccessTokenMinutes);
 
     public string Issue(Guid userId, IEnumerable<string> roles)
     {
@@ -27,8 +29,8 @@ public sealed class AccessTokenIssuer(JwtOptions options, TimeProvider timeProvi
 
         return handler.CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = options.Issuer,
-            Audience = options.Audience,
+            Issuer = _jwt.Issuer,
+            Audience = _jwt.Audience,
             Subject = new ClaimsIdentity(claims),
             IssuedAt = now.UtcDateTime,
             NotBefore = now.UtcDateTime,

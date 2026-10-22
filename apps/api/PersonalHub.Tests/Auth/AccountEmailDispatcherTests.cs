@@ -1,7 +1,9 @@
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using MimeKit;
+using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Identity.Auth.Email;
 
 namespace PersonalHub.Tests.Auth;
@@ -51,7 +53,7 @@ public sealed class AccountEmailDispatcherTests
     {
         var time = new FakeTimeProvider();
         var dispatcher = new AccountEmailDispatcher(
-            new AccountEmailQueue(), transport, new AccountEmailOptions(), time, NullLogger<AccountEmailDispatcher>.Instance);
+            new AccountEmailQueue(), transport, Options.Create(new AuthOptions()), time, NullLogger<AccountEmailDispatcher>.Instance);
 
         var delivery = dispatcher.DeliverAsync(Email, CancellationToken.None);
         for (var step = 0; step < 50 && !delivery.IsCompleted; step++)

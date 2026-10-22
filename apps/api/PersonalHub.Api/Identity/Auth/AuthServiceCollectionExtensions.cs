@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using PersonalHub.Api.Identity.Auth.Email;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
@@ -14,24 +15,21 @@ public static class AuthServiceCollectionExtensions
 {
     public static IServiceCollection AddPersonalHubAuth(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        var options = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
-        if (!JwtOptions.IsValidKey(options.Jwt.SigningKey))
-        {
-            if (!environment.IsDevelopment())
-                throw new InvalidOperationException("Auth:Jwt:SigningKey must be at least 32 bytes outside Development (use an environment variable or secret store).");
+        // Root-level data annotations are validated here; the nested Jwt/RefreshTokens/Email rules live in
+        // AuthOptionsValidator because annotations do not reach nested options. ValidateOnStart runs both
+        // before the host serves a request (CFG-01).
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .Configure<IHostEnvironment>((options, hostEnvironment) =>
+            {
+                // Development convenience: a per-process random key. Access tokens die on restart; clients refresh.
+                if (hostEnvironment.IsDevelopment() && !JwtOptions.IsValidKey(options.Jwt.SigningKey))
+                    options.Jwt.SigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+            })
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<AuthOptions>, AuthOptionsValidator>();
 
-            // Development convenience: a per-process random key. Access tokens die on restart; clients refresh.
-            options.Jwt.SigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-        }
-        if (options.Jwt.AccessTokenMinutes is < 1 or > 60)
-            throw new InvalidOperationException("Auth:Jwt:AccessTokenMinutes must be between 1 and 60.");
-        if (options.RefreshTokens.SlidingDays < 1 || options.RefreshTokens.AbsoluteDays < options.RefreshTokens.SlidingDays)
-            throw new InvalidOperationException("Auth:RefreshTokens lifetimes are invalid.");
-
-        services.AddSingleton(options);
-        services.AddSingleton(options.Jwt);
-        services.AddSingleton(options.RefreshTokens);
-        services.AddSingleton(options.Google);
         services.AddSingleton<AccessTokenIssuer>();
         services.AddSingleton<IGoogleIdTokenValidator, GoogleIdTokenValidator>();
         services.AddScoped<RefreshTokenService>();
@@ -60,38 +58,29 @@ public static class AuthServiceCollectionExtensions
             .AddDefaultTokenProviders()
             .AddErrorDescriber<TurkishIdentityErrorDescriber>();
 
-        if (!AccountEmailOptions.IsValidFromAddress(options.Email.FromAddress))
-            throw new InvalidOperationException("Auth:Email:FromAddress must be a valid e-mail address.");
-        services.AddSingleton(options.Email);
+        // The transport is chosen from the validated options, so a misconfigured SMTP relay is rejected at
+        // startup by AuthOptionsValidator instead of failing on the first e-mail.
+        services.AddSingleton<IEmailTransport>(provider =>
+        {
+            var email = provider.GetRequiredService<IOptions<AuthOptions>>().Value.Email;
+            return email.ResolveMode(environment.IsDevelopment()) switch
+            {
+                EmailDeliveryMode.Smtp => new SmtpEmailTransport(email.Smtp),
+                EmailDeliveryMode.Pickup => new PickupDirectoryEmailTransport(email.PickupDirectory ?? Path.Combine(Path.GetTempPath(), "personalhub-mail")),
+                _ => (IEmailTransport)new DisabledEmailTransport(provider.GetRequiredService<ILogger<DisabledEmailTransport>>()),
+            };
+        });
         services.AddSingleton<AccountEmailQueue>();
         services.AddHostedService<AccountEmailDispatcher>();
-        var mode = options.Email.Mode
-            ?? (environment.IsDevelopment() ? EmailDeliveryMode.Pickup
-                : string.IsNullOrWhiteSpace(options.Email.Smtp.Host) ? EmailDeliveryMode.Disabled : EmailDeliveryMode.Smtp);
-        switch (mode)
-        {
-            case EmailDeliveryMode.Smtp:
-                if (string.IsNullOrWhiteSpace(options.Email.Smtp.Host))
-                    throw new InvalidOperationException("Auth:Email:Smtp:Host is required when Auth:Email:Mode is Smtp.");
-                if (!options.Email.Smtp.IsValidPort)
-                    throw new InvalidOperationException("Auth:Email:Smtp:Port must be between 1 and 65535.");
-                services.AddSingleton<IEmailTransport>(new SmtpEmailTransport(options.Email.Smtp));
-                break;
-            case EmailDeliveryMode.Pickup:
-                var directory = options.Email.PickupDirectory ?? Path.Combine(Path.GetTempPath(), "personalhub-mail");
-                services.AddSingleton<IEmailTransport>(new PickupDirectoryEmailTransport(directory));
-                break;
-            default:
-                services.AddSingleton<IEmailTransport, DisabledEmailTransport>();
-                break;
-        }
 
         var authentication = services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(jwt =>
+            .AddJwtBearer();
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<AuthOptions>>((jwt, auth) =>
             {
                 jwt.MapInboundClaims = false;
-                jwt.TokenValidationParameters = AccessTokenIssuer.CreateValidationParameters(options.Jwt);
+                jwt.TokenValidationParameters = AccessTokenIssuer.CreateValidationParameters(auth.Value.Jwt);
             });
         if (environment.IsDevelopment())
         {
@@ -111,11 +100,15 @@ public static class AuthServiceCollectionExtensions
         services.AddRateLimiter(limiter =>
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            // Password guessing / account creation / Google exchange: tight per-IP budget (lockout covers per-account).
-            limiter.AddPolicy(AuthEndpoints.CredentialsRateLimit, context => PerIp(context, permits: options.CredentialsPermitLimit, window: TimeSpan.FromMinutes(10)));
-            // Refresh/logout are cheap and frequent (every 15 minutes per device) but still bounded.
-            limiter.AddPolicy(AuthEndpoints.TokenRateLimit, context => PerIp(context, permits: options.TokenPermitLimit, window: TimeSpan.FromMinutes(10)));
         });
+        services.AddOptions<RateLimiterOptions>()
+            .Configure<IOptions<AuthOptions>>((limiter, auth) =>
+            {
+                // Password guessing / account creation / Google exchange: tight per-IP budget (lockout covers per-account).
+                limiter.AddPolicy(AuthEndpoints.CredentialsRateLimit, context => PerIp(context, permits: auth.Value.CredentialsPermitLimit, window: TimeSpan.FromMinutes(10)));
+                // Refresh/logout are cheap and frequent (every 15 minutes per device) but still bounded.
+                limiter.AddPolicy(AuthEndpoints.TokenRateLimit, context => PerIp(context, permits: auth.Value.TokenPermitLimit, window: TimeSpan.FromMinutes(10)));
+            });
 
         return services;
     }

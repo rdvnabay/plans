@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
@@ -28,9 +29,11 @@ public sealed record RefreshRotationResult(RefreshRotationStatus Status, Guid Us
 public sealed class RefreshTokenService(
     PersonalHubDbContext db,
     ITransactionRunner transactionRunner,
-    RefreshTokenOptions options,
+    IOptions<AuthOptions> options,
     TimeProvider timeProvider)
 {
+    private readonly RefreshTokenOptions _lifetimes = options.Value.RefreshTokens;
+
     public async Task<IssuedRefreshToken> IssueAsync(Guid userId, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
@@ -39,7 +42,7 @@ public sealed class RefreshTokenService(
             .Where(token => token.UserId == userId && token.FamilyExpiresAt < now)
             .ExecuteDeleteAsync(cancellationToken);
 
-        return await AddAsync(userId, Guid.NewGuid(), now.AddDays(options.AbsoluteDays), now, cancellationToken);
+        return await AddAsync(userId, Guid.NewGuid(), now.AddDays(_lifetimes.AbsoluteDays), now, cancellationToken);
     }
 
     public async Task<RefreshRotationResult> RotateAsync(string? rawToken, CancellationToken cancellationToken)
@@ -113,7 +116,7 @@ public sealed class RefreshTokenService(
     private async Task<IssuedRefreshToken> AddAsync(Guid userId, Guid familyId, DateTimeOffset familyExpiresAt, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var raw = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        var expiresAt = now.AddDays(options.SlidingDays);
+        var expiresAt = now.AddDays(_lifetimes.SlidingDays);
         if (expiresAt > familyExpiresAt) expiresAt = familyExpiresAt;
 
         db.RefreshTokens.Add(new RefreshToken
