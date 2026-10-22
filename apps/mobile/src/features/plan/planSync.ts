@@ -20,7 +20,7 @@ import {
   type DailyTimelineDayDto,
   type PlanContentPayload,
 } from "@/api/client";
-import { moduleCatalog } from "@/features/modules/moduleCatalog";
+import { moduleCatalog } from "@/features/modules";
 
 /**
  * Plan deposunun sunucu eşitlemesi. Cihazdaki depo arayüzün kaynağıdır (çevrimdışı da çalışır);

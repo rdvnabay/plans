@@ -5,7 +5,7 @@ import { createEmptyDayPlan, type PlanBlock } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
-import { moduleCatalog } from "@/features/modules/moduleCatalog";
+import { moduleCatalog } from "@/features/modules";
 import { FALLBACK_START, PlanForm } from "@/features/plan/PlanForm";
 import { planActions, recurringActions, useDayPlan, useRecurringPlan } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";

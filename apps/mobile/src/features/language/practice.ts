@@ -1,6 +1,6 @@
 import type { Ionicons } from "@expo/vector-icons";
 import { addDaysToKey, fromDateKey, type StudySession } from "@personalhub/shared";
-import { dayKeyOf } from "@/features/modules/shared";
+import { dayKeyOf } from "@/features/modules";
 
 /** Dört temel dil becerisi; değerler API'nin kabul ettiği etkinlik türleridir. */
 export type Skill = "reading" | "writing" | "listening" | "speaking";

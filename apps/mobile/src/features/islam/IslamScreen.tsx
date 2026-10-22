@@ -24,7 +24,7 @@ import {
 import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/features/islam/prayerStats";
 import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
-import { formatDayTitle } from "@/features/modules/shared";
+import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [

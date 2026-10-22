@@ -28,7 +28,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimeStepper } from "@/components/ui/TimeStepper";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
-import { ReminderPrompt } from "@/features/notifications/ReminderPrompt";
+import { ReminderPrompt } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { BlockRow } from "@/features/plan/BlockRow";
 import { PlanLoadAdvice } from "@/features/plan/PlanLoadAdvice";

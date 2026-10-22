@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
 import type { DayRituals } from "@personalhub/shared";
-import { clockOfIso, moodLabel } from "@/features/today/dayRituals";
+import { clockOfIso, moodLabel } from "@/features/today";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /** Günlük'te seçili günün ritüel özeti: gerçek uyanış/yatış, ruh hali ve gün sonu notu. */

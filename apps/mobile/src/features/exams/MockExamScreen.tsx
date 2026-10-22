@@ -35,7 +35,7 @@ import {
   type MockDraft,
   type MockRowDraft,
 } from "@/features/exams/mockDraft";
-import { formatLogDate } from "@/features/modules/shared";
+import { formatLogDate } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const scopes = [

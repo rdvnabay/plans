@@ -1,6 +1,6 @@
 import { addDaysToKey, extendedBlockEnd, type FocusTimerState, type PlanBlock } from "@personalhub/shared";
 import type { UndoToastState } from "@/components/ui/UndoToast";
-import { planActions } from "@/features/plan/planStore";
+import { planActions } from "@/features/plan";
 import { focusTimerActions } from "@/features/today/focusTimerStore";
 
 const EXTEND_MINUTES = 15;

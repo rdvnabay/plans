@@ -18,8 +18,8 @@ import { PropertyPill } from "@/components/ui/PropertyPill";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { calculateNet, formatNet, useCreateExamSession } from "@/features/exams/api";
-import { formatLogDate } from "@/features/modules/shared";
-import type { PlanPrefill } from "@/features/plan/planKinds";
+import { formatLogDate } from "@/features/modules";
+import type { PlanPrefill } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const DURATION_STEP = 5;

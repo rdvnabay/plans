@@ -14,8 +14,8 @@ import { Chip } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import { TimeStepper } from "@/components/ui/TimeStepper";
-import { metaFor } from "@/features/activity/ActivityRow";
-import { planActions, useDayPlan } from "@/features/plan/planStore";
+import { metaFor } from "@/features/activity";
+import { planActions, useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 import { MOODS, roundedNow, unfinishedPlans } from "./dayRituals";
 

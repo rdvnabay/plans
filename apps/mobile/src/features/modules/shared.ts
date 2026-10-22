@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { addDaysToKey, fromDateKey, toDateKey } from "@personalhub/shared";
-import { dashboardQueryKey } from "@/features/dashboard/useDashboardSummary";
+import { dashboardQueryKey } from "@/features/dashboard";
 
 /** Alan ekranlarındaki ortak bölümler. */
 export type ModuleSection = "log" | "history" | "stats";

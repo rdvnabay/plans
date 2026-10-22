@@ -3,16 +3,14 @@ import { Text, View } from "react-native";
 import { buildDayFeed, type ExamKind, type PlanBlock } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
-import { useExamCurriculum, useExamSessions } from "@/features/exams/api";
-import { TopicLogForm, type LogCarryOver, type TopicTarget } from "@/features/exams/TopicLogForm";
-import { TopicPicker } from "@/features/exams/TopicPicker";
-import { PracticeLogForm } from "@/features/language/PracticeLogForm";
-import { useLibrarySummary } from "@/features/library/api";
-import { ProgressForm } from "@/features/library/ProgressForm";
-import { useDayActivities } from "@/features/activity/api";
+import { useExamCurriculum, useExamSessions, TopicPicker } from "@/features/exams";
+import { TopicLogForm, type LogCarryOver, type TopicTarget } from "@/features/exams";
+import { PracticeLogForm } from "@/features/language";
+import { useLibrarySummary, ProgressForm } from "@/features/library";
+import { useDayActivities } from "@/features/activity";
 import { planActions } from "@/features/plan/planStore";
 import { prefillFor, type PlanPrefill } from "@/features/plan/planKinds";
-import { SportLogForm } from "@/features/sports/SportLogForm";
+import { SportLogForm } from "@/features/sports";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /** `minutes`: odak sayacında geçen süre; verilirse form planın süresi yerine bununla dolar. */

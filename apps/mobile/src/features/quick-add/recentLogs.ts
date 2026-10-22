@@ -1,8 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isExamKind, type ExamKind } from "@personalhub/shared";
-import type { TopicTarget } from "@/features/exams/TopicLogForm";
-import type { QuickTemplate } from "@/features/sports/sportsStats";
+import type { TopicTarget } from "@/features/exams";
+import type { QuickTemplate } from "@/features/sports";
 
 /** "Yaptım" ile girilen bir kaydı tek dokunuşla tekrar açmak için gereken bilgiler (yalnızca bu cihazda tutulur). */
 export type RecentLog =

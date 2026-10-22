@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { DayActivity } from "@personalhub/shared";
 import { adjustActivity, deleteActivity, moduleKeysOf, type ActivityChange } from "@/features/activity/activityRecords";
 import { pendingRemovals } from "@/features/activity/pendingRemovals";
-import { useRefreshAfterSave } from "@/features/modules/shared";
+import { useRefreshAfterSave } from "@/features/modules";
 
 /**
  * Akıştaki kaydı düzeltme ve silme. Silme "Geri al" süresi boyunca bekletilir: kayıt hemen listeden

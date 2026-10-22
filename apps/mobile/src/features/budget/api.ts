@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BudgetEntryPayload } from "@personalhub/api-client";
 import { mobileApi } from "@/api/client";
-import { monthRange, useRefreshAfterSave } from "@/features/modules/shared";
+import { monthRange, useRefreshAfterSave } from "@/features/modules";
 
 export const budgetKeys = {
   all: ["budget"] as const,

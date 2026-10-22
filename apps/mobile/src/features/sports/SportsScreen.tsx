@@ -16,7 +16,7 @@ import { QueryState } from "@/components/ui/QueryState";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
-import { statsPeriods, type StatsPeriod } from "@/features/modules/shared";
+import { statsPeriods, type StatsPeriod } from "@/features/modules";
 import {
   useDeleteSportSession,
   useSportsAnalytics,

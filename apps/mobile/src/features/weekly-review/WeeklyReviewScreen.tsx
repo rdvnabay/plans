@@ -5,11 +5,8 @@ import { addDaysToKey, getWeekDateKeys, toDateKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import {
-  useNotificationPreferences,
-  useUpdateNotificationPreferences,
-} from "@/features/notifications/notificationPreferences";
-import { ensureDayPlanLoaded, useDayPlans } from "@/features/plan/planStore";
+import { useNotificationPreferences, useUpdateNotificationPreferences } from "@/features/notifications";
+import { ensureDayPlanLoaded, useDayPlans } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 import { GoalsStep } from "./GoalsStep";
 import { NextWeekStep } from "./NextWeekStep";

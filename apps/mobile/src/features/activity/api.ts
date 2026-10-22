@@ -10,8 +10,8 @@ import {
 } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
 import { usePendingRemovals, withoutPendingRemovals } from "@/features/activity/pendingRemovals";
-import { activityQueryKey, dayKeyOf } from "@/features/modules/shared";
-import { DISTANCE_BRANCHES, formatKm } from "@/features/sports/sportsStats";
+import { activityQueryKey, dayKeyOf } from "@/features/modules";
+import { DISTANCE_BRANCHES, formatKm } from "@/features/sports";
 
 export const activityKeys = {
   all: activityQueryKey,
