@@ -2,6 +2,7 @@ using PersonalHub.Domain.Entities;
 
 namespace PersonalHub.Application.Modules.RecurringPlans;
 
+/// <summary>Tekrarlayan plan kuralları. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile kaydedilir.</summary>
 public interface IRecurringPlanRepository
 {
     Task<IReadOnlyList<RecurringPlan>> ListAsync(string userId, CancellationToken cancellationToken = default);
@@ -10,8 +11,6 @@ public interface IRecurringPlanRepository
     Task<RecurringPlan?> GetAsync(string userId, Guid id, CancellationToken cancellationToken = default);
     /// <summary>Kimlik herhangi bir kullanıcıda kullanılıyor mu (istemci kimliği çakışması için).</summary>
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
-    /// <summary>Kaydı ekler; değişiklikler <see cref="SaveChangesAsync"/> ile yazılır.</summary>
-    Task AddAsync(RecurringPlan plan, CancellationToken cancellationToken = default);
+    void Add(RecurringPlan plan);
     void Remove(RecurringPlan plan);
-    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

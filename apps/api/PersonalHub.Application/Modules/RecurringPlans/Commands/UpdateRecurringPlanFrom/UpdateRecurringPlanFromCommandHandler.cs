@@ -34,13 +34,9 @@ public sealed class UpdateRecurringPlanFromCommandHandler(
         var next = await ChangeRuleAsync(rule, change, cancellationToken);
         var dayToSave = AdjustChangeDay(change, dayState, next);
 
-        if (dayToSave.Day is not null)
-        {
-            dayToSave.Day.IncrementVersion();
-            if (dayToSave.IsNew) days.Add(dayToSave.Day);
-        }
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        // The day repository also saves rule changes tracked in the same unit of work.
+        if (dayToSave.Day is not null) await days.SaveAsync(dayToSave.Day, dayToSave.IsNew, cancellationToken);
+        else await unitOfWork.SaveChangesAsync(cancellationToken);
         return await results.BuildAsync(userId, next, date, cancellationToken);
     }
 
@@ -73,7 +69,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler(
 
         rule.SetEndDate(date.AddDays(-1), now);
         var next = RecurringPlan.Create(change.UserId, change.Content, request.Weekdays, date, request.EndDate, now, request.NewPlanId);
-        await recurringPlans.AddAsync(next, cancellationToken);
+        recurringPlans.Add(next);
         return next;
     }
 
