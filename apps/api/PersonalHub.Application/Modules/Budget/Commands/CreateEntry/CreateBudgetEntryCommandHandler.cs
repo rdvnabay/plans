@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Budget.Abstractions;
 using PersonalHub.Application.Modules.Budget.Contracts;
 using PersonalHub.Domain.Budget;
@@ -6,6 +7,7 @@ namespace PersonalHub.Application.Modules.Budget.Commands.CreateEntry;
 
 public sealed class CreateBudgetEntryCommandHandler(
     IBudgetRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task<BudgetEntryDto> HandleAsync(
@@ -24,7 +26,8 @@ public sealed class CreateBudgetEntryCommandHandler(
             request.MemberName,
             timeProvider.GetUtcNow().UtcDateTime);
 
-        await repository.AddAsync(entry, cancellationToken);
+        repository.Add(entry);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return ToDto(entry);
     }
 

@@ -18,18 +18,7 @@ public sealed class SqlBudgetRepository(PersonalHubDbContext context) : IBudgetR
     public Task<BudgetEntry?> GetOwnedAsync(Guid entryId, string userId, CancellationToken cancellationToken = default) =>
         context.BudgetEntries.FirstOrDefaultAsync(entry => entry.Id == entryId && entry.UserId == userId, cancellationToken);
 
-    public async Task AddAsync(BudgetEntry entry, CancellationToken cancellationToken = default)
-    {
-        await context.BudgetEntries.AddAsync(entry, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
-    }
+    public void Add(BudgetEntry entry) => context.BudgetEntries.Add(entry);
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        context.SaveChangesAsync(cancellationToken);
-
-    public async Task DeleteAsync(BudgetEntry entry, CancellationToken cancellationToken = default)
-    {
-        context.BudgetEntries.Remove(entry);
-        await context.SaveChangesAsync(cancellationToken);
-    }
+    public void Remove(BudgetEntry entry) => context.BudgetEntries.Remove(entry);
 }
