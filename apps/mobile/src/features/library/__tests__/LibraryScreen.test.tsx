@@ -54,6 +54,7 @@ jest.mock("@/api/client", () => ({
         totalPagesRead: 40,
         totalMinutesRead: 0,
         books: [mockBook],
+        deletedBookSessions: [],
       },
     })),
   },
