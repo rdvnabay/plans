@@ -10,6 +10,7 @@ import { QueryState } from "@/components/ui/QueryState";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
+import { EditBookForm } from "@/features/library/EditBookForm";
 import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
 import { BOOK_ROW_HEIGHT, BookRow } from "@/features/library/BookRow";
 import {
@@ -39,6 +40,7 @@ export function AllBooksScreen() {
   const [filter, setFilter] = useState<BookFilter>(initialFilter);
   const [sort, setSort] = useState<BookSort>("recent");
   const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
+  const [editBook, setEditBook] = useState<BookDetailDto | null>(null);
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
@@ -56,6 +58,36 @@ export function AllBooksScreen() {
       changeStatus.mutate(
         { book, status: BOOK_STATUS.reading },
         { onSuccess: () => setToast({ id: `start-${book.id}`, message: `“${book.title}” okunuyor; iyi okumalar.` }) }
+      ),
+    [changeStatus]
+  );
+  const finish = useCallback(
+    (book: BookDetailDto) =>
+      changeStatus.mutate(
+        { book, status: BOOK_STATUS.done },
+        {
+          onSuccess: () =>
+            setToast({
+              id: `finish-${book.id}`,
+              message: `“${book.title}” tamamlandı olarak işaretlendi.`,
+              onUndo: () => changeStatus.mutate({ book, status: book.status, currentPage: book.currentPage }),
+            }),
+        }
+      ),
+    [changeStatus]
+  );
+  const abandon = useCallback(
+    (book: BookDetailDto) =>
+      changeStatus.mutate(
+        { book, status: BOOK_STATUS.paused },
+        {
+          onSuccess: () =>
+            setToast({
+              id: `abandon-${book.id}`,
+              message: `“${book.title}” ara verildi; istediğinde devam edebilirsin.`,
+              onUndo: () => changeStatus.mutate({ book, status: book.status }),
+            }),
+        }
       ),
     [changeStatus]
   );
@@ -147,6 +179,9 @@ export function AllBooksScreen() {
                   book={item}
                   onStart={start}
                   onUpdate={setProgressBook}
+                  onEdit={setEditBook}
+                  onFinish={finish}
+                  onAbandon={abandon}
                   busy={changeStatus.isPending}
                   showStatus={filter === "all"}
                 />
@@ -188,6 +223,18 @@ export function AllBooksScreen() {
             onSaved={book => {
               setAdding(false);
               setToast({ id: `book-${book.id}`, message: `“${book.title}” rafına eklendi.` });
+            }}
+          />
+        ) : null}
+      </Sheet>
+      <Sheet visible={editBook !== null} title="Kitabı düzenle" onClose={() => setEditBook(null)}>
+        {editBook ? (
+          <EditBookForm
+            key={editBook.id}
+            book={editBook}
+            onSaved={book => {
+              setEditBook(null);
+              setToast({ id: `edit-${book.id}`, message: `“${book.title}” bilgileri güncellendi.` });
             }}
           />
         ) : null}

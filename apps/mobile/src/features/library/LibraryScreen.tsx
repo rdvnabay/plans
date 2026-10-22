@@ -15,9 +15,10 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
+import { EditBookForm } from "@/features/library/EditBookForm";
 import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
-import { BookRow } from "@/features/library/BookRow";
+import { BookActionsButton, BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
 import { DeletedBookSessionsSection } from "@/features/library/DeletedBookSessionsSection";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
@@ -44,6 +45,7 @@ export function LibraryScreen() {
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
+  const [editBook, setEditBook] = useState<BookDetailDto | null>(null);
   const [adding, setAdding] = useState(false);
 
   return (
@@ -69,7 +71,13 @@ export function LibraryScreen() {
         </View>
         <QueryState query={summary} loadingText="Kitapların yükleniyor…">
           {data => (
-            <Library data={data} onUpdate={setProgressBook} onAdd={() => setAdding(true)} showToast={setToast} />
+            <Library
+              data={data}
+              onUpdate={setProgressBook}
+              onEdit={setEditBook}
+              onAdd={() => setAdding(true)}
+              showToast={setToast}
+            />
           )}
         </QueryState>
       </Screen>
@@ -96,6 +104,18 @@ export function LibraryScreen() {
           />
         ) : null}
       </Sheet>
+      <Sheet visible={editBook !== null} title="Kitabı düzenle" onClose={() => setEditBook(null)}>
+        {editBook ? (
+          <EditBookForm
+            key={editBook.id}
+            book={editBook}
+            onSaved={book => {
+              setEditBook(null);
+              setToast({ id: `edit-${book.id}`, message: `“${book.title}” bilgileri güncellendi.` });
+            }}
+          />
+        ) : null}
+      </Sheet>
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
@@ -104,11 +124,12 @@ export function LibraryScreen() {
 type LibraryProps = {
   data: LibrarySummaryDto;
   onUpdate: (book: BookDetailDto) => void;
+  onEdit: (book: BookDetailDto) => void;
   onAdd: () => void;
   showToast: (toast: NonNullable<UndoToastState>) => void;
 };
 
-function Library({ data, onUpdate, onAdd, showToast }: LibraryProps) {
+function Library({ data, onUpdate, onEdit, onAdd, showToast }: LibraryProps) {
   const todayKey = toDateKey(new Date());
   const [selectedDay, setSelectedDay] = useState(todayKey);
   const preferences = useLibraryPreferences();
@@ -145,7 +166,7 @@ function Library({ data, onUpdate, onAdd, showToast }: LibraryProps) {
         goals={goals}
         onShowToday={() => setSelectedDay(todayKey)}
       />
-      <BooksSection books={data.books} onUpdate={onUpdate} showToast={showToast} />
+      <BooksSection books={data.books} onUpdate={onUpdate} onEdit={onEdit} showToast={showToast} />
       <WeekChart
         books={data.books}
         todayKey={todayKey}
@@ -189,10 +210,12 @@ function sortBooks(books: readonly BookDetailDto[], filter: BookFilter): BookDet
 function BooksSection({
   books,
   onUpdate,
+  onEdit,
   showToast,
 }: {
   books: BookDetailDto[];
   onUpdate: LibraryProps["onUpdate"];
+  onEdit: LibraryProps["onEdit"];
   showToast: LibraryProps["showToast"];
 }) {
   const changeStatus = useChangeBookStatus();
@@ -220,6 +243,30 @@ function BooksSection({
       { book, status: BOOK_STATUS.reading },
       { onSuccess: () => showToast({ id: `start-${book.id}`, message: `“${book.title}” okunuyor; iyi okumalar.` }) }
     );
+  const finish = (book: BookDetailDto) =>
+    changeStatus.mutate(
+      { book, status: BOOK_STATUS.done },
+      {
+        onSuccess: () =>
+          showToast({
+            id: `finish-${book.id}`,
+            message: `“${book.title}” tamamlandı olarak işaretlendi.`,
+            onUndo: () => changeStatus.mutate({ book, status: book.status, currentPage: book.currentPage }),
+          }),
+      }
+    );
+  const abandon = (book: BookDetailDto) =>
+    changeStatus.mutate(
+      { book, status: BOOK_STATUS.paused },
+      {
+        onSuccess: () =>
+          showToast({
+            id: `abandon-${book.id}`,
+            message: `“${book.title}” ara verildi; istediğinde devam edebilirsin.`,
+            onUndo: () => changeStatus.mutate({ book, status: book.status }),
+          }),
+      }
+    );
 
   return (
     <View style={styles.section}>
@@ -240,7 +287,14 @@ function BooksSection({
       {isReading ? (
         <View style={styles.readingList}>
           {visible.map(book => (
-            <ReadingCard key={book.id} book={book} onUpdate={onUpdate} />
+            <ReadingCard
+              key={book.id}
+              book={book}
+              onUpdate={onUpdate}
+              onEdit={onEdit}
+              onFinish={finish}
+              onAbandon={abandon}
+            />
           ))}
         </View>
       ) : (
@@ -251,6 +305,9 @@ function BooksSection({
               book={book}
               onStart={start}
               onUpdate={onUpdate}
+              onEdit={onEdit}
+              onFinish={finish}
+              onAbandon={abandon}
               busy={changeStatus.isPending}
               showStatus={filter === "all"}
             />
@@ -283,44 +340,58 @@ function BooksSection({
   );
 }
 
-function ReadingCard({ book, onUpdate }: { book: BookDetailDto; onUpdate: (book: BookDetailDto) => void }) {
+function ReadingCard({
+  book,
+  onUpdate,
+  onEdit,
+  onFinish,
+  onAbandon,
+}: {
+  book: BookDetailDto;
+  onUpdate: (book: BookDetailDto) => void;
+  onEdit: (book: BookDetailDto) => void;
+  onFinish: (book: BookDetailDto) => void;
+  onAbandon: (book: BookDetailDto) => void;
+}) {
   const estimate = estimateFinish(book);
   const percent = Math.round(book.progressPercentage);
   const left = book.totalPages - book.currentPage;
   const detail = `${book.currentPage}/${book.totalPages} sayfa${estimate ? ` · ~${estimate.daysLeft} günde biter` : ` · ${left} sayfa kaldı`}`;
-  // Kartın tamamı dokunulabilir; sağdaki yer imi yalnız görsel ipucudur.
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
-      accessibilityHint="Kaldığın sayfayı gir"
-      onPress={() => onUpdate(book)}
-      style={({ pressed }) => [styles.reading, pressed && styles.pressed]}
-    >
-      <BookCover title={book.title} size="sm" />
-      <View style={styles.readingCopy}>
-        <Text numberOfLines={2} style={styles.bookTitle}>
-          {book.title}
-        </Text>
-        {book.author ? (
-          <Text numberOfLines={1} style={styles.author}>
-            {book.author}
+    <View style={styles.reading}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
+        accessibilityHint="Kaldığın sayfayı gir"
+        onPress={() => onUpdate(book)}
+        style={({ pressed }) => [styles.readingAction, pressed && styles.pressed]}
+      >
+        <BookCover title={book.title} size="sm" />
+        <View style={styles.readingCopy}>
+          <Text numberOfLines={2} style={styles.bookTitle}>
+            {book.title}
           </Text>
-        ) : null}
-        <View style={styles.progressLine}>
-          <View style={styles.progressBar}>
-            <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
+          {book.author ? (
+            <Text numberOfLines={1} style={styles.author}>
+              {book.author}
+            </Text>
+          ) : null}
+          <View style={styles.progressLine}>
+            <View style={styles.progressBar}>
+              <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
+            </View>
+            <Text style={styles.percent}>%{percent}</Text>
           </View>
-          <Text style={styles.percent}>%{percent}</Text>
+          <Text numberOfLines={1} style={styles.muted}>
+            {detail}
+          </Text>
         </View>
-        <Text numberOfLines={1} style={styles.muted}>
-          {detail}
-        </Text>
-      </View>
-      <View style={styles.update}>
-        <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
-      </View>
-    </Pressable>
+        <View style={styles.update}>
+          <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
+        </View>
+      </Pressable>
+      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} />
+    </View>
   );
 }
 
@@ -589,6 +660,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
+  readingAction: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
   readingCopy: { flex: 1, gap: 4 },
   bookTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   author: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, marginTop: -2 },

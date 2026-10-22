@@ -1,5 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { BookDetailDto, CreateBookPayload, RecordReadingSessionPayload } from "@personalhub/api-client";
+import type {
+  BookDetailDto,
+  CreateBookPayload,
+  RecordReadingSessionPayload,
+  UpdateBookPayload,
+} from "@personalhub/api-client";
 import { mobileApi } from "@/api/client";
 import { useRefreshAfterSave } from "@/features/modules/shared";
 
@@ -51,18 +56,27 @@ export function useCreateBook() {
   });
 }
 
+export function useUpdateBook() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: ({ bookId, payload }: { bookId: string; payload: UpdateBookPayload }) =>
+      mobileApi.updateBook(bookId, payload),
+    onSuccess: () => refresh([libraryKeys.all]),
+  });
+}
+
 /** Yalnız durumu değiştirir (ör. "Okumaya başla", "Ara ver"); diğer alanlar korunur. */
 export function useChangeBookStatus() {
   const refresh = useRefreshAfterSave();
   return useMutation({
-    mutationFn: ({ book, status }: { book: BookDetailDto; status: number }) =>
+    mutationFn: ({ book, status, currentPage }: { book: BookDetailDto; status: number; currentPage?: number }) =>
       mobileApi.updateBook(book.id, {
         title: book.title,
         author: book.author,
-        ...(book.isbn ? { isbn: book.isbn } : {}),
-        ...(book.category ? { category: book.category } : {}),
+        isbn: book.isbn ?? "",
+        category: book.category ?? "",
         totalPages: book.totalPages,
-        currentPage: book.currentPage,
+        currentPage: currentPage ?? (status === BOOK_STATUS.done ? book.totalPages : book.currentPage),
         status,
       }),
     onSuccess: () => refresh([libraryKeys.all]),
