@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Domain.Entities;
@@ -10,6 +11,7 @@ namespace PersonalHub.Application.Modules.DailyTimeline.Commands;
 /// </summary>
 public sealed class DailyTimelineActivityCommandHandler(
     IDailyTimelineRepository repository,
+    IUnitOfWork unitOfWork,
     IRecurringPlanRepository recurringPlans,
     TimeProvider timeProvider)
 {
@@ -99,7 +101,11 @@ public sealed class DailyTimelineActivityCommandHandler(
         bool isNew,
         CancellationToken cancellationToken)
     {
-        await repository.SaveAsync(day, isNew, cancellationToken);
+        day.IncrementVersion();
+        if (isNew)
+            repository.Add(day);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
         return GetDailyTimelineDayQueryHandler.ToDto(date, day, rules)!;
     }

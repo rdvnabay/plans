@@ -22,7 +22,6 @@ public sealed class DeleteRecurringPlanFromCommandHandler(
 
         var day = await days.GetAsync(command.UserId, date, cancellationToken);
         var materialized = day?.Activities.FirstOrDefault(activity => activity.RecurringPlanId == rule.Id);
-        // The day repository also saves rule changes tracked in the same unit of work.
         if (materialized is not null)
         {
             day!.ReleaseRecurringInstance(materialized, now);
@@ -33,6 +32,7 @@ public sealed class DeleteRecurringPlanFromCommandHandler(
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return await results.BuildAsync(command.UserId, plan: null, date, cancellationToken);
     }
 }

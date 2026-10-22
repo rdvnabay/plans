@@ -56,7 +56,7 @@ public sealed class CreateRecurringPlanCommandHandler(
             day!.RemoveActivity(single.Id, now);
         }
 
-        // The day repository also saves the new rule tracked in the same unit of work.
-        await days.SaveAsync(day!, isNew: false, cancellationToken);
+        day!.IncrementVersion();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
