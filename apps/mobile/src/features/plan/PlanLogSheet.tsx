@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { type ExamKind, type PlanBlock } from "@personalhub/shared";
+import { buildDayFeed, type ExamKind, type PlanBlock } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useExamCurriculum, useExamSessions } from "@/features/exams/api";
@@ -9,6 +9,7 @@ import { TopicPicker } from "@/features/exams/TopicPicker";
 import { PracticeLogForm } from "@/features/language/PracticeLogForm";
 import { useLibrarySummary } from "@/features/library/api";
 import { ProgressForm } from "@/features/library/ProgressForm";
+import { useDayActivities } from "@/features/activity/api";
 import { planActions } from "@/features/plan/planStore";
 import { prefillFor, type PlanPrefill } from "@/features/plan/planKinds";
 import { SportLogForm } from "@/features/sports/SportLogForm";
@@ -22,6 +23,8 @@ type PlanLogSheetProps = {
   onClose: () => void;
   /** Kayıt girildi ya da plan kayıtsız işaretlendi; mesaj bildirimde gösterilir. */
   onDone: (message: string) => void;
+  onCompletionFeedback?: () => void;
+  dayPlans?: readonly PlanBlock[];
 };
 
 /**
@@ -29,18 +32,54 @@ type PlanLogSheetProps = {
  * kayıt plana bağlanır (plan, kayıt hedefi karşılayınca kendiliğinden tamamlanır). Veri girmek istemeyen
  * için "Kayıtsız işaretle" kaçış yolu vardır.
  */
-export function PlanLogSheet({ target, onClose, onDone }: PlanLogSheetProps) {
+export function PlanLogSheet({
+  target,
+  onClose,
+  onDone,
+  onCompletionFeedback = () => undefined,
+  dayPlans,
+}: PlanLogSheetProps) {
   return (
     <Sheet visible={target !== null} title={target?.block.title ?? ""} onClose={onClose}>
-      {target ? <PlanLogBody key={target.block.id} target={target} onDone={onDone} /> : null}
+      {target ? (
+        <PlanLogBody
+          key={target.block.id}
+          target={target}
+          onDone={onDone}
+          onCompletionFeedback={onCompletionFeedback}
+          dayPlans={dayPlans}
+        />
+      ) : null}
     </Sheet>
   );
 }
 
-function PlanLogBody({ target, onDone }: { target: PlanLogTarget; onDone: (message: string) => void }) {
+function PlanLogBody({
+  target,
+  onDone,
+  onCompletionFeedback,
+  dayPlans,
+}: {
+  target: PlanLogTarget;
+  onDone: (message: string) => void;
+  onCompletionFeedback: () => void;
+  dayPlans?: readonly PlanBlock[];
+}) {
   const { block, dateKey } = target;
+  const activities = useDayActivities(dateKey);
+  const feed = buildDayFeed(dayPlans ?? [block], activities.data ?? [], 24 * 60);
+  const planItem = [...feed.anytime, ...feed.timeline].find(item => item.kind === "plan" && item.block.id === block.id);
+  const isFulfilled = planItem?.kind === "plan" && planItem.status === "fulfilled";
+  const wasFulfilled = useRef(isFulfilled);
   const plan = target.minutes ? { ...prefillFor(block), minutes: target.minutes } : prefillFor(block);
+
+  useEffect(() => {
+    if (target.minutes === undefined && isFulfilled && !wasFulfilled.current) onCompletionFeedback();
+    wasFulfilled.current = isFulfilled;
+  }, [isFulfilled, onCompletionFeedback, target.minutes]);
+
   const markDone = () => {
+    if (!block.done && target.minutes === undefined) onCompletionFeedback();
     void planActions.setDone(dateKey, block.id, true);
     onDone(`“${block.title}” tamamlandı.`);
   };

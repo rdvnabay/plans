@@ -33,6 +33,7 @@ import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockE
 import { BlockRow } from "@/features/plan/BlockRow";
 import { PlanLoadAdvice } from "@/features/plan/PlanLoadAdvice";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
+import { usePlanCompletionFeedback } from "@/features/plan/usePlanCompletionFeedback";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
 import { usePlanFeedStatus } from "@/features/plan/usePlanFeedStatus";
 import { WeekStrip } from "@/features/plan/WeekStrip";
@@ -42,6 +43,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 type TimelineItem = { kind: "block"; block: PlanBlock } | { kind: "gap"; gap: PlanGap };
 
 export function PlanScreen() {
+  const playCompletionFeedback = usePlanCompletionFeedback();
   const now = useNow();
   // Gece 04:00'e kadar önceki gün sürer; Bugün ekranıyla aynı günü gösterir.
   const todayKey = logicalDayKey(now);
@@ -168,7 +170,10 @@ export function PlanScreen() {
               block={block}
               status={feedStatus.itemFor(block.id)?.status}
               progress={feedStatus.itemFor(block.id)?.progress}
-              onToggleDone={() => void planActions.toggleDone(selectedKey, block.id)}
+              onToggleDone={() => {
+                if (!block.done) playCompletionFeedback();
+                void planActions.toggleDone(selectedKey, block.id);
+              }}
               onDelete={() => void planActions.removeBlock(selectedKey, block.id)}
               onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block })}
             />
@@ -182,7 +187,10 @@ export function PlanScreen() {
                 status={feedStatus.itemFor(item.block.id)?.status}
                 progress={feedStatus.itemFor(item.block.id)?.progress}
                 isCurrent={item.block.id === current?.id}
-                onToggleDone={() => void planActions.toggleDone(selectedKey, item.block.id)}
+                onToggleDone={() => {
+                  if (!item.block.done) playCompletionFeedback();
+                  void planActions.toggleDone(selectedKey, item.block.id);
+                }}
                 onDelete={() => void planActions.removeBlock(selectedKey, item.block.id)}
                 onPress={() => setEditor({ mode: "edit", dateKey: selectedKey, block: item.block })}
               />
