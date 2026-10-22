@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
@@ -8,6 +9,7 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurrin
 public sealed class CreateRecurringPlanCommandHandler(
     IRecurringPlanRepository recurringPlans,
     IDailyTimelineRepository days,
+    IUnitOfWork unitOfWork,
     RecurringPlanClientIds clientIds,
     RecurringPlanCalendar calendar,
     RecurringPlanChangeResultBuilder results)
@@ -23,12 +25,12 @@ public sealed class CreateRecurringPlanCommandHandler(
         var startDate = request.StartDate ?? await calendar.TodayAsync(userId, cancellationToken);
         var content = PlanContentMapper.ToContent(request);
         var rule = RecurringPlan.Create(userId, content, request.Weekdays, startDate, request.EndDate, now, request.Id);
-        await recurringPlans.AddAsync(rule, cancellationToken);
+        recurringPlans.Add(rule);
 
         if (request.ReplaceActivityId is { } activityId)
             await ReplaceSinglePlanAsync(rule, activityId, content, now, cancellationToken);
         else
-            await recurringPlans.SaveChangesAsync(cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return await results.BuildAsync(userId, rule, startDate, cancellationToken);
     }

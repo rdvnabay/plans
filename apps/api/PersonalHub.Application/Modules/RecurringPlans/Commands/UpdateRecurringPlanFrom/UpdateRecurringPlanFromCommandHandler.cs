@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Domain.Entities;
 
@@ -10,6 +11,7 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurrin
 public sealed class UpdateRecurringPlanFromCommandHandler(
     IRecurringPlanRepository recurringPlans,
     IDailyTimelineRepository days,
+    IUnitOfWork unitOfWork,
     RecurringPlanClientIds clientIds,
     RecurringPlanCalendar calendar,
     RecurringPlanChangeResultBuilder results)
@@ -34,7 +36,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler(
 
         // The day repository also saves rule changes tracked in the same unit of work.
         if (dayToSave.Day is not null) await days.SaveAsync(dayToSave.Day, dayToSave.IsNew, cancellationToken);
-        else await recurringPlans.SaveChangesAsync(cancellationToken);
+        else await unitOfWork.SaveChangesAsync(cancellationToken);
         return await results.BuildAsync(userId, next, date, cancellationToken);
     }
 
@@ -67,7 +69,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler(
 
         rule.SetEndDate(date.AddDays(-1), now);
         var next = RecurringPlan.Create(change.UserId, change.Content, request.Weekdays, date, request.EndDate, now, request.NewPlanId);
-        await recurringPlans.AddAsync(next, cancellationToken);
+        recurringPlans.Add(next);
         return next;
     }
 
