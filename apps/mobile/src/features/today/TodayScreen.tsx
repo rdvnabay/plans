@@ -34,6 +34,7 @@ import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { PlanLogSheet, type PlanLogTarget } from "@/features/plan/PlanLogSheet";
 import { planActions, refreshPlansFromServer, useDayPlan } from "@/features/plan/planStore";
+import { usePlanCompletionFeedback } from "@/features/plan/usePlanCompletionFeedback";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { CloseDaySheet, type CloseDayTarget } from "@/features/today/CloseDaySheet";
 import { DayFeed } from "@/features/today/DayFeed";
@@ -69,6 +70,7 @@ function greetingFor(hour: number): string {
 }
 
 export function TodayScreen() {
+  const playCompletionFeedback = usePlanCompletionFeedback();
   const now = useNow();
   // Gece 04:00'e kadar önceki gün sürer (geç yatanın günü yarıda bölünmez).
   const todayKey = logicalDayKey(now);
@@ -124,7 +126,10 @@ export function TodayScreen() {
   // Alana bağlı, henüz karşılanmamış plan "Tamamla"da kayıt formunu açar; diğerleri tek dokunuşla işaretlenir.
   const complete = (block: PlanBlock) => {
     if (block.link && !block.done && !completedIds.has(block.id)) setLogTarget({ dateKey: todayKey, block });
-    else void planActions.toggleDone(todayKey, block.id);
+    else {
+      if (!block.done && !completedIds.has(block.id)) playCompletionFeedback();
+      void planActions.toggleDone(todayKey, block.id);
+    }
   };
   // Odak sayacından bitirme: alana bağlı planda kayıt formu odakta geçen süreyle açılır; süre kaydetmeden önce
   // görünür ve değiştirilebilir.
@@ -133,7 +138,10 @@ export function TodayScreen() {
       setLogTarget({ dateKey: todayKey, block, minutes });
       return;
     }
-    if (!block.done && !completedIds.has(block.id)) void planActions.setDone(todayKey, block.id, true);
+    if (!block.done && !completedIds.has(block.id)) {
+      playCompletionFeedback();
+      void planActions.setDone(todayKey, block.id, true);
+    }
     // Sayaç kendiliğinden başlar, cihazda yalnız duraklatma saklanır. Kaydı olmayan planda süre yalnız saatten
     // hesaplanmıştır (uygulama hiç açılmamış olabilir); bildirim odak süresi iddia etmez.
     const tracked = timer?.dateKey === todayKey && timer.blockId === block.id;
@@ -300,10 +308,15 @@ export function TodayScreen() {
       <PlanLogSheet
         target={logTarget}
         onClose={() => setLogTarget(null)}
+        onCompletionFeedback={playCompletionFeedback}
+        dayPlans={blocks}
         onDone={message => {
           // Sayaçtan "Bitir" ile açıldıysa kayıt hedefi karşılamasa da (erken bitirme) plan tamamlanır; yoksa plan
           // "kısmi" kalır, saat aralığı sürdüğü için sayaç kaldığı yerden yeniden görünür.
-          if (logTarget?.minutes !== undefined) void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
+          if (logTarget?.minutes !== undefined) {
+            playCompletionFeedback();
+            void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
+          }
           if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
           setLogTarget(null);
           showToast({ id: `plan-log-${Date.now()}`, message });

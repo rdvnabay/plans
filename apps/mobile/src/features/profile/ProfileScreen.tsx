@@ -22,7 +22,8 @@ const timeZoneOptions = [
 type TimeZoneValue = (typeof timeZoneOptions)[number]["value"];
 
 export function ProfileScreen() {
-  const { ready, enabledModules, timeZone, setModuleEnabled, setTimeZone } = useMobilePreferences();
+  const { ready, enabledModules, timeZone, hapticsEnabled, setModuleEnabled, setTimeZone, setHapticsEnabled } =
+    useMobilePreferences();
   const [message, setMessage] = useState("");
 
   const run = async (action: () => Promise<void>, success: string) => {
@@ -48,6 +49,32 @@ export function ProfileScreen() {
       <Card>
         <SectionHeader title="Bildirimler" />
         <NotificationSettings />
+      </Card>
+
+      <Card>
+        <SectionHeader title="Geri bildirim" />
+        <ListRow
+          icon="phone-portrait-outline"
+          iconColor={mobileTheme.colors.primary}
+          iconTint={mobileTheme.colors.primarySoft}
+          title="Tamamlamada haptik"
+          subtitle="Bir planı tamamladığında kısa titreşim ver."
+          trailing={
+            <Switch
+              accessibilityLabel="Plan tamamlamada haptik geri bildirimi"
+              value={hapticsEnabled}
+              disabled={!ready}
+              onValueChange={value =>
+                void run(
+                  () => setHapticsEnabled(value),
+                  value ? "Haptik geri bildirim açıldı." : "Haptik geri bildirim kapatıldı."
+                )
+              }
+              trackColor={{ false: mobileTheme.colors.border, true: mobileTheme.colors.primary }}
+              thumbColor={mobileTheme.colors.surface}
+            />
+          }
+        />
       </Card>
 
       <Card>

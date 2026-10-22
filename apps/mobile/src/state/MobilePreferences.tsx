@@ -26,8 +26,10 @@ type MobilePreferences = {
   ready: boolean;
   enabledModules: ReadonlySet<string>;
   timeZone: string;
+  hapticsEnabled: boolean;
   setModuleEnabled: (key: string, enabled: boolean) => Promise<void>;
   setTimeZone: (timeZone: string) => Promise<void>;
+  setHapticsEnabled: (enabled: boolean) => Promise<void>;
 };
 
 const PreferencesContext = createContext<MobilePreferences | null>(null);
@@ -35,9 +37,11 @@ const PreferencesContext = createContext<MobilePreferences | null>(null);
 export function MobilePreferencesProvider({ children }: PropsWithChildren) {
   const [enabledModules, setEnabledModules] = useState<ReadonlySet<string>>(defaultEnabled);
   const [timeZone, setTimeZoneState] = useState("Europe/Istanbul");
+  const [hapticsEnabled, setHapticsEnabledState] = useState(true);
   const [ready, setReady] = useState(false);
   const enabledRef = useRef<ReadonlySet<string>>(defaultEnabled);
   const timeZoneRef = useRef("Europe/Istanbul");
+  const hapticsEnabledRef = useRef(true);
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
         if (!stored) return;
         const parsed: unknown = JSON.parse(stored);
         if (!parsed || typeof parsed !== "object") return;
-        const record = parsed as { enabledModules?: unknown; timeZone?: unknown };
+        const record = parsed as { enabledModules?: unknown; timeZone?: unknown; hapticsEnabled?: unknown };
         if (Array.isArray(record.enabledModules)) {
           const validKeys = new Set<string>(mobileModules.map(module => module.key));
           const next = new Set(
@@ -63,6 +67,10 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
           timeZoneRef.current = record.timeZone;
           setTimeZoneState(record.timeZone);
         }
+        if (typeof record.hapticsEnabled === "boolean" && active) {
+          hapticsEnabledRef.current = record.hapticsEnabled;
+          setHapticsEnabledState(record.hapticsEnabled);
+        }
       } catch {
         // Start with defaults when local preferences are missing or unreadable.
       } finally {
@@ -75,10 +83,15 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const persist = useCallback((modules: ReadonlySet<string>, zone: string) => {
+  const persist = useCallback((modules: ReadonlySet<string>, zone: string, haptics: boolean) => {
     writeQueue.current = writeQueue.current
       .catch(() => undefined)
-      .then(() => AsyncStorage.setItem(storageKey, JSON.stringify({ enabledModules: [...modules], timeZone: zone })));
+      .then(() =>
+        AsyncStorage.setItem(
+          storageKey,
+          JSON.stringify({ enabledModules: [...modules], timeZone: zone, hapticsEnabled: haptics })
+        )
+      );
     return writeQueue.current;
   }, []);
 
@@ -92,7 +105,7 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
       enabledRef.current = next;
       setEnabledModules(next);
       try {
-        await persist(next, timeZoneRef.current);
+        await persist(next, timeZoneRef.current, hapticsEnabledRef.current);
       } catch (error) {
         if (enabledRef.current === next) {
           enabledRef.current = previous;
@@ -111,7 +124,7 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
       timeZoneRef.current = zone;
       setTimeZoneState(zone);
       try {
-        await persist(enabledRef.current, zone);
+        await persist(enabledRef.current, zone, hapticsEnabledRef.current);
       } catch (error) {
         if (timeZoneRef.current === zone) {
           timeZoneRef.current = previous;
@@ -123,9 +136,27 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
     [persist]
   );
 
+  const setHapticsEnabled = useCallback(
+    async (enabled: boolean) => {
+      const previous = hapticsEnabledRef.current;
+      hapticsEnabledRef.current = enabled;
+      setHapticsEnabledState(enabled);
+      try {
+        await persist(enabledRef.current, timeZoneRef.current, enabled);
+      } catch (error) {
+        if (hapticsEnabledRef.current === enabled) {
+          hapticsEnabledRef.current = previous;
+          setHapticsEnabledState(previous);
+        }
+        throw error;
+      }
+    },
+    [persist]
+  );
+
   const value = useMemo(
-    () => ({ ready, enabledModules, timeZone, setModuleEnabled, setTimeZone }),
-    [ready, enabledModules, timeZone, setModuleEnabled, setTimeZone]
+    () => ({ ready, enabledModules, timeZone, hapticsEnabled, setModuleEnabled, setTimeZone, setHapticsEnabled }),
+    [ready, enabledModules, timeZone, hapticsEnabled, setModuleEnabled, setTimeZone, setHapticsEnabled]
   );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
