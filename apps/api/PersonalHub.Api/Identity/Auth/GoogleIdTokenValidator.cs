@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
@@ -18,10 +19,12 @@ public interface IGoogleIdTokenValidator
 /// the configuration manager): signature, issuer, audience (our client IDs) and lifetime.
 /// No call to Google per sign-in and no client secret on the server.
 /// </summary>
-public sealed class GoogleIdTokenValidator(GoogleAuthOptions options, ILogger<GoogleIdTokenValidator> logger) : IGoogleIdTokenValidator
+public sealed class GoogleIdTokenValidator(IOptions<AuthOptions> options, ILogger<GoogleIdTokenValidator> logger) : IGoogleIdTokenValidator
 {
     private const string MetadataAddress = "https://accounts.google.com/.well-known/openid-configuration";
     private static readonly string[] Issuers = ["https://accounts.google.com", "accounts.google.com"];
+
+    private readonly GoogleAuthOptions _google = options.Value.Google;
 
     private readonly ConfigurationManager<OpenIdConnectConfiguration> configuration = new(
         MetadataAddress,
@@ -31,7 +34,7 @@ public sealed class GoogleIdTokenValidator(GoogleAuthOptions options, ILogger<Go
 
     public async Task<GoogleIdentity?> ValidateAsync(string? idToken, CancellationToken cancellationToken)
     {
-        if (!options.Enabled || string.IsNullOrWhiteSpace(idToken) || idToken.Length > 4096) return null;
+        if (!_google.Enabled || string.IsNullOrWhiteSpace(idToken) || idToken.Length > 4096) return null;
 
         var result = await ValidateOnceAsync(idToken, cancellationToken);
         if (result.Exception is SecurityTokenSignatureKeyNotFoundException)
@@ -61,7 +64,7 @@ public sealed class GoogleIdTokenValidator(GoogleAuthOptions options, ILogger<Go
         return await handler.ValidateTokenAsync(idToken, new TokenValidationParameters
         {
             ValidIssuers = Issuers,
-            ValidAudiences = options.ClientIds.Where(id => !string.IsNullOrWhiteSpace(id)),
+            ValidAudiences = _google.ClientIds.Where(id => !string.IsNullOrWhiteSpace(id)),
             IssuerSigningKeys = metadata.SigningKeys,
             ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
             ValidateIssuer = true,

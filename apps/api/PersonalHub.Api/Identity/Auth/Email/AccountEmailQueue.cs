@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Options;
 using MimeKit;
 
 namespace PersonalHub.Api.Identity.Auth.Email;
@@ -52,10 +53,12 @@ public sealed class AccountEmailQueue
 public sealed partial class AccountEmailDispatcher(
     AccountEmailQueue queue,
     IEmailTransport transport,
-    AccountEmailOptions options,
+    IOptions<AuthOptions> options,
     TimeProvider timeProvider,
     ILogger<AccountEmailDispatcher> logger) : BackgroundService
 {
+    private readonly AccountEmailOptions _email = options.Value.Email;
+
     // Kept short: the queue is processed sequentially, so retries delay the e-mails waiting behind this one.
     private static readonly TimeSpan[] RetryDelays = [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10)];
 
@@ -94,7 +97,7 @@ public sealed partial class AccountEmailDispatcher(
     private MimeMessage CreateMessage(AccountEmail email)
     {
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(options.FromName, options.FromAddress));
+        message.From.Add(new MailboxAddress(_email.FromName, _email.FromAddress));
         message.To.Add(MailboxAddress.Parse(email.To));
         message.Subject = email.Subject;
         message.Body = new TextPart("plain") { Text = email.Text };

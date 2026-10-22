@@ -21,6 +21,11 @@ public sealed class AccountEmailOptions
 
     public static bool IsValidFromAddress(string? address) =>
         !string.IsNullOrWhiteSpace(address) && MailboxAddress.TryParse(address, out var mailbox) && mailbox.Address.Contains('@', StringComparison.Ordinal);
+
+    /// <summary>Configured mode, or the environment default: pickup in Development, SMTP when a host exists, otherwise disabled.</summary>
+    public EmailDeliveryMode ResolveMode(bool isDevelopment) =>
+        Mode ?? (isDevelopment ? EmailDeliveryMode.Pickup
+            : string.IsNullOrWhiteSpace(Smtp.Host) ? EmailDeliveryMode.Disabled : EmailDeliveryMode.Smtp);
 }
 
 /// <summary>
