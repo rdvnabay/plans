@@ -28,20 +28,12 @@ public class SqlLanguageRepository : ILanguageRepository
             profile => profile.UserId == userId && profile.LanguageCode == languageCode,
             cancellationToken);
 
-    public async Task AddProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default)
-    {
-        await _context.LanguageProfiles.AddAsync(profile, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void AddProfile(LanguageProfile profile) => _context.LanguageProfiles.Add(profile);
 
     public Task<LanguageProfile?> GetOwnedProfileAsync(string userId, string languageCode, CancellationToken cancellationToken = default) =>
         _context.LanguageProfiles.FirstOrDefaultAsync(profile => profile.UserId == userId && profile.LanguageCode == languageCode, cancellationToken);
 
-    public async Task DeleteProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default)
-    {
-        _context.LanguageProfiles.Remove(profile);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void RemoveProfile(LanguageProfile profile) => _context.LanguageProfiles.Remove(profile);
 
     public async Task<IReadOnlyDictionary<string, VocabularyCardCounts>> GetCardCountsAsync(string userId, DateTime now, CancellationToken cancellationToken = default)
     {
@@ -70,18 +62,7 @@ public class SqlLanguageRepository : ILanguageRepository
         return _context.VocabularyCards.FirstOrDefaultAsync(c => c.Id == cardId && c.UserId == userId, cancellationToken);
     }
 
-    public async Task AddCardAsync(VocabularyCard card, CancellationToken cancellationToken = default)
-    {
-        await _context.VocabularyCards.AddAsync(card, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void AddCard(VocabularyCard card) => _context.VocabularyCards.Add(card);
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        _context.SaveChangesAsync(cancellationToken);
-
-    public async Task DeleteCardAsync(VocabularyCard card, CancellationToken cancellationToken = default)
-    {
-        _context.VocabularyCards.Remove(card);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
+    public void RemoveCard(VocabularyCard card) => _context.VocabularyCards.Remove(card);
 }

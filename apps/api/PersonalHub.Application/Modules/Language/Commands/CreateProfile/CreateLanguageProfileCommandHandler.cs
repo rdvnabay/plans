@@ -1,4 +1,5 @@
 using FluentValidation;
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Language.Abstractions;
 using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
@@ -8,6 +9,7 @@ namespace PersonalHub.Application.Modules.Language.Commands.CreateProfile;
 
 public sealed class CreateLanguageProfileCommandHandler(
     ILanguageRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task<LanguageProfileDto> HandleAsync(
@@ -25,7 +27,8 @@ public sealed class CreateLanguageProfileCommandHandler(
             request.Flag ?? "🌐",
             request.CurrentLevel,
             timeProvider.GetUtcNow().UtcDateTime);
-        await repository.AddProfileAsync(profile, cancellationToken);
+        repository.AddProfile(profile);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new LanguageProfileDto(
             profile.Id,

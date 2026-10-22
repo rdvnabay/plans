@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Language.Abstractions;
 using PersonalHub.Application.Modules.Language.Commands.DeleteProfile;
 using PersonalHub.Application.Modules.Language.Commands.UpdateProfile;
@@ -28,12 +29,13 @@ public sealed class LanguageProfileManagementTests
     public async Task UpdateChangesOnlyOwnersProfile()
     {
         var repository = new FakeLanguageRepository(LanguageProfile.Create("user-1", "de", "Almanca", "🇩🇪", "A1", CreatedAt));
-        var handler = new UpdateLanguageProfileCommandHandler(repository, TimeProvider.System);
+        var unitOfWork = new CountingUnitOfWork();
+        var handler = new UpdateLanguageProfileCommandHandler(repository, unitOfWork, TimeProvider.System);
 
         var result = await handler.HandleAsync(new UpdateLanguageProfileCommand("user-1", "de", new UpdateLanguageProfileRequest("B1")));
 
         Assert.Equal(new UpdatedLanguageProfileDto("de", "B1"), result);
-        Assert.Equal(1, repository.SaveCount);
+        Assert.Equal(1, unitOfWork.SaveCount);
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             handler.HandleAsync(new UpdateLanguageProfileCommand("someone-else", "de", new UpdateLanguageProfileRequest("C1"))));
     }
@@ -42,12 +44,13 @@ public sealed class LanguageProfileManagementTests
     public async Task DeleteRemovesProfile()
     {
         var repository = new FakeLanguageRepository(LanguageProfile.Create("user-1", "ja", "Japonca", "🇯🇵", "A1", CreatedAt));
+        var unitOfWork = new CountingUnitOfWork();
 
-        await new DeleteLanguageProfileCommandHandler(repository).HandleAsync(new DeleteLanguageProfileCommand("user-1", "ja"));
+        await new DeleteLanguageProfileCommandHandler(repository, unitOfWork).HandleAsync(new DeleteLanguageProfileCommand("user-1", "ja"));
 
         Assert.Empty(repository.Profiles);
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
-            new DeleteLanguageProfileCommandHandler(repository).HandleAsync(new DeleteLanguageProfileCommand("user-1", "ja")));
+            new DeleteLanguageProfileCommandHandler(repository, unitOfWork).HandleAsync(new DeleteLanguageProfileCommand("user-1", "ja")));
     }
 
     [Fact]
@@ -61,30 +64,30 @@ public sealed class LanguageProfileManagementTests
     private sealed class FakeLanguageRepository(params LanguageProfile[] profiles) : ILanguageRepository
     {
         public List<LanguageProfile> Profiles { get; } = [.. profiles];
-        public int SaveCount { get; private set; }
 
         public Task<LanguageProfile?> GetOwnedProfileAsync(string userId, string languageCode, CancellationToken cancellationToken = default) =>
             Task.FromResult(Profiles.FirstOrDefault(profile => profile.UserId == userId && profile.LanguageCode == languageCode));
 
-        public Task DeleteProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default)
-        {
-            Profiles.Remove(profile);
-            return Task.CompletedTask;
-        }
+        public void RemoveProfile(LanguageProfile profile) => Profiles.Remove(profile);
+
+        public Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<bool> ProfileExistsAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public void AddProfile(LanguageProfile profile) => throw new NotSupportedException();
+        public Task<IReadOnlyDictionary<string, VocabularyCardCounts>> GetCardCountsAsync(string userId, DateTime now, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<VocabularyCard?> GetOwnedCardAsync(string userId, Guid cardId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public void AddCard(VocabularyCard card) => throw new NotSupportedException();
+        public void RemoveCard(VocabularyCard card) => throw new NotSupportedException();
+    }
+
+    private sealed class CountingUnitOfWork : IUnitOfWork
+    {
+        public int SaveCount { get; private set; }
 
         public Task SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             SaveCount += 1;
             return Task.CompletedTask;
         }
-
-        public Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<bool> ProfileExistsAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task AddProfileAsync(LanguageProfile profile, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyDictionary<string, VocabularyCardCounts>> GetCardCountsAsync(string userId, DateTime now, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<IReadOnlyList<VocabularyCard>> GetCardsByLanguageAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<VocabularyCard?> GetOwnedCardAsync(string userId, Guid cardId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task AddCardAsync(VocabularyCard card, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteCardAsync(VocabularyCard card, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }

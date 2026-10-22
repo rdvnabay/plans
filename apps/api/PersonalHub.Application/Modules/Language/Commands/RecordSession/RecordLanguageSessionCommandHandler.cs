@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
@@ -5,7 +6,8 @@ using PersonalHub.Domain.StudySessions;
 namespace PersonalHub.Application.Modules.Language.Commands.RecordSession;
 
 public sealed class RecordLanguageSessionCommandHandler(
-    IStudySessionRepository sessionRepository)
+    IStudySessionRepository sessionRepository,
+    IUnitOfWork unitOfWork)
 {
     /// <returns>Oluşturulan oturumun kimliği (istemci "Geri al" için kullanır).</returns>
     public async Task<Guid> HandleAsync(
@@ -26,7 +28,8 @@ public sealed class RecordLanguageSessionCommandHandler(
         if (request.SessionDate.HasValue)
             session.CreatedAt = request.SessionDate.Value.UtcDateTime;
 
-        await sessionRepository.AddAsync(session, cancellationToken);
+        sessionRepository.Add(session);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return session.Id;
     }
 }
