@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { router, type Href } from "expo-router";
-import { addDaysToKey, logicalDayKey } from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, getWeekDateKeys, logicalDayKey } from "@personalhub/shared";
 import { useDayPlans } from "@/features/plan/planStore";
 import {
   cancelAllReminders,
@@ -85,9 +85,28 @@ function ActiveScheduler({ preferences }: { preferences: NotificationPreferences
         new Date()
       );
       const eveningMinute = preferences.evening.enabled ? preferences.evening.minute : null;
+      const weekKeys = getWeekDateKeys(todayKey);
+      let reviewWeekStart = weekKeys[0];
+      let reviewSunday = weekKeys[6];
+      const reviewDate = fromDateKey(reviewSunday);
+      reviewDate.setHours(Math.floor(preferences.weeklyReview.minute / 60), preferences.weeklyReview.minute % 60, 0, 0);
+      if (preferences.weeklyReview.dismissedWeekStart === reviewWeekStart || reviewDate.getTime() <= Date.now()) {
+        reviewWeekStart = addDaysToKey(reviewWeekStart, 7);
+        reviewSunday = addDaysToKey(reviewSunday, 7);
+      }
+      const weeklyReviewDate = preferences.weeklyReview.enabled ? fromDateKey(reviewSunday) : null;
+      weeklyReviewDate?.setHours(
+        Math.floor(preferences.weeklyReview.minute / 60),
+        preferences.weeklyReview.minute % 60,
+        0,
+        0
+      );
+      const weeklyReview =
+        weeklyReviewDate && preferences.weeklyReview.dismissedWeekStart !== reviewWeekStart ? weeklyReviewDate : null;
       const signature = JSON.stringify([
         reminders.map(item => [item.id, item.date.getTime(), item.title]),
         eveningMinute,
+        weeklyReview?.getTime() ?? null,
       ]);
       if (signature === lastSignature.current) return;
       void getPermissionState()
@@ -95,14 +114,15 @@ function ActiveScheduler({ preferences }: { preferences: NotificationPreferences
           // İzin sistem ayarlarından geri alındıysa kurmaya çalışma; Profil ekranı durumu gösterir.
           if (state !== "granted") return;
           // İmza yalnız kurulum tamamlanınca saklanır; yarıda kalırsa sonraki tetiklemede yeniden denenir.
-          if (await scheduleReminders({ plans: reminders, eveningMinute })) lastSignature.current = signature;
+          if (await scheduleReminders({ plans: reminders, eveningMinute, weeklyReviewDate: weeklyReview }))
+            lastSignature.current = signature;
         })
         .catch(() => {
           // Kurulum hatası kullanıcıyı engellemez; sonraki değişiklikte ya da öne gelişte yeniden denenir.
         });
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [keys, plans, preferences, foregroundTick]);
+  }, [keys, plans, preferences, foregroundTick, todayKey]);
 
   return null;
 }

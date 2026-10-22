@@ -12,6 +12,8 @@ export type NotificationPreferences = {
   planLead: PlanLead;
   /** Akşam tek bir nazik hatırlatma: günün kayıtlarını girmek için. */
   evening: { enabled: boolean; minute: number };
+  /** Haftalık gözden geçirme bildirimi; saat cihazın yerel saatidir. */
+  weeklyReview: { enabled: boolean; minute: number; dismissedWeekStart: string | null };
   /** Bu aralığa düşen plan hatırlatmaları gönderilmez (gece yarısını aşabilir: 23:00–07:00). */
   quiet: { enabled: boolean; start: number; end: number };
   /** Plan ekranındaki "hatırlatayım mı?" kartı kapatıldı mı. */
@@ -22,6 +24,7 @@ export const defaultNotificationPreferences: NotificationPreferences = {
   enabled: false,
   planLead: 5,
   evening: { enabled: false, minute: 21 * 60 },
+  weeklyReview: { enabled: false, minute: 20 * 60, dismissedWeekStart: null },
   quiet: { enabled: true, start: 23 * 60, end: 7 * 60 },
   promptDismissed: false,
 };
@@ -43,11 +46,21 @@ export function parseNotificationPreferences(raw: string | null): NotificationPr
   try {
     const source = (raw ? JSON.parse(raw) : {}) as Partial<Record<keyof NotificationPreferences, unknown>>;
     const evening = (source.evening ?? {}) as Record<string, unknown>;
+    const weeklyReview = (source.weeklyReview ?? {}) as Record<string, unknown>;
     const quiet = (source.quiet ?? {}) as Record<string, unknown>;
     return {
       enabled: source.enabled === true,
       planLead: PLAN_LEAD_OPTIONS.find(option => option === source.planLead) ?? defaults.planLead,
       evening: { enabled: evening.enabled === true, minute: minuteOf(evening.minute, defaults.evening.minute) },
+      weeklyReview: {
+        enabled: weeklyReview.enabled === true,
+        minute: minuteOf(weeklyReview.minute, defaults.weeklyReview.minute),
+        dismissedWeekStart:
+          typeof weeklyReview.dismissedWeekStart === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(weeklyReview.dismissedWeekStart)
+            ? weeklyReview.dismissedWeekStart
+            : null,
+      },
       quiet: {
         enabled: quiet.enabled === undefined ? defaults.quiet.enabled : quiet.enabled === true,
         start: minuteOf(quiet.start, defaults.quiet.start),
