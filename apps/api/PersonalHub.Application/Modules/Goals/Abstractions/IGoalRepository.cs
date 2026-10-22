@@ -2,11 +2,15 @@ using PersonalHub.Domain.Goals;
 
 namespace PersonalHub.Application.Modules.Goals.Abstractions;
 
+/// <summary>Hedef yazımları kaydedilmez; <c>IUnitOfWork</c> ile yazılır.</summary>
 public interface IGoalRepository
 {
+    /// <summary>Kullanıcının tüm hedefleri (salt okunur).</summary>
     Task<List<Goal>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Kullanıcının tek bir hedefi (izlenen; değişiklik <c>IUnitOfWork</c> ile yazılır).</summary>
     Task<Goal?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
-    Task AddAsync(Goal goal, CancellationToken cancellationToken = default);
-    Task UpdateAsync(Goal goal, CancellationToken cancellationToken = default);
-    Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default);
+
+    void Add(Goal goal);
+    void Remove(Goal goal);
 }
