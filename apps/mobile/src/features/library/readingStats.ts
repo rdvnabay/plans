@@ -1,7 +1,7 @@
 import type { BookDetailDto } from "@personalhub/api-client";
 import { addDaysToKey } from "@personalhub/shared";
 import { BOOK_STATUS } from "@/features/library/api";
-import { dayKeyOf } from "@/features/modules/shared";
+import { dayKeyOf } from "@/features/modules";
 
 export type WeeklyReading = {
   /** Son 7 günde (bugün dahil) okunan sayfa. */

@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimeStepper } from "@/components/ui/TimeStepper";
-import { useDayActivities } from "@/features/activity/api";
-import { planActions, useDayPlan } from "@/features/plan/planStore";
+import { useDayActivities } from "@/features/activity";
+import { planActions, useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 import { roundedNow, unfinishedPlans } from "./dayRituals";
 

@@ -5,7 +5,7 @@ import { formatDuration, formatTimeOfDay, type DayActivity, type DayActivityModu
 import { DeleteConfirmRow } from "@/components/ui/DeleteConfirmRow";
 import { IconButton } from "@/components/ui/IconButton";
 import { canDeleteActivity } from "@/features/activity/activityRecords";
-import { moduleCatalog, type ModuleEntry } from "@/features/modules/moduleCatalog";
+import { moduleCatalog, type ModuleEntry } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export type ModuleMeta = { name: string; icon: ModuleEntry["icon"]; color: string; tint: string; entry?: ModuleEntry };

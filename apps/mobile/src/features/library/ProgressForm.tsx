@@ -9,7 +9,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { BookCover } from "@/features/library/BookCover";
 import { useRecordReading } from "@/features/library/api";
-import type { PlanPrefill } from "@/features/plan/planKinds";
+import type { PlanPrefill } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const PAGE_JUMPS = [10, 20, 50] as const;

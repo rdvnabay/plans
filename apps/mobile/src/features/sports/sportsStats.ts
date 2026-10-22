@@ -1,6 +1,6 @@
 import type { DailyActivityDto, SportSessionDto } from "@personalhub/api-client";
 import { addDaysToKey, fromDateKey } from "@personalhub/shared";
-import { dayKeyOf } from "@/features/modules/shared";
+import { dayKeyOf } from "@/features/modules";
 
 /** DSÖ'nün yetişkinler için önerdiği haftalık orta yoğunluklu hareket süresi; kullanıcı değiştirmediyse hedef budur. */
 export const DEFAULT_WEEKLY_MINUTES = 150;

@@ -10,8 +10,8 @@ import {
   type DayFeedPlanItem,
   type PlanBlock,
 } from "@personalhub/shared";
-import { ActivityRow } from "@/features/activity/ActivityRow";
-import { BlockRow } from "@/features/plan/BlockRow";
+import { ActivityRow } from "@/features/activity";
+import { BlockRow } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export type DayFeedPlanHandlers = {

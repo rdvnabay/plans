@@ -33,7 +33,7 @@ import {
 } from "@/features/library/readingGoals";
 import { levelVisual, ReadingGoalCard } from "@/features/library/ReadingGoalCard";
 import { describeWeekChange, rollingWeeks, weeklyReading } from "@/features/library/readingStats";
-import { dayKeyOf, formatDayTitle } from "@/features/modules/shared";
+import { dayKeyOf, formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**

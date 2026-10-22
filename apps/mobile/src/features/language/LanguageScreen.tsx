@@ -26,7 +26,7 @@ import {
   type Skill,
 } from "@/features/language/practice";
 import { PracticeLogForm } from "@/features/language/PracticeLogForm";
-import { formatDayTitle } from "@/features/modules/shared";
+import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**

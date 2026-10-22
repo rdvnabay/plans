@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { CreateMockExamInput } from "@personalhub/api-client";
 import { calculateExamNet, EXAM_DEFINITIONS, EXAM_KINDS, fromDateKey, type ExamKind } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
-import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules/shared";
+import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules";
 
 export type ExamType = ExamKind;
 

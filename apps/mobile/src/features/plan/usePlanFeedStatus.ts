@@ -1,5 +1,5 @@
 import { buildDayFeed, isFeedPlanComplete, type DayFeedPlanItem, type PlanBlock } from "@personalhub/shared";
-import { useDayActivities } from "@/features/activity/api";
+import { useDayActivities } from "@/features/activity";
 
 const PAST_DAY_MINUTES = 24 * 60;
 

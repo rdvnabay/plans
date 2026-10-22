@@ -23,7 +23,7 @@ import {
   useCreateBudgetEntry,
   useDeleteBudgetEntry,
 } from "@/features/budget/api";
-import { dayKeyOf, formatDayTitle, useMonthSelection, type ModuleSection } from "@/features/modules/shared";
+import { dayKeyOf, formatDayTitle, useMonthSelection, type ModuleSection } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const INCOME = 1;

@@ -9,7 +9,7 @@ import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { useRecordPractice } from "@/features/language/api";
 import { SKILLS, skillMeta, type Skill } from "@/features/language/practice";
-import type { PlanPrefill } from "@/features/plan/planKinds";
+import type { PlanPrefill } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const NOTE_MAX = 200;

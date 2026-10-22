@@ -8,9 +8,9 @@ import { NumberStepper } from "@/components/ui/NumberStepper";
 import { PropertyPill } from "@/components/ui/PropertyPill";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
-import { formatLogDate } from "@/features/modules/shared";
+import { formatLogDate } from "@/features/modules";
 import { useRecordSportSession, useSportsCalendar } from "@/features/sports/api";
-import type { PlanPrefill } from "@/features/plan/planKinds";
+import type { PlanPrefill } from "@/features/plan";
 import { BranchGrid } from "@/features/sports/BranchGrid";
 import { branches } from "@/features/sports/branches";
 import {

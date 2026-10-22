@@ -5,8 +5,7 @@ import { createEmptyDayPlan, logicalDayKey, logicalMinutesOfDay, suggestBlockSta
 import { SegmentedControl } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
-import { PlanForm } from "@/features/plan/PlanForm";
-import { planActions, useDayPlan } from "@/features/plan/planStore";
+import { PlanForm, planActions, useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 import { LogQuickAdd } from "./LogQuickAdd";
 

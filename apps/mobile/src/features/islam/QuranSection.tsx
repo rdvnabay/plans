@@ -27,7 +27,7 @@ import {
   useRecordQuranReading,
 } from "@/features/islam/quranApi";
 import { weekStartOf, weekTitle } from "@/features/islam/prayerStats";
-import { formatDayTitle } from "@/features/modules/shared";
+import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /** Kur'an hatim takibi: genel durum, şu anki cüz, günlük sayfa kaydı, cüz haritası ve okuma takvimi. */

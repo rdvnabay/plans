@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { RecordQuranReadingPayload } from "@personalhub/api-client";
 import { mobileApi } from "@/api/client";
-import { useRefreshAfterSave } from "@/features/modules/shared";
+import { useRefreshAfterSave } from "@/features/modules";
 
 export const quranKeys = {
   all: ["islam", "quran"] as const,

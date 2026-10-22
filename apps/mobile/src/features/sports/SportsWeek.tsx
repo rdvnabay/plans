@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { getMutationError } from "@/components/ui/QueryState";
-import { formatDayTitle } from "@/features/modules/shared";
+import { formatDayTitle } from "@/features/modules";
 import { useSportsCalendar } from "@/features/sports/api";
 import { iconFor } from "@/features/sports/branches";
 import {

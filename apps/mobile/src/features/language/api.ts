@@ -3,7 +3,7 @@ import type { CreateLanguageProfilePayload } from "@personalhub/api-client";
 import { fromDateKey } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
 import { toPractice, type Practice, type Skill } from "@/features/language/practice";
-import { useRefreshAfterSave } from "@/features/modules/shared";
+import { useRefreshAfterSave } from "@/features/modules";
 
 export const languageKeys = {
   all: ["language"] as const,

@@ -23,8 +23,8 @@ import { metaFor } from "@/features/activity/ActivityRow";
 import { DayRitualSummary } from "@/features/activity/DayRitualSummary";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
-import { useDayPlan } from "@/features/plan/planStore";
-import { DayFeed } from "@/features/today/DayFeed";
+import { useDayPlan } from "@/features/plan";
+import { DayFeed } from "@/features/today";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**

@@ -9,7 +9,7 @@ import {
   type FocusMode,
   type FocusTimerState,
 } from "@personalhub/shared";
-import { scheduleFocusStageNotifications, type FocusStageNotification } from "@/features/notifications/notifications";
+import { scheduleFocusStageNotifications, type FocusStageNotification } from "@/features/notifications";
 
 /**
  * Süren planın odak sayacı (duraklat / devam et). Yalnızca bu cihazda tutulur, sunucuya gönderilmez;

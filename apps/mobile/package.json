@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/.eslintcache --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "test": "jest --ci",

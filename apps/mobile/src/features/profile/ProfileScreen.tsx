@@ -9,8 +9,8 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { AccountCard } from "@/features/profile/AccountCard";
 import { ThemePicker } from "@/features/profile/ThemePicker";
-import { moduleCatalog } from "@/features/modules/moduleCatalog";
-import { NotificationSettings } from "@/features/notifications/NotificationSettings";
+import { moduleCatalog } from "@/features/modules";
+import { NotificationSettings } from "@/features/notifications";
 import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 

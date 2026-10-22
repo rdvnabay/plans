@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreateSportSessionPayload } from "@personalhub/api-client";
 import { mobileApi, type UpdateSportSessionPayload } from "@/api/client";
-import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules/shared";
+import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules";
 import type { SportPlan } from "@/features/sports/sportsStats";
 
 export const sportsKeys = {

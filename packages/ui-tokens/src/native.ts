@@ -80,6 +80,30 @@ export const nativeColors: { light: NativeColorScheme; dark: NativeColorScheme }
   },
 };
 
+/** Alışkanlık/alan renk çiftleri. Koyu modda ikon ve zemin değerleri yer değiştirir. */
+export type NativeModuleColorKey = "exams" | "library" | "language" | "sports" | "islam" | "budget";
+
+export type NativeModuleColorPair = { color: string; tint: string };
+
+export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, NativeModuleColorPair>> = {
+  light: {
+    exams: { color: "#5B47A8", tint: "#F0EDFA" },
+    library: { color: "#2A6690", tint: "#EAF3F8" },
+    language: { color: "#7A4699", tint: "#F4ECF8" },
+    sports: { color: "#14713A", tint: "#E9F4EC" },
+    islam: { color: "#8A5A12", tint: "#FBF2E4" },
+    budget: { color: "#24695E", tint: "#E9F4F1" },
+  },
+  dark: {
+    exams: { color: "#F0EDFA", tint: "#5B47A8" },
+    library: { color: "#EAF3F8", tint: "#2A6690" },
+    language: { color: "#F4ECF8", tint: "#7A4699" },
+    sports: { color: "#E9F4EC", tint: "#14713A" },
+    islam: { color: "#FBF2E4", tint: "#8A5A12" },
+    budget: { color: "#E9F4F1", tint: "#24695E" },
+  },
+};
+
 /**
  * Uygulama temaları. Her temanın açık ve koyu sürümü vardır; koyu sürümlerde saf siyah yerine koyu gri yüzeyler,
  * doygunluğu düşürülmüş vurgular kullanılır ve katman açıklıkla ayrılır. Tüm metin/yüzey çiftleri
@@ -93,6 +117,7 @@ export type NativeTheme = {
   description: string;
   light: NativeColorScheme;
   dark: NativeColorScheme;
+  moduleColors: Record<"light" | "dark", Record<NativeModuleColorKey, NativeModuleColorPair>>;
 };
 
 const status = {
@@ -101,7 +126,13 @@ const status = {
 } as const;
 
 export const nativeThemes: Record<ThemeId, NativeTheme> = {
-  clay: { id: "clay", name: "Kil", description: "Sıcak toprak tonları; uygulamanın özgün görünümü.", ...nativeColors },
+  clay: {
+    id: "clay",
+    name: "Kil",
+    description: "Sıcak toprak tonları; uygulamanın özgün görünümü.",
+    ...nativeColors,
+    moduleColors: nativeModuleColors,
+  },
   ocean: {
     id: "ocean",
     name: "Okyanus",
@@ -146,6 +177,7 @@ export const nativeThemes: Record<ThemeId, NativeTheme> = {
       focusRing: "#9CC9F1",
       scrim: "rgba(0, 0, 0, 0.6)",
     },
+    moduleColors: nativeModuleColors,
   },
   sage: {
     id: "sage",
@@ -191,6 +223,7 @@ export const nativeThemes: Record<ThemeId, NativeTheme> = {
       focusRing: "#A8D7B9",
       scrim: "rgba(0, 0, 0, 0.6)",
     },
+    moduleColors: nativeModuleColors,
   },
   lavender: {
     id: "lavender",
@@ -236,6 +269,7 @@ export const nativeThemes: Record<ThemeId, NativeTheme> = {
       focusRing: "#C9B8F4",
       scrim: "rgba(0, 0, 0, 0.6)",
     },
+    moduleColors: nativeModuleColors,
   },
   contrast: {
     id: "contrast",
@@ -287,6 +321,7 @@ export const nativeThemes: Record<ThemeId, NativeTheme> = {
       focusRing: "#8EC5FF",
       scrim: "rgba(0, 0, 0, 0.7)",
     },
+    moduleColors: nativeModuleColors,
   },
 };
 

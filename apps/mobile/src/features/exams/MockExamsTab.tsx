@@ -21,7 +21,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { formatNet, useMockExams } from "@/features/exams/api";
 import { NetTrendChart } from "@/features/exams/NetTrendChart";
-import { formatShortDate } from "@/features/modules/shared";
+import { formatShortDate } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const scopeOptions = [

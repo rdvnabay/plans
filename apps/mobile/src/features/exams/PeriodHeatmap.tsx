@@ -11,7 +11,7 @@ import {
   type StudySession,
 } from "@personalhub/shared";
 import { formatNet } from "@/features/exams/api";
-import { dayKeyOf, formatDayTitle } from "@/features/modules/shared";
+import { dayKeyOf, formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const weekdays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];

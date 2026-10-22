@@ -6,7 +6,7 @@ import {
   type PlanTarget,
   type PlanTargetUnit,
 } from "@personalhub/shared";
-import type { ModuleKey } from "@/features/modules/moduleCatalog";
+import type { ModuleKey } from "@/features/modules";
 
 /** Plan türü: genel bir iş ya da bir alana bağlı çalışma. */
 export type PlanKind = "general" | PlanLink["module"];

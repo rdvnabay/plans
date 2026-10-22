@@ -1,8 +1,8 @@
 import { ScrollView, Text, View } from "react-native";
-import { BOOK_STATUS, useLibrarySummary } from "@/features/library/api";
-import { examTypes, useExamCurriculum, type ExamType } from "@/features/exams/api";
-import { useLanguageProfiles } from "@/features/language/api";
-import { branches } from "@/features/sports/branches";
+import { BOOK_STATUS, useLibrarySummary } from "@/features/library";
+import { examTypes, useExamCurriculum, type ExamType } from "@/features/exams";
+import { useLanguageProfiles } from "@/features/language";
+import { branches } from "@/features/sports";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import type { PlanKind } from "@/features/plan/planKinds";
 import type { PlanLink } from "@personalhub/shared";

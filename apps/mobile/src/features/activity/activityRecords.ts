@@ -1,10 +1,10 @@
 import type { QueryKey } from "@tanstack/react-query";
 import type { DayActivity } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
-import { examKeys } from "@/features/exams/api";
-import { languageKeys } from "@/features/language/api";
-import { libraryKeys } from "@/features/library/api";
-import { sportsKeys } from "@/features/sports/api";
+import { examKeys } from "@/features/exams";
+import { languageKeys } from "@/features/language";
+import { libraryKeys } from "@/features/library";
+import { sportsKeys } from "@/features/sports";
 
 /**
  * Bugün akışındaki bir kaydı alanına göre doğru uçtan düzeltir ya da siler. Kayıtların çoğu ortak kayıt

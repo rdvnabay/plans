@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { router, type Href } from "expo-router";
 import { addDaysToKey, fromDateKey, getWeekDateKeys, logicalDayKey } from "@personalhub/shared";
-import { useDayPlans } from "@/features/plan/planStore";
+import { useDayPlans } from "@/features/plan";
 import {
   cancelAllReminders,
   cancelAndDismissAllReminders,
