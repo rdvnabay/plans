@@ -67,7 +67,8 @@ dev (development build) ─▶ internal (Play internal / EAS preview) ─▶ kap
 ## 6. Beta öncesi kontrol listesi
 
 - [ ] Play Console geliştirici hesabı ve uygulama kaydı (`com.personalhub.app`)
-- [ ] Gizlilik politikası URL'i, Data Safety formu, içerik derecelendirmesi
+- [ ] Gizlilik politikası URL'i, gerçek veri işleme uygulamasıyla tutarlı Data Safety formu, içerik derecelendirmesi
+- [ ] Android bulut yedeklemesi ve cihazlar arası veri aktarımı kuralları kişisel uygulama verisini dışlıyor
 - [ ] Beta API ortamı (HTTPS), davet kodları, yapılandırma ucu
 - [ ] Sentry projesi ve `SENTRY_AUTH_TOKEN` EAS ortam değişkeni
 - [ ] Google Group, davet e-postası ve ekran görüntülü kurulum rehberi
