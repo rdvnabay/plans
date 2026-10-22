@@ -123,7 +123,8 @@ dotnet user-secrets set "Auth:Email:FromAddress" "sen@gmail.com" --project Perso
 ```
 
 Gerçek e-postayı Development'ta da denemek için ayrıca `Auth:Email:Mode` = `Smtp` ver. Üretimde ortam değişkenleri
-`Auth__Email__Smtp__Host` vb.
+`Auth__Email__Smtp__Host` vb. `Auth:Email:Mode` = `Pickup` yalnız Development'ta geçerlidir; diğer ortamlarda
+doğrulama kodları diske yazılmasın diye API açılışta durur.
 
 Veritabanı: `AddRefreshTokens` migration'ı Development'ta açılışta otomatik uygulanır; diğer ortamlarda
 `dotnet ef database update` ile uygulanır.
