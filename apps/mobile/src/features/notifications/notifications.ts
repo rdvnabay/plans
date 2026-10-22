@@ -121,10 +121,12 @@ type ScheduleInput = {
   plans: readonly PlanReminder[];
   /** Akşam hatırlatması (gün içindeki dakika) ya da kapalıysa `null`. */
   eveningMinute: number | null;
+  /** Haftalık gözden geçirme için tek seferlik yerel tarih; kapalıysa `null`. */
+  weeklyReviewDate: Date | null;
 };
 
 /** Bekleyen tüm bildirimleri kaldırıp verilenleri yeniden kurar. Daha yeni bir iş araya girdiyse `false` döner. */
-export function scheduleReminders({ plans, eveningMinute }: ScheduleInput): Promise<boolean> {
+export function scheduleReminders({ plans, eveningMinute, weeklyReviewDate }: ScheduleInput): Promise<boolean> {
   return enqueue(async isCurrent => {
     if (!Notifications || !isCurrent()) return false;
     await ensureChannels(Notifications);
@@ -160,6 +162,21 @@ export function scheduleReminders({ plans, eveningMinute }: ScheduleInput): Prom
           type: Notifications.SchedulableTriggerInputTypes.DAILY,
           hour: Math.floor(eveningMinute / 60),
           minute: eveningMinute % 60,
+          channelId: DAILY_CHANNEL,
+        },
+      });
+    }
+    if (weeklyReviewDate && weeklyReviewDate.getTime() > Date.now() && isCurrent()) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: "weekly-review",
+        content: {
+          title: "Haftalık gözden geçirme",
+          body: "Geçen haftana bakıp yeni haftanı planlamak ister misin?",
+          data: { url: "/weekly-review" } satisfies ReminderData,
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: weeklyReviewDate,
           channelId: DAILY_CHANNEL,
         },
       });

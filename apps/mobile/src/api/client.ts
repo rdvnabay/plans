@@ -8,6 +8,7 @@ import type {
   CreateSportSessionPayload,
   CreateMockExamInput,
   DashboardSummaryDto,
+  GoalListResponse,
   ExamSubject,
   ExamSummaryResponse,
   IslamSummaryDto,
@@ -191,6 +192,9 @@ async function request<T>(path: string, options: Omit<RequestInit, "signal"> = {
 export const mobileApi = {
   getDashboardSummary(): Promise<{ data: DashboardSummaryDto }> {
     return request("/api/v1/dashboard/summary");
+  },
+  getGoals(): Promise<{ data: GoalListResponse }> {
+    return request("/api/v1/goals");
   },
   getExamCurriculum(examType: string): Promise<{ data: ExamSubject[] }> {
     return request(`/api/v1/exams/${examType}/curriculum`);
