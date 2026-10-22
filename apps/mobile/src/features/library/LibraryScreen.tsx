@@ -19,6 +19,7 @@ import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } f
 import { BookCover } from "@/features/library/BookCover";
 import { BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
+import { DeletedBookSessionsSection } from "@/features/library/DeletedBookSessionsSection";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ProgressForm } from "@/features/library/ProgressForm";
 import {
@@ -116,13 +117,16 @@ function Library({ data, onUpdate, onAdd, showToast }: LibraryProps) {
 
   if (data.books.length === 0) {
     return (
-      <EmptyState
-        icon="book-outline"
-        title="Rafın boş"
-        message="Okuduğun ya da okumak istediğin ilk kitabı ekle; ilerlemeni sayfa sayfa takip edelim."
-        actionLabel="Kitap ekle"
-        onAction={onAdd}
-      />
+      <>
+        <EmptyState
+          icon="book-outline"
+          title="Rafın boş"
+          message="Okuduğun ya da okumak istediğin ilk kitabı ekle; ilerlemeni sayfa sayfa takip edelim."
+          actionLabel="Kitap ekle"
+          onAction={onAdd}
+        />
+        <DeletedBookSessionsSection sessions={data.deletedBookSessions} />
+      </>
     );
   }
 
@@ -149,6 +153,7 @@ function Library({ data, onUpdate, onAdd, showToast }: LibraryProps) {
         selected={selectedDay}
         onSelect={setSelectedDay}
       />
+      <DeletedBookSessionsSection sessions={data.deletedBookSessions} />
     </>
   );
 }
