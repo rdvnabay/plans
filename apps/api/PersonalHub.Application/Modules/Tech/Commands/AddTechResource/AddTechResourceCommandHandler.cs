@@ -1,13 +1,17 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Application.Modules.Tech.Commands.AddTechResource;
 
-public sealed class AddTechResourceCommandHandler(ITechRepository _techRepository)
+public sealed class AddTechResourceCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(AddTechResourceCommand command, CancellationToken cancellationToken = default)
     {
-        var (userId, request) = (command.UserId, command.Request);
+        var request = command.Request;
+        var topic = await techRepository.GetTopicWithResourcesAsync(request.TopicId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Topic not found: {request.TopicId}");
+
         var res = new TechResource
         {
             TopicId = request.TopicId,
@@ -16,6 +20,8 @@ public sealed class AddTechResourceCommandHandler(ITechRepository _techRepositor
             Type = request.Type
         };
 
-        await _techRepository.AddResourceAsync(userId, res, cancellationToken);
+        topic.AddResource(res);
+        techRepository.AddResource(res);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

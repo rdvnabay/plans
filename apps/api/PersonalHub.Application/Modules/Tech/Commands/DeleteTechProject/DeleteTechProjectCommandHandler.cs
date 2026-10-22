@@ -1,12 +1,17 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 
 namespace PersonalHub.Application.Modules.Tech.Commands.DeleteTechProject;
 
-public sealed class DeleteTechProjectCommandHandler(ITechRepository _techRepository)
+public sealed class DeleteTechProjectCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(DeleteTechProjectCommand command, CancellationToken cancellationToken = default)
     {
-        var (userId, projectId) = (command.UserId, command.ProjectId);
-        await _techRepository.DeleteProjectAsync(userId, projectId, cancellationToken);
+        var existing = await techRepository.GetProjectAsync(command.UserId, command.ProjectId, cancellationToken);
+        if (existing is null)
+            return;
+
+        techRepository.RemoveProject(existing);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

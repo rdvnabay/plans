@@ -1,10 +1,13 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Application.Modules.Tech.Commands.RecordTechSession;
 
-public sealed class RecordTechSessionCommandHandler(IStudySessionRepository _sessionRepository)
+public sealed class RecordTechSessionCommandHandler(
+    IStudySessionRepository sessionRepository,
+    IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(RecordTechSessionCommand command, CancellationToken cancellationToken = default)
     {
@@ -19,6 +22,7 @@ public sealed class RecordTechSessionCommandHandler(IStudySessionRepository _ses
             Notes = request.Notes
         };
 
-        await _sessionRepository.AddAsync(session, cancellationToken);
+        sessionRepository.Add(session);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

@@ -37,10 +37,16 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
     {
         context.TechPhases.Add(new TechPhase { Id = "phase_test", PhaseNumber = "01", Title = "Temeller", Subtitle = "Başlangıç", Order = 1 });
         await context.SaveChangesAsync();
-        var repository = new SqlTechRepository(context, TimeProvider.System);
+        var repository = new SqlTechRepository(context);
 
-        await repository.AddTopicAsync("admin", "phase_test", new TechTopic { Id = "topic_test", Title = "Git", Tag = "dev", Order = 1 });
-        await repository.AddResourceAsync("admin", new TechResource { TopicId = "topic_test", Title = "Pro Git", Url = "https://git-scm.com/book" });
+        var phase = await repository.GetPhaseWithTopicsAsync("phase_test");
+        Assert.NotNull(phase);
+        var topicToAdd = new TechTopic { Id = "topic_test", Title = "Git", Tag = "dev", Order = 1 };
+        phase.AddTopic(topicToAdd);
+        var resource = new TechResource { TopicId = "topic_test", Title = "Pro Git", Url = "https://git-scm.com/book" };
+        topicToAdd.AddResource(resource);
+        repository.AddResource(resource);
+        await context.SaveChangesAsync();
 
         context.ChangeTracker.Clear();
         var topic = await context.TechTopics.Include(item => item.Resources).SingleAsync(item => item.Id == "topic_test");

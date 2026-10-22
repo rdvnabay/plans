@@ -1,23 +1,19 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Application.Modules.Tech.Commands.UpdateTechTopic;
 
-public sealed class UpdateTechTopicCommandHandler(ITechRepository _techRepository)
+public sealed class UpdateTechTopicCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
 {
     public async Task<TechTopic> HandleAsync(UpdateTechTopicCommand command, CancellationToken cancellationToken = default)
     {
-        var (userId, phaseId, topicId, title, tag, order) = (command.UserId, command.PhaseId, command.TopicId, command.Title, command.Tag, command.Order);
-        var topic = new TechTopic
-        {
-            Id = topicId,
-            PhaseId = phaseId,
-            Title = title,
-            Tag = tag,
-            Order = order
-        };
+        var (phaseId, topicId, title, tag, order) = (command.PhaseId, command.TopicId, command.Title, command.Tag, command.Order);
+        var phase = await techRepository.GetPhaseWithTopicsAsync(phaseId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Phase not found: {phaseId}");
 
-        await _techRepository.UpdateTopicAsync(userId, phaseId, topic, cancellationToken);
+        var topic = phase.ReviseTopic(topicId, title, tag, order);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return topic;
     }
 }
