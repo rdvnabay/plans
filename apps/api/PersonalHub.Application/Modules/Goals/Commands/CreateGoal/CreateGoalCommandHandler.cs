@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Internal;
@@ -6,7 +7,7 @@ using PersonalHub.Domain.Goals;
 
 namespace PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 
-public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, GoalProgressSourceReader progressSources, TimeProvider timeProvider)
+public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, IUnitOfWork unitOfWork, GoalProgressSourceReader progressSources, TimeProvider timeProvider)
 {
     public async Task<GoalDto> HandleAsync(CreateGoalCommand command, CancellationToken cancellationToken = default)
     {
@@ -21,7 +22,8 @@ public sealed class CreateGoalCommandHandler(IGoalRepository goalRepository, Goa
             GoalCanonicalValues.PeriodType(command.Request.PeriodType),
             command.Request.TargetMinutes);
 
-        await goalRepository.AddAsync(goal, cancellationToken);
+        goalRepository.Add(goal);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         var sources = await progressSources.ReadAsync(command.UserId, cancellationToken);
         return GoalProgressProjection.ToDto(goal, sources, timeProvider);
     }
