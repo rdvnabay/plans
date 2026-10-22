@@ -1,12 +1,17 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 
 namespace PersonalHub.Application.Modules.Tech.Commands.DeleteTechTopic;
 
-public sealed class DeleteTechTopicCommandHandler(ITechRepository _techRepository)
+public sealed class DeleteTechTopicCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(DeleteTechTopicCommand command, CancellationToken cancellationToken = default)
     {
-        var (userId, phaseId, topicId) = (command.UserId, command.PhaseId, command.TopicId);
-        await _techRepository.DeleteTopicAsync(userId, phaseId, topicId, cancellationToken);
+        var (phaseId, topicId) = (command.PhaseId, command.TopicId);
+        var phase = await techRepository.GetPhaseWithTopicsAsync(phaseId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Phase not found: {phaseId}");
+
+        phase.RemoveTopic(topicId);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

@@ -1,10 +1,11 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Application.Modules.Tech.Contracts;
 using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Application.Modules.Tech.Commands.AddTechProject;
 
-public sealed class AddTechProjectCommandHandler(ITechRepository _techRepository)
+public sealed class AddTechProjectCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
 {
     public async Task<TechPortfolioProjectDto> HandleAsync(AddTechProjectCommand command, CancellationToken cancellationToken = default)
     {
@@ -19,7 +20,8 @@ public sealed class AddTechProjectCommandHandler(ITechRepository _techRepository
             TechStack = request.TechStack
         };
 
-        await _techRepository.AddProjectAsync(proj, cancellationToken);
+        techRepository.AddProject(proj);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new TechPortfolioProjectDto(
             proj.Id,
@@ -28,7 +30,6 @@ public sealed class AddTechProjectCommandHandler(ITechRepository _techRepository
             proj.RepoUrl,
             proj.LiveUrl,
             proj.TechStack,
-            proj.CreatedAt
-        );
+            proj.CreatedAt);
     }
 }
