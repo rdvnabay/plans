@@ -25,18 +25,29 @@ type CloseDaySheetProps = {
   target: CloseDayTarget | null;
   onClose: () => void;
   onDone: (message: string) => void;
+  onPlanTomorrow: (dateKey: string) => void;
 };
 
 /** Günü kapat: özet, bitmeyen planlar (yarına taşı / bırak), ruh hali + not, yatış saati. Kapalı gün yeniden düzenlenebilir. */
-export function CloseDaySheet({ target, onClose, onDone }: CloseDaySheetProps) {
+export function CloseDaySheet({ target, onClose, onDone, onPlanTomorrow }: CloseDaySheetProps) {
   return (
     <Sheet visible={target !== null} title="Günü kapat" onClose={onClose}>
-      {target ? <CloseDayBody key={target.dateKey} target={target} onDone={onDone} /> : null}
+      {target ? (
+        <CloseDayBody key={target.dateKey} target={target} onDone={onDone} onPlanTomorrow={onPlanTomorrow} />
+      ) : null}
     </Sheet>
   );
 }
 
-function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (message: string) => void }) {
+function CloseDayBody({
+  target,
+  onDone,
+  onPlanTomorrow,
+}: {
+  target: CloseDayTarget;
+  onDone: (message: string) => void;
+  onPlanTomorrow: (dateKey: string) => void;
+}) {
   const { dateKey, feed, activities } = target;
   const plan = useDayPlan(dateKey);
   const rituals = plan?.rituals;
@@ -46,6 +57,7 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
   const [mood, setMood] = useState<number | undefined>(rituals?.mood);
   const [note, setNote] = useState(rituals?.note ?? "");
   const [moving, setMoving] = useState<ReadonlySet<string> | null>(null);
+  const [saving, setSaving] = useState(false);
   // Varsayılan: bitmeyenlerin hepsi yarına taşınır.
   const selected = moving ?? new Set(leftovers.map(item => item.block.id));
   const awake = rituals?.startedAt
@@ -59,20 +71,27 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
     setMoving(next);
   };
 
-  const close = () => {
+  const close = async (openTomorrow = false) => {
+    if (saving) return;
+    setSaving(true);
     const closedAt = instantOnLogicalDay(dateKey, bedMinutes).toISOString();
     const trimmed = note.trim();
-    void planActions.setRituals(dateKey, {
-      ...(rituals?.startedAt && Date.parse(rituals.startedAt) <= Date.parse(closedAt)
-        ? { startedAt: rituals.startedAt }
-        : {}),
-      closedAt,
-      ...(mood ? { mood } : {}),
-      ...(trimmed ? { note: trimmed } : {}),
-    });
-    const ids = [...selected];
-    if (ids.length) void planActions.moveBlocks(dateKey, addDaysToKey(dateKey, 1), ids);
-    onDone(ids.length ? `Gün kapandı · ${ids.length} plan yarına taşındı.` : "Gün kapandı. İyi dinlenmeler.");
+    try {
+      await planActions.setRituals(dateKey, {
+        ...(rituals?.startedAt && Date.parse(rituals.startedAt) <= Date.parse(closedAt)
+          ? { startedAt: rituals.startedAt }
+          : {}),
+        closedAt,
+        ...(mood ? { mood } : {}),
+        ...(trimmed ? { note: trimmed } : {}),
+      });
+      const ids = [...selected];
+      if (ids.length) await planActions.moveBlocks(dateKey, addDaysToKey(dateKey, 1), ids);
+      onDone(ids.length ? `Gün kapandı · ${ids.length} plan yarına taşındı.` : "Gün kapandı. İyi dinlenmeler.");
+      if (openTomorrow) onPlanTomorrow(dateKey);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -135,7 +154,8 @@ function CloseDayBody({ target, onDone }: { target: CloseDayTarget; onDone: (mes
         maxLength={MAX_DAY_NOTE_LENGTH}
       />
       <TimeStepper label="Yatış" value={bedMinutes} onChange={setBedMinutes} step={5} />
-      <Button label={rituals?.closedAt ? "Kaydet" : "Günü kapat"} onPress={close} />
+      <Button label={rituals?.closedAt ? "Kaydet" : "Günü kapat"} onPress={() => void close()} disabled={saving} />
+      <Button label="Yarını şimdi planla" variant="secondary" onPress={() => void close(true)} disabled={saving} />
     </View>
   );
 }

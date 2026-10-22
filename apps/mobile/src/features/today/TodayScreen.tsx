@@ -235,7 +235,7 @@ export function TodayScreen() {
         onComplete={complete}
         onPlan={() => openQuickAdd("plan")}
         onOpenPlan={() => router.push("/plan")}
-        onPlanTomorrow={() => router.push({ pathname: "/plan", params: { date: addDaysToKey(todayKey, 1) } })}
+        onPlanTomorrow={() => openPlanTomorrow(todayKey)}
       />
 
       <View style={styles.stats}>
@@ -321,6 +321,7 @@ export function TodayScreen() {
       <CloseDaySheet
         target={closeDay}
         onClose={() => setCloseDay(null)}
+        onPlanTomorrow={openPlanTomorrow}
         onDone={message => {
           setCloseDay(null);
           showToast({ id: `close-${Date.now()}`, message });
@@ -329,6 +330,10 @@ export function TodayScreen() {
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>
   );
+}
+
+function openPlanTomorrow(dateKey: string) {
+  router.push({ pathname: "/plan", params: { date: addDaysToKey(dateKey, 1) } });
 }
 
 function StatTile({ label, value }: { label: string; value: string }) {
