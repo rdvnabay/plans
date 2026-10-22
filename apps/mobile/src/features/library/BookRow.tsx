@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { BOOK_STATUS, statusLabel } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
@@ -14,6 +14,9 @@ type BookRowProps = {
   onStart: (book: BookDetailDto) => void;
   /** Okunan kitap için kaldığın sayfa girişi. */
   onUpdate: (book: BookDetailDto) => void;
+  onEdit: (book: BookDetailDto) => void;
+  onFinish: (book: BookDetailDto) => void;
+  onAbandon: (book: BookDetailDto) => void;
   busy?: boolean;
   /** Durum etiketini göster (karışık listelerde). */
   showStatus?: boolean;
@@ -21,7 +24,16 @@ type BookRowProps = {
 
 /** Kitap satırı: küçük kapak, ad, yazar ve duruma göre tek eylem. */
 // memo yok: tema değişince satırların da yeniden çizilmesi gerekir; liste zaten sanallaştırılmış.
-export function BookRow({ book, onStart, onUpdate, busy = false, showStatus = false }: BookRowProps) {
+export function BookRow({
+  book,
+  onStart,
+  onUpdate,
+  onEdit,
+  onFinish,
+  onAbandon,
+  busy = false,
+  showStatus = false,
+}: BookRowProps) {
   const isReading = book.status === BOOK_STATUS.reading;
   const isDone = book.status === BOOK_STATUS.done;
   const meta = [
@@ -67,7 +79,35 @@ export function BookRow({ book, onStart, onUpdate, busy = false, showStatus = fa
           <Text style={styles.startText}>{book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}</Text>
         </Pressable>
       )}
+      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} />
     </View>
+  );
+}
+
+export function BookActionsButton({
+  book,
+  onEdit,
+  onFinish,
+  onAbandon,
+}: Pick<BookRowProps, "book" | "onEdit" | "onFinish" | "onAbandon">) {
+  const isDone = book.status === BOOK_STATUS.done;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${book.title}: kitap işlemleri`}
+      accessibilityHint="Düzenleme, bitirme veya bırakma seçeneklerini açar"
+      onPress={() =>
+        Alert.alert(book.title, "Kitap işlemleri", [
+          { text: "Düzenle", onPress: () => onEdit(book) },
+          ...(isDone ? [] : [{ text: "Bitir", onPress: () => onFinish(book) }]),
+          ...(book.status === BOOK_STATUS.paused || isDone ? [] : [{ text: "Bırak", onPress: () => onAbandon(book) }]),
+          { text: "Vazgeç", style: "cancel" },
+        ])
+      }
+      style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+    >
+      <Ionicons name="ellipsis-vertical" size={20} color={mobileTheme.colors.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -82,6 +122,13 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 14,
+    borderRadius: mobileTheme.touchTarget.min / 2,
+  },
+  more: {
+    width: mobileTheme.touchTarget.min,
+    height: mobileTheme.touchTarget.min,
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: mobileTheme.touchTarget.min / 2,
   },
   startAction: { backgroundColor: mobileTheme.colors.primarySoft },
