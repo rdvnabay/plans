@@ -12,7 +12,7 @@ const STROKE = 12;
 export function CountdownRing({ view }: { view: FocusTimerView }) {
   const fraction = view.totalSeconds > 0 ? view.remainingSeconds / view.totalSeconds : 0;
   const degrees = fraction * 360;
-  const text = formatCountdown(view.remainingSeconds);
+  const text = formatCountdown(view.countUp ? view.elapsedSeconds : view.remainingSeconds);
   const arcStyle = view.paused ? styles.arcPaused : styles.arc;
 
   return (
@@ -46,7 +46,11 @@ export function CountdownRing({ view }: { view: FocusTimerView }) {
       <View style={styles.center}>
         <Text
           accessibilityRole="timer"
-          accessibilityLabel={view.finished ? "Süre doldu" : `Kalan süre ${text}${view.paused ? ", duraklatıldı" : ""}`}
+          accessibilityLabel={
+            view.finished
+              ? "Süre doldu"
+              : `${view.countUp ? "Geçen süre" : "Kalan süre"} ${text}${view.paused ? ", duraklatıldı" : ""}`
+          }
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={mobileTheme.type.caption.fontSize / mobileTheme.type.display.fontSize}
@@ -55,7 +59,7 @@ export function CountdownRing({ view }: { view: FocusTimerView }) {
           {text}
         </Text>
         <Text style={[styles.caption, view.paused && styles.captionPaused]}>
-          {view.finished ? "SÜRE DOLDU" : view.paused ? "DURAKLATILDI" : "KALAN SÜRE"}
+          {view.finished ? "SÜRE DOLDU" : view.paused ? "DURAKLATILDI" : view.countUp ? "GEÇEN SÜRE" : "KALAN SÜRE"}
         </Text>
       </View>
     </View>

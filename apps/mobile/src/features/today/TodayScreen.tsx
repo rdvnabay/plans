@@ -16,6 +16,7 @@ import {
   parseClock,
   summarizeDayActivities,
   type DayActivity,
+  type FocusMode,
   type PlanBlock,
 } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
@@ -42,6 +43,7 @@ import { DayRitualCard } from "@/features/today/DayRitualCard";
 import { useDayStartSkip } from "@/features/today/dayRituals";
 import { StartDaySheet } from "@/features/today/StartDaySheet";
 import { FocusCard } from "@/features/today/FocusCard";
+import { FocusModeSheet } from "@/features/today/FocusModeSheet";
 import { createEndedPlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
@@ -95,6 +97,7 @@ export function TodayScreen() {
   const [view, setView] = useState<DayView>("feed");
   const [startDay, setStartDay] = useState<string | null>(null);
   const [closeDay, setCloseDay] = useState<CloseDayTarget | null>(null);
+  const [focusModeTarget, setFocusModeTarget] = useState<{ block: PlanBlock; focusedSeconds: number } | null>(null);
   const [startSkipped, skipStart] = useDayStartSkip(todayKey);
 
   const blocks = plan?.activities ?? [];
@@ -238,6 +241,11 @@ export function TodayScreen() {
         onPause={block => focusTimerActions.pause(todayKey, block.id)}
         onResume={focusTimerActions.resume}
         onFinish={finish}
+        onChooseMode={(block, focusedSeconds) => setFocusModeTarget({ block, focusedSeconds })}
+        onStartBreak={() => focusTimerActions.startBreak()}
+        onContinue={(block, mode, focusedSeconds) =>
+          focusTimerActions.startSession(todayKey, block.id, mode, focusedSeconds)
+        }
         onExtend={endedPlan.extend}
         onMoveToTomorrow={endedPlan.moveToTomorrow}
         onComplete={complete}
@@ -305,6 +313,16 @@ export function TodayScreen() {
       ) : null}
 
       <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
+      <FocusModeSheet
+        visible={focusModeTarget !== null}
+        onClose={() => setFocusModeTarget(null)}
+        onSelect={(mode: FocusMode) => {
+          if (focusModeTarget) {
+            focusTimerActions.startSession(todayKey, focusModeTarget.block.id, mode, focusModeTarget.focusedSeconds);
+          }
+          setFocusModeTarget(null);
+        }}
+      />
       <PlanLogSheet
         target={logTarget}
         onClose={() => setLogTarget(null)}

@@ -3,7 +3,10 @@ import { formatDuration, formatTarget, parseClock, type PlanBlock } from "@perso
 import { FocusSession, type FocusSessionProps } from "@/features/today/FocusSession";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type FocusCardProps = Omit<FocusSessionProps, "block"> & {
+type FocusCardProps = Omit<FocusSessionProps, "block" | "onChooseMode" | "onStartBreak" | "onContinue"> & {
+  onChooseMode?: FocusSessionProps["onChooseMode"];
+  onStartBreak?: FocusSessionProps["onStartBreak"];
+  onContinue?: FocusSessionProps["onContinue"];
   /** Süren (ya da duraklatılmış) saatli plan; odak sayacıyla gösterilir. */
   current?: PlanBlock;
   next?: PlanBlock;
@@ -29,6 +32,9 @@ export function FocusCard({
   onPause,
   onResume,
   onFinish,
+  onChooseMode,
+  onStartBreak,
+  onContinue,
   onExtend,
   onMoveToTomorrow,
   onComplete,
@@ -45,6 +51,9 @@ export function FocusCard({
         onPause={onPause}
         onResume={onResume}
         onFinish={onFinish}
+        onChooseMode={onChooseMode}
+        onStartBreak={onStartBreak}
+        onContinue={onContinue}
         onExtend={onExtend}
         onMoveToTomorrow={onMoveToTomorrow}
       />
@@ -65,6 +74,7 @@ export function FocusCard({
           {formatDuration(startsIn)} sonra başlıyor · {next.target ? formatTarget(next.target) : next.category}
         </Text>
         <CardAction label="Planı gör" onPress={onOpenPlan} />
+        {onChooseMode ? <CardAction label="Odak yöntemi seç" onPress={() => onChooseMode(next, 0)} /> : null}
       </View>
     );
   }
@@ -78,6 +88,7 @@ export function FocusCard({
         </Text>
         <Text style={styles.meta}>{anytime.target ? `Hedef: ${formatTarget(anytime.target)}` : anytime.category}</Text>
         <CardAction label="Tamamladım" onPress={() => onComplete(anytime)} />
+        {onChooseMode ? <CardAction label="Odak yöntemi seç" onPress={() => onChooseMode(anytime, 0)} /> : null}
       </View>
     );
   }
