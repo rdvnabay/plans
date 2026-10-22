@@ -1,9 +1,10 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.AddSubject;
 
-public sealed class AddExamSubjectCommandHandler(IExamRepository repository)
+public sealed class AddExamSubjectCommandHandler(IExamRepository repository, IUnitOfWork unitOfWork)
 {
     public async Task<ExamSubject> HandleAsync(AddExamSubjectCommand command, CancellationToken cancellationToken = default)
     {
@@ -12,7 +13,8 @@ public sealed class AddExamSubjectCommandHandler(IExamRepository repository)
             command.ExamType,
             command.Name,
             command.Icon ?? "book");
-        await repository.AddSubjectAsync(subject, cancellationToken);
+        repository.AddSubject(subject);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return subject;
     }
 }

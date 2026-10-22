@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 using PersonalHub.Application.Modules.Exams.Contracts;
@@ -8,12 +9,13 @@ namespace PersonalHub.Tests.Ownership;
 public sealed class CreateMockExamOwnershipTests
 {
     private static readonly DateTime TakenAt = new(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc);
+    private static readonly IUnitOfWork UnitOfWork = new NoOpUnitOfWork();
 
     [Fact]
     public async Task HandleAsyncRejectsAnotherUsersPersonalTopic()
     {
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
-        var handler = new CreateMockExamCommandHandler(repository, TimeProvider.System);
+        var handler = new CreateMockExamCommandHandler(repository, UnitOfWork, TimeProvider.System);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             handler.HandleAsync("intruder", CreateRequest("owner_topic")));
@@ -24,7 +26,7 @@ public sealed class CreateMockExamOwnershipTests
     public async Task HandleAsyncAcceptsOwnPersonalTopicAndSharedTopic()
     {
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
-        var handler = new CreateMockExamCommandHandler(repository, TimeProvider.System);
+        var handler = new CreateMockExamCommandHandler(repository, UnitOfWork, TimeProvider.System);
 
         var ownTopicExam = await handler.HandleAsync("owner", CreateRequest("owner_topic"));
         var sharedTopicExam = await handler.HandleAsync("intruder", CreateRequest("shared_topic"));
@@ -49,7 +51,7 @@ public sealed class CreateMockExamOwnershipTests
     {
         public MockExam? AddedExam { get; private set; }
 
-        public Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, string userId, CancellationToken cancellationToken = default) =>
+        public Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, string? userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<ExamSubject?>(subjectId == subject.Id ? subject : null);
 
         // Returns every topic unfiltered so the handler's own ownership check is what the tests exercise.
@@ -58,18 +60,17 @@ public sealed class CreateMockExamOwnershipTests
                 ? new Dictionary<string, ExamSubject> { [subject.Id] = subject }
                 : new Dictionary<string, ExamSubject>());
 
-        public Task AddMockExamAsync(MockExam exam, CancellationToken cancellationToken = default)
-        {
-            AddedExam = exam;
-            return Task.CompletedTask;
-        }
+        public void AddMockExam(MockExam exam) => AddedExam = exam;
 
         public Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(ExamType examType, string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task AddSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task UpdateSubjectAsync(ExamSubject subject, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task DeleteSubjectAsync(string subjectId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public void AddSubject(ExamSubject subject) => throw new NotSupportedException();
+        public void RemoveSubject(ExamSubject subject) => throw new NotSupportedException();
         public Task<IReadOnlyList<MockExam>> GetMockExamsAsync(string userId, ExamType examType, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<MockExam?> GetMockExamAsync(string userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<ExamTopic> AddPersonalTopicAsync(string subjectId, string userId, string name, int order, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+
+    private sealed class NoOpUnitOfWork : IUnitOfWork
+    {
+        public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

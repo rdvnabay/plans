@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Exams.Contracts;
 using PersonalHub.Application.Modules.Exams.Mapping;
@@ -6,7 +7,7 @@ using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 
-public sealed class CreateMockExamCommandHandler(IExamRepository repository, TimeProvider timeProvider)
+public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
 {
     public async Task<MockExamDto> HandleAsync(string userId, CreateMockExamRequest request, CancellationToken cancellationToken = default)
     {
@@ -35,7 +36,8 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, Tim
         }
         var exam = MockExam.Create(userId, request.ExamType, request.Scope, request.Title, request.TakenAt,
             request.DurationMinutes, request.Notes, request.StudyNotes, request.ReviewTopics, results, timeProvider.GetUtcNow().UtcDateTime);
-        await repository.AddMockExamAsync(exam, cancellationToken);
+        repository.AddMockExam(exam);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return MockExamDtoFactory.From(exam);
     }
 }
