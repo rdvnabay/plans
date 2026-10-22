@@ -15,6 +15,12 @@ public sealed class GetLibrarySummaryQueryHandler(IBookRepository bookRepository
         var sessions = (await sessionRepository.GetByModuleAsync(query.UserId, ModuleType.Library, cancellationToken)).ToList();
         var notesByBook = await bookRepository.GetNotesByBookIdsAsync(books.Select(book => book.Id).ToList(), cancellationToken);
         var details = books.Select(book => BookDetailProjection.Create(book, sessions, notesByBook[book.Id])).ToList();
+        var activeBookIds = books.Select(book => book.Id.ToString()).ToHashSet(StringComparer.Ordinal);
+        var deletedBookSessions = sessions
+            .Where(session => !activeBookIds.Contains(session.SubjectId))
+            .OrderBy(session => session.CreatedAt)
+            .Select(DeletedBookReadingProjection.Create)
+            .ToList();
 
         return new LibrarySummaryDto(
             books.Count,
@@ -22,6 +28,7 @@ public sealed class GetLibrarySummaryQueryHandler(IBookRepository bookRepository
             books.Count(book => book.Status == BookStatus.Done),
             books.Sum(book => book.CurrentPage),
             sessions.Sum(session => session.DurationMinutes),
-            details);
+            details,
+            deletedBookSessions);
     }
 }
