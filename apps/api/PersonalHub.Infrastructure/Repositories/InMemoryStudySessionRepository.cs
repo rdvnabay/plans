@@ -83,16 +83,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository
             .OrderBy(session => session.CreatedAt)
             .ToList());
 
-    public Task UpdateEntryAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
-    {
-        if (!_sessions.TryGetValue(session.Id, out var existing) || !string.Equals(existing.UserId, userId, StringComparison.Ordinal))
-            throw new KeyNotFoundException($"Study session not found: {session.Id}");
-        existing.CreatedAt = session.CreatedAt;
-        existing.DurationMinutes = session.DurationMinutes;
-        existing.UpdatedAt = session.UpdatedAt;
-        return Task.CompletedTask;
-    }
-
     private void SeedSessions()
     {
         var now = DateTime.UtcNow;

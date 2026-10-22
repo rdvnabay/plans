@@ -116,16 +116,4 @@ public class SqlStudySessionRepository : IStudySessionRepository
             .OrderBy(session => session.CreatedAt)
             .ToListAsync(cancellationToken);
 
-    public async Task UpdateEntryAsync(StudySession session, string userId, CancellationToken cancellationToken = default)
-    {
-        var updated = await _context.StudySessions
-            .Where(existing => existing.Id == session.Id && existing.UserId == userId)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(existing => existing.CreatedAt, session.CreatedAt)
-                .SetProperty(existing => existing.DurationMinutes, session.DurationMinutes)
-                .SetProperty(existing => existing.UpdatedAt, session.UpdatedAt), cancellationToken);
-        if (updated == 0)
-            throw new KeyNotFoundException($"Study session not found: {session.Id}");
-    }
-
 }
