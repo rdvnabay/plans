@@ -1,10 +1,11 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Domain.Exams;
 
 namespace PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
 
-public sealed class UpdateExamTopicCommandHandler(IExamRepository repository)
+public sealed class UpdateExamTopicCommandHandler(IExamRepository repository, IUnitOfWork unitOfWork)
 {
     public async Task<ExamTopic> HandleAsync(UpdateExamTopicCommand command, CancellationToken cancellationToken = default)
     {
@@ -15,7 +16,7 @@ public sealed class UpdateExamTopicCommandHandler(IExamRepository repository)
         if (existingTopic.OwnerUserId != command.UserId && !command.CanManageSharedTopics)
             throw new ForbiddenAccessException("Yalnızca kendi eklediğiniz konuları düzenleyebilirsiniz.");
         var topic = subject.ReviseTopic(command.TopicId, command.Name, command.Order);
-        await repository.UpdateSubjectAsync(subject, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return topic;
     }
 }
