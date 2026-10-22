@@ -126,6 +126,30 @@ export function NotificationSettings() {
           ) : null}
 
           <ListRow
+            icon="calendar-outline"
+            title="Haftalık gözden geçirme"
+            subtitle={`Pazar günleri · ${formatMinute(preferences.weeklyReview.minute)}`}
+            trailing={
+              <Switch
+                accessibilityLabel="Haftalık gözden geçirme hatırlatması"
+                value={preferences.weeklyReview.enabled}
+                onValueChange={value => set({ weeklyReview: { ...preferences.weeklyReview, enabled: value } })}
+                trackColor={{ false: mobileTheme.colors.border, true: mobileTheme.colors.primary }}
+                thumbColor={mobileTheme.colors.surface}
+              />
+            }
+          />
+          {preferences.weeklyReview.enabled ? (
+            <View style={styles.row}>
+              <TimeStepper
+                label="Hatırlatma saati"
+                value={preferences.weeklyReview.minute}
+                onChange={minute => set({ weeklyReview: { ...preferences.weeklyReview, minute } })}
+              />
+            </View>
+          ) : null}
+
+          <ListRow
             icon="bed-outline"
             title="Sessiz saatler"
             subtitle="Bu aralıkta plan hatırlatması gelmez"
@@ -181,3 +205,7 @@ const styles = themedStyles(() => ({
   settingsLink: { minHeight: mobileTheme.touchTarget.min, justifyContent: "center", paddingHorizontal: 8 },
   settingsLinkText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
 }));
+
+function formatMinute(minute: number): string {
+  return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+}

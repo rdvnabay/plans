@@ -7,6 +7,7 @@ import {
   buildDayFeed,
   formatDuration,
   formatDurationCompact,
+  getWeekDateKeys,
   getCurrentAndNextBlock,
   getFocusTimerView,
   getRecentlyEndedBlock,
@@ -15,6 +16,7 @@ import {
   logicalMinutesOfDay,
   parseClock,
   summarizeDayActivities,
+  toDateKey,
   type DayActivity,
   type FocusMode,
   type PlanBlock,
@@ -32,6 +34,7 @@ import { useActivityActions } from "@/features/activity/useActivityActions";
 import { useDayActivities } from "@/features/activity/api";
 import { ModuleActivityList } from "@/features/activity/ModuleActivityList";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
+import { useNotificationPreferences } from "@/features/notifications/notificationPreferences";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { PlanLogSheet, type PlanLogTarget } from "@/features/plan/PlanLogSheet";
 import { planActions, refreshPlansFromServer, useDayPlan } from "@/features/plan/planStore";
@@ -79,6 +82,8 @@ export function TodayScreen() {
   const plan = useDayPlan(todayKey);
   const timer = useFocusTimer();
   const summary = useDashboardSummary();
+  const notificationPreferences = useNotificationPreferences();
+  const calendarWeek = getWeekDateKeys(toDateKey(now));
   const activities = useDayActivities(todayKey);
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
@@ -229,6 +234,12 @@ export function TodayScreen() {
         onSkipStart={skipStart}
         onCloseDay={() => setCloseDay({ dateKey: todayKey, feed, activities: activities.data ?? [] })}
       />
+
+      {now.getDay() === 0 &&
+      notificationPreferences.isSuccess &&
+      notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
+        <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
+      ) : null}
 
       <FocusCard
         current={focus}
