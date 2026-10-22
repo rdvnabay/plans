@@ -1,9 +1,10 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 
-public sealed class DeleteStudySessionCommandHandler(IStudySessionRepository repository)
+public sealed class DeleteStudySessionCommandHandler(IStudySessionRepository repository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(DeleteStudySessionCommand command, CancellationToken cancellationToken = default)
     {
@@ -15,6 +16,7 @@ public sealed class DeleteStudySessionCommandHandler(IStudySessionRepository rep
         if (session.ModuleType is not (ModuleType.Exam or ModuleType.Language or ModuleType.Islam or ModuleType.Tech))
             throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
 
-        await repository.DeleteAsync(session.Id, command.UserId, cancellationToken);
+        repository.Remove(session);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

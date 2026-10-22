@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.StudySessions.Contracts;
 
@@ -5,6 +6,7 @@ namespace PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudy
 
 public sealed class UpdateExamStudySessionCommandHandler(
     IStudySessionRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
     public async Task HandleAsync(UpdateExamStudySessionCommand command, CancellationToken cancellationToken = default)
@@ -22,6 +24,6 @@ public sealed class UpdateExamStudySessionCommandHandler(
             command.Request.Notes,
             timeProvider.GetUtcNow().UtcDateTime);
 
-        await repository.UpdateAsync(session, command.UserId, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

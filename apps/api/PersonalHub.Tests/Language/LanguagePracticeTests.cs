@@ -58,7 +58,7 @@ public sealed class LanguagePracticeTests
         var id = await new RecordLanguageSessionCommandHandler(repository, UnitOfWork)
             .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(15, "writing", null)));
 
-        await new DeleteStudySessionCommandHandler(repository).HandleAsync(new DeleteStudySessionCommand(UserId, id));
+        await new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, id));
 
         Assert.Null(await repository.GetByIdAsync(id, UserId));
     }
@@ -68,9 +68,9 @@ public sealed class LanguagePracticeTests
     {
         var repository = new InMemoryStudySessionRepository();
         var session = new StudySession { UserId = UserId, ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 30 };
-        await repository.AddAsync(session);
+        repository.Add(session);
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id)));
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id)));
         Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));
     }
 

@@ -25,11 +25,6 @@ public sealed class DeleteRecurringPlanFromCommandHandler(
         if (materialized is not null)
         {
             day!.ReleaseRecurringInstance(materialized, now);
-            await days.SaveAsync(day, isNew: false, cancellationToken);
-        }
-        else
-        {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

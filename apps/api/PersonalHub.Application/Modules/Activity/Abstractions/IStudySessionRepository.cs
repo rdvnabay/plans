@@ -23,7 +23,6 @@ public interface IStudySessionRepository
     Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
     /// <summary>Bir alan kaydının (ör. spor seansı) günlükteki yansıması.</summary>
     Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default);
-    Task AddAsync(StudySession session, CancellationToken cancellationToken = default);
     /// <summary>Kaydı ekler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>
     void Add(StudySession session);
     /// <summary>İzlenen kaydı siler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>
@@ -33,11 +32,8 @@ public interface IStudySessionRepository
     /// Kayıtlar izlenir: komut onları domain metoduyla değiştirir ve <c>IUnitOfWork</c> ile kaydeder.
     /// </summary>
     Task<List<StudySession>> GetReadingsAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default);
-    Task UpdateAsync(StudySession session, string userId, CancellationToken cancellationToken = default);
     /// <summary>
-    /// Kaydın düzeltilen zamanını ve süresini yazar; kayıt türüne göre dallanan
-    /// <see cref="UpdateAsync"/> alana özel alanları (soru sayıları, sayfa aralığı) da yazdığı için ayrıdır.
+    /// Kaydın düzeltilen zamanını ve süresini yazar; alana özel alanlar değiştirilemez.
     /// </summary>
     Task UpdateEntryAsync(StudySession session, string userId, CancellationToken cancellationToken = default);
-    Task DeleteAsync(Guid id, string userId, CancellationToken cancellationToken = default);
 }

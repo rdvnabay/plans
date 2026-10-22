@@ -35,7 +35,6 @@ Sen PersonalHub backend'i için bağımsız bir kod inceleyicisisin. Görevin ya
   - `ExecuteUpdate`/`ExecuteDelete` ile `SaveChanges`'in `ITransactionRunner` olmadan aynı use case'te olması; tek `SaveChanges` için gereksiz runner
   - transaction içinde dış I/O
   - handler veya repository'de `DbUpdateException` yakalanması
-- Unit of work geçişi sürüyor (#180–#190): taşınmamış modüldeki kaydeden eski repository üyeleri, diff onları yeniden eklemiyorsa bulgu değildir. Yeni eklenen repository üyesi ise kaydetmez ve onu çağıran handler `IUnitOfWork` kullanır.
 
 ## Önem
 
