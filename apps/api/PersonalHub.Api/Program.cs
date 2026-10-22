@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Net.Http.Headers;
 using PersonalHub.Api;
 using PersonalHub.Api.Configuration;
 using PersonalHub.Api.ErrorHandling;
@@ -10,8 +8,6 @@ using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
-using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Data.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
@@ -83,15 +79,7 @@ app.UseForwardedHeaders();
 app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.Use(async (context, next) =>
-{
-    context.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
-    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-    context.Response.Headers[HeaderNames.XFrameOptions] = "DENY";
-    context.Response.Headers[HeaderNames.ContentSecurityPolicy] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
-    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-    await next();
-});
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -101,20 +89,7 @@ if (!app.Environment.IsDevelopment())
 app.UseRequestTimeouts();
 
 // Schema migration and curriculum seeding are restricted to local development.
-if (app.Environment.IsDevelopment())
-{
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>();
-    if (await dbContext.Database.CanConnectAsync())
-    {
-        await dbContext.Database.MigrateAsync();
-        await DevelopmentDataSeeder.SeedCurriculumAsync(dbContext);
-    }
-    else
-    {
-        Console.WriteLine("SQL Server is unavailable; development migrations and curriculum seeding were skipped.");
-    }
-}
+await app.UseDevelopmentDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {
