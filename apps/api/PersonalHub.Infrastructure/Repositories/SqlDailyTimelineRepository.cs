@@ -12,12 +12,5 @@ public sealed class SqlDailyTimelineRepository(PersonalHubDbContext context) : I
             .Include(day => day.Activities)
             .FirstOrDefaultAsync(day => day.UserId == userId && day.Date == date, cancellationToken);
 
-    public async Task SaveAsync(DailyTimelineDay day, bool isNew, CancellationToken cancellationToken = default)
-    {
-        day.IncrementVersion();
-        if (isNew)
-            await context.DailyTimelineDays.AddAsync(day, cancellationToken);
-
-        await context.SaveChangesAsync(cancellationToken);
-    }
+    public void Add(DailyTimelineDay day) => context.DailyTimelineDays.Add(day);
 }
