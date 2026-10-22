@@ -2,7 +2,7 @@ using PersonalHub.Domain.Health;
 
 namespace PersonalHub.Application.Modules.Health.Abstractions;
 
-/// <summary>Loads health aggregates for change; writes are committed with <see cref="SaveChangesAsync"/>.</summary>
+/// <summary>Loads health aggregates for change. Writes are not saved here; they are committed with <c>IUnitOfWork</c>.</summary>
 public interface IHealthRepository
 {
     Task<HealthSettings?> GetSettingsAsync(string userId, CancellationToken cancellationToken = default);
@@ -12,5 +12,4 @@ public interface IHealthRepository
     void Add(DailyStepCount steps);
     void Add(WeightMeasurement weight);
     void Remove(WeightMeasurement weight);
-    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

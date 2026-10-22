@@ -1,10 +1,11 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Domain.Health;
 
 namespace PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
 
 /// <summary>One entry per day: recording again overwrites that day's count.</summary>
-public sealed class RecordDailyStepsCommandHandler(IHealthRepository repository)
+public sealed class RecordDailyStepsCommandHandler(IHealthRepository repository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(RecordDailyStepsCommand command, CancellationToken cancellationToken = default)
     {
@@ -14,6 +15,6 @@ public sealed class RecordDailyStepsCommandHandler(IHealthRepository repository)
             repository.Add(DailyStepCount.Record(command.UserId, request.Date, request.Steps));
         else
             entry.Update(request.Steps);
-        await repository.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
