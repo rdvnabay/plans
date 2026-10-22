@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, Text, TextInput, View } from "react-native";
+import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import {
   addDaysToKey,
   addMonthsToKey,
@@ -97,6 +98,12 @@ export function getInitialDuration(block: Pick<PlanBlock, "start" | "end">): num
   return Math.max(DURATION_LIMITS.min, end - start);
 }
 
+function dateFromMinutes(minutes: number): Date {
+  const value = new Date();
+  value.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return value;
+}
+
 /** Yeni planda türe göre akıllı varsayılan: miktarı olan türlerde hedef, diğerlerinde saat. */
 function defaultsFor(kind: PlanKind): { timed: boolean; hasTarget: boolean } {
   return getKindMeta(kind).amountUnit ? { timed: false, hasTarget: true } : { timed: true, hasTarget: false };
@@ -141,6 +148,7 @@ export function PlanForm({
         : { mode: "preset" }
   );
   const [expanded, setExpanded] = useState<"time" | "target" | "repeat" | null>(null);
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const meta = getKindMeta(kind);
@@ -167,13 +175,31 @@ export function PlanForm({
       setHasTarget(defaults.hasTarget);
     }
     setExpanded(null);
+    setShowTimePicker(false);
     setSubmitted(false);
   };
 
   const toggle = (section: "time" | "target" | "repeat") => {
+    if (section !== "time" || expanded === "time") setShowTimePicker(false);
     if (section === "time" && !timed) setTimed(true);
     if (section === "target" && !hasTarget) setHasTarget(true);
     setExpanded(current => (current === section ? null : section));
+  };
+
+  const openTimePicker = () => {
+    if (Platform.OS === "android") {
+      DateTimePickerAndroid.open({
+        value: dateFromMinutes(start),
+        mode: "time",
+        is24Hour: true,
+        onValueChange: (_event, selectedDate) =>
+          setStart(
+            Math.min(selectedDate.getHours() * 60 + selectedDate.getMinutes(), MINUTES_PER_DAY - DURATION_LIMITS.min)
+          ),
+      });
+      return;
+    }
+    if (Platform.OS === "ios") setShowTimePicker(true);
   };
 
   const toggleWeekday = (day: Weekday) =>
@@ -433,6 +459,22 @@ export function PlanForm({
 
         {expanded === "time" && timed ? (
           <View style={styles.editor}>
+            {Platform.OS === "ios" && showTimePicker ? (
+              <DateTimePicker
+                value={dateFromMinutes(start)}
+                mode="time"
+                display="spinner"
+                is24Hour
+                onValueChange={(_event, selectedDate) =>
+                  setStart(
+                    Math.min(
+                      selectedDate.getHours() * 60 + selectedDate.getMinutes(),
+                      MINUTES_PER_DAY - DURATION_LIMITS.min
+                    )
+                  )
+                }
+              />
+            ) : null}
             <View style={styles.editorRow}>
               <InlineStepper
                 label="Başlangıç"
@@ -451,11 +493,18 @@ export function PlanForm({
                 onIncrease={() => setDuration(value => Math.min(DURATION_LIMITS.max, value + TIME_STEP))}
               />
             </View>
+            {Platform.OS !== "web" ? (
+              <TextAction
+                label={Platform.OS === "ios" && showTimePicker ? "Saat seçiciyi kapat" : "Kesin saat seç"}
+                onPress={() => (Platform.OS === "ios" ? setShowTimePicker(value => !value) : openTimePicker())}
+              />
+            ) : null}
             <TextAction
               label="Saati kaldır (gün içinde)"
               onPress={() => {
                 setTimed(false);
                 setExpanded(null);
+                setShowTimePicker(false);
               }}
             />
           </View>
