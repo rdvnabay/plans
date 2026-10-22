@@ -8,6 +8,7 @@ namespace PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySess
 /// <summary>Günlükteki kaydın zamanını ve süresini düzeltir; spor yansıması spor seansı üzerinden düzenlenir.</summary>
 public sealed class AdjustStudySessionCommandHandler(
     IStudySessionRepository repository,
+    IUnitOfWork unitOfWork,
     IUserTimeZoneProvider timeZoneProvider,
     TimeProvider timeProvider)
 {
@@ -25,6 +26,6 @@ public sealed class AdjustStudySessionCommandHandler(
             PersonalHubTime.GetTimeZone(timeZoneId),
             timeProvider.GetUtcNow().UtcDateTime);
 
-        await repository.UpdateEntryAsync(session, command.UserId, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

@@ -32,8 +32,4 @@ public interface IStudySessionRepository
     /// Kayıtlar izlenir: komut onları domain metoduyla değiştirir ve <c>IUnitOfWork</c> ile kaydeder.
     /// </summary>
     Task<List<StudySession>> GetReadingsAsync(string userId, string bookId, int readingCycleNumber, CancellationToken cancellationToken = default);
-    /// <summary>
-    /// Kaydın düzeltilen zamanını ve süresini yazar; alana özel alanlar değiştirilemez.
-    /// </summary>
-    Task UpdateEntryAsync(StudySession session, string userId, CancellationToken cancellationToken = default);
 }
