@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Domain.Entities;
 using PersonalHub.Domain.Enums;
@@ -8,6 +9,7 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurrin
 public sealed class CreateRecurringPlanCommandHandler(
     IRecurringPlanRepository recurringPlans,
     IDailyTimelineRepository days,
+    IUnitOfWork unitOfWork,
     RecurringPlanClientIds clientIds,
     RecurringPlanCalendar calendar,
     RecurringPlanChangeResultBuilder results)
@@ -28,7 +30,7 @@ public sealed class CreateRecurringPlanCommandHandler(
         if (request.ReplaceActivityId is { } activityId)
             await ReplaceSinglePlanAsync(rule, activityId, content, now, cancellationToken);
         else
-            await recurringPlans.SaveChangesAsync(cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return await results.BuildAsync(userId, rule, startDate, cancellationToken);
     }
@@ -54,7 +56,7 @@ public sealed class CreateRecurringPlanCommandHandler(
             day!.RemoveActivity(single.Id, now);
         }
 
-        // The day repository also saves the new rule tracked in the same unit of work.
-        await days.SaveAsync(day!, isNew: false, cancellationToken);
+        day!.IncrementVersion();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

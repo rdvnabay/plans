@@ -1,3 +1,4 @@
+using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurringPlanFrom;
@@ -6,6 +7,7 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurrin
 public sealed class DeleteRecurringPlanFromCommandHandler(
     IRecurringPlanRepository recurringPlans,
     IDailyTimelineRepository days,
+    IUnitOfWork unitOfWork,
     RecurringPlanCalendar calendar,
     RecurringPlanChangeResultBuilder results)
 {
@@ -20,17 +22,13 @@ public sealed class DeleteRecurringPlanFromCommandHandler(
 
         var day = await days.GetAsync(command.UserId, date, cancellationToken);
         var materialized = day?.Activities.FirstOrDefault(activity => activity.RecurringPlanId == rule.Id);
-        // The day repository also saves rule changes tracked in the same unit of work.
         if (materialized is not null)
         {
             day!.ReleaseRecurringInstance(materialized, now);
-            await days.SaveAsync(day, isNew: false, cancellationToken);
-        }
-        else
-        {
-            await recurringPlans.SaveChangesAsync(cancellationToken);
+            day.IncrementVersion();
         }
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return await results.BuildAsync(command.UserId, plan: null, date, cancellationToken);
     }
 }
