@@ -9,7 +9,7 @@ public sealed class DeleteTechProjectCommandHandler(ITechRepository techReposito
     {
         var existing = await techRepository.GetProjectAsync(command.UserId, command.ProjectId, cancellationToken);
         if (existing is null)
-            return;
+            throw new KeyNotFoundException($"Tech project not found: {command.ProjectId}");
 
         techRepository.RemoveProject(existing);
         await unitOfWork.SaveChangesAsync(cancellationToken);

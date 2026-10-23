@@ -33,7 +33,7 @@ public sealed class SportsController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var created = await handler.HandleAsync(new RecordSportSessionCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = created });
+        return CreatedAtAction(nameof(GetSummary), value: new { data = created });
     }
 
     [HttpPut("sessions/{id:guid}")]

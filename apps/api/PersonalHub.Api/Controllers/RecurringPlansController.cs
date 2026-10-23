@@ -60,7 +60,7 @@ public sealed class RecurringPlansController(ICurrentUser currentUser) : Control
         [FromServices] DeleteRecurringPlanFromCommandHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(new DeleteRecurringPlanFromCommand(currentUser.Id, id, from), cancellationToken);
-        return Ok(new { data = result });
+        await handler.HandleAsync(new DeleteRecurringPlanFromCommand(currentUser.Id, id, from), cancellationToken);
+        return NoContent();
     }
 }

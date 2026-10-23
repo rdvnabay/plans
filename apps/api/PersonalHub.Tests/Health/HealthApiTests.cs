@@ -91,7 +91,7 @@ public sealed class HealthApiTests : IDisposable
         Guid weightId;
         using (var created = await SendAsync(owner, HttpMethod.Post, "/api/v1/health/weights", new { measuredAt = "2026-10-12T07:00:00Z", weightKg = 72.5m, note = " sabah " }))
         {
-            Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
             var data = await DataAsync(created);
             Assert.Equal(["id", "measuredAt", "weightKg", "note"], data.EnumerateObject().Select(property => property.Name));
             Assert.Equal("sabah", data.GetProperty("note").GetString());

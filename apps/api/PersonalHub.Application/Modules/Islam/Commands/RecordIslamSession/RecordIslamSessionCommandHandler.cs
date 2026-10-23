@@ -14,12 +14,12 @@ public sealed class RecordIslamSessionCommandHandler(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
-    public async Task HandleAsync(
+    public async Task<Guid> HandleAsync(
         RecordIslamSessionCommand command,
         CancellationToken cancellationToken = default)
     {
         var request = command.Request;
-        sessionRepository.Add(new StudySession
+        var session = new StudySession
         {
             UserId = command.UserId,
             ModuleType = ModuleType.Islam,
@@ -28,7 +28,8 @@ public sealed class RecordIslamSessionCommandHandler(
             DurationMinutes = request.DurationMinutes,
             Notes = request.Notes,
             CreatedAt = timeProvider.GetUtcNow().UtcDateTime
-        });
+        };
+        sessionRepository.Add(session);
 
         if (!string.IsNullOrWhiteSpace(request.Notes))
         {
@@ -42,5 +43,6 @@ public sealed class RecordIslamSessionCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        return session.Id;
     }
 }

@@ -68,7 +68,7 @@ public sealed class DailyTimelineController(
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var day = await activities.DeleteAsync(currentUser.Id, date, activityId, cancellationToken);
-        return Ok(new { data = day });
+        await activities.DeleteAsync(currentUser.Id, date, activityId, cancellationToken);
+        return NoContent();
     }
 }
