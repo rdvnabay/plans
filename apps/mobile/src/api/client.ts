@@ -29,6 +29,7 @@ import type {
   SportSessionDto,
   SportsSummaryDto,
   UpsertPrayerTrackingPayload,
+  AppModulePreference,
   UserModulesResponse,
 } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
@@ -373,7 +374,7 @@ export const mobileApi = {
   getUserModules(): Promise<{ data: UserModulesResponse }> {
     return request("/api/v1/user-modules");
   },
-  updateUserModules(enabledModuleKeys: string[]): Promise<unknown> {
+  updateUserModules(enabledModuleKeys: string[]): Promise<{ data: AppModulePreference[] }> {
     return request("/api/v1/user-modules", { method: "PUT", body: JSON.stringify({ enabledModuleKeys }) });
   },
   getCurrentUser(): Promise<{ data: CurrentUserDto }> {

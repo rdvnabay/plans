@@ -42,10 +42,16 @@ type SegmentedControlProps<T extends string> = {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  disabled?: boolean;
 };
 
 /** 2–4 seçenekli bölümlü seçim (ör. "Plana ekle / Kayıt gir"). */
-export function SegmentedControl<T extends string>({ options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  disabled = false,
+}: SegmentedControlProps<T>) {
   return (
     <View accessibilityRole="tablist" style={styles.segmented}>
       {options.map(option => {
@@ -54,9 +60,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
           <Pressable
             key={option.value}
             accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled }}
+            disabled={disabled}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && styles.segmentSelected]}
+            style={[styles.segment, selected && styles.segmentSelected, disabled && styles.disabled]}
           >
             <Text
               textBreakStrategy="simple"
