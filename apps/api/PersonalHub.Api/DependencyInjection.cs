@@ -73,6 +73,7 @@ using PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurringPla
 using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlan;
 using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlans;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.PatchSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
@@ -144,6 +145,7 @@ public static class DependencyInjection
         services.AddScoped<GetSportsAnalyticsQueryHandler>();
         services.AddScoped<GetSportsCalendarQueryHandler>();
         services.AddScoped<RecordSportSessionCommandHandler>();
+        services.AddScoped<PatchSportSessionCommandHandler>();
         services.AddScoped<UpdateSportSessionCommandHandler>();
         services.AddScoped<DeleteSportSessionCommandHandler>();
         services.AddScoped<GetPrayerTrackingQueryHandler>();
