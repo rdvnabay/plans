@@ -57,7 +57,7 @@ public sealed class BooksController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var updated = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request), cancellationToken);
-        return Ok(new { data = updated });
+        return CreatedAtAction(nameof(GetById), new { id }, new { data = updated });
     }
 
     /// <summary>Kitabın bir günlük okuma kaydını siler; kalınan sayfa kalan kayıtlara göre geri çekilir.</summary>
@@ -82,7 +82,7 @@ public sealed class BooksController : ControllerBase
     {
         var updated = await handler.HandleAsync(
             new StartNewReadingCycleCommand(currentUser.Id, id), cancellationToken);
-        return Ok(new { data = updated });
+        return CreatedAtAction(nameof(GetById), new { id }, new { data = updated });
     }
 
     [HttpPut("{id:guid}")]
@@ -116,7 +116,7 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        await handler.HandleAsync(new AddBookNoteCommand(currentUser.Id, id, request.Content, request.PageNumber), cancellationToken);
-        return NoContent();
+        var note = await handler.HandleAsync(new AddBookNoteCommand(currentUser.Id, id, request.Content, request.PageNumber), cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id }, new { data = note });
     }
 }

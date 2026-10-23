@@ -32,7 +32,7 @@ public sealed class BudgetController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var entry = await handler.HandleAsync(new CreateBudgetEntryCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = entry });
+        return CreatedAtAction(nameof(GetMonth), new { scope = request.Scope, from = request.EntryDate, to = request.EntryDate }, new { data = entry });
     }
 
     [HttpPut("{id:guid}")]

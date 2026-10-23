@@ -1,12 +1,13 @@
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
+using PersonalHub.Application.Modules.Books.Contracts;
 using PersonalHub.Domain.Books;
 
 namespace PersonalHub.Application.Modules.Books.Commands.AddBookNote;
 
 public sealed class AddBookNoteCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
 {
-    public async Task HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
+    public async Task<BookNoteDto> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
     {
         var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
@@ -15,12 +16,14 @@ public sealed class AddBookNoteCommandHandler(IBookRepository bookRepository, IU
         if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
             throw new ArgumentOutOfRangeException(nameof(command), "Page number cannot exceed the book's total pages.");
 
-        bookRepository.AddNote(new BookNote
+        var note = new BookNote
         {
             BookId = book.Id,
             Content = command.Content.Trim(),
             PageNumber = command.PageNumber
-        });
+        };
+        bookRepository.AddNote(note);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
     }
 }

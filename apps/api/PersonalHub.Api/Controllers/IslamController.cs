@@ -34,8 +34,8 @@ public class IslamController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(new RecordIslamSessionCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { message = "Islam study session recorded successfully" });
+        var sessionId = await handler.HandleAsync(new RecordIslamSessionCommand(currentUser.Id, request), cancellationToken);
+        return Created($"/api/v1/sessions/{sessionId}", new { data = new { id = sessionId }, message = "Islam study session recorded successfully" });
     }
 
     [HttpPost("notes")]
@@ -46,7 +46,7 @@ public class IslamController : ControllerBase
         CancellationToken cancellationToken)
     {
         var created = await handler.HandleAsync(new AddIslamNoteCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = created });
+        return CreatedAtAction(nameof(GetTopicNotes), new { topicId = request.TopicId }, new { data = created });
     }
 
     [HttpDelete("notes/{noteId:guid}")]
@@ -57,7 +57,7 @@ public class IslamController : ControllerBase
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteIslamNoteCommand(currentUser.Id, noteId), cancellationToken);
-        return Ok(new { message = "Note deleted successfully" });
+        return NoContent();
     }
 
     [HttpGet("topics/{topicId}/notes")]
@@ -80,7 +80,7 @@ public class IslamController : ControllerBase
         CancellationToken cancellationToken)
     {
         var created = await handler.HandleAsync(new AddIslamTopicCommand(categoryId, request), cancellationToken);
-        return Ok(new { data = created });
+        return CreatedAtAction(nameof(GetSummary), value: new { data = created });
     }
 
     [HttpPut("categories/{categoryId}/topics/{topicId}")]
@@ -106,6 +106,6 @@ public class IslamController : ControllerBase
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteIslamTopicCommand(categoryId, topicId), cancellationToken);
-        return Ok(new { message = "Topic deleted successfully" });
+        return NoContent();
     }
 }

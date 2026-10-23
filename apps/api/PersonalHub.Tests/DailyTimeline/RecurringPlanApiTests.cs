@@ -59,7 +59,7 @@ public sealed class RecurringPlanApiTests : IDisposable
 
         var fridayId = InstanceId(await GetDayAsync(token, Friday));
         using (var delete = await SendAsync(token, HttpMethod.Delete, $"/api/v1/daily-timeline/{Friday}/activities/{fridayId}"))
-            Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
         Assert.Empty((await GetDayAsync(token, Friday)).GetProperty("activities").EnumerateArray());
         Assert.True((await GetDayAsync(token, "2026-10-26")).GetProperty("activities")[0].GetProperty("isRecurringInstance").GetBoolean());
@@ -177,7 +177,7 @@ public sealed class RecurringPlanApiTests : IDisposable
         var completedId = InstanceId(await GetDayAsync(token, Wednesday));
 
         using (var delete = await SendAsync(token, HttpMethod.Delete, $"/api/v1/recurring-plans/{ruleId}?from={Wednesday}"))
-            Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+            Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
         var kept = Assert.Single((await GetDayAsync(token, Wednesday)).GetProperty("activities").EnumerateArray());
         Assert.Equal(completedId, kept.GetProperty("id").GetGuid());
@@ -193,7 +193,7 @@ public sealed class RecurringPlanApiTests : IDisposable
         var ruleId = await CreateRunningPlanAsync(token, [1, 3, 5]);
 
         using var delete = await SendAsync(token, HttpMethod.Delete, $"/api/v1/recurring-plans/{ruleId}?from={Monday}");
-        Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
 
         Assert.Equal(JsonValueKind.Null, (await GetDayDataAsync(token, Monday)).ValueKind);
         using var get = await SendAsync(token, HttpMethod.Get, $"/api/v1/recurring-plans/{ruleId}");

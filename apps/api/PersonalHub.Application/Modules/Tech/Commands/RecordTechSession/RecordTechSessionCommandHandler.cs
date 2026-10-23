@@ -9,7 +9,7 @@ public sealed class RecordTechSessionCommandHandler(
     IStudySessionRepository sessionRepository,
     IUnitOfWork unitOfWork)
 {
-    public async Task HandleAsync(RecordTechSessionCommand command, CancellationToken cancellationToken = default)
+    public async Task<Guid> HandleAsync(RecordTechSessionCommand command, CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
         var session = new StudySession
@@ -24,5 +24,6 @@ public sealed class RecordTechSessionCommandHandler(
 
         sessionRepository.Add(session);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        return session.Id;
     }
 }

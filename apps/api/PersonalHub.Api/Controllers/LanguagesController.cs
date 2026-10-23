@@ -26,7 +26,7 @@ public class LanguagesController : ControllerBase
     {
         var profile = await handler.HandleAsync(
             new CreateLanguageProfileCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = profile });
+        return CreatedAtAction(nameof(GetProfiles), value: new { data = profile });
     }
 
     [HttpGet("profiles")]
@@ -107,7 +107,7 @@ public class LanguagesController : ControllerBase
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteVocabularyCardCommand(currentUser.Id, id), cancellationToken);
-        return Ok(new { message = "Card deleted successfully" });
+        return NoContent();
     }
 
     [HttpPost("cards/{id:guid}/review")]
@@ -132,6 +132,6 @@ public class LanguagesController : ControllerBase
         CancellationToken cancellationToken)
     {
         var id = await handler.HandleAsync(new RecordLanguageSessionCommand(currentUser.Id, code, request), cancellationToken);
-        return Ok(new { message = "Session recorded successfully", data = new { id } });
+        return Created($"/api/v1/sessions/{id}", new { message = "Session recorded successfully", data = new { id } });
     }
 }

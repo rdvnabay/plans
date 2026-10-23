@@ -50,7 +50,7 @@ public class TechController : ControllerBase
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new AddTechResourceCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { message = "Resource added successfully" });
+        return CreatedAtAction(nameof(GetRoadmap), value: new { data = new { message = "Resource added successfully" } });
     }
 
     [HttpPatch("resources/{resourceId:guid}/toggle")]
@@ -72,7 +72,7 @@ public class TechController : ControllerBase
         CancellationToken cancellationToken)
     {
         var project = await handler.HandleAsync(new AddTechProjectCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = project });
+        return CreatedAtAction(nameof(GetRoadmap), value: new { data = project });
     }
 
     [HttpDelete("projects/{projectId:guid}")]
@@ -83,7 +83,7 @@ public class TechController : ControllerBase
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteTechProjectCommand(currentUser.Id, projectId), cancellationToken);
-        return Ok(new { message = "Project deleted successfully" });
+        return NoContent();
     }
 
     [HttpPost("phases/{phaseId}/topics")]
@@ -98,7 +98,7 @@ public class TechController : ControllerBase
         var created = await handler.HandleAsync(
             new AddTechTopicCommand(currentUser.Id, phaseId, request.Title, request.Tag ?? "dev", request.Order),
             cancellationToken);
-        return Ok(new { data = created });
+        return CreatedAtAction(nameof(GetRoadmap), value: new { data = created });
     }
 
     [HttpPut("phases/{phaseId}/topics/{topicId}")]
@@ -127,7 +127,7 @@ public class TechController : ControllerBase
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteTechTopicCommand(currentUser.Id, phaseId, topicId), cancellationToken);
-        return Ok(new { message = "Topic deleted successfully" });
+        return NoContent();
     }
 
     [HttpPost("sessions")]
@@ -137,7 +137,7 @@ public class TechController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(new RecordTechSessionCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { message = "Tech session recorded successfully" });
+        var sessionId = await handler.HandleAsync(new RecordTechSessionCommand(currentUser.Id, request), cancellationToken);
+        return Created($"/api/v1/sessions/{sessionId}", new { data = new { id = sessionId }, message = "Tech session recorded successfully" });
     }
 }

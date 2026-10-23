@@ -62,7 +62,7 @@ public sealed class HealthController(ICurrentUser currentUser) : ControllerBase
         CancellationToken cancellationToken)
     {
         var weight = await handler.HandleAsync(new RecordWeightCommand(currentUser.Id, request), cancellationToken);
-        return Ok(new { data = weight });
+        return CreatedAtAction(nameof(Get), value: new { data = weight });
     }
 
     [HttpDelete("weights/{id:guid}")]

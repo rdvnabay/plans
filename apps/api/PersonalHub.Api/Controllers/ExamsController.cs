@@ -59,7 +59,7 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> CreateMockExam([FromBody] CreateMockExamRequest request, [FromServices] CreateMockExamCommandHandler handler, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         var created = await handler.HandleAsync(currentUser.Id, request, cancellationToken);
-        return Ok(new { data = created });
+        return CreatedAtAction(nameof(GetMockExams), new { type = created.ExamType }, new { data = created });
     }
 
     [HttpPost("{type}/subjects")]
@@ -67,7 +67,7 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> AddSubject(ExamType type, [FromBody] CreateSubjectRequest request, [FromServices] AddExamSubjectCommandHandler handler, CancellationToken cancellationToken)
     {
         var created = await handler.HandleAsync(new AddExamSubjectCommand(type, request.Name, request.Icon), cancellationToken);
-        return Ok(new { data = created });
+        return CreatedAtAction(nameof(GetCurriculum), new { type }, new { data = created });
     }
 
     [HttpPut("subjects/{subjectId}")]
@@ -83,14 +83,14 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> DeleteSubject(string subjectId, [FromServices] DeleteExamSubjectCommandHandler handler, CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteExamSubjectCommand(subjectId), cancellationToken);
-        return Ok(new { message = "Subject deleted successfully" });
+        return NoContent();
     }
 
     [HttpPost("subjects/{subjectId}/topics")]
     public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request, [FromServices] AddExamTopicCommandHandler handler, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var created = await handler.HandleAsync(new AddExamTopicCommand(subjectId, currentUser.Id, request.Name, request.Order), cancellationToken);
-        return Ok(new { data = new ExamTopicResponse(created.Id, created.Name, created.Order, created.IsPersonal) });
+        var (examType, created) = await handler.HandleAsync(new AddExamTopicCommand(subjectId, currentUser.Id, request.Name, request.Order), cancellationToken);
+        return CreatedAtAction(nameof(GetCurriculum), new { type = examType }, new { data = new ExamTopicResponse(created.Id, created.Name, created.Order, created.IsPersonal) });
     }
 
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
@@ -104,6 +104,6 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> DeleteTopic(string subjectId, string topicId, [FromServices] DeleteExamTopicCommandHandler handler, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new DeleteExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole(AuthEndpoints.AdministratorRole)), cancellationToken);
-        return Ok(new { message = "Topic deleted successfully" });
+        return NoContent();
     }
 }

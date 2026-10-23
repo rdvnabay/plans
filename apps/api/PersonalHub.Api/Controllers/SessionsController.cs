@@ -33,7 +33,7 @@ public class SessionsController(
         CancellationToken cancellationToken)
     {
         var session = await createSession.HandleAsync(new CreateStudySessionCommand(currentUser.Id, request), cancellationToken);
-        return CreatedAtAction(nameof(GetAll), new { id = session.Id }, new { data = session });
+        return Created($"/api/v1/sessions/{session.Id}", new { data = session });
     }
 
     [HttpPut("{id:guid}")]
