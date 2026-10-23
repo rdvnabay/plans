@@ -19,6 +19,7 @@ import { clearPlanStore, refreshPlansFromServer } from "@/features/plan/planStor
 import { clearRecentLogs } from "@/features/quick-add/recentLogs";
 import { clearSportsPreferences } from "@/features/sports/api";
 import { focusTimerActions } from "@/features/today/focusTimerStore";
+import { clearOnboardingState } from "@/state/Onboarding";
 
 type AuthContextValue = AuthSnapshot & {
   signIn: (email: string, password: string) => Promise<void>;
@@ -37,7 +38,7 @@ const isSignedIn = (status: AuthStatus) => status === "user" || status === "gues
 
 /**
  * Alanların cihazda tuttuğu, hesaba ait kayıtları siler (MSEC-05): son kayıtlar, sınav ve kitap tercihleri, deneme
- * taslakları, spor programı. Çıkışta çağrılır; silme hatası yukarı iletilir, silinemezse çıkış tamamlanmamış sayılır
+ * taslakları, spor programı ve onboarding durumu. Çıkışta çağrılır; silme hatası yukarı iletilir, silinemezse çıkış tamamlanmamış sayılır
  * ve sonraki oturumdan önce yeniden denenir (#223). Bildirim tercihleri içerik taşımayan cihaz ayarıdır ve kalır;
  * kurulu bildirimleri ReminderScheduler oturum kapanınca kaldırır.
  */
@@ -48,6 +49,7 @@ async function clearDeviceRecords(): Promise<void> {
     clearAllMockDrafts(),
     clearLibraryPreferences(),
     clearSportsPreferences(),
+    clearOnboardingState(),
   ]);
 }
 

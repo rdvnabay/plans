@@ -36,6 +36,7 @@ import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore"
 import { usePlanCompletionFeedback } from "@/features/plan/usePlanCompletionFeedback";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
 import { usePlanFeedStatus } from "@/features/plan/usePlanFeedStatus";
+import { FirstUseTip } from "@/features/onboarding";
 import { WeekStrip } from "@/features/plan/WeekStrip";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -113,6 +114,11 @@ export function PlanScreen() {
       />
 
       <SyncIssueNotice />
+      <FirstUseTip
+        id="plan"
+        title="Günlük planını oluştur"
+        message="Uyanma ve yatma saatlerini belirle, ardından gününe uygun etkinlikler ekle."
+      />
       <ReminderPrompt hasTimedPlan={plan.activities.some(block => isTimed(block) && !feedStatus.isComplete(block))} />
 
       <WeekStrip selectedKey={selectedKey} todayKey={todayKey} plans={weekPlans} onSelect={setSelectedKey} />

@@ -9,6 +9,7 @@ import { ReminderScheduler } from "@/features/notifications/ReminderScheduler";
 import { QuickAddProvider } from "@/features/quick-add/QuickAddProvider";
 import { AuthSessionProvider, useAuth } from "@/state/AuthSession";
 import { MobilePreferencesProvider } from "@/state/MobilePreferences";
+import { OnboardingProvider, useOnboarding } from "@/state/Onboarding";
 import { ThemePreferencesProvider, useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme } from "@/theme";
 
@@ -32,7 +33,9 @@ export default function RootLayout() {
       <ThemePreferencesProvider>
         <AuthSessionProvider>
           <MobilePreferencesProvider>
-            <ThemedStack />
+            <OnboardingProvider>
+              <ThemedStack />
+            </OnboardingProvider>
           </MobilePreferencesProvider>
         </AuthSessionProvider>
       </ThemePreferencesProvider>
@@ -47,8 +50,9 @@ export default function RootLayout() {
 function ThemedStack() {
   const { resolvedMode } = useThemePreferences();
   const { status } = useAuth();
+  const { ready: onboardingReady, required: onboardingRequired } = useOnboarding();
   // Kayıtlı oturum SecureStore'dan okunana kadar hiçbir ekran çizilmez (giriş ekranı bir an bile yanıp sönmez).
-  if (status === "loading") return null;
+  if (status === "loading" || !onboardingReady) return null;
   const signedIn = status === "user" || status === "guest";
 
   return (
@@ -62,7 +66,10 @@ function ThemedStack() {
           animation: "slide_from_right",
         }}
       >
-        <Stack.Protected guard={signedIn}>
+        <Stack.Protected guard={signedIn && onboardingRequired}>
+          <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !onboardingRequired}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="exams" />

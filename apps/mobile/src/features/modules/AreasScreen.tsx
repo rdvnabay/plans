@@ -6,12 +6,15 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { getVisibleModules } from "@/features/modules/moduleCatalog";
+import { FirstUseTip, useOnboarding } from "@/features/onboarding";
 import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export function AreasScreen() {
   const { enabledModules } = useMobilePreferences();
+  const { moduleKey } = useOnboarding();
   const modules = getVisibleModules(enabledModules);
+  const focusArea = modules.find(module => module.key === moduleKey);
 
   return (
     <Screen>
@@ -20,6 +23,15 @@ export function AreasScreen() {
         subtitle="Takip ettiğin alanlar. Birine dokun, kaydını gir."
         trailing={
           <IconButton icon="options-outline" label="Alanları düzenle" onPress={() => router.push("/profile")} />
+        }
+      />
+      <FirstUseTip
+        id="areas"
+        title={focusArea ? `${focusArea.title} ile başlayabilirsin` : "Alanlarını keşfet"}
+        message={
+          focusArea
+            ? `${focusArea.description}. Diğer alanlarını da dilediğin zaman kullanabilirsin.`
+            : "Bir alan seçip ilk kaydını ekleyebilirsin."
         }
       />
 
