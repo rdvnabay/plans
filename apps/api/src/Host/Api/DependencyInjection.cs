@@ -1,4 +1,6 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Api.Filters;
 using PersonalHub.Application.Modules.Books.Commands.AddBookNote;
@@ -10,10 +12,6 @@ using PersonalHub.Application.Modules.Books.Commands.StartNewReadingCycle;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
-using PersonalHub.Application.Modules.Budget.Commands.CreateEntry;
-using PersonalHub.Application.Modules.Budget.Commands.DeleteEntry;
-using PersonalHub.Application.Modules.Budget.Commands.UpdateEntry;
-using PersonalHub.Application.Modules.Budget.Queries.GetEntries;
 using PersonalHub.Application.Modules.DailyTimeline.Commands;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
@@ -100,11 +98,20 @@ using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
 using PersonalHub.Application.Time;
+using PersonalHub.Modules.Budget.Api;
+using PersonalHub.Modules.Budget.Infrastructure;
 
 namespace PersonalHub.Api;
 
 public static class DependencyInjection
 {
+    public static IMvcBuilder AddBudgetModule(this IMvcBuilder mvcBuilder, IConfiguration configuration)
+    {
+        mvcBuilder.AddBudgetModuleApi();
+        mvcBuilder.Services.AddBudgetModuleInfrastructure(configuration);
+        return mvcBuilder;
+    }
+
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
     {
         services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
@@ -196,10 +203,6 @@ public static class DependencyInjection
         services.AddScoped<CreateGoalCommandHandler>();
         services.AddScoped<UpdateGoalCommandHandler>();
         services.AddScoped<DeleteGoalCommandHandler>();
-        services.AddScoped<GetBudgetEntriesQueryHandler>();
-        services.AddScoped<CreateBudgetEntryCommandHandler>();
-        services.AddScoped<UpdateBudgetEntryCommandHandler>();
-        services.AddScoped<DeleteBudgetEntryCommandHandler>();
         services.AddScoped<GetHealthSummaryQueryHandler>();
         services.AddScoped<UpdateStepGoalCommandHandler>();
         services.AddScoped<RecordDailyStepsCommandHandler>();

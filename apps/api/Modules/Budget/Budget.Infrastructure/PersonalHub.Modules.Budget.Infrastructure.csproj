@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <ProjectReference Include="..\Budget.Domain\PersonalHub.Modules.Budget.Domain.csproj" />
+    <ProjectReference Include="..\Budget.Application\PersonalHub.Modules.Budget.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\Infrastructure\PersonalHub.BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

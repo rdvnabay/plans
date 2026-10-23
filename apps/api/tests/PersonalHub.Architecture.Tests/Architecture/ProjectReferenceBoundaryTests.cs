@@ -7,7 +7,7 @@ public sealed class ProjectReferenceBoundaryTests
 {
     private static readonly IReadOnlyDictionary<string, string[]> AllowedProjectReferences = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
-        ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure"],
+        ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure", "PersonalHub.Modules.Budget.Api", "PersonalHub.Modules.Budget.Infrastructure"],
         ["PersonalHub.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Domain"],
         ["PersonalHub.Domain"] = [],
         ["PersonalHub.Infrastructure"] = ["PersonalHub.Application"],
@@ -16,7 +16,12 @@ public sealed class ProjectReferenceBoundaryTests
         ["PersonalHub.BuildingBlocks.Domain"] = [],
         ["PersonalHub.BuildingBlocks.Application"] = [],
         ["PersonalHub.BuildingBlocks.Infrastructure"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.BuildingBlocks.Domain"],
-        ["PersonalHub.BuildingBlocks.Web"] = ["PersonalHub.BuildingBlocks.Application"]
+        ["PersonalHub.BuildingBlocks.Web"] = ["PersonalHub.BuildingBlocks.Application"],
+        ["PersonalHub.Modules.Budget.Domain"] = ["PersonalHub.BuildingBlocks.Domain"],
+        ["PersonalHub.Modules.Budget.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Modules.Budget.Domain"],
+        ["PersonalHub.Modules.Budget.Infrastructure"] = ["PersonalHub.BuildingBlocks.Infrastructure", "PersonalHub.Modules.Budget.Application", "PersonalHub.Modules.Budget.Domain"],
+        ["PersonalHub.Modules.Budget.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.Budget.Application", "PersonalHub.Modules.Budget.Contracts"],
+        ["PersonalHub.Modules.Budget.Contracts"] = []
     };
 
     [Fact]

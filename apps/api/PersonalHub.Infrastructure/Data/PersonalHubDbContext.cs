@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Budget;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Goals;
@@ -44,7 +43,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<PrayerTrackingDay> PrayerTrackingDays => Set<PrayerTrackingDay>();
     public DbSet<QuranJuzCompletion> QuranJuzCompletions => Set<QuranJuzCompletion>();
     public DbSet<QuranReadingProgressDay> QuranReadingProgressDays => Set<QuranReadingProgressDay>();
-    public DbSet<BudgetEntry> BudgetEntries => Set<BudgetEntry>();
     public DbSet<TechPhase> TechPhases => Set<TechPhase>();
     public DbSet<TechTopic> TechTopics => Set<TechTopic>();
     public DbSet<TechResource> TechResources => Set<TechResource>();

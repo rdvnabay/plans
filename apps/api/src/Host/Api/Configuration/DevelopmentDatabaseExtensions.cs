@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Seeding;
+using PersonalHub.Modules.Budget.Infrastructure;
 
 namespace PersonalHub.Api.Configuration;
 
@@ -22,6 +23,7 @@ public static class DevelopmentDatabaseExtensions
         if (await dbContext.Database.CanConnectAsync())
         {
             await dbContext.Database.MigrateAsync();
+            await scope.ServiceProvider.MigrateBudgetDatabaseAsync();
             await DevelopmentDataSeeder.SeedCurriculumAsync(dbContext);
             return;
         }

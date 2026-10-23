@@ -19,7 +19,6 @@ public sealed class ApplicationModuleDependencyTests
         {
             ["Activity"] = [],
             ["Books"] = ["Activity"],
-            ["Budget"] = [],
             ["DailyTimeline"] = ["RecurringPlans"],
             ["Dashboard"] = ["Activity", "Exams"],
             ["Exams"] = ["Activity"],

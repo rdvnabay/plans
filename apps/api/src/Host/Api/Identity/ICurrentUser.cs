@@ -1,6 +1,5 @@
 namespace PersonalHub.Api.Identity;
 
-public interface ICurrentUser
+public interface ICurrentUser : PersonalHub.BuildingBlocks.Web.ICurrentUser
 {
-    string Id { get; }
 }

@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
-using PersonalHub.Application.Modules.Budget.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
@@ -21,7 +20,6 @@ using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Books;
-using PersonalHub.Infrastructure.Repositories.Budget;
 using PersonalHub.Infrastructure.Repositories.Exams;
 using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.Health;
@@ -67,7 +65,6 @@ public static class DependencyInjection
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
-        services.AddScoped<IBudgetRepository, SqlBudgetRepository>();
         services.AddScoped<IHealthRepository, SqlHealthRepository>();
         services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
 
