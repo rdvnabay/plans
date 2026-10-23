@@ -4,13 +4,13 @@ using PersonalHub.Api.Observability;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.PatchSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.UpdateSportsPreferences;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.UpdateSportsPreferences;
 using PersonalHub.Application.Modules.Sports.Contracts;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
-using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsPreferences;
+using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
 using PersonalHub.Application.Time;
 namespace PersonalHub.Api.Controllers;
 
