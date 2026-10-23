@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="TngTech.ArchUnitNET" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../PersonalHub.Api/PersonalHub.Api.csproj" />
+    <ProjectReference Include="../../PersonalHub.Application/PersonalHub.Application.csproj" />
+    <ProjectReference Include="../../PersonalHub.Domain/PersonalHub.Domain.csproj" />
+    <ProjectReference Include="../../PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -8,7 +8,7 @@ using PersonalHub.Infrastructure.Data;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
 
-namespace PersonalHub.Tests.Architecture;
+namespace PersonalHub.Architecture.Tests.Architecture;
 
 /// <summary>Enforces the inward dependency direction (ARC-01) and thin controllers (ARC-05).</summary>
 public sealed class LayerDependencyTests
@@ -57,7 +57,7 @@ public sealed class LayerDependencyTests
             .Should().NotDependOnAny(TypesIn(Infrastructure, EntityFramework)));
     }
 
-    private static IObjectProvider<IType> TypesIn(params string[] namespacePatterns) =>
+    private static ArchUnitNET.Fluent.Syntax.Elements.Types.GivenTypesConjunction TypesIn(params string[] namespacePatterns) =>
         Types().That().ResideInNamespaceMatching(string.Join("|", namespacePatterns));
 
     private static void AssertHolds(IArchRule rule)

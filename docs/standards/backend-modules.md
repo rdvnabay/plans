@@ -108,7 +108,7 @@ Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirle
 
 ## 8. Architecture ve modül testleri
 
-Mevcut `PersonalHub.Tests/Architecture` ArchUnitNET kuralları başlangıç noktasıdır; hedefte `PersonalHub.Architecture.Tests` ayrı projedir ve yeni ticari paket gerektirmez. Kurallar en az şunları doğrular:
+`PersonalHub.Architecture.Tests` projesi `apps/api/tests/` altında, normal test projesinden ayrı tutulur ve merkezi sürüm yönetimindeki mevcut ArchUnitNET paketini kullanır. Geçiş süresince proje referans allowlist'i ile Application modüllerinin bilinen çapraz bağımlılık envanteri denetlenir; listedeki çapraz modül kenarları geçicidir ve proje çıkarımı sırasında yalnız sağlayıcının `Contracts` referansına dönüştürülür. Modül projeleri çıkarıldıkça kurallar yeni `Contracts`, public surface, Host bootstrap ve modül başına Infrastructure sınırlarını fiilen denetleyecek biçimde genişletilir. Kurallar en az şunları doğrular:
 
 - Her proje yalnız ADR 0009'daki referans allowlist'ine uyar; modül bağımlılığı yalnız `*.Contracts` üzerinden geçer.
 - Domain, EF Core/AspNetCore ve başka modül assembly'lerine bağımlı değildir.

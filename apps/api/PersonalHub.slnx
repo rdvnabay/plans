@@ -4,4 +4,5 @@
   <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />
   <Project Path="PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
   <Project Path="PersonalHub.Tests/PersonalHub.Tests.csproj" />
+  <Project Path="tests/PersonalHub.Architecture.Tests/PersonalHub.Architecture.Tests.csproj" />
 </Solution>
