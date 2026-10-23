@@ -4,6 +4,7 @@ import { Switch, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ListRow } from "@/components/ui/ListRow";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -22,8 +23,18 @@ const timeZoneOptions = [
 type TimeZoneValue = (typeof timeZoneOptions)[number]["value"];
 
 export function ProfileScreen() {
-  const { ready, enabledModules, timeZone, hapticsEnabled, setModuleEnabled, setTimeZone, setHapticsEnabled } =
-    useMobilePreferences();
+  const {
+    ready,
+    accountPreferencesReady,
+    serverPreferencesError,
+    retryServerPreferences,
+    enabledModules,
+    timeZone,
+    hapticsEnabled,
+    setModuleEnabled,
+    setTimeZone,
+    setHapticsEnabled,
+  } = useMobilePreferences();
   const [message, setMessage] = useState("");
 
   const run = async (action: () => Promise<void>, success: string) => {
@@ -80,6 +91,18 @@ export function ProfileScreen() {
       <Card>
         <SectionHeader title="Görünen alanlar" />
         <Text style={styles.caption}>Kapattığın alanlar gizlenir; kayıtların silinmez.</Text>
+        {!accountPreferencesReady && !serverPreferencesError ? (
+          <Text style={styles.caption}>Hesap ayarları yükleniyor…</Text>
+        ) : null}
+        {serverPreferencesError ? (
+          <EmptyState
+            icon="cloud-offline-outline"
+            title="Ayarlar yüklenemedi"
+            message="Sunucu ayarlarına ulaşılamadı. Bağlantını kontrol edip yeniden dene."
+            actionLabel="Yeniden dene"
+            onAction={() => void retryServerPreferences()}
+          />
+        ) : null}
         {moduleCatalog.map(entry => {
           const enabled = enabledModules.has(entry.key);
           return (
@@ -94,7 +117,7 @@ export function ProfileScreen() {
                 <Switch
                   accessibilityLabel={`${entry.title} alanını göster`}
                   value={enabled}
-                  disabled={!ready}
+                  disabled={!ready || !accountPreferencesReady}
                   onValueChange={value =>
                     void run(
                       () => setModuleEnabled(entry.key, value),
@@ -116,6 +139,7 @@ export function ProfileScreen() {
         <SegmentedControl<TimeZoneValue>
           options={timeZoneOptions}
           value={timeZone === "UTC" ? "UTC" : "Europe/Istanbul"}
+          disabled={!ready || !accountPreferencesReady}
           onChange={zone => void run(() => setTimeZone(zone), "Saat dilimi kaydedildi.")}
         />
       </Card>

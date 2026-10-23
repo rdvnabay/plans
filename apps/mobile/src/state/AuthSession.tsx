@@ -20,6 +20,7 @@ import { clearRecentLogs } from "@/features/quick-add/recentLogs";
 import { clearSportsPreferences } from "@/features/sports/api";
 import { focusTimerActions } from "@/features/today/focusTimerStore";
 import { clearOnboardingState } from "@/state/Onboarding";
+import { clearAccountScopedMobilePreferences } from "@/state/mobilePreferencesStorage";
 
 type AuthContextValue = AuthSnapshot & {
   signIn: (email: string, password: string) => Promise<void>;
@@ -50,6 +51,7 @@ async function clearDeviceRecords(): Promise<void> {
     clearLibraryPreferences(),
     clearSportsPreferences(),
     clearOnboardingState(),
+    clearAccountScopedMobilePreferences(),
   ]);
 }
 
