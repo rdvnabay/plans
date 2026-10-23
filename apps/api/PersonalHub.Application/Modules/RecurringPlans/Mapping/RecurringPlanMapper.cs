@@ -1,5 +1,5 @@
 using System.Text.Json;
-using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Domain.RecurringPlans;
 

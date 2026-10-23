@@ -1,11 +1,12 @@
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Application.Modules.DailyTimeline.Commands;
+namespace PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 
 public sealed class SaveDailyTimelineDayCommandHandler(
     IDailyTimelineRepository repository,

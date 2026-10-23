@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
+using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurringPlan;
 using PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurringPlanFrom;

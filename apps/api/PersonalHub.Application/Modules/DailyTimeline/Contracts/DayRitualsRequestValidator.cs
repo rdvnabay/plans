@@ -1,7 +1,7 @@
 using FluentValidation;
 using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Application.Modules.DailyTimeline;
+namespace PersonalHub.Application.Modules.DailyTimeline.Contracts;
 
 public sealed class DayRitualsRequestValidator : AbstractValidator<DayRitualsRequest>
 {

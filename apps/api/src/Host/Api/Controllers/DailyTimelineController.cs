@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.DailyTimeline;
-using PersonalHub.Application.Modules.DailyTimeline.Commands;
-using PersonalHub.Application.Modules.DailyTimeline.Queries;
+using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineActivity;
+using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
+using PersonalHub.Application.Modules.DailyTimeline.Contracts;
+using PersonalHub.Application.Modules.DailyTimeline.Queries.GetDailyTimelineDay;
 
 namespace PersonalHub.Api.Controllers;
 

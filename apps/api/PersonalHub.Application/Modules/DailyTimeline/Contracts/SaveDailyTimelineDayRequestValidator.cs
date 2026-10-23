@@ -1,7 +1,6 @@
 using FluentValidation;
-using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Application.Modules.DailyTimeline;
+namespace PersonalHub.Application.Modules.DailyTimeline.Contracts;
 
 public sealed class SaveDailyTimelineDayRequestValidator : AbstractValidator<SaveDailyTimelineDayRequest>
 {
@@ -26,31 +25,4 @@ public sealed class SaveDailyTimelineDayRequestValidator : AbstractValidator<Sav
     }
 
     internal static bool IsValidTime(string? value) => PlanContentRules<DailyTimelineActivityRequest>.IsValidTime(value);
-}
-
-public sealed class DailyTimelineActivityRequestValidator : AbstractValidator<DailyTimelineActivityRequest>
-{
-    public DailyTimelineActivityRequestValidator()
-    {
-        Include(new PlanContentRules<DailyTimelineActivityRequest>());
-        RuleFor(activity => activity.Id).NotEmpty();
-        RuleFor(activity => activity.Status).Must(IsValidStatus).WithMessage("Etkinlik durumu geçerli değil.");
-        RuleFor(activity => activity.PagesRead).GreaterThanOrEqualTo(0).When(activity => activity.PagesRead.HasValue);
-    }
-
-    internal static bool IsValidStatus(string? status) =>
-        status is null ||
-        status.Equals(nameof(DailyTimelineActivityStatus.Planned), StringComparison.OrdinalIgnoreCase) ||
-        status.Equals(nameof(DailyTimelineActivityStatus.Completed), StringComparison.OrdinalIgnoreCase);
-}
-
-public sealed class SaveDailyTimelineActivityRequestValidator : AbstractValidator<SaveDailyTimelineActivityRequest>
-{
-    public SaveDailyTimelineActivityRequestValidator()
-    {
-        Include(new PlanContentRules<SaveDailyTimelineActivityRequest>());
-        RuleFor(activity => activity.Status).Must(DailyTimelineActivityRequestValidator.IsValidStatus)
-            .WithMessage("Etkinlik durumu geçerli değil.");
-        RuleFor(activity => activity.PagesRead).GreaterThanOrEqualTo(0).When(activity => activity.PagesRead.HasValue);
-    }
 }

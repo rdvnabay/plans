@@ -1,7 +1,8 @@
+using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 
-namespace PersonalHub.Application.Modules.DailyTimeline.Queries;
+namespace PersonalHub.Application.Modules.DailyTimeline.Queries.GetDailyTimelineDay;
 
 public sealed class GetDailyTimelineDayQueryHandler(
     IDailyTimelineRepository repository,
