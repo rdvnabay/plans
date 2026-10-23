@@ -13,6 +13,9 @@ public sealed class SqlHealthRepository(PersonalHubDbContext context) : IHealthR
     public Task<DailyStepCount?> GetStepsForDayAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
         context.DailyStepCounts.FirstOrDefaultAsync(entry => entry.UserId == userId && entry.Date == date, cancellationToken);
 
+    public Task<DailyStepCount?> GetOwnedStepsAsync(string userId, Guid stepsId, CancellationToken cancellationToken = default) =>
+        context.DailyStepCounts.FirstOrDefaultAsync(entry => entry.UserId == userId && entry.Id == stepsId, cancellationToken);
+
     public Task<WeightMeasurement?> GetOwnedWeightAsync(string userId, Guid weightId, CancellationToken cancellationToken = default) =>
         context.WeightMeasurements.FirstOrDefaultAsync(weight => weight.Id == weightId && weight.UserId == userId, cancellationToken);
 
@@ -23,4 +26,6 @@ public sealed class SqlHealthRepository(PersonalHubDbContext context) : IHealthR
     public void Add(WeightMeasurement weight) => context.WeightMeasurements.Add(weight);
 
     public void Remove(WeightMeasurement weight) => context.WeightMeasurements.Remove(weight);
+
+    public void Remove(DailyStepCount steps) => context.DailyStepCounts.Remove(steps);
 }

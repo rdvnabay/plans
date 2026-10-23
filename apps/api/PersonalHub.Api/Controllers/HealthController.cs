@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
+using PersonalHub.Application.Modules.Health.Commands.DeleteDailySteps;
 using PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
 using PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
 using PersonalHub.Application.Modules.Health.Commands.RecordWeight;
@@ -42,6 +43,16 @@ public sealed class HealthController(ICurrentUser currentUser) : ControllerBase
     {
         await handler.HandleAsync(new RecordDailyStepsCommand(currentUser.Id, request), cancellationToken);
         return Ok(new { data = new { request.Date, request.Steps } });
+    }
+
+    [HttpDelete("steps/{id:guid}")]
+    public async Task<IActionResult> DeleteSteps(
+        Guid id,
+        [FromServices] DeleteDailyStepsCommandHandler handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new DeleteDailyStepsCommand(currentUser.Id, id), cancellationToken);
+        return NoContent();
     }
 
     [HttpPost("weights")]
