@@ -8,6 +8,8 @@ using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
+using PersonalHub.Modules.Budget.Api;
+using PersonalHub.Modules.Budget.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
@@ -33,7 +35,8 @@ builder.Services.AddControllers(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
     })
-    .AddTurkishRequestBindingMessages();
+    .AddTurkishRequestBindingMessages()
+    .AddBudgetModule(builder.Configuration);
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -60,6 +63,7 @@ builder.Services.AddRequestTimeouts(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(services => services.GetRequiredService<ICurrentUser>());
 // JWT access tokens + rotating refresh tokens + Google sign-in; see Identity/Auth and docs/guides/auth.md.
 builder.Services.AddPersonalHubAuth(builder.Configuration, builder.Environment);
 builder.Services

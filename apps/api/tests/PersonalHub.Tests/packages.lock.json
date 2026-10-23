@@ -762,6 +762,8 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.13, )",
           "PersonalHub.Application": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
@@ -777,6 +779,22 @@
       "personalhub.buildingblocks.application": {
         "type": "Project"
       },
+      "personalhub.buildingblocks.domain": {
+        "type": "Project"
+      },
+      "personalhub.buildingblocks.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.buildingblocks.web": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
+        }
+      },
       "personalhub.domain": {
         "type": "Project"
       },
@@ -786,6 +804,42 @@
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.Application": "[1.0.0, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.13, )"
+        }
+      },
+      "personalhub.modules.budget.api": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Contracts": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.budget.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )",
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.budget.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.budget.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.budget.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Budget.Domain": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
