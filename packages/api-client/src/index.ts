@@ -587,6 +587,20 @@ export interface SportsSummaryDto {
   recentSessions: SportSessionDto[];
 }
 
+export interface SportPlanPreferenceDto {
+  id: string;
+  branch: string;
+  weekdays: number[];
+  minutes: number | null;
+}
+
+export interface SportsPreferencesDto {
+  weeklyMinutesGoal: number | null;
+  plans: SportPlanPreferenceDto[];
+}
+
+export type UpdateSportsPreferencesPayload = SportsPreferencesDto;
+
 export interface CreateSportSessionPayload {
   branch: string;
   durationMinutes: number;
