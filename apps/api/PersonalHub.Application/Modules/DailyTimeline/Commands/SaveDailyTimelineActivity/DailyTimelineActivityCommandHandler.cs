@@ -1,11 +1,11 @@
 using PersonalHub.Application.Abstractions;
+using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
+using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
-using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Application.Modules.DailyTimeline.Commands;
-
+namespace PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineActivity;
 /// <summary>
 /// Güne tek plan ekleme, düzenleme ve silme. Gün yoksa varsayılan uyanış/yatış saatleriyle oluşturulur.
 /// Düzenlenen ya da silinen kimlik henüz kaydedilmemiş bir tekrar örneğiyse örnek o gün için kalıcılaşır.

@@ -1,4 +1,4 @@
-using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;

@@ -85,46 +85,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasOne<PersonalHubUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<DailyTimelineDay>(entity =>
-        {
-            entity.ToTable("DailyTimelineDays");
-            entity.HasKey(day => day.Id);
-            entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
-            entity.Property(day => day.Date).HasColumnType("date");
-            entity.Property(day => day.WakeTime).HasColumnType("time");
-            entity.Property(day => day.SleepTime).HasColumnType("time");
-            entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
-            entity.PrimitiveCollection(day => day.HandledRecurringPlanIds);
-            entity.Property(day => day.Version).IsConcurrencyToken();
-            entity.Property(day => day.Note).HasMaxLength(DailyTimelineDay.MaxNoteLength);
-            entity.HasMany(day => day.Activities)
-                .WithOne()
-                .HasForeignKey(activity => activity.DayId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<DailyTimelineActivity>(entity =>
-        {
-            entity.ToTable("DailyTimelineActivities");
-            entity.HasKey(activity => activity.Id);
-            // Kimliği istemci üretir; EF var olan güne eklenen yeni etkinliği "değişmiş" sanıp UPDATE etmesin.
-            entity.Property(activity => activity.Id).ValueGeneratedNever();
-            entity.Property(activity => activity.Title).HasMaxLength(120).IsRequired();
-            entity.Property(activity => activity.Type).HasConversion<string>().HasMaxLength(20);
-            entity.Property(activity => activity.Start).HasColumnType("time");
-            entity.Property(activity => activity.End).HasColumnType("time");
-            entity.Property(activity => activity.Note).HasMaxLength(180);
-            entity.Property(activity => activity.LinkedBookTitle).HasMaxLength(250);
-            entity.Property(activity => activity.SourceRecordId).HasMaxLength(150);
-            entity.Property(activity => activity.SourceModuleKey).HasMaxLength(50);
-            entity.Property(activity => activity.SourceLabel).HasMaxLength(250);
-            entity.Property(activity => activity.ExamType).HasMaxLength(20);
-            entity.Property(activity => activity.Category).HasMaxLength(60);
-            entity.Property(activity => activity.TargetUnit).HasConversion<string>().HasMaxLength(20);
-            entity.Property(activity => activity.Status).HasConversion<string>().HasMaxLength(20);
-            entity.HasIndex(activity => activity.RecurringPlanId);
-            entity.Ignore(activity => activity.Content);
-        });
 
     }
 }
