@@ -1,10 +1,10 @@
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.RecurringPlans;
 
-namespace PersonalHub.Application.Modules.RecurringPlans;
+namespace PersonalHub.Application.Modules.RecurringPlans.Internal;
 
 /// <summary>Clock for recurring-plan changes and the day a "from this day on" change applies to.</summary>
-public sealed class RecurringPlanCalendar(UserClock clock)
+internal sealed class RecurringPlanCalendar(UserClock clock)
 {
     public DateTime UtcNow() => clock.UtcNow();
 

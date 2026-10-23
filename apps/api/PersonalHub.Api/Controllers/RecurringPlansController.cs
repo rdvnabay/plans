@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurringPlan;
 using PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurringPlanFrom;
 using PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurringPlanFrom;
+using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlan;
 using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlans;
 

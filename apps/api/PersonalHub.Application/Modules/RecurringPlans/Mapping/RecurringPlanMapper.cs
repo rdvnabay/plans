@@ -1,10 +1,11 @@
 using System.Text.Json;
 using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Domain.RecurringPlans;
 
-namespace PersonalHub.Application.Modules.RecurringPlans;
+namespace PersonalHub.Application.Modules.RecurringPlans.Mapping;
 
-public static class RecurringPlanMapper
+internal static class RecurringPlanMapper
 {
     public static RecurringPlanDto ToDto(RecurringPlan plan) => new(
         plan.Id,
