@@ -90,14 +90,14 @@ public class ExamsController : ControllerBase
     public async Task<IActionResult> AddTopic(string subjectId, [FromBody] CreateTopicRequest request, [FromServices] AddExamTopicCommandHandler handler, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         var created = await handler.HandleAsync(new AddExamTopicCommand(subjectId, currentUser.Id, request.Name, request.Order), cancellationToken);
-        return Ok(new { data = created });
+        return Ok(new { data = new ExamTopicResponse(created.Id, created.Name, created.Order, created.IsPersonal) });
     }
 
     [HttpPut("subjects/{subjectId}/topics/{topicId}")]
     public async Task<IActionResult> UpdateTopic(string subjectId, string topicId, [FromBody] CreateTopicRequest request, [FromServices] UpdateExamTopicCommandHandler handler, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         var updated = await handler.HandleAsync(new UpdateExamTopicCommand(subjectId, topicId, currentUser.Id, User.IsInRole(AuthEndpoints.AdministratorRole), request.Name, request.Order), cancellationToken);
-        return Ok(new { data = updated });
+        return Ok(new { data = new ExamTopicResponse(updated.Id, updated.Name, updated.Order, updated.IsPersonal) });
     }
 
     [HttpDelete("subjects/{subjectId}/topics/{topicId}")]
