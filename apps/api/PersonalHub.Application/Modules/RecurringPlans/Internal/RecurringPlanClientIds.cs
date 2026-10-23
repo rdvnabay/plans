@@ -1,11 +1,12 @@
+using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.RecurringPlans;
 
-namespace PersonalHub.Application.Modules.RecurringPlans;
+namespace PersonalHub.Application.Modules.RecurringPlans.Internal;
 
 /// <summary>
 /// Client-generated plan ids make retries safe: a repeated request finds the plan it already created.
 /// </summary>
-public sealed class RecurringPlanClientIds(IRecurringPlanRepository recurringPlans)
+internal sealed class RecurringPlanClientIds(IRecurringPlanRepository recurringPlans)
 {
     /// <summary>
     /// The caller's plan with <paramref name="clientId"/> if the request was already applied; null when the id is

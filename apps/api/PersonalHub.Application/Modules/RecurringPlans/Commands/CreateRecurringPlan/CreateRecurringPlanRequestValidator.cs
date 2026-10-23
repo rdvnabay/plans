@@ -1,7 +1,9 @@
 using FluentValidation;
 using PersonalHub.Application.Modules.DailyTimeline;
+using PersonalHub.Application.Modules.RecurringPlans.Contracts;
+using PersonalHub.Application.Modules.RecurringPlans.Internal;
 
-namespace PersonalHub.Application.Modules.RecurringPlans;
+namespace PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurringPlan;
 
 public sealed class CreateRecurringPlanRequestValidator : AbstractValidator<CreateRecurringPlanRequest>
 {
@@ -16,23 +18,4 @@ public sealed class CreateRecurringPlanRequestValidator : AbstractValidator<Crea
             .When(request => request.StartDate.HasValue && request.EndDate.HasValue)
             .WithMessage("Bitiş tarihi başlangıç tarihinden önce olamaz.");
     }
-}
-
-public sealed class UpdateRecurringPlanRequestValidator : AbstractValidator<UpdateRecurringPlanRequest>
-{
-    public UpdateRecurringPlanRequestValidator()
-    {
-        Include(new PlanContentRules<UpdateRecurringPlanRequest>());
-        RuleFor(request => request.Weekdays).Cascade(CascadeMode.Stop)
-            .NotNull()
-            .Must(RecurringPlanWeekdays.AreValid).WithMessage(RecurringPlanWeekdays.Message);
-    }
-}
-
-internal static class RecurringPlanWeekdays
-{
-    public const string Message = "Hafta günleri 1 (Pazartesi) ile 7 (Pazar) arasında ve tekrarsız olmalıdır.";
-
-    public static bool AreValid(IReadOnlyList<int> weekdays) =>
-        weekdays.All(day => day is >= 1 and <= 7) && weekdays.Distinct().Count() == weekdays.Count;
 }

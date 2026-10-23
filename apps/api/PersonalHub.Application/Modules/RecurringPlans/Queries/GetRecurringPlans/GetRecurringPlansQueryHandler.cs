@@ -1,3 +1,7 @@
+using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
+using PersonalHub.Application.Modules.RecurringPlans.Contracts;
+using PersonalHub.Application.Modules.RecurringPlans.Mapping;
+
 namespace PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlans;
 
 public sealed class GetRecurringPlansQueryHandler(IRecurringPlanRepository recurringPlans)

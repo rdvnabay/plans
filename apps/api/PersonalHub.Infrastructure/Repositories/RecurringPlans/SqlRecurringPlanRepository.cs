@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.RecurringPlans;
+using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Infrastructure.Data;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Infrastructure.Repositories.RecurringPlans;
 
-public sealed class SqlRecurringPlanRepository(PersonalHubDbContext context) : IRecurringPlanRepository
+internal sealed class SqlRecurringPlanRepository(PersonalHubDbContext context) : IRecurringPlanRepository
 {
     public async Task<IReadOnlyList<RecurringPlan>> ListAsync(string userId, CancellationToken cancellationToken = default) =>
         await context.RecurringPlans

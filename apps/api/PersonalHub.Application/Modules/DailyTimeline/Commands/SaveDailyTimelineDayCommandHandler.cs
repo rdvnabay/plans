@@ -1,7 +1,8 @@
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
-using PersonalHub.Application.Modules.RecurringPlans;
+using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Commands;
@@ -38,7 +39,7 @@ public sealed class SaveDailyTimelineDayCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
-        return GetDailyTimelineDayQueryHandler.ToDto(date, day, rules)!;
+        return DailyTimelineDayContractMapper.ToDto(date, day, rules)!;
     }
 
     private static DateTime? AsUtc(DateTime? value) => value?.Kind switch

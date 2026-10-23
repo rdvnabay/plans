@@ -1,6 +1,6 @@
 using PersonalHub.Domain.RecurringPlans;
 
-namespace PersonalHub.Application.Modules.RecurringPlans;
+namespace PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 
 /// <summary>Tekrarlayan plan kuralları. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile kaydedilir.</summary>
 public interface IRecurringPlanRepository
