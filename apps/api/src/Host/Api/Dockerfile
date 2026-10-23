@@ -11,11 +11,11 @@ COPY src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj src/BuildingBl
 COPY PersonalHub.Application/PersonalHub.Application.csproj PersonalHub.Application/packages.lock.json PersonalHub.Application/
 COPY PersonalHub.Domain/PersonalHub.Domain.csproj PersonalHub.Domain/packages.lock.json PersonalHub.Domain/
 COPY PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj PersonalHub.Infrastructure/packages.lock.json PersonalHub.Infrastructure/
-COPY Modules/Budget/Budget.Domain/PersonalHub.Modules.Budget.Domain.csproj Modules/Budget/Budget.Domain/packages.lock.json Modules/Budget/Budget.Domain/
-COPY Modules/Budget/Budget.Application/PersonalHub.Modules.Budget.Application.csproj Modules/Budget/Budget.Application/packages.lock.json Modules/Budget/Budget.Application/
-COPY Modules/Budget/Budget.Infrastructure/PersonalHub.Modules.Budget.Infrastructure.csproj Modules/Budget/Budget.Infrastructure/packages.lock.json Modules/Budget/Budget.Infrastructure/
-COPY Modules/Budget/Budget.Api/PersonalHub.Modules.Budget.Api.csproj Modules/Budget/Budget.Api/packages.lock.json Modules/Budget/Budget.Api/
-COPY Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj Modules/Budget/Budget.Contracts/packages.lock.json Modules/Budget/Budget.Contracts/
+COPY src/Modules/Budget/Budget.Domain/PersonalHub.Modules.Budget.Domain.csproj src/Modules/Budget/Budget.Domain/packages.lock.json src/Modules/Budget/Budget.Domain/
+COPY src/Modules/Budget/Budget.Application/PersonalHub.Modules.Budget.Application.csproj src/Modules/Budget/Budget.Application/packages.lock.json src/Modules/Budget/Budget.Application/
+COPY src/Modules/Budget/Budget.Infrastructure/PersonalHub.Modules.Budget.Infrastructure.csproj src/Modules/Budget/Budget.Infrastructure/packages.lock.json src/Modules/Budget/Budget.Infrastructure/
+COPY src/Modules/Budget/Budget.Api/PersonalHub.Modules.Budget.Api.csproj src/Modules/Budget/Budget.Api/packages.lock.json src/Modules/Budget/Budget.Api/
+COPY src/Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj src/Modules/Budget/Budget.Contracts/packages.lock.json src/Modules/Budget/Budget.Contracts/
 RUN dotnet restore src/Host/Api/PersonalHub.Api.csproj --locked-mode
 
 COPY . .

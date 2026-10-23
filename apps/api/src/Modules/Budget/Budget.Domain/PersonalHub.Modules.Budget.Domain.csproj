@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\BuildingBlocks\Domain\PersonalHub.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Domain\PersonalHub.BuildingBlocks.Domain.csproj" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Budget.Application" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Budget.Infrastructure" />
   </ItemGroup>

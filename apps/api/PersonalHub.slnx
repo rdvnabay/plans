@@ -9,9 +9,9 @@
   <Project Path="src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
   <Project Path="src/BuildingBlocks/Infrastructure/PersonalHub.BuildingBlocks.Infrastructure.csproj" />
   <Project Path="src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
-  <Project Path="Modules/Budget/Budget.Domain/PersonalHub.Modules.Budget.Domain.csproj" />
-  <Project Path="Modules/Budget/Budget.Application/PersonalHub.Modules.Budget.Application.csproj" />
-  <Project Path="Modules/Budget/Budget.Infrastructure/PersonalHub.Modules.Budget.Infrastructure.csproj" />
-  <Project Path="Modules/Budget/Budget.Api/PersonalHub.Modules.Budget.Api.csproj" />
-  <Project Path="Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj" />
+  <Project Path="src/Modules/Budget/Budget.Domain/PersonalHub.Modules.Budget.Domain.csproj" />
+  <Project Path="src/Modules/Budget/Budget.Application/PersonalHub.Modules.Budget.Application.csproj" />
+  <Project Path="src/Modules/Budget/Budget.Infrastructure/PersonalHub.Modules.Budget.Infrastructure.csproj" />
+  <Project Path="src/Modules/Budget/Budget.Api/PersonalHub.Modules.Budget.Api.csproj" />
+  <Project Path="src/Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj" />
 </Solution>
