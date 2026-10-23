@@ -9,6 +9,6 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <ProjectReference Include="..\Budget.Domain\PersonalHub.Modules.Budget.Domain.csproj" />
     <ProjectReference Include="..\Budget.Application\PersonalHub.Modules.Budget.Application.csproj" />
-    <ProjectReference Include="..\..\..\src\BuildingBlocks\Infrastructure\PersonalHub.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\PersonalHub.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

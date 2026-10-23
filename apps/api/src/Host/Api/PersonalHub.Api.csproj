@@ -26,8 +26,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\PersonalHub.Application\PersonalHub.Application.csproj" />
     <ProjectReference Include="..\..\..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\Modules\Budget\Budget.Api\PersonalHub.Modules.Budget.Api.csproj" />
-    <ProjectReference Include="..\..\..\Modules\Budget\Budget.Infrastructure\PersonalHub.Modules.Budget.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Budget\Budget.Api\PersonalHub.Modules.Budget.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Budget\Budget.Infrastructure\PersonalHub.Modules.Budget.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
