@@ -1,5 +1,5 @@
 using PersonalHub.Domain.Sports;
-using PersonalHub.Infrastructure.Repositories;
+using PersonalHub.Tests.TestDoubles;
 
 namespace PersonalHub.Tests.Ownership;
 

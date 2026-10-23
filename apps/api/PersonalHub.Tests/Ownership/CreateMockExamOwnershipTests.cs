@@ -18,7 +18,7 @@ public sealed class CreateMockExamOwnershipTests
         var handler = new CreateMockExamCommandHandler(repository, UnitOfWork, TimeProvider.System);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
-            handler.HandleAsync("intruder", CreateRequest("owner_topic")));
+            handler.HandleAsync(new CreateMockExamCommand("intruder", CreateRequest("owner_topic"))));
         Assert.Null(repository.AddedExam);
     }
 
@@ -28,8 +28,8 @@ public sealed class CreateMockExamOwnershipTests
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
         var handler = new CreateMockExamCommandHandler(repository, UnitOfWork, TimeProvider.System);
 
-        var ownTopicExam = await handler.HandleAsync("owner", CreateRequest("owner_topic"));
-        var sharedTopicExam = await handler.HandleAsync("intruder", CreateRequest("shared_topic"));
+        var ownTopicExam = await handler.HandleAsync(new CreateMockExamCommand("owner", CreateRequest("owner_topic")));
+        var sharedTopicExam = await handler.HandleAsync(new CreateMockExamCommand("intruder", CreateRequest("shared_topic")));
 
         Assert.Equal("Kişisel konu", Assert.Single(ownTopicExam.Results).TopicName);
         Assert.Equal("Ortak konu", Assert.Single(sharedTopicExam.Results).TopicName);

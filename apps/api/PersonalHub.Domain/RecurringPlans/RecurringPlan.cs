@@ -1,8 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Domain.SharedKernel;
 
-namespace PersonalHub.Domain.Entities;
+namespace PersonalHub.Domain.RecurringPlans;
 
 /// <summary>
 /// Haftanın seçili günlerinde kendiliğinden görünen plan kuralı. Kural günlere yazılmaz; gün okunurken

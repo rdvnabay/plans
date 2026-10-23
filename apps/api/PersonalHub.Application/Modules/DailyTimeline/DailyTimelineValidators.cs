@@ -1,5 +1,5 @@
 using FluentValidation;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.DailyTimeline;
 
 namespace PersonalHub.Application.Modules.DailyTimeline;
 

@@ -58,7 +58,7 @@ public class ExamsController : ControllerBase
     [HttpPost("mock-exams")]
     public async Task<IActionResult> CreateMockExam([FromBody] CreateMockExamRequest request, [FromServices] CreateMockExamCommandHandler handler, [FromServices] ICurrentUser currentUser, CancellationToken cancellationToken)
     {
-        var created = await handler.HandleAsync(currentUser.Id, request, cancellationToken);
+        var created = await handler.HandleAsync(new CreateMockExamCommand(currentUser.Id, request), cancellationToken);
         return CreatedAtAction(nameof(GetMockExams), new { type = created.ExamType }, new { data = created });
     }
 

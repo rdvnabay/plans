@@ -1,6 +1,8 @@
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Domain.RecurringPlans;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurringPlanFrom;
 

@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using PersonalHub.Application.Modules.RecurringPlans;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Domain.RecurringPlans;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Queries;
 

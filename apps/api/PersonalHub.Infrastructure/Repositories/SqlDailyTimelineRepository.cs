@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Modules.DailyTimeline;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Infrastructure.Data;
 
 namespace PersonalHub.Infrastructure.Repositories;

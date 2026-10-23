@@ -1,5 +1,6 @@
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Domain.RecurringPlans;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Tests.Domain;
 

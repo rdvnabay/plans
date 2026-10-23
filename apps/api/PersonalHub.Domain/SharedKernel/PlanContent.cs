@@ -1,6 +1,6 @@
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Domain.Entities;
+namespace PersonalHub.Domain.SharedKernel;
 
 /// <summary>
 /// Bir planın içeriği: günlük etkinlik ve tekrarlayan kural aynı içeriği taşır.

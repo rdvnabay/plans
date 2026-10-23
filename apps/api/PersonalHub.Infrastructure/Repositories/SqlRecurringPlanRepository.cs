@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Modules.RecurringPlans;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Infrastructure.Data;
 
 namespace PersonalHub.Infrastructure.Repositories;
