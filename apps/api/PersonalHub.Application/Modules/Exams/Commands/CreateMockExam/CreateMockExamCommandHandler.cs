@@ -9,8 +9,9 @@ namespace PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
 
 public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
 {
-    public async Task<MockExamDto> HandleAsync(string userId, CreateMockExamRequest request, CancellationToken cancellationToken = default)
+    public async Task<MockExamDto> HandleAsync(CreateMockExamCommand command, CancellationToken cancellationToken = default)
     {
+        var (userId, request) = (command.UserId, command.Request);
         var subjects = await repository.GetSubjectsByIdsAsync(
             request.Results.Select(result => result.SubjectId).Distinct(StringComparer.Ordinal).ToList(), userId, cancellationToken);
         var results = new List<MockExamResult>();

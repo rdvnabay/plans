@@ -4,7 +4,7 @@ using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Tests.TestDoubles;
 
 public class InMemoryStudySessionRepository : IStudySessionRepository
 {

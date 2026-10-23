@@ -1,6 +1,6 @@
 using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.RecurringPlans;
 
 namespace PersonalHub.Application.Modules.RecurringPlans;
 

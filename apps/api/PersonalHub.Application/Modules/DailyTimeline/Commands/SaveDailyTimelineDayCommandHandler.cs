@@ -2,8 +2,7 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
 using PersonalHub.Application.Modules.RecurringPlans;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.DailyTimeline;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Commands;
 

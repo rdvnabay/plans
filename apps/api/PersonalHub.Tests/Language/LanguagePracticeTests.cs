@@ -4,7 +4,7 @@ using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
-using PersonalHub.Infrastructure.Repositories;
+using PersonalHub.Tests.TestDoubles;
 
 namespace PersonalHub.Tests.Language;
 

@@ -2,7 +2,7 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Contracts;
-using PersonalHub.Infrastructure.Repositories;
+using PersonalHub.Tests.TestDoubles;
 
 namespace PersonalHub.Tests.Ownership;
 

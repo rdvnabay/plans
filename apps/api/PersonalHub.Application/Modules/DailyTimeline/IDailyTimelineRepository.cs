@@ -1,4 +1,4 @@
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.DailyTimeline;
 
 namespace PersonalHub.Application.Modules.DailyTimeline;
 

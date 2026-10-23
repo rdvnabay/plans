@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using FluentValidation;
-using PersonalHub.Domain.Entities;
-using PersonalHub.Domain.Enums;
+using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.DailyTimeline;
 

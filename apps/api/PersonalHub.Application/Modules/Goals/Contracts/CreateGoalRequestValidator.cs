@@ -1,5 +1,4 @@
 using FluentValidation;
-using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.SharedKernel;
 

@@ -4,12 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Budget;
-using PersonalHub.Domain.Entities;
+using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Language;
+using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Domain.Tech;
@@ -97,7 +98,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.HasIndex(day => new { day.UserId, day.Date }).IsUnique();
             entity.PrimitiveCollection(day => day.HandledRecurringPlanIds);
             entity.Property(day => day.Version).IsConcurrencyToken();
-            entity.Property(day => day.Note).HasMaxLength(Domain.Entities.DailyTimelineDay.MaxNoteLength);
+            entity.Property(day => day.Note).HasMaxLength(DailyTimelineDay.MaxNoteLength);
             entity.HasMany(day => day.Activities)
                 .WithOne()
                 .HasForeignKey(activity => activity.DayId)
