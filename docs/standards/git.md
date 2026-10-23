@@ -1,6 +1,6 @@
 # Git, commit ve PR standardı
 
-_Conventional Commits 1.0.0 + SemVer · Araçlar: `commitlint.config.cjs`, `.husky/`, `.github/workflows/commits.yml`_
+_Conventional Commits 1.0.0 + SemVer · Araçlar: `commitlint.config.cjs`, `.husky/`_
 
 Commit geçmişi hem insanın hem aracın aynı şekilde okuyabileceği biçimde tutulur: doğru **tür**, doğru **scope** (uygulama + modül) ve doğru **sürüm etkisi**. Her kuralın bir ID'si ve önemi vardır (K kritik, Y yüksek, O orta). Bu doküman kuralları tanımlar; günlük akış [process.md](../process.md)'dedir.
 
@@ -101,10 +101,10 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler 
 |---|---|---|
 | MOD-01 | K | Bir commit tek modülün (ve onun `Contracts/`'ının) içine dokunur. Gerçekten çapraz kesen işte (toplu rename, bağımlılık güncellemesi, format) modülsüz scope kullanılır (`api`, `mobile`, `repo`). |
 | MOD-04 | K | Modüller arası sözleşme değişimi üç adımdır: expand → migrate → contract. Her adım ayrı PR; kaldırma adımı yalnız tüketici kalmadığı derlemeyle kanıtlanınca. |
-| MOD-05 | Y | Scope–yol uyumu otomatik denetlenir: `commit-msg` hook'u staged dosyaların uygulama ve modülünü scope ile karşılaştırır. CI yalnız mesaj biçimini denetler. |
+| MOD-05 | Y | Scope–yol uyumu `commit-msg` hook’unda staged dosyaların uygulama ve modülünü scope ile karşılaştırarak denetlenir. |
 | MOD-06 | Y | Yeni modül tek PR'da iskeletle başlar (klasörler ve DI kaydı); özellikler sonraki PR'larda. |
 | MOD-07 | Y | Taşıma ve yeniden adlandırma ayrı commit'tir: `git mv` ile tek `refactor` (doküman için `docs`) commit'i, içerik değişikliği karışmaz. |
-| MOD-08 | O | CI yol filtrelidir: `api.yml` yalnız api değişikliğinde, `mobile.yml` api ve doküman dışındaki değişiklikte, `commits.yml` her PR'da çalışır. |
+| MOD-08 | O | GitHub Actions otomasyonu kapalıdır; PR’larda workflow çalıştırılmaz. |
 | MOD-09 | Y | Sürüm uygulama başınadır; changelog uygulama başına üretilir ve tür altında scope ile gruplanır. |
 
 ## 5. Kırıcı değişiklik ve sürüm (BRK)
@@ -141,10 +141,10 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler 
 |---|---|---|
 | AUT-01 | Y | commitlint `@commitlint/config-conventional` üzerine proje kurallarıyla çalışır: `scope-required-for-code`, `scope-format`, `scope-matches-paths`. |
 | AUT-02 | Y | husky: `pre-commit` lint-staged çalıştırır (Prettier; mobilde önce ESLint `--fix`), `commit-msg` commitlint çalıştırır. Hook'u doğrudan `commitlint` çağırır (`pnpm exec` Windows'ta takılıyor). |
-| AUT-03 | K | CI son kapıdır: hook `--no-verify` ile atlanabildiği için `commits.yml` PR'daki commit mesajlarını yeniden lint eder. Hook'lar atlanmaz. |
+| AUT-03 | K | `commit-msg` hook’u commit mesajlarını yerelde lint eder. GitHub Actions kapalı olduğundan PR için ikinci bir otomatik kontrol yoktur; hook’lar atlanmaz. |
 | AUT-04 | Y | Scope–yol denetimi (MOD-05) `commitlint.config.cjs` içindeki `scope-matches-paths` kuralıdır; birden çok uygulamaya dokunan commit reddedilir. |
 | AUT-06 | O | Sürüm ve changelog otomasyonu ilk beta build'inde release-please ile uygulama başına kurulur; o zamana kadar changelog tutulmaz. |
-| AUT-07 | O | Dependabot commit öneki NuGet için `build(deps)`, GitHub Actions için `ci(deps)`'tir. |
+| AUT-07 | O | Dependabot commit öneki NuGet güncellemeleri için `build(deps)`’tir. |
 | AUT-08 | Y | Lisans ve ücret modeli [dependencies.md](dependencies.md)'ye göre denetlenir. |
 
 ## 8. Kural setleriyle birlikte kullanım (INT)
@@ -154,7 +154,7 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler 
 | INT-01 | Y | Refactor'da her refactor türü ayrı `refactor(...)` commit'idir; davranış değişikliği ayrı `feat`/`fix`. Davranışın korunduğu derleme ve inceleme ile gösterilir. |
 | INT-02 | O | Bir standart bulgusunu gideren commit kural ID'sini footer'da taşır (`Rule: SPG-02`). |
 | INT-03 | Y | Ücretli paketten davranışsız geçiş `refactor`, yalnız sürüm güncellemesi `build(deps)`. |
-| INT-04 | Y | Mevcut mimari test (ArchUnitNET, katman bağımlılıkları) CI kapısıdır; katman kuralını bozan commit birleşmez. Modül sınırı (ARC-02) inceleme ajanıyla denetlenir. |
+| INT-04 | Y | Mevcut mimari testler korunur ancak otomatik veya yerel olarak çalıştırılmaz. Modül sınırı (ARC-02) inceleme ajanıyla denetlenir. |
 | INT-05 | O | Ajanın attığı commit'ler aynı kurallara tabidir; ajan emin değilse bölmeyi seçer, tür veya scope'tan emin değilse tek soru sorar. |
 
 Kullanılmayan ID'ler: MOD-02 (CODEOWNERS ve modül etiketleri; tek geliştirici), MOD-03 (SCP-02'ye katıldı), AUT-05 (CODEOWNERS).
@@ -183,8 +183,7 @@ Refs: #61
 ```
 refactor(api/sports): extract personal record update into the aggregate
 
-Behavior is unchanged; build and the existing sport ownership tests in
-CI cover the path.
+Behavior is unchanged; local build and review cover the path.
 
 Rule: DDD-01
 ```

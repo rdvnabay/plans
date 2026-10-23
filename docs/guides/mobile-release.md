@@ -12,7 +12,7 @@ _Amaç: uygulamayı herkese açık yayınlamadan **belirli kişilere, belirli bi
 
 - **Bugünkü durum:** profiller `eas.json`'da hazır; `eas init` (projectId), `runtimeVersion: fingerprint` ve `expo-updates` yayın aşamasında eklenir. O zamana kadar OTA kullanılmaz.
 - **Ön koşullar:** `eas init` ile `projectId`, repo secret `EXPO_TOKEN`, EAS ortam değişkenleri (`EXPO_PUBLIC_API_BASE_URL`, `SENTRY_AUTH_TOKEN`). Sırlar repoya girmez.
-- **İş akışı:** `.github/workflows/mobile-eas.yml` elle tetiklenir: `build` (EAS Build, `preview`/`production`) veya `update` (EAS Update OTA).
+- **Dağıtım:** GitHub Actions iş akışları kaldırılmıştır; EAS Build ve EAS Update yalnız geliştiricinin yerel CLI komutlarıyla başlatılır.
 - **Yerelden:** `pnpm --filter @personalhub/mobile build:dev`, `build:preview`, `update:preview`.
 - **Native mi, OTA mı:** yeni native paket, `app.config.ts` plugin veya izin değişikliği yeni build ister; yalnız JS ve asset değişikliği OTA ile gider. `runtimeVersion` politikası `fingerprint`'tir; uyumsuz OTA eski build'e inmez.
 

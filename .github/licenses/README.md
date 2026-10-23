@@ -1,23 +1,21 @@
-# NuGet license gate
+# NuGet lisans incelemesi
 
-CI runs `nuget-license` (local dotnet tool, see `apps/api/dotnet-tools.json`) over every direct and transitive
-package of `apps/api/PersonalHub.slnx` and fails on a license outside `allowed-licenses.json`.
+Yeni veya güncellenen API paketlerinin doğrudan ve transitif bağımlılık lisanslarını yerel olarak inceleyin. İzinli liste dışındaki lisansları kullanmadan önce gözden geçirin.
 
-- `allowed-licenses.json`: SPDX identifiers that may be used without review.
-- `licenseurl-mappings.json`: packages that only publish a license URL, mapped to the license behind it.
-- `reviewed-packages.json`: packages under non-SPDX license terms that were reviewed, pinned to an exact
-  version. Upgrading such a package fails the gate until the new version is reviewed again.
+- `allowed-licenses.json`: İncelemesiz kullanılabilen SPDX lisansları.
+- `licenseurl-mappings.json`: Yalnız lisans URL’i yayımlayan paketlerin lisans eşlemesi.
+- `reviewed-packages.json`: Sabit sürümde incelenmiş, SPDX dışı lisans koşulları. Bu paketlerin sürümü değiştiğinde yeni sürüm tekrar incelenir.
 
-## Reviewed exceptions
+## İncelenmiş istisnalar
 
-| Package | Version | Terms | Pulled in by |
+| Paket | Sürüm | Koşullar | Bağımlı olduğu paket |
 |---|---|---|---|
 | Microsoft.Data.SqlClient.SNI.runtime | 6.0.2 | Microsoft Software License Terms (free, redistributable native SNI library) | Microsoft.Data.SqlClient (EF Core SQL Server) |
 | Microsoft.Identity.Client.NativeInterop | 0.20.6 | Microsoft Software License Terms (MSAL broker interop) | Azure.Identity via Microsoft.Data.SqlClient |
 
-Whether these terms are acceptable is a legal/business decision; the gate only makes the exception explicit.
+Bu koşulların kabul edilebilirliği hukuki ve ticari bir karardır; liste yalnızca inceleme kararını açıkça kaydeder.
 
-Run locally from `apps/api` (the tool manifest and `global.json` live there):
+Aracı yerel olarak `apps/api` içinden çalıştırın (araç manifesti ve `global.json` burada bulunur):
 
 ```bash
 dotnet tool restore

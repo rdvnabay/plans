@@ -15,15 +15,3 @@ updates:
       prefix: build
       include: scope
     labels: [tech, area:api]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    groups:
-      actions:
-        patterns: ["*"]
-    commit-message:
-      prefix: ci
-      include: scope
-    labels: [tech, area:repo]
