@@ -15,7 +15,7 @@ docker compose up -d sqlserver
 
 ```powershell
 cd apps/api
-dotnet user-secrets set --project PersonalHub.Api "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=PersonalHubDb;User Id=sa;Password=<MSSQL_SA_PASSWORD>;Encrypt=True;TrustServerCertificate=True;"
+dotnet user-secrets set --project src/Host/Api/PersonalHub.Api.csproj "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=PersonalHubDb;User Id=sa;Password=<MSSQL_SA_PASSWORD>;Encrypt=True;TrustServerCertificate=True;"
 ```
 
 Windows kimlik doğrulamalı yerel bir SQL Server için bağlantı dizesi: `Server=localhost;Database=PersonalHubDb;Trusted_Connection=True;TrustServerCertificate=True;`.
@@ -47,7 +47,7 @@ EF komut satırı aracı `apps/api/dotnet-tools.json`'da yerel araç olarak sabi
 ```powershell
 cd apps/api
 dotnet tool restore
-dotnet ef migrations list --project PersonalHub.Infrastructure --startup-project PersonalHub.Api --configuration Release
+dotnet ef migrations list --project PersonalHub.Infrastructure --startup-project src/Host/Api/PersonalHub.Api.csproj --configuration Release
 ```
 
 Bu komutlar tek `PersonalHubDbContext` kullanan henüz taşınmamış yapıyı gösterir. Modül DbContext'leri ayrıldıkça ilgili `<Module>.Infrastructure` projesi ve `--context <Module>DbContext` kullanılır; geçiş issue'su bu komutları ve design-time factory'yi günceller.
@@ -56,7 +56,7 @@ Bu komutlar tek `PersonalHubDbContext` kullanan henüz taşınmamış yapıyı g
 - Boş bir veritabanı modelden kurulur:
 
   ```powershell
-  dotnet ef database update --project PersonalHub.Infrastructure --startup-project PersonalHub.Api --configuration Release
+  dotnet ef database update --project PersonalHub.Infrastructure --startup-project src/Host/Api/PersonalHub.Api.csproj --configuration Release
   ```
 
 - `PersonalHubDbContextFactory` Development ayarlarını, User Secrets'ı ve ortam değişkenlerini web host'u başlatmadan okur.

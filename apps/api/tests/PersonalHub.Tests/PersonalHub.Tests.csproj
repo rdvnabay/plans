@@ -21,10 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PersonalHub.Api\PersonalHub.Api.csproj" />
-    <ProjectReference Include="..\PersonalHub.Application\PersonalHub.Application.csproj" />
-    <ProjectReference Include="..\PersonalHub.Domain\PersonalHub.Domain.csproj" />
-    <ProjectReference Include="..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Host\Api\PersonalHub.Api.csproj" />
+    <ProjectReference Include="..\..\PersonalHub.Application\PersonalHub.Application.csproj" />
+    <ProjectReference Include="..\..\PersonalHub.Domain\PersonalHub.Domain.csproj" />
+    <ProjectReference Include="..\..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

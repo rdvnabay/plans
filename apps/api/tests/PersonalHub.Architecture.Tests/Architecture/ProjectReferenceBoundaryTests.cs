@@ -8,11 +8,15 @@ public sealed class ProjectReferenceBoundaryTests
     private static readonly IReadOnlyDictionary<string, string[]> AllowedProjectReferences = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure"],
-        ["PersonalHub.Application"] = ["PersonalHub.Domain"],
+        ["PersonalHub.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Domain"],
         ["PersonalHub.Domain"] = [],
         ["PersonalHub.Infrastructure"] = ["PersonalHub.Application"],
         ["PersonalHub.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure"],
-        ["PersonalHub.Architecture.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure"]
+        ["PersonalHub.Architecture.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure"],
+        ["PersonalHub.BuildingBlocks.Domain"] = [],
+        ["PersonalHub.BuildingBlocks.Application"] = [],
+        ["PersonalHub.BuildingBlocks.Infrastructure"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.BuildingBlocks.Domain"],
+        ["PersonalHub.BuildingBlocks.Web"] = ["PersonalHub.BuildingBlocks.Application"]
     };
 
     [Fact]

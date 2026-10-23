@@ -8,13 +8,13 @@ Mimari karar [ADR 0009](../adr/0009-module-project-boundaries.md)'dadır. Bu sta
 
 ```text
 apps/api/
-  Host/PersonalHub.Api/                         # Program.cs, auth, HTTP pipeline, composition root
-  BuildingBlocks/
+  src/Host/Api/                                  # Program.cs, auth, HTTP pipeline, composition root
+  src/BuildingBlocks/
     Domain/                                      # ortak teknik domain primitives
     Application/                                 # typed dispatcher, command/query/handler arayüzleri, Result/Error
     Infrastructure/                             # Outbox ve ortak teknik adaptörler
     Web/                                         # HTTP yardımcıları ve ProblemDetails
-  Modules/<Module>/
+  src/Modules/<Module>/
     <Module>.Domain/                             # yalnız modül domain'i
     <Module>.Application/                        # dikey dilimler, handler/validator
     <Module>.Infrastructure/                     # kendi persistence ve implementasyonları
@@ -26,7 +26,7 @@ apps/api/
     Modules/<Module>/<Module>.IntegrationTests/
 ```
 
-Gerçek proje adları `PersonalHub.Host.Api`, `PersonalHub.BuildingBlocks.Domain` ve `PersonalHub.Modules.Budget.Domain` biçiminde; dosya konumları bu ağacın altındadır. Mevcut `apps/api/PersonalHub.Api` host'u geçiş sırasında yerinde kalabilir; klasör taşıması bu işin ön koşulu değildir.
+Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve `PersonalHub.Modules.Budget.Domain` biçimindedir. Host projesi `apps/api/src/Host/Api/PersonalHub.Api.csproj` konumundadır.
 
 | ID | Kural |
 |---|---|

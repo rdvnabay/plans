@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Abstractions;
+namespace PersonalHub.BuildingBlocks.Application;
 
 /// <summary>
 /// Runs several write statements atomically, e.g. an <c>ExecuteUpdate</c> together with
