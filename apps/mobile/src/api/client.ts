@@ -26,6 +26,8 @@ import type {
   RecordReadingSessionPayload,
   SportsAnalyticsResponse,
   SportsCalendarResponse,
+  SportsPreferencesDto,
+  UpdateSportsPreferencesPayload,
   SportSessionDto,
   SportsSummaryDto,
   UpsertPrayerTrackingPayload,
@@ -280,6 +282,12 @@ export const mobileApi = {
   },
   getSportsSummary(): Promise<{ data: SportsSummaryDto }> {
     return request("/api/v1/sports");
+  },
+  getSportsPreferences(): Promise<{ data: SportsPreferencesDto }> {
+    return request("/api/v1/sports/preferences");
+  },
+  updateSportsPreferences(payload: UpdateSportsPreferencesPayload): Promise<{ data: SportsPreferencesDto }> {
+    return request("/api/v1/sports/preferences", { method: "PUT", body: JSON.stringify(payload) });
   },
   getSportsCalendar(year: number, month: number): Promise<{ data: SportsCalendarResponse }> {
     return request(`/api/v1/sports/calendar?year=${year}&month=${month}`);
