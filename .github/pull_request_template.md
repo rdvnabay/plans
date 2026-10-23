@@ -8,8 +8,8 @@ Closes #
 
 ## Nasıl doğrulandı?
 
-- [ ] Kalite kapısı yeşil — api: `dotnet build -c Release` ve `dotnet format --verify-no-changes`; mobile: `lint` ve `type-check`; paket: `type-check`
-- [ ] İnceleme ajanı (`backend-reviewer` / `mobile-reviewer`): K ve Y bulgu yok ya da açıkça kabul edildi
+- [ ] Yerel kalite kapısı tamamlandı — api: `dotnet build -c Release` ve `dotnet format --verify-no-changes`; mobile: `lint` ve `type-check`; paket: `type-check`
+- [ ] İnceleme ajanı (`backend-reviewer` / `mobile-reviewer`): K ve Y bulgusu yok ya da açıkça kabul edildi
 - [ ] (Mobil) Gerçek Android cihaz veya emülatörde denendi: <!-- cihaz + Android sürümü -->
 
 ## Mobil UI kontrol listesi (UI değiştiyse)

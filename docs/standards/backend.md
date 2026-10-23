@@ -20,7 +20,7 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 
 | ID | Önem | Kural |
 |---|---|---|
-| ARC-01 | K | **Bağımlılık yönü.** Domain hiçbir projeye bağlı değildir; Application yalnız Domain'e, Infrastructure Application'a bağlanır; Api hepsini birleştirir. Ters veya döngüsel referans yok. Mevcut ArchUnitNET testi (`PersonalHub.Tests/Architecture`) CI'da denetler. |
+| ARC-01 | K | **Bağımlılık yönü.** Domain hiçbir projeye bağlı değildir; Application yalnız Domain'e, Infrastructure Application'a bağlanır; Api hepsini birleştirir. Ters veya döngüsel referans yok. Mevcut ArchUnitNET testi (`PersonalHub.Tests/Architecture`) testler otomatik çalıştırılmadığından yerel olarak yürütülmez. |
 | ARC-02 | K | **Modül sınırı.** Modül ayrı proje değil, `Application/Modules/<Modül>/` klasörüdür. Bir modül başka modülün yalnız `Contracts/` ve `Abstractions/` tiplerini kullanır; `DbSet`'ine, repository implementasyonuna, `Commands/`, `Queries/`, `Mapping/`, `Internal/` tiplerine erişmez. İzinli bağımlılıklar [backend-modules.md §7](backend-modules.md)'dedir; listede olmayan bağımlılık önce orada tanımlanır. |
 | ARC-03 | Y | **Çöp kutusu klasör yok** (`Common`, `Helpers`, `Utils`, `Managers`, `Services`, `Shared`). Her tip sahibinin yanında durur (YER kuralları). |
 | ARC-04 | O | **Bir dosya bir üst düzey tiptir;** namespace proje adı + klasör yoludur (IDE0130, MA0048). |
@@ -158,7 +158,7 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 | CFG-03 | O | Service locator ve static servis erişimi yok; birden çok implementasyon için keyed services. |
 | CFG-04 | O | Ortam farkı yalnız konfigürasyonla; `#if DEBUG` ile iş mantığı değişmez. |
 | QLT-01 | Y | `Nullable` açık, .NET analyzer'ları ve Meziantou etkin; uyarı kusurdur: yeni uyarı eklenmez (mevcut uyarılar baseline). Hedef `TreatWarningsAsErrors`. |
-| QLT-02 | O | Analyzer önem dereceleri `apps/api/.editorconfig`'te; CI'da `dotnet format --verify-no-changes`. |
+| QLT-02 | O | Analyzer önem dereceleri `apps/api/.editorconfig`'te; yerel kalite kapısında `dotnet format --verify-no-changes` çalıştırılır. |
 | QLT-03 | O | Modern C#: file-scoped namespace, primary constructor, `record`, `required`/`init`, collection expression, pattern matching, `sealed`. |
 | QLT-04 | O | Async metotlar `Async` ile biter; `Helper/Utils/Manager/Common/Base` adları yeniden adlandırılır. |
 | QLT-05 | O | Yorum "neden"i anlatır; `#region` yok; XML doc yalnız public sözleşmelerde. |
@@ -166,14 +166,14 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 
 ## 11. Test
 
-Yeni test yazılmaz ve testler yerelde çalıştırılmaz ([process.md](../process.md) §6). Mevcut test projesi (`PersonalHub.Tests`, xUnit, ArchUnitNET) silinmez ve CI'da koşar. Refactor öncesi karakterizasyon testi zorunluluğu yoktur; davranışın korunduğu derleme, inceleme ve CI'daki mevcut testlerle gösterilir.
+Yeni test yazılmaz ve testler yerelde veya otomatik iş akışlarında çalıştırılmaz ([process.md](../process.md) §6). Mevcut test projesi (`PersonalHub.Tests`, xUnit, ArchUnitNET) korunur ancak otomatik yürütülmez. Refactor öncesi karakterizasyon testi zorunluluğu yoktur; davranışın korunduğu derleme, kalite kapısı ve inceleme ile gösterilir.
 
-## 12. Kalite kapısı ve CI
+## 12. Yerel kalite kapısı
 
 - **Yerel, commit öncesi** (`apps/api` içinde; `global.json` SDK'yı orada sabitler):
   - `dotnet build PersonalHub.slnx -c Release` (yeni uyarı yok)
   - `dotnet format whitespace PersonalHub.slnx --verify-no-changes`
   - `dotnet format style PersonalHub.slnx --verify-no-changes`
 - **Release ile derlenir:** çalışan Debug API'nin `bin/Debug` dosyalarını kilitlemesi derlemeyi bozmaz.
-- **CI (`.github/workflows/api.yml`):** kilitli restore, NuGet zafiyet ve kullanımdan kalkma denetimi, lisans denetimi, format, Release build, mevcut testler.
+- **Otomasyon:** GitHub Actions kapalıdır; PR’larda otomatik restore, paket denetimi, format, derleme veya test yapılmaz.
 - **İnceleme:** staged diff `backend-reviewer` ajanına incelettirilir; K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcı açıkça kabul eder.

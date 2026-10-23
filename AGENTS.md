@@ -25,7 +25,7 @@ Mobil öncelikli kişisel gelişim ve planlama uygulaması: tek istemci Expo (`a
 - Mobil: `pnpm --filter @personalhub/mobile lint` · `type-check` · `start`
 - Paket: `pnpm --filter <paket> type-check`
 - API (`apps/api` içinde): `dotnet build PersonalHub.slnx -c Release` · `dotnet format whitespace PersonalHub.slnx --verify-no-changes` · `dotnet format style PersonalHub.slnx --verify-no-changes`
-- Testler yerelde çalıştırılmaz; CI çalıştırır.
+- Testler yerelde veya otomatik iş akışlarında çalıştırılmaz; mevcut test projeleri korunur.
 
 ## İş akışı
 

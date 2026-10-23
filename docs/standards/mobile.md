@@ -67,7 +67,7 @@ apps/mobile/
 ## 4. Kalite kapısı
 
 - **Yerel, commit öncesi** (repo kökünden): `pnpm --filter @personalhub/mobile lint` ve `pnpm --filter @personalhub/mobile type-check`; paket değiştiyse `pnpm --filter <paket> type-check`.
-- **Testler yerelde çalıştırılmaz.** CI (`.github/workflows/mobile.yml`) `pnpm format:check` ve turbo ile `lint`, `type-check`, `test` çalıştırır.
+- **Testler yerelde veya otomatik iş akışlarında çalıştırılmaz.** Değiştirilmiş mobil kod için `lint` ve `type-check` yerel kalite kapısında çalıştırılır.
 - **İnceleme:** staged diff `mobile-reviewer` ajanına incelettirilir; K ve Y bulgular commit'ten önce düzeltilir.
 - **UI değişikliğinde** PR'a açık ve koyu tema ile %200 yazı ölçeği ekran görüntüsü eklenir ([ui-ux.md](ui-ux.md) §13).
 

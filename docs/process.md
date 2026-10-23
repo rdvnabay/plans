@@ -36,7 +36,7 @@ Etiketler: tür (`feature`, `bug`, `tech`, `docs`), alan (`area:api`, `area:mobi
 **Bitti (DoD):**
 
 - Kabul kriterleri karşılandı.
-- Alanın kalite kapısı yerelde, CI uzakta yeşil (§5).
+- Alanın kalite kapısı yerelde geçer (§5).
 - İnceleme ajanının K ve Y bulguları düzeltildi ya da kullanıcı açıkça kabul etti.
 - UI işinde: açık ve koyu tema, %200 yazı ölçeği, erişilebilirlik kontrolü; gerçek Android cihaz veya emülatörde denendi.
 - İlgili standart veya doküman aynı PR'da güncellendi; PR `Closes #n` ile birleşti.
@@ -47,7 +47,7 @@ Etiketler: tür (`feature`, `bug`, `tech`, `docs`), alan (`area:api`, `area:mobi
 2. **Worktree ve dal.** Güncel main'den ayrı bir worktree ve `<type>/<app>-<modül>-<kısa-ad>` dalı açılır; main'e doğrudan commit atılmaz ([standards/git.md](standards/git.md) GIT-08, GIT-11).
 3. **Geliştirme.** İlgili standarda göre; yapısal veya çok dosyalı işte önce bulgu ve öneri raporu, onaydan sonra uygulama.
 4. **Commit.** Tek mantıksal değişiklik, tek uygulama, tek modül; tür ve scope [standards/git.md](standards/git.md)'ye göre; commit'ten önce kalite kapısı ve inceleme (§5).
-5. **PR.** Başlık Conventional Commit header'ı, açıklama Türkçe; `Closes #n`. CI yeşil olunca kullanıcı **merge commit** ile birleştirir.
+5. **PR.** Başlık Conventional Commit header'ı, açıklama Türkçe; `Closes #n`. Yerel kalite kapısı ve inceleme tamamlanınca kullanıcı **merge commit** ile birleştirir.
 6. **Kapanış.** Birleşmeyle issue kapanır, proje durumu Bitti olur; dal silinir, worktree kaldırılır.
 
 ## 5. Kalite kapısı ve inceleme
@@ -62,11 +62,11 @@ Etiketler: tür (`feature`, `bug`, `tech`, `docs`), alan (`area:api`, `area:mobi
 - `pre-commit` hook'u Prettier'ı (mobilde önce ESLint `--fix`) staged dosyalara uygular; `commit-msg` hook'u commitlint'i çalıştırır. Hook'lar atlanmaz.
 - Commit öncesi staged diff alanın inceleme ajanına incelettirilir (api: `backend-reviewer`; mobile ve paketler: `mobile-reviewer`). Bulgular `[KURAL-ID][önem] dosya:satır — sorun — öneri` biçimindedir. Yalnız diff'teki satırlar incelenir; eski sorunlar ayrı issue olur.
 - Kimlik, yetki, sahiplik veya sırla ilgili değişiklikte PR öncesi `/security-review` çalıştırılır.
-- CI: `api.yml` (api), `mobile.yml` (mobil, paketler, kök araçlar), `commits.yml` (her PR'da commit mesajları).
+- GitHub Actions kapalıdır; PR’larda otomatik derleme, test, denetim veya dağıtım çalışmaz.
 
 ## 6. Politikalar
 
-- **Test.** Öncelik ürün: yeni test yazılmaz ve testler yerelde çalıştırılmaz. Mevcut test projeleri silinmez ve CI'da koşar; kırılan mevcut test düzeltilir.
+- **Test.** Öncelik ürün: yeni test yazılmaz ve testler yerelde veya otomatik iş akışlarında çalıştırılmaz. Mevcut test projeleri silinmez; değiştirilmiş davranış derleme, kalite kapısı ve inceleme ile doğrulanır.
 - **Açık onay gerektirenler** (`needs-approval`): mevcut API sözleşmesinde kırıcı değişiklik ([standards/git.md](standards/git.md) BRK-02), DB şeması, migration ve EF snapshot, yeni bağımlılık, politika niteliğinde kural değişikliği. Geriye uyumlu API eklemesi onay gerektirmez.
 - **Paketler.** Ücretli veya ticari lisanslı paket yok ([standards/dependencies.md](standards/dependencies.md)).
 - **Dil.** Sohbet, doküman, issue ve PR açıklaması Türkçe; kod, tanımlayıcı ve commit mesajı İngilizce.

@@ -37,7 +37,7 @@ Bu kurallar PR incelemesinde denetlenir; istisna PR açıklamasında gerekçelen
 
 - Renkler yalnız aktif temadan okunur: `themedStyles` fabrikası içinde `mobileTheme.colors` (kaynak `nativeThemes[tema][mod]`). Bileşende ham hex ve `nativeColors`'a doğrudan erişim yasaktır, çünkü tema değişince güncellenmez (ESLint kuralı #116).
 - Sistem / Açık / Koyu seçimi; varsayılan **Sistem**.
-- Kontrast: metin ≥ 4.5:1, büyük metin (≥18sp kalın / ≥24sp) ve UI bileşen sınırları ≥ 3:1. Yeni metin/yüzey çiftinin oranı hesaplanır ve PR'da belirtilir; mevcut `apps/mobile/src/__tests__/tokens-contrast.test.ts` CI'da çalışır (yeni test yazılmaz).
+- Kontrast: metin ≥ 4.5:1, büyük metin (≥18sp kalın / ≥24sp) ve UI bileşen sınırları ≥ 3:1. Yeni metin/yüzey çiftinin oranı hesaplanır ve PR’da belirtilir; mevcut `apps/mobile/src/__tests__/tokens-contrast.test.ts` korunur ancak testler yerelde veya otomatik iş akışlarında çalıştırılmaz.
 - Renk tek başına anlam taşımaz (tamamlandı = ikon + üstü çizili; hata = ikon + metin).
 - Koyu temada saf siyah yok (#111614), yükseklik daha açık yüzeyle ifade edilir; doygun renkler açılmış tonlarla.
 - Modül ve ders renkleri iki tema için ayrı ton setiyle tanımlanır.

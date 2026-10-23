@@ -58,4 +58,4 @@ Bileşen dosyasında sıra: import'lar (harici → `@personalhub/*` → yerel) �
 
 ## 6. Biçim
 
-Prettier kökteki tek `.prettierrc.json` ile (çift tırnak, noktalı virgül, 120 sütun); `pre-commit` hook'u staged dosyalara uygular, CI `pnpm format:check` ile denetler. Markdown ve `apps/api` Prettier dışındadır. Tek satıra sıkıştırılmış bileşen yazılmaz.
+Prettier kökteki tek `.prettierrc.json` ile (çift tırnak, noktalı virgül, 120 sütun); `pre-commit` hook’u staged dosyalara uygular. `pnpm format:check` yerelde çalıştırılır. Markdown ve `apps/api` Prettier dışındadır. Tek satıra sıkıştırılmış bileşen yazılmaz.

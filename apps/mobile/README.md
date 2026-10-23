@@ -19,7 +19,7 @@ pnpm --filter @personalhub/mobile lint
 pnpm --filter @personalhub/mobile type-check
 ```
 
-Testler yerelde çalıştırılmaz; CI (`.github/workflows/mobile.yml`) çalıştırır.
+Testler yerelde veya otomatik iş akışlarında çalıştırılmaz; değişiklikler lint ve tip kontrolüyle doğrulanır.
 
 Kurallar ve kararlar: [docs/README.md](../../docs/README.md) (mobil için [docs/standards/mobile.md](../../docs/standards/mobile.md)). Sprint ve backlog: [GitHub Projects](https://github.com/users/rdvnabay/projects/9).
 
