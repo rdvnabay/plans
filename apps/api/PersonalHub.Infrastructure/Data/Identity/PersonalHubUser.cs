@@ -11,4 +11,5 @@ public sealed class PersonalHubUser : IdentityUser<Guid>
     public decimal? ExamTargetNet { get; set; }
     public DateOnly? ExamDate { get; set; }
     public string? EnabledModuleKeysJson { get; set; }
+    public string? SportsPreferencesJson { get; set; }
 }
