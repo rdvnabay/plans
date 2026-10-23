@@ -9,6 +9,8 @@ import type {
   CreateMockExamInput,
   DashboardSummaryDto,
   GoalListResponse,
+  CreateGoalRequest,
+  GoalDto,
   ExamSubject,
   ExamSummaryResponse,
   IslamSummaryDto,
@@ -195,6 +197,9 @@ export const mobileApi = {
   },
   getGoals(): Promise<{ data: GoalListResponse }> {
     return request("/api/v1/goals");
+  },
+  createGoal(payload: CreateGoalRequest): Promise<{ data: GoalDto }> {
+    return request("/api/v1/goals", { method: "POST", body: JSON.stringify(payload) });
   },
   getExamCurriculum(examType: string): Promise<{ data: ExamSubject[] }> {
     return request(`/api/v1/exams/${examType}/curriculum`);

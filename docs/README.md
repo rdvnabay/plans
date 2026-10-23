@@ -20,6 +20,7 @@ Her konunun tek kaynağı vardır; başka yerde tekrar edilmez, oraya bağlantı
 | Kimlik doğrulama: tasarım ve kurulum | [guides/auth.md](guides/auth.md) |
 | Mobil dağıtım: EAS ve kapalı test | [guides/mobile-release.md](guides/mobile-release.md) |
 | Ürün vizyonu ve ürün kuralları | [product/vision.md](product/vision.md) |
+| İlk açılış onboarding akışı | [product/onboarding.md](product/onboarding.md) |
 | Gün akışı tasarımı (plan + kayıt) | [product/day-flow.md](product/day-flow.md) |
 | Odak seansları (Bugün ekranı) | [product/focus-sessions.md](product/focus-sessions.md) |
 | Araştırma: rakipler, davranış bilimi, UI/UX | [product/research.md](product/research.md) |
