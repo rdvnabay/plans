@@ -1,13 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CreateSportSessionPayload } from "@personalhub/api-client";
+import type { CreateSportSessionPayload, SportsPreferencesDto } from "@personalhub/api-client";
 import { mobileApi, type UpdateSportSessionPayload } from "@/api/client";
+import { isTransientError } from "@/api/errors";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules";
 import type { SportPlan } from "@/features/sports/sportsStats";
 
 export const sportsKeys = {
   all: ["sports"] as const,
   summary: ["sports", "summary"] as const,
+  preferences: ["sports", "preferences"] as const,
   calendar: (year: number, month: number) => ["sports", "calendar", year, month] as const,
   analytics: (period: StatsPeriod) => ["sports", "analytics", period] as const,
 };
@@ -63,16 +65,20 @@ export function useDeleteSportSession() {
 // ─── Cihazda tutulan tercihler: haftalık hareket hedefi ve haftalık program ─────────────
 
 const preferencesKey = "personalhub.mobile.sports.v1";
-export const sportsPreferencesKey = ["sports-preferences"] as const;
+const preferencesMigratedKey = "personalhub.mobile.sports-migrated.v1";
+export const sportsPreferencesKey = sportsKeys.preferences;
+let sportsPreferencesMutationVersion = 0;
+let sportsPreferencesWriteQueue: Promise<void> = Promise.resolve();
 
-export type SportsPreferences = { weeklyMinutesGoal: number | null; plans: SportPlan[] };
+export type SportsPreferences = SportsPreferencesDto;
 
 const emptyPreferences: SportsPreferences = { weeklyMinutesGoal: null, plans: [] };
 
 function parsePlan(value: unknown): SportPlan | null {
   if (!value || typeof value !== "object") return null;
   const { id, branch, weekdays, minutes } = value as Record<string, unknown>;
-  if (typeof id !== "string" || typeof branch !== "string" || !branch.trim() || !Array.isArray(weekdays)) return null;
+  if (typeof id !== "string" || !id.trim() || typeof branch !== "string" || !branch.trim() || !Array.isArray(weekdays))
+    return null;
   const days = [
     ...new Set(weekdays.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6)),
   ].sort((a, b) => a - b);
@@ -104,28 +110,86 @@ export function parseSportsPreferences(raw: string | null): SportsPreferences {
 export function useSportsPreferences() {
   return useQuery({
     queryKey: sportsPreferencesKey,
-    queryFn: async () => parseSportsPreferences(await AsyncStorage.getItem(preferencesKey)),
-    staleTime: Infinity,
+    queryFn: getSportsPreferences,
   });
+}
+
+async function getSportsPreferences(): Promise<SportsPreferences> {
+  const mutationVersion = sportsPreferencesMutationVersion;
+  const [stored, migrationComplete] = await Promise.all([
+    AsyncStorage.getItem(preferencesKey),
+    AsyncStorage.getItem(preferencesMigratedKey),
+  ]);
+
+  try {
+    const remote = (await mobileApi.getSportsPreferences()).data;
+    if (migrationComplete === "true") return remote;
+
+    const legacy = stored ? parseSportsPreferences(stored) : emptyPreferences;
+    const hasLegacyPreferences = legacy.weeklyMinutesGoal !== null || legacy.plans.length > 0;
+    if (!hasLegacyPreferences) {
+      await finishSportsPreferencesMigration();
+      return remote;
+    }
+
+    const plansById = new Map(remote.plans.map(plan => [plan.id, plan]));
+    for (const plan of legacy.plans) plansById.set(plan.id, plan);
+    const merged: SportsPreferences = {
+      weeklyMinutesGoal: legacy.weeklyMinutesGoal ?? remote.weeklyMinutesGoal,
+      plans: [...plansById.values()],
+    };
+    if (mutationVersion !== sportsPreferencesMutationVersion) return remote;
+    const saved = JSON.stringify(merged) === JSON.stringify(remote) ? remote : await writeSportsPreferences(merged);
+    await finishSportsPreferencesMigration();
+    return saved;
+  } catch (error) {
+    if (migrationComplete !== "true" && stored && isTransientError(error)) return parseSportsPreferences(stored);
+    throw error;
+  }
+}
+
+function writeSportsPreferences(next: SportsPreferences): Promise<SportsPreferences> {
+  const write = sportsPreferencesWriteQueue
+    .catch(() => undefined)
+    .then(async () => (await mobileApi.updateSportsPreferences(next)).data);
+  sportsPreferencesWriteQueue = write.then(
+    () => undefined,
+    () => undefined
+  );
+  return write;
+}
+
+async function finishSportsPreferencesMigration(): Promise<void> {
+  await AsyncStorage.setItem(preferencesMigratedKey, "true");
+  await AsyncStorage.removeItem(preferencesKey);
 }
 
 export function useUpdateSportsPreferences() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (next: SportsPreferences) => AsyncStorage.setItem(preferencesKey, JSON.stringify(next)),
+    mutationFn: writeSportsPreferences,
     onMutate: async (next: SportsPreferences) => {
+      sportsPreferencesMutationVersion += 1;
       await queryClient.cancelQueries({ queryKey: sportsPreferencesKey });
       const previous = queryClient.getQueryData<SportsPreferences>(sportsPreferencesKey);
       queryClient.setQueryData(sportsPreferencesKey, next);
       return { previous };
     },
+    onSuccess: async saved => {
+      queryClient.setQueryData(sportsPreferencesKey, saved);
+      await finishSportsPreferencesMigration();
+    },
     onError: (_error, _next, context) => {
-      if (context?.previous) queryClient.setQueryData(sportsPreferencesKey, context.previous);
+      if (context?.previous) {
+        queryClient.setQueryData(sportsPreferencesKey, context.previous);
+      } else {
+        queryClient.removeQueries({ queryKey: sportsPreferencesKey, exact: true });
+      }
     },
   });
 }
 
 /** Çıkışta: hareket hedefi ve haftalık program hesaba aittir; sonraki hesap görmesin (MSEC-05). */
 export async function clearSportsPreferences(): Promise<void> {
-  await AsyncStorage.removeItem(preferencesKey);
+  await AsyncStorage.multiRemove([preferencesKey, preferencesMigratedKey]);
 }
