@@ -117,14 +117,6 @@ function enqueue<T>(task: (isCurrent: () => boolean) => Promise<T>): Promise<T> 
   return run;
 }
 
-type ScheduleInput = {
-  plans: readonly PlanReminder[];
-  /** Akşam hatırlatması (gün içindeki dakika) ya da kapalıysa `null`. */
-  eveningMinute: number | null;
-  /** Haftalık gözden geçirme için tek seferlik yerel tarih; kapalıysa `null`. */
-  weeklyReviewDate: Date | null;
-};
-
 export type FocusStageNotification = {
   id: "focus:stage" | "focus:break";
   title: string;
@@ -161,8 +153,8 @@ export async function scheduleFocusStageNotifications(items: readonly FocusStage
   await run;
 }
 
-/** Bekleyen tüm bildirimleri kaldırıp verilenleri yeniden kurar. Daha yeni bir iş araya girdiyse `false` döner. */
-export function scheduleReminders({ plans, eveningMinute, weeklyReviewDate }: ScheduleInput): Promise<boolean> {
+/** Replaces proactive reminders with the already budgeted set; focus-stage notifications remain independent. */
+export function scheduleReminders({ reminders }: { reminders: readonly PlanReminder[] }): Promise<boolean> {
   return enqueue(async isCurrent => {
     if (!Notifications || !isCurrent()) return false;
     await ensureChannels(Notifications);
@@ -173,55 +165,27 @@ export function scheduleReminders({ plans, eveningMinute, weeklyReviewDate }: Sc
       if ((FOCUS_NOTIFICATION_IDS as readonly string[]).includes(notification.identifier)) continue;
       await Notifications.cancelScheduledNotificationAsync(notification.identifier);
     }
-    for (const reminder of plans) {
+    for (const reminder of reminders) {
       if (!isCurrent()) return false;
       // Kuyrukta beklerken geçmişe düşen hatırlatma kurulmaz.
       if (reminder.date.getTime() <= Date.now()) continue;
       try {
         await Notifications.scheduleNotificationAsync({
           identifier: reminder.id,
-          content: { title: reminder.title, body: reminder.body, data: { url: "/" } satisfies ReminderData },
+          content: {
+            title: reminder.title,
+            body: reminder.body,
+            data: { url: reminder.url ?? "/" } satisfies ReminderData,
+          },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
             date: reminder.date,
-            channelId: PLAN_CHANNEL,
+            channelId: reminder.channelId ?? PLAN_CHANNEL,
           },
         });
       } catch {
         // Tek bir hatırlatma kurulamazsa diğerleri yine kurulur.
       }
-    }
-    if (!isCurrent()) return false;
-    if (eveningMinute !== null) {
-      await Notifications.scheduleNotificationAsync({
-        identifier: "daily:evening",
-        content: {
-          title: "Bugün neler yaptın?",
-          body: "Kayıtlarını girmek bir dakika sürer. Bugünü kapatmadan bakmak ister misin?",
-          data: { url: "/" } satisfies ReminderData,
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          hour: Math.floor(eveningMinute / 60),
-          minute: eveningMinute % 60,
-          channelId: DAILY_CHANNEL,
-        },
-      });
-    }
-    if (weeklyReviewDate && weeklyReviewDate.getTime() > Date.now() && isCurrent()) {
-      await Notifications.scheduleNotificationAsync({
-        identifier: "weekly-review",
-        content: {
-          title: "Haftalık gözden geçirme",
-          body: "Geçen haftana bakıp yeni haftanı planlamak ister misin?",
-          data: { url: "/weekly-review" } satisfies ReminderData,
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: weeklyReviewDate,
-          channelId: DAILY_CHANNEL,
-        },
-      });
     }
     return isCurrent();
   });
@@ -253,10 +217,11 @@ export function cancelAndDismissAllReminders(): Promise<void> {
  * Bildirime dokunulunca hedef ekranı verir. Yanıt okunduktan sonra temizlenir; oturum yeniden açılınca aynı
  * dokunma ikinci kez yönlendirmez. Soğuk başlatmada uygulama zaten Bugün'de açılır, ayrıca yönlendirilmez.
  */
-export function subscribeToReminderTaps(onOpen: (url: string) => void): () => void {
+export function subscribeToReminderTaps(onOpen: (url: string) => void, onReminderResponse?: () => void): () => void {
   if (!Notifications) return () => undefined;
   const subscription = Notifications.addNotificationResponseReceivedListener(response => {
     const url = (response.notification.request.content.data as Partial<ReminderData> | undefined)?.url;
+    if (!response.notification.request.identifier.startsWith("focus:")) onReminderResponse?.();
     Notifications.clearLastNotificationResponse();
     if (typeof url === "string") onOpen(url);
   });

@@ -1,4 +1,11 @@
-import { formatTarget, instantOnLogicalDay, isTimed, parseClock, type DayPlanData } from "@personalhub/shared";
+import {
+  formatTarget,
+  fromDateKey,
+  instantOnLogicalDay,
+  isTimed,
+  parseClock,
+  type DayPlanData,
+} from "@personalhub/shared";
 import type { NotificationPreferences } from "@/features/notifications/notificationPreferences";
 
 export type PlanReminder = {
@@ -7,10 +14,9 @@ export type PlanReminder = {
   date: Date;
   title: string;
   body: string;
+  channelId?: "reminders" | "habits";
+  url?: string;
 };
-
-/** İşletim sistemlerinin bekleyen bildirim sınırının (iOS 64) altında kalmak için. */
-const MAX_REMINDERS = 40;
 
 /** Gün içindeki dakika sessiz saat aralığında mı? Aralık gece yarısını aşabilir (23:00–07:00). */
 export function isQuietMinute(minute: number, quiet: NotificationPreferences["quiet"]): boolean {
@@ -54,5 +60,24 @@ export function buildPlanReminders(
       });
     }
   }
-  return reminders.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, MAX_REMINDERS);
+  return reminders.sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/** Akşam hatırlatmasını, bütçenin her takvim günü için diğer hatırlatmalarla birlikte sayabilmesi için üretir. */
+export function buildEveningReminders(dateKeys: readonly string[], minute: number | null, now: Date): PlanReminder[] {
+  if (minute === null) return [];
+  return dateKeys.flatMap(dateKey => {
+    const date = fromDateKey(dateKey);
+    date.setHours(Math.floor(minute / 60), minute % 60, 0, 0);
+    if (date.getTime() <= now.getTime()) return [];
+    return [
+      {
+        id: `daily:evening:${dateKey}`,
+        date,
+        title: "Bugün neler yaptın?",
+        body: "Kayıtlarını girmek bir dakika sürer. Bugünü kapatmadan bakmak ister misin?",
+        channelId: "habits",
+      },
+    ];
+  });
 }

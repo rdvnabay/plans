@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { router, type Href } from "expo-router";
-import { addDaysToKey, fromDateKey, getWeekDateKeys, logicalDayKey } from "@personalhub/shared";
+import {
+  addDaysToKey,
+  applyUnansweredReminderCadence,
+  fromDateKey,
+  getWeekDateKeys,
+  limitRemindersPerCalendarDay,
+  logicalDayKey,
+  toDateKey,
+} from "@personalhub/shared";
 import { useDayPlans } from "@/features/plan";
 import {
   cancelAllReminders,
@@ -14,10 +22,19 @@ import {
   useNotificationPreferences,
   type NotificationPreferences,
 } from "@/features/notifications/notificationPreferences";
-import { buildPlanReminders } from "@/features/notifications/reminderSchedule";
+import {
+  getReminderCadenceAnchor,
+  recordReminderResponse,
+  resetReminderEngagement,
+} from "@/features/notifications/notificationEngagement";
+import {
+  buildEveningReminders,
+  buildPlanReminders,
+  type PlanReminder,
+} from "@/features/notifications/reminderSchedule";
 
-/** Bugün ve sonraki iki gün kurulur; uygulama her öne geldiğinde pencere ileri kayar. */
-const DAYS_AHEAD = 3;
+/** Birkaç günlük yanıtsızlık uygulama kapalıyken de ölçülebilsin diye yedi takvim günü kurulur. */
+const DAYS_AHEAD = 7;
 /** Art arda plan düzenlemelerinde bildirimler bir kez kurulsun. */
 const DEBOUNCE_MS = 500;
 
@@ -41,12 +58,13 @@ export function ReminderScheduler({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => {
     if (!signedIn) return undefined;
-    return subscribeToReminderTaps(openFromReminder);
+    return subscribeToReminderTaps(openFromReminder, () => void recordReminderResponse(new Date()));
   }, [signedIn]);
 
   const turnedOff = preferences?.enabled === false;
   useEffect(() => {
     if (signedIn && !turnedOff) return;
+    void resetReminderEngagement();
     // Oturum kapanınca tercihlerin yeniden okunmasını beklemeden çekmecedekilerle birlikte temizle. Açıkken yalnız
     // kapalı olduğu kesinse bekleyenleri kaldır; gösterilmiş olanlar oturumdaki kullanıcıya aittir.
     void (signedIn ? cancelAllReminders() : cancelAndDismissAllReminders()).catch(() => {
@@ -79,12 +97,15 @@ function ActiveScheduler({ preferences }: { preferences: NotificationPreferences
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const reminders = buildPlanReminders(
+      const now = new Date();
+      const planReminders = buildPlanReminders(
         keys.map(dateKey => ({ dateKey, plan: plans[dateKey] })),
         preferences,
-        new Date()
+        now
       );
       const eveningMinute = preferences.evening.enabled ? preferences.evening.minute : null;
+      const calendarKeys = Array.from({ length: DAYS_AHEAD }, (_, index) => addDaysToKey(toDateKey(now), index));
+      const eveningReminders = buildEveningReminders(calendarKeys, eveningMinute, now);
       const weekKeys = getWeekDateKeys(todayKey);
       let reviewWeekStart = weekKeys[0];
       let reviewSunday = weekKeys[6];
@@ -101,21 +122,35 @@ function ActiveScheduler({ preferences }: { preferences: NotificationPreferences
         0,
         0
       );
-      const weeklyReview =
-        weeklyReviewDate && preferences.weeklyReview.dismissedWeekStart !== reviewWeekStart ? weeklyReviewDate : null;
-      const signature = JSON.stringify([
-        reminders.map(item => [item.id, item.date.getTime(), item.title]),
-        eveningMinute,
-        weeklyReview?.getTime() ?? null,
-      ]);
-      if (signature === lastSignature.current) return;
+      const candidates: PlanReminder[] = [
+        ...planReminders,
+        ...eveningReminders,
+        ...(weeklyReviewDate && preferences.weeklyReview.dismissedWeekStart !== reviewWeekStart
+          ? [
+              {
+                id: "weekly-review",
+                date: weeklyReviewDate,
+                title: "Haftalık gözden geçirme",
+                body: "Geçen haftana bakıp yeni haftanı planlamak ister misin?",
+                channelId: "habits" as const,
+                url: "/weekly-review",
+              },
+            ]
+          : []),
+      ];
       void getPermissionState()
         .then(async state => {
           // İzin sistem ayarlarından geri alındıysa kurmaya çalışma; Profil ekranı durumu gösterir.
           if (state !== "granted") return;
+          const anchor = candidates.length ? await getReminderCadenceAnchor(now) : null;
+          const paced = anchor ? applyUnansweredReminderCadence(candidates, anchor) : candidates;
+          const reminders = limitRemindersPerCalendarDay(paced, 3);
+          const signature = JSON.stringify(
+            reminders.map(item => [item.id, item.date.getTime(), item.title, item.body, item.channelId, item.url])
+          );
+          if (signature === lastSignature.current) return;
           // İmza yalnız kurulum tamamlanınca saklanır; yarıda kalırsa sonraki tetiklemede yeniden denenir.
-          if (await scheduleReminders({ plans: reminders, eveningMinute, weeklyReviewDate: weeklyReview }))
-            lastSignature.current = signature;
+          if (await scheduleReminders({ reminders })) lastSignature.current = signature;
         })
         .catch(() => {
           // Kurulum hatası kullanıcıyı engellemez; sonraki değişiklikte ya da öne gelişte yeniden denenir.
