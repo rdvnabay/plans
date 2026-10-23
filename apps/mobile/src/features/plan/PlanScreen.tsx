@@ -32,6 +32,7 @@ import { ReminderPrompt } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
 import { BlockRow } from "@/features/plan/BlockRow";
 import { PlanLoadAdvice } from "@/features/plan/PlanLoadAdvice";
+import { EstimationCard } from "@/features/plan/EstimationCard";
 import { planActions, useDayPlan, useDayPlans } from "@/features/plan/planStore";
 import { usePlanCompletionFeedback } from "@/features/plan/usePlanCompletionFeedback";
 import { SyncIssueNotice } from "@/features/plan/SyncIssueNotice";
@@ -158,6 +159,8 @@ export function PlanScreen() {
         isComplete={feedStatus.isComplete}
         showToast={setToast}
       />
+
+      <EstimationCard todayKey={todayKey} />
 
       {plan.activities.length === 0 ? (
         <EmptyState
