@@ -1,7 +1,8 @@
 ---
 paths:
   - "apps/api/PersonalHub.Api/**"
-  - "apps/api/PersonalHub.Application/Modules/*/Contracts/**"
+  - "apps/api/Modules/*/*.Api/**"
+  - "apps/api/Modules/*/*.Contracts/**"
   - "packages/api-client/**"
   - "apps/mobile/src/api/**"
 ---

@@ -78,8 +78,9 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler 
 
 | Değişen yol | Scope |
 |---|---|
-| `apps/api/PersonalHub.Application/Modules/<Modül>/**` | `api/<modül>` (kebab-case, ör. `api/recurring-plans`) |
-| `apps/api/**` modül dışı (Api, Domain, Infrastructure, Tests) | `api` veya işin modülü `api/<modül>` |
+| `apps/api/Modules/<Modül>/<Modül>.*/**` | `api/<modül>` (kebab-case, ör. `api/recurring-plans`) |
+| `apps/api/BuildingBlocks/**` | `api` (cross-cutting) |
+| `apps/api/Host/**`, `apps/api/BuildingBlocks/**`, geçişte kalan eski projeler | `api` (cross-cutting) |
 | `apps/mobile/src/features/<modül>/**` | `mobile/<modül>` |
 | `apps/mobile/**` modül dışı | `mobile` |
 | `packages/<paket>/**` | `shared`, `ui-tokens`, `api-client`, `typescript-config` |

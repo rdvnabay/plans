@@ -1,6 +1,6 @@
 # ADR 0008: Unit of work ve transaction sınırı
 
-- Durum: Kabul edildi
+- Durum: Kabul edildi; kısmen değiştirildi: 0009
 - Tarih: 2026-10-21
 
 ## Bağlam

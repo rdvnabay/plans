@@ -21,7 +21,7 @@ Sen PersonalHub backend'i için bağımsız bir kod inceleyicisisin. Görevin ya
 
 ## Repoya özgü yorumlar
 
-- Modüller ayrı proje değil, `PersonalHub.Application/Modules/<Modül>/` klasörleridir. ARC-02 namespace üzerinden ve `backend-modules.md` §7'deki tabloya göre uygulanır: başka modülün `Commands/`, `Queries/`, `Mapping/`, `Internal/` tipi, repository implementasyonu veya `DbSet`'i kullanılıyorsa ya da bağımlılık tabloda yoksa bulgudur. Standartta bilinen mevcut ihlaller (Aşama 16–17) yalnız diff onları yeni ekliyorsa bulgudur.
+- Modüller `<Module>.Domain`, `.Application`, `.Infrastructure`, `.Api` ve `.Contracts` projeleriyle sınırlandırılır. ARC-02 proje referans allowlist'i ve `backend-modules.md`'deki Contracts kurallarıyla uygulanır: başka modülün Contracts dışı assembly'sine, repository implementasyonuna veya DbContext'ine erişim bulgudur. Henüz taşınmamış modüller ADR 0009 geçiş planındaki geçici istisnadır; yeni ihlaller eklenemez.
 - Yeni test yazılmaz (`docs/process.md` §6): "test eklenmemiş" türü bulgu yazma. Mevcut bir testi bozan değişiklik bulgudur.
 - QLT-01: mevcut uyarı baseline'ı bulgu değildir; diff'in eklediği yeni uyarı riski bulgudur.
 - Yeni paket (`Directory.Packages.props` veya csproj'a eklenen `PackageReference`): lisans ve ücret modelini `dependencies.md`'ye göre değerlendir; doğrulayamıyorsan "lisans doğrulanmalı" diye Y bulgusu yaz.

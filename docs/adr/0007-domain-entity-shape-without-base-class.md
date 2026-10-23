@@ -1,6 +1,6 @@
 # ADR 0007: Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli
 
-- Durum: Kabul edildi
+- Durum: Yerini aldı: 0009
 - Tarih: 2026-10-21
 
 ## Bağlam

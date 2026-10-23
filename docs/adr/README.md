@@ -5,13 +5,14 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | No | Karar | Durum | Tarih |
 |---|---|---|---|
 | [0001](0001-frontend-standards-adoption.md) | Frontend standartlarının kademeli uygulanması | Yerini aldı: 0004 | 2026-10-15 |
-| [0002](0002-backend-engineering-standards.md) | Backend mühendislik standartlarının kademeli uygulanması | Kabul edildi | 2026-10-15 |
+| [0002](0002-backend-engineering-standards.md) | Backend mühendislik standartlarının kademeli uygulanması | Kabul edildi; kısmen değiştirildi: 0009 | 2026-10-15 |
 | [0003](0003-mobile-stack-and-closed-beta.md) | Mobil teknoloji yığını ve kapalı beta dağıtımı | Kabul edildi; kısmen değiştirildi: 0006 | 2026-10-16 |
 | [0004](0004-remove-web-client-mobile-first.md) | Web istemcisinin kaldırılması ve mobil öncelikli ürün | Kabul edildi | 2026-10-19 |
 | [0005](0005-monorepo-layout.md) | Monorepo düzeni: `apps/` + `packages/`, kökte yalnız repo araçları | Kabul edildi | 2026-10-20 |
 | [0006](0006-decision-consolidation.md) | Kuralların tek kaynağa indirilmesi, GitHub Projects ve Claude Code düzeni | Kabul edildi | 2026-10-20 |
-| [0007](0007-domain-entity-shape-without-base-class.md) | Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli | Kabul edildi | 2026-10-21 |
-| [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi | 2026-10-21 |
+| [0007](0007-domain-entity-shape-without-base-class.md) | Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli | Yerini aldı: 0009 | 2026-10-21 |
+| [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi; kısmen değiştirildi: 0009 | 2026-10-21 |
+| [0009](0009-module-project-boundaries.md) | Modül başına katman projeleri ve Contracts sınırı | Kabul edildi | 2026-10-23 |
 
 ## Şablon
 
