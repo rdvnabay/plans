@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Abstractions;
+namespace PersonalHub.BuildingBlocks.Application;
 
 /// <summary>
 /// The single save point of a use case: writes every tracked change in one database transaction.

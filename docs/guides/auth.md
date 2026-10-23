@@ -102,9 +102,9 @@ Komutlar `apps/api` içinden çalıştırılır:
 
 ```bash
 cd apps/api
-dotnet user-secrets set "Auth:Jwt:SigningKey" "<en az 32 bayt rastgele değer>" --project PersonalHub.Api
-dotnet user-secrets set "Auth:Google:ClientIds:0" "<web-istemci-kimliği>.apps.googleusercontent.com" --project PersonalHub.Api
-dotnet user-secrets set "Auth:AdministratorEmails:0" "sen@gmail.com" --project PersonalHub.Api
+dotnet user-secrets set "Auth:Jwt:SigningKey" "<en az 32 bayt rastgele değer>" --project src/Host/Api/PersonalHub.Api.csproj
+dotnet user-secrets set "Auth:Google:ClientIds:0" "<web-istemci-kimliği>.apps.googleusercontent.com" --project src/Host/Api/PersonalHub.Api.csproj
+dotnet user-secrets set "Auth:AdministratorEmails:0" "sen@gmail.com" --project src/Host/Api/PersonalHub.Api.csproj
 ```
 
 Üretimde ortam değişkenleri: `Auth__Jwt__SigningKey`, `Auth__Google__ClientIds__0`, `Auth__AdministratorEmails__0`.
@@ -116,10 +116,10 @@ açıkken "Uygulama şifreleri"nden alınan 16 karakterlik şifre):
 
 ```bash
 cd apps/api
-dotnet user-secrets set "Auth:Email:Smtp:Host" "smtp.gmail.com" --project PersonalHub.Api
-dotnet user-secrets set "Auth:Email:Smtp:UserName" "sen@gmail.com" --project PersonalHub.Api
-dotnet user-secrets set "Auth:Email:Smtp:Password" "<uygulama-şifresi>" --project PersonalHub.Api
-dotnet user-secrets set "Auth:Email:FromAddress" "sen@gmail.com" --project PersonalHub.Api
+dotnet user-secrets set "Auth:Email:Smtp:Host" "smtp.gmail.com" --project src/Host/Api/PersonalHub.Api.csproj
+dotnet user-secrets set "Auth:Email:Smtp:UserName" "sen@gmail.com" --project src/Host/Api/PersonalHub.Api.csproj
+dotnet user-secrets set "Auth:Email:Smtp:Password" "<uygulama-şifresi>" --project src/Host/Api/PersonalHub.Api.csproj
+dotnet user-secrets set "Auth:Email:FromAddress" "sen@gmail.com" --project src/Host/Api/PersonalHub.Api.csproj
 ```
 
 Gerçek e-postayı Development'ta da denemek için ayrıca `Auth:Email:Mode` = `Smtp` ver. Üretimde ortam değişkenleri
@@ -143,7 +143,7 @@ Veritabanı: `AddRefreshTokens` migration'ı Development'ta açılışta otomati
 
 ## Testler
 
-- API: `apps/api/PersonalHub.Tests/Auth/AuthFlowTests.cs` — gerçek ara katman zinciri, bellek içi SQLite, sahte Google doğrulayıcı
+- API: `apps/api/tests/PersonalHub.Tests/Auth/AuthFlowTests.cs` — gerçek ara katman zinciri, bellek içi SQLite, sahte Google doğrulayıcı
   (kayıt, giriş, kilit, hız sınırı, dönüşüm, tekrar tespiti, çıkış, Google bağlama, ele geçirme önlemi, yönetici rolü);
   `AccountRecoveryTests.cs` — sahte e-posta kutusuyla doğrulama kodu, kod tahmininde kilit, sıfırlama, kodun tekrar
   kullanılamaması, zayıf şifrede kodun yanmaması, bilinmeyen adresin sızmaması.

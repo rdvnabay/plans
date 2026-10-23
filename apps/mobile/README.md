@@ -6,7 +6,7 @@ PersonalHub'ın Expo tabanlı Android/iOS istemcisidir. İvme; planlama, hedefle
 
 1. `apps/mobile/.env.example` dosyasını `apps/mobile/.env` olarak kopyalayın.
 2. `EXPO_PUBLIC_API_BASE_URL` boş bırakılabilir: geliştirmede uygulama API'ye Metro'nun yayın yaptığı bilgisayarın IP'si ve `5000` portu üzerinden bağlanır; Wi-Fi değişince `.env` güncellemek gerekmez. Yerel ağ adresi (ör. `http://192.168.1.25:5000`) yazılırsa IP yine Metro'dan alınır, yalnız port ve yol kullanılır; uzak adres (staging vb.) olduğu gibi kalır. `--tunnel` ile çalışırken IP alınamaz, uzak bir adres girin. API Metro'dan farklı bir makinede koşuyorsa `EXPO_PUBLIC_API_HOST_FROM_METRO=false` ile değiştirmeyi kapatın.
-3. API'yi telefondan erişilebilir başlatın: `apps/api` içinde `dotnet run --project PersonalHub.Api --urls "http://0.0.0.0:5000"`.
+3. API'yi telefondan erişilebilir başlatın: `apps/api` içinde `dotnet run --project src/Host/Api/PersonalHub.Api.csproj --urls "http://0.0.0.0:5000"`.
 4. Bilgisayar ile Android telefonun aynı ağa bağlı olduğundan emin olun; Windows Güvenlik Duvarı'nda API ve Expo geliştirme portlarına yerel ağ izni verin.
 5. Monorepo kökünde paketleri kurduktan sonra `pnpm --filter @personalhub/mobile start` komutunu çalıştırın ve terminaldeki QR kodunu Android Expo Go ile tarayın.
 

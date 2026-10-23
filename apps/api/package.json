@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "dotnet run --project PersonalHub.Api/PersonalHub.Api.csproj",
+    "dev": "dotnet run --project src/Host/Api/PersonalHub.Api.csproj",
     "build": "dotnet build PersonalHub.slnx",
     "test": "dotnet test PersonalHub.slnx"
   }

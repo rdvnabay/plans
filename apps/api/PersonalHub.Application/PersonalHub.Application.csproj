@@ -3,6 +3,7 @@
   <ItemGroup>
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <ProjectReference Include="..\src\BuildingBlocks\Application\PersonalHub.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\PersonalHub.Domain\PersonalHub.Domain.csproj" />
   </ItemGroup>
 

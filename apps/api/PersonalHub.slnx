@@ -1,8 +1,12 @@
 <Solution>
-  <Project Path="PersonalHub.Api/PersonalHub.Api.csproj" />
+  <Project Path="src/Host/Api/PersonalHub.Api.csproj" />
   <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
   <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />
   <Project Path="PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
-  <Project Path="PersonalHub.Tests/PersonalHub.Tests.csproj" />
+  <Project Path="tests/PersonalHub.Tests/PersonalHub.Tests.csproj" />
   <Project Path="tests/PersonalHub.Architecture.Tests/PersonalHub.Architecture.Tests.csproj" />
+  <Project Path="src/BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
+  <Project Path="src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
+  <Project Path="src/BuildingBlocks/Infrastructure/PersonalHub.BuildingBlocks.Infrastructure.csproj" />
+  <Project Path="src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
 </Solution>

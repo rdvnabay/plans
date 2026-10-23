@@ -770,8 +770,12 @@
         "dependencies": {
           "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Domain": "[1.0.0, )"
         }
+      },
+      "personalhub.buildingblocks.application": {
+        "type": "Project"
       },
       "personalhub.domain": {
         "type": "Project"

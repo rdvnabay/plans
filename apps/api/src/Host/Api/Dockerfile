@@ -3,14 +3,15 @@ WORKDIR /src
 
 # Build context is apps/api; shared build settings and central package versions live there.
 COPY Directory.Build.props Directory.Packages.props ./
-COPY PersonalHub.Api/PersonalHub.Api.csproj PersonalHub.Api/packages.lock.json PersonalHub.Api/
+COPY src/Host/Api/PersonalHub.Api.csproj src/Host/Api/packages.lock.json src/Host/Api/
+COPY src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj src/BuildingBlocks/Application/packages.lock.json src/BuildingBlocks/Application/
 COPY PersonalHub.Application/PersonalHub.Application.csproj PersonalHub.Application/packages.lock.json PersonalHub.Application/
 COPY PersonalHub.Domain/PersonalHub.Domain.csproj PersonalHub.Domain/packages.lock.json PersonalHub.Domain/
 COPY PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj PersonalHub.Infrastructure/packages.lock.json PersonalHub.Infrastructure/
-RUN dotnet restore PersonalHub.Api/PersonalHub.Api.csproj --locked-mode
+RUN dotnet restore src/Host/Api/PersonalHub.Api.csproj --locked-mode
 
 COPY . .
-RUN dotnet publish PersonalHub.Api/PersonalHub.Api.csproj \
+RUN dotnet publish src/Host/Api/PersonalHub.Api.csproj \
     --configuration Release \
     --no-restore \
     --output /app/publish

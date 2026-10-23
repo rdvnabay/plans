@@ -102,8 +102,9 @@ See [apps/mobile/README.md](apps/mobile/README.md) for Android/iOS setup and dev
 - repository root — workspace and repo-wide tooling only: pnpm workspace, Turborepo, git hooks (Husky, lint-staged, commitlint), Prettier and the local Docker Compose stack. App-specific configuration lives inside each app ([ADR 0005](docs/adr/0005-monorepo-layout.md))
 - `apps/mobile` — Expo mobile app (the product's client)
 - `apps/api` — self-contained .NET solution: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json` and the C# `.editorconfig` rules live here; run `dotnet` commands from this folder
-- `apps/api/PersonalHub.Api` — ASP.NET Core API
-- `apps/api/PersonalHub.Application` — application use cases and validation
-- `apps/api/PersonalHub.Domain` — domain entities and rules
-- `apps/api/PersonalHub.Infrastructure` — SQL Server and repositories
+- `apps/api/src/Host/Api` — ASP.NET Core host and composition root
+- `apps/api/src/BuildingBlocks` — shared technical domain, application, infrastructure and web projects
+- `apps/api/src/Modules` — module projects; extraction is proceeding module by module
+- `apps/api/tests` — architecture tests and the existing API test suite
+- `apps/api/PersonalHub.Application`, `PersonalHub.Domain`, `PersonalHub.Infrastructure` — temporary projects retained until each module extraction is complete
 - `packages` — shared API types, UI tokens, shared utilities, and the base TypeScript config (`packages/typescript-config`)
