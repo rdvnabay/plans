@@ -3,6 +3,7 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Api.Identity;
 using PersonalHub.Api.Observability;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Domain.Exceptions;
@@ -21,7 +22,7 @@ public sealed class GlobalExceptionHandler(
         var (status, title, detail) = exception switch
         {
             ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin."),
-            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin."),
+            MissingUserIdentityException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin."),
             ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.", "Bu kaynağa erişim izniniz bulunmuyor."),
             DuplicateEntityException => (StatusCodes.Status409Conflict, "Kayıt zaten var.", "Aynı kayıt daha önce eklenmiş."),
             DomainRuleViolationException => (StatusCodes.Status400BadRequest, "İşleme izin verilmiyor.", "Kaydın mevcut durumu bu işleme izin vermiyor."),

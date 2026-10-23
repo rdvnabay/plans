@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using PersonalHub.Api.ErrorHandling;
+using PersonalHub.Api.Identity;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Domain.Exceptions;
 
@@ -39,7 +40,8 @@ public sealed class GlobalExceptionHandlerTests
     {
         { new FluentValidation.ValidationException("invalid"), StatusCodes.Status400BadRequest },
         { new ArgumentException("invalid"), StatusCodes.Status400BadRequest },
-        { new UnauthorizedAccessException(), StatusCodes.Status401Unauthorized },
+        { new MissingUserIdentityException(), StatusCodes.Status401Unauthorized },
+        { new UnauthorizedAccessException(), StatusCodes.Status500InternalServerError },
         { new ForbiddenAccessException("forbidden"), StatusCodes.Status403Forbidden },
         { new KeyNotFoundException("missing"), StatusCodes.Status404NotFound },
         { new ConflictException("conflict"), StatusCodes.Status409Conflict },
@@ -48,7 +50,7 @@ public sealed class GlobalExceptionHandlerTests
 
     [Theory]
     [MemberData(nameof(ExistingStatusMappings))]
-    public async Task TryHandleAsyncKeepsExistingStatusCodes(Exception exception, int expectedStatus)
+    public async Task TryHandleAsyncMapsKnownExceptionTypesToExpectedStatusCodes(Exception exception, int expectedStatus)
     {
         var problemDetailsService = new CapturingProblemDetailsService();
         var handler = new GlobalExceptionHandler(problemDetailsService, new CapturingLogger());

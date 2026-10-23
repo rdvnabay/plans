@@ -15,7 +15,7 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
 
             return !string.IsNullOrWhiteSpace(userId)
                 ? userId
-                : throw new UnauthorizedAccessException("Authenticated user identifier is missing.");
+                : throw new MissingUserIdentityException();
         }
     }
 }
