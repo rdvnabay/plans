@@ -72,6 +72,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
             entity.Property(user => user.ExamType).HasMaxLength(10).HasDefaultValue(ExamTypeKeys.Tyt);
             entity.Property(user => user.ExamTargetNet).HasPrecision(6, 2);
             entity.Property(user => user.EnabledModuleKeysJson).HasColumnType("nvarchar(max)");
+            entity.Property(user => user.SportsPreferencesJson).HasColumnType("nvarchar(max)");
         });
 
         modelBuilder.Entity<RefreshToken>(entity =>
