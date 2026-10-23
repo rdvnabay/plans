@@ -5,7 +5,7 @@ using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 
-/// <summary>Günlükteki kaydın zamanını ve süresini düzeltir; spor yansıması spor seansı üzerinden düzenlenir.</summary>
+/// <summary>Günlükteki sınav dışı kaydın zamanını, süresini veya içerik alanlarını düzeltir.</summary>
 public sealed class AdjustStudySessionCommandHandler(
     IStudySessionRepository repository,
     IUnitOfWork unitOfWork,
@@ -23,6 +23,10 @@ public sealed class AdjustStudySessionCommandHandler(
         session.AdjustEntry(
             command.Request.SessionDate?.UtcDateTime,
             command.Request.DurationMinutes,
+            command.Request.SubjectName,
+            command.Request.StartPage,
+            command.Request.EndPage,
+            command.Request.Notes,
             PersonalHubTime.GetTimeZone(timeZoneId),
             timeProvider.GetUtcNow().UtcDateTime);
 
