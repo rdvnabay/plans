@@ -1,200 +1,127 @@
 # Backend modül ve klasör standardı
 
-_`apps/api` · Bir tipin hangi projede, hangi klasörde ve hangi namespace'te duracağının tek kaynağı_
+_`apps/api` · Modül projeleri, katman yönü, Contracts ve ad alanlarının tek kaynağı_
 
-Mimari ilkeler (katman yönü, DDD, CQRS) ve inceleme kuralları [backend.md](backend.md)'dedir. Klasör, dosya, namespace ve modüller arası erişim konusunda çelişki olursa **bu doküman geçerlidir**.
+Mimari karar [ADR 0009](../adr/0009-module-project-boundaries.md)'dadır. Bu standart hedef yapıyı tanımlar. Henüz taşınmamış kodun eski dört katmanlı projelerde bulunması yalnız kendi geçiş issue'su tamamlanana kadar kabul edilen geçici durumdur; yeni kod veya yeni modül için emsal değildir.
 
-Proje yapısı değişmez: tek modüler monolit, dört proje (`Api`, `Application`, `Domain`, `Infrastructure`) ve `Tests`. Modüller ayrı proje değil, her katmanda aynı adı taşıyan klasörlerdir (bkz. Bölüm 7).
-
-## 1. Temel kurallar
-
-| ID     | Kural                                                                                                                                                                                                                                                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| YER-01 | **Namespace = proje adı + klasör yolu.** `PersonalHub.Application/Modules/Budget/Commands/CreateEntry/` → `PersonalHub.Application.Modules.Budget.Commands.CreateEntry`. `.editorconfig`'te IDE0130 hata olarak zorlanır.                                                                                   |
-| YER-02 | **Bir dosya = bir üst düzey tip; dosya adı = tip adı.** Küçük DTO'lar dahil. İstisna: aynı dosyadaki `private`/`file` iç tipler. Meziantou MA0048 bunu ölçer; kalan ihlaller planlı modül aşamalarında sıfırlanır.   |
-| YER-03 | **Modül adı her katmanda aynıdır.** `Domain/Budget`, `Application/Modules/Budget`, `Infrastructure/Repositories/Budget`, `Infrastructure/Data/Configurations/Budget`. Modül listesi Bölüm 7'dedir.                                                                                                           |
-| YER-04 | **Tip türüne göre değil, sahibine göre yerleş.** `Entities/`, `Enums/`, `DTOs/`, `Interfaces/`, `Validation/` gibi tür klasörleri yalnızca bu dokümanın açıkça izin verdiği yerlerde vardır. Bir modüle ait her tip o modülün klasöründedir.                                                                 |
-| YER-05 | **Çöp kutusu klasör yok.** `Common`, `Helpers`, `Utils`, `Managers`, `Services`, `Shared`, `Misc` kullanılmaz. Modüller arası ortak tiplerin izinli tek yerleri: `Domain/SharedKernel/`, `Application/Abstractions/`, `Application/Exceptions/`, `Application/Time/` ve sahibi modülün `Contracts/` klasörü. |
-| YER-06 | **Modül kökü boştur.** Modül klasörünün kökünde dosya durmaz; her dosya Bölüm 3'teki alt klasörlerden birindedir.                                                                                                                                                                                            |
-| YER-07 | **Taşıma davranış değiştirmez.** Route, JSON alanı, durum kodu ve DB şeması taşıma sırasında değişmez. Tek gözlemlenebilir yan etki, namespace'i değişen sınıfların `ILogger` kategori adıdır (log filtreleri namespace bazlı değildir). EF entity'si taşıyan adımlar Bölüm 9'daki kurala uyar.              |
-| YER-08 | **Tanımsız tip türü için yeni klasör açılmaz.** Bölüm 2–6'da yeri olmayan bir tip türü gerekiyorsa önce bu doküman güncellenir.                                                                                                                                                                              |
-
-## 2. Domain (`PersonalHub.Domain`)
+## 1. Hedef proje düzeni
 
 ```text
-PersonalHub.Domain/
-  <Modül>/                  modülün entity, value object, enum, domain servisi ve exception'ları
-    Book.cs                 aggregate root
-    BookNote.cs             aggregate içi entity
-    BookStatus.cs           modüle ait enum
-  SharedKernel/             birden çok modülün paylaştığı domain tipleri
-    ModuleType.cs
-    PlanContent.cs
-  Exceptions/               modülden bağımsız domain kuralı exception'ları
-    DomainRuleViolationException.cs
-    DuplicateEntityException.cs
+apps/api/
+  Host/PersonalHub.Api/                         # Program.cs, auth, HTTP pipeline, composition root
+  BuildingBlocks/
+    Domain/                                      # ortak teknik domain primitives
+    Application/                                 # typed dispatcher, command/query/handler arayüzleri, Result/Error
+    Infrastructure/                             # Outbox ve ortak teknik adaptörler
+    Web/                                         # HTTP yardımcıları ve ProblemDetails
+  Modules/<Module>/
+    <Module>.Domain/                             # yalnız modül domain'i
+    <Module>.Application/                        # dikey dilimler, handler/validator
+    <Module>.Infrastructure/                     # kendi persistence ve implementasyonları
+    <Module>.Api/                                # endpoint/controller ve API adapter'ı
+    <Module>.Contracts/                          # diğer modüllere açılan sözleşmeler
+  tests/
+    PersonalHub.Architecture.Tests/
+    Modules/<Module>/<Module>.UnitTests/
+    Modules/<Module>/<Module>.IntegrationTests/
 ```
 
-- Entity, value object, enum, domain servisi, specification ve domain event aynı modül klasöründe, kavram adıyla durur (`BookReadingPolicy`, `ReadingSessionRecorded`). Ayrı `ValueObjects/`, `Enums/`, `Services/`, `Events/` klasörü açılmaz.
-- `SharedKernel/` yalnızca **en az iki modülün (Domain veya Application katmanında) kullandığı** domain tipleri içindir. Tek modülün tipi oraya konmaz.
-- Modüle özel domain exception'ı `Domain/<Modül>/` altında ve `DomainRuleViolationException`'dan türer; böylece `GlobalExceptionHandler` eşlemesi değişmez.
-- Domain'de EF, ASP.NET Core veya Application referansı olmaz.
+Gerçek proje adları `PersonalHub.Host.Api`, `PersonalHub.BuildingBlocks.Domain` ve `PersonalHub.Modules.Budget.Domain` biçiminde; dosya konumları bu ağacın altındadır. Mevcut `apps/api/PersonalHub.Api` host'u geçiş sırasında yerinde kalabilir; klasör taşıması bu işin ön koşulu değildir.
 
-## 3. Application (`PersonalHub.Application`)
+| ID | Kural |
+|---|---|
+| YER-01 | **Namespace = assembly kökü + klasör yolu.** IDE0130 hata seviyesinde kalır. |
+| YER-02 | **Bir dosya = bir üst düzey tip;** dosya adı tip adıyla aynıdır. |
+| YER-03 | **Modül adı bütün katmanlarda aynıdır.** Örnek: `Modules/Budget/Budget.Application` ve `PersonalHub.Modules.Budget.Application`. |
+| YER-04 | **Tip türüne değil sahibine göre yerleşir.** Modülün iş tipi kendi Domain/Application/Infrastructure katmanında; HTTP tipi kendi Api'sinde; dış sözleşme Contracts'tadır. |
+| YER-05 | **BuildingBlocks yalnız teknik ortaklıktır.** İş kuralı, ürün enum'u, modül kimliği veya modüle özgü DTO BuildingBlocks'a konmaz. `SharedKernel` adlı genel business klasörü açılmaz. Modüller arası tip sahibinin `Contracts` projesidir. |
+| YER-06 | **Modül kökünde dosya bulunmaz.** Her tip ilgili katman projesinde ve o katmanın dikey dilim/rol klasöründedir. |
+| YER-07 | **Taşıma davranış değiştirmez.** Route, JSON alanı, HTTP status ve veri korunur. Sözleşme veya DB şeması değişikliği ayrı issue ve açık onay ister. |
+| YER-08 | **Yalnız tanımlı proje sınırları kullanılır.** Yeni katman, ortak kütüphane veya paket eklemeden önce ADR/standart ve onay kapsamı belirlenir. |
+
+## 2. Bağımlılık yönü ve görünürlük
+
+| Proje | İzinli referanslar |
+|---|---|
+| `BuildingBlocks.Domain` | BCL |
+| `BuildingBlocks.Application` | BCL; Domain bağımlılığı yok |
+| `BuildingBlocks.Infrastructure` | `BuildingBlocks.Application`, `BuildingBlocks.Domain`, kendi teknik framework bağımlılıkları |
+| `BuildingBlocks.Web` | `BuildingBlocks.Application`, ASP.NET Core |
+| `<Module>.Domain` | `BuildingBlocks.Domain` |
+| `<Module>.Application` | Kendi Domain'i, `BuildingBlocks.Application`, ihtiyaç duyduğu diğer modüllerin yalnız `Contracts` projeleri |
+| `<Module>.Infrastructure` | Kendi Application/Domain/Contracts'ı, `BuildingBlocks.Infrastructure` |
+| `<Module>.Api` | Kendi Application/Contracts projeleri, `BuildingBlocks.Web` |
+| `<Module>.Contracts` | BCL ve kararlı teknik primitive'ler; Domain/Application/Infrastructure/EF/AspNetCore yok |
+| Host | `BuildingBlocks.Web`, her modülün Api ve Infrastructure composition giriş noktaları; modül iç use case veya veri tipleri yok |
+
+- Modül başka modülün Domain, Application, Infrastructure veya Api projesine referans vermez. Proje referansı allowlist'i derleme zamanında sınırdır; architecture testleri kuralları ayrıca doğrular.
+- Host `Add<Module>Module(configuration)` ve `Map<Module>Endpoints()` çağırır. Modülün iç DI kayıtları ve endpoint implementasyonları modül içinde kalır.
+- Handler, repository implementasyonu, DbContext ve endpoint sınıfı varsayılan `internal`'dır. Host'a açık yalnız modül bootstrap/endpoint kayıtları; başka modüle açık yalnız Contracts tipleridir. Aynı modülün Api assembly'sine internal erişim gerekirse yalnız o assembly `InternalsVisibleTo` listesinde bulunur.
+- Contracts entity, repository, `IQueryable`, EF tipi veya HTTP controller içermez. Sadece başka modülün gerçekten tükettiği senkron arayüz, ID tabanlı model ve integration event bulunur. HTTP request/response yalnız dış modül tarafından da tüketilecekse Contracts'a alınır.
+
+## 3. Domain
+
+`<Module>.Domain` içinde aggregate, entity, value object, domain service, domain event ve repository portu sahibinin kavramına göre gruplanır. Aggregate root repository arayüzü `Abstractions/` altındadır; port yalnız modülün kendi Infrastructure'ı implemente eder. Uygulama/read portları ihtiyaç halinde Application'dadır.
+
+`BuildingBlocks.Domain` içinde yalnız ADR 0009'daki `Entity<TId>`, `AggregateRoot<TId>`, record `ValueObject` ve `IDomainEvent` gibi gerçek ortak davranış bulunur. `Guid` ve `string` kimlikler desteklenir; audit/sahiplik alanları ortak tabana zorla eklenmez. EF Core, ASP.NET Core, başka modül entity'si ve repository'si Domain'e giremez.
+
+## 4. Application
 
 ```text
-PersonalHub.Application/
-  Modules/<Modül>/
-    Commands/<UseCase>/       <UseCase>Command.cs, <UseCase>CommandHandler.cs
-    Queries/<UseCase>/        <UseCase>Query.cs, <UseCase>QueryHandler.cs
-    Contracts/                modül dışına açılan her tip: request/response DTO'ları, projeksiyonlar,
-                              request validator'ları, request arayüzleri ve bunların dönüşümleri
-    Abstractions/             modülün portları (Infrastructure implement eder)
-    Mapping/                  modül içi entity → DTO dönüşümleri
-    Internal/                 2+ handler'ın paylaştığı modül içi uygulama mantığı
-  Abstractions/               modüller arası ortak portlar (IUnitOfWork, ITransactionRunner, IUserTimeZoneProvider)
-  Exceptions/                 modülden bağımsız uygulama exception'ları (ConflictException, ForbiddenAccessException)
-  Time/                       ortak zaman yardımcıları (PersonalHubTime)
+<Module>.Application/
+  Commands/<UseCase>/       Command, handler, validator
+  Queries/<UseCase>/        Query, handler, validator, response/projection
+  Abstractions/             modülün kendi portları (gerekliyse)
+  Mapping/                  modül içi mapping
+  DependencyInjection.cs    bu modülün açık DI kaydı
 ```
 
-| Ne                                                                                      | Nereye                                                                                        | Ad                                                                |
-| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Durum değiştiren use case                                                               | `Commands/<UseCase>/`                                                                         | `CreateBookCommand`, `CreateBookCommandHandler`                   |
-| Okuma use case'i                                                                        | `Queries/<UseCase>/`                                                                          | `GetBookByIdQuery`, `GetBookByIdQueryHandler`                     |
-| HTTP request/response DTO'su, projeksiyon                                               | `Contracts/`                                                                                  | `CreateBookRequest`, `BookResponse`, `BookDetailProjection`       |
-| Validator                                                                               | doğruladığı tipin yanında: request ise `Contracts/`, query/command ise kendi use case klasörü | `CreateBookRequestValidator`, `GetQuranReadingQueryValidator`     |
-| Başka modülün de kullandığı tip (request arayüzü, ortak validator kuralı, DTO dönüşümü) | sahibi modülün `Contracts/` klasörü                                                           | `IPlanContentRequest`, `PlanContentRules<T>`, `PlanContentMapper` |
-| Repository/reader portu                                                                 | `Abstractions/`                                                                               | `IBookRepository`, `IHealthSummaryReader`                         |
-| Modül içi entity → DTO dönüşümü                                                         | `Mapping/`                                                                                    | `BookMapper` (static extension)                                   |
-| Birden çok handler'ın kullandığı hesaplama/kurucu                                       | `Internal/` (erişim `internal`; handler'a enjekte edilen tip `public`)                           | `RecurringPlanCalendar`                                           |
-| Modüle özel uygulama exception'ı                                                        | `Application/Exceptions/`'daki bir tipten türeyerek `Internal/`                               | — (şu an yok)                                                     |
+Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründe yaşar, teknik `Handlers/`, `Validators/`, `Services/` kovaları açılmaz. Typed dispatcher `BuildingBlocks.Application`'dadır; MediatR yoktur. Dispatcher ve handler kaydı açık, modül başına yapılır. Handler ve message tipleri `internal`; yalnız kendi `.Api` assembly'si friend erişimiyle kullanır, başka modül bunlara referans veremez. Repository implementasyonu veya `DbContext` referansı yoktur.
 
-- `<UseCase>` klasör adı fiil + nesnedir ve `Command`/`Query` son eki taşımaz: `Commands/CreateBook/`, `Queries/GetBookById/`.
-- `FluentValidationFilter` action argümanının tipine göre validator bulduğu için validator'ların çoğu request doğrular ve `Contracts/`'tadır. Bir query/command doğrudan doğrulanıyorsa (ör. `GetQuranReadingQuery`) validator'ı o use case klasöründedir. Validator adı her zaman `<DoğrulananTip>Validator`'dır.
-- Saf iş kuralı `Internal/`'a değil, Domain'e (entity metodu veya domain servisi) gider. `Internal/` yalnızca uygulama düzeyi orkestrasyon içindir.
-- `Mapping/` ile `Internal/` ayrımı: çıktısı DTO olan dönüşüm, kaç handler kullanırsa kullansın `Mapping/`'tedir (ör. `GoalProgressProjection`, `ExportSessionProjection`). `Internal/` DTO üretmeyen ve 2+ handler'ın paylaştığı hesaplama ve kurucular içindir (ör. `RecurringPlanCalendar`). Yalnızca tek bir handler'ın kullandığı DTO üretmeyen yardımcı, o handler'ın use case klasöründe durur (ör. `Sports/Commands/UpdateSportSession/SportActivityLog`); ikinci bir kullanıcı çıkarsa `Internal/`'a taşınır.
-- Sabitler onları kullanan tipin içinde `const` olarak durur; birden çok tip kullanıyorsa sahibi modülde kavram adıyla bir static sınıf olur (`Domain/Books/BookLimits.cs`). `Constants.cs` gibi toplama dosyaları açılmaz.
-- Handler ve validator DI kayıtları şimdilik `Api/DependencyInjection.cs` (`AddPersonalHubApplication`) içindedir. Modül başına kayıt metodu bu standardın kapsamında değildir.
+## 5. Infrastructure ve API
 
-## 4. Infrastructure (`PersonalHub.Infrastructure`)
+- Her `<Module>.Infrastructure` kendi DbContext, `Persistence/Configurations`, migration seti ve repository implementasyonlarına sahiptir. DbContext/repository `internal` olur; tek public giriş modül kaydıdır. Migration başka modülün tablosuna veya snapshot'ına sahip çıkmaz.
+- Her modülün tabloları kendi şemasındadır (`budget.*`, `books.*` gibi). Modüller arası foreign key, navigation, cross-context join ve repository çağrısı yoktur. Başka modülün kimliği yalnız ID olarak taşınır; okuma ihtiyacı Contracts arayüzü veya modülün dışa açık read modeliyle çözülür.
+- Her `<Module>.Api` kendi HTTP endpoint/controller ve request/response tiplerine sahiptir. Endpoint bind/authorize → dispatcher/facade çağrısı → HTTP sonucu akışında kalır; EF, transaction ve iş kuralı taşımaz.
+- Host route/pipeline/auth composition'ını yürütür; iş modülünün endpoint detayını veya iç handler listesini bilmez.
+- Integration event gerekiyorsa yayımlayan modülün Infrastructure'ı aynı DbContext transaction'ında outbox yazar. Consumer idempotent olmalıdır. Mevcut senkron akış sırf mimari için asenkronlaştırılmaz.
 
-```text
-PersonalHub.Infrastructure/
-  Data/
-    PersonalHubDbContext.cs
-    EfUnitOfWork.cs, EfTransactionRunner.cs, SqlUserTimeZoneProvider.cs   ortak portların EF implementasyonları
-    Interceptors/             EF interceptor'ları (UniqueConstraintViolationInterceptor)
-    Configurations/<Modül>/   IEntityTypeConfiguration<T> sınıfları, entity başına bir dosya
-    Identity/                 Identity persistence tipleri (PersonalHubUser, RefreshToken)
-    Seeding/                  geliştirme verisi ve katalog seed'leri
-    Migrations/               EF migration'ları (bkz. Bölüm 9)
-  Repositories/<Modül>/       modül portlarının implementasyonları (Sql<Ad>Repository, Sql<Ad>Reader)
-  <Konu>/                     EF dışı adapter'lar (dosya, e-posta, dış servis), konu adıyla; şu an yok
-  DependencyInjection.cs
-```
+## 6. BuildingBlocks ve merkezi paket yönetimi
 
-- Infrastructure yerleşimi, implement ettiği portun Application'daki yerini yansıtır: modül portu → `Repositories/<Modül>/`, ortak port → `Data/` (EF tabanlıysa) veya `<Konu>/`.
-- EF konfigürasyonu `OnModelCreating` içinde büyümez. Her entity'nin `IEntityTypeConfiguration<T>` sınıfı `Data/Configurations/<Modül>/` altındadır; DbContext `ApplyConfigurationsFromAssembly` kullanır.
-- Test dublörleri (`InMemory*Repository`) üretim projesinde durmaz; test projesine aittir.
+`Directory.Build.props`, `Directory.Packages.props`, `global.json` ve `dotnet-tools.json` mevcut konumunda (`apps/api`) kalır; bütün yeni projeler aynı merkezi sürüm yönetimini kullanır. Ücretli/ticari lisanslı paket eklenmez. BuildingBlocks'a modül isimleri, iş enum'ları, ürün use case'i veya modüller arası repository eklenmez. Ortak tip ancak en az iki modül tarafından gerçekten kullanılan, teknik ve kararlıysa buraya taşınır.
 
-## 5. Api (`PersonalHub.Api`)
+## 7. Modül envanteri ve geçiş bağımlılıkları
 
-```text
-PersonalHub.Api/
-  Program.cs, DependencyInjection.cs, PersonalHubDbContextFactory.cs   giriş noktaları
-  Controllers/                <Kaynak>Controller.cs, modül başına bir veya daha fazla
-  Configuration/              bir özelliğe bağlı olmayan host ayarlarının options sınıfları ve kayıt extension'ları
-  ErrorHandling/              IExceptionHandler implementasyonları ve ProblemDetails yardımcıları
-  Filters/                    MVC/endpoint filter'ları (FluentValidationFilter)
-  Middleware/                 ASP.NET Core middleware'leri (RequestTelemetryMiddleware)
-  Observability/              iz/korelasyon yardımcıları (RequestTraceId)
-  HealthChecks/               IHealthCheck implementasyonları
-  Identity/                   kimlik doğrulama ve hesap akışları (endpoint, token, e-posta, kendi options'ları)
-```
+Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech, UserModules ve UserPreferences. Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
 
-- Controller'lar ince kalır ve route'ları değişmez. Controller adı route kaynağını izler; modül eşlemesi Bölüm 7'dedir.
-- Exception → HTTP eşlemesi yalnızca `ErrorHandling/GlobalExceptionHandler`'dadır. Controller'da exception yakalanıp durum koduna çevrilmez.
-- Middleware, filter ve health check yeni bir tane eklendiğinde de bu klasörlere gider; proje köküne dosya eklenmez.
+Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirlemek için başlangıç verisidir; yeni referans izni değildir:
 
-## 6. Proje fark etmeksizin geçerli yerleşimler
+| Tüketen | Sağlayıcı/sınır | Yapılacak |
+|---|---|---|
+| Books, Exams, Goals, Islam, Language, Sports, StudySessions, Tech | Activity / StudySessions | Oturum yazma portunun gerçek sahibini belirle; yalnız sağlayıcı Contracts'ı kullan. |
+| Dashboard, Export | Activity | Okuma modellerini ID tabanlı ve dar Contracts arayüzüne taşı. |
+| Dashboard, Export | Exams | Sınav neti kuralı için sağlayıcı modülün read contract'ını kullan. |
+| Goals | Sports | Spor ilerleme sorgusunu Sports.Contracts üzerinden sağla. |
+| DailyTimeline, RecurringPlans | Birbirleri | Mevcut karşılıklı bağımlılık proje çıkarımından önce tek yönlü sözleşme veya host orchestration ile kırılmalı. |
 
-| Ne                                 | Nereye                                                                                                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Options sınıfı                     | Onu kullanan özelliğin klasöründe (`Api/Identity/Auth/AuthOptions.cs`). Özelliğe bağlı olmayan host ayarı → `Api/Configuration/`.                    |
-| `BackgroundService`/hosted service | Onu kullanan özelliğin klasöründe (`Api/Identity/Auth/Email/`). Özelliği olmayan → `Api/BackgroundServices/` (şu an yok).                            |
-| `IServiceCollection` extension'ı   | Kaydettiği özelliğin klasöründe veya projenin `DependencyInjection.cs`'inde.                                                                         |
-| Diğer extension method'lar         | Genişlettiği kavramın sahibinin yanında: mapping → `Mapping/` veya `Contracts/`, domain → `Domain/<Modül>/`. `Extensions/` klasörü açılmaz.          |
-| Testler (mevcut)                   | `PersonalHub.Tests/<Modül>/` veya platform konusu (`Observability/`, `Auth/`); namespace klasörü izler. Kullanıcı tercihi gereği yeni test yazılmaz. |
+`ModuleType`, `SessionModule` ve `PlanContent` gibi mevcut ortak business tiplerinin BuildingBlocks'a taşınması otomatik değildir; her biri sahibi modül ve tüketici Contracts'ı belirlenerek ele alınır. Bu geçiş kararları ve sıra [ADR 0009](../adr/0009-module-project-boundaries.md) ile #288'de izlenir.
 
-## 7. Modül haritası
+## 8. Architecture ve modül testleri
 
-| Modül           | Domain tipleri                                                                                                                   | Controller                                                        | Repository                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Activity        | — (StudySessions'ın okuma/yazma portunu paylaşır)                                                                                | —                                                                 | SqlStudySessionRepository                                                          |
-| Books           | Book, BookNote, BookStatus                                                                                                       | BooksController                                                   | SqlBookRepository                                                                  |
-| Budget          | BudgetEntry, BudgetScope, BudgetEntryType                                                                                        | BudgetController                                                  | SqlBudgetRepository                                                                |
-| DailyTimeline   | DailyTimelineDay, DailyTimelineActivity, DailyTimelineActivityType, DailyTimelineActivityStatus, PlanTargetUnit                  | DailyTimelineController                                           | SqlDailyTimelineRepository                                                         |
-| Dashboard       | —                                                                                                                                | DashboardController                                               | —                                                                                  |
-| Exams           | ExamSubject, ExamTopic, ExamType, MockExam, MockExamScope, MockExamResult                                                        | ExamsController                                                   | SqlExamRepository, SqlExamTopicTypeReader                                          |
-| Export          | —                                                                                                                                | ExportController                                                  | —                                                                                  |
-| Goals           | Goal                                                                                                                             | GoalsController                                                   | SqlGoalRepository                                                                  |
-| Health          | DailyStepCount, WeightMeasurement, HealthSettings                                                                                | HealthController                                                  | SqlHealthRepository, SqlHealthSummaryReader                                        |
-| Islam           | IslamCategory, IslamTopic, IslamStudyNote, PrayerTrackingDay, QuranReadingProgressDay, QuranJuzCompletion                        | IslamController, PrayerTrackingController, QuranReadingController | SqlIslamRepository, SqlPrayerTrackingRepository, SqlQuranReadingProgressRepository |
-| Language        | LanguageProfile, VocabularyCard, LanguageSkillType, ReviewResult                                                                 | LanguagesController                                               | SqlLanguageRepository                                                              |
-| RecurringPlans  | RecurringPlan                                                                                                                    | RecurringPlansController                                          | SqlRecurringPlanRepository                                                         |
-| Sports          | SportSession, PersonalRecord                                                                                                     | SportsController                                                  | SqlSportRepository                                                                 |
-| StudySessions   | StudySession                                                                                                                     | SessionsController                                                | (Activity portu)                                                                   |
-| Tech            | TechPhase, TechTopic, TechResource, TechTopicProgress, TechResourceProgress, TechPortfolioProject, TechTopicStatus, ResourceType | TechController                                                    | SqlTechRepository                                                                  |
-| UserModules     | —                                                                                                                                | UserModulesController                                             | SqlUserModulesRepository                                                           |
-| UserPreferences | —                                                                                                                                | UserPreferencesController                                         | SqlUserPreferencesRepository                                                       |
+Mevcut `PersonalHub.Tests/Architecture` ArchUnitNET kuralları başlangıç noktasıdır; hedefte `PersonalHub.Architecture.Tests` ayrı projedir ve yeni ticari paket gerektirmez. Kurallar en az şunları doğrular:
 
-Ortak domain tipleri (`Domain/SharedKernel`): `ModuleType` (modül kimliği; `StudySession` entity'si ile Activity, Books, Dashboard, Exams, Export, Goals, Islam, Language, StudySessions ve Tech modüllerinde kullanılır), `SessionModule` ve `SessionModules` (oturum modüllerinin API anahtarı ve görünen adı; Dashboard, Export ve Goals), `PlanContent` (DailyTimeline ve RecurringPlans).
+- Her proje yalnız ADR 0009'daki referans allowlist'ine uyar; modül bağımlılığı yalnız `*.Contracts` üzerinden geçer.
+- Domain, EF Core/AspNetCore ve başka modül assembly'lerine bağımlı değildir.
+- Contracts, entity/repository/handler/EF tiplerini dışarı açmaz; modülün public surface'i izin listesiyle sınırlıdır.
+- Host yalnız `Add<Module>Module` ve `Map<Module>Endpoints` girişlerini çağırır.
+- Her modülün Infrastructure'ı yalnız kendi DbContext ve şemasına erişir.
 
-### Modüller arası erişim
+Modül birim testleri Domain/Application davranışını, entegrasyon testleri kendi Infrastructure/DbContext'ini sınar. Testler geçiş boyunca korunur; yeni architecture test kapsamı proje çıkarımıyla birlikte adım adım eklenir. Kullanıcının mevcut maliyet kısıtı nedeniyle GitHub Actions workflow'u bu standardın parçası olarak açılmaz.
 
-Bir modül başka modülün yalnızca `Contracts/` ve `Abstractions/` tiplerini kullanabilir; `Commands/`, `Queries/`, `Mapping/` ve `Internal/` modül dışına kapalıdır. İzinli bağımlılıklar aşağıdaki listedir; listede olmayan bir bağımlılık bu doküman güncellenmeden yazılmaz.
+## 9. Geçiş ve EF kuralı
 
-| Tüketen                                                           | Kullandığı                                               | Neden                                                                                                                             |
-| ----------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Books, Exams, Goals, Islam, Language, Sports, StudySessions, Tech | Activity (`IStudySessionRepository`)                     | çalışma oturumu kaydı ortak entegrasyon sınırıdır                                                                                 |
-| Dashboard, Export                                                 | Activity                                                 | modüller arası okuma modelleri                                                                                                    |
-| Dashboard, Export                                                 | Exams (`Abstractions/IExamTopicTypeReader`)              | net, oturum konusunun sınav türüne göre `ExamNetRule` ile hesaplanır                                                              |
-| Goals                                                             | Sports (`Abstractions/ISportRepository`)                 | spor hedeflerinin ilerlemesi spor seanslarından hesaplanır (Aşama 11'de görünür oldu; önce `Application/Interfaces` arkasındaydı) |
-| RecurringPlans                                                    | DailyTimeline (`Contracts/`)                             | plan içeriği sözleşmeleri ve gün DTO'su                                                                                           |
-| DailyTimeline                                                     | RecurringPlans (`Abstractions/IRecurringPlanRepository`) | günü tekrarlayan planlardan üretmek                                                                                               |
+Her modül ayrı issue, worktree, dal ve PR ile çıkarılır; bir PR tek modül veya tek teknik yapı taşını kapsar. Önce Contracts/bağımlılık yönü, sonra proje ayırımı, en son gerekiyorsa fiziksel tablo/şema migration'ı yapılır. API route/JSON/status ve veriler her aşamada korunur. Geriye uyumlu olmayan API değişikliği, DB şeması, migration/snapshot ve yeni bağımlılık mevcut onay kuralına tabidir.
 
-DailyTimeline ↔ RecurringPlans karşılıklı bağımlılığı bilinçlidir ve yalnızca `Contracts/`/`Abstractions/` üzerinden kalmalıdır. Bugün iki ihlal vardır ve Aşama 16–17'de (#101, #102) giderilir: `RecurringPlanChangeResultBuilder`, DailyTimeline'ın `GetDailyTimelineDayQueryHandler.ToDto` metodunu çağırıyor; `PlanContentMapper`, `PlanContentRules<T>` ve `IPlanContentRequest` DailyTimeline modül kökünde duruyor.
+Her DbContext'in ayrı migration assembly/klasörü ve snapshot'ı olur. EF entity veya schema taşıyan issue'da `ef-migration` skill'i kullanılır; güncel Context snapshot doğrulama adımları modül başına tekrar edilir. Eski migration dosyaları geriye dönük yeniden yazılmaz. Migration üretimi, veri kopyalama, geri alma ve üretime dağıtım planı issue'da açıkça yazılır. Bir modülün geçişi tamamlanmadan eski ve yeni context aynı tabloyu eşzamanlı sahiplenmez.
 
-## 8. Bilinçli istisnalar
-
-- `Infrastructure/Data/Migrations/`: Migration dosyaları taşınmaz ve yeniden adlandırılmaz.
-- `Api` kökündeki üç giriş noktası (`Program.cs`, `DependencyInjection.cs`, `PersonalHubDbContextFactory.cs`). Design-time factory, EF araçları Api'yi startup projesi olarak kullandığı için Api'dedir.
-- Kimlik (`Api/Identity`) bir iş modülü değil, platform özelliğidir; Application modülü yoktur.
-
-## 9. Planlı taşıma aşamaları
-
-Aşama 0–15 tamamlandı (ayrıntı git geçmişinde ve PR #16–#32'de). Kalanlar GitHub issue'larında izlenir: Aşama 16 RecurringPlans (#101), Aşama 17 DailyTimeline (#102), Aşama 18 kapanış ve ertelenen maddeler (#103). Bir aşama ürün işiyle çakışırsa ürün işi önce gelir.
-
-Her aşama ayrı dal ve PR'dır ve davranış değiştirmez (`refactor`). Bu aşamalar [backend.md](backend.md) §0'daki "klasör görünümü için toplu taşıma yapılmaz" kuralının tek planlı istisnasıdır. Her aşama dört adımı izler:
-
-1. **Domain:** modülün tipleri `Domain/<Modül>/` altına, dosya başına bir tip; ortak tipler `Domain/SharedKernel/`'a; snapshot adları güncellenir.
-2. **Application:** `Commands/`, `Queries/`, `Contracts/`, `Abstractions/`, `Mapping/`, `Internal/` düzeni; çok tipli dosyalar bölünür.
-3. **Infrastructure:** repository `Repositories/<Modül>/` altına; modülün EF konfigürasyonu `OnModelCreating`'den `Data/Configurations/<Modül>/` altına.
-4. **Doğrulama:** aşağıdaki liste.
-
-**Her aşamanın doğrulama listesi:**
-
-1. `apps/api` içinde `dotnet build PersonalHub.slnx -c Release` hatasız; uyarı sayısı artmaz, IDE0130 sıfır kalır, MA0048 azalır.
-2. `apps/api` içinde `dotnet format whitespace|style PersonalHub.slnx --verify-no-changes`.
-3. Route ve DTO alan adları değişmedi (controller diff'i yalnızca `using` satırları).
-4. EF entity'si taşındıysa: aşağıdaki EF kuralı.
-
-**EF entity'si taşıyan aşamalar:** `PersonalHubDbContextModelSnapshot.cs` entity'leri CLR tam adıyla tutar (ör. Aşama 10'da `"PersonalHub.Domain.Entities.Book"` → `"PersonalHub.Domain.Books.Book"`). Namespace değişince snapshot'taki bu adlar yeni namespace'e güncellenir; eski migration'ların `.Designer.cs` dosyalarına dokunulmaz: her Designer kendi `TargetModel`'ini string adlarla kurar ve kendi içinde tutarlıdır; geri alma ve script üretimi yalnızca ilgili migration'ın kendi modelini kullanır. Snapshot bir migration dosyası olduğu için bu adımı içeren her PR açıkça kullanıcı onayı ister.
-
-`dotnet ef migrations has-pending-model-changes` CLR adı değişikliğini **görmez** (Aşama 1'de snapshot eski adları taşırken de "değişiklik yok" dedi); yalnızca şema farkını yakalar. Bu yüzden snapshot düzenlemesi şöyle doğrulanır (komutlar `apps/api` içinden, çalışan Debug API'ye çarpmamak için `--configuration Release` ile):
-
-1. `dotnet ef migrations has-pending-model-changes --project PersonalHub.Infrastructure --startup-project PersonalHub.Api --configuration Release` → "No changes" (şema farkı yok).
-2. Düzenlenmiş snapshot'ın bir kopyası alınır; `dotnet ef migrations add SnapshotProbe ...` ile deneme migration'ı üretilir.
-3. Deneme migration'ının `Up`/`Down` gövdeleri boş olmalı ve EF'in yeniden yazdığı snapshot, düzenlenmiş kopyayla birebir aynı olmalıdır (satır sonları hariç).
-   - EF snapshot'ta entity'leri CLR adına göre sıralar; namespace değişince entity bloğunun yeri değişebilir (Aşama 2'de Goal bloğu). Fark yalnızca bu taşımaysa EF'in yazdığı snapshot alınır, eski snapshot ile farkın "ad değişikliği + blok taşıması" olduğu doğrulanır ve 2–3. adımlar tekrarlanır.
-4. Deneme migration dosyaları silinir, snapshot kopyadan geri konur. Deneme migration'ı asla commit edilmez.
+Yalnız CLR namespace/assembly değişiminde şema aynı kalmalıdır: `has-pending-model-changes` sonucu temiz olmalı; `SnapshotProbe` migration'ının `Up`/`Down`'ı boş olmalı ve EF'in ürettiği snapshot düzenlenmiş snapshot ile entity adları/blok sıralaması dışında eşleşmelidir. Probe dosyaları silinir, snapshot doğrulanmış kopyadan geri yüklenir ve probe commit edilmez. Gerçek schema/table taşımasında bu boş-probe şartı uygulanmaz; beklenen `Up`/`Down` ve SQL veri koruma, kilitlenme, rollback ve expand-contract açısından incelenir.

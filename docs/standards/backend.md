@@ -14,26 +14,30 @@ _`apps/api` · .NET 10, ASP.NET Core, EF Core, SQL Server · Backend kuralların
 ## 1. Mimari (ARC)
 
 ```text
-PersonalHub.Api ─▶ PersonalHub.Application ─▶ PersonalHub.Domain
-PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Domain
+PersonalHub.Api (Host) ─▶ Module.Api ─▶ Module.Application ─▶ Module.Domain ─▶ BuildingBlocks.Domain
+PersonalHub.Api (Host) ─▶ Module.Infrastructure ─▶ Module.Application, Module.Domain, Module.Contracts
+Module.Application ─▶ BuildingBlocks.Application, other Module.Contracts
+Module.Infrastructure ─▶ BuildingBlocks.Infrastructure
+Module.Api ─▶ BuildingBlocks.Web
+BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.Domain
 ```
 
 | ID | Önem | Kural |
 |---|---|---|
-| ARC-01 | K | **Bağımlılık yönü.** Domain hiçbir projeye bağlı değildir; Application yalnız Domain'e, Infrastructure Application'a bağlanır; Api hepsini birleştirir. Ters veya döngüsel referans yok. Mevcut ArchUnitNET testi (`PersonalHub.Tests/Architecture`) testler otomatik çalıştırılmadığından yerel olarak yürütülmez. |
-| ARC-02 | K | **Modül sınırı.** Modül ayrı proje değil, `Application/Modules/<Modül>/` klasörüdür. Bir modül başka modülün yalnız `Contracts/` ve `Abstractions/` tiplerini kullanır; `DbSet`'ine, repository implementasyonuna, `Commands/`, `Queries/`, `Mapping/`, `Internal/` tiplerine erişmez. İzinli bağımlılıklar [backend-modules.md §7](backend-modules.md)'dedir; listede olmayan bağımlılık önce orada tanımlanır. |
+| ARC-01 | K | **Katman bağımlılığı.** Her modülün Domain'i yalnız `BuildingBlocks.Domain`'e; Application'ı kendi Domain'ine, `BuildingBlocks.Application`'a ve açıkça izin verilen diğer modüllerin Contracts'ına; Infrastructure'ı kendi Application/Domain/Contracts'ına ve `BuildingBlocks.Infrastructure`'a bağlanır. `BuildingBlocks.Infrastructure`, BuildingBlocks Application/Domain'e bağımlıdır; Domain'in dış framework bağımlılığı yoktur. Ters veya döngüsel referans yok. |
+| ARC-02 | K | **Modül sınırı.** Her modül ayrı Domain, Application, Infrastructure, Api ve Contracts projelerinden oluşur. Başka modülün yalnız `*.Contracts` projesine referans verilebilir. Başka modülün Domain, Application, Infrastructure, Api, DbContext, repository implementasyonu veya use case tiplerine erişim yoktur. Geçişte henüz ayrılmamış modüller ADR 0009'daki aşamalı istisnadır; yeni modül ve taşınmış modül hedef yapıya uyar. |
 | ARC-03 | Y | **Çöp kutusu klasör yok** (`Common`, `Helpers`, `Utils`, `Managers`, `Services`, `Shared`). Her tip sahibinin yanında durur (YER kuralları). |
 | ARC-04 | O | **Bir dosya bir üst düzey tiptir;** namespace proje adı + klasör yoludur (IDE0130, MA0048). |
 | ARC-05 | Y | **İnce controller.** Bind → tek handler çağrısı → HTTP sonucu. EF sorgusu, transaction, iş kuralı, varsayılan değer mantığı ve try/catch içermez. |
-| ARC-06 | Y | **Composition yalnız Api'de.** Kayıtlar katman başına `AddPersonalHub…` extension'larıyla; handler ve validator kayıtları `Api/DependencyInjection.cs`'te. `Program.cs` yalnız servis kaydı ve pipeline sırasıdır. |
+| ARC-06 | Y | **Composition host'ta, iç kayıt modülde.** Host yalnız modüllerin public `Add<Module>Module` ve `Map<Module>Endpoints` giriş noktalarını çağırır. Handler, validator, repository ve DbContext kayıtları modülün kendi kayıt sınıfındadır. `Program.cs` host servis kaydı ve HTTP pipeline sırasını tutar. |
 | ARC-07 | O | **Model ayrımı.** Domain entity'si API'den dönmez; request/response DTO, command/query ve entity ayrı tiplerdir. |
 | ARC-09 | O | **Çözüm hijyeni.** `PersonalHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `dotnet-tools.json` `apps/api`'dedir; `dotnet` komutları (özellikle `dotnet ef`) `apps/api` içinden çalıştırılır. |
 
 ## 2. Use case şekli
 
 - **CQRS-lite.** Durum değiştiren her işlem `<Ad>Command` + `<Ad>CommandHandler`, her okuma `<Ad>Query` + `<Ad>QueryHandler`'dır. Handler tek bir `HandleAsync` taşır.
-- **Mediator yok.** Handler'lar ASP.NET Core DI ile doğrudan enjekte edilir; MediatR veya kendi dispatcher'ımız yazılmaz.
-- **Doğrulama.** İstek kuralları FluentValidation validator'ındadır (`<DoğrulananTip>Validator`) ve global `FluentValidationFilter` ile çalışır; DTO'da doğrulama attribute'u yoktur. Aynı kural birden çok katmanda tekrarlanmaz; domain invariant'ları Domain'dedir.
+- **Küçük typed dispatcher.** `BuildingBlocks.Application` command/query ve handler arayüzleri ile MediatR içermeyen dispatcher sağlar. Handler kayıtları modülün Application DI giriş noktasında açık yapılır; reflection tabanlı assembly taraması yoktur. Handler'lar `internal` olur. Pipeline behavior yalnız somut çapraz kesen ihtiyaçta eklenir.
+- **Doğrulama.** Use case validator'ı (`<Command>Validator` / `<Query>Validator`) `BuildingBlocks.Application` validation behavior'ında çalışır. HTTP gövdesi modül API'sinde use case mesajına çevrilir; validation hatası API'nin ProblemDetails biçimine eşlenir. Domain invariant'ları ayrıca Domain'dedir; aynı kural tekrarlanmaz.
 - **Mapping elle** yapılır: modül içi küçük metotlar (`Mapping/`). AutoMapper, Mapster ve reflection tabanlı mapper yok.
 - **Unit of work use case'tir.** Command handler değişiklikleri repository'nin `Add`/`Remove`'u ve domain metotlarıyla yapar, en sonda bir kez `IUnitOfWork.SaveChangesAsync` çağırır. Tek `SaveChanges` tek transaction'dır; birden çok aggregate yazan iş için ek transaction gerekmez. `ITransactionRunner` yalnız çok ifadeli yazımdadır: `ExecuteUpdateAsync`/`ExecuteDeleteAsync` ile `SaveChanges` aynı use case'teyse (DATA-03, DATA-11, DATA-13; [ADR 0008](../adr/0008-unit-of-work-and-transaction-boundary.md)).
 - **Hata.** İş kuralı ihlali tipli domain exception'ıdır (`DomainRuleViolationException` türevleri); veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12). HTTP'ye çevrilmesi yalnız `GlobalExceptionHandler`'dadır ([api-http.md](api-http.md)).
@@ -54,14 +58,14 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 | DDD-02 | K | **Invariant'lar aggregate içinde.** Nesne `Create(...)` fabrikası veya ctor ile geçerli doğar; geçersiz durum üretilemez. EF için private parametresiz ctor yeterlidir. |
 | DDD-03 | Y | **Aggregate sınırı.** Bir işlemde tek aggregate değişir; diğerlerine Id ile referans verilir; koleksiyonlar `IReadOnlyCollection` olarak açılır. |
 | DDD-04 | Y | **Primitive obsession'dan kaçın.** Anlamı olan değerler için enum, `record` value object veya strongly-typed id (mevcut şemada değişiklik açık onay ister). |
-| DDD-05 | Y | **Yan etkiler açık.** Modüller arası yazım bugün senkron Activity portuyla yapılır. Domain event ve Outbox yalnız gerçek ayrıştırma veya asenkron teslim ihtiyacında eklenir; tüketiciler idempotent olur. |
-| DDD-06 | Y | **Repository yalnız aggregate root için.** Arayüz `Abstractions/`'ta, implementasyon Infrastructure'da; `IQueryable` dışarı sızmaz; generic `IRepository<T>` yok. |
+| DDD-05 | Y | **Yan etkiler açık.** Senkron modüller arası iletişim sağlayıcı modülün `Contracts` arayüzünden yapılır. Asenkron entegrasyon olayı sağlayıcı modülün aynı veritabanı transaction'ındaki Outbox'ından yayımlanır; tüketici idempotent olur. Mevcut senkron akışlar ihtiyaç olmadan event'e çevrilmez. |
+| DDD-06 | Y | **Repository yalnız aggregate root için.** Yazma repository portu modülün Domain `Abstractions/`'ında, implementasyon kendi Infrastructure'ındadır; sorgu/read portu Application'da olabilir. `IQueryable` dışarı sızmaz; generic `IRepository<T>` yok. Başka modülün portu yalnız `Contracts` üzerinden sunulur. |
 | DDD-07 | O | Tek aggregate'e sığmayan saf iş kuralı domain servisine (ör. sınav neti hesabı tek yerde). |
 | DDD-08 | O | İş dilindeki adlar kullanılır; `Manager`, `Helper`, `Data`, `Info`, `Process` gibi adlar yeniden adlandırılır. |
 | DDD-09 | Y | **Domain'de saat, rastgelelik ve IO yok.** Zaman ve id dışarıdan verilir (`TimeProvider`, `Guid.CreateVersion7()`). |
-| DDD-10 | O | **Tipli iş hataları.** Modüle özel exception `Domain/<Modül>/` altında `DomainRuleViolationException`'dan türer; genel `Exception`/`ArgumentException` ile iş hatası anlatılmaz. |
-| DDD-11 | Y | **Entity şekli, taban sınıf yok.** Entity `sealed` sınıftır (SOL-06) ve taban sınıftan türemez: `Entity`, `BaseEntity`, `AggregateRoot`, `ValueObject` yok; value object `record`'dur. Durum `private set`/`init` ile tutulur, EF için private parametresiz ctor bulunur, yeni nesne id ve zamanı parametre alan `Create(...)` ile doğar (DDD-02, DDD-09). |
-| DDD-12 | O | **Aggregate root tanımı.** Root, modülün `Abstractions/` portuyla doğrudan yüklenip kaydedilen entity'dir; işaretleyici arayüzle belirtilmez. Aggregate içi entity yalnız root'u üzerinden yüklenir ve değişir. Entity'ler için ortak arayüz yalnız onu kullanan altyapıyla birlikte eklenir (ör. DATA-08 interceptor'ı için `IAuditable`). |
+| DDD-10 | O | **Tipli iş hataları.** Modüle özel exception `<Module>.Domain/<Modül>/` altında `DomainRuleViolationException`'dan türer; genel `Exception`/`ArgumentException` ile iş hatası anlatılmaz. |
+| DDD-11 | Y | **BuildingBlocks domain primitives.** Entity `Entity<TId>`'den, aggregate root `AggregateRoot<TId>`'den türeyebilir; kimlik türleri `Guid` veya `string` olabilir. Value object record tabanlıdır. Taban tipler yalnız kimlik/eşitlik ve domain-event toplama gibi gerçek ortak davranışı taşır; kullanıcı, audit, zaman veya iş alanlarını bütün entity'lere dayatmaz. Somut entity `sealed`, durumu `private set`/`init`, EF ctor'u private olur. |
+| DDD-12 | O | **Aggregate root tanımı.** Root `AggregateRoot<TId>` ile belirtilir ve yalnız kendi modülünün Domain repository portuyla yüklenip kaydedilir. Aggregate içi entity yalnız root'u üzerinden yüklenir ve değişir. Modüller aggregate veya repository paylaşmaz; başka modül yalnız `Contracts` arayüzü ve ID tabanlı modeller görür. |
 | DDD-13 | Y | **Ortak alanlar.** Kullanıcı verisinin kimliği `Guid Id`'dir: çevrimdışı oluşturulan kayıtta istemcinin UUID'si (API-15), değilse dışarıdan verilen `Guid.CreateVersion7()`. Seed edilen katalog entity'sinin kimliği kararlı bir `string` anahtardır; kullanıcının eklediği katalog öğesi `string? OwnerUserId` taşır. Kullanıcıya ait aggregate root `string UserId` taşır; aggregate içi entity sahipliği root'undan alır. Oluşturma ve değişiklik zamanı tutulan entity'de alanlar `CreatedAt` ve `UpdatedAt` adını taşır ve UTC'dir (§5). İstemcinin `expectedVersion` gönderdiği aggregate (API-16) `int Version` taşır ve concurrency token olarak yapılandırılır (DATA-04). |
 
 ## 5. Kimlik, sahiplik ve zaman
@@ -80,7 +84,7 @@ PersonalHub.Infrastructure ─▶ PersonalHub.Application ─▶ PersonalHub.Dom
 | DATA-04 | Y | **Eşzamanlılık.** Kritik aggregate'lerde concurrency token; çakışma 409. |
 | DATA-05 | Y | **Konfigürasyon** entity başına `IEntityTypeConfiguration<T>` (`Data/Configurations/<Modül>/`); string uzunluğu ve precision açık; indeksler gerçek sorgulara göre. |
 | DATA-06 | K | **Ham SQL'de string birleştirme yok;** `FromSql` interpolasyonu parametreleşir. |
-| DATA-07 | Y | **Migration.** Şema yalnız incelenmiş EF Core migration'ıyla değişir; geriye uyumlu (expand-contract). Development'ta açılışta otomatik uygulanır; diğer ortamlarda açık dağıtım adımıdır. Migration ve snapshot değişikliği açık onay ister. `EnsureCreated` yok. |
+| DATA-07 | Y | **Migration.** Şema yalnız incelenmiş EF Core migration'ıyla değişir; geriye uyumlu (expand-contract). Development host'u kayıtlı modül context'lerinin migration'larını uygular; diğer ortamlarda açık dağıtım adımıdır. Migration ve snapshot değişikliği açık onay ister. `EnsureCreated` yok. |
 | DATA-08 | O | Tekrarlanan filtreler global query filter ile; audit alanları `SaveChangesInterceptor` + `TimeProvider` ile. |
 | DATA-09 | O | DbContext scoped'dır, thread'ler arasında paylaşılmaz; paralel iş için `IDbContextFactory`. |
 | DATA-10 | O | Yoğun raporlama okumalarında Dapper değerlendirilebilir; repository `IQueryable` döndürmez. |

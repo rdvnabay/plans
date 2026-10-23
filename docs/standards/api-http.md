@@ -50,7 +50,7 @@ Sözleşme = route + HTTP metodu + istek/yanıt şeması + durum kodları + kiml
 |---|---|---|
 | API-02 | Y | Hata yanıtı RFC 9457 ProblemDetails'tır (`application/problem+json`): `type`, `title`, `status`, `detail`, `traceId`; doğrulamada `errors: { alan: [mesajlar] }`. `title`/`detail` Türkçe ve kullanıcıya gösterilebilir; stack trace ve iç mesaj dönmez. |
 | API-13 | Y | Exception → HTTP eşlemesi yalnız `ErrorHandling/GlobalExceptionHandler`'dadır; controller'da exception yakalanıp duruma çevrilmez. Yalnız açıkça eşlenen hata türleri 4xx'e eşlenir; `MissingUserIdentityException` 401, genel `UnauthorizedAccessException` ve framework'ün diğer eşlenmemiş exception'ları 500 + log olur (geçiş #106). Veritabanı unique ihlali Infrastructure'da `ConflictException`'a çevrilir ve 409 döner ([backend.md](backend.md) DATA-12). |
-| API-01 | Y | Girdi doğrulaması uç sınırında FluentValidation ile (global filtre); domain invariant'ları ayrıdır. |
+| API-01 | Y | HTTP girdisi modül Api'sinde typed use case mesajına çevrilir; FluentValidation validator'ı `BuildingBlocks.Application` validation behavior'ında çalışır ve hata ProblemDetails'e eşlenir. Domain invariant'ları ayrıdır. |
 
 ## 5. Tarih, kimlik ve eşzamanlılık
 

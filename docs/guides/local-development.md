@@ -50,6 +50,8 @@ dotnet tool restore
 dotnet ef migrations list --project PersonalHub.Infrastructure --startup-project PersonalHub.Api --configuration Release
 ```
 
+Bu komutlar tek `PersonalHubDbContext` kullanan henüz taşınmamış yapıyı gösterir. Modül DbContext'leri ayrıldıkça ilgili `<Module>.Infrastructure` projesi ve `--context <Module>DbContext` kullanılır; geçiş issue'su bu komutları ve design-time factory'yi günceller.
+
 - Development'ta API açılışta, SQL Server erişilebilirse bekleyen migration'ları uygular ve ardından müfredatı seed eder. Mevcut bir veritabanında bekleyen migration varsa API'yi başlatmadan önce doğrulanmış yedek alınır (`COPY_ONLY` + `CHECKSUM`, ardından `RESTORE VERIFYONLY`).
 - Boş bir veritabanı modelden kurulur:
 

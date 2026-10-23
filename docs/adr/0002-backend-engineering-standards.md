@@ -1,6 +1,6 @@
 # ADR 0002: Backend mühendislik standartlarının kademeli uygulanması
 
-- Durum: Kabul edildi
+- Durum: Kabul edildi; kısmen değiştirildi: 0009
 - Tarih: 2026-10-15
 
 ## Bağlam

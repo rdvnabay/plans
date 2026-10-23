@@ -22,7 +22,7 @@ Karar ağacı (git.md §2) ve tek soru: gözlemlenebilir davranış değişti mi
 
 ## 3. Scope
 
-Değişen yoldan türet (git.md §3): `api/<modül>`, `api`, `mobile/<modül>`, `mobile`, `shared`, `ui-tokens`, `api-client`, `typescript-config`, `deps`, `ci`, `repo`. Modül adı kebab-case'tir (`RecurringPlans` → `recurring-plans`). commitlint'in `scope-matches-paths` kuralı uyuşmazlığı ve birden çok uygulamaya dokunan commit'i reddeder.
+Değişen yoldan türet (git.md §3): `apps/api/Modules/<Modül>/<Modül>.*` için `api/<modül>`; Host, BuildingBlocks ve geçişteki eski API projeleri için `api`. Diğer scope'lar `mobile/<modül>`, `mobile`, `shared`, `ui-tokens`, `api-client`, `typescript-config`, `deps`, `ci`, `repo`'dur. Modül adı kebab-case'tir (`RecurringPlans` → `recurring-plans`). commitlint'in `scope-matches-paths` kuralı uyuşmazlığı ve birden çok uygulamaya dokunan commit'i reddeder.
 
 ## 4. Kalite kapısı (yeşil olmadan commit yok, GIT-01)
 

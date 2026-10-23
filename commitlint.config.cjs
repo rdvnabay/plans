@@ -13,11 +13,12 @@ const toKebabCase = name => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerC
 
 // Modül klasörleri; bunların dışındaki apps/* ve packages/* yolları yalnızca alanı (uygulama/paket) belirler.
 const MODULE_PATHS = [
-  [/^apps\/api\/PersonalHub\.Application\/Modules\/([^/]+)\//, "api"],
+  [/^apps\/api\/Modules\/([^/]+)\/\1\.(?:Domain|Application|Infrastructure|Api|Contracts)(?:\/|\.csproj$)/, "api"],
   [/^apps\/mobile\/src\/features\/([^/]+)\//, "mobile"],
 ];
 
 function classify(file) {
+  if (/^apps\/api\/BuildingBlocks\//.test(file)) return { area: "api", module: null };
   for (const [pattern, area] of MODULE_PATHS) {
     const match = file.match(pattern);
     if (match && match[1] !== "__tests__") return { area, module: toKebabCase(match[1]) };
