@@ -36,6 +36,7 @@ using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
 using PersonalHub.Application.Modules.Goals.Internal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
+using PersonalHub.Application.Modules.Health.Commands.DeleteDailySteps;
 using PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
 using PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
 using PersonalHub.Application.Modules.Health.Commands.RecordWeight;
@@ -73,6 +74,7 @@ using PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurringPla
 using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlan;
 using PersonalHub.Application.Modules.RecurringPlans.Queries.GetRecurringPlans;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.PatchSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
@@ -144,6 +146,7 @@ public static class DependencyInjection
         services.AddScoped<GetSportsAnalyticsQueryHandler>();
         services.AddScoped<GetSportsCalendarQueryHandler>();
         services.AddScoped<RecordSportSessionCommandHandler>();
+        services.AddScoped<PatchSportSessionCommandHandler>();
         services.AddScoped<UpdateSportSessionCommandHandler>();
         services.AddScoped<DeleteSportSessionCommandHandler>();
         services.AddScoped<GetPrayerTrackingQueryHandler>();
@@ -210,6 +213,7 @@ public static class DependencyInjection
         services.AddScoped<RecordDailyStepsCommandHandler>();
         services.AddScoped<RecordWeightCommandHandler>();
         services.AddScoped<DeleteWeightCommandHandler>();
+        services.AddScoped<DeleteDailyStepsCommandHandler>();
         services.AddScoped<GetExportDataQueryHandler>();
         services.AddScoped<ExportAsCsvQueryHandler>();
 

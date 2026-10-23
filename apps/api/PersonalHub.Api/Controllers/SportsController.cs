@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
+using PersonalHub.Application.Modules.Sports.Commands.PatchSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
 using PersonalHub.Application.Modules.Sports.Contracts;
@@ -44,6 +45,18 @@ public sealed class SportsController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var updated = await handler.HandleAsync(new UpdateSportSessionCommand(currentUser.Id, id, request), cancellationToken);
+        return Ok(new { data = updated });
+    }
+
+    [HttpPatch("sessions/{id:guid}")]
+    public async Task<IActionResult> PatchSession(
+        Guid id,
+        [FromBody] PatchSportSessionRequest request,
+        [FromServices] PatchSportSessionCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken = default)
+    {
+        var updated = await handler.HandleAsync(new PatchSportSessionCommand(currentUser.Id, id, request), cancellationToken);
         return Ok(new { data = updated });
     }
 

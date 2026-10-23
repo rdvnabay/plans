@@ -54,11 +54,19 @@ public class StudySession
     }
 
     /// <summary>
-    /// Günlükteki kaydın zamanını ve süresini düzeltir. Spor yansıması spor seansından eşitlendiği için burada
-    /// değiştirilemez. Kitap kaydı kitap ve gün başına tek, sayfa aralığıyla tutulduğundan süresi yoktur ve
-    /// yalnız aynı gün içinde saati düzeltilir; gün, kullanıcının saat dilimindeki takvim günüdür.
+    /// Günlük kaydın zamanını, süresini ve düzenlenebilir içerik alanlarını değiştirir. Spor yansıması spor
+    /// seansından eşitlendiği için burada değiştirilemez. Kitap kaydı kitap ve gün başına tek olduğundan sayfa
+    /// aralığı gün içinde düzenlenir; gün, kullanıcının saat dilimindeki takvim günüdür.
     /// </summary>
-    public void AdjustEntry(DateTime? occurredAt, int? durationMinutes, TimeZoneInfo userTimeZone, DateTime updatedAt)
+    public void AdjustEntry(
+        DateTime? occurredAt,
+        int? durationMinutes,
+        string? subjectName,
+        int? startPage,
+        int? endPage,
+        string? notes,
+        TimeZoneInfo userTimeZone,
+        DateTime updatedAt)
     {
         ArgumentNullException.ThrowIfNull(userTimeZone);
         if (ModuleType == ModuleType.Sports)
@@ -69,12 +77,26 @@ public class StudySession
             throw new DomainRuleViolationException("Only exam sessions can have zero duration.");
         if (ModuleType == ModuleType.Library && durationMinutes.HasValue)
             throw new DomainRuleViolationException("Library sessions track pages, not duration.");
+        if (ModuleType == ModuleType.Exam && (subjectName is not null || startPage.HasValue || endPage.HasValue || notes is not null))
+            throw new DomainRuleViolationException("Exam details are edited through the exam session endpoint.");
         if (ModuleType == ModuleType.Library && occurredAt.HasValue
             && LocalDay(occurredAt.Value, userTimeZone) != LocalDay(CreatedAt, userTimeZone))
             throw new DomainRuleViolationException("A library session can only be moved within its own day.");
+        if ((startPage.HasValue || endPage.HasValue) && ModuleType != ModuleType.Library)
+            throw new DomainRuleViolationException("Page ranges can only be changed for library sessions.");
+        if (startPage.HasValue && startPage.Value < 0 || endPage.HasValue && endPage.Value < 0)
+            throw new ArgumentOutOfRangeException(nameof(startPage), "Page numbers cannot be negative.");
+        var updatedStartPage = startPage ?? StartPage;
+        var updatedEndPage = endPage ?? EndPage;
+        if (updatedStartPage.HasValue && updatedEndPage.HasValue && updatedEndPage.Value < updatedStartPage.Value)
+            throw new DomainRuleViolationException("The end page cannot be less than the start page.");
 
         if (occurredAt.HasValue) CreatedAt = occurredAt.Value;
         if (durationMinutes.HasValue) DurationMinutes = durationMinutes.Value;
+        if (subjectName is not null) SubjectName = subjectName.Trim();
+        if (startPage.HasValue) StartPage = startPage.Value;
+        if (endPage.HasValue) EndPage = endPage.Value;
+        if (notes is not null) Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
         UpdatedAt = updatedAt;
     }
 

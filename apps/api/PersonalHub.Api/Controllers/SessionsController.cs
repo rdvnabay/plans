@@ -47,7 +47,7 @@ public class SessionsController(
         return NoContent();
     }
 
-    /// <summary>Kaydın zamanını ve/veya süresini düzeltir (gönderilmeyen alan değişmez).</summary>
+    /// <summary>Kaydın zamanını, süresini veya düzenlenebilir içerik alanlarını düzeltir (gönderilmeyen alan değişmez).</summary>
     [HttpPatch("{id:guid}")]
     public async Task<IActionResult> Adjust(
         Guid id,
