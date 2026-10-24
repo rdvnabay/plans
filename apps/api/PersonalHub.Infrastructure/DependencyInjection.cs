@@ -10,7 +10,6 @@ using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Islam.Abstractions;
 using PersonalHub.Application.Modules.Language.Abstractions;
-using PersonalHub.Application.Modules.Sports.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
@@ -31,6 +30,8 @@ using PersonalHub.Infrastructure.Repositories.Tech;
 using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
+using PersonalHub.Modules.Sports.Application.Abstractions;
+using PersonalHub.Modules.Sports.Contracts;
 
 namespace PersonalHub.Infrastructure;
 
@@ -58,6 +59,9 @@ public static class DependencyInjection
         services.AddScoped<IBookRepository, SqlBookRepository>();
         services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
         services.AddScoped<ISportRepository, SqlSportRepository>();
+        services.AddScoped<ISportsGoalProgressApi, SqlSportsGoalProgressApi>();
+        services.AddScoped<ISportsActivityApi, SqlSportsActivityApi>();
+        services.AddScoped<ISportsTimeZoneApi, SqlSportsTimeZoneApi>();
         services.AddScoped<ISportsPreferencesRepository, SqlSportsPreferencesRepository>();
         services.AddScoped<IIslamRepository, SqlIslamRepository>();
         services.AddScoped<IPrayerTrackingRepository, SqlPrayerTrackingRepository>();

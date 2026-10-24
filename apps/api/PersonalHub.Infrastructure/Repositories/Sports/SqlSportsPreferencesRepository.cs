@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Sports.Abstractions;
-using PersonalHub.Application.Modules.Sports.Contracts;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Sports.Application.Abstractions;
+using PersonalHub.Modules.Sports.Application.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.Sports;
 
@@ -21,13 +21,13 @@ public sealed class SqlSportsPreferencesRepository(PersonalHubDbContext dbContex
                 ?? new SportsPreferencesResponse(null, []);
     }
 
-    public async Task<bool> UpdateAsync(Guid userId, UpdateSportsPreferencesRequest request, CancellationToken cancellationToken = default)
+    public async Task<bool> UpdateAsync(Guid userId, int? weeklyMinutesGoal, IReadOnlyCollection<SportPlanPreferenceResponse> plans, CancellationToken cancellationToken = default)
     {
         var user = await dbContext.Users.SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);
         if (user is null) return false;
 
         user.SportsPreferencesJson = JsonSerializer.Serialize(
-            new SportsPreferencesResponse(request.WeeklyMinutesGoal, request.Plans),
+            new SportsPreferencesResponse(weeklyMinutesGoal, plans.ToList()),
             JsonOptions);
         return true;
     }

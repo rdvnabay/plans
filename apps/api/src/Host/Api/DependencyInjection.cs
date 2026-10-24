@@ -67,15 +67,6 @@ using PersonalHub.Application.Modules.Language.Commands.UpdateCard;
 using PersonalHub.Application.Modules.Language.Commands.UpdateProfile;
 using PersonalHub.Application.Modules.Language.Queries.GetCards;
 using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
-using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.PatchSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.UpdateSportSession;
-using PersonalHub.Application.Modules.Sports.Commands.UpdateSportsPreferences;
-using PersonalHub.Application.Modules.Sports.Queries.GetSportsAnalytics;
-using PersonalHub.Application.Modules.Sports.Queries.GetSportsCalendar;
-using PersonalHub.Application.Modules.Sports.Queries.GetSportsPreferences;
-using PersonalHub.Application.Modules.Sports.Queries.GetSportsSummary;
 using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
@@ -102,6 +93,7 @@ using PersonalHub.Application.Time;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.RecurringPlans.Api;
+using PersonalHub.Modules.Sports.Api;
 
 namespace PersonalHub.Api;
 
@@ -117,6 +109,12 @@ public static class DependencyInjection
     public static IMvcBuilder AddRecurringPlansModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddRecurringPlansModuleApi();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddSportsModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddSportsModuleApi();
         return mvcBuilder;
     }
 
@@ -154,15 +152,6 @@ public static class DependencyInjection
         services.AddScoped<DeleteVocabularyCardCommandHandler>();
         services.AddScoped<ReviewVocabularyCardCommandHandler>();
         services.AddScoped<RecordLanguageSessionCommandHandler>();
-        services.AddScoped<GetSportsSummaryQueryHandler>();
-        services.AddScoped<GetSportsPreferencesQueryHandler>();
-        services.AddScoped<GetSportsAnalyticsQueryHandler>();
-        services.AddScoped<GetSportsCalendarQueryHandler>();
-        services.AddScoped<RecordSportSessionCommandHandler>();
-        services.AddScoped<PatchSportSessionCommandHandler>();
-        services.AddScoped<UpdateSportSessionCommandHandler>();
-        services.AddScoped<DeleteSportSessionCommandHandler>();
-        services.AddScoped<UpdateSportsPreferencesCommandHandler>();
         services.AddScoped<GetPrayerTrackingQueryHandler>();
         services.AddScoped<UpsertPrayerTrackingCommandHandler>();
         services.AddScoped<GetQuranReadingQueryHandler>();

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Sports.Abstractions;
 using PersonalHub.Domain.Sports;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Sports.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.Repositories.Sports;
 
