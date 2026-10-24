@@ -7,12 +7,12 @@ public sealed class ProjectReferenceBoundaryTests
 {
     private static readonly IReadOnlyDictionary<string, string[]> AllowedProjectReferences = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
-        ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure", "PersonalHub.Modules.Budget.Api", "PersonalHub.Modules.Budget.Infrastructure"],
-        ["PersonalHub.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Domain"],
+        ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure", "PersonalHub.Modules.Budget.Api", "PersonalHub.Modules.Budget.Infrastructure", "PersonalHub.Modules.RecurringPlans.Api"],
+        ["PersonalHub.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Domain", "PersonalHub.Modules.DailyTimeline.Contracts", "PersonalHub.Modules.RecurringPlans.Contracts"],
         ["PersonalHub.Domain"] = [],
-        ["PersonalHub.Infrastructure"] = ["PersonalHub.Application"],
-        ["PersonalHub.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure"],
-        ["PersonalHub.Architecture.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure"],
+        ["PersonalHub.Infrastructure"] = ["PersonalHub.Application", "PersonalHub.Modules.RecurringPlans.Application", "PersonalHub.Modules.RecurringPlans.Domain"],
+        ["PersonalHub.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure", "PersonalHub.Modules.RecurringPlans.Domain"],
+        ["PersonalHub.Architecture.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure", "PersonalHub.Modules.RecurringPlans.Application"],
         ["PersonalHub.BuildingBlocks.Domain"] = [],
         ["PersonalHub.BuildingBlocks.Application"] = [],
         ["PersonalHub.BuildingBlocks.Infrastructure"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.BuildingBlocks.Domain"],
@@ -21,7 +21,11 @@ public sealed class ProjectReferenceBoundaryTests
         ["PersonalHub.Modules.Budget.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Modules.Budget.Domain"],
         ["PersonalHub.Modules.Budget.Infrastructure"] = ["PersonalHub.BuildingBlocks.Infrastructure", "PersonalHub.Modules.Budget.Application", "PersonalHub.Modules.Budget.Domain"],
         ["PersonalHub.Modules.Budget.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.Budget.Application", "PersonalHub.Modules.Budget.Contracts"],
-        ["PersonalHub.Modules.Budget.Contracts"] = []
+        ["PersonalHub.Modules.Budget.Contracts"] = [],
+        ["PersonalHub.Modules.RecurringPlans.Domain"] = ["PersonalHub.BuildingBlocks.Domain"],
+        ["PersonalHub.Modules.RecurringPlans.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Modules.DailyTimeline.Contracts", "PersonalHub.Modules.RecurringPlans.Contracts", "PersonalHub.Modules.RecurringPlans.Domain"],
+        ["PersonalHub.Modules.RecurringPlans.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.RecurringPlans.Application", "PersonalHub.Modules.RecurringPlans.Contracts"],
+        ["PersonalHub.Modules.RecurringPlans.Contracts"] = []
     };
 
     [Fact]

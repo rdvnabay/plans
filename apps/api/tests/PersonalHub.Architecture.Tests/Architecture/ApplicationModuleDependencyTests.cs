@@ -19,7 +19,7 @@ public sealed class ApplicationModuleDependencyTests
         {
             ["Activity"] = [],
             ["Books"] = ["Activity"],
-            ["DailyTimeline"] = ["RecurringPlans"],
+            ["DailyTimeline"] = [],
             ["Dashboard"] = ["Activity", "Exams"],
             ["Exams"] = ["Activity"],
             ["Export"] = ["Activity", "Exams"],
@@ -27,7 +27,6 @@ public sealed class ApplicationModuleDependencyTests
             ["Health"] = [],
             ["Islam"] = ["Activity"],
             ["Language"] = ["Activity"],
-            ["RecurringPlans"] = ["DailyTimeline"],
             ["Sports"] = ["Activity"],
             ["StudySessions"] = ["Activity"],
             ["Tech"] = ["Activity"],
@@ -35,18 +34,18 @@ public sealed class ApplicationModuleDependencyTests
             ["UserPreferences"] = []
         };
 
-    private static readonly Assembly ApplicationAssembly = typeof(IStudySessionRepository).Assembly;
+    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly];
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
-        .LoadAssemblies(ApplicationAssembly)
+        .LoadAssemblies(ApplicationAssemblies)
         .Build();
 
     [Fact]
     public void ModuleSetMatchesTheTransitionInventory()
     {
-        var actualModules = ApplicationAssembly.GetTypes()
+        var actualModules = ApplicationAssemblies.SelectMany(assembly => assembly.GetTypes())
             .Select(type => type.Namespace)
-            .Where(nameSpace => nameSpace is not null && nameSpace.StartsWith("PersonalHub.Application.Modules.", StringComparison.Ordinal))
-            .Select(nameSpace => nameSpace!.Split('.')[3])
+            .Where(nameSpace => nameSpace is not null && (nameSpace.StartsWith("PersonalHub.Application.Modules.", StringComparison.Ordinal) || nameSpace.StartsWith("PersonalHub.Modules.RecurringPlans.Application.", StringComparison.Ordinal)))
+            .Select(nameSpace => nameSpace!.StartsWith("PersonalHub.Modules.RecurringPlans.Application.", StringComparison.Ordinal) ? "RecurringPlans" : nameSpace.Split('.')[3])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -83,5 +82,7 @@ public sealed class ApplicationModuleDependencyTests
     }
 
     private static string NamespacePattern(IEnumerable<string> modules) =>
-        string.Join("|", modules.Select(module => $@"^PersonalHub\.Application\.Modules\.{module}(\..+)?$"));
+        string.Join("|", modules.Select(module => string.Equals(module, "RecurringPlans", StringComparison.Ordinal)
+            ? @"^PersonalHub\.Modules\.RecurringPlans\.Application(\..+)?$"
+            : $@"^PersonalHub\.Application\.Modules\.{module}(\..+)?$"));
 }

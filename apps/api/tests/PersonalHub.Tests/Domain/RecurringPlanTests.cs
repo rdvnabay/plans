@@ -1,13 +1,13 @@
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Tests.Domain;
 
 public sealed class RecurringPlanTests
 {
     private static readonly DateTime Now = new(2026, 10, 17, 9, 0, 0, DateTimeKind.Utc);
-    private static readonly PlanContent Running = new("Sabah koşusu", DailyTimelineActivityType.Sport, new TimeOnly(7, 0), new TimeOnly(7, 45));
+    private static readonly RecurringPlanContent Running = new("Sabah koşusu", RecurringPlanActivityType.Sport, new TimeOnly(7, 0), new TimeOnly(7, 45));
 
     [Fact]
     public void AppliesOnlyOnSelectedWeekdaysWithinDateRange()
@@ -51,7 +51,8 @@ public sealed class RecurringPlanTests
         var ruleId = Guid.NewGuid();
         var day = DailyTimelineDay.CreateEmpty("user", new DateOnly(2026, 10, 19), Now);
 
-        day.AddActivity(DailyTimelineActivity.Create(Guid.NewGuid(), Running, recurringPlanId: ruleId), Now);
+        var content = new PlanContent("Sabah koşusu", DailyTimelineActivityType.Sport, new TimeOnly(7, 0), new TimeOnly(7, 45));
+        day.AddActivity(DailyTimelineActivity.Create(Guid.NewGuid(), content, recurringPlanId: ruleId), Now);
         day.RemoveActivity(day.Activities[0].Id, Now);
 
         Assert.True(day.IsRecurringHandled(ruleId));

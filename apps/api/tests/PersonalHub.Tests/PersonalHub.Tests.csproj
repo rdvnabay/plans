@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Host\Api\PersonalHub.Api.csproj" />
     <ProjectReference Include="..\..\PersonalHub.Application\PersonalHub.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\RecurringPlans\RecurringPlans.Domain\PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <ProjectReference Include="..\..\PersonalHub.Domain\PersonalHub.Domain.csproj" />
     <ProjectReference Include="..\..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
   </ItemGroup>

@@ -10,13 +10,13 @@ using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Islam.Abstractions;
 using PersonalHub.Application.Modules.Language.Abstractions;
-using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.Sports.Abstractions;
 using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Interceptors;
+using PersonalHub.Infrastructure.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Books;
@@ -30,6 +30,7 @@ using PersonalHub.Infrastructure.Repositories.Sports;
 using PersonalHub.Infrastructure.Repositories.Tech;
 using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
+using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure;
 
@@ -64,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<ITechRepository, SqlTechRepository>();
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
+        services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
         services.AddScoped<IHealthRepository, SqlHealthRepository>();
         services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
