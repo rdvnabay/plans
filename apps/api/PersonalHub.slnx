@@ -7,6 +7,9 @@
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/Modules/RecurringPlans/" />
+  <Project Path="src/Modules/RecurringPlans/RecurringPlans.Domain/PersonalHub.Modules.RecurringPlans.Domain.csproj" />
+  <Project Path="src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
+  <Project Path="src/Modules/RecurringPlans/RecurringPlans.Api/PersonalHub.Modules.RecurringPlans.Api.csproj" />
   <Folder Name="/src/Modules/RecurringPlans/RecurringPlans.Contracts/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
   </Folder>

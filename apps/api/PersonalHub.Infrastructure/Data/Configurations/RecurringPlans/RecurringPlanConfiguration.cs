@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using PersonalHub.Domain.RecurringPlans;
+using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Infrastructure.Data.Configurations.RecurringPlans;
 

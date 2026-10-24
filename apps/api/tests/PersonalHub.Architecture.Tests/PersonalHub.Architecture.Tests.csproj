@@ -23,6 +23,7 @@
     <ProjectReference Include="../../PersonalHub.Application/PersonalHub.Application.csproj" />
     <ProjectReference Include="../../PersonalHub.Domain/PersonalHub.Domain.csproj" />
     <ProjectReference Include="../../PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
   </ItemGroup>
 
 </Project>

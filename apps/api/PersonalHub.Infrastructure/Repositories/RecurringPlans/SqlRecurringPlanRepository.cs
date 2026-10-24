@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
-using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
+using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Infrastructure.Repositories.RecurringPlans;
 

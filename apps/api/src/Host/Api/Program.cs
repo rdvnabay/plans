@@ -36,7 +36,8 @@ builder.Services.AddControllers(options =>
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
     })
     .AddTurkishRequestBindingMessages()
-    .AddBudgetModule(builder.Configuration);
+    .AddBudgetModule(builder.Configuration)
+    .AddRecurringPlansModule();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

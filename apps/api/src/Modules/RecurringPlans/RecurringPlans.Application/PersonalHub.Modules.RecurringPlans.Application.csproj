@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Api" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="../RecurringPlans.Domain/PersonalHub.Modules.RecurringPlans.Domain.csproj" />
+    <ProjectReference Include="../../DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
+    <ProjectReference Include="../RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
+  </ItemGroup>
+</Project>

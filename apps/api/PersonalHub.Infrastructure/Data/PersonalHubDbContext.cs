@@ -9,11 +9,11 @@ using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Language;
-using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Infrastructure.Data;
 

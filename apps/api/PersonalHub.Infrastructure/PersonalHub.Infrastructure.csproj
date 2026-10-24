@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PersonalHub.Application\PersonalHub.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Domain\PersonalHub.Modules.RecurringPlans.Domain.csproj" />
+    <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Application\PersonalHub.Modules.RecurringPlans.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

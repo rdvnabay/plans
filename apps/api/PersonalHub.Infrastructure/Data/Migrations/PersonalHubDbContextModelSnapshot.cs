@@ -965,7 +965,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("VocabularyCards");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.RecurringPlans.RecurringPlan", b =>
+            modelBuilder.Entity("PersonalHub.Modules.RecurringPlans.Domain.RecurringPlan", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");

@@ -67,7 +67,6 @@ using PersonalHub.Application.Modules.Language.Commands.UpdateCard;
 using PersonalHub.Application.Modules.Language.Commands.UpdateProfile;
 using PersonalHub.Application.Modules.Language.Queries.GetCards;
 using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
-using PersonalHub.Application.Modules.RecurringPlans;
 using PersonalHub.Application.Modules.Sports.Commands.DeleteSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.PatchSportSession;
 using PersonalHub.Application.Modules.Sports.Commands.RecordSportSession;
@@ -102,6 +101,7 @@ using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
 using PersonalHub.Application.Time;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
+using PersonalHub.Modules.RecurringPlans.Api;
 
 namespace PersonalHub.Api;
 
@@ -111,6 +111,12 @@ public static class DependencyInjection
     {
         mvcBuilder.AddBudgetModuleApi();
         mvcBuilder.Services.AddBudgetModuleInfrastructure(configuration);
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddRecurringPlansModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddRecurringPlansModuleApi();
         return mvcBuilder;
     }
 
@@ -198,7 +204,6 @@ public static class DependencyInjection
         services.AddScoped<DailyTimelineActivityCommandHandler>();
         services.AddDailyTimelineModule();
         services.AddScoped<UserClock>();
-        services.AddRecurringPlansModule();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GoalProgressSourceReader>();
         services.AddScoped<GetGoalsQueryHandler>();
