@@ -1,5 +1,4 @@
 using FluentValidation;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Internal;
 
@@ -9,7 +8,7 @@ public sealed class CreateRecurringPlanRequestValidator : AbstractValidator<Crea
 {
     public CreateRecurringPlanRequestValidator()
     {
-        Include(new PlanContentRules<CreateRecurringPlanRequest>());
+        Include(new RecurringPlanContentRules<CreateRecurringPlanRequest>());
         RuleFor(request => request.Weekdays).Cascade(CascadeMode.Stop)
             .NotNull()
             .NotEmpty().WithMessage("En az bir hafta günü seçilmelidir.")

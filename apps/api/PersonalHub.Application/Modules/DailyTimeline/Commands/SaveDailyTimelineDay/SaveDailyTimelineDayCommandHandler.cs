@@ -3,15 +3,16 @@ using PersonalHub.Application.Exceptions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.DailyTimeline.Queries;
-using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Modules.DailyTimeline.Contracts;
+using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 
 public sealed class SaveDailyTimelineDayCommandHandler(
     IDailyTimelineRepository repository,
     IUnitOfWork unitOfWork,
-    IRecurringPlanRepository recurringPlans,
+    IRecurringPlanSchedule recurringPlans,
     TimeProvider timeProvider)
 {
     public async Task<DailyTimelineDayDto> HandleAsync(
@@ -39,8 +40,8 @@ public sealed class SaveDailyTimelineDayCommandHandler(
             repository.Add(day);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
-        return DailyTimelineDayContractMapper.ToDto(date, day, rules)!;
+        var occurrences = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        return DailyTimelineDayContractMapper.ToDto(date, day, occurrences)!;
     }
 
     private static DateTime? AsUtc(DateTime? value) => value?.Kind switch

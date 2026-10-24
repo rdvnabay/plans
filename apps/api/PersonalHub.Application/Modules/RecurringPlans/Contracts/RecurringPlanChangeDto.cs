@@ -1,4 +1,4 @@
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
+using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Contracts;
 

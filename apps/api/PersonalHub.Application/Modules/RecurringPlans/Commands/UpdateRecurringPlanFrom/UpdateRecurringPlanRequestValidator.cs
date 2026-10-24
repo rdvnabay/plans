@@ -1,5 +1,4 @@
 using FluentValidation;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Internal;
 
@@ -9,7 +8,7 @@ public sealed class UpdateRecurringPlanRequestValidator : AbstractValidator<Upda
 {
     public UpdateRecurringPlanRequestValidator()
     {
-        Include(new PlanContentRules<UpdateRecurringPlanRequest>());
+        Include(new RecurringPlanContentRules<UpdateRecurringPlanRequest>());
         RuleFor(request => request.Weekdays).Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(RecurringPlanWeekdays.AreValid).WithMessage(RecurringPlanWeekdays.Message);

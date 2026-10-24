@@ -1,5 +1,3 @@
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
-
 namespace PersonalHub.Application.Modules.RecurringPlans.Contracts;
 
 public sealed record CreateRecurringPlanRequest(
@@ -25,4 +23,4 @@ public sealed record CreateRecurringPlanRequest(
     Guid? ReplaceActivityId = null,
     string? Category = null,
     // Çevrimdışı istemci kimliği kendisi üretebilir; aynı kimlikle tekrar gönderim yeni kural açmaz.
-    Guid? Id = null) : IPlanContentRequest;
+    Guid? Id = null) : IRecurringPlanContentRequest;

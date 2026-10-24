@@ -1,5 +1,15 @@
 <Solution>
   <Project Path="src/Host/Api/PersonalHub.Api.csproj" />
+  <Folder Name="/src/" />
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/DailyTimeline/" />
+  <Folder Name="/src/Modules/DailyTimeline/DailyTimeline.Contracts/">
+    <Project Path="src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/RecurringPlans/" />
+  <Folder Name="/src/Modules/RecurringPlans/RecurringPlans.Contracts/">
+    <Project Path="src/Modules/RecurringPlans/RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
+  </Folder>
   <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
   <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />
   <Project Path="PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />

@@ -34,6 +34,12 @@
       },
       "personalhub.domain": {
         "type": "Project"
+      },
+      "personalhub.modules.dailytimeline.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.recurringplans.contracts": {
+        "type": "Project"
       }
     }
   }

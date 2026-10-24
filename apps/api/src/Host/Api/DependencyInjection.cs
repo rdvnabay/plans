@@ -12,6 +12,7 @@ using PersonalHub.Application.Modules.Books.Commands.StartNewReadingCycle;
 using PersonalHub.Application.Modules.Books.Commands.UpdateBook;
 using PersonalHub.Application.Modules.Books.Queries.GetBookById;
 using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
+using PersonalHub.Application.Modules.DailyTimeline;
 using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineActivity;
 using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 using PersonalHub.Application.Modules.DailyTimeline.Queries.GetDailyTimelineDay;
@@ -195,6 +196,7 @@ public static class DependencyInjection
         services.AddScoped<GetDailyTimelineDayQueryHandler>();
         services.AddScoped<SaveDailyTimelineDayCommandHandler>();
         services.AddScoped<DailyTimelineActivityCommandHandler>();
+        services.AddDailyTimelineModule();
         services.AddScoped<UserClock>();
         services.AddRecurringPlansModule();
         services.AddScoped<GetDashboardSummaryQueryHandler>();

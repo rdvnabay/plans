@@ -4,6 +4,7 @@ using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineAc
 using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.DailyTimeline.Queries.GetDailyTimelineDay;
+using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Api.Controllers;
 

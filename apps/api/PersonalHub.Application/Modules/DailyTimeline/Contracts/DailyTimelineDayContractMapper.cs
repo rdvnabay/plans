@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Domain.RecurringPlans;
+using PersonalHub.Modules.DailyTimeline.Contracts;
+using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Contracts;
 
@@ -11,17 +12,17 @@ internal static class DailyTimelineDayContractMapper
     internal static IReadOnlyList<DailyTimelineActivity> PendingInstances(
         DateOnly date,
         DailyTimelineDay? day,
-        IEnumerable<RecurringPlan> rules) =>
-        rules
-            .Where(rule => rule.AppliesOn(date) &&
-                           day?.IsRecurringHandled(rule.Id) != true &&
-                           day?.Activities.Any(activity => activity.RecurringPlanId == rule.Id) != true)
-            .Select(rule => rule.CreateInstance(date))
+        IEnumerable<RecurringPlanOccurrenceDto> occurrences) =>
+        occurrences
+            .Where(occurrence =>
+                day?.IsRecurringHandled(occurrence.RecurringPlanId) != true &&
+                day?.Activities.Any(activity => activity.RecurringPlanId == occurrence.RecurringPlanId) != true)
+            .Select(ToActivity)
             .ToList();
 
-    internal static DailyTimelineDayDto? ToDto(DateOnly date, DailyTimelineDay? day, IEnumerable<RecurringPlan> rules)
+    internal static DailyTimelineDayDto? ToDto(DateOnly date, DailyTimelineDay? day, IEnumerable<RecurringPlanOccurrenceDto> occurrences)
     {
-        var instances = PendingInstances(date, day, rules);
+        var instances = PendingInstances(date, day, occurrences);
         if (day is null && instances.Count == 0) return null;
 
         var activities = (day?.Activities ?? [])
@@ -68,4 +69,24 @@ internal static class DailyTimelineDayContractMapper
         activity.RecurringPlanId,
         activity.Category,
         isRecurringInstance);
+
+    private static DailyTimelineActivity ToActivity(RecurringPlanOccurrenceDto occurrence) =>
+        DailyTimelineActivity.Create(
+            occurrence.ActivityId,
+            PlanContentMapper.ToContent(new SaveDailyTimelineActivityRequest(
+                occurrence.Title,
+                occurrence.Type,
+                occurrence.Start,
+                occurrence.End,
+                occurrence.Note,
+                occurrence.LinkedBookId,
+                occurrence.LinkedBookTitle,
+                occurrence.SourceRecordId,
+                occurrence.SourceModuleKey,
+                occurrence.SourceLabel,
+                occurrence.ExamType,
+                occurrence.TargetUnit,
+                occurrence.TargetValue,
+                Category: occurrence.Category)),
+            recurringPlanId: occurrence.RecurringPlanId);
 }

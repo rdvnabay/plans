@@ -1,5 +1,3 @@
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
-
 namespace PersonalHub.Application.Modules.RecurringPlans.Contracts;
 
 public sealed record UpdateRecurringPlanRequest(
@@ -25,4 +23,4 @@ public sealed record UpdateRecurringPlanRequest(
     DateOnly? EndDate = null,
     // Tekrar biterken o günün henüz kaydedilmemiş örneği tekil plana dönüşür; istemci kimliği verirse o kullanılır
     // (cihazdaki kopyayla aynı kimlik olsun, eşitlemede çift plan oluşmasın).
-    Guid? SingleActivityId = null) : IPlanContentRequest;
+    Guid? SingleActivityId = null) : IRecurringPlanContentRequest;
