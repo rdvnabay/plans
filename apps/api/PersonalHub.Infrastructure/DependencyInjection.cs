@@ -5,7 +5,6 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Books.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Health.Abstractions;

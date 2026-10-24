@@ -1,21 +1,25 @@
-using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
-using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Mapping;
 using PersonalHub.Domain.RecurringPlans;
+using PersonalHub.Modules.DailyTimeline.Contracts;
+using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Internal;
 
 /// <summary>Response of a rule change: the resulting rule and the changed day as the client should now show it.</summary>
-internal sealed class RecurringPlanChangeResultBuilder(IRecurringPlanRepository recurringPlans, IDailyTimelineRepository days)
+internal sealed class RecurringPlanChangeResultBuilder(
+    IRecurringPlanSchedule schedule,
+    IDailyTimelineRecurringPlanApi dailyTimeline)
 {
     public async Task<RecurringPlanChangeDto> BuildAsync(string userId, RecurringPlan? plan, DateOnly date, CancellationToken cancellationToken)
     {
-        var day = await days.GetAsync(userId, date, cancellationToken);
-        var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        var occurrences = await schedule.ListActiveOnAsync(userId, date, cancellationToken);
         return new RecurringPlanChangeDto(
             plan is null ? null : RecurringPlanMapper.ToDto(plan),
-            DailyTimelineDayContractMapper.ToDto(date, day, rules));
+            await dailyTimeline.GetDayAsync(
+                userId,
+                date,
+                occurrences.Select(RecurringPlanOccurrenceMapper.ToDailyTimelineContent).ToArray(),
+                cancellationToken));
     }
 }

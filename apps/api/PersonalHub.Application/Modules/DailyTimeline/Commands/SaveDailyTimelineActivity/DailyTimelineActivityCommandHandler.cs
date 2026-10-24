@@ -2,8 +2,9 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;
-using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Modules.DailyTimeline.Contracts;
+using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineActivity;
 /// <summary>
@@ -13,7 +14,7 @@ namespace PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimeli
 public sealed class DailyTimelineActivityCommandHandler(
     IDailyTimelineRepository repository,
     IUnitOfWork unitOfWork,
-    IRecurringPlanRepository recurringPlans,
+    IRecurringPlanSchedule recurringPlans,
     TimeProvider timeProvider)
 {
     public async Task<(Guid ActivityId, DailyTimelineDayDto Day)> AddAsync(
@@ -91,8 +92,8 @@ public sealed class DailyTimelineActivityCommandHandler(
         Guid activityId,
         CancellationToken cancellationToken)
     {
-        var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
-        return DailyTimelineDayContractMapper.PendingInstances(date, day, rules).FirstOrDefault(activity => activity.Id == activityId);
+        var occurrences = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        return DailyTimelineDayContractMapper.PendingInstances(date, day, occurrences).FirstOrDefault(activity => activity.Id == activityId);
     }
 
     private async Task<DailyTimelineDayDto> SaveAsync(
@@ -107,7 +108,7 @@ public sealed class DailyTimelineActivityCommandHandler(
             repository.Add(day);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        var rules = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
-        return DailyTimelineDayContractMapper.ToDto(date, day, rules)!;
+        var occurrences = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        return DailyTimelineDayContractMapper.ToDto(date, day, occurrences)!;
     }
 }

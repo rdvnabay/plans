@@ -1,10 +1,9 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Internal;
 using PersonalHub.Application.Modules.RecurringPlans.Mapping;
+using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurringPlanFrom;
 
@@ -12,20 +11,20 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.DeleteRecurrin
 public sealed class DeleteRecurringPlanFromCommandHandler
 {
     private readonly IRecurringPlanRepository _recurringPlans;
-    private readonly IDailyTimelineRepository _days;
+    private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
     private readonly IUnitOfWork _unitOfWork;
     private readonly RecurringPlanCalendar _calendar;
     private readonly RecurringPlanChangeResultBuilder _results;
 
     internal DeleteRecurringPlanFromCommandHandler(
         IRecurringPlanRepository recurringPlans,
-        IDailyTimelineRepository days,
+        IDailyTimelineRecurringPlanApi dailyTimeline,
         IUnitOfWork unitOfWork,
         RecurringPlanCalendar calendar,
         RecurringPlanChangeResultBuilder results)
     {
         _recurringPlans = recurringPlans;
-        _days = days;
+        _dailyTimeline = dailyTimeline;
         _unitOfWork = unitOfWork;
         _calendar = calendar;
         _results = results;
@@ -39,12 +38,7 @@ public sealed class DeleteRecurringPlanFromCommandHandler
         if (date <= rule.StartDate) _recurringPlans.Remove(rule);
         else rule.SetEndDate(date.AddDays(-1), now);
 
-        var day = await _days.GetAsync(command.UserId, date, cancellationToken);
-        var materialized = day?.Activities.FirstOrDefault(activity => activity.RecurringPlanId == rule.Id);
-        if (materialized is not null)
-        {
-            day!.ReleaseRecurringInstance(materialized, now);
-        }
+        await _dailyTimeline.ReleaseInstanceAsync(command.UserId, date, rule.Id, now, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return await _results.BuildAsync(command.UserId, plan: null, date, cancellationToken);

@@ -1,13 +1,11 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Internal;
 using PersonalHub.Application.Modules.RecurringPlans.Mapping;
-using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurringPlanFrom;
 
@@ -18,7 +16,7 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.UpdateRecurrin
 public sealed class UpdateRecurringPlanFromCommandHandler
 {
     private readonly IRecurringPlanRepository _recurringPlans;
-    private readonly IDailyTimelineRepository _days;
+    private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
     private readonly IUnitOfWork _unitOfWork;
     private readonly RecurringPlanClientIds _clientIds;
     private readonly RecurringPlanCalendar _calendar;
@@ -26,14 +24,14 @@ public sealed class UpdateRecurringPlanFromCommandHandler
 
     internal UpdateRecurringPlanFromCommandHandler(
         IRecurringPlanRepository recurringPlans,
-        IDailyTimelineRepository days,
+        IDailyTimelineRecurringPlanApi dailyTimeline,
         IUnitOfWork unitOfWork,
         RecurringPlanClientIds clientIds,
         RecurringPlanCalendar calendar,
         RecurringPlanChangeResultBuilder results)
     {
         _recurringPlans = recurringPlans;
-        _days = days;
+        _dailyTimeline = dailyTimeline;
         _unitOfWork = unitOfWork;
         _clientIds = clientIds;
         _calendar = calendar;
@@ -52,23 +50,25 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         if (request.Weekdays.Count > 0 && request.EndDate < date)
             throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(command));
 
-        var change = new Change(userId, date, request, PlanContentMapper.ToContent(request), _calendar.UtcNow());
-        var dayState = await LoadDayStateAsync(rule, change, cancellationToken);
+        var change = new Change(userId, date, request, RecurringPlanMapper.ToContent(request), _calendar.UtcNow());
+        var previousPlanAppliesOnDate = rule.AppliesOn(date);
         var next = await ChangeRuleAsync(rule, change, cancellationToken);
-        var dayToSave = AdjustChangeDay(change, dayState, next);
-
-        if (dayToSave.Day is not null && dayToSave.IsNew) _days.Add(dayToSave.Day);
+        var nextOccurrence = next?.AppliesOn(date) == true
+            ? RecurringPlanOccurrenceMapper.ToDailyTimelineContent(next, date)
+            : null;
+        await _dailyTimeline.ApplyPlanChangeAsync(
+            userId,
+            date,
+            rule.Id,
+            previousPlanAppliesOnDate,
+            request.Weekdays.Count == 0,
+            nextOccurrence,
+            RecurringPlanOccurrenceMapper.ToPlanContent(request),
+            request.SingleActivityId,
+            change.Now,
+            cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return await _results.BuildAsync(userId, next, date, cancellationToken);
-    }
-
-    /// <summary>The change day as it was before the rule changed (read first: the old rule decides what is pending).</summary>
-    private async Task<DayState> LoadDayStateAsync(RecurringPlan rule, Change change, CancellationToken cancellationToken)
-    {
-        var day = await _days.GetAsync(change.UserId, change.Date, cancellationToken);
-        var materialized = day?.Activities.FirstOrDefault(activity => activity.RecurringPlanId == rule.Id);
-        var wasPending = materialized is null && rule.AppliesOn(change.Date) && day?.IsRecurringHandled(rule.Id) != true;
-        return new DayState(day, materialized, wasPending);
     }
 
     /// <summary>The rule in effect from the change day, or null when the repeat ends there.</summary>
@@ -95,56 +95,5 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         return next;
     }
 
-    /// <summary>
-    /// Brings the change day in line with <paramref name="next"/>. Virtual instances follow the rules by themselves;
-    /// only a stored instance, or the single plan left behind when the repeat ends, is written.
-    /// </summary>
-    private static DayToSave AdjustChangeDay(Change change, DayState state, RecurringPlan? next)
-    {
-        if (next is null)
-            return KeepAsSinglePlan(change, state);
-        if (state.Materialized is not { } materialized)
-            return DayToSave.None;
-
-        if (next.AppliesOn(change.Date))
-        {
-            materialized.LinkToRecurringPlan(next.Id, change.Content);
-            state.Day!.MarkRecurringHandled([next.Id]);
-        }
-        else
-        {
-            state.Day!.ReleaseRecurringInstance(materialized, change.Now);
-        }
-        return new DayToSave(state.Day, IsNew: false);
-    }
-
-    /// <summary>The repeat ends: that day's instance, stored or still virtual, is kept as a single plan.</summary>
-    private static DayToSave KeepAsSinglePlan(Change change, DayState state)
-    {
-        if (state.Materialized is not null)
-        {
-            state.Materialized.LinkToRecurringPlan(null, change.Content);
-            return new DayToSave(state.Day, IsNew: false);
-        }
-
-        if (!state.WasPending)
-            return DayToSave.None;
-        var day = state.Day ?? DailyTimelineDay.CreateEmpty(change.UserId, change.Date, change.Now);
-        day.AddActivity(DailyTimelineActivity.Create(SingleActivityId(change.Request), change.Content), change.Now);
-        return new DayToSave(day, IsNew: state.Day is null);
-    }
-
-    /// <summary>The client may choose the id of the single plan left behind, so offline copies match the server.</summary>
-    private static Guid SingleActivityId(UpdateRecurringPlanRequest request) =>
-        request.SingleActivityId is { } id && id != Guid.Empty ? id : Guid.NewGuid();
-
     private sealed record Change(string UserId, DateOnly Date, UpdateRecurringPlanRequest Request, PlanContent Content, DateTime Now);
-
-    private sealed record DayState(DailyTimelineDay? Day, DailyTimelineActivity? Materialized, bool WasPending);
-
-    /// <summary>The day to save (null when it did not change) and whether it is new.</summary>
-    private sealed record DayToSave(DailyTimelineDay? Day, bool IsNew)
-    {
-        public static readonly DayToSave None = new(null, IsNew: false);
-    }
 }

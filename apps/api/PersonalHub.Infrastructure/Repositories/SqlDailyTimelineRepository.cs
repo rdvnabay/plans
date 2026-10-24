@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Infrastructure.Data;
 

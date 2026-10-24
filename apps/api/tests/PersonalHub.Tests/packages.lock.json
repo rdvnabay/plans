@@ -773,7 +773,9 @@
           "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )"
+          "PersonalHub.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.buildingblocks.application": {
@@ -842,6 +844,12 @@
           "PersonalHub.Modules.Budget.Domain": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
+      },
+      "personalhub.modules.dailytimeline.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.recurringplans.contracts": {
+        "type": "Project"
       },
       "FluentValidation": {
         "type": "CentralTransitive",

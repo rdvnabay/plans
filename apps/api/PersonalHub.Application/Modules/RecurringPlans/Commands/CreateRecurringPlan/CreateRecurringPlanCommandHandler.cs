@@ -1,6 +1,4 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.DailyTimeline.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Abstractions;
 using PersonalHub.Application.Modules.RecurringPlans.Contracts;
 using PersonalHub.Application.Modules.RecurringPlans.Internal;
@@ -8,6 +6,7 @@ using PersonalHub.Application.Modules.RecurringPlans.Mapping;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.RecurringPlans;
 using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurringPlan;
 
@@ -15,7 +14,7 @@ namespace PersonalHub.Application.Modules.RecurringPlans.Commands.CreateRecurrin
 public sealed class CreateRecurringPlanCommandHandler
 {
     private readonly IRecurringPlanRepository _recurringPlans;
-    private readonly IDailyTimelineRepository _days;
+    private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
     private readonly IUnitOfWork _unitOfWork;
     private readonly RecurringPlanClientIds _clientIds;
     private readonly RecurringPlanCalendar _calendar;
@@ -23,14 +22,14 @@ public sealed class CreateRecurringPlanCommandHandler
 
     internal CreateRecurringPlanCommandHandler(
         IRecurringPlanRepository recurringPlans,
-        IDailyTimelineRepository days,
+        IDailyTimelineRecurringPlanApi dailyTimeline,
         IUnitOfWork unitOfWork,
         RecurringPlanClientIds clientIds,
         RecurringPlanCalendar calendar,
         RecurringPlanChangeResultBuilder results)
     {
         _recurringPlans = recurringPlans;
-        _days = days;
+        _dailyTimeline = dailyTimeline;
         _unitOfWork = unitOfWork;
         _clientIds = clientIds;
         _calendar = calendar;
@@ -45,40 +44,26 @@ public sealed class CreateRecurringPlanCommandHandler
 
         var now = _calendar.UtcNow();
         var startDate = request.StartDate ?? await _calendar.TodayAsync(userId, cancellationToken);
-        var content = PlanContentMapper.ToContent(request);
+        var content = RecurringPlanMapper.ToContent(request);
         var rule = RecurringPlan.Create(userId, content, request.Weekdays, startDate, request.EndDate, now, request.Id);
         _recurringPlans.Add(rule);
 
         if (request.ReplaceActivityId is { } activityId)
-            await ReplaceSinglePlanAsync(rule, activityId, content, now, cancellationToken);
+        {
+            await _dailyTimeline.ReplaceSingleActivityAsync(
+                rule.UserId,
+                rule.StartDate,
+                activityId,
+                RecurringPlanOccurrenceMapper.ToDailyTimelineContent(rule, rule.StartDate),
+                rule.AppliesOn(rule.StartDate),
+                now,
+                cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
         else
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return await _results.BuildAsync(userId, rule, startDate, cancellationToken);
     }
 
-    private async Task ReplaceSinglePlanAsync(RecurringPlan rule, Guid activityId, PlanContent content, DateTime now, CancellationToken cancellationToken)
-    {
-        var day = await _days.GetAsync(rule.UserId, rule.StartDate, cancellationToken);
-        var single = day?.Activities.FirstOrDefault(activity => activity.Id == activityId)
-            ?? throw new KeyNotFoundException("Dönüştürülecek plan bulunamadı.");
-        if (!rule.AppliesOn(rule.StartDate))
-        {
-            // The start day is not one of the weekdays: that day's plan stays single, with the new content.
-            single.Update(content, single.Status, single.PagesRead);
-        }
-        else if (single.Status == DailyTimelineActivityStatus.Completed)
-        {
-            single.LinkToRecurringPlan(rule.Id, content);
-            day!.MarkRecurringHandled([rule.Id]);
-        }
-        else
-        {
-            // An unfinished single plan is replaced by the rule's instance for that day.
-            day!.RemoveActivity(single.Id, now);
-        }
-
-        day!.IncrementVersion();
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-    }
 }

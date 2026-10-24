@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Modules.DailyTimeline.Contracts;
+namespace PersonalHub.Modules.DailyTimeline.Contracts;
 
 public sealed record DailyTimelineDayDto(
     DateOnly Date,
