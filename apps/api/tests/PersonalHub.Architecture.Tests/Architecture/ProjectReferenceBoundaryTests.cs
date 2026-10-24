@@ -7,12 +7,12 @@ public sealed class ProjectReferenceBoundaryTests
 {
     private static readonly IReadOnlyDictionary<string, string[]> AllowedProjectReferences = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
-        ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure", "PersonalHub.Modules.Budget.Api", "PersonalHub.Modules.Budget.Infrastructure", "PersonalHub.Modules.RecurringPlans.Api"],
-        ["PersonalHub.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Domain", "PersonalHub.Modules.DailyTimeline.Contracts", "PersonalHub.Modules.RecurringPlans.Contracts"],
+        ["PersonalHub.Api"] = ["PersonalHub.Application", "PersonalHub.Infrastructure", "PersonalHub.Modules.Budget.Api", "PersonalHub.Modules.Budget.Infrastructure", "PersonalHub.Modules.RecurringPlans.Api", "PersonalHub.Modules.Sports.Api"],
+        ["PersonalHub.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Domain", "PersonalHub.Modules.DailyTimeline.Contracts", "PersonalHub.Modules.RecurringPlans.Contracts", "PersonalHub.Modules.Sports.Contracts"],
         ["PersonalHub.Domain"] = [],
-        ["PersonalHub.Infrastructure"] = ["PersonalHub.Application", "PersonalHub.Modules.RecurringPlans.Application", "PersonalHub.Modules.RecurringPlans.Domain"],
-        ["PersonalHub.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure", "PersonalHub.Modules.RecurringPlans.Domain"],
-        ["PersonalHub.Architecture.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure", "PersonalHub.Modules.RecurringPlans.Application"],
+        ["PersonalHub.Infrastructure"] = ["PersonalHub.Application", "PersonalHub.Modules.RecurringPlans.Application", "PersonalHub.Modules.RecurringPlans.Domain", "PersonalHub.Modules.Sports.Application", "PersonalHub.Modules.Sports.Contracts", "PersonalHub.Modules.Sports.Domain"],
+        ["PersonalHub.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure", "PersonalHub.Modules.RecurringPlans.Domain", "PersonalHub.Modules.Sports.Api", "PersonalHub.Modules.Sports.Application", "PersonalHub.Modules.Sports.Contracts", "PersonalHub.Modules.Sports.Domain"],
+        ["PersonalHub.Architecture.Tests"] = ["PersonalHub.Api", "PersonalHub.Application", "PersonalHub.Domain", "PersonalHub.Infrastructure", "PersonalHub.Modules.RecurringPlans.Application", "PersonalHub.Modules.Sports.Api", "PersonalHub.Modules.Sports.Application", "PersonalHub.Modules.Sports.Contracts", "PersonalHub.Modules.Sports.Domain"],
         ["PersonalHub.BuildingBlocks.Domain"] = [],
         ["PersonalHub.BuildingBlocks.Application"] = [],
         ["PersonalHub.BuildingBlocks.Infrastructure"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.BuildingBlocks.Domain"],
@@ -25,7 +25,11 @@ public sealed class ProjectReferenceBoundaryTests
         ["PersonalHub.Modules.RecurringPlans.Domain"] = ["PersonalHub.BuildingBlocks.Domain"],
         ["PersonalHub.Modules.RecurringPlans.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Modules.DailyTimeline.Contracts", "PersonalHub.Modules.RecurringPlans.Contracts", "PersonalHub.Modules.RecurringPlans.Domain"],
         ["PersonalHub.Modules.RecurringPlans.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.RecurringPlans.Application", "PersonalHub.Modules.RecurringPlans.Contracts"],
-        ["PersonalHub.Modules.RecurringPlans.Contracts"] = []
+        ["PersonalHub.Modules.RecurringPlans.Contracts"] = [],
+        ["PersonalHub.Modules.Sports.Domain"] = ["PersonalHub.BuildingBlocks.Domain"],
+        ["PersonalHub.Modules.Sports.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Modules.Sports.Contracts", "PersonalHub.Modules.Sports.Domain"],
+        ["PersonalHub.Modules.Sports.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.Sports.Application", "PersonalHub.Modules.Sports.Contracts"],
+        ["PersonalHub.Modules.Sports.Contracts"] = []
     };
 
     [Fact]

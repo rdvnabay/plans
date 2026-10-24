@@ -40,6 +40,9 @@
       },
       "personalhub.modules.recurringplans.contracts": {
         "type": "Project"
+      },
+      "personalhub.modules.sports.contracts": {
+        "type": "Project"
       }
     }
   }

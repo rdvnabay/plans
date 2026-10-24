@@ -37,7 +37,8 @@ builder.Services.AddControllers(options =>
     })
     .AddTurkishRequestBindingMessages()
     .AddBudgetModule(builder.Configuration)
-    .AddRecurringPlansModule();
+    .AddRecurringPlansModule()
+    .AddSportsModule();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

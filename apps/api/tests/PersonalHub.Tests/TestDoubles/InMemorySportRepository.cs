@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using PersonalHub.Application.Modules.Sports.Abstractions;
 using PersonalHub.Domain.Sports;
+using PersonalHub.Modules.Sports.Application.Abstractions;
 
 namespace PersonalHub.Tests.TestDoubles;
 

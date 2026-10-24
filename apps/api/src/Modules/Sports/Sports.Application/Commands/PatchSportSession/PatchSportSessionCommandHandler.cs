@@ -1,0 +1,32 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Sports.Application.Abstractions;
+using PersonalHub.Modules.Sports.Application.Commands.UpdateSportSession;
+using PersonalHub.Modules.Sports.Application.Contracts;
+using PersonalHub.Modules.Sports.Application.Mapping;
+using PersonalHub.Modules.Sports.Contracts;
+
+namespace PersonalHub.Modules.Sports.Application.Commands.PatchSportSession;
+
+internal sealed class PatchSportSessionCommandHandler(
+    ISportRepository sportRepository,
+    ISportsActivityApi activityApi,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
+{
+    public async Task<SportSessionDto> HandleAsync(PatchSportSessionCommand command, CancellationToken cancellationToken = default)
+    {
+        var session = await sportRepository.GetSessionByIdAsync(command.SessionId, command.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Sport session not found: {command.SessionId}");
+        session.UpdateDetails(
+            command.Branch ?? session.Branch,
+            command.DurationMinutes ?? session.DurationMinutes,
+            command.DistanceKmSpecified ? command.DistanceKm : session.DistanceKm,
+            command.CaloriesBurnedSpecified ? command.CaloriesBurned : session.CaloriesBurned,
+            command.NotesSpecified ? command.Notes : session.Notes,
+            command.SessionDate ?? session.SessionDate);
+        await activityApi.SyncSportSessionAsync(session.UserId, session.Id, session.Branch, session.DurationMinutes, session.Notes, session.SessionDate, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return SportSessionProjection.ToDto(session);
+    }
+}

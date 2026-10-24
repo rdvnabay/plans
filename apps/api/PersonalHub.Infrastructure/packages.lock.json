@@ -406,7 +406,8 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Domain": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )"
+          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.buildingblocks.application": {
@@ -424,7 +425,6 @@
       "personalhub.modules.recurringplans.application": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
@@ -436,6 +436,24 @@
         "type": "Project"
       },
       "personalhub.modules.recurringplans.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.sports.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Sports.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.sports.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.sports.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"

@@ -4,6 +4,9 @@
     <ProjectReference Include="..\PersonalHub.Application\PersonalHub.Application.csproj" />
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Domain\PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Application\PersonalHub.Modules.RecurringPlans.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\Sports\Sports.Domain\PersonalHub.Modules.Sports.Domain.csproj" />
+    <ProjectReference Include="..\src\Modules\Sports\Sports.Application\PersonalHub.Modules.Sports.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\Sports\Sports.Contracts\PersonalHub.Modules.Sports.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
