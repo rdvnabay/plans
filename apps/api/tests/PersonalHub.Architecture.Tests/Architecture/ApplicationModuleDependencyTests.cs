@@ -18,7 +18,7 @@ public sealed class ApplicationModuleDependencyTests
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["Activity"] = [],
-            ["Books"] = ["Activity"],
+            ["Books"] = [],
             ["DailyTimeline"] = [],
             ["Dashboard"] = ["Activity", "Exams"],
             ["Exams"] = ["Activity"],
@@ -34,7 +34,7 @@ public sealed class ApplicationModuleDependencyTests
             ["UserPreferences"] = []
         };
 
-    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly];
+    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly];
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
         .LoadAssemblies(ApplicationAssemblies)
         .Build();
@@ -44,8 +44,8 @@ public sealed class ApplicationModuleDependencyTests
     {
         var actualModules = ApplicationAssemblies.SelectMany(assembly => assembly.GetTypes())
             .Select(type => type.Namespace)
-            .Where(nameSpace => nameSpace is not null && (nameSpace.StartsWith("PersonalHub.Application.Modules.", StringComparison.Ordinal) || nameSpace.StartsWith("PersonalHub.Modules.RecurringPlans.Application.", StringComparison.Ordinal) || nameSpace.StartsWith("PersonalHub.Modules.Sports.Application.", StringComparison.Ordinal)))
-            .Select(nameSpace => nameSpace!.StartsWith("PersonalHub.Modules.RecurringPlans.Application.", StringComparison.Ordinal) ? "RecurringPlans" : nameSpace.StartsWith("PersonalHub.Modules.Sports.Application.", StringComparison.Ordinal) ? "Sports" : nameSpace.Split('.')[3])
+            .Where(nameSpace => nameSpace is not null && (nameSpace.StartsWith("PersonalHub.Application.Modules.", StringComparison.Ordinal) || nameSpace.StartsWith("PersonalHub.Modules.RecurringPlans.Application.", StringComparison.Ordinal) || nameSpace.StartsWith("PersonalHub.Modules.Sports.Application.", StringComparison.Ordinal) || nameSpace.StartsWith("PersonalHub.Modules.Books.Application.", StringComparison.Ordinal)))
+            .Select(nameSpace => nameSpace!.StartsWith("PersonalHub.Modules.RecurringPlans.Application.", StringComparison.Ordinal) ? "RecurringPlans" : nameSpace.StartsWith("PersonalHub.Modules.Sports.Application.", StringComparison.Ordinal) ? "Sports" : nameSpace.StartsWith("PersonalHub.Modules.Books.Application.", StringComparison.Ordinal) ? "Books" : nameSpace.Split('.')[3])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -82,7 +82,7 @@ public sealed class ApplicationModuleDependencyTests
     }
 
     private static string NamespacePattern(IEnumerable<string> modules) =>
-        string.Join("|", modules.Select(module => string.Equals(module, "RecurringPlans", StringComparison.Ordinal) || string.Equals(module, "Sports", StringComparison.Ordinal)
-            ? (string.Equals(module, "RecurringPlans", StringComparison.Ordinal) ? @"^PersonalHub\.Modules\.RecurringPlans\.Application(\..+)?$" : @"^PersonalHub\.Modules\.Sports\.Application(\..+)?$")
+        string.Join("|", modules.Select(module => string.Equals(module, "RecurringPlans", StringComparison.Ordinal) || string.Equals(module, "Sports", StringComparison.Ordinal) || string.Equals(module, "Books", StringComparison.Ordinal)
+            ? (string.Equals(module, "RecurringPlans", StringComparison.Ordinal) ? @"^PersonalHub\.Modules\.RecurringPlans\.Application(\..+)?$" : string.Equals(module, "Sports", StringComparison.Ordinal) ? @"^PersonalHub\.Modules\.Sports\.Application(\..+)?$" : @"^PersonalHub\.Modules\.Books\.Application(\..+)?$")
             : $@"^PersonalHub\.Application\.Modules\.{module}(\..+)?$"));
 }

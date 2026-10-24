@@ -417,7 +417,23 @@
         "type": "Project"
       },
       "personalhub.domain": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.books.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.books.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
       },
       "personalhub.modules.dailytimeline.contracts": {
         "type": "Project"
@@ -444,7 +460,6 @@
       "personalhub.modules.sports.application": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )"

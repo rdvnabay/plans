@@ -2,6 +2,11 @@
   <Project Path="src/Host/Api/PersonalHub.Api.csproj" />
   <Folder Name="/src/" />
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Books/" />
+  <Project Path="src/Modules/Books/Books.Domain/PersonalHub.Modules.Books.Domain.csproj" />
+  <Project Path="src/Modules/Books/Books.Application/PersonalHub.Modules.Books.Application.csproj" />
+  <Project Path="src/Modules/Books/Books.Api/PersonalHub.Modules.Books.Api.csproj" />
+  <Project Path="src/Modules/Books/Books.Contracts/PersonalHub.Modules.Books.Contracts.csproj" />
   <Folder Name="/src/Modules/DailyTimeline/" />
   <Folder Name="/src/Modules/DailyTimeline/DailyTimeline.Contracts/">
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />

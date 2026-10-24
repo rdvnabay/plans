@@ -32,8 +32,14 @@
       "personalhub.buildingblocks.application": {
         "type": "Project"
       },
-      "personalhub.domain": {
+      "personalhub.buildingblocks.domain": {
         "type": "Project"
+      },
+      "personalhub.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
       },
       "personalhub.modules.dailytimeline.contracts": {
         "type": "Project"

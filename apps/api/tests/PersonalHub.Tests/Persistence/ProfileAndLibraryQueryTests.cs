@@ -1,13 +1,14 @@
-using PersonalHub.Application.Modules.Books.Queries.GetLibrarySummary;
 using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Books;
 using PersonalHub.Infrastructure.Repositories.Language;
+using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
 
 namespace PersonalHub.Tests.Persistence;
 
@@ -109,7 +110,7 @@ public sealed class ProfileAndLibraryQueryTests
         }
 
         await using var context = database.CreateContext();
-        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlStudySessionRepository(context));
+        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlBooksActivityRepository(context, new SqlUserTimeZoneProvider(context)));
 
         var summary = await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
 
@@ -153,7 +154,7 @@ public sealed class ProfileAndLibraryQueryTests
         }
 
         await using var context = database.CreateContext();
-        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlStudySessionRepository(context));
+        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlBooksActivityRepository(context, new SqlUserTimeZoneProvider(context)));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
         return database.QueryCount;
