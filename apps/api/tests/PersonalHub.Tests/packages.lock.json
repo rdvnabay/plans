@@ -762,6 +762,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.13, )",
           "PersonalHub.Application": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Api": "[1.0.0, )",
@@ -801,7 +802,10 @@
         }
       },
       "personalhub.domain": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
       },
       "personalhub.infrastructure": {
         "type": "Project",
@@ -809,12 +813,35 @@
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
+        }
+      },
+      "personalhub.modules.books.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.books.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.books.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.budget.api": {
@@ -896,7 +923,6 @@
       "personalhub.modules.sports.application": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )"

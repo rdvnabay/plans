@@ -1,4 +1,5 @@
 using PersonalHub.Domain.Books;
+using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Exceptions;
 using PersonalHub.Domain.Tech;
@@ -14,7 +15,7 @@ public sealed class DomainRuleViolationTests
     {
         var book = new Book { UserId = "user-1", Title = "Dune", Author = "Herbert", TotalPages = 400, CurrentPage = 120, Status = BookStatus.Reading };
 
-        Assert.Throws<DomainRuleViolationException>(() => book.StartNewReadingCycle(Now));
+        Assert.Throws<BookDomainRuleViolationException>(() => book.StartNewReadingCycle(Now));
         Assert.Equal(1, book.ReadingCycleNumber);
     }
 

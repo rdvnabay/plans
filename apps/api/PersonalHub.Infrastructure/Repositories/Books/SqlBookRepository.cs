@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Books.Abstractions;
 using PersonalHub.Domain.Books;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.Repositories.Books;
 
-public class SqlBookRepository : IBookRepository
+internal class SqlBookRepository : IBookRepository
 {
     private readonly PersonalHubDbContext _context;
 

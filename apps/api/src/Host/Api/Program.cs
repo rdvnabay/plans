@@ -8,6 +8,7 @@ using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
+using PersonalHub.Modules.Books.Api;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 
@@ -38,7 +39,8 @@ builder.Services.AddControllers(options =>
     .AddTurkishRequestBindingMessages()
     .AddBudgetModule(builder.Configuration)
     .AddRecurringPlansModule()
-    .AddSportsModule();
+    .AddSportsModule()
+    .AddBooksModuleApi();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
