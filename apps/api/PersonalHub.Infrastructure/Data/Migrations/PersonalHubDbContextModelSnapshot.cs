@@ -369,7 +369,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("DailyTimelineDays", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.ExamSubject", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.ExamSubject", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(100)
@@ -392,7 +392,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("ExamSubjects");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.ExamTopic", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.ExamTopic", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(100)
@@ -422,7 +422,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("ExamTopics");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.MockExam", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.MockExam", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -479,7 +479,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.ToTable("MockExams", (string)null);
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.MockExamResult", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.MockExamResult", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1596,17 +1596,17 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.ExamTopic", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.ExamTopic", b =>
                 {
-                    b.HasOne("PersonalHub.Domain.Exams.ExamSubject", null)
+                    b.HasOne("PersonalHub.Modules.Exams.Domain.ExamSubject", null)
                         .WithMany("Topics")
                         .HasForeignKey("ExamSubjectId")
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.MockExamResult", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.MockExamResult", b =>
                 {
-                    b.HasOne("PersonalHub.Domain.Exams.MockExam", null)
+                    b.HasOne("PersonalHub.Modules.Exams.Domain.MockExam", null)
                         .WithMany("Results")
                         .HasForeignKey("MockExamId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1672,12 +1672,12 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.Navigation("Activities");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.ExamSubject", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.ExamSubject", b =>
                 {
                     b.Navigation("Topics");
                 });
 
-            modelBuilder.Entity("PersonalHub.Domain.Exams.MockExam", b =>
+            modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.MockExam", b =>
                 {
                     b.Navigation("Results");
                 });

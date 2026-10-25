@@ -1,7 +1,7 @@
 using PersonalHub.Application.Modules.Export.Contracts;
-using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Application.Modules.Export.Mapping;
 
@@ -18,7 +18,8 @@ internal static class ExportSessionProjection
 
     public static ExportSummaryDto CreateSummary(
         IEnumerable<StudySession> source,
-        IReadOnlyDictionary<string, ExamType> examTypes,
+        IReadOnlyDictionary<string, string> examTypes,
+        IExamStudyInsightsApi examStudyInsightsApi,
         string? moduleKey)
     {
         var sessions = source
@@ -30,8 +31,8 @@ internal static class ExportSessionProjection
                 var metadata = ModuleMetadata.TryGetValue(session.ModuleType, out var found)
                     ? found
                     : ("unknown", "Bilinmiyor");
-                ExamType? examType = examTypes.TryGetValue(session.SubjectId, out var type) ? type : null;
-                var net = ExamNetRule.ForSession(session, examType);
+                examTypes.TryGetValue(session.SubjectId, out var examTypeKey);
+                var net = examStudyInsightsApi.CalculateSessionNet(session.ModuleType == ModuleType.Exam, session.CorrectCount, session.IncorrectCount, examTypeKey);
 
                 return new ExportSessionDto(
                     session.Id.ToString(),

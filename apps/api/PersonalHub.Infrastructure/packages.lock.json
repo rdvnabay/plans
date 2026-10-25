@@ -406,6 +406,7 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Domain": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )"
         }
@@ -437,6 +438,23 @@
       },
       "personalhub.modules.dailytimeline.contracts": {
         "type": "Project"
+      },
+      "personalhub.modules.exams.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.exams.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.exams.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
       },
       "personalhub.modules.recurringplans.application": {
         "type": "Project",

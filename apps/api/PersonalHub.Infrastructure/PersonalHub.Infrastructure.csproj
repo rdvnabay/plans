@@ -2,6 +2,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PersonalHub.Application\PersonalHub.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\Exams\Exams.Domain\PersonalHub.Modules.Exams.Domain.csproj" />
+    <ProjectReference Include="..\src\Modules\Exams\Exams.Application\PersonalHub.Modules.Exams.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\Exams\Exams.Contracts\PersonalHub.Modules.Exams.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Domain\PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Application\PersonalHub.Modules.RecurringPlans.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Domain\PersonalHub.Modules.Sports.Domain.csproj" />

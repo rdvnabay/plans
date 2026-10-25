@@ -23,8 +23,8 @@ public sealed class GlobalExceptionHandler(
         {
             ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin."),
             MissingUserIdentityException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin."),
-            ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.", "Bu kaynağa erişim izniniz bulunmuyor."),
-            DuplicateEntityException => (StatusCodes.Status409Conflict, "Kayıt zaten var.", "Aynı kayıt daha önce eklenmiş."),
+            PersonalHub.Modules.Exams.Application.ExamAccessDeniedException or ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.", "Bu kaynağa erişim izniniz bulunmuyor."),
+            PersonalHub.Modules.Exams.Domain.DuplicateExamTopicException => (StatusCodes.Status409Conflict, "Kayıt zaten var.", "Aynı kayıt daha önce eklenmiş."),
             PersonalHub.BuildingBlocks.Domain.DomainRuleViolationException => (StatusCodes.Status400BadRequest, "İşleme izin verilmiyor.", "Kaydın mevcut durumu bu işleme izin vermiyor."),
             ConflictException or DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt başka bir yerde değişti.", "Güncel hali alıp tekrar deneyin."),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", "İstenen kaynak bulunamadı."),

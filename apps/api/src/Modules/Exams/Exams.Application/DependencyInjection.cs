@@ -1,0 +1,54 @@
+using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.Exams.Application.Commands.AddSubject;
+using PersonalHub.Modules.Exams.Application.Commands.AddTopic;
+using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
+using PersonalHub.Modules.Exams.Application.Commands.DeleteSubject;
+using PersonalHub.Modules.Exams.Application.Commands.DeleteTopic;
+using PersonalHub.Modules.Exams.Application.Commands.UpdateSubject;
+using PersonalHub.Modules.Exams.Application.Commands.UpdateTopic;
+using PersonalHub.Modules.Exams.Application.Queries.GetAnalytics;
+using PersonalHub.Modules.Exams.Application.Queries.GetCurriculum;
+using PersonalHub.Modules.Exams.Application.Queries.GetMockExams;
+using PersonalHub.Modules.Exams.Application.Queries.GetSummary;
+using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.Exams.Domain;
+
+namespace PersonalHub.Modules.Exams.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddExamsApplication(this IServiceCollection services)
+    {
+        services.AddScoped<GetExamCurriculumQueryHandler>();
+        services.AddScoped<GetMockExamsQueryHandler>();
+        services.AddScoped<GetExamSummaryQueryHandler>();
+        services.AddScoped<GetExamAnalyticsQueryHandler>();
+        services.AddScoped<CreateMockExamCommandHandler>();
+        services.AddScoped<AddExamSubjectCommandHandler>();
+        services.AddScoped<UpdateExamSubjectCommandHandler>();
+        services.AddScoped<DeleteExamSubjectCommandHandler>();
+        services.AddScoped<AddExamTopicCommandHandler>();
+        services.AddScoped<UpdateExamTopicCommandHandler>();
+        services.AddScoped<DeleteExamTopicCommandHandler>();
+        services.AddScoped<IExamStudyInsightsApi, ExamStudyInsightsApi>();
+        return services;
+    }
+}
+
+internal sealed class ExamStudyInsightsApi(IExamRepository repository) : IExamStudyInsightsApi
+{
+    public async Task<IReadOnlyDictionary<string, string>> GetExamTypeKeysAsync(IReadOnlyCollection<string> topicIds, string userId, CancellationToken cancellationToken = default)
+    {
+        var types = await repository.GetExamTypesAsync(topicIds, userId, cancellationToken);
+        return types.ToDictionary(pair => pair.Key, pair => pair.Value.ToString().ToLowerInvariant(), StringComparer.Ordinal);
+    }
+
+    public double? CalculateSessionNet(bool isExam, int? correct, int? incorrect, string? examTypeKey)
+    {
+        if (!isExam || (!correct.HasValue && !incorrect.HasValue)) return null;
+        var examType = Enum.TryParse<PersonalHub.Modules.Exams.Domain.ExamType>(examTypeKey, true, out var parsed) ? parsed : (PersonalHub.Modules.Exams.Domain.ExamType?)null;
+        return ExamNetRule.Calculate(examType, correct ?? 0, incorrect ?? 0);
+    }
+}

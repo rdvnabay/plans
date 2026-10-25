@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
@@ -13,6 +12,8 @@ using PersonalHub.Domain.Sports;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Infrastructure.Data;

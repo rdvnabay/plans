@@ -44,6 +44,9 @@
       "personalhub.modules.dailytimeline.contracts": {
         "type": "Project"
       },
+      "personalhub.modules.exams.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.recurringplans.contracts": {
         "type": "Project"
       },

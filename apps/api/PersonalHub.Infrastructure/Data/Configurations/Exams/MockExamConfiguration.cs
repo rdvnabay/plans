@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using PersonalHub.Domain.Exams;
+using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Infrastructure.Data.Configurations.Exams;
 

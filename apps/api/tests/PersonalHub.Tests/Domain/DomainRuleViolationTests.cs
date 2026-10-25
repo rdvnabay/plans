@@ -1,8 +1,8 @@
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.Exceptions;
 using PersonalHub.Domain.Tech;
+using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Tests.Domain;
 

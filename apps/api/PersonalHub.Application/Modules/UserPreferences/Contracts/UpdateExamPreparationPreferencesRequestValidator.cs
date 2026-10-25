@@ -1,5 +1,5 @@
 using FluentValidation;
-using PersonalHub.Domain.Exams;
+using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Application.Modules.UserPreferences.Contracts;
 

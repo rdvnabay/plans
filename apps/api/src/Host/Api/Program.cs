@@ -11,6 +11,7 @@ using PersonalHub.Infrastructure;
 using PersonalHub.Modules.Books.Api;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
+using PersonalHub.Modules.Exams.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
@@ -40,7 +41,8 @@ builder.Services.AddControllers(options =>
     .AddBudgetModule(builder.Configuration)
     .AddRecurringPlansModule()
     .AddSportsModule()
-    .AddBooksModuleApi();
+    .AddBooksModuleApi()
+    .AddExamsModuleApi();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
