@@ -5,11 +5,19 @@ using PersonalHub.Modules.Books.Application.Contracts;
 
 namespace PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 
-internal sealed class AddBookNoteCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
+public sealed class AddBookNoteCommandHandler
 {
+    private readonly IBookRepository _bookRepository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    internal AddBookNoteCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
+    {
+        _bookRepository = bookRepository;
+        _unitOfWork = unitOfWork;
+    }
     public async Task<BookNoteDto> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
         if (string.IsNullOrWhiteSpace(command.Content))
             throw new ArgumentException("Note content cannot be empty.", nameof(command));
@@ -22,8 +30,8 @@ internal sealed class AddBookNoteCommandHandler(IBookRepository bookRepository, 
             Content = command.Content.Trim(),
             PageNumber = command.PageNumber
         };
-        bookRepository.AddNote(note);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        _bookRepository.AddNote(note);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
     }
 }

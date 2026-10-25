@@ -8,27 +8,35 @@ namespace PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 /// Kitabın bir günlük okuma kaydını siler. Kayıt kitabın güncel okuma turundaysa kalınan sayfa, kalan en son
 /// kayda (hiç kalmadıysa silinen kaydın başladığı sayfaya) geri çekilir.
 /// </summary>
-internal sealed class DeleteReadingSessionCommandHandler(
-    IBookRepository bookRepository,
-    IBooksActivityRepository activityRepository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+public sealed class DeleteReadingSessionCommandHandler
 {
+    private readonly IBookRepository _bookRepository;
+    private readonly IBooksActivityRepository _activityRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal DeleteReadingSessionCommandHandler(IBookRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    {
+        _bookRepository = bookRepository;
+        _activityRepository = activityRepository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
     public async Task HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
-        var session = await activityRepository.GetReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken)
+        var session = await _activityRepository.GetReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken)
             ?? throw new KeyNotFoundException($"Reading session not found: {command.SessionId}");
 
-        await activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
+        await _activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
         if ((session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
         {
-            var readings = await activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken);
+            var readings = await _activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken);
             var latest = readings.LastOrDefault(reading => reading.Id != session.Id);
-            book.RollBackProgress(latest?.EndPage ?? session.StartPage ?? 0, timeProvider.GetUtcNow().UtcDateTime);
+            book.RollBackProgress(latest?.EndPage ?? session.StartPage ?? 0, _timeProvider.GetUtcNow().UtcDateTime);
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

@@ -4,10 +4,16 @@ using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
-internal sealed class CreateBookCommandHandler(
-    IBookRepository bookRepository,
-    IUnitOfWork unitOfWork)
+public sealed class CreateBookCommandHandler
 {
+    private readonly IBookRepository _bookRepository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    internal CreateBookCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
+    {
+        _bookRepository = bookRepository;
+        _unitOfWork = unitOfWork;
+    }
     public async Task<Guid> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
     {
         var book = new Book
@@ -20,8 +26,8 @@ internal sealed class CreateBookCommandHandler(
             TotalPages = command.TotalPages,
             Status = command.Status
         };
-        bookRepository.Add(book);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        _bookRepository.Add(book);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return book.Id;
     }
 }
