@@ -5,18 +5,26 @@ using PersonalHub.Modules.Books.Application.Time;
 
 namespace PersonalHub.Modules.Books.Application.Commands.RecordReadingSession;
 
-internal sealed class RecordReadingSessionCommandHandler(
-    IBookRepository bookRepository,
-    IBooksActivityRepository activityRepository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+public sealed class RecordReadingSessionCommandHandler
 {
+    private readonly IBookRepository _bookRepository;
+    private readonly IBooksActivityRepository _activityRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal RecordReadingSessionCommandHandler(IBookRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    {
+        _bookRepository = bookRepository;
+        _activityRepository = activityRepository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
     public async Task<Guid> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
 
-        var readingSessions = (await activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken)).ToList();
+        var readingSessions = (await _activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken)).ToList();
         await RecordDailyReadingAsync(command, book, readingSessions, cancellationToken);
 
         var latestPage = readingSessions
@@ -26,7 +34,7 @@ internal sealed class RecordReadingSessionCommandHandler(
 
         if (!string.IsNullOrWhiteSpace(command.Notes))
         {
-            bookRepository.AddNote(new BookNote
+            _bookRepository.AddNote(new BookNote
             {
                 BookId = book.Id,
                 Content = command.Notes.Trim(),
@@ -34,7 +42,7 @@ internal sealed class RecordReadingSessionCommandHandler(
             });
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return book.Id;
     }
 
@@ -46,9 +54,9 @@ internal sealed class RecordReadingSessionCommandHandler(
     {
         var startPage = command.StartPage ?? book.CurrentPage;
         var endPage = command.EndPage ?? command.NewCurrentPage;
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var sessionDate = command.SessionDate?.UtcDateTime ?? now;
-        var timeZoneId = await activityRepository.GetTimeZoneIdAsync(command.UserId, cancellationToken);
+        var timeZoneId = await _activityRepository.GetTimeZoneIdAsync(command.UserId, cancellationToken);
         var sessionDay = BooksTime.LocalDate(sessionDate, timeZoneId);
         var dailyRecord = readingSessions.FirstOrDefault(session => BooksTime.LocalDate(session.CreatedAt, timeZoneId) == sessionDay);
         if (dailyRecord is null)
@@ -56,7 +64,7 @@ internal sealed class RecordReadingSessionCommandHandler(
             dailyRecord = new BooksActivitySession(
                 Guid.NewGuid(), command.UserId, book.Id.ToString(), book.Title, 0,
                 startPage, endPage, book.ReadingCycleNumber, command.Notes, command.PlanBlockId, sessionDate);
-            activityRepository.AddReadingSession(dailyRecord);
+            _activityRepository.AddReadingSession(dailyRecord);
             readingSessions.Add(dailyRecord);
             return;
         }
@@ -71,7 +79,7 @@ internal sealed class RecordReadingSessionCommandHandler(
         };
         var index = readingSessions.FindIndex(session => session.Id == dailyRecord.Id);
         readingSessions[index] = updatedRecord;
-        await activityRepository.UpdateReadingSessionAsync(
+        await _activityRepository.UpdateReadingSessionAsync(
             updatedRecord, cumulativeStartPage, endPage, command.Notes, now, command.PlanBlockId, cancellationToken);
     }
 }

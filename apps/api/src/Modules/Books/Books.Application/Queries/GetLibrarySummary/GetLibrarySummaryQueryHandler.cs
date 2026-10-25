@@ -5,13 +5,21 @@ using PersonalHub.Modules.Books.Application.Mapping;
 
 namespace PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
 
-internal sealed class GetLibrarySummaryQueryHandler(IBookRepository bookRepository, IBooksActivityRepository activityRepository)
+public sealed class GetLibrarySummaryQueryHandler
 {
+    private readonly IBookRepository _bookRepository;
+    private readonly IBooksActivityRepository _activityRepository;
+
+    internal GetLibrarySummaryQueryHandler(IBookRepository bookRepository, IBooksActivityRepository activityRepository)
+    {
+        _bookRepository = bookRepository;
+        _activityRepository = activityRepository;
+    }
     public async Task<LibrarySummaryDto> HandleAsync(GetLibrarySummaryQuery query, CancellationToken cancellationToken = default)
     {
-        var books = (await bookRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
-        var sessions = await activityRepository.GetLibrarySessionsAsync(query.UserId, cancellationToken);
-        var notesByBook = await bookRepository.GetNotesByBookIdsAsync(books.Select(book => book.Id).ToList(), cancellationToken);
+        var books = (await _bookRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
+        var sessions = await _activityRepository.GetLibrarySessionsAsync(query.UserId, cancellationToken);
+        var notesByBook = await _bookRepository.GetNotesByBookIdsAsync(books.Select(book => book.Id).ToList(), cancellationToken);
         var details = books.Select(book => BookDetailProjection.Create(book, sessions, notesByBook[book.Id])).ToList();
         var activeBookIds = books.Select(book => book.Id.ToString()).ToHashSet(StringComparer.Ordinal);
         var deletedBookSessions = sessions
