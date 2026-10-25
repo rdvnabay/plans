@@ -10,7 +10,7 @@ using PersonalHub.Modules.RecurringPlans.Domain;
 namespace PersonalHub.Modules.RecurringPlans.Application.Commands.CreateRecurringPlan;
 
 /// <summary>Creates a rule, optionally turning an existing single plan on the start day into it.</summary>
-internal sealed class CreateRecurringPlanCommandHandler
+public sealed class CreateRecurringPlanCommandHandler
 {
     private readonly IRecurringPlanRepository _recurringPlans;
     private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;

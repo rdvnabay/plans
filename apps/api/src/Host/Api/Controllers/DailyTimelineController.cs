@@ -10,15 +10,13 @@ namespace PersonalHub.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/daily-timeline")]
-public sealed class DailyTimelineController(
-    GetDailyTimelineDayQueryHandler getDay,
-    SaveDailyTimelineDayCommandHandler saveDay,
-    DailyTimelineActivityCommandHandler activities) : ControllerBase
+public sealed class DailyTimelineController : ControllerBase
 {
     /// <summary>Günün planı; o gün geçerli tekrarlayan planlar <c>isRecurringInstance</c> ile birlikte gelir.</summary>
     [HttpGet("{date}")]
     public async Task<IActionResult> Get(
         DateOnly date,
+        [FromServices] GetDailyTimelineDayQueryHandler getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
@@ -30,6 +28,7 @@ public sealed class DailyTimelineController(
     public async Task<IActionResult> Save(
         DateOnly date,
         [FromBody] SaveDailyTimelineDayRequest request,
+        [FromServices] SaveDailyTimelineDayCommandHandler saveDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
@@ -42,6 +41,7 @@ public sealed class DailyTimelineController(
     public async Task<IActionResult> AddActivity(
         DateOnly date,
         [FromBody] SaveDailyTimelineActivityRequest request,
+        [FromServices] DailyTimelineActivityCommandHandler activities,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
@@ -55,6 +55,7 @@ public sealed class DailyTimelineController(
         DateOnly date,
         Guid activityId,
         [FromBody] SaveDailyTimelineActivityRequest request,
+        [FromServices] DailyTimelineActivityCommandHandler activities,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
@@ -67,6 +68,7 @@ public sealed class DailyTimelineController(
     public async Task<IActionResult> DeleteActivity(
         DateOnly date,
         Guid activityId,
+        [FromServices] DailyTimelineActivityCommandHandler activities,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

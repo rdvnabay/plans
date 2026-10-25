@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Sports.Api.Contracts;
 using PersonalHub.Modules.Sports.Application.Commands.DeleteSportSession;
@@ -23,10 +22,10 @@ public sealed class SportsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetSummary(
 
+        [FromServices] GetSportsSummaryQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<GetSportsSummaryQueryHandler>();
         var result = await handler.HandleAsync(new GetSportsSummaryQuery(currentUser.Id), cancellationToken);
         return Ok(new { data = result });
     }
@@ -34,10 +33,10 @@ public sealed class SportsController : ControllerBase
     [HttpGet("preferences")]
     public async Task<IActionResult> GetPreferences(
 
+        [FromServices] GetSportsPreferencesQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<GetSportsPreferencesQueryHandler>();
         var result = await handler.HandleAsync(new GetSportsPreferencesQuery(currentUser.Id), cancellationToken);
         return result is null ? Unauthorized() : Ok(new { data = result });
     }
@@ -46,6 +45,7 @@ public sealed class SportsController : ControllerBase
     public async Task<IActionResult> UpdatePreferences(
         [FromBody] UpdateSportsPreferencesRequest? request,
 
+        [FromServices] UpdateSportsPreferencesCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
@@ -69,7 +69,6 @@ public sealed class SportsController : ControllerBase
             };
         }
 
-        var handler = HttpContext.RequestServices.GetRequiredService<UpdateSportsPreferencesCommandHandler>();
         var result = await handler.HandleAsync(new UpdateSportsPreferencesCommand(currentUser.Id, request.WeeklyMinutesGoal, request.Plans.Select(plan => new SportsPlanPreference(plan.Id, plan.Branch, plan.Weekdays, plan.Minutes)).ToArray()), cancellationToken);
         return result is null ? Unauthorized() : Ok(new { data = result });
     }
@@ -78,10 +77,10 @@ public sealed class SportsController : ControllerBase
     public async Task<IActionResult> RecordSession(
         [FromBody] CreateSportSessionRequest request,
 
+        [FromServices] RecordSportSessionCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<RecordSportSessionCommandHandler>();
         var created = await handler.HandleAsync(new RecordSportSessionCommand(currentUser.Id, request.Branch, request.DurationMinutes, request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate, request.PlanBlockId), cancellationToken);
         return CreatedAtAction(nameof(GetSummary), value: new { data = created });
     }
@@ -91,10 +90,10 @@ public sealed class SportsController : ControllerBase
         Guid id,
         [FromBody] UpdateSportSessionRequest request,
 
+        [FromServices] UpdateSportSessionCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<UpdateSportSessionCommandHandler>();
         var updated = await handler.HandleAsync(new UpdateSportSessionCommand(currentUser.Id, id, request.Branch, request.DurationMinutes, request.DistanceKm, request.CaloriesBurned, request.Notes, request.SessionDate), cancellationToken);
         return Ok(new { data = updated });
     }
@@ -104,10 +103,10 @@ public sealed class SportsController : ControllerBase
         Guid id,
         [FromBody] PatchSportSessionRequest request,
 
+        [FromServices] PatchSportSessionCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<PatchSportSessionCommandHandler>();
         var updated = await handler.HandleAsync(new PatchSportSessionCommand(currentUser.Id, id, request.Branch, request.BranchSpecified, request.DurationMinutes, request.DurationMinutesSpecified, request.DistanceKm, request.DistanceKmSpecified, request.CaloriesBurned, request.CaloriesBurnedSpecified, request.Notes, request.NotesSpecified, request.SessionDate, request.SessionDateSpecified), cancellationToken);
         return Ok(new { data = updated });
     }
@@ -115,11 +114,11 @@ public sealed class SportsController : ControllerBase
     [HttpGet("analytics")]
     public async Task<IActionResult> GetAnalytics(
 
+        [FromServices] GetSportsAnalyticsQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
         [FromQuery] AnalyticsTimeframe timeframe = AnalyticsTimeframe.Daily,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<GetSportsAnalyticsQueryHandler>();
         var result = await handler.HandleAsync(new GetSportsAnalyticsQuery(currentUser.Id, timeframe), cancellationToken);
         return Ok(new { data = result });
     }
@@ -127,12 +126,12 @@ public sealed class SportsController : ControllerBase
     [HttpGet("calendar")]
     public async Task<IActionResult> GetCalendar(
 
+        [FromServices] GetSportsCalendarQueryHandler handler,
         [FromServices] ICurrentUser currentUser,
         [FromQuery] int? year,
         [FromQuery] int? month,
         CancellationToken cancellationToken = default)
     {
-        var handler = HttpContext.RequestServices.GetRequiredService<GetSportsCalendarQueryHandler>();
         var result = await handler.HandleAsync(new GetSportsCalendarQuery(currentUser.Id, year, month), cancellationToken);
         return Ok(new { data = result });
     }
@@ -141,10 +140,11 @@ public sealed class SportsController : ControllerBase
     public async Task<IActionResult> DeleteSession(
         Guid id,
 
+        [FromServices] DeleteSportSessionCommandHandler handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        await HttpContext.RequestServices.GetRequiredService<DeleteSportSessionCommandHandler>().HandleAsync(new DeleteSportSessionCommand(currentUser.Id, id), cancellationToken);
+        await handler.HandleAsync(new DeleteSportSessionCommand(currentUser.Id, id), cancellationToken);
         return NoContent();
     }
 }

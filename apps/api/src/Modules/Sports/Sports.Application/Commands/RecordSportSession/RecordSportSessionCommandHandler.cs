@@ -8,30 +8,42 @@ using PersonalHub.Modules.Sports.Contracts;
 namespace PersonalHub.Modules.Sports.Application.Commands.RecordSportSession;
 
 /// <summary>Spor seansını, günlükteki yansımasını ve mesafe rekorunu tek kayıtta yazar.</summary>
-internal sealed class RecordSportSessionCommandHandler(ISportRepository sportRepository, ISportsActivityApi activityApi, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+public sealed class RecordSportSessionCommandHandler
 {
+    private readonly ISportRepository _sportRepository;
+    private readonly ISportsActivityApi _activityApi;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal RecordSportSessionCommandHandler(ISportRepository sportRepository, ISportsActivityApi activityApi, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    {
+        _sportRepository = sportRepository;
+        _activityApi = activityApi;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
     public async Task<SportSessionDto> HandleAsync(RecordSportSessionCommand command, CancellationToken cancellationToken = default)
     {
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var session = SportSession.Record(command.UserId, command.Branch, command.DurationMinutes,
             command.DistanceKm, command.CaloriesBurned, command.Notes, command.SessionDate ?? now, command.PlanBlockId);
-        sportRepository.AddSession(session);
+        _sportRepository.AddSession(session);
 
         // Günlükteki zaman antrenman tarihidir; geçmiş güne girilen antrenman o güne sayılır.
-        activityApi.AddSportSession(command.UserId, session.Id, session.Branch, session.DurationMinutes, session.Notes, session.SessionDate, now);
+        _activityApi.AddSportSession(command.UserId, session.Id, session.Branch, session.DurationMinutes, session.Notes, session.SessionDate, now);
 
         if (session.DistanceKm is { } distanceKm)
             await TrackDistanceRecordAsync(session, distanceKm, now, cancellationToken);
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return SportSessionProjection.ToDto(session);
     }
 
     private async Task TrackDistanceRecordAsync(SportSession session, double distanceKm, DateTime now, CancellationToken cancellationToken)
     {
-        var record = await sportRepository.GetDistanceRecordAsync(session.UserId, session.Branch, cancellationToken);
+        var record = await _sportRepository.GetDistanceRecordAsync(session.UserId, session.Branch, cancellationToken);
         if (record == null)
-            sportRepository.AddRecord(PersonalRecord.ForDistance(session.UserId, session.Branch, distanceKm, now));
+            _sportRepository.AddRecord(PersonalRecord.ForDistance(session.UserId, session.Branch, distanceKm, now));
         else
             record.KeepBest(distanceKm, now);
     }

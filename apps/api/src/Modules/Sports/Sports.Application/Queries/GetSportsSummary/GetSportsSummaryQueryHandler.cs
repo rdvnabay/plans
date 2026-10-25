@@ -8,15 +8,25 @@ using PersonalHub.Modules.Sports.Contracts;
 
 namespace PersonalHub.Modules.Sports.Application.Queries.GetSportsSummary;
 
-internal sealed class GetSportsSummaryQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
+public sealed class GetSportsSummaryQueryHandler
 {
+    private readonly ISportRepository _sportRepository;
+    private readonly TimeProvider _timeProvider;
+    private readonly ISportsTimeZoneApi _timeZoneProvider;
+
+    internal GetSportsSummaryQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
+    {
+        _sportRepository = sportRepository;
+        _timeProvider = timeProvider;
+        _timeZoneProvider = timeZoneProvider;
+    }
     public async Task<SportsSummaryDto> HandleAsync(GetSportsSummaryQuery query, CancellationToken cancellationToken = default)
     {
-        var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
-        var records = await sportRepository.GetRecordsAsync(query.UserId, cancellationToken);
+        var sessions = (await _sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
+        var records = await _sportRepository.GetRecordsAsync(query.UserId, cancellationToken);
         var totalMinutes = sessions.Sum(session => session.DurationMinutes);
-        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
-        var today = SportsTime.LocalNow(timeProvider, timeZoneId).Date;
+        var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
+        var today = SportsTime.LocalNow(_timeProvider, timeZoneId).Date;
         var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
         var weekMinutes = sessions.Where(session => SportsTime.LocalDate(session.SessionDate, timeZoneId) >= weekStart).Sum(session => session.DurationMinutes);
 

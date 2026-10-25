@@ -1,3 +1,3 @@
 namespace PersonalHub.Modules.Sports.Application.Queries.GetSportsPreferences;
 
-internal sealed record GetSportsPreferencesQuery(string UserId);
+public sealed record GetSportsPreferencesQuery(string UserId);
