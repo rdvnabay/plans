@@ -48,7 +48,9 @@ public sealed class BooksController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var handler = HttpContext.RequestServices.GetRequiredService<CreateBookCommandHandler>();
-        var created = await handler.HandleAsync(new CreateBookCommand(currentUser.Id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.Status), cancellationToken);
+        var bookId = await handler.HandleAsync(new CreateBookCommand(currentUser.Id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.Status), cancellationToken);
+        var created = await HttpContext.RequestServices.GetRequiredService<GetBookByIdQueryHandler>()
+            .HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, new { data = created });
     }
 
@@ -61,7 +63,9 @@ public sealed class BooksController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var handler = HttpContext.RequestServices.GetRequiredService<RecordReadingSessionCommandHandler>();
-        var updated = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request.StartPage, request.EndPage, request.NewCurrentPage, request.Notes, request.SessionDate, request.PlanBlockId), cancellationToken);
+        var bookId = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request.StartPage, request.EndPage, request.NewCurrentPage, request.Notes, request.SessionDate, request.PlanBlockId), cancellationToken);
+        var updated = await HttpContext.RequestServices.GetRequiredService<GetBookByIdQueryHandler>()
+            .HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id }, new { data = updated });
     }
 
@@ -86,8 +90,10 @@ public sealed class BooksController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var handler = HttpContext.RequestServices.GetRequiredService<StartNewReadingCycleCommandHandler>();
-        var updated = await handler.HandleAsync(
+        var bookId = await handler.HandleAsync(
             new StartNewReadingCycleCommand(currentUser.Id, id), cancellationToken);
+        var updated = await HttpContext.RequestServices.GetRequiredService<GetBookByIdQueryHandler>()
+            .HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id }, new { data = updated });
     }
 
@@ -100,7 +106,9 @@ public sealed class BooksController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var handler = HttpContext.RequestServices.GetRequiredService<UpdateBookCommandHandler>();
-        var updated = await handler.HandleAsync(new UpdateBookCommand(currentUser.Id, id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.CurrentPage, request.Status), cancellationToken);
+        var bookId = await handler.HandleAsync(new UpdateBookCommand(currentUser.Id, id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.CurrentPage, request.Status), cancellationToken);
+        var updated = await HttpContext.RequestServices.GetRequiredService<GetBookByIdQueryHandler>()
+            .HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
         return Ok(new { data = updated });
     }
 
