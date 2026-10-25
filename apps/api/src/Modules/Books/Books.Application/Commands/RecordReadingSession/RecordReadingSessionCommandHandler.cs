@@ -1,8 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
-using PersonalHub.Modules.Books.Application.Contracts;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 using PersonalHub.Modules.Books.Application.Time;
 
 namespace PersonalHub.Modules.Books.Application.Commands.RecordReadingSession;
@@ -11,10 +9,9 @@ internal sealed class RecordReadingSessionCommandHandler(
     IBookRepository bookRepository,
     IBooksActivityRepository activityRepository,
     IUnitOfWork unitOfWork,
-    GetBookByIdQueryHandler getBookByIdHandler,
     TimeProvider timeProvider)
 {
-    public async Task<BookDetailDto> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
+    public async Task<Guid> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
         var book = await bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
@@ -38,7 +35,7 @@ internal sealed class RecordReadingSessionCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(command.UserId, book.Id), cancellationToken);
+        return book.Id;
     }
 
     private async Task RecordDailyReadingAsync(

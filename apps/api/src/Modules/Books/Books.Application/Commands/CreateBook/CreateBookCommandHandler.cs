@@ -1,17 +1,14 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
-using PersonalHub.Modules.Books.Application.Contracts;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
 internal sealed class CreateBookCommandHandler(
     IBookRepository bookRepository,
-    IUnitOfWork unitOfWork,
-    GetBookByIdQueryHandler getBookByIdHandler)
+    IUnitOfWork unitOfWork)
 {
-    public async Task<BookDetailDto> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
+    public async Task<Guid> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
     {
         var book = new Book
         {
@@ -25,6 +22,6 @@ internal sealed class CreateBookCommandHandler(
         };
         bookRepository.Add(book);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(command.UserId, book.Id), cancellationToken);
+        return book.Id;
     }
 }

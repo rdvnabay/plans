@@ -1,17 +1,14 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Books.Application.Abstractions;
-using PersonalHub.Modules.Books.Application.Contracts;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
 
 internal sealed class StartNewReadingCycleCommandHandler(
     IBookRepository bookRepository,
     IUnitOfWork unitOfWork,
-    GetBookByIdQueryHandler getBookByIdHandler,
     TimeProvider timeProvider)
 {
-    public async Task<BookDetailDto> HandleAsync(
+    public async Task<Guid> HandleAsync(
         StartNewReadingCycleCommand command,
         CancellationToken cancellationToken = default)
     {
@@ -21,8 +18,6 @@ internal sealed class StartNewReadingCycleCommandHandler(
         book.StartNewReadingCycle(timeProvider.GetUtcNow().UtcDateTime);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return await getBookByIdHandler.HandleAsync(
-            new GetBookByIdQuery(command.UserId, command.BookId),
-            cancellationToken);
+        return book.Id;
     }
 }
