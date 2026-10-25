@@ -6,15 +6,25 @@ using PersonalHub.Modules.Budget.Domain.Budget;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
-internal sealed class UpdateBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork, TimeProvider timeProvider)
+public sealed class UpdateBudgetEntryCommandHandler
 {
+    private readonly IBudgetRepository _repository;
+    private readonly IBudgetUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal UpdateBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork, TimeProvider timeProvider)
+    {
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
     public async Task<BudgetEntryDto> HandleAsync(UpdateBudgetEntryCommand command, CancellationToken cancellationToken = default)
     {
-        var entry = await repository.GetOwnedAsync(command.EntryId, command.UserId, cancellationToken).ConfigureAwait(false)
+        var entry = await _repository.GetOwnedAsync(command.EntryId, command.UserId, cancellationToken).ConfigureAwait(false)
             ?? throw new KeyNotFoundException("Budget entry was not found.");
         entry.UpdateDetails(command.Scope, command.Type, command.Amount, command.Category, command.Description,
-            command.EntryDate, command.MemberName, timeProvider.GetUtcNow().UtcDateTime);
-        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            command.EntryDate, command.MemberName, _timeProvider.GetUtcNow().UtcDateTime);
+        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return BudgetEntryMapper.ToDto(entry);
     }
 }

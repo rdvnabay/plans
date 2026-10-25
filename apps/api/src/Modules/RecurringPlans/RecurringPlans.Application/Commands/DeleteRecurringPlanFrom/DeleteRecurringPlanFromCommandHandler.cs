@@ -8,7 +8,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Mapping;
 namespace PersonalHub.Modules.RecurringPlans.Application.Commands.DeleteRecurringPlanFrom;
 
 /// <summary>Ends a rule from a day on; earlier days and a completed instance on that day are kept.</summary>
-internal sealed class DeleteRecurringPlanFromCommandHandler
+public sealed class DeleteRecurringPlanFromCommandHandler
 {
     private readonly IRecurringPlanRepository _recurringPlans;
     private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;

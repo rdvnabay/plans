@@ -13,7 +13,7 @@ namespace PersonalHub.Modules.RecurringPlans.Application.Commands.UpdateRecurrin
 /// Changes a rule from a day on; earlier days keep the old rule. A rule that started earlier ends the day before
 /// and a new rule starts on the change day. No weekdays means the repeat ends there.
 /// </summary>
-internal sealed class UpdateRecurringPlanFromCommandHandler
+public sealed class UpdateRecurringPlanFromCommandHandler
 {
     private readonly IRecurringPlanRepository _recurringPlans;
     private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;

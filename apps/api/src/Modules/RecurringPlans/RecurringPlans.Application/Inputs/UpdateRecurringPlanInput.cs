@@ -2,7 +2,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Contracts;
 
 namespace PersonalHub.Modules.RecurringPlans.Application.Inputs;
 
-internal sealed record UpdateRecurringPlanInput(
+public sealed record UpdateRecurringPlanInput(
     string Title, string Type, IReadOnlyList<int> Weekdays, string? Start = null, string? End = null,
     string? Note = null, Guid? LinkedBookId = null, string? LinkedBookTitle = null,
     string? SourceRecordId = null, string? SourceModuleKey = null, string? SourceLabel = null,

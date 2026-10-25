@@ -6,15 +6,25 @@ using PersonalHub.Modules.Budget.Domain.Budget;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.CreateEntry;
 
-internal sealed class CreateBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork, TimeProvider timeProvider)
+public sealed class CreateBudgetEntryCommandHandler
 {
+    private readonly IBudgetRepository _repository;
+    private readonly IBudgetUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal CreateBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork, TimeProvider timeProvider)
+    {
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
     public async Task<BudgetEntryDto> HandleAsync(CreateBudgetEntryCommand command, CancellationToken cancellationToken = default)
     {
         var entry = BudgetEntry.Create(command.UserId, command.Scope, command.Type, command.Amount,
             command.Category, command.Description, command.EntryDate, command.MemberName,
-            timeProvider.GetUtcNow().UtcDateTime);
-        repository.Add(entry);
-        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            _timeProvider.GetUtcNow().UtcDateTime);
+        _repository.Add(entry);
+        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return BudgetEntryMapper.ToDto(entry);
     }
 }

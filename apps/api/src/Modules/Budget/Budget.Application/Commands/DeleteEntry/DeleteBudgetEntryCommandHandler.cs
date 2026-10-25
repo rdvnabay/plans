@@ -3,13 +3,21 @@ using PersonalHub.Modules.Budget.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.DeleteEntry;
 
-internal sealed class DeleteBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork)
+public sealed class DeleteBudgetEntryCommandHandler
 {
+    private readonly IBudgetRepository _repository;
+    private readonly IBudgetUnitOfWork _unitOfWork;
+
+    internal DeleteBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork)
+    {
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+    }
     public async Task HandleAsync(DeleteBudgetEntryCommand command, CancellationToken cancellationToken = default)
     {
-        var entry = await repository.GetOwnedAsync(command.EntryId, command.UserId, cancellationToken).ConfigureAwait(false)
+        var entry = await _repository.GetOwnedAsync(command.EntryId, command.UserId, cancellationToken).ConfigureAwait(false)
             ?? throw new KeyNotFoundException("Budget entry was not found.");
-        repository.Remove(entry);
-        await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _repository.Remove(entry);
+        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }

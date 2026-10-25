@@ -4,8 +4,14 @@ using PersonalHub.Modules.RecurringPlans.Application.Mapping;
 
 namespace PersonalHub.Modules.RecurringPlans.Application.Queries.GetRecurringPlans;
 
-internal sealed class GetRecurringPlansQueryHandler(IRecurringPlanRepository recurringPlans)
+public sealed class GetRecurringPlansQueryHandler
 {
+    private readonly IRecurringPlanRepository _recurringPlans;
+
+    internal GetRecurringPlansQueryHandler(IRecurringPlanRepository recurringPlans)
+    {
+        _recurringPlans = recurringPlans;
+    }
     public async Task<IReadOnlyList<RecurringPlanDto>> HandleAsync(GetRecurringPlansQuery query, CancellationToken cancellationToken = default) =>
-        (await recurringPlans.ListAsync(query.UserId, cancellationToken)).Select(RecurringPlanMapper.ToDto).ToList();
+        (await _recurringPlans.ListAsync(query.UserId, cancellationToken)).Select(RecurringPlanMapper.ToDto).ToList();
 }

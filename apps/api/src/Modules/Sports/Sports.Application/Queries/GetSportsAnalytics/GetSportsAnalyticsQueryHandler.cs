@@ -9,18 +9,28 @@ using PersonalHub.Modules.Sports.Contracts;
 
 namespace PersonalHub.Modules.Sports.Application.Queries.GetSportsAnalytics;
 
-internal sealed class GetSportsAnalyticsQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
+public sealed class GetSportsAnalyticsQueryHandler
 {
+    private readonly ISportRepository _sportRepository;
+    private readonly TimeProvider _timeProvider;
+    private readonly ISportsTimeZoneApi _timeZoneProvider;
+
+    internal GetSportsAnalyticsQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
+    {
+        _sportRepository = sportRepository;
+        _timeProvider = timeProvider;
+        _timeZoneProvider = timeZoneProvider;
+    }
     private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
 
     public async Task<SportsAnalyticsResponse> HandleAsync(
         GetSportsAnalyticsQuery query,
         CancellationToken cancellationToken = default)
     {
-        var sessions = (await sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
+        var sessions = (await _sportRepository.GetAllSessionsAsync(query.UserId, cancellationToken)).ToList();
         var timeframe = query.Timeframe;
-        var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
-        var now = SportsTime.LocalNow(timeProvider, timeZoneId);
+        var timeZoneId = await _timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
+        var now = SportsTime.LocalNow(_timeProvider, timeZoneId);
         var periods = timeframe switch
         {
             AnalyticsTimeframe.Daily => GetDailyPeriods(sessions, now, timeZoneId),

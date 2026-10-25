@@ -1,6 +1,6 @@
 namespace PersonalHub.Modules.RecurringPlans.Application.Contracts;
 
-internal sealed record RecurringPlanDto(
+public sealed record RecurringPlanDto(
     Guid Id,
     string Title,
     string Type,

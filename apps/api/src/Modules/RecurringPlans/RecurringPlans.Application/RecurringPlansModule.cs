@@ -20,8 +20,10 @@ public static class RecurringPlansModule
         services.AddScoped<RecurringPlanClientIds>();
         services.AddScoped<RecurringPlanChangeResultBuilder>();
         services.AddScoped<IRecurringPlanSchedule, RecurringPlanSchedule>();
-        services.AddScoped<GetRecurringPlansQueryHandler>();
-        services.AddScoped<GetRecurringPlanQueryHandler>();
+        services.AddScoped(provider => new GetRecurringPlansQueryHandler(
+            provider.GetRequiredService<IRecurringPlanRepository>()));
+        services.AddScoped(provider => new GetRecurringPlanQueryHandler(
+            provider.GetRequiredService<IRecurringPlanRepository>()));
         services.AddScoped<CreateRecurringPlanCommandHandler>(provider => new CreateRecurringPlanCommandHandler(
             provider.GetRequiredService<IRecurringPlanRepository>(),
             provider.GetRequiredService<IDailyTimelineRecurringPlanApi>(),
