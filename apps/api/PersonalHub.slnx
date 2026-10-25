@@ -14,58 +14,32 @@
   <Folder Name="/src/BuildingBlocks/Web/">
     <Project Path="src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/Books/Domain/">
+  <Folder Name="/src/Modules/Books/">
     <Project Path="src/Modules/Books/Books.Domain/PersonalHub.Modules.Books.Domain.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Books/Application/">
     <Project Path="src/Modules/Books/Books.Application/PersonalHub.Modules.Books.Application.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Books/Api/">
     <Project Path="src/Modules/Books/Books.Api/PersonalHub.Modules.Books.Api.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Books/Contracts/">
     <Project Path="src/Modules/Books/Books.Contracts/PersonalHub.Modules.Books.Contracts.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/Budget/Domain/">
+  <Folder Name="/src/Modules/Budget/">
     <Project Path="src/Modules/Budget/Budget.Domain/PersonalHub.Modules.Budget.Domain.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Budget/Application/">
     <Project Path="src/Modules/Budget/Budget.Application/PersonalHub.Modules.Budget.Application.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Budget/Infrastructure/">
     <Project Path="src/Modules/Budget/Budget.Infrastructure/PersonalHub.Modules.Budget.Infrastructure.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Budget/Api/">
     <Project Path="src/Modules/Budget/Budget.Api/PersonalHub.Modules.Budget.Api.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Budget/Contracts/">
     <Project Path="src/Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/DailyTimeline/Contracts/">
+  <Folder Name="/src/Modules/DailyTimeline/">
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/RecurringPlans/Domain/">
+  <Folder Name="/src/Modules/RecurringPlans/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Domain/PersonalHub.Modules.RecurringPlans.Domain.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/RecurringPlans/Application/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/RecurringPlans/Api/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Api/PersonalHub.Modules.RecurringPlans.Api.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/RecurringPlans/Contracts/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/Sports/Domain/">
+  <Folder Name="/src/Modules/Sports/">
     <Project Path="src/Modules/Sports/Sports.Domain/PersonalHub.Modules.Sports.Domain.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Sports/Application/">
     <Project Path="src/Modules/Sports/Sports.Application/PersonalHub.Modules.Sports.Application.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Sports/Api/">
     <Project Path="src/Modules/Sports/Sports.Api/PersonalHub.Modules.Sports.Api.csproj" />
-  </Folder>
-  <Folder Name="/src/Modules/Sports/Contracts/">
     <Project Path="src/Modules/Sports/Sports.Contracts/PersonalHub.Modules.Sports.Contracts.csproj" />
   </Folder>
   <Folder Name="/Legacy/">
