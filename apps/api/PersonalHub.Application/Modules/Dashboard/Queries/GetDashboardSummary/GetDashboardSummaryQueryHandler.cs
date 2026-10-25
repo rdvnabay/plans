@@ -3,11 +3,10 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Application.Modules.Dashboard.Contracts;
-using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Time;
-using PersonalHub.Domain.Exams;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 
@@ -28,18 +27,18 @@ public sealed class GetDashboardSummaryQueryHandler
     private readonly TimeProvider _timeProvider;
 
     private readonly IUserTimeZoneProvider _timeZoneProvider;
-    private readonly IExamTopicTypeReader _examTopicTypeReader;
+    private readonly IExamStudyInsightsApi _examStudyInsightsApi;
 
     public GetDashboardSummaryQueryHandler(
         IStudySessionRepository sessionRepository,
         TimeProvider timeProvider,
         IUserTimeZoneProvider timeZoneProvider,
-        IExamTopicTypeReader examTopicTypeReader)
+        IExamStudyInsightsApi examStudyInsightsApi)
     {
         _sessionRepository = sessionRepository;
         _timeProvider = timeProvider;
         _timeZoneProvider = timeZoneProvider;
-        _examTopicTypeReader = examTopicTypeReader;
+        _examStudyInsightsApi = examStudyInsightsApi;
     }
 
     public async Task<DashboardSummaryDto> HandleAsync(
@@ -178,15 +177,15 @@ public sealed class GetDashboardSummaryQueryHandler
             .Where(session => session.ModuleType == ModuleType.Exam)
             .Select(session => session.SubjectId)
             .ToHashSet(StringComparer.Ordinal);
-        var examTypes = await _examTopicTypeReader.GetExamTypesAsync(examTopicIds, userId, cancellationToken);
+        var examTypes = await _examStudyInsightsApi.GetExamTypeKeysAsync(examTopicIds, userId, cancellationToken);
 
         return recentSessions.Select(session =>
         {
             var (moduleName, moduleKey, _) = moduleMeta.TryGetValue(session.ModuleType, out var metadata)
                 ? metadata
                 : ("Genel", "general", "#71717a");
-            ExamType? examType = examTypes.TryGetValue(session.SubjectId, out var type) ? type : null;
-            var net = ExamNetRule.ForSession(session, examType);
+            examTypes.TryGetValue(session.SubjectId, out var examTypeKey);
+            var net = _examStudyInsightsApi.CalculateSessionNet(session.ModuleType == ModuleType.Exam, session.CorrectCount, session.IncorrectCount, examTypeKey);
 
             return new RecentActivityItemDto(
                 session.Id,

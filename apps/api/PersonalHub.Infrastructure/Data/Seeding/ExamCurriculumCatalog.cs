@@ -1,4 +1,4 @@
-using PersonalHub.Domain.Exams;
+using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Infrastructure.Data.Seeding;
 

@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
-using PersonalHub.Application.Modules.Exams.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.Islam.Abstractions;
@@ -29,6 +28,7 @@ using PersonalHub.Infrastructure.Repositories.Tech;
 using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
@@ -55,7 +55,9 @@ public static class DependencyInjection
 
         services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
         services.AddScoped<IExamRepository, SqlExamRepository>();
-        services.AddScoped<IExamTopicTypeReader, SqlExamTopicTypeReader>();
+        services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
+        services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
+
         services.AddScoped<IBookRepository, SqlBookRepository>();
         services.AddScoped<IBooksActivityRepository, SqlBooksActivityRepository>();
         services.AddScoped<ILanguageRepository, SqlLanguageRepository>();

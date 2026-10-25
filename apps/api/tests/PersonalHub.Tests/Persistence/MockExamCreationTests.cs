@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
-using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Domain.Exams;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Exams;
+using PersonalHub.Modules.Exams.Api.Contracts;
+using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
+using PersonalHub.Modules.Exams.Application.Contracts;
+using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Tests.Persistence;
 
@@ -53,17 +55,17 @@ public sealed class MockExamCreationTests
     internal static async Task SeedSubjectsAsync(SqliteTestDatabase database)
     {
         await using var seed = database.CreateContext();
-        var math = ExamSubject.Create("tyt_math", ExamType.Tyt, "Matematik", "calc");
+        var math = ExamSubject.Create("tyt_math", PersonalHub.Modules.Exams.Domain.ExamType.Tyt, "Matematik", "calc");
         math.AddTopic("math_numbers", "Sayılar", 1);
         math.AddTopic("math_other_users", "Başkasının konusu", 2, ownerUserId: "someone-else");
-        var turkish = ExamSubject.Create("tyt_turkish", ExamType.Tyt, "Türkçe", "book");
+        var turkish = ExamSubject.Create("tyt_turkish", PersonalHub.Modules.Exams.Domain.ExamType.Tyt, "Türkçe", "book");
         turkish.AddTopic("turkish_paragraph", "Paragraf", 1);
         seed.ExamSubjects.AddRange(math, turkish);
         await seed.SaveChangesAsync();
     }
 
-    internal static CreateMockExamRequest CreateMockExamRequest(params (string SubjectId, string? TopicId)[] results) =>
-        new(ExamType.Tyt, MockExamScope.Subject, "TYT Deneme 1", Now, 135, null, null, null,
+    internal static CreateMockExamInput CreateMockExamRequest(params (string SubjectId, string? TopicId)[] results) =>
+        new(PersonalHub.Modules.Exams.Contracts.ExamType.Tyt, PersonalHub.Modules.Exams.Contracts.MockExamScope.Subject, "TYT Deneme 1", Now, 135, null, null, null,
             results.Select(result => new MockExamResultInput(result.SubjectId, result.SubjectId, result.TopicId, null, 20, 5, 5, 40, null)).ToList());
 
     private sealed class DbContextUnitOfWork(PersonalHubDbContext context) : IUnitOfWork

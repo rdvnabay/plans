@@ -8,17 +8,6 @@ using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineAc
 using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
 using PersonalHub.Application.Modules.DailyTimeline.Queries.GetDailyTimelineDay;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
-using PersonalHub.Application.Modules.Exams.Commands.AddSubject;
-using PersonalHub.Application.Modules.Exams.Commands.AddTopic;
-using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
-using PersonalHub.Application.Modules.Exams.Commands.DeleteSubject;
-using PersonalHub.Application.Modules.Exams.Commands.DeleteTopic;
-using PersonalHub.Application.Modules.Exams.Commands.UpdateSubject;
-using PersonalHub.Application.Modules.Exams.Commands.UpdateTopic;
-using PersonalHub.Application.Modules.Exams.Queries.GetAnalytics;
-using PersonalHub.Application.Modules.Exams.Queries.GetCurriculum;
-using PersonalHub.Application.Modules.Exams.Queries.GetMockExams;
-using PersonalHub.Application.Modules.Exams.Queries.GetSummary;
 using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
@@ -113,17 +102,17 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
         services.AddScoped<FluentValidationFilter>();
-        services.AddScoped<GetExamCurriculumQueryHandler>();
-        services.AddScoped<GetMockExamsQueryHandler>();
-        services.AddScoped<GetExamSummaryQueryHandler>();
-        services.AddScoped<GetExamAnalyticsQueryHandler>();
-        services.AddScoped<CreateMockExamCommandHandler>();
-        services.AddScoped<AddExamSubjectCommandHandler>();
-        services.AddScoped<UpdateExamSubjectCommandHandler>();
-        services.AddScoped<DeleteExamSubjectCommandHandler>();
-        services.AddScoped<AddExamTopicCommandHandler>();
-        services.AddScoped<UpdateExamTopicCommandHandler>();
-        services.AddScoped<DeleteExamTopicCommandHandler>();
+
+
+
+
+
+
+
+
+
+
+
         services.AddScoped<GetLanguageProfilesQueryHandler>();
         services.AddScoped<CreateLanguageProfileCommandHandler>();
         services.AddScoped<UpdateLanguageProfileCommandHandler>();

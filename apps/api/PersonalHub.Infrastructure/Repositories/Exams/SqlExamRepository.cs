@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Exams.Abstractions;
-using PersonalHub.Domain.Exams;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Infrastructure.Repositories.Exams;
 
@@ -26,6 +26,18 @@ public sealed class SqlExamRepository(PersonalHubDbContext context) : IExamRepos
             .Where(s => subjectIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, StringComparer.Ordinal, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<string, ExamType>> GetExamTypesAsync(IReadOnlyCollection<string> topicIds, string userId, CancellationToken cancellationToken = default)
+    {
+        if (topicIds.Count == 0)
+            return new Dictionary<string, ExamType>(StringComparer.Ordinal);
+
+        var examTypes =
+            from subject in context.ExamSubjects.AsNoTracking()
+            from topic in subject.Topics
+            where topicIds.Contains(topic.Id) && (topic.OwnerUserId == null || topic.OwnerUserId == userId)
+            select new { topic.Id, subject.ExamType };
+        return await examTypes.ToDictionaryAsync(item => item.Id, item => item.ExamType, StringComparer.Ordinal, cancellationToken);
+    }
     public void AddSubject(ExamSubject subject) => context.ExamSubjects.Add(subject);
 
     public void RemoveSubject(ExamSubject subject) => context.ExamSubjects.Remove(subject);

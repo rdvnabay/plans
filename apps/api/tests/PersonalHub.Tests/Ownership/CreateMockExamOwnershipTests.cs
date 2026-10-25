@@ -1,8 +1,10 @@
 using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.Exams.Abstractions;
-using PersonalHub.Application.Modules.Exams.Commands.CreateMockExam;
-using PersonalHub.Application.Modules.Exams.Contracts;
-using PersonalHub.Domain.Exams;
+using PersonalHub.Modules.Exams.Api.Contracts;
+using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
+using PersonalHub.Modules.Exams.Application.Contracts;
+using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Tests.Ownership;
 
@@ -37,14 +39,14 @@ public sealed class CreateMockExamOwnershipTests
 
     private static ExamSubject CreateSubjectWithTopics()
     {
-        var subject = ExamSubject.Create("tyt_math", ExamType.Tyt, "Matematik", "calc");
+        var subject = ExamSubject.Create("tyt_math", PersonalHub.Modules.Exams.Domain.ExamType.Tyt, "Matematik", "calc");
         subject.AddTopic("shared_topic", "Ortak konu", 1);
         subject.AddTopic("owner_topic", "Kişisel konu", 2, ownerUserId: "owner");
         return subject;
     }
 
-    private static CreateMockExamRequest CreateRequest(string topicId) =>
-        new(ExamType.Tyt, MockExamScope.Topic, "Deneme", TakenAt, 40, null, null, null,
+    private static CreateMockExamInput CreateRequest(string topicId) =>
+        new(PersonalHub.Modules.Exams.Contracts.ExamType.Tyt, PersonalHub.Modules.Exams.Contracts.MockExamScope.Topic, "Deneme", TakenAt, 40, null, null, null,
             [new MockExamResultInput("tyt_math", "Matematik", topicId, null, 10, 2, 3, 40, null)]);
 
     private sealed class SingleSubjectExamRepository(ExamSubject subject) : IExamRepository
@@ -62,10 +64,11 @@ public sealed class CreateMockExamOwnershipTests
 
         public void AddMockExam(MockExam exam) => AddedExam = exam;
 
-        public Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(ExamType examType, string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(PersonalHub.Modules.Exams.Domain.ExamType examType, string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyDictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>> GetExamTypesAsync(IReadOnlyCollection<string> topicIds, string userId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>>(new Dictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>());
         public void AddSubject(ExamSubject subject) => throw new NotSupportedException();
         public void RemoveSubject(ExamSubject subject) => throw new NotSupportedException();
-        public Task<IReadOnlyList<MockExam>> GetMockExamsAsync(string userId, ExamType examType, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<MockExam>> GetMockExamsAsync(string userId, PersonalHub.Modules.Exams.Domain.ExamType examType, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<MockExam?> GetMockExamAsync(string userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 

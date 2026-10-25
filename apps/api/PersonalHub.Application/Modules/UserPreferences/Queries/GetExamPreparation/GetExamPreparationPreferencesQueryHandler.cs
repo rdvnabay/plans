@@ -1,6 +1,6 @@
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Contracts;
-using PersonalHub.Domain.Exams;
+using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
 

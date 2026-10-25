@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Budget\Budget.Api\PersonalHub.Modules.Budget.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Books\Books.Api\PersonalHub.Modules.Books.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Exams\Exams.Api\PersonalHub.Modules.Exams.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Budget\Budget.Infrastructure\PersonalHub.Modules.Budget.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\RecurringPlans\RecurringPlans.Api\PersonalHub.Modules.RecurringPlans.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Sports\Sports.Api\PersonalHub.Modules.Sports.Api.csproj" />

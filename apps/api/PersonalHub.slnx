@@ -14,6 +14,12 @@
   <Folder Name="/src/BuildingBlocks/Web/">
     <Project Path="src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Exams/">
+    <Project Path="src/Modules/Exams/Exams.Domain/PersonalHub.Modules.Exams.Domain.csproj" />
+    <Project Path="src/Modules/Exams/Exams.Application/PersonalHub.Modules.Exams.Application.csproj" />
+    <Project Path="src/Modules/Exams/Exams.Api/PersonalHub.Modules.Exams.Api.csproj" />
+    <Project Path="src/Modules/Exams/Exams.Contracts/PersonalHub.Modules.Exams.Contracts.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Books/">
     <Project Path="src/Modules/Books/Books.Domain/PersonalHub.Modules.Books.Domain.csproj" />
     <Project Path="src/Modules/Books/Books.Application/PersonalHub.Modules.Books.Application.csproj" />
