@@ -1,0 +1,35 @@
+using PersonalHub.Application.Modules.Activity.Abstractions;
+using PersonalHub.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
+using PersonalHub.Modules.Tech.Application.Abstractions;
+
+namespace PersonalHub.Infrastructure.Repositories.Tech;
+
+internal sealed class SqlTechActivityApi(IStudySessionRepository sessionRepository) : ITechActivityRepository
+{
+    public async Task<IReadOnlyList<TechSessionSummary>> GetSessionSummariesAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        var sessions = await sessionRepository.GetByModuleAsync(userId, ModuleType.Tech, cancellationToken);
+        return sessions
+            .Select(session => new TechSessionSummary(session.SubjectId, session.DurationMinutes))
+            .ToArray();
+    }
+
+    public Guid AddSession(TechActivitySession session)
+    {
+        var studySession = new StudySession
+        {
+            UserId = session.UserId,
+            ModuleType = ModuleType.Tech,
+            SubjectId = session.TopicId,
+            SubjectName = session.TopicTitle,
+            DurationMinutes = session.DurationMinutes,
+            Notes = session.Notes
+        };
+
+        sessionRepository.Add(studySession);
+        return studySession.Id;
+    }
+}

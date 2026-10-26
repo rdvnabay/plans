@@ -535,6 +535,7 @@
           "PersonalHub.Modules.Languages.Api": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Api": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Api": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
@@ -596,6 +597,8 @@
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
@@ -778,6 +781,28 @@
         "type": "Project"
       },
       "personalhub.modules.sports.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.tech.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.tech.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.tech.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
