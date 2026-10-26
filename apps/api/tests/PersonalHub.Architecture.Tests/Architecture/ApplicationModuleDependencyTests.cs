@@ -26,7 +26,7 @@ public sealed class ApplicationModuleDependencyTests
             ["Goals"] = ["Activity"],
             ["Health"] = [],
             ["Islam"] = [],
-            ["Language"] = ["Activity"],
+            ["Languages"] = [],
             ["Sports"] = [],
             ["StudySessions"] = ["Activity"],
             ["Tech"] = ["Activity"],
@@ -34,8 +34,8 @@ public sealed class ApplicationModuleDependencyTests
             ["UserPreferences"] = []
         };
 
-    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Islam.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Exams.Application.DependencyInjection).Assembly];
-    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam"];
+    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Islam.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Languages.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Exams.Application.DependencyInjection).Assembly];
+    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages"];
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
         .LoadAssemblies(ApplicationAssemblies)
         .Build();

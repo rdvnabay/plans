@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\Modules\Books\Books.Api\PersonalHub.Modules.Books.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Exams\Exams.Api\PersonalHub.Modules.Exams.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Islam\Islam.Api\PersonalHub.Modules.Islam.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Languages\Languages.Api\PersonalHub.Modules.Languages.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Budget\Budget.Infrastructure\PersonalHub.Modules.Budget.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\RecurringPlans\RecurringPlans.Api\PersonalHub.Modules.RecurringPlans.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Sports\Sports.Api\PersonalHub.Modules.Sports.Api.csproj" />

@@ -1,4 +1,3 @@
-using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.SharedKernel;
@@ -9,6 +8,7 @@ using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Books;
 using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
+using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
 namespace PersonalHub.Tests.Persistence;
 
@@ -42,7 +42,7 @@ public sealed class ProfileAndLibraryQueryTests
 
         await using var context = database.CreateContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(context), new SqlStudySessionRepository(context), new FixedTimeProvider(Now));
+            new SqlLanguageRepository(context), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
 
         var profiles = await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
 
@@ -83,7 +83,7 @@ public sealed class ProfileAndLibraryQueryTests
 
         await using var context = database.CreateContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(context), new SqlStudySessionRepository(context), new FixedTimeProvider(Now));
+            new SqlLanguageRepository(context), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
         return database.QueryCount;
