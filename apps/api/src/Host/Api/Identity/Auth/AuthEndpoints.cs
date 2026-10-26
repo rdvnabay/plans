@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using PersonalHub.Api.Identity.Auth.Email;
+using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Infrastructure.Data.Identity;
 
 namespace PersonalHub.Api.Identity.Auth;
@@ -22,7 +23,7 @@ public static class AuthEndpoints
     public const string GoogleProvider = "Google";
     public const string CredentialsRateLimit = "auth";
     public const string TokenRateLimit = "auth-token";
-    public const string AdministratorRole = "Administrator";
+    public const string AdministratorRole = AuthorizationRoles.Administrator;
 
     private const string InvalidCredentials = "E-posta veya şifre hatalı.";
     private const string SessionExpired = "Oturumun süresi doldu. Lütfen yeniden giriş yap.";

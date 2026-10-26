@@ -14,6 +14,7 @@ using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Languages.Api;
+using PersonalHub.Modules.Tech.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
@@ -46,7 +47,8 @@ builder.Services.AddControllers(options =>
     .AddBooksModuleApi()
     .AddExamsModuleApi()
     .AddIslamModuleApi()
-    .AddLanguagesModuleApi();
+    .AddLanguagesModuleApi()
+    .AddTechModuleApi();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

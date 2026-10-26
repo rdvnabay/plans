@@ -34,6 +34,6 @@ public sealed class DomainRuleViolationTests
         var phase = new TechPhase { Id = "phase_1", Title = "Temeller", Order = 1 };
         phase.AddTopic(new TechTopic { Id = "git", Title = "Git", Order = 1 });
 
-        Assert.Throws<DuplicateEntityException>(() => phase.AddTopic(new TechTopic { Id = "git", Title = "Git tekrar", Order = 2 }));
+        Assert.Throws<TechDomainRuleViolationException>(() => phase.AddTopic(new TechTopic { Id = "git", Title = "Git tekrar", Order = 2 }));
     }
 }

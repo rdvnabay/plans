@@ -1,0 +1,34 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Tech;
+using PersonalHub.Modules.Tech.Application.Abstractions;
+
+namespace PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
+
+public sealed class UpdateTechTopicStatusCommandHandler(
+    ITechRepository techRepository,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
+{
+    public async Task HandleAsync(UpdateTechTopicStatusCommand command, CancellationToken cancellationToken = default)
+    {
+        if (!Enum.IsDefined(command.Status))
+            throw new ArgumentOutOfRangeException(nameof(command), "Invalid topic status");
+
+        if (!await techRepository.TopicExistsAsync(command.TopicId, cancellationToken))
+            throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
+
+        var progress = await techRepository.GetTopicProgressAsync(command.UserId, command.TopicId, cancellationToken);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        if (progress is null)
+        {
+            progress = TechTopicProgress.Create(command.UserId, command.TopicId, command.Status, now);
+            techRepository.AddTopicProgress(progress);
+        }
+        else
+        {
+            progress.ChangeStatus(command.Status, now);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+}

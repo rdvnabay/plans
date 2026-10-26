@@ -6,7 +6,6 @@ using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
 using PersonalHub.Application.Modules.Health.Abstractions;
-using PersonalHub.Application.Modules.Tech.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
@@ -32,6 +31,7 @@ using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
+using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure;
 
@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<IPrayerTrackingRepository, SqlPrayerTrackingRepository>();
         services.AddScoped<IQuranReadingProgressRepository, SqlQuranReadingProgressRepository>();
         services.AddScoped<ITechRepository, SqlTechRepository>();
+        services.AddScoped<ITechActivityRepository, SqlTechActivityApi>();
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();

@@ -60,6 +60,12 @@
     <Project Path="src/Modules/Languages/Languages.Api/PersonalHub.Modules.Languages.Api.csproj" />
     <Project Path="src/Modules/Languages/Languages.Contracts/PersonalHub.Modules.Languages.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Tech/">
+    <Project Path="src/Modules/Tech/Tech.Domain/PersonalHub.Modules.Tech.Domain.csproj" />
+    <Project Path="src/Modules/Tech/Tech.Application/PersonalHub.Modules.Tech.Application.csproj" />
+    <Project Path="src/Modules/Tech/Tech.Api/PersonalHub.Modules.Tech.Api.csproj" />
+    <Project Path="src/Modules/Tech/Tech.Contracts/PersonalHub.Modules.Tech.Contracts.csproj" />
+  </Folder>
   <Folder Name="/Legacy/">
     <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
     <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />

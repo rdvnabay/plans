@@ -1,0 +1,32 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Tech;
+using PersonalHub.Modules.Tech.Application.Abstractions;
+
+namespace PersonalHub.Modules.Tech.Application.Commands.ToggleTechResource;
+
+public sealed class ToggleTechResourceCommandHandler(
+    ITechRepository techRepository,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
+{
+    public async Task HandleAsync(ToggleTechResourceCommand command, CancellationToken cancellationToken = default)
+    {
+        var (userId, resourceId) = (command.UserId, command.ResourceId);
+        if (!await techRepository.ResourceExistsAsync(resourceId, cancellationToken))
+            throw new KeyNotFoundException($"Resource not found: {resourceId}");
+
+        var progress = await techRepository.GetResourceProgressAsync(userId, resourceId, cancellationToken);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        if (progress is null)
+        {
+            progress = TechResourceProgress.Create(userId, resourceId, now);
+            techRepository.AddResourceProgress(progress);
+        }
+        else
+        {
+            progress.Toggle(now);
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+}
