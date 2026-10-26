@@ -1,9 +1,10 @@
-using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.Language.Commands.RecordSession;
-using PersonalHub.Application.Modules.Language.Contracts;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Infrastructure.Repositories.Language;
+using PersonalHub.Modules.Languages.Api.Contracts;
+using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 using PersonalHub.Tests.TestDoubles;
 
 namespace PersonalHub.Tests.Language;
@@ -17,10 +18,10 @@ public sealed class LanguagePracticeTests
     public async Task RecordReturnsIdAndUsesSessionDate()
     {
         var repository = new InMemoryStudySessionRepository();
-        var handler = new RecordLanguageSessionCommandHandler(repository, UnitOfWork);
+        var handler = new RecordLanguageSessionCommandHandler(new SqlLanguagesActivityApi(repository), UnitOfWork);
         var yesterday = new DateTimeOffset(2026, 10, 16, 9, 0, 0, TimeSpan.FromHours(3));
 
-        var id = await handler.HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(25, "listening", "podcast", yesterday)));
+        var id = await handler.HandleAsync(new RecordLanguageSessionCommand(UserId, "en", 25, "listening", "podcast", yesterday));
 
         var session = await repository.GetByIdAsync(id, UserId);
         Assert.NotNull(session);
@@ -35,8 +36,8 @@ public sealed class LanguagePracticeTests
         var repository = new InMemoryStudySessionRepository();
         var before = DateTime.UtcNow.AddSeconds(-1);
 
-        var id = await new RecordLanguageSessionCommandHandler(repository, UnitOfWork)
-            .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(10, "reading", null)));
+        var id = await new RecordLanguageSessionCommandHandler(new SqlLanguagesActivityApi(repository), UnitOfWork)
+            .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", 10, "reading", null));
 
         Assert.True((await repository.GetByIdAsync(id, UserId))!.CreatedAt >= before);
     }
@@ -55,8 +56,8 @@ public sealed class LanguagePracticeTests
     public async Task LanguageSessionCanBeDeletedForUndo()
     {
         var repository = new InMemoryStudySessionRepository();
-        var id = await new RecordLanguageSessionCommandHandler(repository, UnitOfWork)
-            .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", new RecordLanguageSessionRequest(15, "writing", null)));
+        var id = await new RecordLanguageSessionCommandHandler(new SqlLanguagesActivityApi(repository), UnitOfWork)
+            .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", 15, "writing", null));
 
         await new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, id));
 

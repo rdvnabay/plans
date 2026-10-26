@@ -22,16 +22,6 @@ using PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
 using PersonalHub.Application.Modules.Health.Commands.RecordWeight;
 using PersonalHub.Application.Modules.Health.Commands.UpdateStepGoal;
 using PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
-using PersonalHub.Application.Modules.Language.Commands.CreateCard;
-using PersonalHub.Application.Modules.Language.Commands.CreateProfile;
-using PersonalHub.Application.Modules.Language.Commands.DeleteCard;
-using PersonalHub.Application.Modules.Language.Commands.DeleteProfile;
-using PersonalHub.Application.Modules.Language.Commands.RecordSession;
-using PersonalHub.Application.Modules.Language.Commands.ReviewCard;
-using PersonalHub.Application.Modules.Language.Commands.UpdateCard;
-using PersonalHub.Application.Modules.Language.Commands.UpdateProfile;
-using PersonalHub.Application.Modules.Language.Queries.GetCards;
-using PersonalHub.Application.Modules.Language.Queries.GetProfiles;
 using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
@@ -98,16 +88,6 @@ public static class DependencyInjection
 
 
 
-        services.AddScoped<GetLanguageProfilesQueryHandler>();
-        services.AddScoped<CreateLanguageProfileCommandHandler>();
-        services.AddScoped<UpdateLanguageProfileCommandHandler>();
-        services.AddScoped<DeleteLanguageProfileCommandHandler>();
-        services.AddScoped<GetVocabularyCardsQueryHandler>();
-        services.AddScoped<CreateVocabularyCardCommandHandler>();
-        services.AddScoped<UpdateVocabularyCardCommandHandler>();
-        services.AddScoped<DeleteVocabularyCardCommandHandler>();
-        services.AddScoped<ReviewVocabularyCardCommandHandler>();
-        services.AddScoped<RecordLanguageSessionCommandHandler>();
         services.AddScoped<UpdateExamStudySessionCommandHandler>();
         services.AddScoped<AdjustStudySessionCommandHandler>();
         services.AddScoped<DeleteStudySessionCommandHandler>();

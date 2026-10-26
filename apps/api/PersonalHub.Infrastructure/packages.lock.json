@@ -470,6 +470,20 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.languages.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Languages.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.languages.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
       "personalhub.modules.recurringplans.application": {
         "type": "Project",
         "dependencies": {

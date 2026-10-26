@@ -54,6 +54,12 @@
     <Project Path="src/Modules/Islam/Islam.Api/PersonalHub.Modules.Islam.Api.csproj" />
     <Project Path="src/Modules/Islam/Islam.Contracts/PersonalHub.Modules.Islam.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Languages/">
+    <Project Path="src/Modules/Languages/Languages.Domain/PersonalHub.Modules.Languages.Domain.csproj" />
+    <Project Path="src/Modules/Languages/Languages.Application/PersonalHub.Modules.Languages.Application.csproj" />
+    <Project Path="src/Modules/Languages/Languages.Api/PersonalHub.Modules.Languages.Api.csproj" />
+    <Project Path="src/Modules/Languages/Languages.Contracts/PersonalHub.Modules.Languages.Contracts.csproj" />
+  </Folder>
   <Folder Name="/Legacy/">
     <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
     <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />

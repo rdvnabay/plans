@@ -1,9 +1,10 @@
-using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.Language.Abstractions;
-using PersonalHub.Application.Modules.Language.Commands.DeleteProfile;
-using PersonalHub.Application.Modules.Language.Commands.UpdateProfile;
-using PersonalHub.Application.Modules.Language.Contracts;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Language;
+using PersonalHub.Modules.Languages.Api.Contracts;
+using PersonalHub.Modules.Languages.Application.Abstractions;
+using PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
+using PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
+using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Tests.Language;
 
@@ -32,12 +33,12 @@ public sealed class LanguageProfileManagementTests
         var unitOfWork = new CountingUnitOfWork();
         var handler = new UpdateLanguageProfileCommandHandler(repository, unitOfWork, TimeProvider.System);
 
-        var result = await handler.HandleAsync(new UpdateLanguageProfileCommand("user-1", "de", new UpdateLanguageProfileRequest("B1")));
+        var result = await handler.HandleAsync(new UpdateLanguageProfileCommand("user-1", "de", "B1"));
 
         Assert.Equal(new UpdatedLanguageProfileDto("de", "B1"), result);
         Assert.Equal(1, unitOfWork.SaveCount);
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
-            handler.HandleAsync(new UpdateLanguageProfileCommand("someone-else", "de", new UpdateLanguageProfileRequest("C1"))));
+            handler.HandleAsync(new UpdateLanguageProfileCommand("someone-else", "de", "C1")));
     }
 
     [Fact]
