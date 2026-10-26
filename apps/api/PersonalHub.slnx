@@ -48,6 +48,12 @@
     <Project Path="src/Modules/Sports/Sports.Api/PersonalHub.Modules.Sports.Api.csproj" />
     <Project Path="src/Modules/Sports/Sports.Contracts/PersonalHub.Modules.Sports.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Islam/">
+    <Project Path="src/Modules/Islam/Islam.Domain/PersonalHub.Modules.Islam.Domain.csproj" />
+    <Project Path="src/Modules/Islam/Islam.Application/PersonalHub.Modules.Islam.Application.csproj" />
+    <Project Path="src/Modules/Islam/Islam.Api/PersonalHub.Modules.Islam.Api.csproj" />
+    <Project Path="src/Modules/Islam/Islam.Contracts/PersonalHub.Modules.Islam.Contracts.csproj" />
+  </Folder>
   <Folder Name="/Legacy/">
     <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
     <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />
