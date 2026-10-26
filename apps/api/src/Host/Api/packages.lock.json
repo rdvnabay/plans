@@ -470,6 +470,8 @@
           "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
@@ -559,6 +561,28 @@
         "type": "Project"
       },
       "personalhub.modules.exams.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.islam.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.islam.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.islam.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"

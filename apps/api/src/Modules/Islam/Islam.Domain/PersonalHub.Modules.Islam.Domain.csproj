@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><RootNamespace>PersonalHub.Domain</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Application" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Tests" />
+  </ItemGroup>
+</Project>
