@@ -3,10 +3,11 @@ using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Tests.TestDoubles;
 
-public class InMemoryStudySessionRepository : IStudySessionRepository
+public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySessionStore
 {
     private readonly ConcurrentDictionary<Guid, StudySession> _sessions = new();
 

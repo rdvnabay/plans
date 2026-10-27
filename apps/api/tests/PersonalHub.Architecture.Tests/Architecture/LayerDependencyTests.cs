@@ -3,7 +3,7 @@ using ArchUnitNET.Fluent;
 using ArchUnitNET.Loader;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Domain.StudySessions;
+using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Infrastructure.Data;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
@@ -19,7 +19,7 @@ public sealed class LayerDependencyTests
     private const string EntityFramework = @"^Microsoft\.EntityFrameworkCore(\..+)?$";
     private const string AspNetCore = @"^Microsoft\.AspNetCore(\..+)?$";
 
-    private static readonly Assembly DomainAssembly = typeof(StudySession).Assembly;
+    private static readonly Assembly DomainAssembly = typeof(ModuleType).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(IStudySessionRepository).Assembly;
     private static readonly Assembly InfrastructureAssembly = typeof(PersonalHubDbContext).Assembly;
     private static readonly Assembly ApiAssembly = typeof(Program).Assembly;

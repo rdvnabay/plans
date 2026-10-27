@@ -431,7 +431,8 @@
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )"
+          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
         }
       },
       "personalhub.buildingblocks.application": {
@@ -482,6 +483,8 @@
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Application": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )",
@@ -696,6 +699,29 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.studysessions.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.studysessions.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.studysessions.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
+          "PersonalHub.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.tech.api": {

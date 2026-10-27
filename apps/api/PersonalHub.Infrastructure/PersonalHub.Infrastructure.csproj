@@ -23,6 +23,8 @@
     <ProjectReference Include="..\src\Modules\Books\Books.Domain\PersonalHub.Modules.Books.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Application\PersonalHub.Modules.Sports.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Contracts\PersonalHub.Modules.Sports.Contracts.csproj" />
+    <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
+    <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

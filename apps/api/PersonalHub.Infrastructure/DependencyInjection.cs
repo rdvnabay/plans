@@ -19,6 +19,7 @@ using PersonalHub.Infrastructure.Repositories.Islam;
 using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.Sports;
+using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Tech;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 using PersonalHub.Infrastructure.Repositories.Users;
@@ -31,6 +32,7 @@ using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Abstractions;
 
@@ -54,7 +56,10 @@ public static class DependencyInjection
         services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();
         services.AddScoped<IModulePreferencesRepository, SqlModulePreferencesRepository>();
 
-        services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
+        services.AddScoped<SqlStudySessionRepository>();
+        services.AddScoped<IStudySessionRepository>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
+        services.AddScoped<IStudySessionStore>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
+        services.AddScoped<IStudySessionTimeZoneProvider, StudySessionTimeZoneProvider>();
         services.AddScoped<IExamRepository, SqlExamRepository>();
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
         services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
