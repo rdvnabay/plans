@@ -6,6 +6,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
-    <ProjectReference Include="../UserModules.Contracts/PersonalHub.Modules.UserModules.Contracts.csproj" />
+    <ProjectReference Include="../Users.Contracts/PersonalHub.Modules.Users.Contracts.csproj" />
   </ItemGroup>
 </Project>

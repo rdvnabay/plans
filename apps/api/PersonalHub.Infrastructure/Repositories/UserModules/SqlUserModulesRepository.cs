@@ -2,8 +2,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Infrastructure.Data.Identity;
-using PersonalHub.Modules.UserModules.Application.Abstractions;
-using PersonalHub.Modules.UserModules.Application.Contracts;
+using PersonalHub.Modules.Users.Application.Abstractions;
+using PersonalHub.Modules.Users.Application.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.UserModules;
 

@@ -17,8 +17,8 @@
     <ProjectReference Include="..\src\Modules\Health\Health.Contracts\PersonalHub.Modules.Health.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\Health\Health.Domain\PersonalHub.Modules.Health.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Health\Health.Application\PersonalHub.Modules.Health.Application.csproj" />
-    <ProjectReference Include="..\src\Modules\UserModules\UserModules.Contracts\PersonalHub.Modules.UserModules.Contracts.csproj" />
-    <ProjectReference Include="..\src\Modules\UserModules\UserModules.Application\PersonalHub.Modules.UserModules.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
+    <ProjectReference Include="..\src\Modules\Users\Users.Application\PersonalHub.Modules.Users.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Books\Books.Application\PersonalHub.Modules.Books.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Books\Books.Domain\PersonalHub.Modules.Books.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Application\PersonalHub.Modules.Sports.Application.csproj" />

@@ -3,6 +3,6 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
-    <ProjectReference Include="../UserModules.Application/PersonalHub.Modules.UserModules.Application.csproj" />
+    <ProjectReference Include="../Users.Application/PersonalHub.Modules.Users.Application.csproj" />
   </ItemGroup>
 </Project>

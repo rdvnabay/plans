@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.BuildingBlocks.Web;
-using PersonalHub.Modules.UserModules.Api.Contracts;
-using PersonalHub.Modules.UserModules.Application.Commands.UpdateUserModules;
-using PersonalHub.Modules.UserModules.Application.Queries.GetUserModules;
+using PersonalHub.Modules.Users.Api.Contracts;
+using PersonalHub.Modules.Users.Application.Commands.UpdateUserModules;
+using PersonalHub.Modules.Users.Application.Queries.GetUserModules;
 
-namespace PersonalHub.Modules.UserModules.Api;
+namespace PersonalHub.Modules.Users.Api;
 
 [ApiController]
 [Route("api/v1/user-modules")]
