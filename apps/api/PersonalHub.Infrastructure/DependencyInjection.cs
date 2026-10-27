@@ -5,7 +5,6 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
-using PersonalHub.Application.Modules.Health.Abstractions;
 using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
@@ -26,6 +25,8 @@ using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.Health.Application.Abstractions;
+using PersonalHub.Modules.Health.Contracts;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
@@ -79,6 +80,7 @@ public static class DependencyInjection
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
         services.AddScoped<IHealthRepository, SqlHealthRepository>();
         services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
+        services.AddScoped<IHealthTimeZoneApi, SqlHealthTimeZoneApi>();
 
         return services;
     }

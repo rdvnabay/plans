@@ -66,6 +66,12 @@
     <Project Path="src/Modules/Tech/Tech.Api/PersonalHub.Modules.Tech.Api.csproj" />
     <Project Path="src/Modules/Tech/Tech.Contracts/PersonalHub.Modules.Tech.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Health/">
+    <Project Path="src/Modules/Health/Health.Domain/PersonalHub.Modules.Health.Domain.csproj" />
+    <Project Path="src/Modules/Health/Health.Application/PersonalHub.Modules.Health.Application.csproj" />
+    <Project Path="src/Modules/Health/Health.Api/PersonalHub.Modules.Health.Api.csproj" />
+    <Project Path="src/Modules/Health/Health.Contracts/PersonalHub.Modules.Health.Contracts.csproj" />
+  </Folder>
   <Folder Name="/Legacy/">
     <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
     <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />

@@ -16,12 +16,6 @@ using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
 using PersonalHub.Application.Modules.Goals.Internal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
-using PersonalHub.Application.Modules.Health.Commands.DeleteDailySteps;
-using PersonalHub.Application.Modules.Health.Commands.DeleteWeight;
-using PersonalHub.Application.Modules.Health.Commands.RecordDailySteps;
-using PersonalHub.Application.Modules.Health.Commands.RecordWeight;
-using PersonalHub.Application.Modules.Health.Commands.UpdateStepGoal;
-using PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
 using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
@@ -101,12 +95,6 @@ public static class DependencyInjection
         services.AddScoped<CreateGoalCommandHandler>();
         services.AddScoped<UpdateGoalCommandHandler>();
         services.AddScoped<DeleteGoalCommandHandler>();
-        services.AddScoped<GetHealthSummaryQueryHandler>();
-        services.AddScoped<UpdateStepGoalCommandHandler>();
-        services.AddScoped<RecordDailyStepsCommandHandler>();
-        services.AddScoped<RecordWeightCommandHandler>();
-        services.AddScoped<DeleteWeightCommandHandler>();
-        services.AddScoped<DeleteDailyStepsCommandHandler>();
         services.AddScoped<GetExportDataQueryHandler>();
         services.AddScoped<ExportAsCsvQueryHandler>();
 

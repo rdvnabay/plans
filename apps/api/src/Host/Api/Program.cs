@@ -12,6 +12,7 @@ using PersonalHub.Modules.Books.Api;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.Exams.Api;
+using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Tech.Api;
@@ -48,6 +49,7 @@ builder.Services.AddControllers(options =>
     .AddExamsModuleApi()
     .AddIslamModuleApi()
     .AddLanguagesModuleApi()
+    .AddHealthModuleApi()
     .AddTechModuleApi();
 builder.Services.AddProblemDetails(options =>
 {

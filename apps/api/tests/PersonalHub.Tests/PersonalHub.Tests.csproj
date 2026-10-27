@@ -42,6 +42,10 @@
     <ProjectReference Include="..\..\src\Modules\Tech\Tech.Domain\PersonalHub.Modules.Tech.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tech\Tech.Application\PersonalHub.Modules.Tech.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tech\Tech.Api\PersonalHub.Modules.Tech.Api.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Health\Health.Domain\PersonalHub.Modules.Health.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Health\Health.Application\PersonalHub.Modules.Health.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Health\Health.Api\PersonalHub.Modules.Health.Api.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Health\Health.Contracts\PersonalHub.Modules.Health.Contracts.csproj" />
   </ItemGroup>
 
 </Project>
