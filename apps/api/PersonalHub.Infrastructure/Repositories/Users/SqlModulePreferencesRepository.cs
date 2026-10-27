@@ -5,9 +5,9 @@ using PersonalHub.Infrastructure.Data.Identity;
 using PersonalHub.Modules.Users.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.UserModules;
+namespace PersonalHub.Infrastructure.Repositories.Users;
 
-public sealed class SqlUserModulesRepository(UserManager<PersonalHubUser> userManager) : IUserModulesRepository
+public sealed class SqlModulePreferencesRepository(UserManager<PersonalHubUser> userManager) : IModulePreferencesRepository
 {
     public async Task<IReadOnlyCollection<string>?> GetEnabledModuleKeysAsync(Guid userId, CancellationToken cancellationToken = default)
     {

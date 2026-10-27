@@ -8,7 +8,7 @@ public static class DependencyInjection
 {
     public static IMvcBuilder AddUsersModuleApi(this IMvcBuilder mvcBuilder)
     {
-        mvcBuilder.AddApplicationPart(typeof(UserModulesController).Assembly);
+        mvcBuilder.AddApplicationPart(typeof(UsersController).Assembly);
         mvcBuilder.Services.AddUsersApplication();
         return mvcBuilder;
     }
