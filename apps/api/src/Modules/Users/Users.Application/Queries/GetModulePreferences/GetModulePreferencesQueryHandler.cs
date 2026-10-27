@@ -1,11 +1,11 @@
 using PersonalHub.Modules.Users.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Contracts;
 
-namespace PersonalHub.Modules.Users.Application.Queries.GetUserModules;
+namespace PersonalHub.Modules.Users.Application.Queries.GetModulePreferences;
 
-public sealed class GetUserModulesQueryHandler(IUserModulesRepository repository)
+public sealed class GetModulePreferencesQueryHandler(IModulePreferencesRepository repository)
 {
-    public async Task<UserModulesResponse> HandleAsync(GetUserModulesQuery query, CancellationToken cancellationToken = default)
+    public async Task<ModulePreferencesResponse> HandleAsync(GetModulePreferencesQuery query, CancellationToken cancellationToken = default)
     {
         // Callers without a user account (the development guest) get the default selection.
         if (!Guid.TryParse(query.UserId, out var userId)) return new(ModuleCatalog.All, ModuleCatalog.Defaults);

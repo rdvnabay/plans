@@ -1,12 +1,12 @@
 using PersonalHub.Modules.Users.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Contracts;
 
-namespace PersonalHub.Modules.Users.Application.Commands.UpdateUserModules;
+namespace PersonalHub.Modules.Users.Application.Commands.UpdateModulePreferences;
 
-public sealed class UpdateUserModulesCommandHandler(IUserModulesRepository repository)
+public sealed class UpdateModulePreferencesCommandHandler(IModulePreferencesRepository repository)
 {
     /// <summary>Returns null when the caller has no user account to store preferences on.</summary>
-    public async Task<IReadOnlyList<ModulePreference>?> HandleAsync(UpdateUserModulesCommand command, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ModulePreference>?> HandleAsync(UpdateModulePreferencesCommand command, CancellationToken cancellationToken = default)
     {
         if (!Guid.TryParse(command.UserId, out var userId)) return null;
         var enabledModuleKeys = command.EnabledModuleKeys;

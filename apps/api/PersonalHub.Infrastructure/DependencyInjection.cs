@@ -20,8 +20,8 @@ using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.Sports;
 using PersonalHub.Infrastructure.Repositories.Tech;
-using PersonalHub.Infrastructure.Repositories.UserModules;
 using PersonalHub.Infrastructure.Repositories.UserPreferences;
+using PersonalHub.Infrastructure.Repositories.Users;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Health.Application.Abstractions;
@@ -52,7 +52,7 @@ public static class DependencyInjection
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
         services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();
-        services.AddScoped<IUserModulesRepository, SqlUserModulesRepository>();
+        services.AddScoped<IModulePreferencesRepository, SqlModulePreferencesRepository>();
 
         services.AddScoped<IStudySessionRepository, SqlStudySessionRepository>();
         services.AddScoped<IExamRepository, SqlExamRepository>();
