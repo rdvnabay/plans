@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Modules.UserModules.Abstractions;
+namespace PersonalHub.Modules.UserModules.Application.Abstractions;
 
 public interface IUserModulesRepository
 {

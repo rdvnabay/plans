@@ -1,7 +1,7 @@
-using PersonalHub.Application.Modules.UserModules.Abstractions;
-using PersonalHub.Application.Modules.UserModules.Contracts;
+using PersonalHub.Modules.UserModules.Application.Abstractions;
+using PersonalHub.Modules.UserModules.Application.Contracts;
 
-namespace PersonalHub.Application.Modules.UserModules.Commands.UpdateUserModules;
+namespace PersonalHub.Modules.UserModules.Application.Commands.UpdateUserModules;
 
 public sealed class UpdateUserModulesCommandHandler(IUserModulesRepository repository)
 {

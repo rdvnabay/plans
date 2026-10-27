@@ -550,6 +550,16 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.usermodules.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.UserModules.Contracts": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.usermodules.contracts": {
+        "type": "Project"
+      },
       "FluentValidation": {
         "type": "CentralTransitive",
         "requested": "[12.2.0, )",

@@ -5,7 +5,6 @@ using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
-using PersonalHub.Application.Modules.UserModules.Abstractions;
 using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Interceptors;
@@ -33,6 +32,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
 using PersonalHub.Modules.Tech.Application.Abstractions;
+using PersonalHub.Modules.UserModules.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure;
 
