@@ -22,8 +22,6 @@ using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
 using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
 using PersonalHub.Application.Modules.StudySessions.Contracts;
 using PersonalHub.Application.Modules.StudySessions.Queries.GetStudySessions;
-using PersonalHub.Application.Modules.UserModules.Commands.UpdateUserModules;
-using PersonalHub.Application.Modules.UserModules.Queries.GetUserModules;
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
@@ -81,8 +79,6 @@ public static class DependencyInjection
         services.AddScoped<GetExamPreparationPreferencesQueryHandler>();
         services.AddScoped<UpdateExamPreparationPreferencesCommandHandler>();
         services.AddScoped<UpdateUserTimeZoneCommandHandler>();
-        services.AddScoped<GetUserModulesQueryHandler>();
-        services.AddScoped<UpdateUserModulesCommandHandler>();
         services.AddScoped<GetDailyTimelineDayQueryHandler>();
         services.AddScoped<SaveDailyTimelineDayCommandHandler>();
         services.AddScoped<DailyTimelineActivityCommandHandler>();

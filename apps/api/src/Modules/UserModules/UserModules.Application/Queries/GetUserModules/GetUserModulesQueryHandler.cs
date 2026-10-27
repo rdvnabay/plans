@@ -1,7 +1,7 @@
-using PersonalHub.Application.Modules.UserModules.Abstractions;
-using PersonalHub.Application.Modules.UserModules.Contracts;
+using PersonalHub.Modules.UserModules.Application.Abstractions;
+using PersonalHub.Modules.UserModules.Application.Contracts;
 
-namespace PersonalHub.Application.Modules.UserModules.Queries.GetUserModules;
+namespace PersonalHub.Modules.UserModules.Application.Queries.GetUserModules;
 
 public sealed class GetUserModulesQueryHandler(IUserModulesRepository repository)
 {

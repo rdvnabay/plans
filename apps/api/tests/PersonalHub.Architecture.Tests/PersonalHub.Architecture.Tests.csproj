@@ -29,6 +29,7 @@
     <ProjectReference Include="../../src/Modules/Languages/Languages.Application/PersonalHub.Modules.Languages.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Tech/Tech.Application/PersonalHub.Modules.Tech.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Health/Health.Application/PersonalHub.Modules.Health.Application.csproj" />
+    <ProjectReference Include="../../src/Modules/UserModules/UserModules.Application/PersonalHub.Modules.UserModules.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Domain/PersonalHub.Modules.Sports.Domain.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Application/PersonalHub.Modules.Sports.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Api/PersonalHub.Modules.Sports.Api.csproj" />

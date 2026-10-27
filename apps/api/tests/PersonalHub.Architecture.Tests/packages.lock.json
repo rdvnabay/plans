@@ -537,6 +537,7 @@
           "PersonalHub.Modules.RecurringPlans.Api": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Api": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Api": "[1.0.0, )",
+          "PersonalHub.Modules.UserModules.Api": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
@@ -603,6 +604,8 @@
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Application": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.UserModules.Application": "[1.0.0, )",
+          "PersonalHub.Modules.UserModules.Contracts": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
@@ -835,6 +838,23 @@
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
+      },
+      "personalhub.modules.usermodules.api": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.UserModules.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.usermodules.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.UserModules.Contracts": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.usermodules.contracts": {
+        "type": "Project"
       },
       "FluentValidation": {
         "type": "CentralTransitive",
