@@ -531,6 +531,7 @@
           "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Api": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Api": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Api": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Api": "[1.0.0, )",
@@ -588,6 +589,9 @@
           "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Application": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Application": "[1.0.0, )",
@@ -683,6 +687,31 @@
         "type": "Project"
       },
       "personalhub.modules.exams.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.health.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.health.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.health.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.health.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
@@ -797,7 +826,6 @@
       "personalhub.modules.tech.application": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
         }

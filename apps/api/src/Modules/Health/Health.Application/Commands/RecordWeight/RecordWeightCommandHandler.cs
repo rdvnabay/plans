@@ -1,0 +1,17 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Health;
+using PersonalHub.Modules.Health.Application.Abstractions;
+using PersonalHub.Modules.Health.Application.Contracts;
+
+namespace PersonalHub.Modules.Health.Application.Commands.RecordWeight;
+
+public sealed class RecordWeightCommandHandler(IHealthRepository repository, IUnitOfWork unitOfWork)
+{
+    public async Task<RecordedWeightDto> HandleAsync(RecordWeightCommand command, CancellationToken cancellationToken = default)
+    {
+        var weight = WeightMeasurement.Record(command.UserId, command.MeasuredAt, command.WeightKg, command.Note);
+        repository.Add(weight);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new RecordedWeightDto(weight.Id, weight.MeasuredAt, weight.WeightKg, weight.Note);
+    }
+}

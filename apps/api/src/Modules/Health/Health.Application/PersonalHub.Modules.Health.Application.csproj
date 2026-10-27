@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="PersonalHub.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="../Health.Contracts/PersonalHub.Modules.Health.Contracts.csproj" />
+    <ProjectReference Include="../Health.Domain/PersonalHub.Modules.Health.Domain.csproj" />
+  </ItemGroup>
+</Project>

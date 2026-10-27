@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Health.Abstractions;
-using PersonalHub.Application.Modules.Health.Contracts;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Health.Application.Abstractions;
+using PersonalHub.Modules.Health.Application.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.Health;
 

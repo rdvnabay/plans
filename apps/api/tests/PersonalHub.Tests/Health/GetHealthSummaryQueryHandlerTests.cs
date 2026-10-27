@@ -1,7 +1,7 @@
-using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.Health.Abstractions;
-using PersonalHub.Application.Modules.Health.Contracts;
-using PersonalHub.Application.Modules.Health.Queries.GetHealthSummary;
+using PersonalHub.Modules.Health.Application.Abstractions;
+using PersonalHub.Modules.Health.Application.Contracts;
+using PersonalHub.Modules.Health.Application.Queries.GetHealthSummary;
+using PersonalHub.Modules.Health.Contracts;
 using PersonalHub.Tests.Persistence;
 
 namespace PersonalHub.Tests.Health;
@@ -22,7 +22,7 @@ public sealed class GetHealthSummaryQueryHandlerTests
         Assert.Equal(8000, summary.StepGoal);
     }
 
-    private sealed class FixedTimeZone(string timeZoneId) : IUserTimeZoneProvider
+    private sealed class FixedTimeZone(string timeZoneId) : IHealthTimeZoneApi
     {
         public Task<string> GetTimeZoneIdAsync(string userId, CancellationToken cancellationToken = default) => Task.FromResult(timeZoneId);
     }

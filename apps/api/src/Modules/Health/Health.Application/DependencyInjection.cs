@@ -1,0 +1,23 @@
+using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.Modules.Health.Application.Commands.DeleteDailySteps;
+using PersonalHub.Modules.Health.Application.Commands.DeleteWeight;
+using PersonalHub.Modules.Health.Application.Commands.RecordDailySteps;
+using PersonalHub.Modules.Health.Application.Commands.RecordWeight;
+using PersonalHub.Modules.Health.Application.Commands.UpdateStepGoal;
+using PersonalHub.Modules.Health.Application.Queries.GetHealthSummary;
+
+namespace PersonalHub.Modules.Health.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddHealthApplication(this IServiceCollection services)
+    {
+        services.AddScoped<GetHealthSummaryQueryHandler>();
+        services.AddScoped<UpdateStepGoalCommandHandler>();
+        services.AddScoped<RecordDailyStepsCommandHandler>();
+        services.AddScoped<RecordWeightCommandHandler>();
+        services.AddScoped<DeleteWeightCommandHandler>();
+        services.AddScoped<DeleteDailyStepsCommandHandler>();
+        return services;
+    }
+}

@@ -456,6 +456,23 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.health.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.health.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.health.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
       "personalhub.modules.islam.application": {
         "type": "Project",
         "dependencies": {
@@ -523,7 +540,6 @@
       "personalhub.modules.tech.application": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
         }
