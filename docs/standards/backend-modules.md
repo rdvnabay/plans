@@ -92,7 +92,7 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 
 ## 7. Modül envanteri ve geçiş bağımlılıkları
 
-Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech, UserModules ve UserPreferences. Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
+Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech, Users (eski adıyla UserModules) ve UserPreferences. Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
 
 Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirlemek için başlangıç verisidir; yeni referans izni değildir:
 

@@ -1,3 +1,3 @@
-namespace PersonalHub.Modules.UserModules.Api.Contracts;
+namespace PersonalHub.Modules.Users.Api.Contracts;
 
 public sealed record UpdateUserModulesRequest(IReadOnlyCollection<string> EnabledModuleKeys);

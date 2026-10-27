@@ -1,4 +1,4 @@
-namespace PersonalHub.Modules.UserModules.Application.Contracts;
+namespace PersonalHub.Modules.Users.Application.Contracts;
 
 public static class ModuleCatalog
 {

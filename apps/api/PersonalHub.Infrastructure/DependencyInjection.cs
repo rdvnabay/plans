@@ -32,7 +32,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
 using PersonalHub.Modules.Tech.Application.Abstractions;
-using PersonalHub.Modules.UserModules.Application.Abstractions;
+using PersonalHub.Modules.Users.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure;
 

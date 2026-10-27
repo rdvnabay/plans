@@ -17,14 +17,14 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
         }
       },
-      "personalhub.modules.usermodules.application": {
+      "personalhub.modules.users.application": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.UserModules.Contracts": "[1.0.0, )"
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
-      "personalhub.modules.usermodules.contracts": {
+      "personalhub.modules.users.contracts": {
         "type": "Project"
       }
     }
