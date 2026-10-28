@@ -11,6 +11,9 @@
       "personalhub.buildingblocks.application": {
         "type": "Project"
       },
+      "personalhub.modules.exams.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.users.contracts": {
         "type": "Project"
       }

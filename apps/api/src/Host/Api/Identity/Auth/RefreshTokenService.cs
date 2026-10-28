@@ -4,7 +4,6 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using PersonalHub.Application.Abstractions;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;

@@ -1,5 +1,5 @@
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Modules.Health.Contracts;
+using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.Health;
 

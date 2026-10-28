@@ -553,7 +553,8 @@
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.buildingblocks.application": {
@@ -869,7 +870,9 @@
       "personalhub.modules.users.api": {
         "type": "Project",
         "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )"
         }
       },
@@ -877,6 +880,7 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },

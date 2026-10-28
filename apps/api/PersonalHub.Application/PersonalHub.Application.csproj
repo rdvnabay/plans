@@ -8,6 +8,7 @@
     <ProjectReference Include="..\src\Modules\DailyTimeline\DailyTimeline.Contracts\PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Contracts\PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Contracts\PersonalHub.Modules.Sports.Contracts.csproj" />
+    <ProjectReference Include="..\src\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
     <!-- Transitional: the Activity port still owns StudySession reads for dashboard/export/goals (#337). -->
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\PersonalHub.Domain\PersonalHub.Domain.csproj" />

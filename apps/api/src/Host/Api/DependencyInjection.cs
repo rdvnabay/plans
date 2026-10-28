@@ -17,10 +17,6 @@ using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Internal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
-using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
-using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
-using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
-using PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
 using PersonalHub.Application.Time;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
@@ -54,10 +50,6 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<CreateGoalRequestValidator>();
         services.AddScoped<FluentValidationFilter>();
-        services.AddScoped<GetUserTimeZoneQueryHandler>();
-        services.AddScoped<GetExamPreparationPreferencesQueryHandler>();
-        services.AddScoped<UpdateExamPreparationPreferencesCommandHandler>();
-        services.AddScoped<UpdateUserTimeZoneCommandHandler>();
         services.AddScoped<GetDailyTimelineDayQueryHandler>();
         services.AddScoped<SaveDailyTimelineDayCommandHandler>();
         services.AddScoped<DailyTimelineActivityCommandHandler>();

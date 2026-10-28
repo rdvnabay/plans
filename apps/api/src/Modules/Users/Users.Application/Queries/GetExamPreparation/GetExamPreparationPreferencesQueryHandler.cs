@@ -1,8 +1,8 @@
-using PersonalHub.Application.Modules.UserPreferences.Abstractions;
-using PersonalHub.Application.Modules.UserPreferences.Contracts;
 using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.Users.Application.Abstractions;
+using PersonalHub.Modules.Users.Application.Contracts;
 
-namespace PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
+namespace PersonalHub.Modules.Users.Application.Queries.GetExamPreparation;
 
 public sealed class GetExamPreparationPreferencesQueryHandler(IUserPreferencesRepository repository)
 {

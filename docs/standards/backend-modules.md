@@ -50,7 +50,7 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
 | `<Module>.Domain` | `BuildingBlocks.Domain` |
 | `<Module>.Application` | Kendi Domain'i, `BuildingBlocks.Application`, ihtiyaç duyduğu diğer modüllerin yalnız `Contracts` projeleri |
 | `<Module>.Infrastructure` | Kendi Application/Domain/Contracts'ı, `BuildingBlocks.Infrastructure` |
-| `<Module>.Api` | Kendi Application/Contracts projeleri, `BuildingBlocks.Web` |
+| `<Module>.Api` | Kendi Application/Contracts projeleri, `BuildingBlocks.Web`; istek doğrulaması için sağlayıcı modülün yalnız `Contracts` projesi |
 | `<Module>.Contracts` | BCL ve kararlı teknik primitive'ler; Domain/Application/Infrastructure/EF/AspNetCore yok |
 | Host | `BuildingBlocks.Web`, her modülün Api ve Infrastructure composition giriş noktaları; modül iç use case veya veri tipleri yok |
 
@@ -92,7 +92,7 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 
 ## 7. Modül envanteri ve geçiş bağımlılıkları
 
-Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech, Users (eski adıyla UserModules) ve UserPreferences. Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
+Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech ve Users (eski adıyla UserModules; kullanıcı tercihleri de bu modüle dahildir). Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
 
 Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirlemek için başlangıç verisidir; yeni referans izni değildir:
 

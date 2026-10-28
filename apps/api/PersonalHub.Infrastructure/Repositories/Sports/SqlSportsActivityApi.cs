@@ -1,4 +1,3 @@
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Sports.Contracts;

@@ -1,11 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.Goals.Abstractions;
-using PersonalHub.Application.Modules.UserPreferences.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.RecurringPlans;
@@ -21,7 +19,6 @@ using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.Sports;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Tech;
-using PersonalHub.Infrastructure.Repositories.UserPreferences;
 using PersonalHub.Infrastructure.Repositories.Users;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
@@ -35,6 +32,7 @@ using PersonalHub.Modules.Sports.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Abstractions;
+using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Infrastructure;
 
@@ -54,7 +52,6 @@ public static class DependencyInjection
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
         services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();
-        services.AddScoped<IModulePreferencesRepository, SqlModulePreferencesRepository>();
 
         services.AddScoped<SqlStudySessionRepository>();
         services.AddScoped<IStudySessionRepository>(provider => provider.GetRequiredService<SqlStudySessionRepository>());

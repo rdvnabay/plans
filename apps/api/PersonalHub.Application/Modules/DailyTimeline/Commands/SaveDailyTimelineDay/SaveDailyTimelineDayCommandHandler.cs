@@ -1,4 +1,3 @@
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.Application.Modules.DailyTimeline.Abstractions;
 using PersonalHub.Application.Modules.DailyTimeline.Contracts;

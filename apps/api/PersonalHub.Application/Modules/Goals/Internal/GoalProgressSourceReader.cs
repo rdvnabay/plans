@@ -1,6 +1,6 @@
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
+using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Application.Modules.Goals.Internal;
 
