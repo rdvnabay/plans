@@ -1,8 +1,8 @@
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
+using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.Islam;
 

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.Data;
 

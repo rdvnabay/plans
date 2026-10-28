@@ -3,7 +3,7 @@ using PersonalHub.Modules.Users.Application.Contracts;
 
 namespace PersonalHub.Modules.Users.Application.Queries.GetModulePreferences;
 
-public sealed class GetModulePreferencesQueryHandler(IModulePreferencesRepository repository)
+public sealed class GetModulePreferencesQueryHandler(IUserPreferencesRepository repository)
 {
     public async Task<ModulePreferencesResponse> HandleAsync(GetModulePreferencesQuery query, CancellationToken cancellationToken = default)
     {

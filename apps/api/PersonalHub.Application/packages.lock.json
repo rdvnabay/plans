@@ -59,6 +59,9 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
           "PersonalHub.Domain": "[1.0.0, )"
         }
+      },
+      "personalhub.modules.users.contracts": {
+        "type": "Project"
       }
     }
   }

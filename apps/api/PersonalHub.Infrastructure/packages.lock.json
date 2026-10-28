@@ -409,7 +409,8 @@
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.buildingblocks.application": {
@@ -570,6 +571,7 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },

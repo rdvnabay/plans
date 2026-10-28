@@ -30,7 +30,6 @@ public sealed class ApplicationModuleDependencyTests
             ["Sports"] = [],
             ["StudySessions"] = [],
             ["Tech"] = [],
-            ["UserPreferences"] = [],
             ["Users"] = []
         };
 

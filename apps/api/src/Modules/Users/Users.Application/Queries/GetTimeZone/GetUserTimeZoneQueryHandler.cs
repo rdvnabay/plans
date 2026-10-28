@@ -1,7 +1,7 @@
-using PersonalHub.Application.Abstractions;
-using PersonalHub.Application.Modules.UserPreferences.Contracts;
+using PersonalHub.Modules.Users.Application.Contracts;
+using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Application.Modules.UserPreferences.Queries.GetTimeZone;
+namespace PersonalHub.Modules.Users.Application.Queries.GetTimeZone;
 
 public sealed class GetUserTimeZoneQueryHandler(IUserTimeZoneProvider timeZoneProvider)
 {

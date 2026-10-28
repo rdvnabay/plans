@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace PersonalHub.Application.Modules.UserPreferences.Contracts;
+namespace PersonalHub.Modules.Users.Api.Contracts;
 
 public sealed class UpdateUserTimeZoneRequestValidator : AbstractValidator<UpdateUserTimeZoneRequest>
 {

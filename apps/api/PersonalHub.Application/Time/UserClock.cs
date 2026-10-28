@@ -1,4 +1,4 @@
-using PersonalHub.Application.Abstractions;
+using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Application.Time;
 

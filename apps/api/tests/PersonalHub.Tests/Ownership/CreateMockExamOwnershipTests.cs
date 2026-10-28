@@ -1,4 +1,3 @@
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Modules.Exams.Api.Contracts;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;

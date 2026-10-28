@@ -3,7 +3,7 @@ using PersonalHub.Modules.Users.Application.Contracts;
 
 namespace PersonalHub.Modules.Users.Application.Commands.UpdateModulePreferences;
 
-public sealed class UpdateModulePreferencesCommandHandler(IModulePreferencesRepository repository)
+public sealed class UpdateModulePreferencesCommandHandler(IUserPreferencesRepository repository)
 {
     /// <summary>Returns null when the caller has no user account to store preferences on.</summary>
     public async Task<IReadOnlyList<ModulePreference>?> HandleAsync(UpdateModulePreferencesCommand command, CancellationToken cancellationToken = default)

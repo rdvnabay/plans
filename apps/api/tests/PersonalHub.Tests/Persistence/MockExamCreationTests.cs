@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Exams;
