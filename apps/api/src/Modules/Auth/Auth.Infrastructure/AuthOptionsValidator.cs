@@ -1,7 +1,8 @@
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using PersonalHub.Api.Identity.Auth.Email;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 /// <summary>
 /// Rules data annotations cannot express: signing key strength, cross-field refresh lifetimes, the rate-limit

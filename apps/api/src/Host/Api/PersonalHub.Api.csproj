@@ -8,10 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MailKit" />
-    <!-- MimeKit pulls System.Security.Cryptography.Pkcs 10.0.0 (known CVEs); pin the patched version. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
@@ -38,6 +34,8 @@
     <ProjectReference Include="..\..\Modules\Budget\Budget.Infrastructure\PersonalHub.Modules.Budget.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\RecurringPlans\RecurringPlans.Api\PersonalHub.Modules.RecurringPlans.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Sports\Sports.Api\PersonalHub.Modules.Sports.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Auth\Auth.Api\PersonalHub.Modules.Auth.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Auth\Auth.Infrastructure\PersonalHub.Modules.Auth.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 /// <summary>Turkish messages for the Identity errors users can actually hit while registering.</summary>
 public sealed class TurkishIdentityErrorDescriber : IdentityErrorDescriber

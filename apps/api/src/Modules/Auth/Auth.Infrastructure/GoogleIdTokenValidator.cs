@@ -1,10 +1,12 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 public sealed record GoogleIdentity(string Subject, string Email, bool EmailVerified);
 

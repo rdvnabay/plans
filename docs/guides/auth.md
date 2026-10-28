@@ -4,6 +4,19 @@
 ASP.NET Core Identity, `Microsoft.AspNetCore.Authentication.JwtBearer`, `expo-secure-store` ve
 `@react-native-google-signin/google-signin` (MIT, ücretsiz sürüm). Harici kimlik servisi veya ücretli plan gerekmez.
 
+## Kod düzeni
+
+Kimlik doğrulama kodu `apps/api/src/Modules/Auth` altındadır ([ADR 0010](../adr/0010-auth-module-extraction.md)):
+
+| Proje | İçerik |
+| --- | --- |
+| `Auth.Api` | `/api/v1/auth` uçları, istek/yanıt kayıtları, hız sınırı politikaları; Host yalnız `AddAuthModule(...)` ve `MapAuthEndpoints()` çağırır |
+| `Auth.Application` | `AuthOptions` ve e-posta yapılandırması, token çifti sözleşmesi |
+| `Auth.Infrastructure` | `AccessTokenIssuer`, `RefreshTokenService`, `TokenFactory`, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, Identity kaydı, JWT bearer, development guest şeması |
+| `Auth.Contracts` | Şimdilik boş; başka modülün tükettiği bir sözleşme doğduğunda kullanılır |
+
+Identity verisi (`PersonalHubUser`, `RefreshToken`, tablo eşlemeleri, migration'lar) platform sınırında, `PersonalHub.Infrastructure` içinde kalır. Bu yüzden `Auth.Api`, token servislerini `Auth.Infrastructure` üzerinden, Identity kayıtlarını da `PersonalHub.Infrastructure` üzerinden doğrudan kullanır; Identity modüle taşınırken bu kenarlar portlara dönüşecektir. `ICurrentUser`/`HttpCurrentUser` ve `MissingUserIdentityException` modül dışıdır.
+
 ## Akış
 
 ```

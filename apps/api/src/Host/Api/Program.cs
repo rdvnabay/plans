@@ -4,10 +4,10 @@ using PersonalHub.Api.ErrorHandling;
 using PersonalHub.Api.Filters;
 using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
-using PersonalHub.Api.Identity.Auth;
 using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
+using PersonalHub.Modules.Auth.Api;
 using PersonalHub.Modules.Books.Api;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
@@ -82,8 +82,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(services => services.GetRequiredService<ICurrentUser>());
-// JWT access tokens + rotating refresh tokens + Google sign-in; see Identity/Auth and docs/guides/auth.md.
-builder.Services.AddPersonalHubAuth(builder.Configuration, builder.Environment);
+// JWT access tokens + rotating refresh tokens + Google sign-in; see src/Modules/Auth and docs/guides/auth.md.
+builder.Services.AddAuthModule(builder.Configuration, builder.Environment);
 builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
@@ -132,7 +132,7 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
     Predicate = check => check.Tags.Contains("ready")
 }).AllowAnonymous();
 
-app.MapPersonalHubAuth();
+app.MapAuthEndpoints();
 
 app.MapControllers();
 

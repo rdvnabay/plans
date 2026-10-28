@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using MimeKit;
-using PersonalHub.Api.Identity.Auth;
-using PersonalHub.Api.Identity.Auth.Email;
+using PersonalHub.Modules.Auth.Application.Options;
+using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Tests.Auth;
 

@@ -7,9 +7,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using PersonalHub.Api.Identity.Auth;
-using PersonalHub.Api.Identity.Auth.Email;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Tests.Auth;
 

@@ -7,8 +7,9 @@ using Microsoft.Extensions.Options;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 public sealed record IssuedRefreshToken(string Value, DateTimeOffset ExpiresAt);
 

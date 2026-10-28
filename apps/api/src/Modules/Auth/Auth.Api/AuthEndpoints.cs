@@ -1,37 +1,37 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
-using PersonalHub.Api.Identity.Auth.Email;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Options;
+using PersonalHub.Modules.Auth.Infrastructure;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Api;
 
-public sealed record CredentialsRequest(string? Email, string? Password);
-public sealed record RefreshRequest(string? RefreshToken);
-public sealed record GoogleSignInRequest(string? IdToken);
-public sealed record TokenResponse(string TokenType, string AccessToken, int ExpiresIn, string RefreshToken, DateTimeOffset RefreshTokenExpiresAt);
-public sealed record CurrentUserResponse(Guid Id, string? Email, bool EmailConfirmed, IReadOnlyList<string> Roles, bool HasPassword, IReadOnlyList<string> Providers);
+internal sealed record CredentialsRequest(string? Email, string? Password);
+internal sealed record RefreshRequest(string? RefreshToken);
+internal sealed record GoogleSignInRequest(string? IdToken);
+internal sealed record CurrentUserResponse(Guid Id, string? Email, bool EmailConfirmed, IReadOnlyList<string> Roles, bool HasPassword, IReadOnlyList<string> Providers);
 
 /// <summary>
 /// Authentication endpoints: e-mail/password and Google sign-in issue a short-lived JWT access token plus a
 /// rotating refresh token. Error responses are deliberately generic so they do not reveal which accounts exist.
 /// </summary>
-public static class AuthEndpoints
+internal static class AuthEndpoints
 {
     public const string GoogleProvider = "Google";
     public const string CredentialsRateLimit = "auth";
     public const string TokenRateLimit = "auth-token";
-    public const string AdministratorRole = AuthorizationRoles.Administrator;
 
+    private const string SubjectClaim = "sub";
     private const string InvalidCredentials = "E-posta veya şifre hatalı.";
     private const string SessionExpired = "Oturumun süresi doldu. Lütfen yeniden giriş yap.";
 
-    public static IEndpointRouteBuilder MapPersonalHubAuth(this IEndpointRouteBuilder app)
+    internal static void Map(RouteGroupBuilder group)
     {
-        var group = app.MapGroup("/api/v1/auth").WithTags("Auth");
-
         group.MapGet("/options", (IHostEnvironment environment, IOptions<AuthOptions> options) => Results.Ok(new
         {
             guestEnabled = environment.IsDevelopment(),
@@ -46,9 +46,6 @@ public static class AuthEndpoints
         group.MapPost("/logout", LogoutAsync).AllowAnonymous().RequireRateLimiting(TokenRateLimit);
         group.MapPost("/logout-all", LogoutAllAsync).RequireRateLimiting(TokenRateLimit);
         group.MapGet("/me", MeAsync);
-        group.MapAccountRecovery();
-
-        return app;
     }
 
     private static async Task<IResult> RegisterAsync(CredentialsRequest request, UserManager<PersonalHubUser> users, AccountEmailQueue emails, TokenFactory tokens, CancellationToken cancellationToken)
@@ -179,7 +176,7 @@ public static class AuthEndpoints
 
     internal static async Task<PersonalHubUser?> FindCurrentAsync(ClaimsPrincipal principal, UserManager<PersonalHubUser> users)
     {
-        var id = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var id = principal.FindFirstValue(SubjectClaim);
         return Guid.TryParse(id, out _) ? await users.FindByIdAsync(id!) : null;
     }
 

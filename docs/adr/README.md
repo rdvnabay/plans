@@ -13,6 +13,7 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | [0007](0007-domain-entity-shape-without-base-class.md) | Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli | Yerini aldı: 0009 | 2026-10-21 |
 | [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi; kısmen değiştirildi: 0009 | 2026-10-21 |
 | [0009](0009-module-project-boundaries.md) | Modül başına katman projeleri ve Contracts sınırı | Kabul edildi | 2026-10-23 |
+| [0010](0010-auth-module-extraction.md) | Auth modülünün katman projelerine taşınması ve Identity platform sınırı | Kabul edildi | 2026-10-28 |
 
 ## Şablon
 

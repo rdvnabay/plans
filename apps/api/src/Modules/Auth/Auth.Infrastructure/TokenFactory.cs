@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Contracts;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 /// <summary>Builds the token pair returned by sign-in endpoints and applies configured role grants.</summary>
 public sealed class TokenFactory(
@@ -37,10 +40,10 @@ public sealed class TokenFactory(
     {
         if (!user.EmailConfirmed || user.Email is null) return;
         if (!_authOptions.AdministratorEmails.Contains(user.Email, StringComparer.OrdinalIgnoreCase)) return;
-        if (await users.IsInRoleAsync(user, AuthEndpoints.AdministratorRole)) return;
+        if (await users.IsInRoleAsync(user, AuthorizationRoles.Administrator)) return;
 
-        if (!await roles.RoleExistsAsync(AuthEndpoints.AdministratorRole))
-            await roles.CreateAsync(new IdentityRole<Guid>(AuthEndpoints.AdministratorRole) { Id = Guid.NewGuid() });
-        await users.AddToRoleAsync(user, AuthEndpoints.AdministratorRole);
+        if (!await roles.RoleExistsAsync(AuthorizationRoles.Administrator))
+            await roles.CreateAsync(new IdentityRole<Guid>(AuthorizationRoles.Administrator) { Id = Guid.NewGuid() });
+        await users.AddToRoleAsync(user, AuthorizationRoles.Administrator);
     }
 }
