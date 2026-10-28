@@ -1,7 +1,6 @@
 using System.Text;
-using PersonalHub.Api.Identity.Auth.Email;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Application.Options;
 
 public sealed class AuthOptions
 {

@@ -8,7 +8,7 @@ Mimari karar [ADR 0009](../adr/0009-module-project-boundaries.md)'dadır. Bu sta
 
 ```text
 apps/api/
-  src/Host/Api/                                  # Program.cs, auth, HTTP pipeline, composition root
+  src/Host/Api/                                  # Program.cs, HTTP pipeline, composition root
   src/BuildingBlocks/
     Domain/                                      # ortak teknik domain primitives
     Application/                                 # typed dispatcher, command/query/handler arayüzleri, Result/Error
@@ -50,11 +50,12 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
 | `<Module>.Domain` | `BuildingBlocks.Domain` |
 | `<Module>.Application` | Kendi Domain'i, `BuildingBlocks.Application`, ihtiyaç duyduğu diğer modüllerin yalnız `Contracts` projeleri |
 | `<Module>.Infrastructure` | Kendi Application/Domain/Contracts'ı, `BuildingBlocks.Infrastructure` |
-| `<Module>.Api` | Kendi Application/Contracts projeleri, `BuildingBlocks.Web`; istek doğrulaması için sağlayıcı modülün yalnız `Contracts` projesi |
+| `<Module>.Api` | Kendi Application/Contracts projeleri, `BuildingBlocks.Web`, teknik ortak sabit/arayüz için `BuildingBlocks.Application`; istek doğrulaması için sağlayıcı modülün yalnız `Contracts` projesi |
 | `<Module>.Contracts` | BCL ve kararlı teknik primitive'ler; Domain/Application/Infrastructure/EF/AspNetCore yok |
 | Host | `BuildingBlocks.Web`, her modülün Api ve Infrastructure composition giriş noktaları; modül iç use case veya veri tipleri yok |
 
 - Modül başka modülün Domain, Application, Infrastructure veya Api projesine referans vermez. Proje referansı allowlist'i derleme zamanında sınırdır; architecture testleri kuralları ayrıca doğrular.
+- **Tek geçici sapma:** Identity persistence'ı platform sınırında kaldığı için `Auth.Api` hem `Auth.Infrastructure`'a hem `PersonalHub.Infrastructure`'a, `Auth.Infrastructure` da Identity kayıtları için `PersonalHub.Infrastructure`'a açıkça referans verir. Identity modüle taşınırken bu kenarlar portlara dönüşür ([ADR 0010](../adr/0010-auth-module-extraction.md)).
 - Host `Add<Module>Module(configuration)` ve `Map<Module>Endpoints()` çağırır. Modülün iç DI kayıtları ve endpoint implementasyonları modül içinde kalır.
 - Handler, repository implementasyonu, DbContext ve endpoint sınıfı varsayılan `internal`'dır. Host'a açık yalnız modül bootstrap/endpoint kayıtları; başka modüle açık yalnız Contracts tipleridir. Aynı modülün Api assembly'sine internal erişim gerekirse yalnız o assembly `InternalsVisibleTo` listesinde bulunur.
 - Contracts entity, repository, `IQueryable`, EF tipi veya HTTP controller içermez. Sadece başka modülün gerçekten tükettiği senkron arayüz, ID tabanlı model ve integration event bulunur. HTTP request/response yalnız dış modül tarafından da tüketilecekse Contracts'a alınır.
@@ -93,6 +94,8 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 ## 7. Modül envanteri ve geçiş bağımlılıkları
 
 Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech ve Users (eski adıyla UserModules; kullanıcı tercihleri de bu modüle dahildir). Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
+
+Auth modülü `src/Modules/Auth` altında dört projeyle çıkarıldı ([ADR 0010](../adr/0010-auth-module-extraction.md)): `Auth.Api` uçlar, istek/yanıt kayıtları ve hız sınırı politikaları; `Auth.Application` yapılandırma tipleri (`AuthOptions`, `AccountEmailOptions`) ve token çifti sözleşmesi; `Auth.Infrastructure` token servisleri, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, Identity kaydı, JWT bearer ve development guest şeması; `Auth.Contracts` şimdilik boş (envanter parity). Identity persistence (`PersonalHubUser`, `RefreshToken`, DbContext eşlemeleri, migration'lar) `PersonalHub.Infrastructure` içinde platform sınırında kalır; bu iş şema ve migration'a dokunmadı. `ICurrentUser`, `HttpCurrentUser` ve `MissingUserIdentityException` modül dışı (cross-cutting) kalır.
 
 Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirlemek için başlangıç verisidir; yeni referans izni değildir:
 

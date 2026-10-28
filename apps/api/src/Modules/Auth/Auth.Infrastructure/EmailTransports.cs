@@ -1,8 +1,10 @@
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Logging;
 using MimeKit;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth.Email;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 public interface IEmailTransport
 {

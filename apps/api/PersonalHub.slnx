@@ -83,6 +83,12 @@
     <Project Path="src/Modules/StudySessions/StudySessions.Api/PersonalHub.Modules.StudySessions.Api.csproj" />
     <Project Path="src/Modules/StudySessions/StudySessions.Contracts/PersonalHub.Modules.StudySessions.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Auth/">
+    <Project Path="src/Modules/Auth/Auth.Api/PersonalHub.Modules.Auth.Api.csproj" />
+    <Project Path="src/Modules/Auth/Auth.Application/PersonalHub.Modules.Auth.Application.csproj" />
+    <Project Path="src/Modules/Auth/Auth.Infrastructure/PersonalHub.Modules.Auth.Infrastructure.csproj" />
+    <Project Path="src/Modules/Auth/Auth.Contracts/PersonalHub.Modules.Auth.Contracts.csproj" />
+  </Folder>
   <Folder Name="/Legacy/">
     <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
     <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />

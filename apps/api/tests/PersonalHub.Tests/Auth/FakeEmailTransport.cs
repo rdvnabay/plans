@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using MimeKit;
-using PersonalHub.Api.Identity.Auth.Email;
+using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Tests.Auth;
 

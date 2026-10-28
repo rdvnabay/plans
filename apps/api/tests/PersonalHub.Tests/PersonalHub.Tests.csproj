@@ -48,6 +48,8 @@
     <ProjectReference Include="..\..\src\Modules\Health\Health.Contracts\PersonalHub.Modules.Health.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Auth\Auth.Application\PersonalHub.Modules.Auth.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Auth\Auth.Infrastructure\PersonalHub.Modules.Auth.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

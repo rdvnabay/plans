@@ -3,8 +3,9 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 /// <summary>Issues short-lived, signed JWT access tokens. Tokens carry only the user id and roles (no e-mail/PII).</summary>
 public sealed class AccessTokenIssuer(IOptions<AuthOptions> options, TimeProvider timeProvider)

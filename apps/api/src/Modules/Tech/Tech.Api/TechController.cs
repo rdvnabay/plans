@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Tech.Api.Contracts;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechProject;

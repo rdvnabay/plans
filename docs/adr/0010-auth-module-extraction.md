@@ -1,0 +1,66 @@
+# ADR 0010: Auth modülünün katman projelerine taşınması ve Identity platform sınırı
+
+- Durum: Kabul edildi
+- Tarih: 2026-10-28
+
+## Bağlam
+
+Kimlik doğrulama kodu Host içinde, `apps/api/src/Host/Api/Identity/Auth` altında yaşıyordu: uçlar, token servisleri,
+yapılandırma/doğrulama, Google doğrulaması, e-posta kuyruğu ve taşıyıcıları, development guest şeması (17 dosya,
+~1.000 satır). Identity verisi (`PersonalHubUser`, `RefreshToken`, `PersonalHubDbContext` eşlemeleri, migration'lar ve
+snapshot) ise merkezi `PersonalHub.Infrastructure` içindedir ve şema değişikliği ayrı onay gerektirir.
+
+[ADR 0009](0009-module-project-boundaries.md) her modül için katman projeleri ve `Contracts` sınırı öngörür; ayrıca
+"Identity kendi platform sınırında kalır" der. Auth bu nedenle iş modülü değil, platform yeteneği olarak da
+değerlendirilebilirdi; ancak `/api/v1/auth` uçları, token ve e-posta davranışı Host'ta kaldıkça modül sınırı ve
+test/allowlist envanteri Host'a bağlı kalıyordu.
+
+## Karar
+
+1. Auth kodu `apps/api/src/Modules/Auth` altında dört projeye taşınır; Host yalnız `AddAuthModule(configuration,
+   environment)` ve `MapAuthEndpoints()` çağırır.
+   - `Auth.Api`: endpoint'ler, istek/yanıt kayıtları, hız sınırı politikaları, `MapAuthEndpoints`.
+   - `Auth.Application`: `AuthOptions` ve alt yapılandırma tipleri, `TokenResponse` sözleşmesi.
+   - `Auth.Infrastructure`: `AccessTokenIssuer`, `RefreshTokenService`, `TokenFactory`, `GoogleIdTokenValidator`,
+     `AuthOptionsValidator`, `TurkishIdentityErrorDescriber`, e-posta kuyruğu/taşıyıcıları, Identity kaydı, JWT bearer
+     ve development guest şeması.
+   - `Auth.Contracts`: boş bırakılır; dışarı açılan ilk sözleşme doğduğunda kullanılır (envanter parity).
+2. Taşıma davranış değiştirmez: route'lar, istek/yanıt gövdeleri, `{ data }` zarfları, HTTP durumları ve hız sınırı
+   politikaları aynıdır. Şema, migration ve snapshot'a dokunulmaz.
+3. Identity persistence platform sınırında kalır. Bu yüzden tek geçici sapma olarak modül iki platform kenarı taşır:
+   `Auth.Api → Auth.Infrastructure` ve hem `Auth.Api` hem `Auth.Infrastructure` → `PersonalHub.Infrastructure`
+   (Identity kayıtları). Kenarlar csproj'da ve architecture allowlist'inde açıkça görünür; başka modül bunları örnek
+   almaz. Identity modüle taşınırken bu kenarlar portlara dönüşür (#346).
+4. `AuthorizationRoles` `BuildingBlocks.Web`'ten `BuildingBlocks.Application`'a taşınır; böylece Infrastructure,
+   `TokenFactory` içinde rol adını Web katmanına bağımlı olmadan kullanır ve `AuthEndpoints.AdministratorRole` sabiti
+   kaldırılır. Rol sabitini kullanan `Tech.Api`, `BuildingBlocks.Application`'a açık referans verir; geçişli erişime
+   bırakılmaz.
+5. `AccountEmailOptions.IsValidFromAddress`, MimeKit yerine BCL `MailAddress.TryCreate` kullanır; `Auth.Application`
+   MailKit'e bağımlı olmaz. Bu doğrulama ASCII dışı (SMTPUTF8/IDN) adresleri kabul etmez; `Auth:Email:FromAddress`
+   böyle bir adres içeriyorsa API açılışta doğrulama hatası verir. E-posta taşıma paketleri (MailKit, Pkcs pin'i) ve JWT
+   bearer paketi Host'tan `Auth.Infrastructure`'a taşınır; yeni paket eklenmez.
+6. `ICurrentUser`, `HttpCurrentUser` ve `MissingUserIdentityException` modül dışı (cross-cutting) kalır.
+7. Mimari allowlist, Application modül envanteri ve dokümanlar bu yapıya göre güncellenir; testler yalnız
+   namespace/referans uyarlamasıyla geçer.
+
+## Alternatifler
+
+- **Auth'u Host'ta bırakmak:** en küçük diff, ama Host'ta iş davranışı ve endpoint envanteri kalır; ADR 0009'un modül
+  sınırı ve allowlist denetimi Auth için uygulanamaz. Reddedildi.
+- **Beş proje (Domain dahil):** Auth'ta şu an ayrı bir domain modeli yok; boş proje envanteri yanıltıcı olur. Domain,
+  gerçek bir kural doğduğunda eklenir. Reddedildi.
+- **Identity persistence'ı da `Auth.Infrastructure`'a taşımak:** tablo eşlemeleri, migration seti ve snapshot sahipliği
+  değişir; bu şema onayı gerektiren ayrı bir iştir ve bu ADR'nin "şema değişmez" kapsamını aşar. Ertelendi.
+- **`Auth.Api`'yi infrastructure'a referans vermeden portlarla beslemek:** token servisleri, Identity kaydı ve JWT
+  bearer yapılandırması hâlâ platform persistence'ına dayandığı için şimdilik portlar yalnız dolaylama katmanı eklerdi.
+  Identity modüle taşınırken değerlendirilecek.
+
+## Sonuçlar
+
+- (+) Auth kodu modül sınırında; Host yalnız composition çağrılarını bilir; route/JSON/status korunur.
+- (+) Architecture allowlist ve Application modül envanteri Auth'u da kapsar; yeni referanslar açık karar gerektirir.
+- (+) `Auth.Application` MailKit ve ASP.NET HTTP tiplerinden bağımsız kalır; `AuthorizationRoles` doğru katmanda.
+- (−) `Auth.Api`'nin `Auth.Infrastructure` ve `PersonalHub.Infrastructure` kenarları geçici sapma, boş `Auth.Contracts` envanterde sapma olarak durur.
+- (−) Identity persistence hâlâ merkezi Infrastructure'da; Auth tabloları platform migration setiyle yönetilir.
+- Açık işler: Identity'nin modüle taşınması ve `Auth.Api` kenarlarının portlara dönüştürülmesi #346; YER-02
+  ("bir dosya = bir tip") uyumu için çok tipli Auth dosyalarının bölünmesi #345 (#341 kapsamı dışında).

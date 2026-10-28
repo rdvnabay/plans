@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
-using PersonalHub.Api.Identity;
 using PersonalHub.Api.Observability;
+using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Api.Configuration;
 

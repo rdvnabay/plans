@@ -1,19 +1,22 @@
 using System.Security.Cryptography;
-using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using PersonalHub.Api.Identity.Auth.Email;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
-public static class AuthServiceCollectionExtensions
+public static class DependencyInjection
 {
-    public static IServiceCollection AddPersonalHubAuth(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public static IServiceCollection AddAuthModuleInfrastructure(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         // Root-level data annotations are validated here; the nested Jwt/RefreshTokens/Email rules live in
         // AuthOptionsValidator because annotations do not reach nested options. ValidateOnStart runs both
@@ -84,7 +87,7 @@ public static class AuthServiceCollectionExtensions
             });
         if (environment.IsDevelopment())
         {
-            authentication.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevelopmentGuestAuthenticationHandler>(
+            authentication.AddScheme<AuthenticationSchemeOptions, DevelopmentGuestAuthenticationHandler>(
                 DevelopmentGuestAuthenticationHandler.SchemeName,
                 _ => { });
         }
@@ -97,31 +100,6 @@ public static class AuthServiceCollectionExtensions
             authorization.FallbackPolicy = fallback.RequireAuthenticatedUser().Build();
         });
 
-        services.AddRateLimiter(limiter =>
-        {
-            limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-        });
-        services.AddOptions<RateLimiterOptions>()
-            .Configure<IOptions<AuthOptions>>((limiter, auth) =>
-            {
-                // Password guessing / account creation / Google exchange: tight per-IP budget (lockout covers per-account).
-                limiter.AddPolicy(AuthEndpoints.CredentialsRateLimit, context => PerIp(context, permits: auth.Value.CredentialsPermitLimit, window: TimeSpan.FromMinutes(10)));
-                // Refresh/logout are cheap and frequent (every 15 minutes per device) but still bounded.
-                limiter.AddPolicy(AuthEndpoints.TokenRateLimit, context => PerIp(context, permits: auth.Value.TokenPermitLimit, window: TimeSpan.FromMinutes(10)));
-            });
-
         return services;
     }
-
-    private static RateLimitPartition<string> PerIp(HttpContext context, int permits, TimeSpan window) =>
-        RateLimitPartition.GetSlidingWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new SlidingWindowRateLimiterOptions
-            {
-                PermitLimit = permits,
-                Window = window,
-                SegmentsPerWindow = 5,
-                QueueLimit = 0,
-                AutoReplenishment = true,
-            });
 }

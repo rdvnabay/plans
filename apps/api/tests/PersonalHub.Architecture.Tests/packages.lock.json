@@ -522,11 +522,11 @@
       "personalhub.api": {
         "type": "Project",
         "dependencies": {
-          "MailKit": "[4.18.1, )",
-          "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.13, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.13, )",
           "PersonalHub.Application": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Auth.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Auth.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Books.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
@@ -538,8 +538,7 @@
           "PersonalHub.Modules.Sports.Api": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Api": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Api": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Api": "[1.0.0, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.13, )"
+          "PersonalHub.Modules.Users.Api": "[1.0.0, )"
         }
       },
       "personalhub.application": {
@@ -611,6 +610,31 @@
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.13, )"
+        }
+      },
+      "personalhub.modules.auth.api": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Auth.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Auth.Infrastructure": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.auth.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.auth.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "MailKit": "[4.18.1, )",
+          "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.13, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Auth.Application": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
@@ -850,6 +874,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Application": "[1.0.0, )"
         }

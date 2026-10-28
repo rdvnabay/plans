@@ -1,10 +1,13 @@
 using System.Threading.Channels;
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
+using PersonalHub.Modules.Auth.Application.Options;
 
-namespace PersonalHub.Api.Identity.Auth.Email;
+namespace PersonalHub.Modules.Auth.Infrastructure;
 
 public sealed record AccountEmail(string To, string Subject, string Text);
 

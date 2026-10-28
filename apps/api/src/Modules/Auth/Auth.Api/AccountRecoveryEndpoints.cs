@@ -1,13 +1,16 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using PersonalHub.Api.Identity.Auth.Email;
+using Microsoft.AspNetCore.Routing;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Infrastructure;
 
-namespace PersonalHub.Api.Identity.Auth;
+namespace PersonalHub.Modules.Auth.Api;
 
-public sealed record EmailRequest(string? Email);
-public sealed record ResetPasswordRequest(string? Email, string? Code, string? NewPassword);
-public sealed record ConfirmEmailRequest(string? Code);
+internal sealed record EmailRequest(string? Email);
+internal sealed record ResetPasswordRequest(string? Email, string? Code, string? NewPassword);
+internal sealed record ConfirmEmailRequest(string? Code);
 
 /// <summary>
 /// Password reset and e-mail confirmation with short e-mailed codes.
@@ -20,17 +23,16 @@ public sealed record ConfirmEmailRequest(string? Code);
 /// timing reveals whether the address has an account.</item>
 /// </list>
 /// </summary>
-public static class AccountRecoveryEndpoints
+internal static class AccountRecoveryEndpoints
 {
     private const string InvalidCode = "Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin.";
 
-    public static RouteGroupBuilder MapAccountRecovery(this RouteGroupBuilder group)
+    internal static void Map(RouteGroupBuilder group)
     {
         group.MapPost("/forgot-password", ForgotPasswordAsync).AllowAnonymous().RequireRateLimiting(AuthEndpoints.CredentialsRateLimit);
         group.MapPost("/reset-password", ResetPasswordAsync).AllowAnonymous().RequireRateLimiting(AuthEndpoints.CredentialsRateLimit);
         group.MapPost("/confirm-email", ConfirmEmailAsync).RequireRateLimiting(AuthEndpoints.CredentialsRateLimit);
         group.MapPost("/resend-confirmation", ResendConfirmationAsync).RequireRateLimiting(AuthEndpoints.CredentialsRateLimit);
-        return group;
     }
 
     private static async Task<IResult> ForgotPasswordAsync(EmailRequest request, UserManager<PersonalHubUser> users, AccountEmailQueue emails)

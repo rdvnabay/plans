@@ -1,6 +1,6 @@
-using MimeKit;
+using System.Net.Mail;
 
-namespace PersonalHub.Api.Identity.Auth.Email;
+namespace PersonalHub.Modules.Auth.Application.Options;
 
 public enum EmailDeliveryMode
 {
@@ -20,7 +20,7 @@ public sealed class AccountEmailOptions
     public SmtpOptions Smtp { get; set; } = new();
 
     public static bool IsValidFromAddress(string? address) =>
-        !string.IsNullOrWhiteSpace(address) && MailboxAddress.TryParse(address, out var mailbox) && mailbox.Address.Contains('@', StringComparison.Ordinal);
+        !string.IsNullOrWhiteSpace(address) && MailAddress.TryCreate(address, out _);
 
     /// <summary>Configured mode, or the environment default: pickup in Development, SMTP when a host exists, otherwise disabled.</summary>
     public EmailDeliveryMode ResolveMode(bool isDevelopment) =>
