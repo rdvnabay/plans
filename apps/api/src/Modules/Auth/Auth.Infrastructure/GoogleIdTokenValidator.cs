@@ -8,14 +8,6 @@ using PersonalHub.Modules.Auth.Application.Options;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
 
-public sealed record GoogleIdentity(string Subject, string Email, bool EmailVerified);
-
-public interface IGoogleIdTokenValidator
-{
-    /// <summary>Returns the verified identity, or null when the token is invalid, expired or for another app.</summary>
-    Task<GoogleIdentity?> ValidateAsync(string? idToken, CancellationToken cancellationToken);
-}
-
 /// <summary>
 /// Verifies Google ID tokens locally against Google's published signing keys (JWKS, cached and refreshed by
 /// the configuration manager): signature, issuer, audience (our client IDs) and lifetime.

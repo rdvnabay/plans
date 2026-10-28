@@ -6,15 +6,11 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Api.Contracts;
 using PersonalHub.Modules.Auth.Application.Options;
 using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Modules.Auth.Api;
-
-internal sealed record CredentialsRequest(string? Email, string? Password);
-internal sealed record RefreshRequest(string? RefreshToken);
-internal sealed record GoogleSignInRequest(string? IdToken);
-internal sealed record CurrentUserResponse(Guid Id, string? Email, bool EmailConfirmed, IReadOnlyList<string> Roles, bool HasPassword, IReadOnlyList<string> Providers);
 
 /// <summary>
 /// Authentication endpoints: e-mail/password and Google sign-in issue a short-lived JWT access token plus a
