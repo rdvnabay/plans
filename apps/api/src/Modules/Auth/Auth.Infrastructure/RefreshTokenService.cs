@@ -11,18 +11,6 @@ using PersonalHub.Modules.Auth.Application.Options;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
 
-public sealed record IssuedRefreshToken(string Value, DateTimeOffset ExpiresAt);
-
-public enum RefreshRotationStatus
-{
-    Rotated,
-    Invalid,
-    /// <summary>An already-used token was presented: likely theft. The whole family has been revoked.</summary>
-    ReuseDetected,
-}
-
-public sealed record RefreshRotationResult(RefreshRotationStatus Status, Guid UserId = default, IssuedRefreshToken? Token = null);
-
 /// <summary>
 /// Rotating refresh tokens with reuse detection (OAuth 2.0 Security BCP). Raw tokens are 256-bit random
 /// values returned to the client once; the database stores only their SHA-256 hash.

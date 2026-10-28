@@ -4,13 +4,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Api.Contracts;
 using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Modules.Auth.Api;
-
-internal sealed record EmailRequest(string? Email);
-internal sealed record ResetPasswordRequest(string? Email, string? Code, string? NewPassword);
-internal sealed record ConfirmEmailRequest(string? Code);
 
 /// <summary>
 /// Password reset and e-mail confirmation with short e-mailed codes.
