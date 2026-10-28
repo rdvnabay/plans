@@ -30,6 +30,7 @@
     <ProjectReference Include="../../src/Modules/Tech/Tech.Application/PersonalHub.Modules.Tech.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Health/Health.Application/PersonalHub.Modules.Health.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Users/Users.Application/PersonalHub.Modules.Users.Application.csproj" />
+    <ProjectReference Include="../../src/Modules/StudySessions/StudySessions.Application/PersonalHub.Modules.StudySessions.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Domain/PersonalHub.Modules.Sports.Domain.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Application/PersonalHub.Modules.Sports.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Api/PersonalHub.Modules.Sports.Api.csproj" />

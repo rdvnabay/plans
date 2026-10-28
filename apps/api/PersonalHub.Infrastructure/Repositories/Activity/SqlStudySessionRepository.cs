@@ -4,10 +4,14 @@ using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.Repositories.Activity;
 
-public class SqlStudySessionRepository : IStudySessionRepository
+/// <summary>
+/// Günlük oturumlarının tek SQL adaptörü: Activity okuma portunu ve StudySessions modül portunu birlikte uygular.
+/// </summary>
+public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionStore
 {
     private readonly PersonalHubDbContext _context;
 

@@ -52,6 +52,13 @@
       },
       "personalhub.modules.sports.contracts": {
         "type": "Project"
+      },
+      "personalhub.modules.studysessions.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
+          "PersonalHub.Domain": "[1.0.0, )"
+        }
       }
     }
   }

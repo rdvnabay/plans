@@ -13,15 +13,10 @@ using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
 using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
 using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
+using PersonalHub.Application.Modules.Goals.Contracts;
 using PersonalHub.Application.Modules.Goals.Internal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
 using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
-using PersonalHub.Application.Modules.StudySessions.Commands.AdjustStudySession;
-using PersonalHub.Application.Modules.StudySessions.Commands.CreateStudySession;
-using PersonalHub.Application.Modules.StudySessions.Commands.DeleteStudySession;
-using PersonalHub.Application.Modules.StudySessions.Commands.UpdateExamStudySession;
-using PersonalHub.Application.Modules.StudySessions.Contracts;
-using PersonalHub.Application.Modules.StudySessions.Queries.GetStudySessions;
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateExamPreparation;
 using PersonalHub.Application.Modules.UserPreferences.Commands.UpdateTimeZone;
 using PersonalHub.Application.Modules.UserPreferences.Queries.GetExamPreparation;
@@ -57,24 +52,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
     {
-        services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
+        services.AddValidatorsFromAssemblyContaining<CreateGoalRequestValidator>();
         services.AddScoped<FluentValidationFilter>();
-
-
-
-
-
-
-
-
-
-
-
-        services.AddScoped<UpdateExamStudySessionCommandHandler>();
-        services.AddScoped<AdjustStudySessionCommandHandler>();
-        services.AddScoped<DeleteStudySessionCommandHandler>();
-        services.AddScoped<CreateStudySessionCommandHandler>();
-        services.AddScoped<GetStudySessionsQueryHandler>();
         services.AddScoped<GetUserTimeZoneQueryHandler>();
         services.AddScoped<GetExamPreparationPreferencesQueryHandler>();
         services.AddScoped<UpdateExamPreparationPreferencesCommandHandler>();
