@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Observability;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Api.ErrorHandling;
@@ -19,16 +21,16 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (status, title, detail) = exception switch
+        var (status, title, detail, code) = exception switch
         {
-            ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin."),
-            MissingUserIdentityException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin."),
-            PersonalHub.Modules.Exams.Application.ExamAccessDeniedException or ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.", "Bu kaynağa erişim izniniz bulunmuyor."),
-            PersonalHub.Modules.Exams.Domain.DuplicateExamTopicException => (StatusCodes.Status409Conflict, "Kayıt zaten var.", "Aynı kayıt daha önce eklenmiş."),
-            PersonalHub.BuildingBlocks.Domain.DomainRuleViolationException => (StatusCodes.Status400BadRequest, "İşleme izin verilmiyor.", "Kaydın mevcut durumu bu işleme izin vermiyor."),
-            ConflictException or DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt başka bir yerde değişti.", "Güncel hali alıp tekrar deneyin."),
-            KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", "İstenen kaynak bulunamadı."),
-            ArgumentException => (StatusCodes.Status400BadRequest, "İstek geçersiz.", "Gönderilen değerleri kontrol edin."),
+            ValidationException => (StatusCodes.Status400BadRequest, "İstek doğrulaması başarısız oldu.", "Gönderilen alanları kontrol edin.", CommonErrors.ValidationFailed.Code),
+            MissingUserIdentityException => (StatusCodes.Status401Unauthorized, "Kimlik doğrulaması gerekli.", "Oturum açıp tekrar deneyin.", CommonErrors.Unauthorized.Code),
+            PersonalHub.Modules.Exams.Application.ExamAccessDeniedException or ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.", "Bu kaynağa erişim izniniz bulunmuyor.", CommonErrors.Forbidden.Code),
+            PersonalHub.Modules.Exams.Domain.DuplicateExamTopicException => (StatusCodes.Status409Conflict, "Kayıt zaten var.", "Aynı kayıt daha önce eklenmiş.", CommonErrors.Conflict.Code),
+            PersonalHub.BuildingBlocks.Domain.DomainRuleViolationException => (StatusCodes.Status400BadRequest, "İşleme izin verilmiyor.", "Kaydın mevcut durumu bu işleme izin vermiyor.", CommonErrors.Invalid.Code),
+            ConflictException or DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt başka bir yerde değişti.", "Güncel hali alıp tekrar deneyin.", CommonErrors.Conflict.Code),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı.", "İstenen kaynak bulunamadı.", CommonErrors.NotFound.Code),
+            ArgumentException => (StatusCodes.Status400BadRequest, "İstek geçersiz.", "Gönderilen değerleri kontrol edin.", CommonErrors.Invalid.Code),
             BadHttpRequestException badRequest => (
                 badRequest.StatusCode,
                 badRequest.StatusCode switch
@@ -44,8 +46,11 @@ public sealed class GlobalExceptionHandler(
                     StatusCodes.Status415UnsupportedMediaType => "İçerik türünü kontrol edin.",
                     _ when badRequest.StatusCode < StatusCodes.Status500InternalServerError => "Gönderilen veri okunamadı. Biçimini kontrol edin.",
                     _ => "İşlem şu anda tamamlanamıyor."
-                }),
-            _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "İşlem şu anda tamamlanamıyor.")
+                },
+                badRequest.StatusCode >= StatusCodes.Status500InternalServerError
+                    ? CommonErrors.Unexpected.Code
+                    : CommonErrors.Invalid.Code),
+            _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.", "İşlem şu anda tamamlanamıyor.", CommonErrors.Unexpected.Code)
         };
 
         if (status >= StatusCodes.Status500InternalServerError)
@@ -55,6 +60,23 @@ public sealed class GlobalExceptionHandler(
 
         httpContext.Response.StatusCode = status;
 
+        var problem = CreateProblem(exception, httpContext, status, title, detail, code);
+        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problem,
+            Exception = exception
+        });
+    }
+
+    private static ProblemDetails CreateProblem(
+        Exception exception,
+        HttpContext httpContext,
+        int status,
+        string title,
+        string detail,
+        string code)
+    {
         ProblemDetails problem = exception is ValidationException validationException
             ? CreateValidationProblem(validationException, httpContext, title)
             : new ProblemDetails
@@ -62,27 +84,14 @@ public sealed class GlobalExceptionHandler(
                 Status = status,
                 Title = title,
                 Detail = detail,
-                Type = $"https://tools.ietf.org/html/rfc9110#section-{status switch
-                {
-                    StatusCodes.Status400BadRequest => "15.5.1",
-                    StatusCodes.Status401Unauthorized => "15.5.2",
-                    StatusCodes.Status403Forbidden => "15.5.4",
-                    StatusCodes.Status404NotFound => "15.5.5",
-                    StatusCodes.Status409Conflict => "15.5.10",
-                    StatusCodes.Status413PayloadTooLarge => "15.5.14",
-                    StatusCodes.Status415UnsupportedMediaType => "15.5.16",
-                    _ => "15.6.1"
-                }}",
+                Type = ProblemDefaults.TypeFor(status),
                 Instance = httpContext.Request.Path
             };
 
         problem.Extensions["traceId"] = RequestTraceId.Get(httpContext);
-        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
-        {
-            HttpContext = httpContext,
-            ProblemDetails = problem,
-            Exception = exception
-        });
+        problem.Extensions["code"] = code;
+
+        return problem;
     }
 
     private static ValidationProblemDetails CreateValidationProblem(
@@ -98,7 +107,7 @@ public sealed class GlobalExceptionHandler(
         {
             Status = StatusCodes.Status400BadRequest,
             Title = title,
-            Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+            Type = ProblemDefaults.TypeFor(StatusCodes.Status400BadRequest),
             Instance = httpContext.Request.Path
         };
     }
