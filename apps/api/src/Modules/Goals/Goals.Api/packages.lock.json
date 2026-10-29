@@ -17,22 +17,6 @@
         "resolved": "3.0.316",
         "contentHash": "rVlO2kooN6mAQEdhOpHTzCUA6Mp8s6MRQd6AlwhrQIr/IUujxlg0PEN5dyP8DSG4fe49T5zw4chdVM0A4+iQNA=="
       },
-      "personalhub.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation": "[12.2.0, )",
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
-        }
-      },
       "personalhub.buildingblocks.application": {
         "type": "Project"
       },
@@ -45,24 +29,11 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
         }
       },
-      "personalhub.domain": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.dailytimeline.contracts": {
-        "type": "Project"
-      },
-      "personalhub.modules.exams.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.goals.application": {
         "type": "Project",
         "dependencies": {
-          "PersonalHub.Application": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
@@ -79,25 +50,13 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.recurringplans.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.sports.contracts": {
         "type": "Project"
-      },
-      "personalhub.modules.studysessions.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
-        }
       },
       "personalhub.modules.studysessions.domain": {
         "type": "Project",
         "dependencies": {
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )"
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.users.contracts": {

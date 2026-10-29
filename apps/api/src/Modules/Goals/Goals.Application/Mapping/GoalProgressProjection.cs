@@ -1,6 +1,6 @@
-using PersonalHub.Application.Time;
+using PersonalHub.BuildingBlocks.Application.Time;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.Goals;
-using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
 

@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Time;
+namespace PersonalHub.BuildingBlocks.Application.Time;
 
 /// <summary>
 /// Calendar rules for PersonalHub. Instants stay UTC in storage; calendar views use

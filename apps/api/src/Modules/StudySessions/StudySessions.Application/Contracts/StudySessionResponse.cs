@@ -1,4 +1,4 @@
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 
 namespace PersonalHub.Modules.StudySessions.Application.Contracts;

@@ -1,4 +1,4 @@
-using PersonalHub.Application.Time;
+using PersonalHub.BuildingBlocks.Application.Time;
 
 namespace PersonalHub.Tests.Time;
 

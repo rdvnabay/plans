@@ -1,5 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Time;
 

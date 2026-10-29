@@ -1,5 +1,5 @@
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.Goals;
-using PersonalHub.Domain.SharedKernel;
 
 namespace PersonalHub.Modules.Goals.Application.Internal;
 

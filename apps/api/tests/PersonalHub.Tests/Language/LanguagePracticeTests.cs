@@ -1,5 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Modules.Languages.Api.Contracts;

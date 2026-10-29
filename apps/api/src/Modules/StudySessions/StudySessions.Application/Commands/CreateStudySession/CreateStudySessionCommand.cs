@@ -1,4 +1,4 @@
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 namespace PersonalHub.Modules.StudySessions.Application.Commands.CreateStudySession;
 

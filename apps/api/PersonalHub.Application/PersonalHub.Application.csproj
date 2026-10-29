@@ -4,6 +4,7 @@
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <ProjectReference Include="..\src\BuildingBlocks\Application\PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\src\BuildingBlocks\Domain\PersonalHub.BuildingBlocks.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Exams\Exams.Contracts\PersonalHub.Modules.Exams.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\DailyTimeline\DailyTimeline.Contracts\PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Contracts\PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
@@ -12,7 +13,6 @@
     <!-- Transitional: StudySessions application owns session repository/dashboard contracts (#337, #357). -->
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
-    <ProjectReference Include="..\PersonalHub.Domain\PersonalHub.Domain.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

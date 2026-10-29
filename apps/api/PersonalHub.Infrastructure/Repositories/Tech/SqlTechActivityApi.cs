@@ -1,4 +1,4 @@
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Tech.Application.Abstractions;

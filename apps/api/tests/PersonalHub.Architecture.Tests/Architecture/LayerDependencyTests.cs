@@ -2,7 +2,7 @@ using ArchUnitNET.Domain;
 using ArchUnitNET.Fluent;
 using ArchUnitNET.Loader;
 using Microsoft.AspNetCore.Mvc;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Infrastructure.Data;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
@@ -19,7 +19,7 @@ public sealed class LayerDependencyTests
     private const string AspNetCore = @"^Microsoft\.AspNetCore(\..+)?$";
 
     private static readonly Assembly DomainAssembly = typeof(ModuleType).Assembly;
-    private static readonly Assembly ApplicationAssembly = typeof(PersonalHub.Application.Time.PersonalHubTime).Assembly;
+    private static readonly Assembly ApplicationAssembly = typeof(PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary.GetDashboardSummaryQuery).Assembly;
     private static readonly Assembly InfrastructureAssembly = typeof(PersonalHubDbContext).Assembly;
     private static readonly Assembly ApiAssembly = typeof(Program).Assembly;
 

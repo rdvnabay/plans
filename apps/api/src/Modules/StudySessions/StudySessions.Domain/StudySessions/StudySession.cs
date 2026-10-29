@@ -1,5 +1,5 @@
-using PersonalHub.Domain.Exceptions;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 namespace PersonalHub.Domain.StudySessions;
 
