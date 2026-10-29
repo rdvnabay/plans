@@ -1,5 +1,5 @@
 using PersonalHub.Application.Modules.Export.Contracts;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Exams.Contracts;
 

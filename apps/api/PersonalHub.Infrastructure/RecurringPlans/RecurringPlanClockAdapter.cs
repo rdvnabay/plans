@@ -1,4 +1,4 @@
-using PersonalHub.Application.Time;
+using PersonalHub.Infrastructure.Time;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.RecurringPlans;

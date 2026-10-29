@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Time;
+namespace PersonalHub.BuildingBlocks.Application.Time;
 
 /// <summary>The canonical <c>timeframe</c> values the analytics responses return for <see cref="AnalyticsTimeframe"/>.</summary>
 public static class AnalyticsTimeframeValues

@@ -7,12 +7,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
     <ProjectReference Include="../Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
     <ProjectReference Include="../Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
     <ProjectReference Include="../../Sports/Sports.Contracts/PersonalHub.Modules.Sports.Contracts.csproj" />
     <ProjectReference Include="../../Users/Users.Contracts/PersonalHub.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="../../StudySessions/StudySessions.Domain/PersonalHub.Modules.StudySessions.Domain.csproj" />
-    <ProjectReference Include="../../../../PersonalHub.Domain/PersonalHub.Domain.csproj" />
-    <ProjectReference Include="../../../../PersonalHub.Application/PersonalHub.Application.csproj" />
   </ItemGroup>
 </Project>

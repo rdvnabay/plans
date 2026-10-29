@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Time;
+using PersonalHub.BuildingBlocks.Application.Time;
 using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Infrastructure.Data;

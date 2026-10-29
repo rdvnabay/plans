@@ -1,5 +1,5 @@
 using FluentValidation;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 namespace PersonalHub.Modules.StudySessions.Api.Contracts;
 

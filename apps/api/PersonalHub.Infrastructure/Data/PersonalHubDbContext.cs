@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Time;
+using PersonalHub.BuildingBlocks.Application.Time;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.Goals;

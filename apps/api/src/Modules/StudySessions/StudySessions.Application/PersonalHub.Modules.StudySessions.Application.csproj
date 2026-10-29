@@ -4,7 +4,5 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="../StudySessions.Domain/PersonalHub.Modules.StudySessions.Domain.csproj" />
-    <!-- Transitional: commands carry ModuleType from the legacy shared domain (#337). -->
-    <ProjectReference Include="../../../../PersonalHub.Domain/PersonalHub.Domain.csproj" />
   </ItemGroup>
 </Project>

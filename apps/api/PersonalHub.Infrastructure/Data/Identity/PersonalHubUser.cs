@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using PersonalHub.Application.Time;
+using PersonalHub.BuildingBlocks.Application.Time;
 using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Infrastructure.Data.Identity;

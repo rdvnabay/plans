@@ -6,7 +6,7 @@ using PersonalHub.Api.Filters;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
-using PersonalHub.Application.Time;
+using PersonalHub.Infrastructure.Time;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api;

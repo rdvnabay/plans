@@ -1,6 +1,6 @@
 using FluentValidation;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.Goals;
-using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Modules.Goals.Application.Contracts;
 
 namespace PersonalHub.Modules.Goals.Api.Contracts;

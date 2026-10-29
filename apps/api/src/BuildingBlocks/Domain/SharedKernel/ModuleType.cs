@@ -1,4 +1,4 @@
-namespace PersonalHub.Domain.SharedKernel;
+namespace PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 public enum ModuleType
 {

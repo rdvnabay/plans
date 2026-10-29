@@ -100,7 +100,6 @@
   </Folder>
   <Folder Name="/Legacy/">
     <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
-    <Project Path="PersonalHub.Domain/PersonalHub.Domain.csproj" />
     <Project Path="PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">

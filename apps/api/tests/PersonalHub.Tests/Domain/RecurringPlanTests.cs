@@ -1,5 +1,5 @@
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Tests.Domain;

@@ -5,11 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Observability;
-using PersonalHub.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.BuildingBlocks.Web;
-using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Api.ErrorHandling;
 

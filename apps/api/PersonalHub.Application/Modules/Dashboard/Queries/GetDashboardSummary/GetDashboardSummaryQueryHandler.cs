@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using PersonalHub.Application.Modules.Dashboard.Contracts;
-using PersonalHub.Application.Time;
-using PersonalHub.Domain.SharedKernel;
+using PersonalHub.BuildingBlocks.Application.Time;
+using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;

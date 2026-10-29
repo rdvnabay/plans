@@ -1,4 +1,4 @@
-namespace PersonalHub.Domain.SharedKernel;
+namespace PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 /// <summary>
 /// The modules that goals, the dashboard and export work with. Keys are stored in goals and returned by the API.
