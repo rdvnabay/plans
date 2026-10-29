@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
-using PersonalHub.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Infrastructure.Data.Identity;
 using PersonalHub.Modules.Users.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Contracts;

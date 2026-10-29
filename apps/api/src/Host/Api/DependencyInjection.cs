@@ -3,10 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Api.Filters;
-using PersonalHub.Application.Modules.DailyTimeline;
-using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineActivity;
-using PersonalHub.Application.Modules.DailyTimeline.Commands.SaveDailyTimelineDay;
-using PersonalHub.Application.Modules.DailyTimeline.Queries.GetDailyTimelineDay;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
@@ -20,6 +16,7 @@ using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
 using PersonalHub.Application.Time;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
+using PersonalHub.Modules.DailyTimeline.Api;
 using PersonalHub.Modules.RecurringPlans.Api;
 using PersonalHub.Modules.Sports.Api;
 
@@ -40,6 +37,12 @@ public static class DependencyInjection
         return mvcBuilder;
     }
 
+    public static IMvcBuilder AddDailyTimelineModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddDailyTimelineModuleApi();
+        return mvcBuilder;
+    }
+
     public static IMvcBuilder AddSportsModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddSportsModuleApi();
@@ -50,10 +53,6 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<CreateGoalRequestValidator>();
         services.AddScoped<FluentValidationFilter>();
-        services.AddScoped<GetDailyTimelineDayQueryHandler>();
-        services.AddScoped<SaveDailyTimelineDayCommandHandler>();
-        services.AddScoped<DailyTimelineActivityCommandHandler>();
-        services.AddDailyTimelineModule();
         services.AddScoped<UserClock>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GoalProgressSourceReader>();

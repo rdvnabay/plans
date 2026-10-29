@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using PersonalHub.Api.ErrorHandling;
 using PersonalHub.Api.Identity;
 using PersonalHub.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Exceptions;
 
 namespace PersonalHub.Tests.Observability;

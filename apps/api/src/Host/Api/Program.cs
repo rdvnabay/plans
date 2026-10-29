@@ -47,6 +47,7 @@ builder.Services.AddControllers(options =>
     .AddTurkishRequestBindingMessages()
     .AddBudgetModule(builder.Configuration)
     .AddRecurringPlansModule()
+    .AddDailyTimelineModule()
     .AddSportsModule()
     .AddBooksModuleApi()
     .AddExamsModuleApi()

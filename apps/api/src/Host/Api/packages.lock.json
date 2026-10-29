@@ -445,6 +445,8 @@
           "PersonalHub.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
@@ -550,8 +552,32 @@
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },
+      "personalhub.modules.dailytimeline.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.dailytimeline.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )"
+        }
+      },
       "personalhub.modules.dailytimeline.contracts": {
         "type": "Project"
+      },
+      "personalhub.modules.dailytimeline.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
       },
       "personalhub.modules.exams.api": {
         "type": "Project",
