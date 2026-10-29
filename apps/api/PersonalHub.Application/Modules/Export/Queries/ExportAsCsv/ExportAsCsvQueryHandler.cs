@@ -1,9 +1,9 @@
 using System.Text;
-using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Application.Modules.Export.Contracts;
 using PersonalHub.Application.Modules.Export.Mapping;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 

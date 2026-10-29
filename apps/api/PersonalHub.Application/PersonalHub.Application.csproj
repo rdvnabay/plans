@@ -9,8 +9,9 @@
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Contracts\PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Contracts\PersonalHub.Modules.Sports.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
-    <!-- Transitional: the Activity port still owns StudySession reads for dashboard/export/goals (#337). -->
+    <!-- Transitional: StudySessions application owns session repository/dashboard contracts (#337, #357). -->
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
+    <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
     <ProjectReference Include="..\PersonalHub.Domain\PersonalHub.Domain.csproj" />
   </ItemGroup>
 

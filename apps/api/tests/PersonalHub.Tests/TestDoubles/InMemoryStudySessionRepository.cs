@@ -1,9 +1,8 @@
 using System.Collections.Concurrent;
-using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
+using PersonalHub.Modules.StudySessions.Application.Contracts;
 
 namespace PersonalHub.Tests.TestDoubles;
 

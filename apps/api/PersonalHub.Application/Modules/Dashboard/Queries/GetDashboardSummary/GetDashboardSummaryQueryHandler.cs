@@ -1,11 +1,11 @@
 using System.Collections.Frozen;
-using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Application.Modules.Dashboard.Contracts;
 using PersonalHub.Application.Time;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
+using PersonalHub.Modules.StudySessions.Application.Contracts;
 using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;

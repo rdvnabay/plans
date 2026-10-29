@@ -1,6 +1,6 @@
 using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Application.Modules.Activity.Contracts;
+namespace PersonalHub.Modules.StudySessions.Application.Contracts;
 
 public sealed record StudySessionDashboardData(
     IReadOnlyList<StudySessionModuleSummary> ModuleSummaries,

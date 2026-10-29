@@ -1,11 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Application.Modules.Activity.Abstractions;
-using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
+using PersonalHub.Modules.StudySessions.Application.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.Activity;
 

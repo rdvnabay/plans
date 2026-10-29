@@ -1,8 +1,8 @@
-using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Modules.StudySessions.Application.Contracts;
 
-namespace PersonalHub.Application.Modules.Activity.Abstractions;
+namespace PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 /// <summary>
 /// Shared activity boundary for session use cases and module read models.
