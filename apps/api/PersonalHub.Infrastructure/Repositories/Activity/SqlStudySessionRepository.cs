@@ -4,6 +4,7 @@ using PersonalHub.Application.Modules.Activity.Contracts;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.Repositories.Activity;
@@ -11,7 +12,7 @@ namespace PersonalHub.Infrastructure.Repositories.Activity;
 /// <summary>
 /// Günlük oturumlarının tek SQL adaptörü: Activity okuma portunu ve StudySessions modül portunu birlikte uygular.
 /// </summary>
-public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionStore
+public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionStore, IGoalStudySessionProvider
 {
     private readonly PersonalHubDbContext _context;
 
@@ -34,6 +35,12 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
             .OrderByDescending(s => s.CreatedAt)
             .ToListAsync(cancellationToken);
     }
+
+    async Task<IReadOnlyCollection<StudySession>> IGoalStudySessionProvider.GetAllAsync(string userId, CancellationToken cancellationToken) =>
+        await _context.StudySessions
+            .Where(s => s.UserId == userId)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync(cancellationToken);
 
     public async Task<IEnumerable<StudySession>> GetByModuleAsync(string userId, ModuleType moduleType, CancellationToken cancellationToken = default)
     {

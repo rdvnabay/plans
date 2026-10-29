@@ -35,6 +35,7 @@
     <ProjectReference Include="..\..\Modules\RecurringPlans\RecurringPlans.Api\PersonalHub.Modules.RecurringPlans.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Sports\Sports.Api\PersonalHub.Modules.Sports.Api.csproj" />
     <ProjectReference Include="..\..\Modules\DailyTimeline\DailyTimeline.Api\PersonalHub.Modules.DailyTimeline.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Goals\Goals.Api\PersonalHub.Modules.Goals.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Auth\Auth.Api\PersonalHub.Modules.Auth.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Auth\Auth.Infrastructure\PersonalHub.Modules.Auth.Infrastructure.csproj" />
   </ItemGroup>

@@ -39,6 +39,12 @@
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Api/PersonalHub.Modules.DailyTimeline.Api.csproj" />
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Goals/">
+    <Project Path="src/Modules/Goals/Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
+    <Project Path="src/Modules/Goals/Goals.Application/PersonalHub.Modules.Goals.Application.csproj" />
+    <Project Path="src/Modules/Goals/Goals.Api/PersonalHub.Modules.Goals.Api.csproj" />
+    <Project Path="src/Modules/Goals/Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/RecurringPlans/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Domain/PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />

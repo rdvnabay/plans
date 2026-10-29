@@ -48,6 +48,7 @@ builder.Services.AddControllers(options =>
     .AddBudgetModule(builder.Configuration)
     .AddRecurringPlansModule()
     .AddDailyTimelineModule()
+    .AddGoalsModule()
     .AddSportsModule()
     .AddBooksModuleApi()
     .AddExamsModuleApi()

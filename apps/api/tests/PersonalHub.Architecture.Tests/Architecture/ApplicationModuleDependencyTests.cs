@@ -24,7 +24,7 @@ public sealed class ApplicationModuleDependencyTests
             ["Dashboard"] = ["Activity", "Exams"],
             ["Exams"] = ["Activity"],
             ["Export"] = ["Activity", "Exams"],
-            ["Goals"] = ["Activity"],
+            ["Goals"] = [],
             ["Health"] = [],
             ["Islam"] = [],
             ["Languages"] = [],
@@ -34,8 +34,8 @@ public sealed class ApplicationModuleDependencyTests
             ["Users"] = []
         };
 
-    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Islam.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Languages.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Tech.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Health.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Users.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Exams.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.StudySessions.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Auth.Application.Options.AuthOptions).Assembly, typeof(PersonalHub.Modules.DailyTimeline.Application.DependencyInjection).Assembly];
-    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages", "Tech", "Health", "Users", "StudySessions", "Auth", "DailyTimeline"];
+    private static readonly Assembly[] ApplicationAssemblies = [typeof(IStudySessionRepository).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Islam.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Languages.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Tech.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Health.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Users.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Exams.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.StudySessions.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Auth.Application.Options.AuthOptions).Assembly, typeof(PersonalHub.Modules.DailyTimeline.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Goals.Application.DependencyInjection).Assembly];
+    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages", "Tech", "Health", "Users", "StudySessions", "Auth", "DailyTimeline", "Goals"];
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
         .LoadAssemblies(ApplicationAssemblies)
         .Build();

@@ -6,17 +6,11 @@ using PersonalHub.Api.Filters;
 using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
 using PersonalHub.Application.Modules.Export.Queries.GetExportData;
-using PersonalHub.Application.Modules.Goals.Commands.CreateGoal;
-using PersonalHub.Application.Modules.Goals.Commands.DeleteGoal;
-using PersonalHub.Application.Modules.Goals.Commands.UpdateGoal;
-using PersonalHub.Application.Modules.Goals.Contracts;
-using PersonalHub.Application.Modules.Goals.Internal;
-using PersonalHub.Application.Modules.Goals.Queries.GetGoal;
-using PersonalHub.Application.Modules.Goals.Queries.GetGoals;
 using PersonalHub.Application.Time;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api;
+using PersonalHub.Modules.Goals.Api;
 using PersonalHub.Modules.RecurringPlans.Api;
 using PersonalHub.Modules.Sports.Api;
 
@@ -43,6 +37,12 @@ public static class DependencyInjection
         return mvcBuilder;
     }
 
+    public static IMvcBuilder AddGoalsModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddGoalsModuleApi();
+        return mvcBuilder;
+    }
+
     public static IMvcBuilder AddSportsModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddSportsModuleApi();
@@ -51,16 +51,9 @@ public static class DependencyInjection
 
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)
     {
-        services.AddValidatorsFromAssemblyContaining<CreateGoalRequestValidator>();
         services.AddScoped<FluentValidationFilter>();
         services.AddScoped<UserClock>();
         services.AddScoped<GetDashboardSummaryQueryHandler>();
-        services.AddScoped<GoalProgressSourceReader>();
-        services.AddScoped<GetGoalsQueryHandler>();
-        services.AddScoped<GetGoalQueryHandler>();
-        services.AddScoped<CreateGoalCommandHandler>();
-        services.AddScoped<UpdateGoalCommandHandler>();
-        services.AddScoped<DeleteGoalCommandHandler>();
         services.AddScoped<GetExportDataQueryHandler>();
         services.AddScoped<ExportAsCsvQueryHandler>();
 
