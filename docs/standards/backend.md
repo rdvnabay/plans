@@ -40,7 +40,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 - **Doğrulama.** Use case validator'ı (`<Command>Validator` / `<Query>Validator`) `BuildingBlocks.Application` validation behavior'ında çalışır. HTTP gövdesi modül API'sinde use case mesajına çevrilir; validation hatası API'nin ProblemDetails biçimine eşlenir. Domain invariant'ları ayrıca Domain'dedir; aynı kural tekrarlanmaz.
 - **Mapping elle** yapılır: modül içi küçük metotlar (`Mapping/`). AutoMapper, Mapster ve reflection tabanlı mapper yok.
 - **Unit of work use case'tir.** Command handler değişiklikleri repository'nin `Add`/`Remove`'u ve domain metotlarıyla yapar, en sonda bir kez `IUnitOfWork.SaveChangesAsync` çağırır. Tek `SaveChanges` tek transaction'dır; birden çok aggregate yazan iş için ek transaction gerekmez. `ITransactionRunner` yalnız çok ifadeli yazımdadır: `ExecuteUpdateAsync`/`ExecuteDeleteAsync` ile `SaveChanges` aynı use case'teyse (DATA-03, DATA-11, DATA-13; [ADR 0008](../adr/0008-unit-of-work-and-transaction-boundary.md)).
-- **Hata.** İş kuralı ihlali tipli domain exception'ıdır (`DomainRuleViolationException` türevleri); veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12). HTTP'ye çevrilmesi yalnız `GlobalExceptionHandler`'dadır ([api-http.md](api-http.md)).
+- **Hata.** Beklenen use case hataları (kayıt yok, çakışma, doğrulama) `Result`/`Error` ile döner; domain invariant ihlalleri tipli domain exception'ıdır (`DomainRuleViolationException` türevleri). `Result` sınırda `BuildingBlocks.Web` içindeki `ToProblem`/`ToActionResult` ile, exception'lar yalnız `GlobalExceptionHandler` ile ProblemDetails'e çevrilir; veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12) ([api-http.md](api-http.md)).
 
 ## 3. İsimlendirme
 
@@ -127,7 +127,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 
 | ID | Önem | Kural |
 |---|---|---|
-| REL-01 | Y | Beklenen iş hataları tipli domain exception ile; kontrol akışı için genel exception kullanılmaz. |
+| REL-01 | Y | Beklenen iş hataları `Result`/`Error` ile; domain invariant ihlalleri tipli domain exception ile taşınır; kontrol akışı için genel exception kullanılmaz. |
 | REL-02 | K | **Hata yutma yok.** Boş `catch`, sessiz `catch (Exception)` ve `throw ex;` yok: logla ve `throw;` ya da anlamlı sonuca çevir. |
 | REL-03 | Y | Dış çağrılarda timeout ve sınırlı retry (jitter); retry edilen işlem idempotenttir. |
 | REL-04 | Y | DB yazımı + mesaj yayını gerekiyorsa Outbox (bugün yok; ihtiyaçta). |
