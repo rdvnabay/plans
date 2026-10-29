@@ -1,3 +1,5 @@
+import { translateErrorCode } from "./errorMessages";
+
 export class MobileApiError extends Error {
   constructor(
     message: string,
@@ -37,15 +39,60 @@ export function isTransientError(error: unknown): boolean {
   return status === undefined || status === 408 || status === 429 || status >= 500;
 }
 
-type ProblemDetails = { title?: string; detail?: string; errors?: Record<string, string[]> };
+type ProblemDetails = {
+  code?: string;
+  params?: Record<string, unknown>;
+  title?: string;
+  detail?: string;
+  traceId?: string;
+  errors?: Record<string, string[]>;
+};
+
+// Framework'ün İngilizce varsayılan başlıkları kullanıcıya gösterilmez; Türkçe metin detail'den veya yedekten gelir.
+const FRAMEWORK_TITLES = new Set([
+  "Bad Request",
+  "Unauthorized",
+  "Payment Required",
+  "Forbidden",
+  "Not Found",
+  "Method Not Allowed",
+  "Not Acceptable",
+  "Request Timeout",
+  "Conflict",
+  "Gone",
+  "Payload Too Large",
+  "Unsupported Media Type",
+  "Unprocessable Entity",
+  "Too Many Requests",
+  "Internal Server Error",
+  "Not Implemented",
+  "Bad Gateway",
+  "Service Unavailable",
+  "Gateway Timeout",
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 /** API'nin Problem Details gövdesinden kullanıcıya gösterilecek ilk anlamlı mesajı çıkarır. */
 export function readProblemMessage(body: string, fallback: string): string {
   try {
     const problem = JSON.parse(body) as ProblemDetails;
-    const validation = problem.errors ? Object.values(problem.errors).flat().filter(Boolean) : [];
+    const validation = isRecord(problem.errors)
+      ? Object.values(problem.errors)
+          .flat()
+          .filter((message): message is string => typeof message === "string")
+      : [];
     if (validation.length > 0) return validation.join("\n");
-    return problem.detail || problem.title || fallback;
+
+    const code = typeof problem.code === "string" ? problem.code : undefined;
+    const params = isRecord(problem.params) ? problem.params : undefined;
+    const translated = translateErrorCode(code, { ...params, traceId: problem.traceId });
+    if (translated) return translated;
+
+    const title = typeof problem.title === "string" && !FRAMEWORK_TITLES.has(problem.title) ? problem.title : undefined;
+    return (typeof problem.detail === "string" && problem.detail) || title || fallback;
   } catch {
     return fallback;
   }
