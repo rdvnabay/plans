@@ -1,6 +1,6 @@
-using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Infrastructure.Repositories.Exams;

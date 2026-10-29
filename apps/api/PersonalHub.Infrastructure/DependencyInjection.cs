@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.RecurringPlans;

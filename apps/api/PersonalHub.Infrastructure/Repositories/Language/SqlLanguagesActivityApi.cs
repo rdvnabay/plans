@@ -1,7 +1,7 @@
-using PersonalHub.Application.Modules.Activity.Abstractions;
 using PersonalHub.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Infrastructure.Repositories.Language;
 
