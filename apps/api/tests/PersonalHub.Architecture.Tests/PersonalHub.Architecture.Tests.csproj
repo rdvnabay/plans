@@ -40,6 +40,10 @@
     <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Application/PersonalHub.Modules.DailyTimeline.Application.csproj" />
     <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Api/PersonalHub.Modules.DailyTimeline.Api.csproj" />
     <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
+    <ProjectReference Include="../../src/Modules/Goals/Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
+    <ProjectReference Include="../../src/Modules/Goals/Goals.Application/PersonalHub.Modules.Goals.Application.csproj" />
+    <ProjectReference Include="../../src/Modules/Goals/Goals.Api/PersonalHub.Modules.Goals.Api.csproj" />
+    <ProjectReference Include="../../src/Modules/Goals/Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

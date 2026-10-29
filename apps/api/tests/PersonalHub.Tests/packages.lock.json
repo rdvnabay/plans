@@ -767,6 +767,7 @@
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Api": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Api": "[1.0.0, )",
           "PersonalHub.Modules.Health.Api": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Api": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Api": "[1.0.0, )",
@@ -830,6 +831,8 @@
           "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Health.Application": "[1.0.0, )",
           "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
@@ -980,6 +983,38 @@
         "type": "Project"
       },
       "personalhub.modules.exams.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.goals.api": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.goals.application": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.goals.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.goals.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
