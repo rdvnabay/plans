@@ -22,12 +22,19 @@ public sealed class DeleteReadingSessionCommandHandler
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result> HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
-        var session = await _activityRepository.GetReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Reading session not found: {command.SessionId}");
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
+        if (book is null)
+        {
+            return BooksErrors.BookNotFound;
+        }
+
+        var session = await _activityRepository.GetReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
+        if (session is null)
+        {
+            return BooksErrors.ReadingSessionNotFound;
+        }
 
         await _activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
         if ((session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
@@ -38,5 +45,6 @@ public sealed class DeleteReadingSessionCommandHandler
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
     }
 }

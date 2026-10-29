@@ -14,7 +14,7 @@ public sealed class CreateBookCommandHandler
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
     }
-    public async Task<Guid> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<Guid>> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
     {
         var book = new Book
         {
@@ -28,6 +28,6 @@ public sealed class CreateBookCommandHandler
         };
         _bookRepository.Add(book);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return book.Id;
+        return Result.Success(book.Id);
     }
 }
