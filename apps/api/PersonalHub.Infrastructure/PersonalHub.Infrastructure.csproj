@@ -25,6 +25,8 @@
     <ProjectReference Include="..\src\Modules\Sports\Sports.Contracts\PersonalHub.Modules.Sports.Contracts.csproj" />
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
+    <ProjectReference Include="..\src\Modules\DailyTimeline\DailyTimeline.Domain\PersonalHub.Modules.DailyTimeline.Domain.csproj" />
+    <ProjectReference Include="..\src\Modules\DailyTimeline\DailyTimeline.Application\PersonalHub.Modules.DailyTimeline.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

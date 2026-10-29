@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.DailyTimeline.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="../DailyTimeline.Domain/PersonalHub.Modules.DailyTimeline.Domain.csproj" />
+    <ProjectReference Include="../DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
+    <ProjectReference Include="../../RecurringPlans/RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -34,6 +34,9 @@
     <Project Path="src/Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/Modules/DailyTimeline/">
+    <Project Path="src/Modules/DailyTimeline/DailyTimeline.Domain/PersonalHub.Modules.DailyTimeline.Domain.csproj" />
+    <Project Path="src/Modules/DailyTimeline/DailyTimeline.Application/PersonalHub.Modules.DailyTimeline.Application.csproj" />
+    <Project Path="src/Modules/DailyTimeline/DailyTimeline.Api/PersonalHub.Modules.DailyTimeline.Api.csproj" />
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/Modules/RecurringPlans/">

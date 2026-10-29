@@ -7,6 +7,7 @@ using PersonalHub.Api.Identity;
 using PersonalHub.Api.Observability;
 using PersonalHub.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Domain.Exceptions;
 

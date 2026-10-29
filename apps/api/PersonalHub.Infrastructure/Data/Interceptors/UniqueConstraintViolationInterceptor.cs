@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using PersonalHub.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 
 namespace PersonalHub.Infrastructure.Data.Interceptors;
 

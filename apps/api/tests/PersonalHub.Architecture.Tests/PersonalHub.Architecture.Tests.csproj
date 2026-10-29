@@ -36,6 +36,10 @@
     <ProjectReference Include="../../src/Modules/Sports/Sports.Application/PersonalHub.Modules.Sports.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Api/PersonalHub.Modules.Sports.Api.csproj" />
     <ProjectReference Include="../../src/Modules/Sports/Sports.Contracts/PersonalHub.Modules.Sports.Contracts.csproj" />
+    <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Domain/PersonalHub.Modules.DailyTimeline.Domain.csproj" />
+    <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Application/PersonalHub.Modules.DailyTimeline.Application.csproj" />
+    <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Api/PersonalHub.Modules.DailyTimeline.Api.csproj" />
+    <ProjectReference Include="../../src/Modules/DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
   </ItemGroup>
 
 </Project>
