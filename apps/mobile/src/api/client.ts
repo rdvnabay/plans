@@ -179,14 +179,9 @@ async function request<T>(path: string, options: Omit<RequestInit, "signal"> = {
   }
 
   if (!response.ok) {
-    const message =
-      response.status === 401
-        ? SESSION_EXPIRED_MESSAGE
-        : response.status === 403
-          ? "Bu işlem için yetkin yok."
-          : response.status === 400 || response.status === 429
-            ? readProblemMessage(response.text, `Sunucu isteği tamamlayamadı (${response.status}).`)
-            : `Sunucu isteği tamamlayamadı (${response.status}).`;
+    const fallback =
+      response.status === 403 ? "Bu işlem için yetkin yok." : `Sunucu isteği tamamlayamadı (${response.status}).`;
+    const message = response.status === 401 ? SESSION_EXPIRED_MESSAGE : readProblemMessage(response.text, fallback);
     throw new MobileApiError(message, response.status);
   }
 

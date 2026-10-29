@@ -19,10 +19,13 @@ public sealed class RecordReadingSessionCommandHandler
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task<Guid> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<Guid>> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
+        if (book is null)
+        {
+            return BooksErrors.BookNotFound;
+        }
 
         var readingSessions = (await _activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken)).ToList();
         await RecordDailyReadingAsync(command, book, readingSessions, cancellationToken);
@@ -43,7 +46,7 @@ public sealed class RecordReadingSessionCommandHandler
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return book.Id;
+        return Result.Success(book.Id);
     }
 
     private async Task RecordDailyReadingAsync(

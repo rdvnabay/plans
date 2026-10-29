@@ -15,16 +15,24 @@ public sealed class StartNewReadingCycleCommandHandler
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task<Guid> HandleAsync(
+    public async Task<Result<Guid>> HandleAsync(
         StartNewReadingCycleCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
+        if (book is null)
+        {
+            return BooksErrors.BookNotFound;
+        }
+
+        if (!book.CanStartNewReadingCycle)
+        {
+            return BooksErrors.CycleRequiresCompletedBook;
+        }
 
         book.StartNewReadingCycle(_timeProvider.GetUtcNow().UtcDateTime);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return book.Id;
+        return Result.Success(book.Id);
     }
 }

@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Contracts;
 using PersonalHub.Modules.Books.Application.Mapping;
@@ -14,12 +15,16 @@ public sealed class GetBookByIdQueryHandler
         _bookRepository = bookRepository;
         _activityRepository = activityRepository;
     }
-    public async Task<BookDetailDto> HandleAsync(GetBookByIdQuery query, CancellationToken cancellationToken = default)
+    public async Task<Result<BookDetailDto>> HandleAsync(GetBookByIdQuery query, CancellationToken cancellationToken = default)
     {
-        var book = await _bookRepository.GetByIdAsync(query.BookId, query.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Book not found: {query.BookId}");
+        var book = await _bookRepository.GetByIdAsync(query.BookId, query.UserId, cancellationToken);
+        if (book is null)
+        {
+            return BooksErrors.BookNotFound;
+        }
+
         var sessions = await _activityRepository.GetLibrarySessionsAsync(query.UserId, cancellationToken);
         var notes = await _bookRepository.GetNotesByBookIdAsync(book.Id, cancellationToken);
-        return BookDetailProjection.Create(book, sessions, notes);
+        return Result.Success(BookDetailProjection.Create(book, sessions, notes));
     }
 }

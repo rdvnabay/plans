@@ -40,9 +40,12 @@ public class Book
         UpdatedAt = correctedAt;
     }
 
+    /// <summary>Yeni okuma turu yalnızca bitirilmiş kitapta başlar; kural burada tek kez tanımlıdır.</summary>
+    public bool CanStartNewReadingCycle => Status == BookStatus.Done;
+
     public void StartNewReadingCycle(DateTime startedAt)
     {
-        if (Status != BookStatus.Done)
+        if (!CanStartNewReadingCycle)
             throw new BookDomainRuleViolationException("A new reading cycle can only start after the book is completed.");
 
         ReadingCycleNumber++;

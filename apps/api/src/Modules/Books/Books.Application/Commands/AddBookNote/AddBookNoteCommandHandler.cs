@@ -15,14 +15,25 @@ public sealed class AddBookNoteCommandHandler
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
     }
-    public async Task<BookNoteDto> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<BookNoteDto>> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Book not found: {command.BookId}");
+        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
+        if (book is null)
+        {
+            return BooksErrors.BookNotFound;
+        }
+
         if (string.IsNullOrWhiteSpace(command.Content))
-            throw new ArgumentException("Note content cannot be empty.", nameof(command));
+        {
+            return BooksErrors.NoteContentRequired;
+        }
+
         if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
-            throw new ArgumentOutOfRangeException(nameof(command), "Page number cannot exceed the book's total pages.");
+        {
+            return BooksErrors.NotePageOutOfRange.WithParams(
+                ("page", command.PageNumber.Value),
+                ("totalPages", book.TotalPages));
+        }
 
         var note = new BookNote
         {
@@ -32,6 +43,6 @@ public sealed class AddBookNoteCommandHandler
         };
         _bookRepository.AddNote(note);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
+        return Result.Success(new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt));
     }
 }
