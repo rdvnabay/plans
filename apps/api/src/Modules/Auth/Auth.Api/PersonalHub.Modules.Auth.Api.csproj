@@ -3,10 +3,6 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Auth.Application/PersonalHub.Modules.Auth.Application.csproj" />
-    <!-- Transitional: Identity persistence stays in the platform boundary, so the endpoints reuse the
-         module infrastructure directly until Identity is modularized (#341, ADR 0010). -->
-    <ProjectReference Include="../Auth.Infrastructure/PersonalHub.Modules.Auth.Infrastructure.csproj" />
-    <!-- Transitional: the endpoints query Identity persistence directly until Identity is modularized (#341, ADR 0010). -->
-    <ProjectReference Include="../../../../PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
   </ItemGroup>
 </Project>

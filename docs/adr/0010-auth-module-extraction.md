@@ -64,3 +64,28 @@ test/allowlist envanteri Host'a bağlı kalıyordu.
 - (−) Identity persistence hâlâ merkezi Infrastructure'da; Auth tabloları platform migration setiyle yönetilir.
 - Açık işler: Identity'nin modüle taşınması ve `Auth.Api` kenarlarının portlara dönüştürülmesi #346; YER-02
   ("bir dosya = bir tip") uyumu için çok tipli Auth dosyalarının bölünmesi #345 (#341 kapsamı dışında).
+
+## Ek: 2026-10-29 — use case ve portlar (aşama 1)
+
+#346'nın birinci aşaması karar 1'i ve karar 3'ü şu şekilde güncelledi; karar 2 (davranış aynı kalır) aynen geçerlidir:
+
+1. `Auth.Application` on bir use case barındırır: Register, Login, GoogleSignIn, RefreshSession, Logout, LogoutAll,
+   ForgotPassword, ResetPassword, ConfirmEmail, ResendConfirmation (command + handler) ve GetCurrentUser (query +
+   handler). Handler'lar `DependencyInjection.AddAuthModuleApplication()` ile açıkça kaydedilir. Handler ve
+   command/query tipleri, Books/Tech modülleriyle aynı konvansiyonda `public`; `internal` + `InternalsVisibleTo`
+   hizalaması modül geneli ayrı bir iştir.
+2. Identity tipleri Application'a sızmaz. Application sekiz port tanımlar: `IAccountStore` (hesap okuma/oluşturma/bağlama),
+   `IAccountSignIn` (şifre doğrulama ve lockout), `IAccountSecurity` (e-posta onayı, şifre kaldırma/sıfırlama, security
+   stamp), `IAccountCodes`, `IAccountEmails`, `IAuthTokens`, `IRefreshTokenStore` ve `IGoogleIdTokenValidator`;
+   Identity/EF uygulamaları `Auth.Infrastructure`'dadır. `IssuedRefreshToken`, `RefreshRotationResult`,
+   `RefreshRotationStatus`, `GoogleIdentity` ve doğrulayıcı arayüzü Infrastructure'dan Application'a taşındı;
+   `TokenFactory : IAuthTokens` ve `RefreshTokenService : IRefreshTokenStore` oldu (#253 kapandı). Application yalnız
+   DI uzantı metotları için `Microsoft.AspNetCore.App` framework referansı taşır; HTTP, Identity veya EF tipi kullanmaz.
+3. `Auth.Api → Auth.Infrastructure` ve `Auth.Api → PersonalHub.Infrastructure` kenarları kalktı; HTTP katmanı yalnız
+   `Auth.Application` ve `BuildingBlocks.Web` (`ICurrentUser`) görür. `AuthResult` → HTTP eşlemesi tek yerde
+   (`AuthHttpResult`) durur; 401/400/404/429/204 durumları, Türkçe ProblemDetails başlık ve metinleri korunur.
+   Host, `AddAuthModule()` ile use case'leri ve hız sınırlarını, `AddAuthModuleInfrastructure(configuration,
+   environment)` ile Identity/token/e-posta altyapısını ayrı çağırır.
+4. Kalan tek geçici kenar `Auth.Infrastructure → PersonalHub.Infrastructure`'dır: Identity persistence'ı, `Users`
+   tablosunun kimlik/profil olarak bölünmesi ve `identity.*` şeması #346'nın ikinci aşamasında ele alınır ve şema
+   onayı gerektirir.

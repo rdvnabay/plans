@@ -7,6 +7,8 @@ using Microsoft.Extensions.Options;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Abstractions;
+using PersonalHub.Modules.Auth.Application.Contracts;
 using PersonalHub.Modules.Auth.Application.Options;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
@@ -19,7 +21,7 @@ public sealed class RefreshTokenService(
     PersonalHubDbContext db,
     ITransactionRunner transactionRunner,
     IOptions<AuthOptions> options,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : IRefreshTokenStore
 {
     private readonly RefreshTokenOptions _lifetimes = options.Value.RefreshTokens;
 
@@ -82,10 +84,10 @@ public sealed class RefreshTokenService(
         if (familyId is { } id) await RevokeFamilyAsync(id, "logout", cancellationToken);
     }
 
-    public Task<int> RevokeAllAsync(Guid userId, string reason, CancellationToken cancellationToken)
+    public async Task RevokeAllAsync(Guid userId, string reason, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        return db.RefreshTokens
+        await db.RefreshTokens
             .Where(token => token.UserId == userId && token.RevokedAt == null)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(token => token.RevokedAt, now)

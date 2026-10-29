@@ -1,4 +1,5 @@
-using PersonalHub.Modules.Auth.Infrastructure;
+using PersonalHub.Modules.Auth.Application.Abstractions;
+using PersonalHub.Modules.Auth.Application.Contracts;
 
 namespace PersonalHub.Tests.Auth;
 

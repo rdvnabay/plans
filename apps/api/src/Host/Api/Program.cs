@@ -8,6 +8,7 @@ using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
 using PersonalHub.Modules.Auth.Api;
+using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Api;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
@@ -83,7 +84,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(services => services.GetRequiredService<ICurrentUser>());
 // JWT access tokens + rotating refresh tokens + Google sign-in; see src/Modules/Auth and docs/guides/auth.md.
-builder.Services.AddAuthModule(builder.Configuration, builder.Environment);
+builder.Services.AddAuthModule();
+builder.Services.AddAuthModuleInfrastructure(builder.Configuration, builder.Environment);
 builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);

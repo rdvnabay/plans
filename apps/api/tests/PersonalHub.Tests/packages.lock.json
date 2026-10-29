@@ -851,9 +851,8 @@
       "personalhub.modules.auth.api": {
         "type": "Project",
         "dependencies": {
-          "PersonalHub.Infrastructure": "[1.0.0, )",
-          "PersonalHub.Modules.Auth.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Auth.Infrastructure": "[1.0.0, )"
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Auth.Application": "[1.0.0, )"
         }
       },
       "personalhub.modules.auth.application": {

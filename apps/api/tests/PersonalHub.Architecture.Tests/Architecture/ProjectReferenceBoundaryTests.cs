@@ -63,7 +63,7 @@ public sealed class ProjectReferenceBoundaryTests
         ["PersonalHub.Modules.StudySessions.Contracts"] = [],
         ["PersonalHub.Modules.Auth.Application"] = ["PersonalHub.BuildingBlocks.Application"],
         ["PersonalHub.Modules.Auth.Infrastructure"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Infrastructure", "PersonalHub.Modules.Auth.Application"],
-        ["PersonalHub.Modules.Auth.Api"] = ["PersonalHub.Infrastructure", "PersonalHub.Modules.Auth.Application", "PersonalHub.Modules.Auth.Infrastructure"],
+        ["PersonalHub.Modules.Auth.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.Auth.Application"],
         ["PersonalHub.Modules.Auth.Contracts"] = []
     };
 
