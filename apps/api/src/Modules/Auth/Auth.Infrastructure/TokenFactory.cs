@@ -2,29 +2,39 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 using PersonalHub.Modules.Auth.Application.Options;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
 
-/// <summary>Builds the token pair returned by sign-in endpoints and applies configured role grants.</summary>
+/// <summary>Builds the token pair returned by sign-in use cases and applies configured role grants.</summary>
 public sealed class TokenFactory(
     AccessTokenIssuer accessTokens,
-    RefreshTokenService refreshTokens,
+    IRefreshTokenStore refreshTokens,
     UserManager<PersonalHubUser> users,
     RoleManager<IdentityRole<Guid>> roles,
-    IOptions<AuthOptions> options)
+    IOptions<AuthOptions> options) : IAuthTokens
 {
     private readonly AuthOptions _authOptions = options.Value;
 
-    public async Task<TokenResponse> CreateAsync(PersonalHubUser user, CancellationToken cancellationToken)
+    public async Task<TokenResponse?> IssueAsync(Guid userId, CancellationToken cancellationToken)
     {
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null) return null;
+
         await GrantConfiguredRolesAsync(user);
         var refresh = await refreshTokens.IssueAsync(user.Id, cancellationToken);
         return await CreateAccessAsync(user, refresh);
     }
 
-    public async Task<TokenResponse> CreateAccessAsync(PersonalHubUser user, IssuedRefreshToken refresh)
+    public async Task<TokenResponse?> IssueAccessAsync(Guid userId, IssuedRefreshToken refresh, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        return user is null ? null : await CreateAccessAsync(user, refresh);
+    }
+
+    private async Task<TokenResponse> CreateAccessAsync(PersonalHubUser user, IssuedRefreshToken refresh)
     {
         var userRoles = await users.GetRolesAsync(user);
         return new TokenResponse(

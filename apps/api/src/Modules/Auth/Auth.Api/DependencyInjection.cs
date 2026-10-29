@@ -3,21 +3,19 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using PersonalHub.Modules.Auth.Application;
 using PersonalHub.Modules.Auth.Application.Options;
-using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Modules.Auth.Api;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers the auth module infrastructure, endpoints and their rate limits.</summary>
-    public static IServiceCollection AddAuthModule(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    /// <summary>Registers the auth use cases, endpoints and their rate limits.</summary>
+    public static IServiceCollection AddAuthModule(this IServiceCollection services)
     {
-        services.AddAuthModuleInfrastructure(configuration, environment);
+        services.AddAuthModuleApplication();
 
         services.AddRateLimiter(limiter =>
         {

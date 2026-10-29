@@ -1,30 +1,29 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Auth.Api.Contracts;
+using PersonalHub.Modules.Auth.Application.Commands.GoogleSignIn;
+using PersonalHub.Modules.Auth.Application.Commands.Login;
+using PersonalHub.Modules.Auth.Application.Commands.Logout;
+using PersonalHub.Modules.Auth.Application.Commands.LogoutAll;
+using PersonalHub.Modules.Auth.Application.Commands.RefreshSession;
+using PersonalHub.Modules.Auth.Application.Commands.Register;
 using PersonalHub.Modules.Auth.Application.Options;
-using PersonalHub.Modules.Auth.Infrastructure;
+using PersonalHub.Modules.Auth.Application.Queries.GetCurrentUser;
 
 namespace PersonalHub.Modules.Auth.Api;
 
 /// <summary>
 /// Authentication endpoints: e-mail/password and Google sign-in issue a short-lived JWT access token plus a
-/// rotating refresh token. Error responses are deliberately generic so they do not reveal which accounts exist.
+/// rotating refresh token. The use cases live in <c>Auth.Application</c>; this file only binds HTTP.
 /// </summary>
 internal static class AuthEndpoints
 {
-    public const string GoogleProvider = "Google";
     public const string CredentialsRateLimit = "auth";
     public const string TokenRateLimit = "auth-token";
-
-    private const string SubjectClaim = "sub";
-    private const string InvalidCredentials = "E-posta veya şifre hatalı.";
-    private const string SessionExpired = "Oturumun süresi doldu. Lütfen yeniden giriş yap.";
 
     internal static void Map(RouteGroupBuilder group)
     {
@@ -44,150 +43,55 @@ internal static class AuthEndpoints
         group.MapGet("/me", MeAsync);
     }
 
-    private static async Task<IResult> RegisterAsync(CredentialsRequest request, UserManager<PersonalHubUser> users, AccountEmailQueue emails, TokenFactory tokens, CancellationToken cancellationToken)
-    {
-        var email = request.Email?.Trim();
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(request.Password))
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["email"] = ["E-posta ve şifre gerekli."] }, title: "İstek doğrulaması başarısız oldu.");
-
-        var user = new PersonalHubUser { Id = Guid.NewGuid(), UserName = email, Email = email };
-        var result = await users.CreateAsync(user, request.Password);
-        if (!result.Succeeded) return IdentityProblem(result);
-
-        emails.Enqueue(AccountEmailQueue.ConfirmEmail(email, await users.GenerateEmailConfirmationTokenAsync(user)));
-        return Results.Ok(await tokens.CreateAsync(user, cancellationToken));
-    }
+    private static async Task<IResult> RegisterAsync(
+        CredentialsRequest request,
+        RegisterCommandHandler handler,
+        CancellationToken cancellationToken) =>
+        AuthHttpResult.ToTokensResult(await handler.HandleAsync(new RegisterCommand(request.Email, request.Password), cancellationToken));
 
     private static async Task<IResult> LoginAsync(
         CredentialsRequest request,
-        UserManager<PersonalHubUser> users,
-        SignInManager<PersonalHubUser> signIn,
-        IPasswordHasher<PersonalHubUser> hasher,
-        TokenFactory tokens,
-        CancellationToken cancellationToken)
-    {
-        var email = request.Email?.Trim();
-        var password = request.Password ?? string.Empty;
-        var user = string.IsNullOrEmpty(email) ? null : await users.FindByEmailAsync(email);
-        if (user is null)
-        {
-            // Equalize timing with the real path so response time does not reveal whether the account exists.
-            hasher.VerifyHashedPassword(DummyUser, DummyHash.Value, password);
-            return Unauthorized(InvalidCredentials);
-        }
-
-        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
-        if (result.IsLockedOut)
-            return Results.Problem(statusCode: StatusCodes.Status429TooManyRequests, title: "Çok fazla deneme", detail: "Çok fazla hatalı deneme yapıldı. Birkaç dakika sonra tekrar dene.");
-        if (!result.Succeeded) return Unauthorized(InvalidCredentials);
-
-        return Results.Ok(await tokens.CreateAsync(user, cancellationToken));
-    }
+        LoginCommandHandler handler,
+        CancellationToken cancellationToken) =>
+        AuthHttpResult.ToTokensResult(await handler.HandleAsync(new LoginCommand(request.Email, request.Password), cancellationToken));
 
     private static async Task<IResult> GoogleAsync(
         GoogleSignInRequest request,
-        IGoogleIdTokenValidator validator,
-        UserManager<PersonalHubUser> users,
-        RefreshTokenService refreshTokens,
+        GoogleSignInCommandHandler handler,
         IOptions<AuthOptions> options,
-        TokenFactory tokens,
+        CancellationToken cancellationToken) =>
+        AuthHttpResult.ToTokensResult(await handler.HandleAsync(
+            new GoogleSignInCommand(request.IdToken, options.Value.Google.Enabled),
+            cancellationToken));
+
+    private static async Task<IResult> RefreshAsync(
+        RefreshRequest request,
+        RefreshSessionCommandHandler handler,
+        CancellationToken cancellationToken) =>
+        AuthHttpResult.ToTokensResult(await handler.HandleAsync(new RefreshSessionCommand(request.RefreshToken), cancellationToken));
+
+    private static async Task<IResult> LogoutAsync(
+        RefreshRequest request,
+        LogoutCommandHandler handler,
+        CancellationToken cancellationToken) =>
+        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(new LogoutCommand(request.RefreshToken), cancellationToken));
+
+    private static async Task<IResult> LogoutAllAsync(
+        ICurrentUser currentUser,
+        LogoutAllCommandHandler handler,
+        CancellationToken cancellationToken) =>
+        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(new LogoutAllCommand(CurrentUserId(currentUser)), cancellationToken));
+
+    private static async Task<IResult> MeAsync(
+        ICurrentUser currentUser,
+        GetCurrentUserQueryHandler handler,
         CancellationToken cancellationToken)
     {
-        if (!options.Value.Google.Enabled)
-            return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Google ile giriş kapalı.");
-
-        var identity = await validator.ValidateAsync(request.IdToken, cancellationToken);
-        if (identity is null || !identity.EmailVerified)
-            return Unauthorized("Google hesabı doğrulanamadı. Tekrar dene.");
-
-        var user = await users.FindByLoginAsync(GoogleProvider, identity.Subject);
-        if (user is null)
-        {
-            user = await users.FindByEmailAsync(identity.Email);
-            if (user is null)
-            {
-                user = new PersonalHubUser { Id = Guid.NewGuid(), UserName = identity.Email, Email = identity.Email, EmailConfirmed = true };
-                var created = await users.CreateAsync(user);
-                if (!created.Succeeded) return Unauthorized("Google hesabıyla hesap oluşturulamadı.");
-            }
-            else if (!user.EmailConfirmed)
-            {
-                // Pre-account-takeover defence: an unverified local account with this address may have been
-                // created by someone else. Google has proven ownership, so drop the unverified password and
-                // end every existing session before linking.
-                if (await users.HasPasswordAsync(user)) await users.RemovePasswordAsync(user);
-                user.EmailConfirmed = true;
-                await users.UpdateAsync(user);
-                await users.UpdateSecurityStampAsync(user);
-                await refreshTokens.RevokeAllAsync(user.Id, "google-link", cancellationToken);
-            }
-
-            var linked = await users.AddLoginAsync(user, new UserLoginInfo(GoogleProvider, identity.Subject, GoogleProvider));
-            if (!linked.Succeeded) return Unauthorized("Google hesabı bağlanamadı.");
-        }
-
-        return Results.Ok(await tokens.CreateAsync(user, cancellationToken));
+        var user = await handler.HandleAsync(new GetCurrentUserQuery(CurrentUserId(currentUser)), cancellationToken);
+        return user is null ? Results.Unauthorized() : Results.Ok(new { data = CurrentUserResponse.From(user) });
     }
 
-    private static async Task<IResult> RefreshAsync(RefreshRequest request, RefreshTokenService refreshTokens, UserManager<PersonalHubUser> users, TokenFactory tokens, CancellationToken cancellationToken)
-    {
-        var rotation = await refreshTokens.RotateAsync(request.RefreshToken, cancellationToken);
-        if (rotation.Status != RefreshRotationStatus.Rotated || rotation.Token is null)
-            return Unauthorized(SessionExpired);
-
-        var user = await users.FindByIdAsync(rotation.UserId.ToString());
-        if (user is null) return Unauthorized(SessionExpired);
-
-        return Results.Ok(await tokens.CreateAccessAsync(user, rotation.Token));
-    }
-
-    private static async Task<IResult> LogoutAsync(RefreshRequest request, RefreshTokenService refreshTokens, CancellationToken cancellationToken)
-    {
-        await refreshTokens.RevokeAsync(request.RefreshToken, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> LogoutAllAsync(ClaimsPrincipal principal, UserManager<PersonalHubUser> users, RefreshTokenService refreshTokens, CancellationToken cancellationToken)
-    {
-        var user = await FindCurrentAsync(principal, users);
-        if (user is null) return Results.Unauthorized();
-
-        await refreshTokens.RevokeAllAsync(user.Id, "logout-all", cancellationToken);
-        await users.UpdateSecurityStampAsync(user);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> MeAsync(ClaimsPrincipal principal, UserManager<PersonalHubUser> users)
-    {
-        var user = await FindCurrentAsync(principal, users);
-        if (user is null) return Results.Unauthorized();
-
-        var roles = await users.GetRolesAsync(user);
-        var logins = await users.GetLoginsAsync(user);
-        var providers = logins.Select(login => login.LoginProvider.ToLowerInvariant()).ToList();
-        var hasPassword = await users.HasPasswordAsync(user);
-        if (hasPassword) providers.Insert(0, "password");
-        return Results.Ok(new { data = new CurrentUserResponse(user.Id, user.Email, user.EmailConfirmed, roles.ToList(), hasPassword, providers) });
-    }
-
-    internal static async Task<PersonalHubUser?> FindCurrentAsync(ClaimsPrincipal principal, UserManager<PersonalHubUser> users)
-    {
-        var id = principal.FindFirstValue(SubjectClaim);
-        return Guid.TryParse(id, out _) ? await users.FindByIdAsync(id!) : null;
-    }
-
-    internal static IResult IdentityProblem(IdentityResult result)
-    {
-        var errors = result.Errors
-            .GroupBy(error => error.Code.StartsWith("Password", StringComparison.Ordinal) ? "password" : "email")
-            .ToDictionary(group => group.Key, group => group.Select(error => error.Description).Distinct().ToArray());
-        return Results.ValidationProblem(errors, title: "İstek doğrulaması başarısız oldu.");
-    }
-
-    private static IResult Unauthorized(string detail) =>
-        Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Giriş başarısız", detail: detail);
-
-    private static readonly PersonalHubUser DummyUser = new();
-    private static readonly Lazy<string> DummyHash = new(() =>
-        new PasswordHasher<PersonalHubUser>().HashPassword(DummyUser, Guid.NewGuid().ToString("N")));
+    /// <summary>The access token carries the account id in <c>sub</c>; anything else is treated as no identity.</summary>
+    internal static Guid? CurrentUserId(ICurrentUser currentUser) =>
+        Guid.TryParse(currentUser.Id, out var userId) ? userId : null;
 }

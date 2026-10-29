@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Options;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
@@ -35,8 +36,13 @@ public static class DependencyInjection
 
         services.AddSingleton<AccessTokenIssuer>();
         services.AddSingleton<IGoogleIdTokenValidator, GoogleIdTokenValidator>();
-        services.AddScoped<RefreshTokenService>();
-        services.AddScoped<TokenFactory>();
+        services.AddSingleton<IAccountEmails, AccountEmails>();
+        services.AddScoped<IAccountStore, IdentityAccountStore>();
+        services.AddScoped<IAccountSignIn, IdentityAccountSignIn>();
+        services.AddScoped<IAccountSecurity, IdentityAccountSecurity>();
+        services.AddScoped<IAccountCodes, IdentityAccountCodes>();
+        services.AddScoped<IRefreshTokenStore, RefreshTokenService>();
+        services.AddScoped<IAuthTokens, TokenFactory>();
 
         services
             .AddIdentityCore<PersonalHubUser>(identity =>

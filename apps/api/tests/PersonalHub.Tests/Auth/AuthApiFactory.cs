@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Tests.Auth;

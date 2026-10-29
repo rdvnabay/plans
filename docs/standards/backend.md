@@ -29,7 +29,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 | ARC-03 | Y | **Çöp kutusu klasör yok** (`Common`, `Helpers`, `Utils`, `Managers`, `Services`, `Shared`). Her tip sahibinin yanında durur (YER kuralları). |
 | ARC-04 | O | **Bir dosya bir üst düzey tiptir;** namespace proje adı + klasör yoludur (IDE0130, MA0048). |
 | ARC-05 | Y | **İnce controller.** Bind → tek handler çağrısı → HTTP sonucu. EF sorgusu, transaction, iş kuralı, varsayılan değer mantığı ve try/catch içermez. |
-| ARC-06 | Y | **Composition host'ta, iç kayıt modülde.** Host yalnız modüllerin public `Add<Module>Module` ve `Map<Module>Endpoints` giriş noktalarını çağırır. Handler, validator, repository ve DbContext kayıtları modülün kendi kayıt sınıfındadır. `Program.cs` host servis kaydı ve HTTP pipeline sırasını tutar. |
+| ARC-06 | Y | **Composition host'ta, iç kayıt modülde.** Host yalnız modüllerin public `Add<Module>Module` ve `Map<Module>Endpoints` giriş noktalarını çağırır. Handler, validator, repository ve DbContext kayıtları modülün kendi kayıt sınıfındadır. Bir modül altyapısını (Identity, token, e-posta gibi) ayrı bir `Add<Module>ModuleInfrastructure(configuration, environment)` girişinden kaydediyorsa Host iki public girişi de çağırır; kayıtların içeriği yine modülde kalır. `Program.cs` host servis kaydı ve HTTP pipeline sırasını tutar. |
 | ARC-07 | O | **Model ayrımı.** Domain entity'si API'den dönmez; request/response DTO, command/query ve entity ayrı tiplerdir. |
 | ARC-09 | O | **Çözüm hijyeni.** `PersonalHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `dotnet-tools.json` `apps/api`'dedir; `dotnet` komutları (özellikle `dotnet ef`) `apps/api` içinden çalıştırılır. |
 

@@ -1,5 +1,6 @@
-namespace PersonalHub.Modules.Auth.Infrastructure;
+namespace PersonalHub.Modules.Auth.Application.Contracts;
 
+/// <summary>How a refresh token rotation ended.</summary>
 public enum RefreshRotationStatus
 {
     Rotated,
