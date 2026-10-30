@@ -9,7 +9,6 @@
     <ProjectReference Include="..\src\Modules\RecurringPlans\RecurringPlans.Application\PersonalHub.Modules.RecurringPlans.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Sports\Sports.Domain\PersonalHub.Modules.Sports.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Islam\Islam.Domain\PersonalHub.Modules.Islam.Domain.csproj" />
-    <ProjectReference Include="..\src\Modules\Islam\Islam.Application\PersonalHub.Modules.Islam.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Languages\Languages.Domain\PersonalHub.Modules.Languages.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Tech\Tech.Domain\PersonalHub.Modules.Tech.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Health\Health.Contracts\PersonalHub.Modules.Health.Contracts.csproj" />

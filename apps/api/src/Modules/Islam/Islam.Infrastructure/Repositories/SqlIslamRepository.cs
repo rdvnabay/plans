@@ -3,7 +3,7 @@ using PersonalHub.Domain.Islam;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Islam;
+namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
 public sealed class SqlIslamRepository(PersonalHubDbContext context) : IIslamRepository
 {
