@@ -6,14 +6,12 @@ using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
-using PersonalHub.Infrastructure.Repositories.Exams;
 using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.Health;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Users;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
-using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Health.Application.Abstractions;
 using PersonalHub.Modules.Health.Contracts;
@@ -46,9 +44,6 @@ public static class DependencyInjection
         services.AddScoped<IStudySessionStore>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
         services.AddScoped<IGoalStudySessionProvider>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
         services.AddScoped<IStudySessionTimeZoneProvider, StudySessionTimeZoneProvider>();
-        services.AddScoped<IExamRepository, SqlExamRepository>();
-        services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
-        services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
 
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();

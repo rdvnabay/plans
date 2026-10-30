@@ -3,7 +3,7 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Domain;
 
-namespace PersonalHub.Infrastructure.Repositories.Exams;
+namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
 public sealed class SqlExamRepository(PersonalHubDbContext context) : IExamRepository
 {

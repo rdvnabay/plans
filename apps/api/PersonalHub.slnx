@@ -17,6 +17,7 @@
   <Folder Name="/src/Modules/Exams/">
     <Project Path="src/Modules/Exams/Exams.Domain/PersonalHub.Modules.Exams.Domain.csproj" />
     <Project Path="src/Modules/Exams/Exams.Application/PersonalHub.Modules.Exams.Application.csproj" />
+    <Project Path="src/Modules/Exams/Exams.Infrastructure/PersonalHub.Modules.Exams.Infrastructure.csproj" />
     <Project Path="src/Modules/Exams/Exams.Api/PersonalHub.Modules.Exams.Api.csproj" />
     <Project Path="src/Modules/Exams/Exams.Contracts/PersonalHub.Modules.Exams.Contracts.csproj" />
   </Folder>

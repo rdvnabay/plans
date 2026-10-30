@@ -12,6 +12,8 @@ using PersonalHub.Modules.Books.Infrastructure;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api;
+using PersonalHub.Modules.Exams.Api;
+using PersonalHub.Modules.Exams.Infrastructure;
 using PersonalHub.Modules.Goals.Api;
 using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Islam.Infrastructure;
@@ -49,6 +51,13 @@ public static class DependencyInjection
     public static IMvcBuilder AddGoalsModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddGoalsModuleApi();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddExamsModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddExamsModuleApi();
+        mvcBuilder.Services.AddExamsModuleInfrastructure();
         return mvcBuilder;
     }
 
