@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.Api.Features.Dashboard.Queries.GetDashboardSummary;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]

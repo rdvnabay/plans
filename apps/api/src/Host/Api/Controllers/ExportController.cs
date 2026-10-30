@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.Api.Features.Export.Queries.ExportAsCsv;
+using PersonalHub.Api.Features.Export.Queries.GetExportData;
 using PersonalHub.Api.Identity;
-using PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
-using PersonalHub.Application.Modules.Export.Queries.GetExportData;
 namespace PersonalHub.Api.Controllers;
 
 [ApiController]

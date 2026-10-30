@@ -12,14 +12,14 @@ namespace PersonalHub.Architecture.Tests.Architecture;
 /// <summary>Enforces the inward dependency direction (ARC-01) and thin controllers (ARC-05).</summary>
 public sealed class LayerDependencyTests
 {
-    private const string Application = @"^PersonalHub\.Application(\..+)?$";
+    private const string Application = @"^PersonalHub\.BuildingBlocks\.Application(\..+)?$";
     private const string Infrastructure = @"^PersonalHub\.Infrastructure(\..+)?$";
     private const string Api = @"^PersonalHub\.Api(\..+)?$";
     private const string EntityFramework = @"^Microsoft\.EntityFrameworkCore(\..+)?$";
     private const string AspNetCore = @"^Microsoft\.AspNetCore(\..+)?$";
 
     private static readonly Assembly DomainAssembly = typeof(ModuleType).Assembly;
-    private static readonly Assembly ApplicationAssembly = typeof(PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary.GetDashboardSummaryQuery).Assembly;
+    private static readonly Assembly ApplicationAssembly = typeof(PersonalHub.BuildingBlocks.Application.ICommand).Assembly;
     private static readonly Assembly InfrastructureAssembly = typeof(PersonalHubDbContext).Assembly;
     private static readonly Assembly ApiAssembly = typeof(Program).Assembly;
 

@@ -99,7 +99,6 @@
     <Project Path="src/Modules/Auth/Auth.Contracts/PersonalHub.Modules.Auth.Contracts.csproj" />
   </Folder>
   <Folder Name="/Legacy/">
-    <Project Path="PersonalHub.Application/PersonalHub.Application.csproj" />
     <Project Path="PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">

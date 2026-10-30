@@ -1,11 +1,11 @@
 using System.Text;
-using PersonalHub.Application.Modules.Export.Contracts;
-using PersonalHub.Application.Modules.Export.Mapping;
-using PersonalHub.Application.Modules.Export.Queries.GetExportData;
+using PersonalHub.Api.Features.Export.Contracts;
+using PersonalHub.Api.Features.Export.Mapping;
+using PersonalHub.Api.Features.Export.Queries.GetExportData;
 using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
-namespace PersonalHub.Application.Modules.Export.Queries.ExportAsCsv;
+namespace PersonalHub.Api.Features.Export.Queries.ExportAsCsv;
 
 public sealed class ExportAsCsvQueryHandler(IStudySessionRepository sessionRepository, IExamStudyInsightsApi examStudyInsightsApi)
 {

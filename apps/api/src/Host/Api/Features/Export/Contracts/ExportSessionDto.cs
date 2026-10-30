@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Modules.Export.Contracts;
+namespace PersonalHub.Api.Features.Export.Contracts;
 
 public record ExportSessionDto(
     string Id,

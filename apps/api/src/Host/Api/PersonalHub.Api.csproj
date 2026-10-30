@@ -8,6 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
@@ -20,7 +22,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\PersonalHub.Application\PersonalHub.Application.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\Application\PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\Domain\PersonalHub.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Exams\Exams.Contracts\PersonalHub.Modules.Exams.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\DailyTimeline\DailyTimeline.Contracts\PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\RecurringPlans\RecurringPlans.Contracts\PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Sports\Sports.Contracts\PersonalHub.Modules.Sports.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
     <ProjectReference Include="..\..\..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Budget\Budget.Api\PersonalHub.Modules.Budget.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Books\Books.Api\PersonalHub.Modules.Books.Api.csproj" />
