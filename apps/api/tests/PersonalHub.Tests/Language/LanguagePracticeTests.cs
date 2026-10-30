@@ -1,9 +1,9 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
-using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Modules.Languages.Api.Contracts;
 using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
+using PersonalHub.Modules.Languages.Infrastructure.Repositories;
 using PersonalHub.Modules.StudySessions.Application.Commands.DeleteStudySession;
 using PersonalHub.Tests.TestDoubles;
 

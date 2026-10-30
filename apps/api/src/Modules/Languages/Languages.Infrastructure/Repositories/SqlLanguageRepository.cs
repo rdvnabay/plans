@@ -4,7 +4,7 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Language;
+namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
 public class SqlLanguageRepository : ILanguageRepository
 {
