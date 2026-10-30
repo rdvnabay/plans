@@ -3,7 +3,7 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Language;
+namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
 internal sealed class SqlLanguagesActivityApi(IStudySessionRepository sessionRepository) : ILanguagesActivityRepository
 {

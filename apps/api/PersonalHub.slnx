@@ -68,6 +68,7 @@
   <Folder Name="/src/Modules/Languages/">
     <Project Path="src/Modules/Languages/Languages.Domain/PersonalHub.Modules.Languages.Domain.csproj" />
     <Project Path="src/Modules/Languages/Languages.Application/PersonalHub.Modules.Languages.Application.csproj" />
+    <Project Path="src/Modules/Languages/Languages.Infrastructure/PersonalHub.Modules.Languages.Infrastructure.csproj" />
     <Project Path="src/Modules/Languages/Languages.Api/PersonalHub.Modules.Languages.Api.csproj" />
     <Project Path="src/Modules/Languages/Languages.Contracts/PersonalHub.Modules.Languages.Contracts.csproj" />
   </Folder>

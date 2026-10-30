@@ -46,6 +46,7 @@
     <ProjectReference Include="..\..\src\Modules\Books\Books.Api\PersonalHub.Modules.Books.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules\Languages\Languages.Domain\PersonalHub.Modules.Languages.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Languages\Languages.Application\PersonalHub.Modules.Languages.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Languages\Languages.Infrastructure\PersonalHub.Modules.Languages.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Languages\Languages.Api\PersonalHub.Modules.Languages.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tech\Tech.Domain\PersonalHub.Modules.Tech.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Tech\Tech.Application\PersonalHub.Modules.Tech.Application.csproj" />

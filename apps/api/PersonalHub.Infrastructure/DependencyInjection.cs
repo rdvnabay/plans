@@ -10,7 +10,6 @@ using PersonalHub.Infrastructure.Repositories.Exams;
 using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.Health;
 using PersonalHub.Infrastructure.Repositories.Islam;
-using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Tech;
@@ -21,7 +20,6 @@ using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Health.Application.Abstractions;
 using PersonalHub.Modules.Health.Contracts;
 using PersonalHub.Modules.Islam.Application.Abstractions;
-using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Tech.Application.Abstractions;
@@ -56,8 +54,6 @@ public static class DependencyInjection
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
         services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
 
-        services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
-        services.AddScoped<ILanguagesActivityRepository, SqlLanguagesActivityApi>();
         services.AddScoped<IIslamRepository, SqlIslamRepository>();
         services.AddScoped<IIslamActivityRepository, SqlIslamActivityApi>();
         services.AddScoped<IPrayerTrackingRepository, SqlPrayerTrackingRepository>();

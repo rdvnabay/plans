@@ -4,6 +4,7 @@
     <PackageReference Include="FluentValidation" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Languages.Infrastructure" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />

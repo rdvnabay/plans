@@ -777,6 +777,7 @@
           "PersonalHub.Modules.Health.Api": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Api": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Languages.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Api": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Api": "[1.0.0, )",
@@ -828,7 +829,6 @@
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Application": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Languages.Application": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
@@ -1085,10 +1085,25 @@
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.languages.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.languages.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.languages.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Languages.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Languages.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.recurringplans.api": {

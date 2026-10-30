@@ -38,6 +38,7 @@
     <ProjectReference Include="..\..\Modules\Exams\Exams.Api\PersonalHub.Modules.Exams.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Islam\Islam.Api\PersonalHub.Modules.Islam.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Languages\Languages.Api\PersonalHub.Modules.Languages.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Languages\Languages.Infrastructure\PersonalHub.Modules.Languages.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Tech\Tech.Api\PersonalHub.Modules.Tech.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Health\Health.Api\PersonalHub.Modules.Health.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Users\Users.Api\PersonalHub.Modules.Users.Api.csproj" />
