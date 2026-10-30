@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Application.Time;
+using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.Goals;
@@ -23,9 +24,14 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     /// <summary>Name under <c>ConnectionStrings</c> in configuration.</summary>
     public const string ConnectionStringName = "DefaultConnection";
 
-    public PersonalHubDbContext(DbContextOptions<PersonalHubDbContext> options)
+    private readonly IEnumerable<IModuleModelConfiguration> _moduleConfigurations;
+
+    public PersonalHubDbContext(
+        DbContextOptions<PersonalHubDbContext> options,
+        IEnumerable<IModuleModelConfiguration>? moduleConfigurations = null)
         : base(options)
     {
+        _moduleConfigurations = moduleConfigurations ?? [];
     }
 
     public DbSet<StudySession> StudySessions => Set<StudySession>();
@@ -64,6 +70,11 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PersonalHubDbContext).Assembly);
+
+        foreach (var moduleConfiguration in _moduleConfigurations)
+        {
+            moduleConfiguration.Configure(modelBuilder);
+        }
 
         modelBuilder.Entity<PersonalHubUser>(entity =>
         {

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Tech;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Tech;
+namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Configurations;
 
 internal sealed class TechResourceConfiguration : IEntityTypeConfiguration<TechResource>
 {

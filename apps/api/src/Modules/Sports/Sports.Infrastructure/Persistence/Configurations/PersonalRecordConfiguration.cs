@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Sports;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Sports;
+namespace PersonalHub.Modules.Sports.Infrastructure.Persistence.Configurations;
 
 internal sealed class PersonalRecordConfiguration : IEntityTypeConfiguration<PersonalRecord>
 {

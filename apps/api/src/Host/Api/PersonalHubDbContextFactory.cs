@@ -1,6 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Books.Infrastructure.Persistence;
+using PersonalHub.Modules.Islam.Infrastructure.Persistence;
+using PersonalHub.Modules.Languages.Infrastructure.Persistence;
+using PersonalHub.Modules.Sports.Infrastructure.Persistence;
+using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 
 namespace PersonalHub.Api;
 
@@ -25,6 +30,12 @@ public sealed class PersonalHubDbContextFactory : IDesignTimeDbContextFactory<Pe
             .UseSqlServer(connectionString)
             .Options;
 
-        return new PersonalHubDbContext(options);
+        return new PersonalHubDbContext(options, [
+            new BooksModelConfiguration(),
+            new SportsModelConfiguration(),
+            new LanguagesModelConfiguration(),
+            new TechModelConfiguration(),
+            new IslamModelConfiguration(),
+        ]);
     }
 }

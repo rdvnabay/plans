@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
+using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
@@ -20,9 +21,11 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         {
             InitialCatalog = $"PersonalHubTests_{Guid.NewGuid():N}"
         }.ConnectionString;
-        context = new PersonalHubDbContext(new DbContextOptionsBuilder<PersonalHubDbContext>()
-            .UseSqlServer(connectionString)
-            .Options);
+        context = new PersonalHubDbContext(
+            new DbContextOptionsBuilder<PersonalHubDbContext>()
+                .UseSqlServer(connectionString)
+                .Options,
+            [new TechModelConfiguration()]);
         await context.Database.MigrateAsync();
     }
 

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Language;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Language;
+namespace PersonalHub.Modules.Languages.Infrastructure.Persistence.Configurations;
 
 internal sealed class VocabularyCardConfiguration : IEntityTypeConfiguration<VocabularyCard>
 {

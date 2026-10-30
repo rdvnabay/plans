@@ -2,13 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Islam;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Islam;
+namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Configurations;
 
-internal sealed class QuranReadingProgressDayConfiguration : IEntityTypeConfiguration<QuranReadingProgressDay>
+internal sealed class PrayerTrackingDayConfiguration : IEntityTypeConfiguration<PrayerTrackingDay>
 {
-    public void Configure(EntityTypeBuilder<QuranReadingProgressDay> builder)
+    public void Configure(EntityTypeBuilder<PrayerTrackingDay> builder)
     {
-        builder.ToTable("QuranReadingProgressDays");
+        builder.ToTable("PrayerTrackingDays");
         builder.HasKey(day => day.Id);
         builder.Property(day => day.UserId).HasMaxLength(100).IsRequired();
         builder.Property(day => day.Date).HasColumnType("date");
