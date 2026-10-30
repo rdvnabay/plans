@@ -11,7 +11,7 @@ apps/api/
   src/Host/Api/                                  # Program.cs, HTTP pipeline, composition root
   src/BuildingBlocks/
     Domain/                                      # ortak teknik domain primitives
-    Application/                                 # typed dispatcher, command/query/handler arayüzleri, Result/Error
+    Application/                                 # typed command/query/handler sözleşmesi, doğrulama decorator'ı, Result/Error
     Infrastructure/                             # Outbox ve ortak teknik adaptörler
     Web/                                         # HTTP yardımcıları ve ProblemDetails
   src/Modules/<Module>/
@@ -44,7 +44,7 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
 | Proje | İzinli referanslar |
 |---|---|
 | `BuildingBlocks.Domain` | BCL |
-| `BuildingBlocks.Application` | BCL; Domain bağımlılığı yok |
+| `BuildingBlocks.Application` | BCL, doğrulama için FluentValidation, DI uzantıları için `Microsoft.Extensions.DependencyInjection.Abstractions`; Domain bağımlılığı yok, ASP.NET Core ve EF Core yok |
 | `BuildingBlocks.Infrastructure` | `BuildingBlocks.Application`, `BuildingBlocks.Domain`, kendi teknik framework bağımlılıkları |
 | `BuildingBlocks.Web` | `BuildingBlocks.Application`, ASP.NET Core |
 | `<Module>.Domain` | `BuildingBlocks.Domain` |
@@ -77,13 +77,13 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
   DependencyInjection.cs    bu modülün açık DI kaydı
 ```
 
-Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründe yaşar, teknik `Handlers/`, `Validators/`, `Services/` kovaları açılmaz. Typed dispatcher `BuildingBlocks.Application`'dadır; MediatR yoktur. Dispatcher ve handler kaydı açık, modül başına yapılır. Handler ve message tipleri `internal`; yalnız kendi `.Api` assembly'si friend erişimiyle kullanır, başka modül bunlara referans veremez. Repository implementasyonu veya `DbContext` referansı yoktur.
+Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründe yaşar, teknik `Handlers/`, `Validators/`, `Services/` kovaları açılmaz. Typed handler sözleşmesi `BuildingBlocks.Application`'dadır; MediatR ve service locator yoktur. Handler ve doğrulama decorator kaydı açık, use case başına tek satır ve modül başına yapılır. Handler ve message tipleri `internal`; yalnız kendi `.Api` assembly'si friend erişimiyle kullanır, başka modül bunlara referans veremez. Repository implementasyonu veya `DbContext` referansı yoktur.
 
 ## 5. Infrastructure ve API
 
 - Her `<Module>.Infrastructure` kendi DbContext, `Persistence/Configurations`, migration seti ve repository implementasyonlarına sahiptir. DbContext/repository `internal` olur; tek public giriş modül kaydıdır. Migration başka modülün tablosuna veya snapshot'ına sahip çıkmaz.
 - Her modülün tabloları kendi şemasındadır (`budget.*`, `books.*` gibi). Modüller arası foreign key, navigation, cross-context join ve repository çağrısı yoktur. Başka modülün kimliği yalnız ID olarak taşınır; okuma ihtiyacı Contracts arayüzü veya modülün dışa açık read modeliyle çözülür.
-- Her `<Module>.Api` kendi HTTP endpoint/controller ve request/response tiplerine sahiptir. Endpoint bind/authorize → dispatcher/facade çağrısı → HTTP sonucu akışında kalır; EF, transaction ve iş kuralı taşımaz.
+- Her `<Module>.Api` kendi HTTP endpoint/controller ve request/response tiplerine sahiptir. Endpoint bind/authorize → handler çağrısı → HTTP sonucu akışında kalır; EF, transaction ve iş kuralı taşımaz.
 - Host route/pipeline/auth composition'ını yürütür; iş modülünün endpoint detayını veya iç handler listesini bilmez.
 - Integration event gerekiyorsa yayımlayan modülün Infrastructure'ı aynı DbContext transaction'ında outbox yazar. Consumer idempotent olmalıdır. Mevcut senkron akış sırf mimari için asenkronlaştırılmaz.
 
