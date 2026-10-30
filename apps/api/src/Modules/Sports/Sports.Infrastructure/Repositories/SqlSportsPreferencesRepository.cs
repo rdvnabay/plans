@@ -4,7 +4,7 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Sports;
+namespace PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
 public sealed class SqlSportsPreferencesRepository(PersonalHubDbContext dbContext) : ISportsPreferencesRepository
 {

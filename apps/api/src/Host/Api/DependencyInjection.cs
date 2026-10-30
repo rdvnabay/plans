@@ -13,6 +13,7 @@ using PersonalHub.Modules.DailyTimeline.Api;
 using PersonalHub.Modules.Goals.Api;
 using PersonalHub.Modules.RecurringPlans.Api;
 using PersonalHub.Modules.Sports.Api;
+using PersonalHub.Modules.Sports.Infrastructure;
 
 namespace PersonalHub.Api;
 
@@ -46,6 +47,7 @@ public static class DependencyInjection
     public static IMvcBuilder AddSportsModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddSportsModuleApi();
+        mvcBuilder.Services.AddSportsModuleInfrastructure();
         return mvcBuilder;
     }
 
