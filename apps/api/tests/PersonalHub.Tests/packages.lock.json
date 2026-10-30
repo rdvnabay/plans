@@ -762,6 +762,7 @@
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Api": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Api": "[1.0.0, )",
           "PersonalHub.Modules.Health.Api": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Api": "[1.0.0, )",
@@ -812,7 +813,6 @@
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
@@ -980,6 +980,19 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.exams.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.modules.goals.api": {

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Modules.Exams.Domain;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Exams;
+namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Configurations;
 
 internal sealed class ExamTopicConfiguration : IEntityTypeConfiguration<ExamTopic>
 {

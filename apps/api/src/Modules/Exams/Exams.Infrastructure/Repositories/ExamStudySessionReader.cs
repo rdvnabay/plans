@@ -3,7 +3,7 @@ using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Exams;
+namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
 internal sealed class ExamStudySessionReader(IStudySessionRepository repository) : IExamStudySessionReader
 {
