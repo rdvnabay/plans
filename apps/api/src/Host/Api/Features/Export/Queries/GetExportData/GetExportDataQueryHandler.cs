@@ -1,9 +1,9 @@
-using PersonalHub.Application.Modules.Export.Contracts;
-using PersonalHub.Application.Modules.Export.Mapping;
+using PersonalHub.Api.Features.Export.Contracts;
+using PersonalHub.Api.Features.Export.Mapping;
 using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
-namespace PersonalHub.Application.Modules.Export.Queries.GetExportData;
+namespace PersonalHub.Api.Features.Export.Queries.GetExportData;
 
 public sealed class GetExportDataQueryHandler(IStudySessionRepository sessionRepository, IExamStudyInsightsApi examStudyInsightsApi)
 {

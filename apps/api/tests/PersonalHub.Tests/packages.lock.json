@@ -757,8 +757,11 @@
       "personalhub.api": {
         "type": "Project",
         "dependencies": {
+          "FluentValidation": "[12.2.0, )",
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.13, )",
-          "PersonalHub.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Auth.Api": "[1.0.0, )",
           "PersonalHub.Modules.Auth.Infrastructure": "[1.0.0, )",
@@ -766,31 +769,22 @@
           "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Api": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Api": "[1.0.0, )",
           "PersonalHub.Modules.Health.Api": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Api": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Api": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Api": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Api": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Api": "[1.0.0, )",
-          "PersonalHub.Modules.Tech.Api": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Api": "[1.0.0, )"
-        }
-      },
-      "personalhub.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation": "[12.2.0, )",
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Sports.Api": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Api": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Api": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
@@ -818,7 +812,7 @@
         "dependencies": {
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
-          "PersonalHub.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",

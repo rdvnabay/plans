@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\PersonalHub.Application\PersonalHub.Application.csproj" />
+    <ProjectReference Include="..\src\BuildingBlocks\Application\PersonalHub.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Exams\Exams.Domain\PersonalHub.Modules.Exams.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Exams\Exams.Application\PersonalHub.Modules.Exams.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Exams\Exams.Contracts\PersonalHub.Modules.Exams.Contracts.csproj" />

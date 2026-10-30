@@ -1,5 +1,5 @@
 using System.Collections.Frozen;
-using PersonalHub.Application.Modules.Dashboard.Contracts;
+using PersonalHub.Api.Features.Dashboard.Contracts;
 using PersonalHub.BuildingBlocks.Application.Time;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
@@ -8,7 +8,7 @@ using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
 using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary;
+namespace PersonalHub.Api.Features.Dashboard.Queries.GetDashboardSummary;
 
 public sealed class GetDashboardSummaryQueryHandler
 {

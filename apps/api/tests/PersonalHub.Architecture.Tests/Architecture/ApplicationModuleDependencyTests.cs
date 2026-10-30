@@ -1,7 +1,6 @@
 using ArchUnitNET.Domain;
 using ArchUnitNET.Fluent;
 using ArchUnitNET.Loader;
-using PersonalHub.BuildingBlocks.Application.Time;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
 
@@ -20,21 +19,35 @@ public sealed class ApplicationModuleDependencyTests
             ["Auth"] = [],
             ["Books"] = [],
             ["DailyTimeline"] = [],
-            ["Dashboard"] = ["Exams", "StudySessions"],
             ["Exams"] = [],
-            ["Export"] = ["Exams", "StudySessions"],
             ["Goals"] = [],
             ["Health"] = [],
             ["Islam"] = [],
             ["Languages"] = [],
+            ["RecurringPlans"] = [],
             ["Sports"] = [],
             ["StudySessions"] = [],
             ["Tech"] = [],
             ["Users"] = []
         };
 
-    private static readonly Assembly[] ApplicationAssemblies = [typeof(PersonalHub.Application.Modules.Dashboard.Queries.GetDashboardSummary.GetDashboardSummaryQuery).Assembly, typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly, typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Islam.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Languages.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Tech.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Health.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Users.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Exams.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.StudySessions.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Auth.Application.Options.AuthOptions).Assembly, typeof(PersonalHub.Modules.DailyTimeline.Application.DependencyInjection).Assembly, typeof(PersonalHub.Modules.Goals.Application.DependencyInjection).Assembly];
-    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages", "Tech", "Health", "Users", "StudySessions", "Auth", "DailyTimeline", "Goals"];
+    private static readonly Assembly[] ApplicationAssemblies =
+    [
+        typeof(PersonalHub.Modules.RecurringPlans.Application.RecurringPlansModule).Assembly,
+        typeof(PersonalHub.Modules.Sports.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Books.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Islam.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Languages.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Tech.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Health.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Users.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Exams.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.StudySessions.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Auth.Application.Options.AuthOptions).Assembly,
+        typeof(PersonalHub.Modules.DailyTimeline.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Goals.Application.DependencyInjection).Assembly
+    ];
+    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages", "Tech", "Health", "Users", "StudySessions", "Auth", "DailyTimeline", "Goals", "Exams"];
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
         .LoadAssemblies(ApplicationAssemblies)
         .Build();
@@ -82,15 +95,9 @@ public sealed class ApplicationModuleDependencyTests
 
     private static string? ModuleNameOf(string? nameSpace)
     {
-        const string legacyModulePrefix = "PersonalHub.Application.Modules.";
         if (nameSpace is null)
         {
             return null;
-        }
-
-        if (nameSpace.StartsWith(legacyModulePrefix, StringComparison.Ordinal))
-        {
-            return nameSpace.Split('.')[3];
         }
 
         return ExtractedModules.FirstOrDefault(module =>
@@ -98,7 +105,5 @@ public sealed class ApplicationModuleDependencyTests
     }
 
     private static string NamespacePattern(IEnumerable<string> modules) =>
-        string.Join("|", modules.Select(module => ExtractedModules.Contains(module, StringComparer.Ordinal)
-            ? $@"^PersonalHub\.Modules\.{module}\.Application(\..+)?$"
-            : $@"^PersonalHub\.Application\.Modules\.{module}(\..+)?$"));
+        string.Join("|", modules.Select(module => $@"^PersonalHub\.Modules\.{module}\.Application(\..+)?$"));
 }

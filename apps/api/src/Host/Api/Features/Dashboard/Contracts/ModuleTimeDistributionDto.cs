@@ -1,4 +1,4 @@
-namespace PersonalHub.Application.Modules.Dashboard.Contracts;
+namespace PersonalHub.Api.Features.Dashboard.Contracts;
 
 public record ModuleTimeDistributionDto(
     string ModuleName,
