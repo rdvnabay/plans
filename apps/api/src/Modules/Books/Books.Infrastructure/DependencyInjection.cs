@@ -1,0 +1,15 @@
+using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.Modules.Books.Infrastructure.Repositories;
+
+namespace PersonalHub.Modules.Books.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddBooksModuleInfrastructure(this IServiceCollection services)
+    {
+        services.AddScoped<IBookRepository, SqlBookRepository>();
+        services.AddScoped<IBooksActivityRepository, SqlBooksActivityRepository>();
+        return services;
+    }
+}

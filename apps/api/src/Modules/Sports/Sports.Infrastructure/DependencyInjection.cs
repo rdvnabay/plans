@@ -5,7 +5,7 @@ using PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
 namespace PersonalHub.Modules.Sports.Infrastructure;
 
-public static class SportsModule
+public static class DependencyInjection
 {
     public static IServiceCollection AddSportsModuleInfrastructure(this IServiceCollection services)
     {

@@ -23,6 +23,7 @@
   <Folder Name="/src/Modules/Books/">
     <Project Path="src/Modules/Books/Books.Domain/PersonalHub.Modules.Books.Domain.csproj" />
     <Project Path="src/Modules/Books/Books.Application/PersonalHub.Modules.Books.Application.csproj" />
+    <Project Path="src/Modules/Books/Books.Infrastructure/PersonalHub.Modules.Books.Infrastructure.csproj" />
     <Project Path="src/Modules/Books/Books.Api/PersonalHub.Modules.Books.Api.csproj" />
     <Project Path="src/Modules/Books/Books.Contracts/PersonalHub.Modules.Books.Contracts.csproj" />
   </Folder>

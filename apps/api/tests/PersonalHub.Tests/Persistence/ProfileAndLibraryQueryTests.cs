@@ -5,9 +5,9 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
-using PersonalHub.Infrastructure.Repositories.Books;
 using PersonalHub.Infrastructure.Repositories.Language;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
+using PersonalHub.Modules.Books.Infrastructure.Repositories;
 using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
 namespace PersonalHub.Tests.Persistence;

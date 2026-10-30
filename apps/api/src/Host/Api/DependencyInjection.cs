@@ -7,6 +7,8 @@ using PersonalHub.Api.Features.Export.Queries.ExportAsCsv;
 using PersonalHub.Api.Features.Export.Queries.GetExportData;
 using PersonalHub.Api.Filters;
 using PersonalHub.Infrastructure.Time;
+using PersonalHub.Modules.Books.Api;
+using PersonalHub.Modules.Books.Infrastructure;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api;
@@ -48,6 +50,13 @@ public static class DependencyInjection
     {
         mvcBuilder.AddSportsModuleApi();
         mvcBuilder.Services.AddSportsModuleInfrastructure();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddBooksModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddBooksModuleApi();
+        mvcBuilder.Services.AddBooksModuleInfrastructure();
         return mvcBuilder;
     }
 

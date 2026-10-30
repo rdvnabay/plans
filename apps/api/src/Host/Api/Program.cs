@@ -50,7 +50,7 @@ builder.Services.AddControllers(options =>
     .AddDailyTimelineModule()
     .AddGoalsModule()
     .AddSportsModule()
-    .AddBooksModuleApi()
+    .AddBooksModule()
     .AddExamsModuleApi()
     .AddIslamModuleApi()
     .AddLanguagesModuleApi()

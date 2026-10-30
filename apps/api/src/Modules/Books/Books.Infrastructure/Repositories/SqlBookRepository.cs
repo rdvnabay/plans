@@ -3,7 +3,7 @@ using PersonalHub.Domain.Books;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Books;
+namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
 internal class SqlBookRepository : IBookRepository
 {

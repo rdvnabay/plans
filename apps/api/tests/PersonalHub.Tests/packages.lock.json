@@ -766,6 +766,7 @@
           "PersonalHub.Modules.Auth.Api": "[1.0.0, )",
           "PersonalHub.Modules.Auth.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Books.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Api": "[1.0.0, )",
@@ -814,7 +815,6 @@
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Books.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
@@ -881,10 +881,25 @@
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.books.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.books.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.books.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.modules.budget.api": {
