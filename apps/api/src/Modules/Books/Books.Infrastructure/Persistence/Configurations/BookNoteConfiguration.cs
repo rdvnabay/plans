@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Books;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Books;
+namespace PersonalHub.Modules.Books.Infrastructure.Persistence.Configurations;
 
 internal sealed class BookNoteConfiguration : IEntityTypeConfiguration<BookNote>
 {

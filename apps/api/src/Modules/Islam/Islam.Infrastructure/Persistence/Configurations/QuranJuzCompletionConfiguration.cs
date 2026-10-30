@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Islam;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Islam;
+namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Configurations;
 
 internal sealed class QuranJuzCompletionConfiguration : IEntityTypeConfiguration<QuranJuzCompletion>
 {

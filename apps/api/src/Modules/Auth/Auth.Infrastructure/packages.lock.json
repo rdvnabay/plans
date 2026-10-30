@@ -90,15 +90,6 @@
         "resolved": "6.0.3",
         "contentHash": "kt2JDsmcFGzeanCo6hJNalMcjEvgtYoxSQjqh00Nm1xXmahHzuR48TxjS1nq/lpnYh+g+wLqD5D9WSz8xsybhw=="
       },
-      "Microsoft.EntityFrameworkCore": {
-        "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "u/z4nTQUJ5nJEXAQekgQEQZkh0delp4gL+ESHn7Z6k037c8HC5mSNu1/YdBgxGm7DtLjhOxktNl+aQMzw6wN7A==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.13",
-          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.13"
-        }
-      },
       "Microsoft.EntityFrameworkCore.Abstractions": {
         "type": "Transitive",
         "resolved": "10.0.13",
@@ -250,13 +241,21 @@
       "personalhub.buildingblocks.domain": {
         "type": "Project"
       },
+      "personalhub.buildingblocks.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "[10.0.13, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
       "personalhub.infrastructure": {
         "type": "Project",
         "dependencies": {
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Books.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
@@ -268,18 +267,13 @@
           "PersonalHub.Modules.Health.Application": "[1.0.0, )",
           "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Islam.Application": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Languages.Application": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Tech.Application": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
@@ -290,13 +284,6 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.books.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Books.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.books.domain": {
@@ -378,26 +365,10 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.islam.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Islam.Domain": "[1.0.0, )"
-        }
-      },
       "personalhub.modules.islam.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.languages.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Languages.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.languages.domain": {
@@ -425,14 +396,6 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.sports.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Domain": "[1.0.0, )"
-        }
-      },
       "personalhub.modules.sports.contracts": {
         "type": "Project"
       },
@@ -453,13 +416,6 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.tech.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.tech.domain": {
@@ -501,6 +457,16 @@
         "contentHash": "c6984ahCnqc3zqYgl5KqrBoY+LMKqJW6nZcFdBYNyp3PAA67prA/IgjQ/ySV0t3lEL2LEz3bcx91fbUYr8bRPA==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "10.0.13"
+        }
+      },
+      "Microsoft.EntityFrameworkCore": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.13, )",
+        "resolved": "10.0.13",
+        "contentHash": "u/z4nTQUJ5nJEXAQekgQEQZkh0delp4gL+ESHn7Z6k037c8HC5mSNu1/YdBgxGm7DtLjhOxktNl+aQMzw6wN7A==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.13",
+          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.13"
         }
       },
       "Microsoft.EntityFrameworkCore.SqlServer": {
