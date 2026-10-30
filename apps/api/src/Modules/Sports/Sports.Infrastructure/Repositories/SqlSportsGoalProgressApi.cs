@@ -1,7 +1,7 @@
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Sports;
+namespace PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
 internal sealed class SqlSportsGoalProgressApi(ISportRepository sportRepository) : ISportsGoalProgressApi
 {

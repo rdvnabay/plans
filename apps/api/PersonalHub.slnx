@@ -54,6 +54,7 @@
   <Folder Name="/src/Modules/Sports/">
     <Project Path="src/Modules/Sports/Sports.Domain/PersonalHub.Modules.Sports.Domain.csproj" />
     <Project Path="src/Modules/Sports/Sports.Application/PersonalHub.Modules.Sports.Application.csproj" />
+    <Project Path="src/Modules/Sports/Sports.Infrastructure/PersonalHub.Modules.Sports.Infrastructure.csproj" />
     <Project Path="src/Modules/Sports/Sports.Api/PersonalHub.Modules.Sports.Api.csproj" />
     <Project Path="src/Modules/Sports/Sports.Contracts/PersonalHub.Modules.Sports.Contracts.csproj" />
   </Folder>

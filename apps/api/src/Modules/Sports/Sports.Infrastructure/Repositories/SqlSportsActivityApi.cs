@@ -2,7 +2,7 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Sports.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Sports;
+namespace PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
 internal sealed class SqlSportsActivityApi(IStudySessionRepository activityRepository) : ISportsActivityApi
 {

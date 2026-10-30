@@ -3,7 +3,7 @@ using PersonalHub.Domain.Sports;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Sports;
+namespace PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
 public class SqlSportRepository : ISportRepository
 {
