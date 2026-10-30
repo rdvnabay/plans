@@ -9,7 +9,6 @@ using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Exams;
 using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.Health;
-using PersonalHub.Infrastructure.Repositories.Islam;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Users;
@@ -18,7 +17,6 @@ using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Health.Application.Abstractions;
 using PersonalHub.Modules.Health.Contracts;
-using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Abstractions;
@@ -52,10 +50,6 @@ public static class DependencyInjection
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
         services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
 
-        services.AddScoped<IIslamRepository, SqlIslamRepository>();
-        services.AddScoped<IIslamActivityRepository, SqlIslamActivityApi>();
-        services.AddScoped<IPrayerTrackingRepository, SqlPrayerTrackingRepository>();
-        services.AddScoped<IQuranReadingProgressRepository, SqlQuranReadingProgressRepository>();
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();

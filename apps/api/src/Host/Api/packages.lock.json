@@ -448,7 +448,6 @@
           "PersonalHub.Modules.Health.Application": "[1.0.0, )",
           "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Islam.Application": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
@@ -683,10 +682,26 @@
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.islam.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.islam.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.islam.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.modules.languages.api": {

@@ -13,6 +13,8 @@ using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api;
 using PersonalHub.Modules.Goals.Api;
+using PersonalHub.Modules.Islam.Api;
+using PersonalHub.Modules.Islam.Infrastructure;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Languages.Infrastructure;
 using PersonalHub.Modules.RecurringPlans.Api;
@@ -61,6 +63,13 @@ public static class DependencyInjection
     {
         mvcBuilder.AddBooksModuleApi();
         mvcBuilder.Services.AddBooksModuleInfrastructure();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddIslamModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddIslamModuleApi();
+        mvcBuilder.Services.AddIslamModuleInfrastructure();
         return mvcBuilder;
     }
 

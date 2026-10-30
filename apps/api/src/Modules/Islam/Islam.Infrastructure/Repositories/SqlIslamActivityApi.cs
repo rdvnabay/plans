@@ -4,7 +4,7 @@ using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Islam;
+namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
 internal sealed class SqlIslamActivityApi(
     IStudySessionRepository sessionRepository,
