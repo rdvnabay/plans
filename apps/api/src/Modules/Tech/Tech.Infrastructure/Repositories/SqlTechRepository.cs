@@ -3,7 +3,7 @@ using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Tech;
+namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
 public sealed class SqlTechRepository(PersonalHubDbContext context) : ITechRepository
 {

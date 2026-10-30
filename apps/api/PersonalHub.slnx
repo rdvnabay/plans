@@ -75,6 +75,7 @@
   <Folder Name="/src/Modules/Tech/">
     <Project Path="src/Modules/Tech/Tech.Domain/PersonalHub.Modules.Tech.Domain.csproj" />
     <Project Path="src/Modules/Tech/Tech.Application/PersonalHub.Modules.Tech.Application.csproj" />
+    <Project Path="src/Modules/Tech/Tech.Infrastructure/PersonalHub.Modules.Tech.Infrastructure.csproj" />
     <Project Path="src/Modules/Tech/Tech.Api/PersonalHub.Modules.Tech.Api.csproj" />
     <Project Path="src/Modules/Tech/Tech.Contracts/PersonalHub.Modules.Tech.Contracts.csproj" />
   </Folder>

@@ -56,7 +56,7 @@ builder.Services.AddControllers(options =>
     .AddIslamModuleApi()
     .AddHealthModuleApi()
     .AddStudySessionsModuleApi()
-    .AddTechModuleApi()
+    .AddTechModule()
     .AddUsersModuleApi();
 builder.Services.AddProblemDetails(options =>
 {

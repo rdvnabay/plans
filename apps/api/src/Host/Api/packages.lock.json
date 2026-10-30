@@ -456,7 +456,6 @@
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Tech.Application": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
@@ -831,10 +830,25 @@
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.tech.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.tech.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.tech.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.users.api": {
