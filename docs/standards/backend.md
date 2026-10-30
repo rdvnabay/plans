@@ -35,9 +35,9 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 
 ## 2. Use case şekli
 
-- **CQRS-lite.** Durum değiştiren her işlem `<Ad>Command` + `<Ad>CommandHandler`, her okuma `<Ad>Query` + `<Ad>QueryHandler`'dır. Handler tek bir `HandleAsync` taşır.
-- **Küçük typed dispatcher.** `BuildingBlocks.Application` command/query ve handler arayüzleri ile MediatR içermeyen dispatcher sağlar. Handler kayıtları modülün Application DI giriş noktasında açık yapılır; reflection tabanlı assembly taraması yoktur. Handler'lar `internal` olur. Pipeline behavior yalnız somut çapraz kesen ihtiyaçta eklenir.
-- **Doğrulama.** Use case validator'ı (`<Command>Validator` / `<Query>Validator`) `BuildingBlocks.Application` validation behavior'ında çalışır. HTTP gövdesi modül API'sinde use case mesajına çevrilir; validation hatası API'nin ProblemDetails biçimine eşlenir. Domain invariant'ları ayrıca Domain'dedir; aynı kural tekrarlanmaz.
+- **CQRS-lite.** Durum değiştiren her işlem `<Ad>Command` + `<Ad>CommandHandler`, her okuma `<Ad>Query` + `<Ad>QueryHandler`'dır. Handler `internal sealed` olur, tek bir `HandleAsync` taşır ve tek use case yapar. Command `Result` ya da yeni kimlik (`Result<Guid>`) döndürür, DTO döndürmez; query `Result<TResponse>` döndürür.
+- **Typed handler sözleşmesi.** `BuildingBlocks.Application` `ICommand`, `ICommand<TResult>`, `IQuery<TResponse>` ve karşılık gelen handler arayüzlerini sağlar; MediatR, service locator ve reflection taraması yoktur. Controller arayüzü enjekte eder. Kayıt modülün Application DI giriş noktasında `AddCommandHandler`/`AddQueryHandler` ile use case başına tek satırdır ([ADR 0011](../adr/0011-use-case-contract-and-validation.md)).
+- **Doğrulama.** Use case validator'ı (`<Command>Validator` / `<Query>Validator`) komut/query klasöründe durur ve `BuildingBlocks.Application` validation decorator'ında çalışır; alan kuralları API request DTO'sunda tekrarlanmaz. HTTP gövdesi modül API'sinde use case mesajına çevrilir; validation hatası API'nin `ValidationProblemDetails` biçimine kararlı `code` ile eşlenir. Domain invariant'ları ayrıca Domain'dedir; aynı kural tekrarlanmaz.
 - **Mapping elle** yapılır: modül içi küçük metotlar (`Mapping/`). AutoMapper, Mapster ve reflection tabanlı mapper yok.
 - **Unit of work use case'tir.** Command handler değişiklikleri repository'nin `Add`/`Remove`'u ve domain metotlarıyla yapar, en sonda bir kez `IUnitOfWork.SaveChangesAsync` çağırır. Tek `SaveChanges` tek transaction'dır; birden çok aggregate yazan iş için ek transaction gerekmez. `ITransactionRunner` yalnız çok ifadeli yazımdadır: `ExecuteUpdateAsync`/`ExecuteDeleteAsync` ile `SaveChanges` aynı use case'teyse (DATA-03, DATA-11, DATA-13; [ADR 0008](../adr/0008-unit-of-work-and-transaction-boundary.md)).
 - **Hata.** Beklenen use case hataları (kayıt yok, çakışma, doğrulama) `Result`/`Error` ile döner; domain invariant ihlalleri tipli domain exception'ıdır (`DomainRuleViolationException` türevleri). `Result` sınırda `BuildingBlocks.Web` içindeki `ToProblem`/`ToActionResult` ile, exception'lar yalnız `GlobalExceptionHandler` ile ProblemDetails'e çevrilir; veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12) ([api-http.md](api-http.md)).
@@ -47,7 +47,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 - Tip ve public üyeler PascalCase; parametre ve yereller camelCase; private alanlar `_camelCase`; sabitler PascalCase.
 - Arayüz `I` + rol (`IBookRepository`). Asenkron metot `Async` ile biter ve son parametresi `CancellationToken`'dır.
 - Command emir kipinde (`CreateBookCommand`, `RecordReadingCommand`); query `Get…`/`List…` (`GetBookByIdQuery`); handler istek adı + `Handler`; domain event geçmiş zaman iş olgusu (`ReadingSessionRecorded`).
-- HTTP sınırındaki DTO `…Request`/`…Response`; anlamsız adlar (`Manager`, `Helper`, `Processor`, `Data`, `Info`, `Common`) ve açıklanmamış kısaltmalar yok.
+- HTTP sınırındaki DTO ve query yanıtı `…Request`/`…Response`; anlamsız adlar (`Manager`, `Helper`, `Processor`, `Data`, `Info`, `Common`) ve açıklanmamış kısaltmalar yok.
 - Son kullanımı kalkan uç, DTO, metot ve yorum satırına alınmış kod silinir; public route silmeden önce mobil istemci de aranır.
 
 ## 4. Domain (DDD)
