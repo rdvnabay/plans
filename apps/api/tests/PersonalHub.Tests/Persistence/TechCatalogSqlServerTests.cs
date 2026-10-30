@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
-using PersonalHub.Infrastructure.Repositories.Tech;
+using PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
 

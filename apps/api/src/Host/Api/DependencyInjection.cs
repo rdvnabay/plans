@@ -18,6 +18,8 @@ using PersonalHub.Modules.Languages.Infrastructure;
 using PersonalHub.Modules.RecurringPlans.Api;
 using PersonalHub.Modules.Sports.Api;
 using PersonalHub.Modules.Sports.Infrastructure;
+using PersonalHub.Modules.Tech.Api;
+using PersonalHub.Modules.Tech.Infrastructure;
 
 namespace PersonalHub.Api;
 
@@ -66,6 +68,13 @@ public static class DependencyInjection
     {
         mvcBuilder.AddLanguagesModuleApi();
         mvcBuilder.Services.AddLanguagesModuleInfrastructure();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddTechModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddTechModuleApi();
+        mvcBuilder.Services.AddTechModuleInfrastructure();
         return mvcBuilder;
     }
 

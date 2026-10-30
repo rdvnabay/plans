@@ -3,7 +3,7 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Tech;
+namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
 internal sealed class SqlTechActivityApi(IStudySessionRepository sessionRepository) : ITechActivityRepository
 {
