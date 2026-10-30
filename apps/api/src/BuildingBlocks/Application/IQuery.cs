@@ -1,3 +1,4 @@
 namespace PersonalHub.BuildingBlocks.Application;
 
-public interface IQuery<TResult> { }
+/// <summary>Durum değiştirmeyen, okuma modeli döndüren use case işareti.</summary>
+public interface IQuery<TResponse> { }

@@ -185,11 +185,6 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.13"
         }
       },
-      "Microsoft.Extensions.DependencyInjection.Abstractions": {
-        "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "G2GrGWNAPZBsii2F6AU8n+JT2tC1/I0Ml/e9ZyNCgPjf3hZqronP7o0X91aAynCmVeae8KkSIUNXXeXCNRmdVQ=="
-      },
       "Microsoft.Extensions.Diagnostics": {
         "type": "Transitive",
         "resolved": "10.0.13",
@@ -398,34 +393,15 @@
         "resolved": "9.0.11",
         "contentHash": "s8yUYuYYu+PAwvBdhLG1KyrGrk9gkYeuPxfAsXsTqqWyepwSyEw8hAaflW4nO98NG52YpYI1am2+9o+79h2RtQ=="
       },
-      "personalhub.application": {
+      "personalhub.buildingblocks.application": {
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[12.2.0, )",
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.13, )"
         }
-      },
-      "personalhub.buildingblocks.application": {
-        "type": "Project"
       },
       "personalhub.buildingblocks.domain": {
         "type": "Project"
-      },
-      "personalhub.modules.books.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Books.Domain": "[1.0.0, )"
-        }
       },
       "personalhub.modules.books.domain": {
         "type": "Project",
@@ -520,14 +496,6 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.languages.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Languages.Domain": "[1.0.0, )"
-        }
-      },
       "personalhub.modules.languages.domain": {
         "type": "Project",
         "dependencies": {
@@ -553,14 +521,6 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.sports.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Domain": "[1.0.0, )"
-        }
-      },
       "personalhub.modules.sports.contracts": {
         "type": "Project"
       },
@@ -581,13 +541,6 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.tech.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Tech.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.tech.domain": {
@@ -622,6 +575,12 @@
           "FluentValidation": "12.2.0",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "2.1.0"
         }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.13, )",
+        "resolved": "10.0.13",
+        "contentHash": "G2GrGWNAPZBsii2F6AU8n+JT2tC1/I0Ml/e9ZyNCgPjf3hZqronP7o0X91aAynCmVeae8KkSIUNXXeXCNRmdVQ=="
       }
     }
   }
