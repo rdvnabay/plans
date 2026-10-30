@@ -5,7 +5,7 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Books;
+namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
 internal sealed class SqlBooksActivityRepository(
     PersonalHubDbContext context,

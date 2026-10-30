@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
-  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /><InternalsVisibleTo Include="PersonalHub.Modules.Books.Api" /><InternalsVisibleTo Include="PersonalHub.Infrastructure" /><InternalsVisibleTo Include="PersonalHub.Tests" /></ItemGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /><InternalsVisibleTo Include="PersonalHub.Modules.Books.Api" /><InternalsVisibleTo Include="PersonalHub.Modules.Books.Infrastructure" /><InternalsVisibleTo Include="PersonalHub.Infrastructure" /><InternalsVisibleTo Include="PersonalHub.Tests" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="../Books.Domain/PersonalHub.Modules.Books.Domain.csproj" />

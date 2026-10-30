@@ -6,7 +6,6 @@ using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
-using PersonalHub.Infrastructure.Repositories.Books;
 using PersonalHub.Infrastructure.Repositories.Exams;
 using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.Health;
@@ -16,7 +15,6 @@ using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Tech;
 using PersonalHub.Infrastructure.Repositories.Users;
-using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
@@ -58,8 +56,6 @@ public static class DependencyInjection
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
         services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
 
-        services.AddScoped<IBookRepository, SqlBookRepository>();
-        services.AddScoped<IBooksActivityRepository, SqlBooksActivityRepository>();
         services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
         services.AddScoped<ILanguagesActivityRepository, SqlLanguagesActivityApi>();
         services.AddScoped<IIslamRepository, SqlIslamRepository>();
