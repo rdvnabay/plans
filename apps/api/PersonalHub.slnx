@@ -44,6 +44,7 @@
   <Folder Name="/src/Modules/Goals/">
     <Project Path="src/Modules/Goals/Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
     <Project Path="src/Modules/Goals/Goals.Application/PersonalHub.Modules.Goals.Application.csproj" />
+    <Project Path="src/Modules/Goals/Goals.Infrastructure/PersonalHub.Modules.Goals.Infrastructure.csproj" />
     <Project Path="src/Modules/Goals/Goals.Api/PersonalHub.Modules.Goals.Api.csproj" />
     <Project Path="src/Modules/Goals/Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
   </Folder>

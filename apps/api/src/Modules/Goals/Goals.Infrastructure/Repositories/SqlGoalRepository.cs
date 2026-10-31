@@ -3,7 +3,7 @@ using PersonalHub.Domain.Goals;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Goals;
+namespace PersonalHub.Modules.Goals.Infrastructure.Repositories;
 
 public sealed class SqlGoalRepository(PersonalHubDbContext context) : IGoalRepository
 {
