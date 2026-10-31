@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Health;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Health;
+namespace PersonalHub.Modules.Health.Infrastructure.Persistence.Configurations;
 
 internal sealed class DailyStepCountConfiguration : IEntityTypeConfiguration<DailyStepCount>
 {

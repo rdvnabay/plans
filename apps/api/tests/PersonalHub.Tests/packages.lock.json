@@ -765,6 +765,7 @@
           "PersonalHub.Modules.Exams.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Api": "[1.0.0, )",
           "PersonalHub.Modules.Health.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Api": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Api": "[1.0.0, )",
@@ -817,8 +818,6 @@
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
@@ -1049,6 +1048,17 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.health.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.modules.islam.api": {

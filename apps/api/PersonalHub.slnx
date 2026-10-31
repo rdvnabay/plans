@@ -84,6 +84,7 @@
   <Folder Name="/src/Modules/Health/">
     <Project Path="src/Modules/Health/Health.Domain/PersonalHub.Modules.Health.Domain.csproj" />
     <Project Path="src/Modules/Health/Health.Application/PersonalHub.Modules.Health.Application.csproj" />
+    <Project Path="src/Modules/Health/Health.Infrastructure/PersonalHub.Modules.Health.Infrastructure.csproj" />
     <Project Path="src/Modules/Health/Health.Api/PersonalHub.Modules.Health.Api.csproj" />
     <Project Path="src/Modules/Health/Health.Contracts/PersonalHub.Modules.Health.Contracts.csproj" />
   </Folder>
