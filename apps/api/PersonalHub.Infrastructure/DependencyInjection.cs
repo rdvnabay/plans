@@ -6,7 +6,6 @@ using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
-using PersonalHub.Infrastructure.Repositories.Goals;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Users;
@@ -45,7 +44,6 @@ public static class DependencyInjection
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();
-        services.AddScoped<IGoalRepository, SqlGoalRepository>();
 
         return services;
     }

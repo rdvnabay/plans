@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.Goals;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.Goals;
+namespace PersonalHub.Modules.Goals.Infrastructure.Persistence.Configurations;
 
 internal sealed class GoalConfiguration : IEntityTypeConfiguration<Goal>
 {

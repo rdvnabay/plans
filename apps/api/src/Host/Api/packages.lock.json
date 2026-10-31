@@ -644,6 +644,15 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.goals.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )"
+        }
+      },
       "personalhub.modules.health.api": {
         "type": "Project",
         "dependencies": {
