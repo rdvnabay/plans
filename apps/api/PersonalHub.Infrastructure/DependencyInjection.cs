@@ -4,12 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Infrastructure.RecurringPlans;
-using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Users;
-using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
@@ -41,7 +39,6 @@ public static class DependencyInjection
         services.AddScoped<IGoalStudySessionProvider>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
         services.AddScoped<IStudySessionTimeZoneProvider, StudySessionTimeZoneProvider>();
 
-        services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();
 

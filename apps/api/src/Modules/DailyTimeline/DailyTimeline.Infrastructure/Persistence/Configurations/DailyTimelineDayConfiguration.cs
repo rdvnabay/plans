@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.DailyTimeline;
+namespace PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence.Configurations;
 
 internal sealed class DailyTimelineDayConfiguration : IEntityTypeConfiguration<DailyTimelineDay>
 {
