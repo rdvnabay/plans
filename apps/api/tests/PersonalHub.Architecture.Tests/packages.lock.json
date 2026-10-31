@@ -525,6 +525,7 @@
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Api": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Api": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Infrastructure": "[1.0.0, )",
@@ -578,7 +579,6 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
@@ -719,6 +719,15 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.dailytimeline.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
+          "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.exams.api": {

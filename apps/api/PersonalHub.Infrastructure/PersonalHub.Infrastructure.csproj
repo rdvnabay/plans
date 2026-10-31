@@ -18,7 +18,6 @@
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
     <ProjectReference Include="..\src\Modules\DailyTimeline\DailyTimeline.Domain\PersonalHub.Modules.DailyTimeline.Domain.csproj" />
-    <ProjectReference Include="..\src\Modules\DailyTimeline\DailyTimeline.Application\PersonalHub.Modules.DailyTimeline.Application.csproj" />
     <ProjectReference Include="..\src\Modules\Goals\Goals.Domain\PersonalHub.Modules.Goals.Domain.csproj" />
     <ProjectReference Include="..\src\Modules\Goals\Goals.Application\PersonalHub.Modules.Goals.Application.csproj" />
   </ItemGroup>

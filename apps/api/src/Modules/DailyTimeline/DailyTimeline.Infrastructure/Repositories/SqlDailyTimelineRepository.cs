@@ -3,7 +3,7 @@ using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories;
+namespace PersonalHub.Modules.DailyTimeline.Infrastructure.Repositories;
 
 public sealed class SqlDailyTimelineRepository(PersonalHubDbContext context) : IDailyTimelineRepository
 {

@@ -12,6 +12,7 @@ using PersonalHub.Modules.Books.Infrastructure;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api;
+using PersonalHub.Modules.DailyTimeline.Infrastructure;
 using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Exams.Infrastructure;
 using PersonalHub.Modules.Goals.Api;
@@ -48,6 +49,7 @@ public static class DependencyInjection
     public static IMvcBuilder AddDailyTimelineModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddDailyTimelineModuleApi();
+        mvcBuilder.Services.AddDailyTimelineModuleInfrastructure();
         return mvcBuilder;
     }
 
