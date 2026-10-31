@@ -7,14 +7,11 @@ using PersonalHub.Infrastructure.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Infrastructure.Repositories.Goals;
-using PersonalHub.Infrastructure.Repositories.Health;
 using PersonalHub.Infrastructure.Repositories.RecurringPlans;
 using PersonalHub.Infrastructure.Repositories.StudySessions;
 using PersonalHub.Infrastructure.Repositories.Users;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
-using PersonalHub.Modules.Health.Application.Abstractions;
-using PersonalHub.Modules.Health.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Abstractions;
@@ -49,9 +46,6 @@ public static class DependencyInjection
         services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
         services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();
         services.AddScoped<IGoalRepository, SqlGoalRepository>();
-        services.AddScoped<IHealthRepository, SqlHealthRepository>();
-        services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
-        services.AddScoped<IHealthTimeZoneApi, SqlHealthTimeZoneApi>();
 
         return services;
     }

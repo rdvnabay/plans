@@ -3,7 +3,7 @@ using PersonalHub.Domain.Health;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Health.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.Repositories.Health;
+namespace PersonalHub.Modules.Health.Infrastructure.Repositories;
 
 public sealed class SqlHealthRepository(PersonalHubDbContext context) : IHealthRepository
 {

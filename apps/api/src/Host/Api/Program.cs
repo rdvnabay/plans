@@ -54,7 +54,7 @@ builder.Services.AddControllers(options =>
     .AddLanguagesModule()
     .AddExamsModule()
     .AddIslamModule()
-    .AddHealthModuleApi()
+    .AddHealthModule()
     .AddStudySessionsModuleApi()
     .AddTechModule()
     .AddUsersModuleApi();

@@ -1,7 +1,7 @@
 using PersonalHub.Modules.Health.Contracts;
 using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Health;
+namespace PersonalHub.Modules.Health.Infrastructure.Repositories;
 
 internal sealed class SqlHealthTimeZoneApi(IUserTimeZoneProvider provider) : IHealthTimeZoneApi
 {
