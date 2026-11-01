@@ -4,11 +4,11 @@ using PersonalHub.Domain.Language;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Infrastructure.Repositories;
-using PersonalHub.Infrastructure.Repositories.Activity;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
 using PersonalHub.Modules.Books.Infrastructure.Repositories;
 using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 using PersonalHub.Modules.Languages.Infrastructure.Repositories;
+using PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
 

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PersonalHub.Domain.StudySessions;
 
-namespace PersonalHub.Infrastructure.Data.Configurations.StudySessions;
+namespace PersonalHub.Modules.StudySessions.Infrastructure.Persistence.Configurations;
 
 internal sealed class StudySessionConfiguration : IEntityTypeConfiguration<StudySession>
 {
