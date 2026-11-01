@@ -16,7 +16,6 @@ using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Languages.Api;
-using PersonalHub.Modules.StudySessions.Api;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Users.Api;
 
@@ -55,7 +54,7 @@ builder.Services.AddControllers(options =>
     .AddExamsModule()
     .AddIslamModule()
     .AddHealthModule()
-    .AddStudySessionsModuleApi()
+    .AddStudySessionsModule()
     .AddTechModule()
     .AddUsersModuleApi();
 builder.Services.AddProblemDetails(options =>

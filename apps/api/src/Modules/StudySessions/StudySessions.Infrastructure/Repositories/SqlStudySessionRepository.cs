@@ -6,7 +6,7 @@ using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Activity;
+namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 
 /// <summary>
 /// Günlük oturumlarının tek SQL adaptörü: Activity okuma portunu ve StudySessions modül portunu birlikte uygular.

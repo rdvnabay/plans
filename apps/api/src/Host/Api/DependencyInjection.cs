@@ -26,6 +26,8 @@ using PersonalHub.Modules.Languages.Infrastructure;
 using PersonalHub.Modules.RecurringPlans.Api;
 using PersonalHub.Modules.Sports.Api;
 using PersonalHub.Modules.Sports.Infrastructure;
+using PersonalHub.Modules.StudySessions.Api;
+using PersonalHub.Modules.StudySessions.Infrastructure;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Tech.Infrastructure;
 
@@ -106,6 +108,13 @@ public static class DependencyInjection
     {
         mvcBuilder.AddHealthModuleApi();
         mvcBuilder.Services.AddHealthModuleInfrastructure();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddStudySessionsModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddStudySessionsModuleApi();
+        mvcBuilder.Services.AddStudySessionsModuleInfrastructure();
         return mvcBuilder;
     }
 

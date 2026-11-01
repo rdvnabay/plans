@@ -780,6 +780,7 @@
           "PersonalHub.Modules.StudySessions.Api": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Api": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Users.Api": "[1.0.0, )",
@@ -817,7 +818,6 @@
           "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
@@ -825,7 +825,6 @@
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )",
@@ -1241,6 +1240,17 @@
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.studysessions.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.modules.tech.api": {

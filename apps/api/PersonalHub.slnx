@@ -98,6 +98,7 @@
   <Folder Name="/src/Modules/StudySessions/">
     <Project Path="src/Modules/StudySessions/StudySessions.Domain/PersonalHub.Modules.StudySessions.Domain.csproj" />
     <Project Path="src/Modules/StudySessions/StudySessions.Application/PersonalHub.Modules.StudySessions.Application.csproj" />
+    <Project Path="src/Modules/StudySessions/StudySessions.Infrastructure/PersonalHub.Modules.StudySessions.Infrastructure.csproj" />
     <Project Path="src/Modules/StudySessions/StudySessions.Api/PersonalHub.Modules.StudySessions.Api.csproj" />
     <Project Path="src/Modules/StudySessions/StudySessions.Contracts/PersonalHub.Modules.StudySessions.Contracts.csproj" />
   </Folder>
