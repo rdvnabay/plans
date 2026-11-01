@@ -3,7 +3,7 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Domain;
 
-namespace PersonalHub.Infrastructure.Repositories.RecurringPlans;
+namespace PersonalHub.Modules.RecurringPlans.Infrastructure.Repositories;
 
 internal sealed class SqlRecurringPlanRepository(PersonalHubDbContext context) : IRecurringPlanRepository
 {

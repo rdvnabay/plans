@@ -1,7 +1,7 @@
 using PersonalHub.Infrastructure.Time;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 
-namespace PersonalHub.Infrastructure.RecurringPlans;
+namespace PersonalHub.Modules.RecurringPlans.Infrastructure.Repositories;
 
 internal sealed class RecurringPlanClockAdapter(UserClock clock) : IRecurringPlanClock
 {
