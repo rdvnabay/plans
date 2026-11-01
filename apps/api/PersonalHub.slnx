@@ -52,6 +52,7 @@
   <Folder Name="/src/Modules/RecurringPlans/">
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Domain/PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
+    <Project Path="src/Modules/RecurringPlans/RecurringPlans.Infrastructure/PersonalHub.Modules.RecurringPlans.Infrastructure.csproj" />
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Api/PersonalHub.Modules.RecurringPlans.Api.csproj" />
     <Project Path="src/Modules/RecurringPlans/RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
   </Folder>

@@ -8,6 +8,7 @@ using PersonalHub.Modules.Goals.Infrastructure.Persistence;
 using PersonalHub.Modules.Health.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 using PersonalHub.Modules.Languages.Infrastructure.Persistence;
+using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
 using PersonalHub.Modules.Sports.Infrastructure.Persistence;
 using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Persistence;
@@ -46,6 +47,7 @@ public sealed class PersonalHubDbContextFactory : IDesignTimeDbContextFactory<Pe
             new GoalModelConfiguration(),
             new DailyTimelineModelConfiguration(),
             new StudySessionModelConfiguration(),
+            new RecurringPlanModelConfiguration(),
         ]);
     }
 }

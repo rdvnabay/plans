@@ -24,6 +24,7 @@ using PersonalHub.Modules.Islam.Infrastructure;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Languages.Infrastructure;
 using PersonalHub.Modules.RecurringPlans.Api;
+using PersonalHub.Modules.RecurringPlans.Infrastructure;
 using PersonalHub.Modules.Sports.Api;
 using PersonalHub.Modules.Sports.Infrastructure;
 using PersonalHub.Modules.StudySessions.Api;
@@ -45,6 +46,7 @@ public static class DependencyInjection
     public static IMvcBuilder AddRecurringPlansModule(this IMvcBuilder mvcBuilder)
     {
         mvcBuilder.AddRecurringPlansModuleApi();
+        mvcBuilder.Services.AddRecurringPlansModuleInfrastructure();
         return mvcBuilder;
     }
 
