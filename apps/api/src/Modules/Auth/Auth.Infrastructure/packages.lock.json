@@ -4,33 +4,33 @@
     "net10.0": {
       "MailKit": {
         "type": "Direct",
-        "requested": "[4.18.1, )",
-        "resolved": "4.18.1",
-        "contentHash": "EssBsnKHvIcH1QpqqsVUEWAlAHI3dkGXJpKAzSNJ8PGjClNynSo9bRkT68jVZkxhREm0Z51Dwu3127f4WfIiRg==",
+        "requested": "[4.18.2, )",
+        "resolved": "4.18.2",
+        "contentHash": "ofqddpSbdrD00NqTD0ZyVfKvrl/ZZ70VFFEQ+DuR8r8CdbY3U02/sdb0CSQBNUqJifsXfVHIwRe1ToR2MvJJkw==",
         "dependencies": {
-          "MimeKit": "4.18.1"
+          "MimeKit": "4.18.2"
         }
       },
       "Meziantou.Analyzer": {
         "type": "Direct",
-        "requested": "[3.0.316, )",
-        "resolved": "3.0.316",
-        "contentHash": "rVlO2kooN6mAQEdhOpHTzCUA6Mp8s6MRQd6AlwhrQIr/IUujxlg0PEN5dyP8DSG4fe49T5zw4chdVM0A4+iQNA=="
+        "requested": "[3.0.320, )",
+        "resolved": "3.0.320",
+        "contentHash": "yKkD+uA684so6/ct3dcGm8H2esrLn/gAS9qYbAcis216gBx+o5LWm5ou/BZDIDg6TTzr5ayojv9cgpoHSasxOw=="
       },
       "Microsoft.AspNetCore.Authentication.JwtBearer": {
         "type": "Direct",
-        "requested": "[10.0.13, )",
-        "resolved": "10.0.13",
-        "contentHash": "cEPhQWsaUKymSdQ+NB2rF4GnWtjofAcRrzr2aGPzbjSFyeDtIlBzrbX1Qeh/OAHjvdwBe05SbsukoSbz27AD6g==",
+        "requested": "[10.0.14, )",
+        "resolved": "10.0.14",
+        "contentHash": "DaTs32NtRkTabidrvhLhcXpa+Uguw0rN5FaX8Q1HmzbYtcI72iSauYlN4WmqbrXp6QQoB8fmZlHk5/bjiMTY7A==",
         "dependencies": {
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
         }
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Direct",
-        "requested": "[10.0.13, )",
-        "resolved": "10.0.13",
-        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
+        "requested": "[10.0.14, )",
+        "resolved": "10.0.14",
+        "contentHash": "Wz+IgL2xpg8KJ4i2VWj6uz1PmZNu4Q0Ljlwd73P9Vze5NcOBtctLii3itV0PB2MpOqwqDEGfB6RCdv94A4E5yQ=="
       },
       "Azure.Core": {
         "type": "Transitive",
@@ -92,20 +92,20 @@
       },
       "Microsoft.EntityFrameworkCore.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "ARw+tZ3eiTosnK5nJPUGEzeUQcjyqCqs3qKA3lPtIRH5yJo3qIgxm7AvkZVIT9iWkS2083UsWe3Rj1MysW3p5A=="
+        "resolved": "10.0.14",
+        "contentHash": "/SaznoTTFfKzxYEbCPAwwKBR3XT92DZgH4jJ3/cqs2skP3o2D+TL6i9Aaj+8Azwtu6/sRd0ve4P2mN12nfVmCw=="
       },
       "Microsoft.EntityFrameworkCore.Analyzers": {
         "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "zBx6VeEz/hkhlm0BJ2V+9xebUuDDIszcKvurJceQHuZPEXuXubrL6Lneo9VZiliRyJbQlB2oNKLkJXd3gHteQA=="
+        "resolved": "10.0.14",
+        "contentHash": "gaANlGNTxkgODX2eeVT8jjd3AmlFilQV4DFf8qoW30+wUCm2o4N7nEHtZvnHIwfhaJni2DqcjE47Au7tC0Q5jA=="
       },
       "Microsoft.EntityFrameworkCore.Relational": {
         "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "QU/sbTtDR5wVAJRVecC1GwM7mwH8bvKOZNm+lulzMr5rhjdb8DDEFIqqdhF08JIo51DPv5uQdZ1nXoZsD5pTag==",
+        "resolved": "10.0.14",
+        "contentHash": "Ut0kgtfoKX9QElQVEXSEAgdQc79jISWStVWSOhfPDDHNSKMwFzSXG3gtdYFTAbsBoV+8NtXdVaj4xwdqeky8UA==",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "10.0.13"
+          "Microsoft.EntityFrameworkCore": "10.0.14"
         }
       },
       "Microsoft.Identity.Client": {
@@ -193,11 +193,11 @@
       },
       "MimeKit": {
         "type": "Transitive",
-        "resolved": "4.18.1",
-        "contentHash": "D8AfFVMFVJldWmhQWCziC9nWUN/zayFFBAKpyjVyCeh0tqBiI9jtUVuMrKgWw1EGnCp09msDZldbRvp2jfUehQ==",
+        "resolved": "4.18.2",
+        "contentHash": "aYnwCCq+ZgQIsnHSJd3TMeGqf/Rz/9jYEItXpOoG3E2REOCZtLishwBSDFl2wQ/W2SB5wBsvE38DgHZ0IEyz4Q==",
         "dependencies": {
           "BouncyCastle.Cryptography": "2.7.0",
-          "System.Security.Cryptography.Pkcs": "10.0.0"
+          "System.Security.Cryptography.Pkcs": "10.0.13"
         }
       },
       "System.ClientModel": {
@@ -244,7 +244,7 @@
       "personalhub.buildingblocks.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "[10.0.13, )",
+          "Microsoft.EntityFrameworkCore": "[10.0.14, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
@@ -252,32 +252,25 @@
       "personalhub.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.14, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.14, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.13, )"
+          "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
       "personalhub.modules.auth.application": {
@@ -292,30 +285,10 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.dailytimeline.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.dailytimeline.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.dailytimeline.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.exams.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.exams.contracts": {
@@ -327,37 +300,11 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.goals.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.goals.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.goals.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
-      },
-      "personalhub.modules.health.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.health.contracts": {
-        "type": "Project"
       },
       "personalhub.modules.health.domain": {
         "type": "Project",
@@ -377,39 +324,16 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.recurringplans.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.recurringplans.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.recurringplans.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.sports.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.sports.domain": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.studysessions.application": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.studysessions.domain": {
@@ -435,48 +359,33 @@
       "personalhub.modules.users.contracts": {
         "type": "Project"
       },
-      "FluentValidation": {
-        "type": "CentralTransitive",
-        "requested": "[12.2.0, )",
-        "resolved": "12.2.0",
-        "contentHash": "DR3lFbdnKucaaj1/8zMNOACMz/64igzox1yVZSFVsLxYB5mxAB+wFP1WZ8fjwrZnbU1KA1DoMzHKYKxUfuZ4wQ=="
-      },
-      "FluentValidation.DependencyInjectionExtensions": {
-        "type": "CentralTransitive",
-        "requested": "[12.2.0, )",
-        "resolved": "12.2.0",
-        "contentHash": "QpKXgiO9E6wXCh19X2Musn8MZM0xt7KQt/QrD6GDBn3MCUfy8a+rkhCzrYJNCfoxTsTRQ7bpKP8T3geTnJNNeQ==",
-        "dependencies": {
-          "FluentValidation": "12.2.0"
-        }
-      },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
         "type": "CentralTransitive",
-        "requested": "[10.0.13, )",
-        "resolved": "10.0.13",
-        "contentHash": "c6984ahCnqc3zqYgl5KqrBoY+LMKqJW6nZcFdBYNyp3PAA67prA/IgjQ/ySV0t3lEL2LEz3bcx91fbUYr8bRPA==",
+        "requested": "[10.0.14, )",
+        "resolved": "10.0.14",
+        "contentHash": "GPU3K0HaLlYu0dnocEglRhrnYRu6VTJocynD5TF8I2lvcMsNzhv46WJLxh/USxu6hgmOrNZH/VhGl4ckdiPHpg==",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.13"
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.14"
         }
       },
       "Microsoft.EntityFrameworkCore": {
         "type": "CentralTransitive",
-        "requested": "[10.0.13, )",
-        "resolved": "10.0.13",
-        "contentHash": "u/z4nTQUJ5nJEXAQekgQEQZkh0delp4gL+ESHn7Z6k037c8HC5mSNu1/YdBgxGm7DtLjhOxktNl+aQMzw6wN7A==",
+        "requested": "[10.0.14, )",
+        "resolved": "10.0.14",
+        "contentHash": "vY3931PYPIDBbKovGHbACmpOWvURvKNyRXfCjMh5yLW+FH6vLWeqUu2xzSCRo4Oz4tgx9GYpd0JlV5LDyAoQdg==",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.13",
-          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.13"
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.14",
+          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.14"
         }
       },
       "Microsoft.EntityFrameworkCore.SqlServer": {
         "type": "CentralTransitive",
-        "requested": "[10.0.13, )",
-        "resolved": "10.0.13",
-        "contentHash": "DY67j782oRdwA1vv7aAG161vgkdi4CqJCj0r391KmPkaKpnqWI6BvB7ghUefBauXZtYI1gJNixtt1dcIfNctfw==",
+        "requested": "[10.0.14, )",
+        "resolved": "10.0.14",
+        "contentHash": "S3zuzJE5qcl4jjBwSI1x1WZp/GiwzBk1qlFjI77O1E/FZ0mtXNYRBDCfAY0x7nly2zZjM2U5XIkw7AD3DsSpEQ==",
         "dependencies": {
           "Microsoft.Data.SqlClient": "6.1.7",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.13"
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.14"
         }
       }
     }
