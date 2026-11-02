@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Application.Time;
+using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Users.Contracts;
 
-namespace PersonalHub.Infrastructure.Data;
+namespace PersonalHub.Modules.Users.Infrastructure.Repositories;
 
 public sealed class SqlUserTimeZoneProvider(PersonalHubDbContext dbContext) : IUserTimeZoneProvider
 {

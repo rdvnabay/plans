@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PersonalHub.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Users.Application\PersonalHub.Modules.Users.Application.csproj" />
+    <ProjectReference Include="..\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
+    <!-- Transitional: shared persistence (PersonalHubDbContext, Identity user) is still owned by the shared infrastructure until identity persistence is modularized. -->
+    <ProjectReference Include="..\..\..\..\PersonalHub.Infrastructure\PersonalHub.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

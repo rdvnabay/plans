@@ -31,6 +31,8 @@ using PersonalHub.Modules.StudySessions.Api;
 using PersonalHub.Modules.StudySessions.Infrastructure;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Tech.Infrastructure;
+using PersonalHub.Modules.Users.Api;
+using PersonalHub.Modules.Users.Infrastructure;
 
 namespace PersonalHub.Api;
 
@@ -117,6 +119,13 @@ public static class DependencyInjection
     {
         mvcBuilder.AddStudySessionsModuleApi();
         mvcBuilder.Services.AddStudySessionsModuleInfrastructure();
+        return mvcBuilder;
+    }
+
+    public static IMvcBuilder AddUsersModule(this IMvcBuilder mvcBuilder)
+    {
+        mvcBuilder.AddUsersModuleApi();
+        mvcBuilder.Services.AddUsersModuleInfrastructure();
         return mvcBuilder;
     }
 

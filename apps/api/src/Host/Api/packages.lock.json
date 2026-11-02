@@ -442,7 +442,6 @@
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Application": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
@@ -933,6 +932,14 @@
       },
       "personalhub.modules.users.contracts": {
         "type": "Project"
+      },
+      "personalhub.modules.users.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
+        }
       },
       "MailKit": {
         "type": "CentralTransitive",

@@ -5,7 +5,7 @@ using PersonalHub.Infrastructure.Data.Identity;
 using PersonalHub.Modules.Users.Application.Abstractions;
 using PersonalHub.Modules.Users.Application.Contracts;
 
-namespace PersonalHub.Infrastructure.Repositories.Users;
+namespace PersonalHub.Modules.Users.Infrastructure.Repositories;
 
 public sealed class SqlUserPreferencesRepository(UserManager<PersonalHubUser> userManager) : IUserPreferencesRepository
 {
