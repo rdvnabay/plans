@@ -8,9 +8,7 @@ COPY src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.cspro
 COPY src/BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj src/BuildingBlocks/Domain/packages.lock.json src/BuildingBlocks/Domain/
 COPY src/BuildingBlocks/Infrastructure/PersonalHub.BuildingBlocks.Infrastructure.csproj src/BuildingBlocks/Infrastructure/packages.lock.json src/BuildingBlocks/Infrastructure/
 COPY src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj src/BuildingBlocks/Web/packages.lock.json src/BuildingBlocks/Web/
-COPY PersonalHub.Application/PersonalHub.Application.csproj PersonalHub.Application/packages.lock.json PersonalHub.Application/
-COPY PersonalHub.Domain/PersonalHub.Domain.csproj PersonalHub.Domain/packages.lock.json PersonalHub.Domain/
-COPY PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj PersonalHub.Infrastructure/packages.lock.json PersonalHub.Infrastructure/
+COPY src/Host/Infrastructure/PersonalHub.Infrastructure.csproj src/Host/Infrastructure/packages.lock.json src/Host/Infrastructure/
 COPY src/Modules/Budget/Budget.Domain/PersonalHub.Modules.Budget.Domain.csproj src/Modules/Budget/Budget.Domain/packages.lock.json src/Modules/Budget/Budget.Domain/
 COPY src/Modules/Budget/Budget.Application/PersonalHub.Modules.Budget.Application.csproj src/Modules/Budget/Budget.Application/packages.lock.json src/Modules/Budget/Budget.Application/
 COPY src/Modules/Budget/Budget.Infrastructure/PersonalHub.Modules.Budget.Infrastructure.csproj src/Modules/Budget/Budget.Infrastructure/packages.lock.json src/Modules/Budget/Budget.Infrastructure/

@@ -15,6 +15,6 @@
     <ProjectReference Include="../Auth.Application/PersonalHub.Modules.Auth.Application.csproj" />
     <!-- Transitional: identity persistence (PersonalHubUser, RefreshToken, PersonalHubDbContext) is still
          owned by the shared infrastructure until Identity is modularized (#341, ADR 0010). -->
-    <ProjectReference Include="../../../../PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
+    <ProjectReference Include="../../../../src/Host/Infrastructure/PersonalHub.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

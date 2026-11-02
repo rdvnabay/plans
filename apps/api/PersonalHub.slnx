@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/Host/">
     <Project Path="src/Host/Api/PersonalHub.Api.csproj" />
+    <Project Path="src/Host/Infrastructure/PersonalHub.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/Domain/">
     <Project Path="src/BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
@@ -108,9 +109,6 @@
     <Project Path="src/Modules/Auth/Auth.Application/PersonalHub.Modules.Auth.Application.csproj" />
     <Project Path="src/Modules/Auth/Auth.Infrastructure/PersonalHub.Modules.Auth.Infrastructure.csproj" />
     <Project Path="src/Modules/Auth/Auth.Contracts/PersonalHub.Modules.Auth.Contracts.csproj" />
-  </Folder>
-  <Folder Name="/Legacy/">
-    <Project Path="PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PersonalHub.Tests/PersonalHub.Tests.csproj" />
