@@ -37,8 +37,8 @@ Dağıtımda `ConnectionStrings__DefaultConnection` ortam değişkeni veya platf
 - Yalnız Development'ta giriş ekranında **Misafir olarak devam et** vardır. Misafir istekleri ortak `demo_user` kimliğini kullanır; misafirler aynı demo verisini paylaşır ve değiştirebilir. Yalnız yerel kullanım içindir.
 - Yeni hesap parolası en az 12 karakterdir ve büyük harf, küçük harf, rakam ve sembol içerir. 5 hatalı denemeden sonra hesap 15 dk kilitlenir.
 - Hesap saat dilimi IANA kimliğidir (varsayılan `Europe/Istanbul`) ve ayarlardan değiştirilir.
-- Eski `demo_user` verisi yeni hesaba kendiliğinden geçmez. Devretmek için yedek al, [`TransferLegacyDemoData.sql`](../../apps/api/PersonalHub.Infrastructure/Data/Migrations/TransferLegacyDemoData.sql) betiğini incele, e-posta yer tutucusunu değiştir ve yalnız bu kayıtlar o hesaba aitse çalıştır.
-- Ortak müfredat ve Tech yol haritası değişiklikleri `Administrator` rolü ister. Rol, `Auth:AdministratorEmails` listesindeki doğrulanmış e-postaya girişte verilir ([auth.md](auth.md)); elle vermek için yedek alıp [`GrantPersonalHubAdministrator.sql`](../../apps/api/PersonalHub.Infrastructure/Data/Migrations/GrantPersonalHubAdministrator.sql) betiğini inceleyip bir kez çalıştır.
+- Eski `demo_user` verisi yeni hesaba kendiliğinden geçmez. Devretmek için yedek al, [`TransferLegacyDemoData.sql`](../../apps/api/src/Host/Infrastructure/Data/Migrations/TransferLegacyDemoData.sql) betiğini incele, e-posta yer tutucusunu değiştir ve yalnız bu kayıtlar o hesaba aitse çalıştır.
+- Ortak müfredat ve Tech yol haritası değişiklikleri `Administrator` rolü ister. Rol, `Auth:AdministratorEmails` listesindeki doğrulanmış e-postaya girişte verilir ([auth.md](auth.md)); elle vermek için yedek alıp [`GrantPersonalHubAdministrator.sql`](../../apps/api/src/Host/Infrastructure/Data/Migrations/GrantPersonalHubAdministrator.sql) betiğini inceleyip bir kez çalıştır.
 
 ## Veritabanı migration'ları
 
@@ -47,7 +47,7 @@ EF komut satırı aracı `apps/api/dotnet-tools.json`'da yerel araç olarak sabi
 ```powershell
 cd apps/api
 dotnet tool restore
-dotnet ef migrations list --project PersonalHub.Infrastructure --startup-project src/Host/Api/PersonalHub.Api.csproj --configuration Release
+dotnet ef migrations list --project src/Host/Infrastructure/PersonalHub.Infrastructure.csproj --startup-project src/Host/Api/PersonalHub.Api.csproj --configuration Release
 ```
 
 Bu komutlar tek `PersonalHubDbContext` kullanan henüz taşınmamış yapıyı gösterir. Modül DbContext'leri ayrıldıkça ilgili `<Module>.Infrastructure` projesi ve `--context <Module>DbContext` kullanılır; geçiş issue'su bu komutları ve design-time factory'yi günceller.
@@ -56,11 +56,11 @@ Bu komutlar tek `PersonalHubDbContext` kullanan henüz taşınmamış yapıyı g
 - Boş bir veritabanı modelden kurulur:
 
   ```powershell
-  dotnet ef database update --project PersonalHub.Infrastructure --startup-project src/Host/Api/PersonalHub.Api.csproj --configuration Release
+  dotnet ef database update --project src/Host/Infrastructure/PersonalHub.Infrastructure.csproj --startup-project src/Host/Api/PersonalHub.Api.csproj --configuration Release
   ```
 
 - `PersonalHubDbContextFactory` Development ayarlarını, User Secrets'ı ve ortam değişkenlerini web host'u başlatmadan okur.
-- [`BaselineExistingPersonalHubDb.sql`](../../apps/api/PersonalHub.Infrastructure/Data/Migrations/BaselineExistingPersonalHubDb.sql) migration geçmişi olmayan eski bir veritabanını bir kez benimsetmek içindir; migration geçmişi varsa kendini reddeder ve yeniden çalıştırılmaz.
+- [`BaselineExistingPersonalHubDb.sql`](../../apps/api/src/Host/Infrastructure/Data/Migrations/BaselineExistingPersonalHubDb.sql) migration geçmişi olmayan eski bir veritabanını bir kez benimsetmek içindir; migration geçmişi varsa kendini reddeder ve yeniden çalıştırılmaz.
 - Üretimde şema değişikliği incelenmiş ve açık bir dağıtım adımıdır; üretimde açılışta migration uygulanmaz. Migration kuralları: [../standards/backend.md](../standards/backend.md) DATA-07; EF entity namespace'i değişince snapshot doğrulaması: [../standards/backend-modules.md](../standards/backend-modules.md) §9.
 
 ## API istek korumaları

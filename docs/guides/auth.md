@@ -17,7 +17,7 @@ Kimlik doğrulama kodu `apps/api/src/Modules/Auth` altındadır ([ADR 0010](../a
 
 Kimlik kuralları Application'da use case olarak yaşar; `Auth.Api` yalnız isteği bağlar ve sonucu HTTP'ye çevirir, `Auth.Infrastructure` portları Identity ve EF üzerinde uygular. Host, `AddAuthModule()` ile use case ve hız sınırlarını, `AddAuthModuleInfrastructure(configuration, environment)` ile Identity/token/e-posta altyapısını ayrı çağırır.
 
-Identity verisi (`PersonalHubUser`, `RefreshToken`, tablo eşlemeleri, migration'lar) platform sınırında, `PersonalHub.Infrastructure` içinde kalır. Bu yüzden kalan tek geçici kenar `Auth.Infrastructure → PersonalHub.Infrastructure`'dır; Identity modüle taşınırken portlara dönüşecektir (#346 aşama 2). `ICurrentUser`/`HttpCurrentUser` ve `MissingUserIdentityException` modül dışıdır.
+Identity verisi (`PersonalHubUser`, `RefreshToken`, tablo eşlemeleri, migration'lar) platform sınırında, `src/Host/Infrastructure` altındaki `PersonalHub.Infrastructure` projesinde kalır. Bu yüzden kalan tek geçici kenar `Auth.Infrastructure → PersonalHub.Infrastructure`'dır; Identity modüle taşınırken portlara dönüşecektir (#346 aşama 2). `ICurrentUser`/`HttpCurrentUser` ve `MissingUserIdentityException` modül dışıdır.
 
 ## Akış
 

@@ -21,7 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Host/Api/PersonalHub.Api.csproj" />
     <ProjectReference Include="../../src/BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="../../PersonalHub.Infrastructure/PersonalHub.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Host/Infrastructure/PersonalHub.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Exams/Exams.Application/PersonalHub.Modules.Exams.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Islam/Islam.Application/PersonalHub.Modules.Islam.Application.csproj" />

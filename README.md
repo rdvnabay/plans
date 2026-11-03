@@ -103,8 +103,8 @@ See [apps/mobile/README.md](apps/mobile/README.md) for Android/iOS setup and dev
 - `apps/mobile` — Expo mobile app (the product's client)
 - `apps/api` — self-contained .NET solution: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json` and the C# `.editorconfig` rules live here; run `dotnet` commands from this folder
 - `apps/api/src/Host/Api` — ASP.NET Core host and composition root
+- `apps/api/src/Host/Infrastructure` — shared platform persistence: `PersonalHubDbContext`, Identity mapping and the migration set, retained until module-owned persistence (#305) and Identity extraction (#346) complete
 - `apps/api/src/BuildingBlocks` — shared technical domain, application, infrastructure and web projects
 - `apps/api/src/Modules` — module projects; extraction is proceeding module by module
 - `apps/api/tests` — architecture tests and the existing API test suite
-- `apps/api/PersonalHub.Application`, `PersonalHub.Domain`, `PersonalHub.Infrastructure` — temporary projects retained until each module extraction is complete
 - `packages` — shared API types, UI tokens, shared utilities, and the base TypeScript config (`packages/typescript-config`)

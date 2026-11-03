@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Application\PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\Infrastructure\PersonalHub.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Exams\Exams.Domain\PersonalHub.Modules.Exams.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Exams\Exams.Contracts\PersonalHub.Modules.Exams.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\RecurringPlans\RecurringPlans.Domain\PersonalHub.Modules.RecurringPlans.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Sports\Sports.Domain\PersonalHub.Modules.Sports.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Islam\Islam.Domain\PersonalHub.Modules.Islam.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Languages\Languages.Domain\PersonalHub.Modules.Languages.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Tech\Tech.Domain\PersonalHub.Modules.Tech.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Health\Health.Domain\PersonalHub.Modules.Health.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Users\Users.Application\PersonalHub.Modules.Users.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Books\Books.Domain\PersonalHub.Modules.Books.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\DailyTimeline\DailyTimeline.Domain\PersonalHub.Modules.DailyTimeline.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\Goals\Goals.Domain\PersonalHub.Modules.Goals.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+
+  <ItemGroup><InternalsVisibleTo Include="PersonalHub.Tests" /></ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
