@@ -1,6 +1,6 @@
 # ADR 0010: Auth modülünün katman projelerine taşınması ve Identity platform sınırı
 
-- Durum: Kabul edildi
+- Durum: Kabul edildi; HTTP katmanı 2026-11-04'te controller'a taşındı (Ek)
 - Tarih: 2026-10-28
 
 ## Bağlam
@@ -89,3 +89,10 @@ test/allowlist envanteri Host'a bağlı kalıyordu.
 4. Kalan tek geçici kenar `Auth.Infrastructure → PersonalHub.Infrastructure`'dır: Identity persistence'ı, `Users`
    tablosunun kimlik/profil olarak bölünmesi ve `identity.*` şeması #346'nın ikinci aşamasında ele alınır ve şema
    onayı gerektirir.
+
+## Ek: 2026-11-04 — controller (ARC-05)
+
+`Auth.Api`'deki minimal API dosyaları (`AuthEndpoints`, `AccountRecoveryEndpoints`) tek `AuthController`'a taşındı;
+`MapAuthEndpoints()` kaldırıldı ve Host controller'ı `AddAuthModuleApi(IMvcBuilder)` ile kaydediyor (#400). Karar 2
+geçerliliğini korur: route'lar, istek/yanıt gövdeleri, HTTP durumları, `AllowAnonymous` dağılımı ve hız sınırı
+politikaları değişmedi.

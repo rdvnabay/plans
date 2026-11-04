@@ -56,7 +56,8 @@ builder.Services.AddControllers(options =>
     .AddHealthModule()
     .AddStudySessionsModule()
     .AddTechModule()
-    .AddUsersModuleApi();
+    .AddUsersModuleApi()
+    .AddAuthModuleApi();
 builder.Services.AddPersonalHubRequestLocalization();
 builder.Services.AddProblemDetails(options =>
 {
@@ -138,8 +139,6 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 {
     Predicate = check => check.Tags.Contains("ready")
 }).AllowAnonymous();
-
-app.MapAuthEndpoints();
 
 app.MapControllers();
 
