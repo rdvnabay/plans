@@ -1,0 +1,2 @@
+using Microsoft.AspNetCore.Http; using Microsoft.AspNetCore.Mvc; using PersonalHub.BuildingBlocks.Web; using PersonalHub.Modules.Exams.Application.Queries.GetMockExams; using PersonalHub.Modules.Exams.Contracts;
+namespace PersonalHub.Modules.Exams.Api.Endpoints.GetMockExams; internal static class GetMockExamsEndpoint { internal static async Task<IResult> HandleAsync(ExamType type,[FromServices] GetMockExamsQueryHandler h,[FromServices] ICurrentUser u,CancellationToken ct) { var x=await h.HandleAsync(new(u.Id,type),ct); return Results.Ok(new{data=x}); } }
