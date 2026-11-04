@@ -1,5 +1,6 @@
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
+using PersonalHub.Modules.DailyTimeline.Api.Contracts;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Api;
