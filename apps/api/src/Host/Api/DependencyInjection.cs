@@ -106,11 +106,11 @@ public static class DependencyInjection
         return mvcBuilder;
     }
 
-    public static IMvcBuilder AddHealthModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddHealthModule(this IServiceCollection services)
     {
-        mvcBuilder.AddHealthModuleApi();
-        mvcBuilder.Services.AddHealthModuleInfrastructure();
-        return mvcBuilder;
+        services.AddHealthModuleApi();
+        services.AddHealthModuleInfrastructure();
+        return services;
     }
 
     public static IMvcBuilder AddStudySessionsModule(this IMvcBuilder mvcBuilder)

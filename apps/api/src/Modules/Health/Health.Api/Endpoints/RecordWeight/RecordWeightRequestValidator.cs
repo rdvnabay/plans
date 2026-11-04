@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Health.Api.Contracts;
+namespace PersonalHub.Modules.Health.Api.Endpoints.RecordWeight;
 
 public sealed class RecordWeightRequestValidator : AbstractValidator<RecordWeightRequest>
 {
