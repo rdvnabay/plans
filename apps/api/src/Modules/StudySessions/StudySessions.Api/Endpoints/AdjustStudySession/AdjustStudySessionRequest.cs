@@ -1,4 +1,4 @@
-namespace PersonalHub.Modules.StudySessions.Api.Contracts;
+namespace PersonalHub.Modules.StudySessions.Api.Endpoints.AdjustStudySession;
 
 /// <summary>Verilmeyen alan değişmez.</summary>
 public sealed record AdjustStudySessionRequest(

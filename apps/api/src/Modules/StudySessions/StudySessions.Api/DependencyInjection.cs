@@ -1,18 +1,19 @@
 using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Modules.StudySessions.Api.Contracts;
+using PersonalHub.Modules.StudySessions.Api.Endpoints.AdjustStudySession;
+using PersonalHub.Modules.StudySessions.Api.Endpoints.CreateStudySession;
 using PersonalHub.Modules.StudySessions.Application;
 
 namespace PersonalHub.Modules.StudySessions.Api;
 
 public static class DependencyInjection
 {
-    public static IMvcBuilder AddStudySessionsModuleApi(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddStudySessionsModuleApi(this IServiceCollection services)
     {
-        mvcBuilder.AddApplicationPart(typeof(SessionsController).Assembly);
-        mvcBuilder.Services.AddStudySessionsApplication();
-        mvcBuilder.Services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
-        return mvcBuilder;
+        services.AddStudySessionsApplication();
+        services.AddValidatorsFromAssemblyContaining<CreateStudySessionRequestValidator>();
+        services.AddValidatorsFromAssemblyContaining<AdjustStudySessionRequestValidator>();
+
+        return services;
     }
 }
