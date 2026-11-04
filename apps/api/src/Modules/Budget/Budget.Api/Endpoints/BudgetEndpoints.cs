@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using PersonalHub.Modules.Budget.Api.Endpoints.CreateBudgetEntry;
 using PersonalHub.Modules.Budget.Api.Endpoints.DeleteBudgetEntry;
