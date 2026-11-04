@@ -113,11 +113,11 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IMvcBuilder AddStudySessionsModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddStudySessionsModule(this IServiceCollection services)
     {
-        mvcBuilder.AddStudySessionsModuleApi();
-        mvcBuilder.Services.AddStudySessionsModuleInfrastructure();
-        return mvcBuilder;
+        services.AddStudySessionsModuleApi();
+        services.AddStudySessionsModuleInfrastructure();
+        return services;
     }
 
     public static IServiceCollection AddPersonalHubApplication(this IServiceCollection services)

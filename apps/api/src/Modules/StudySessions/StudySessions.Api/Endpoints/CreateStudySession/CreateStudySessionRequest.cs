@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
-namespace PersonalHub.Modules.StudySessions.Api.Contracts;
+namespace PersonalHub.Modules.StudySessions.Api.Endpoints.CreateStudySession;
 
 public sealed record CreateStudySessionRequest(
     ModuleType ModuleType,
@@ -13,5 +13,4 @@ public sealed record CreateStudySessionRequest(
     int? TotalCount,
     string? Notes,
     DateTimeOffset? SessionDate = null,
-    // Karşılanan günlük plan bloğu; eski istemciler göndermez.
     Guid? PlanBlockId = null);

@@ -25,6 +25,7 @@ using PersonalHub.Modules.Islam.Api.Endpoints.QuranReading;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Languages.Api.Endpoints;
 using PersonalHub.Modules.Sports.Api.Endpoints;
+using PersonalHub.Modules.StudySessions.Api.Endpoints;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Users.Api;
 using Scalar.AspNetCore;
@@ -59,7 +60,6 @@ builder.Services
     .AddRecurringPlansModule()
     .AddDailyTimelineModule()
     .AddIslamModule()
-    .AddStudySessionsModule()
     .AddTechModule()
     .AddUsersModuleApi();
 
@@ -69,6 +69,7 @@ builder.Services.AddGoalsModule();
 builder.Services.AddHealthModule();
 builder.Services.AddLanguagesModule();
 builder.Services.AddSportsModule();
+builder.Services.AddStudySessionsModule();
 builder.Services.AddIslamModule();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -193,6 +194,7 @@ app.MapIslamEndpoints();
 app.MapPrayerTrackingEndpoints();
 app.MapQuranReadingEndpoints();
 app.MapSportsEndpoints();
+app.MapStudySessionsEndpoints();
 
 app.Run();
 

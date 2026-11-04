@@ -1,4 +1,4 @@
-namespace PersonalHub.Modules.StudySessions.Api.Contracts;
+namespace PersonalHub.Modules.StudySessions.Api.Endpoints.UpdateExamStudySession;
 
 public sealed record UpdateExamStudySessionRequest(
     int DurationMinutes,
