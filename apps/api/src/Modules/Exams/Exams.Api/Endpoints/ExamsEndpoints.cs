@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Modules.Exams.Api.Endpoints.AddSubject;
 using PersonalHub.Modules.Exams.Api.Endpoints.AddTopic;
 using PersonalHub.Modules.Exams.Api.Endpoints.CreateMockExam;
@@ -26,7 +27,7 @@ public static class ExamsEndpoints
         var group = endpoints
             .MapGroup("/api/v1/exams")
             .WithTags("Exams")
-            .AddEndpointFilter<RequestValidationFilter>();
+            .AddEndpointFilter<RequestValidationEndpointFilter>();
 
         group.MapGet("/{type}/curriculum", GetCurriculumEndpoint.HandleAsync)
             .WithName(CurriculumRoute);

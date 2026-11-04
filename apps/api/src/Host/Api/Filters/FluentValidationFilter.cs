@@ -1,41 +1,20 @@
-using FluentValidation;
-using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using PersonalHub.Api.ErrorHandling;
 using PersonalHub.Api.Observability;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.BuildingBlocks.Web;
 
 namespace PersonalHub.Api.Filters;
 
-public sealed class FluentValidationFilter(IServiceProvider serviceProvider) : IAsyncActionFilter
+public sealed class FluentValidationFilter(FluentValidationRunner validationRunner) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var failures = new List<ValidationFailure>();
-
-        foreach (var argument in context.ActionArguments.Values)
-        {
-            if (argument is null)
-                continue;
-
-            var validatorType = typeof(IValidator<>).MakeGenericType(argument.GetType());
-            var validators = serviceProvider.GetServices(validatorType).Cast<IValidator>().ToArray();
-            if (validators.Length == 0)
-                continue;
-
-            var validationContextType = typeof(ValidationContext<>).MakeGenericType(argument.GetType());
-            var validationContext = (IValidationContext?)Activator.CreateInstance(validationContextType, argument);
-            if (validationContext is null)
-                continue;
-
-            foreach (var validator in validators)
-            {
-                var result = await validator.ValidateAsync(validationContext, context.HttpContext.RequestAborted);
-                failures.AddRange(result.Errors);
-            }
-        }
+        var failures = await validationRunner.ValidateAsync(
+            context.ActionArguments.Values,
+            context.HttpContext.RequestAborted);
 
         if (failures.Count == 0)
         {

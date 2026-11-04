@@ -6,6 +6,7 @@ using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Observability;
+using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Infrastructure;
 using PersonalHub.Modules.Auth.Api;
 using PersonalHub.Modules.Auth.Infrastructure;
@@ -104,6 +105,8 @@ builder.Services.AddRequestTimeouts(options =>
 
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<FluentValidationRunner>();
+builder.Services.AddScoped<FluentValidationFilter>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(
     services => services.GetRequiredService<ICurrentUser>());

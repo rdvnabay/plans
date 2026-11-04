@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Modules.Budget.Api.Endpoints.CreateBudgetEntry;
 using PersonalHub.Modules.Budget.Api.Endpoints.DeleteBudgetEntry;
 using PersonalHub.Modules.Budget.Api.Endpoints.GetBudgetEntries;
@@ -15,7 +16,7 @@ public static class BudgetEndpoints
     public static IEndpointRouteBuilder MapBudgetEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/budget/entries")
-            .AddEndpointFilter<RequestValidationFilter>();
+            .AddEndpointFilter<RequestValidationEndpointFilter>();
 
         group.MapGet("", GetBudgetEntriesEndpoint.HandleAsync)
             .WithName(GetEntriesRouteName);

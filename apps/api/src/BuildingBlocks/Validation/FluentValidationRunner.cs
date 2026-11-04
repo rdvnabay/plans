@@ -1,19 +1,22 @@
 using FluentValidation;
 using FluentValidation.Results;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace PersonalHub.Modules.Exams.Api.Endpoints;
+namespace PersonalHub.BuildingBlocks.Validation;
 
-public sealed class RequestValidationFilter : IEndpointFilter
+/// <summary>
+/// Resolves and executes FluentValidation validators for request arguments.
+/// This runner is shared by MVC and Minimal API adapters.
+/// </summary>
+public sealed class FluentValidationRunner(IServiceProvider serviceProvider)
 {
-    public async ValueTask<object?> InvokeAsync(
-        EndpointFilterInvocationContext context,
-        EndpointFilterDelegate next)
+    public async Task<IReadOnlyList<ValidationFailure>> ValidateAsync(
+        IEnumerable<object?> arguments,
+        CancellationToken cancellationToken)
     {
         var failures = new List<ValidationFailure>();
 
-        foreach (var argument in context.Arguments)
+        foreach (var argument in arguments)
         {
             if (argument is null)
             {
@@ -22,7 +25,7 @@ public sealed class RequestValidationFilter : IEndpointFilter
 
             var argumentType = argument.GetType();
             var validatorType = typeof(IValidator<>).MakeGenericType(argumentType);
-            var validators = context.HttpContext.RequestServices
+            var validators = serviceProvider
                 .GetServices(validatorType)
                 .Cast<IValidator>()
                 .ToArray();
@@ -42,19 +45,11 @@ public sealed class RequestValidationFilter : IEndpointFilter
 
             foreach (var validator in validators)
             {
-                var result = await validator.ValidateAsync(
-                    validationContext,
-                    context.HttpContext.RequestAborted);
-
+                var result = await validator.ValidateAsync(validationContext, cancellationToken);
                 failures.AddRange(result.Errors);
             }
         }
 
-        if (failures.Count > 0)
-        {
-            throw new ValidationException(failures);
-        }
-
-        return await next(context);
+        return failures;
     }
 }
