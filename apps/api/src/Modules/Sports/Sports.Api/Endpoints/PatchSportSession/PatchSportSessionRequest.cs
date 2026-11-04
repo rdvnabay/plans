@@ -1,22 +1,22 @@
 using System.Text.Json.Serialization;
 
-namespace PersonalHub.Modules.Sports.Api.Contracts;
+namespace PersonalHub.Modules.Sports.Api.Endpoints.PatchSportSession;
 
 public sealed class PatchSportSessionRequest
 {
+    private string? _branch;
+    private int? _durationMinutes;
     private double? _distanceKm;
     private int? _caloriesBurned;
     private string? _notes;
+    private DateTime? _sessionDate;
+
     private bool _branchSpecified;
     private bool _durationMinutesSpecified;
-    private bool _sessionDateSpecified;
     private bool _distanceKmSpecified;
     private bool _caloriesBurnedSpecified;
     private bool _notesSpecified;
-
-    private string? _branch;
-    private int? _durationMinutes;
-    private DateTime? _sessionDate;
+    private bool _sessionDateSpecified;
 
     public string? Branch
     {

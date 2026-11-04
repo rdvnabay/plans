@@ -1,18 +1,17 @@
 using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Modules.Sports.Api.Contracts;
+using PersonalHub.Modules.Sports.Api.Endpoints.RecordSportSession;
 using PersonalHub.Modules.Sports.Application;
 
 namespace PersonalHub.Modules.Sports.Api;
 
 public static class DependencyInjection
 {
-    public static IMvcBuilder AddSportsModuleApi(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddSportsModuleApi(this IServiceCollection services)
     {
-        mvcBuilder.AddApplicationPart(typeof(SportsController).Assembly);
-        mvcBuilder.Services.AddSportsApplication();
-        mvcBuilder.Services.AddValidatorsFromAssemblyContaining<CreateSportSessionRequestValidator>();
-        return mvcBuilder;
+        services.AddSportsApplication();
+        services.AddValidatorsFromAssemblyContaining<RecordSportSessionRequestValidator>();
+
+        return services;
     }
 }
