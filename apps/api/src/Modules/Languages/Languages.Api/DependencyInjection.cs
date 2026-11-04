@@ -1,18 +1,16 @@
 using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Modules.Languages.Api.Contracts;
+using PersonalHub.Modules.Languages.Api.Endpoints.CreateLanguageProfile;
 using PersonalHub.Modules.Languages.Application;
 
 namespace PersonalHub.Modules.Languages.Api;
 
 public static class DependencyInjection
 {
-    public static IMvcBuilder AddLanguagesModuleApi(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddLanguagesModuleApi(this IServiceCollection services)
     {
-        mvcBuilder.AddApplicationPart(typeof(LanguagesController).Assembly);
-        mvcBuilder.Services.AddLanguagesApplication();
-        mvcBuilder.Services.AddValidatorsFromAssemblyContaining<CreateLanguageProfileRequestValidator>();
-        return mvcBuilder;
+        services.AddLanguagesApplication();
+        services.AddValidatorsFromAssemblyContaining<CreateLanguageProfileRequestValidator>();
+        return services;
     }
 }

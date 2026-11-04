@@ -1,0 +1,2 @@
+namespace PersonalHub.Modules.Languages.Api.Endpoints.CreateLanguageProfile;
+public sealed record CreateLanguageProfileRequest(string LanguageCode, string LanguageName, string CurrentLevel, string? Flag);
