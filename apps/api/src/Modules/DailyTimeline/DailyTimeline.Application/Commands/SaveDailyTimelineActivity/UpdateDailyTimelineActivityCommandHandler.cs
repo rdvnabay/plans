@@ -19,13 +19,13 @@ internal sealed class UpdateDailyTimelineActivityCommandHandler(
             command.Date,
             cancellationToken);
 
-        var content = PlanContentMapper.ToContent(command.Request);
-        var status = SaveDailyTimelineDayCommandHandler.ParseStatus(command.Request.Status);
+        var content = PlanContentMapper.ToContent(command.Activity);
+        var status = SaveDailyTimelineDayCommandHandler.ParseStatus(command.Activity.Status);
         var storedActivity = day.Activities.FirstOrDefault(activity => activity.Id == command.ActivityId);
 
         if (storedActivity is not null)
         {
-            storedActivity.Update(content, status, command.Request.PagesRead);
+            storedActivity.Update(content, status, command.Activity.PagesRead);
         }
         else
         {
@@ -46,7 +46,7 @@ internal sealed class UpdateDailyTimelineActivityCommandHandler(
                     command.ActivityId,
                     content,
                     status,
-                    command.Request.PagesRead,
+                    command.Activity.PagesRead,
                     pendingInstance.RecurringPlanId),
                 now);
         }
