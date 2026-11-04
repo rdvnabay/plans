@@ -50,11 +50,11 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IMvcBuilder AddDailyTimelineModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddDailyTimelineModule(this IServiceCollection services)
     {
-        mvcBuilder.AddDailyTimelineModuleApi();
-        mvcBuilder.Services.AddDailyTimelineModuleInfrastructure();
-        return mvcBuilder;
+        services.AddDailyTimelineModuleApi();
+        services.AddDailyTimelineModuleInfrastructure();
+        return services;
     }
 
     public static IServiceCollection AddGoalsModule(this IServiceCollection services)

@@ -13,6 +13,7 @@ using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Api.Endpoints;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.Budget.Infrastructure;
+using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Goals.Api.Endpoints;
@@ -59,12 +60,12 @@ builder.Services
                 System.Text.Json.JsonNamingPolicy.CamelCase));
     })
     .AddLocalizedRequestBindingMessages()
-    .AddDailyTimelineModule()
     .AddIslamModule()
     .AddStudySessionsModule()
-    .AddTechModule();
+    .AddTechModule()
     .AddUsersModuleApi();
 
+builder.Services.AddDailyTimelineModule();
 builder.Services.AddRecurringPlansModule();
 builder.Services.AddBooksModule();
 builder.Services.AddExamsModule();
@@ -203,6 +204,7 @@ app.MapSportsEndpoints();
 app.MapStudySessionsEndpoints();
 app.MapUsersEndpoints();
 app.MapTechEndpoints();
+app.MapDailyTimelineEndpoints();
 
 app.Run();
 
