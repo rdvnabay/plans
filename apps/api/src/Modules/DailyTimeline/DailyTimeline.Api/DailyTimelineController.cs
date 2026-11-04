@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
-using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Api;
 
@@ -16,24 +16,43 @@ public sealed class DailyTimelineController : ControllerBase
     [HttpGet("{date}")]
     public async Task<IActionResult> Get(
         DateOnly date,
-        [FromServices] GetDailyTimelineDayQueryHandler getDay,
+        [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var day = await getDay.HandleAsync(currentUser.Id, date, cancellationToken);
-        return Ok(new { data = day });
+        var query = new GetDailyTimelineDayQuery(Guid.Parse(currentUser.Id), date);
+        var response = await getDay.HandleAsync(query, cancellationToken);
+
+        return Ok(new { data = response.Day });
     }
 
     [HttpPut("{date}")]
     public async Task<IActionResult> Save(
         DateOnly date,
         [FromBody] SaveDailyTimelineDayRequest request,
-        [FromServices] SaveDailyTimelineDayCommandHandler saveDay,
+        [FromServices] ICommandHandler<SaveDailyTimelineDayCommand> saveDay,
+        [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var day = await saveDay.HandleAsync(currentUser.Id, date, request, cancellationToken);
-        return Ok(new { data = day });
+        var userId = Guid.Parse(currentUser.Id);
+        var command = new SaveDailyTimelineDayCommand(
+            userId,
+            date,
+            request.WakeTime,
+            request.SleepTime,
+            request.Activities,
+            request.HandledRecurringPlanIds,
+            request.ExpectedVersion,
+            request.Rituals);
+
+        await saveDay.HandleAsync(command, cancellationToken);
+
+        var response = await getDay.HandleAsync(
+            new GetDailyTimelineDayQuery(userId, date),
+            cancellationToken);
+
+        return Ok(new { data = response.Day });
     }
 
     /// <summary>Güne tek plan ekler; gün kaydı yoksa oluşturulur.</summary>
@@ -41,12 +60,23 @@ public sealed class DailyTimelineController : ControllerBase
     public async Task<IActionResult> AddActivity(
         DateOnly date,
         [FromBody] SaveDailyTimelineActivityRequest request,
-        [FromServices] DailyTimelineActivityCommandHandler activities,
+        [FromServices] ICommandHandler<AddDailyTimelineActivityCommand, Guid> addActivity,
+        [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var (activityId, day) = await activities.AddAsync(currentUser.Id, date, request, cancellationToken);
-        return Created($"/api/v1/daily-timeline/{date:yyyy-MM-dd}", new { data = new { activityId, day } });
+        var userId = Guid.Parse(currentUser.Id);
+        var activityId = await addActivity.HandleAsync(
+            new AddDailyTimelineActivityCommand(userId, date, request),
+            cancellationToken);
+
+        var response = await getDay.HandleAsync(
+            new GetDailyTimelineDayQuery(userId, date),
+            cancellationToken);
+
+        return Created(
+            $"/api/v1/daily-timeline/{date:yyyy-MM-dd}",
+            new { data = new { activityId, day = response.Day } });
     }
 
     /// <summary>Tek planı düzenler (ör. tamamlar). Tekrar örneği ise o gün için kalıcılaşır.</summary>
@@ -55,12 +85,21 @@ public sealed class DailyTimelineController : ControllerBase
         DateOnly date,
         Guid activityId,
         [FromBody] SaveDailyTimelineActivityRequest request,
-        [FromServices] DailyTimelineActivityCommandHandler activities,
+        [FromServices] ICommandHandler<UpdateDailyTimelineActivityCommand> updateActivity,
+        [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var day = await activities.UpdateAsync(currentUser.Id, date, activityId, request, cancellationToken);
-        return Ok(new { data = day });
+        var userId = Guid.Parse(currentUser.Id);
+        await updateActivity.HandleAsync(
+            new UpdateDailyTimelineActivityCommand(userId, date, activityId, request),
+            cancellationToken);
+
+        var response = await getDay.HandleAsync(
+            new GetDailyTimelineDayQuery(userId, date),
+            cancellationToken);
+
+        return Ok(new { data = response.Day });
     }
 
     /// <summary>Tek planı siler. Tekrar örneği ise yalnızca o günden kaldırılır; tekrar sürer.</summary>
@@ -68,11 +107,17 @@ public sealed class DailyTimelineController : ControllerBase
     public async Task<IActionResult> DeleteActivity(
         DateOnly date,
         Guid activityId,
-        [FromServices] DailyTimelineActivityCommandHandler activities,
+        [FromServices] ICommandHandler<DeleteDailyTimelineActivityCommand> deleteActivity,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await activities.DeleteAsync(currentUser.Id, date, activityId, cancellationToken);
+        var command = new DeleteDailyTimelineActivityCommand(
+            Guid.Parse(currentUser.Id),
+            date,
+            activityId);
+
+        await deleteActivity.HandleAsync(command, cancellationToken);
+
         return NoContent();
     }
 }
