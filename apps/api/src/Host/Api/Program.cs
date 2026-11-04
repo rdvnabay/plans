@@ -19,11 +19,12 @@ using PersonalHub.Modules.Goals.Api.Endpoints;
 using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Health.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api;
-using PersonalHub.Modules.Languages.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints.PrayerTracking;
 using PersonalHub.Modules.Islam.Api.Endpoints.QuranReading;
 using PersonalHub.Modules.Languages.Api;
+using PersonalHub.Modules.Languages.Api.Endpoints;
+using PersonalHub.Modules.Sports.Api.Endpoints;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Users.Api;
 using Scalar.AspNetCore;
@@ -57,9 +58,7 @@ builder.Services
     .AddLocalizedRequestBindingMessages()
     .AddRecurringPlansModule()
     .AddDailyTimelineModule()
-    .AddSportsModule()
     .AddIslamModule()
-    .AddLanguagesModule()
     .AddStudySessionsModule()
     .AddTechModule()
     .AddUsersModuleApi();
@@ -69,6 +68,7 @@ builder.Services.AddExamsModule();
 builder.Services.AddGoalsModule();
 builder.Services.AddHealthModule();
 builder.Services.AddLanguagesModule();
+builder.Services.AddSportsModule();
 builder.Services.AddIslamModule();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -192,6 +192,7 @@ app.MapLanguagesEndpoints();
 app.MapIslamEndpoints();
 app.MapPrayerTrackingEndpoints();
 app.MapQuranReadingEndpoints();
+app.MapSportsEndpoints();
 
 app.Run();
 

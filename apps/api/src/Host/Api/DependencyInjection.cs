@@ -71,11 +71,11 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IMvcBuilder AddSportsModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddSportsModule(this IServiceCollection services)
     {
-        mvcBuilder.AddSportsModuleApi();
-        mvcBuilder.Services.AddSportsModuleInfrastructure();
-        return mvcBuilder;
+        services.AddSportsModuleApi();
+        services.AddSportsModuleInfrastructure();
+        return services;
     }
 
     public static IServiceCollection AddBooksModule(this IServiceCollection services)
