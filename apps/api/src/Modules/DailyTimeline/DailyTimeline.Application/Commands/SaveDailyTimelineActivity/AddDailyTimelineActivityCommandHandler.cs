@@ -19,9 +19,9 @@ internal sealed class AddDailyTimelineActivityCommandHandler(
 
         var activity = DailyTimelineActivity.Create(
             Guid.NewGuid(),
-            PlanContentMapper.ToContent(command.Request),
-            SaveDailyTimelineDayCommandHandler.ParseStatus(command.Request.Status),
-            command.Request.PagesRead);
+            PlanContentMapper.ToContent(command.Activity),
+            SaveDailyTimelineDayCommandHandler.ParseStatus(command.Activity.Status),
+            command.Activity.PagesRead);
 
         day.AddActivity(activity, now);
 
