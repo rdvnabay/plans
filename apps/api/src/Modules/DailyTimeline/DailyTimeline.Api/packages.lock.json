@@ -29,6 +29,9 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
         }
       },
+      "personalhub.buildingblocks.validation": {
+        "type": "Project"
+      },
       "personalhub.modules.dailytimeline.application": {
         "type": "Project",
         "dependencies": {
