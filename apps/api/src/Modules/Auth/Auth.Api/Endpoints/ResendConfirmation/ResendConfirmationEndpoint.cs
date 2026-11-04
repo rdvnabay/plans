@@ -12,8 +12,9 @@ internal static class ResendConfirmationEndpoint
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            new ResendConfirmationCommand(AuthEndpointHelpers.CurrentUserId(currentUser)),
+            new ResendConfirmationCommand(currentUser.RequireUserId()),
             cancellationToken);
+
         return Results.NoContent();
     }
 }
