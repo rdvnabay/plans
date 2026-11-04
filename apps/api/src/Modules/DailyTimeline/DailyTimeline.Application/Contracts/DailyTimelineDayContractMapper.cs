@@ -73,7 +73,8 @@ internal static class DailyTimelineDayContractMapper
     private static DailyTimelineActivity ToActivity(RecurringPlanOccurrenceDto occurrence) =>
         DailyTimelineActivity.Create(
             occurrence.ActivityId,
-            PlanContentMapper.ToContent(new SaveDailyTimelineActivityRequest(
+            PlanContentMapper.ToContent(new DailyTimelineActivityData(
+                occurrence.ActivityId,
                 occurrence.Title,
                 occurrence.Type,
                 occurrence.Start,
@@ -83,10 +84,13 @@ internal static class DailyTimelineDayContractMapper
                 occurrence.LinkedBookTitle,
                 occurrence.SourceRecordId,
                 occurrence.SourceModuleKey,
+                null,
+                null,
                 occurrence.SourceLabel,
                 occurrence.ExamType,
                 occurrence.TargetUnit,
                 occurrence.TargetValue,
-                Category: occurrence.Category)),
+                occurrence.Category,
+                occurrence.RecurringPlanId)),
             recurringPlanId: occurrence.RecurringPlanId);
 }
