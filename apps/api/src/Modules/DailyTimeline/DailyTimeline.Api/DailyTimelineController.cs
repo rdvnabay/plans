@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Web;
@@ -30,11 +31,14 @@ public sealed class DailyTimelineController : ControllerBase
     public async Task<IActionResult> Save(
         DateOnly date,
         [FromBody] SaveDailyTimelineDayRequest request,
+        [FromServices] IValidator<SaveDailyTimelineDayRequest> requestValidator,
         [FromServices] ICommandHandler<SaveDailyTimelineDayCommand> saveDay,
         [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
+        await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
+
         var userId = currentUser.RequireUserId();
         var command = DailyTimelineCommandMapper.ToCommand(userId, date, request);
 
@@ -52,11 +56,14 @@ public sealed class DailyTimelineController : ControllerBase
     public async Task<IActionResult> AddActivity(
         DateOnly date,
         [FromBody] SaveDailyTimelineActivityRequest request,
+        [FromServices] IValidator<SaveDailyTimelineActivityRequest> requestValidator,
         [FromServices] ICommandHandler<AddDailyTimelineActivityCommand, Guid> addActivity,
         [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
+        await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
+
         var userId = currentUser.RequireUserId();
         var activityId = await addActivity.HandleAsync(
             DailyTimelineCommandMapper.ToAddCommand(userId, date, request),
@@ -77,11 +84,14 @@ public sealed class DailyTimelineController : ControllerBase
         DateOnly date,
         Guid activityId,
         [FromBody] SaveDailyTimelineActivityRequest request,
+        [FromServices] IValidator<SaveDailyTimelineActivityRequest> requestValidator,
         [FromServices] ICommandHandler<UpdateDailyTimelineActivityCommand> updateActivity,
         [FromServices] IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse> getDay,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
+        await requestValidator.ValidateAndThrowAsync(request, cancellationToken);
+
         var userId = currentUser.RequireUserId();
         await updateActivity.HandleAsync(
             DailyTimelineCommandMapper.ToUpdateCommand(userId, date, activityId, request),
