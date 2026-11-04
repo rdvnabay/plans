@@ -1,8 +1,8 @@
-using PersonalHub.Modules.Budget.Domain.Budget;
+using PersonalHub.Modules.Budget.Api.Contracts;
 
-namespace PersonalHub.Modules.Budget.Api.Contracts;
+namespace PersonalHub.Modules.Budget.Api.Endpoints.UpdateBudgetEntry;
 
-public sealed record BudgetEntryRequest(
+public sealed record UpdateBudgetEntryRequest(
     BudgetScope Scope,
     BudgetEntryType Type,
     decimal Amount,

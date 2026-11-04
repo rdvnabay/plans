@@ -1,10 +1,10 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Budget.Api.Contracts;
+namespace PersonalHub.Modules.Budget.Api.Endpoints.CreateBudgetEntry;
 
-public sealed class BudgetEntryRequestValidator : AbstractValidator<BudgetEntryRequest>
+public sealed class CreateBudgetEntryRequestValidator : AbstractValidator<CreateBudgetEntryRequest>
 {
-    public BudgetEntryRequestValidator()
+    public CreateBudgetEntryRequestValidator()
     {
         RuleFor(request => request.Scope).IsInEnum();
         RuleFor(request => request.Type).IsInEnum();

@@ -10,7 +10,7 @@ using PersonalHub.Infrastructure;
 using PersonalHub.Modules.Auth.Api;
 using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Api.Endpoints;
-using PersonalHub.Modules.Budget.Api;
+using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Health.Api;
@@ -34,6 +34,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddPersonalHubDataProtection(builder.Configuration, builder.Environment);
 
+builder.Services.AddBudgetModule(builder.Configuration);
+
 builder.Services.AddControllers(options =>
     {
         options.Filters.AddService<FluentValidationFilter>();
@@ -44,7 +46,6 @@ builder.Services.AddControllers(options =>
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
     })
     .AddLocalizedRequestBindingMessages()
-    .AddBudgetModule(builder.Configuration)
     .AddRecurringPlansModule()
     .AddDailyTimelineModule()
     .AddGoalsModule()
@@ -148,6 +149,7 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 
 app.MapControllers();
 app.MapBooksEndpoints();
+app.MapBudgetEndpoints();
 
 app.Run();
 

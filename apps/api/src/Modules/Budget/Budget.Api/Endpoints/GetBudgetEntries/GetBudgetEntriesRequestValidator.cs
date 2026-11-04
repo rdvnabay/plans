@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Budget.Api.Contracts;
+namespace PersonalHub.Modules.Budget.Api.Endpoints.GetBudgetEntries;
 
 public sealed class GetBudgetEntriesRequestValidator : AbstractValidator<GetBudgetEntriesRequest>
 {
