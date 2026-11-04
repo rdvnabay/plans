@@ -1,4 +1,4 @@
-namespace PersonalHub.Modules.Books.Api.Contracts;
+namespace PersonalHub.Modules.Books.Api.Endpoints.AddBookNote;
 
 public record AddBookNoteRequest(
     string Content,

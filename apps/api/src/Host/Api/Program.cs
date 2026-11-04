@@ -9,7 +9,7 @@ using PersonalHub.Api.Observability;
 using PersonalHub.Infrastructure;
 using PersonalHub.Modules.Auth.Api;
 using PersonalHub.Modules.Auth.Infrastructure;
-using PersonalHub.Modules.Books.Api;
+using PersonalHub.Modules.Books.Api.Endpoints;
 using PersonalHub.Modules.Budget.Api;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.Exams.Api;
@@ -49,7 +49,6 @@ builder.Services.AddControllers(options =>
     .AddDailyTimelineModule()
     .AddGoalsModule()
     .AddSportsModule()
-    .AddBooksModule()
     .AddLanguagesModule()
     .AddExamsModule()
     .AddIslamModule()
@@ -58,6 +57,13 @@ builder.Services.AddControllers(options =>
     .AddTechModule()
     .AddUsersModuleApi()
     .AddAuthModuleApi();
+builder.Services.AddBooksModule();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
+});
+// Minimal API binding failures must flow through GlobalExceptionHandler instead of returning an empty 400.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddPersonalHubRequestLocalization();
 builder.Services.AddProblemDetails(options =>
 {
@@ -141,6 +147,7 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 }).AllowAnonymous();
 
 app.MapControllers();
+app.MapBooksEndpoints();
 
 app.Run();
 

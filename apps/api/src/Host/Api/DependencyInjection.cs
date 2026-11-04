@@ -78,11 +78,11 @@ public static class DependencyInjection
         return mvcBuilder;
     }
 
-    public static IMvcBuilder AddBooksModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddBooksModule(this IServiceCollection services)
     {
-        mvcBuilder.AddBooksModuleApi();
-        mvcBuilder.Services.AddBooksModuleInfrastructure();
-        return mvcBuilder;
+        services.AddBooksModuleApi();
+        services.AddBooksModuleInfrastructure();
+        return services;
     }
 
     public static IMvcBuilder AddIslamModule(this IMvcBuilder mvcBuilder)

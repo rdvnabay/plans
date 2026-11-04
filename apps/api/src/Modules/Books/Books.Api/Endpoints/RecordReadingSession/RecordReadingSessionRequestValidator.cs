@@ -1,10 +1,10 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Books.Api.Contracts;
+namespace PersonalHub.Modules.Books.Api.Endpoints.RecordReadingSession;
 
-public sealed class UpdateBookProgressRequestValidator : AbstractValidator<UpdateBookProgressRequest>
+public sealed class RecordReadingSessionRequestValidator : AbstractValidator<RecordReadingSessionRequest>
 {
-    public UpdateBookProgressRequestValidator()
+    public RecordReadingSessionRequestValidator()
     {
         RuleFor(request => request.NewCurrentPage).GreaterThanOrEqualTo(0);
         RuleFor(request => request.DurationMinutes).InclusiveBetween(0, 1440);

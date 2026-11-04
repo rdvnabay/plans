@@ -1,6 +1,6 @@
-namespace PersonalHub.Modules.Books.Api.Contracts;
+namespace PersonalHub.Modules.Books.Api.Endpoints.RecordReadingSession;
 
-public record UpdateBookProgressRequest(
+public record RecordReadingSessionRequest(
     int NewCurrentPage,
     int DurationMinutes,
     string? Notes,
