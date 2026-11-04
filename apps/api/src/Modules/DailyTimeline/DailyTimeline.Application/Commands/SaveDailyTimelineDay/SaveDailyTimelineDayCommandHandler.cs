@@ -78,13 +78,13 @@ internal sealed class SaveDailyTimelineDayCommandHandler(
             ? DailyTimelineActivityStatus.Completed
             : DailyTimelineActivityStatus.Planned;
 
-    private static DailyTimelineActivity ToEntity(DailyTimelineActivityRequest request) =>
+    private static DailyTimelineActivity ToEntity(DailyTimelineActivityData activity) =>
         DailyTimelineActivity.Create(
-            request.Id,
-            PlanContentMapper.ToContent(request),
-            ParseStatus(request.Status),
-            request.PagesRead,
-            request.RecurringPlanId);
+            activity.Id,
+            PlanContentMapper.ToContent(activity),
+            ParseStatus(activity.Status),
+            activity.PagesRead,
+            activity.RecurringPlanId);
 
     private static DateTime? AsUtc(DateTime? value) => value?.Kind switch
     {
