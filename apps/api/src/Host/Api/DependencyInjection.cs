@@ -64,11 +64,11 @@ public static class DependencyInjection
         return mvcBuilder;
     }
 
-    public static IMvcBuilder AddExamsModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddExamsModule(this IServiceCollection services)
     {
-        mvcBuilder.AddExamsModuleApi();
-        mvcBuilder.Services.AddExamsModuleInfrastructure();
-        return mvcBuilder;
+        services.AddExamsModuleApi();
+        services.AddExamsModuleInfrastructure();
+        return services;
     }
 
     public static IMvcBuilder AddSportsModule(this IMvcBuilder mvcBuilder)
@@ -127,7 +127,6 @@ public static class DependencyInjection
         services.AddScoped<GetDashboardSummaryQueryHandler>();
         services.AddScoped<GetExportDataQueryHandler>();
         services.AddScoped<ExportAsCsvQueryHandler>();
-
         return services;
     }
 }

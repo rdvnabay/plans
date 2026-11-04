@@ -1,0 +1,2 @@
+using Microsoft.AspNetCore.Http; using Microsoft.AspNetCore.Mvc; using PersonalHub.BuildingBlocks.Web; using PersonalHub.Modules.Exams.Application.Commands.UpdateSubject;
+namespace PersonalHub.Modules.Exams.Api.Endpoints.UpdateSubject; internal static class UpdateSubjectEndpoint { internal static async Task<IResult> HandleAsync(string subjectId,[FromBody] UpdateSubjectRequest r,[FromServices] UpdateExamSubjectCommandHandler h,[FromServices] ICurrentUser u,CancellationToken ct){var x=await h.HandleAsync(new(subjectId,u.Id,r.Name,r.Icon),ct);return Results.Ok(new{data=x});} }

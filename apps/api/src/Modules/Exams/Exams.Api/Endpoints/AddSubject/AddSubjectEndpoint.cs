@@ -1,0 +1,2 @@
+using Microsoft.AspNetCore.Http; using Microsoft.AspNetCore.Mvc; using PersonalHub.Modules.Exams.Application.Commands.AddSubject; using PersonalHub.Modules.Exams.Contracts;
+namespace PersonalHub.Modules.Exams.Api.Endpoints.AddSubject; internal static class AddSubjectEndpoint { internal static async Task<IResult> HandleAsync(ExamType type,[FromBody] AddSubjectRequest r,[FromServices] AddExamSubjectCommandHandler h,CancellationToken ct){var x=await h.HandleAsync(new(type,r.Name,r.Icon),ct);return Results.CreatedAtRoute(ExamsEndpoints.CurriculumRoute,new{type},new{data=x});} }

@@ -1,0 +1,1 @@
+using FluentValidation; namespace PersonalHub.Modules.Exams.Api.Endpoints.AddSubject; public sealed class AddSubjectRequestValidator:AbstractValidator<AddSubjectRequest> { public AddSubjectRequestValidator(){RuleFor(x=>x.Name).NotEmpty().MaximumLength(100);RuleFor(x=>x.Icon).MaximumLength(50);} }
