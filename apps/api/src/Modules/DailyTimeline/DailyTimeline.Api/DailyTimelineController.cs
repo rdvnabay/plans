@@ -36,15 +36,7 @@ public sealed class DailyTimelineController : ControllerBase
         CancellationToken cancellationToken)
     {
         var userId = currentUser.RequireUserId();
-        var command = new SaveDailyTimelineDayCommand(
-            userId,
-            date,
-            request.WakeTime,
-            request.SleepTime,
-            request.Activities,
-            request.HandledRecurringPlanIds,
-            request.ExpectedVersion,
-            request.Rituals);
+        var command = DailyTimelineCommandMapper.ToCommand(userId, date, request);
 
         await saveDay.HandleAsync(command, cancellationToken);
 
@@ -67,7 +59,7 @@ public sealed class DailyTimelineController : ControllerBase
     {
         var userId = currentUser.RequireUserId();
         var activityId = await addActivity.HandleAsync(
-            new AddDailyTimelineActivityCommand(userId, date, request),
+            DailyTimelineCommandMapper.ToAddCommand(userId, date, request),
             cancellationToken);
 
         var response = await getDay.HandleAsync(
@@ -92,7 +84,7 @@ public sealed class DailyTimelineController : ControllerBase
     {
         var userId = currentUser.RequireUserId();
         await updateActivity.HandleAsync(
-            new UpdateDailyTimelineActivityCommand(userId, date, activityId, request),
+            DailyTimelineCommandMapper.ToUpdateCommand(userId, date, activityId, request),
             cancellationToken);
 
         var response = await getDay.HandleAsync(
