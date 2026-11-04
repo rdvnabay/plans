@@ -99,11 +99,11 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IMvcBuilder AddTechModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddTechModule(this IServiceCollection services)
     {
-        mvcBuilder.AddTechModuleApi();
-        mvcBuilder.Services.AddTechModuleInfrastructure();
-        return mvcBuilder;
+        services.AddTechModuleApi();
+        services.AddTechModuleInfrastructure();
+        return services;
     }
 
     public static IServiceCollection AddHealthModule(this IServiceCollection services)
