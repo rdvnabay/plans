@@ -97,7 +97,6 @@ test/allowlist envanteri Host'a bağlı kalıyordu.
 geçerliliğini korur: route'lar, istek/yanıt gövdeleri, HTTP durumları, `AllowAnonymous` dağılımı ve hız sınırı
 politikaları değişmedi.
 
-
 ## Ek: 2026-11-04 — Minimal API'ye dönüş
 
 #409 kapsamında 2026-11-04 tarihli controller eki geçersiz kılınmıştır. Auth HTTP yüzeyi yeniden `Auth.Api/Endpoints/AuthEndpoints.cs` altında Minimal API olarak tanımlanır; Host `AddAuthModuleApi(IMvcBuilder)` yerine `MapAuthEndpoints()` çağırır. Önceki controller eki karar geçmişi olarak korunur; bu ek yürürlükteki HTTP composition kararını belirler.
