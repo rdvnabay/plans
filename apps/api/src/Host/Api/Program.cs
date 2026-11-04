@@ -12,8 +12,8 @@ using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Api.Endpoints;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.Budget.Infrastructure;
-using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Exams.Api;
+using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Languages.Api;
@@ -22,86 +22,160 @@ using PersonalHub.Modules.Users.Api;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(options => { options.Limits.MaxRequestBodySize = 10 * 1024 * 1024; });
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
+});
+
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddPersonalHubDataProtection(builder.Configuration, builder.Environment);
 builder.Services.AddBudgetModule(builder.Configuration);
-builder.Services.AddControllers(options =>
-{
-    options.Filters.AddService<FluentValidationFilter>();
-    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
-})
-.AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase)))
-.AddLocalizedRequestBindingMessages()
-.AddRecurringPlansModule()
-.AddDailyTimelineModule()
-.AddGoalsModule()
-.AddSportsModule()
-.AddLanguagesModule()
-.AddIslamModule()
-.AddHealthModule()
-.AddStudySessionsModule()
-.AddTechModule()
-.AddUsersModuleApi();
+
+builder.Services
+    .AddControllers(options =>
+    {
+        options.Filters.AddService<FluentValidationFilter>();
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    })
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new System.Text.Json.Serialization.JsonStringEnumConverter(
+                System.Text.Json.JsonNamingPolicy.CamelCase));
+    })
+    .AddLocalizedRequestBindingMessages()
+    .AddRecurringPlansModule()
+    .AddDailyTimelineModule()
+    .AddGoalsModule()
+    .AddSportsModule()
+    .AddLanguagesModule()
+    .AddIslamModule()
+    .AddHealthModule()
+    .AddStudySessionsModule()
+    .AddTechModule()
+    .AddUsersModuleApi();
+
 builder.Services.AddBooksModule();
 builder.Services.AddExamsModule();
-builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase)));
-builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(
+        new System.Text.Json.Serialization.JsonStringEnumConverter(
+            System.Text.Json.JsonNamingPolicy.CamelCase));
+});
+
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options =>
+{
+    options.ThrowOnBadRequest = true;
+});
+
 builder.Services.AddPersonalHubRequestLocalization();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
     {
-        if (context.ProblemDetails.Status == StatusCodes.Status400BadRequest && context.ProblemDetails.Title is null or "Bad Request")
+        if (context.ProblemDetails.Status == StatusCodes.Status400BadRequest
+            && context.ProblemDetails.Title is null or "Bad Request")
         {
             var (title, detail) = ProblemMessages.ForStatus(StatusCodes.Status400BadRequest);
             context.ProblemDetails.Title = title;
             context.ProblemDetails.Detail ??= detail;
         }
-        context.ProblemDetails.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
+
+        context.ProblemDetails.Extensions["traceId"] =
+            RequestTraceId.Get(context.HttpContext);
     };
 });
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddRequestTimeouts(options => options.DefaultPolicy = new Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutPolicy { Timeout = TimeSpan.FromSeconds(30), TimeoutStatusCode = StatusCodes.Status504GatewayTimeout });
+builder.Services.AddRequestTimeouts(options =>
+{
+    options.DefaultPolicy = new Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutPolicy
+    {
+        Timeout = TimeSpan.FromSeconds(30),
+        TimeoutStatusCode = StatusCodes.Status504GatewayTimeout
+    };
+});
+
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
-builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(services => services.GetRequiredService<ICurrentUser>());
+builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(
+    services => services.GetRequiredService<ICurrentUser>());
+
 builder.Services.AddAuthModule();
 builder.Services.AddAuthModuleInfrastructure(builder.Configuration, builder.Environment);
-builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
+builder.Services
+    .AddHealthChecks()
+    .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
+
 builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddPersonalHubReverseProxy(builder.Configuration);
 builder.Services.AddPersonalHubApplication();
 builder.Services.AddPersonalHubInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
 app.UseForwardedHeaders();
 app.UseRequestLocalization();
 app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<SecurityHeadersMiddleware>();
-if (!app.Environment.IsDevelopment()) { app.UseHsts(); app.UseHttpsRedirection(); }
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 app.UseRequestTimeouts();
 await app.UseDevelopmentDatabaseAsync();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
-    app.MapScalarApiReference(options => options.WithTitle("PersonalHub API").WithNonce().DisableDefaultFonts()).AllowAnonymous();
+
+    app.MapScalarApiReference(options =>
+        options
+            .WithTitle("PersonalHub API")
+            .WithNonce()
+            .DisableDefaultFonts())
+        .AllowAnonymous();
 }
+
 app.UseCors(FrontendCorsServiceCollectionExtensions.PolicyName);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
-app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
+
+app.MapHealthChecks(
+    "/health/live",
+    new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+    {
+        Predicate = _ => false
+    })
+    .AllowAnonymous();
+
+app.MapHealthChecks(
+    "/health/ready",
+    new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready")
+    })
+    .AllowAnonymous();
+
 app.MapControllers();
 app.MapAuthEndpoints();
 app.MapBooksEndpoints();
 app.MapBudgetEndpoints();
 app.MapExamsEndpoints();
+
 app.Run();
+
 public partial class Program;
