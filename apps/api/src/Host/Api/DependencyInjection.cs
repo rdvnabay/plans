@@ -36,11 +36,11 @@ namespace PersonalHub.Api;
 
 public static class DependencyInjection
 {
-    public static IMvcBuilder AddBudgetModule(this IMvcBuilder mvcBuilder, IConfiguration configuration)
+    public static IServiceCollection AddBudgetModule(this IServiceCollection services, IConfiguration configuration)
     {
-        mvcBuilder.AddBudgetModuleApi();
-        mvcBuilder.Services.AddBudgetModuleInfrastructure(configuration);
-        return mvcBuilder;
+        services.AddBudgetModuleApi();
+        services.AddBudgetModuleInfrastructure(configuration);
+        return services;
     }
 
     public static IMvcBuilder AddRecurringPlansModule(this IMvcBuilder mvcBuilder)
