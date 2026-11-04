@@ -3,6 +3,8 @@ using PersonalHub.Modules.DailyTimeline.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
 
-public sealed record GetDailyTimelineDayQuery(
+internal sealed record GetDailyTimelineDayQuery(
     Guid UserId,
-    DateOnly Date) : IQuery<DailyTimelineDayDto?>;
+    DateOnly Date) : IQuery<GetDailyTimelineDayResponse>;
+
+internal sealed record GetDailyTimelineDayResponse(DailyTimelineDayDto? Day);
