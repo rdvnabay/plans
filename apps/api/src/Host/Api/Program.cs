@@ -131,8 +131,14 @@ await app.UseDevelopmentDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference(options => options.WithTitle("PersonalHub API")).AllowAnonymous();
+    app.MapOpenApi().AllowAnonymous();
+
+    app.MapScalarApiReference(options =>
+        options
+            .WithTitle("PersonalHub API")
+            .WithNonce()
+            .DisableDefaultFonts()
+    ).AllowAnonymous();
 }
 
 app.UseCors(FrontendCorsServiceCollectionExtensions.PolicyName);
