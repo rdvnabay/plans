@@ -1,6 +1,6 @@
 # ADR 0010: Auth modülünün katman projelerine taşınması ve Identity platform sınırı
 
-- Durum: Kabul edildi; HTTP katmanı 2026-11-04'te controller'a taşındı (Ek)
+- Durum: Kabul edildi; HTTP katmanı 2026-11-04'te Minimal API'ye döndürüldü (son Ek)
 - Tarih: 2026-10-28
 
 ## Bağlam
@@ -96,3 +96,9 @@ test/allowlist envanteri Host'a bağlı kalıyordu.
 `MapAuthEndpoints()` kaldırıldı ve Host controller'ı `AddAuthModuleApi(IMvcBuilder)` ile kaydediyor (#400). Karar 2
 geçerliliğini korur: route'lar, istek/yanıt gövdeleri, HTTP durumları, `AllowAnonymous` dağılımı ve hız sınırı
 politikaları değişmedi.
+
+## Ek: 2026-11-04 — Minimal API'ye dönüş
+
+#409 kapsamında 2026-11-04 tarihli controller eki geçersiz kılınmıştır. Auth HTTP yüzeyi yeniden `Auth.Api/Endpoints/AuthEndpoints.cs` altında Minimal API olarak tanımlanır; Host `AddAuthModuleApi(IMvcBuilder)` yerine `MapAuthEndpoints()` çağırır. Önceki controller eki karar geçmişi olarak korunur; bu ek yürürlükteki HTTP composition kararını belirler.
+
+On iki route, HTTP metotları, request/response alanları, yanıt zarfları, HTTP durum kodları, `AllowAnonymous` dağılımı ve `auth` / `auth-token` hız sınırı politikaları korunur. Rate limit'ler aynı IP partition, sliding-window, 10 dakikalık pencere, 5 segment ve kuyruksuz ayarlarla devam eder. Auth uçları OpenAPI'de tek `Auth` etiketi altında gruplanır. MVC controller ve `AddAuthModuleApi` kaldırılır; HTTP request tipleri yalnız Auth.Api içinde kullanıldığı için `internal` kalır. Use case, Identity, token, e-posta ve persistence davranışına dokunulmaz.

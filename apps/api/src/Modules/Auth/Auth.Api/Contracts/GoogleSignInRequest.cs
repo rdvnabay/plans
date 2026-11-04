@@ -1,3 +1,3 @@
 namespace PersonalHub.Modules.Auth.Api.Contracts;
 
-public sealed record GoogleSignInRequest(string? IdToken);
+internal sealed record GoogleSignInRequest(string? IdToken);
