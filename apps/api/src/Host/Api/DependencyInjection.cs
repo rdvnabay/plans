@@ -92,11 +92,11 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IMvcBuilder AddLanguagesModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddLanguagesModule(this IServiceCollection services)
     {
-        mvcBuilder.AddLanguagesModuleApi();
-        mvcBuilder.Services.AddLanguagesModuleInfrastructure();
-        return mvcBuilder;
+        services.AddLanguagesModuleApi();
+        services.AddLanguagesModuleInfrastructure();
+        return services;
     }
 
     public static IMvcBuilder AddTechModule(this IMvcBuilder mvcBuilder)
