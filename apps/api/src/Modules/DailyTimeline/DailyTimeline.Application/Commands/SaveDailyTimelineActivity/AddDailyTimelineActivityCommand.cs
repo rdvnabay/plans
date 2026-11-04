@@ -6,4 +6,4 @@ namespace PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimeli
 internal sealed record AddDailyTimelineActivityCommand(
     Guid UserId,
     DateOnly Date,
-    SaveDailyTimelineActivityRequest Request) : ICommand<Guid>;
+    DailyTimelineActivityData Activity) : ICommand<Guid>;
