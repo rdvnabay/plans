@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Modules.Sports.Api.Endpoints.DeleteSportSession;
