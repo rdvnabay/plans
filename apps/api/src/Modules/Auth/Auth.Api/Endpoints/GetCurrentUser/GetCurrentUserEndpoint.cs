@@ -13,7 +13,7 @@ internal static class GetCurrentUserEndpoint
         CancellationToken cancellationToken)
     {
         var user = await handler.HandleAsync(
-            new GetCurrentUserQuery(AuthEndpointHelpers.CurrentUserId(currentUser)),
+            new GetCurrentUserQuery(currentUser.RequireUserId()),
             cancellationToken);
 
         return user is null

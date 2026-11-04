@@ -12,8 +12,9 @@ internal static class LogoutAllEndpoint
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            new LogoutAllCommand(AuthEndpointHelpers.CurrentUserId(currentUser)),
+            new LogoutAllCommand(currentUser.RequireUserId()),
             cancellationToken);
+
         return Results.NoContent();
     }
 }

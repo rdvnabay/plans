@@ -18,13 +18,21 @@ public sealed class ResendConfirmationCommandHandler
 
     public async Task HandleAsync(ResendConfirmationCommand command, CancellationToken cancellationToken = default)
     {
-        if (command.UserId is not { } userId) throw new UseCaseException(AuthErrors.Unauthenticated);
+        var account = await _accounts.FindByIdAsync(command.UserId, cancellationToken);
+        if (account is null)
+        {
+            throw new UseCaseException(AuthErrors.Unauthenticated);
+        }
 
-        var account = await _accounts.FindByIdAsync(userId, cancellationToken);
-        if (account is null) throw new UseCaseException(AuthErrors.Unauthenticated);
-        if (account.EmailConfirmed || account.Email is null) return;
+        if (account.EmailConfirmed || account.Email is null)
+        {
+            return;
+        }
 
-        var code = await _codes.CreateEmailConfirmationCodeAsync(userId, cancellationToken);
-        if (code is not null) await _emails.SendConfirmationAsync(account.Email, code, cancellationToken);
+        var code = await _codes.CreateEmailConfirmationCodeAsync(command.UserId, cancellationToken);
+        if (code is not null)
+        {
+            await _emails.SendConfirmationAsync(account.Email, code, cancellationToken);
+        }
     }
 }

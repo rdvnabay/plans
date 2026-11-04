@@ -13,8 +13,9 @@ internal static class ConfirmEmailEndpoint
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            new ConfirmEmailCommand(AuthEndpointHelpers.CurrentUserId(currentUser), request.Code),
+            new ConfirmEmailCommand(currentUser.RequireUserId(), request.Code),
             cancellationToken);
+
         return Results.NoContent();
     }
 }

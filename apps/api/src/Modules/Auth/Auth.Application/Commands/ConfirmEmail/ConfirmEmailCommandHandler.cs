@@ -23,20 +23,35 @@ public sealed class ConfirmEmailCommandHandler
 
     public async Task HandleAsync(ConfirmEmailCommand command, CancellationToken cancellationToken = default)
     {
-        if (command.UserId is not { } userId) throw new UseCaseException(AuthErrors.Unauthenticated);
+        var account = await _accounts.FindByIdAsync(command.UserId, cancellationToken);
+        if (account is null)
+        {
+            throw new UseCaseException(AuthErrors.Unauthenticated);
+        }
 
-        var account = await _accounts.FindByIdAsync(userId, cancellationToken);
-        if (account is null) throw new UseCaseException(AuthErrors.Unauthenticated);
-        if (account.EmailConfirmed) return;
+        if (account.EmailConfirmed)
+        {
+            return;
+        }
 
         var code = command.Code?.Trim() ?? string.Empty;
-        var check = await _codes.VerifyEmailConfirmationCodeAsync(userId, code, cancellationToken);
-        if (check == CodeCheck.LockedOut) throw new UseCaseException(AuthErrors.LockedOut);
-        if (check != CodeCheck.Valid) throw new UseCaseException(AuthErrors.InvalidCode);
+        var check = await _codes.VerifyEmailConfirmationCodeAsync(command.UserId, code, cancellationToken);
+        if (check == CodeCheck.LockedOut)
+        {
+            throw new UseCaseException(AuthErrors.LockedOut);
+        }
 
-        var confirmed = await _security.MarkEmailConfirmedAsync(userId, cancellationToken);
-        if (!confirmed.Succeeded) throw new UseCaseException(AuthErrors.InvalidCode);
+        if (check != CodeCheck.Valid)
+        {
+            throw new UseCaseException(AuthErrors.InvalidCode);
+        }
 
-        await _security.ResetFailedAttemptsAsync(userId, cancellationToken);
+        var confirmed = await _security.MarkEmailConfirmedAsync(command.UserId, cancellationToken);
+        if (!confirmed.Succeeded)
+        {
+            throw new UseCaseException(AuthErrors.InvalidCode);
+        }
+
+        await _security.ResetFailedAttemptsAsync(command.UserId, cancellationToken);
     }
 }

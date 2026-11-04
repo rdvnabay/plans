@@ -9,9 +9,7 @@ public sealed class GetCurrentUserQueryHandler
 
     internal GetCurrentUserQueryHandler(IAccountStore accounts) => _accounts = accounts;
 
-    /// <summary>Null when the caller has no usable identity or the account no longer exists.</summary>
+    /// <summary>Null when the account no longer exists.</summary>
     public Task<CurrentUserDto?> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken = default) =>
-        query.UserId is { } userId
-            ? _accounts.GetProfileAsync(userId, cancellationToken)
-            : Task.FromResult<CurrentUserDto?>(null);
+        _accounts.GetProfileAsync(query.UserId, cancellationToken);
 }
