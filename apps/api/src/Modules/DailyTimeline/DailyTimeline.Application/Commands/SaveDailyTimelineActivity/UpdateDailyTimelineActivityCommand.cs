@@ -7,4 +7,4 @@ internal sealed record UpdateDailyTimelineActivityCommand(
     Guid UserId,
     DateOnly Date,
     Guid ActivityId,
-    SaveDailyTimelineActivityRequest Request) : ICommand;
+    DailyTimelineActivityData Activity) : ICommand;
