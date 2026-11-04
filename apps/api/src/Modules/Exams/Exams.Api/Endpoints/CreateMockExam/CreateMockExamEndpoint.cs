@@ -1,2 +1,25 @@
-using Microsoft.AspNetCore.Http; using Microsoft.AspNetCore.Mvc; using PersonalHub.BuildingBlocks.Web; using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
-namespace PersonalHub.Modules.Exams.Api.Endpoints.CreateMockExam; internal static class CreateMockExamEndpoint { internal static async Task<IResult> HandleAsync([FromBody] CreateMockExamRequest r,[FromServices] CreateMockExamCommandHandler h,[FromServices] ICurrentUser u,CancellationToken ct) { var x=await h.HandleAsync(r.ToCommand(u.Id),ct); return Results.CreatedAtRoute(ExamsEndpoints.MockExamsRoute,new{type=x.ExamType},new{data=x}); } }
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using PersonalHub.BuildingBlocks.Web;
+using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
+
+namespace PersonalHub.Modules.Exams.Api.Endpoints.CreateMockExam;
+
+internal static class CreateMockExamEndpoint
+{
+    internal static async Task<IResult> HandleAsync(
+        [FromBody] CreateMockExamRequest request,
+        [FromServices] CreateMockExamCommandHandler handler,
+        [FromServices] ICurrentUser currentUser,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            request.ToCommand(currentUser.Id),
+            cancellationToken);
+
+        return Results.CreatedAtRoute(
+            ExamsEndpoints.MockExamsRoute,
+            new { type = result.ExamType },
+            new { data = result });
+    }
+}
