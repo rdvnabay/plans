@@ -12,6 +12,7 @@ using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Api.Endpoints;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.Budget.Infrastructure;
+using Scalar.AspNetCore;
 using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Islam.Api;
@@ -131,6 +132,7 @@ await app.UseDevelopmentDatabaseAsync();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(options => options.WithTitle("PersonalHub API")).AllowAnonymous();
 }
 
 app.UseCors(FrontendCorsServiceCollectionExtensions.PolicyName);
