@@ -1,3 +1,5 @@
+using PersonalHub.Modules.DailyTimeline.Application.Contracts;
+
 namespace PersonalHub.Modules.DailyTimeline.Api.Contracts;
 
 /// <summary>HTTP request used to add or update a single daily activity.</summary>
@@ -17,4 +19,4 @@ public sealed record SaveDailyTimelineActivityRequest(
     int? TargetValue = null,
     string? Status = null,
     int? PagesRead = null,
-    string? Category = null);
+    string? Category = null) : IPlanContentRequest;
