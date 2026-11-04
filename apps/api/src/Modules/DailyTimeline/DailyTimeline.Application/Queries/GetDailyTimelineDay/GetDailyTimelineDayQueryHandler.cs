@@ -6,7 +6,7 @@ using PersonalHub.Modules.RecurringPlans.Contracts;
 namespace PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
 
 internal sealed class GetDailyTimelineDayQueryHandler(
-    IDailyTimelineRepository repository,
+    IDailyTimelineReadRepository repository,
     IRecurringPlanSchedule recurringPlans)
     : IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse>
 {
@@ -15,7 +15,7 @@ internal sealed class GetDailyTimelineDayQueryHandler(
         CancellationToken cancellationToken)
     {
         var userId = query.UserId.ToString();
-        var day = await repository.GetAsync(userId, query.Date, cancellationToken);
+        var day = await repository.GetForReadAsync(userId, query.Date, cancellationToken);
         var occurrences = await recurringPlans.ListActiveOnAsync(
             userId,
             query.Date,
