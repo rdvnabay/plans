@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
@@ -15,24 +16,24 @@ public sealed class StartNewReadingCycleCommandHandler
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task<Result<Guid>> HandleAsync(
+    public async Task<Guid> HandleAsync(
         StartNewReadingCycleCommand command,
         CancellationToken cancellationToken = default)
     {
         var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
-            return BooksErrors.BookNotFound;
+            throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
         if (!book.CanStartNewReadingCycle)
         {
-            return BooksErrors.CycleRequiresCompletedBook;
+            throw new UseCaseException(BooksErrors.CycleRequiresCompletedBook);
         }
 
         book.StartNewReadingCycle(_timeProvider.GetUtcNow().UtcDateTime);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(book.Id);
+        return book.Id;
     }
 }

@@ -1,5 +1,4 @@
 using PersonalHub.Modules.Auth.Application.Abstractions;
-using PersonalHub.Modules.Auth.Application.Contracts;
 
 namespace PersonalHub.Modules.Auth.Application.Commands.ForgotPassword;
 
@@ -18,17 +17,16 @@ public sealed class ForgotPasswordCommandHandler
         _emails = emails;
     }
 
-    public async Task<AuthResult> HandleAsync(ForgotPasswordCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(ForgotPasswordCommand command, CancellationToken cancellationToken = default)
     {
         var email = command.Email?.Trim();
-        if (string.IsNullOrEmpty(email)) return AuthResult.Ok();
+        if (string.IsNullOrEmpty(email)) return;
 
         var account = await _accounts.FindByEmailAsync(email, cancellationToken);
-        if (account?.Email is null) return AuthResult.Ok();
-        if (await _signIn.IsLockedOutAsync(account.Id, cancellationToken)) return AuthResult.Ok();
+        if (account?.Email is null) return;
+        if (await _signIn.IsLockedOutAsync(account.Id, cancellationToken)) return;
 
         var code = await _codes.CreatePasswordResetCodeAsync(account.Id, cancellationToken);
         if (code is not null) await _emails.SendPasswordResetAsync(account.Email, code, cancellationToken);
-        return AuthResult.Ok();
     }
 }

@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
@@ -29,12 +30,12 @@ public sealed class GoogleSignInCommandHandler
         _tokens = tokens;
     }
 
-    public async Task<AuthResult> HandleAsync(GoogleSignInCommand command, CancellationToken cancellationToken = default)
+    public async Task<TokenResponse> HandleAsync(GoogleSignInCommand command, CancellationToken cancellationToken = default)
     {
-        if (!command.GoogleEnabled) return AuthResult.Fail(AuthFailure.GoogleNotConfigured);
+        if (!command.GoogleEnabled) throw new UseCaseException(AuthErrors.GoogleNotConfigured);
 
         var identity = await _validator.ValidateAsync(command.IdToken, cancellationToken);
-        if (identity is null || !identity.EmailVerified) return AuthResult.Fail(AuthFailure.GoogleIdentityRejected);
+        if (identity is null || !identity.EmailVerified) throw new UseCaseException(AuthErrors.GoogleIdentityRejected);
 
         var userId = await _accounts.FindIdByLoginAsync(ExternalLoginProviders.Google, identity.Subject, cancellationToken);
         if (userId is null)
@@ -43,21 +44,21 @@ public sealed class GoogleSignInCommandHandler
             if (userId is null)
             {
                 var created = await _accounts.CreateExternalAsync(identity.Email, cancellationToken);
-                if (!created.Succeeded) return AuthResult.Fail(AuthFailure.GoogleAccountCreationFailed);
+                if (!created.Succeeded) throw new UseCaseException(AuthErrors.GoogleAccountCreationFailed);
                 userId = created.UserId;
             }
             else
             {
                 if (!await LinkUnverifiedAccountAsync(userId.Value, cancellationToken))
-                    return AuthResult.Fail(AuthFailure.GoogleLinkFailed);
+                    throw new UseCaseException(AuthErrors.GoogleLinkFailed);
             }
 
             var linked = await _accounts.AddLoginAsync(userId.Value, ExternalLoginProviders.Google, identity.Subject, cancellationToken);
-            if (!linked.Succeeded) return AuthResult.Fail(AuthFailure.GoogleLinkFailed);
+            if (!linked.Succeeded) throw new UseCaseException(AuthErrors.GoogleLinkFailed);
         }
 
         var tokens = await _tokens.IssueAsync(userId.Value, cancellationToken);
-        return tokens is null ? AuthResult.Fail(AuthFailure.Unauthenticated) : AuthResult.Ok(tokens);
+        return tokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 
     /// <summary>

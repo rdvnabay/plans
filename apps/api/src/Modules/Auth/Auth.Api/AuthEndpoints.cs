@@ -18,7 +18,8 @@ namespace PersonalHub.Modules.Auth.Api;
 
 /// <summary>
 /// Authentication endpoints: e-mail/password and Google sign-in issue a short-lived JWT access token plus a
-/// rotating refresh token. The use cases live in <c>Auth.Application</c>; this file only binds HTTP.
+/// rotating refresh token. The use cases live in <c>Auth.Application</c>; this file only binds HTTP, and failures
+/// reach the client through <c>GlobalExceptionHandler</c> as Problem Details.
 /// </summary>
 internal static class AuthEndpoints
 {
@@ -47,20 +48,20 @@ internal static class AuthEndpoints
         CredentialsRequest request,
         RegisterCommandHandler handler,
         CancellationToken cancellationToken) =>
-        AuthHttpResult.ToTokensResult(await handler.HandleAsync(new RegisterCommand(request.Email, request.Password), cancellationToken));
+        Results.Ok(await handler.HandleAsync(new RegisterCommand(request.Email, request.Password), cancellationToken));
 
     private static async Task<IResult> LoginAsync(
         CredentialsRequest request,
         LoginCommandHandler handler,
         CancellationToken cancellationToken) =>
-        AuthHttpResult.ToTokensResult(await handler.HandleAsync(new LoginCommand(request.Email, request.Password), cancellationToken));
+        Results.Ok(await handler.HandleAsync(new LoginCommand(request.Email, request.Password), cancellationToken));
 
     private static async Task<IResult> GoogleAsync(
         GoogleSignInRequest request,
         GoogleSignInCommandHandler handler,
         IOptions<AuthOptions> options,
         CancellationToken cancellationToken) =>
-        AuthHttpResult.ToTokensResult(await handler.HandleAsync(
+        Results.Ok(await handler.HandleAsync(
             new GoogleSignInCommand(request.IdToken, options.Value.Google.Enabled),
             cancellationToken));
 
@@ -68,19 +69,25 @@ internal static class AuthEndpoints
         RefreshRequest request,
         RefreshSessionCommandHandler handler,
         CancellationToken cancellationToken) =>
-        AuthHttpResult.ToTokensResult(await handler.HandleAsync(new RefreshSessionCommand(request.RefreshToken), cancellationToken));
+        Results.Ok(await handler.HandleAsync(new RefreshSessionCommand(request.RefreshToken), cancellationToken));
 
     private static async Task<IResult> LogoutAsync(
         RefreshRequest request,
         LogoutCommandHandler handler,
-        CancellationToken cancellationToken) =>
-        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(new LogoutCommand(request.RefreshToken), cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new LogoutCommand(request.RefreshToken), cancellationToken);
+        return Results.NoContent();
+    }
 
     private static async Task<IResult> LogoutAllAsync(
         ICurrentUser currentUser,
         LogoutAllCommandHandler handler,
-        CancellationToken cancellationToken) =>
-        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(new LogoutAllCommand(CurrentUserId(currentUser)), cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new LogoutAllCommand(CurrentUserId(currentUser)), cancellationToken);
+        return Results.NoContent();
+    }
 
     private static async Task<IResult> MeAsync(
         ICurrentUser currentUser,

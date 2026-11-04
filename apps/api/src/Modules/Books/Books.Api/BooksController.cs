@@ -8,7 +8,6 @@ using PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 using PersonalHub.Modules.Books.Application.Commands.RecordReadingSession;
 using PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
 using PersonalHub.Modules.Books.Application.Commands.UpdateBook;
-using PersonalHub.Modules.Books.Application.Contracts;
 using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
 
@@ -35,8 +34,8 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new GetBookByIdQuery(currentUser.Id, id), cancellationToken);
-        return result.ToActionResult(book => Ok(new { data = book }));
+        var book = await handler.HandleAsync(new GetBookByIdQuery(currentUser.Id, id), cancellationToken);
+        return Ok(new { data = book });
     }
 
     [HttpPost]
@@ -47,12 +46,10 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new CreateBookCommand(currentUser.Id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.Status), cancellationToken);
-        if (result.IsFailure)
-            return result.Error.ToProblem();
+        var bookId = await handler.HandleAsync(new CreateBookCommand(currentUser.Id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.Status), cancellationToken);
+        var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
-        return await LoadBookAsync(result.Value, getBookByIdHandler, currentUser, cancellationToken,
-            book => CreatedAtAction(nameof(GetById), new { id = book.Id }, new { data = book }));
+        return CreatedAtAction(nameof(GetById), new { id = book.Id }, new { data = book });
     }
 
     [HttpPost("{id:guid}/sessions")]
@@ -64,12 +61,10 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request.StartPage, request.EndPage, request.NewCurrentPage, request.Notes, request.SessionDate, request.PlanBlockId), cancellationToken);
-        if (result.IsFailure)
-            return result.Error.ToProblem();
+        var bookId = await handler.HandleAsync(new RecordReadingSessionCommand(currentUser.Id, id, request.StartPage, request.EndPage, request.NewCurrentPage, request.Notes, request.SessionDate, request.PlanBlockId), cancellationToken);
+        var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
-        return await LoadBookAsync(result.Value, getBookByIdHandler, currentUser, cancellationToken,
-            book => CreatedAtAction(nameof(GetById), new { id = book.Id }, new { data = book }));
+        return CreatedAtAction(nameof(GetById), new { id = book.Id }, new { data = book });
     }
 
     /// <summary>Kitabın bir günlük okuma kaydını siler; kalınan sayfa kalan kayıtlara göre geri çekilir.</summary>
@@ -81,8 +76,8 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new DeleteReadingSessionCommand(currentUser.Id, id, sessionId), cancellationToken);
-        return result.ToActionResult();
+        await handler.HandleAsync(new DeleteReadingSessionCommand(currentUser.Id, id, sessionId), cancellationToken);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/reading-cycles")]
@@ -93,13 +88,10 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(
-            new StartNewReadingCycleCommand(currentUser.Id, id), cancellationToken);
-        if (result.IsFailure)
-            return result.Error.ToProblem();
+        var bookId = await handler.HandleAsync(new StartNewReadingCycleCommand(currentUser.Id, id), cancellationToken);
+        var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
-        return await LoadBookAsync(result.Value, getBookByIdHandler, currentUser, cancellationToken,
-            book => CreatedAtAction(nameof(GetById), new { id = book.Id }, new { data = book }));
+        return CreatedAtAction(nameof(GetById), new { id = book.Id }, new { data = book });
     }
 
     [HttpPut("{id:guid}")]
@@ -111,12 +103,10 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new UpdateBookCommand(currentUser.Id, id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.CurrentPage, request.Status), cancellationToken);
-        if (result.IsFailure)
-            return result.Error.ToProblem();
+        var bookId = await handler.HandleAsync(new UpdateBookCommand(currentUser.Id, id, request.Title, request.Author, request.Isbn, request.Category, request.TotalPages, request.CurrentPage, request.Status), cancellationToken);
+        var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
-        return await LoadBookAsync(result.Value, getBookByIdHandler, currentUser, cancellationToken,
-            book => Ok(new { data = book }));
+        return Ok(new { data = book });
     }
 
     [HttpDelete("{id:guid}")]
@@ -126,8 +116,8 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new DeleteBookCommand(currentUser.Id, id), cancellationToken);
-        return result.ToActionResult();
+        await handler.HandleAsync(new DeleteBookCommand(currentUser.Id, id), cancellationToken);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/notes")]
@@ -138,19 +128,7 @@ public sealed class BooksController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new AddBookNoteCommand(currentUser.Id, id, request.Content, request.PageNumber), cancellationToken);
-        return result.ToActionResult(note => CreatedAtAction(nameof(GetById), new { id }, new { data = note }));
-    }
-
-    /// <summary>Yazma sonrası güncel kitabı okur; okuma da başarısız olabilir, bu yüzden tek yerde çözülür.</summary>
-    private async Task<IActionResult> LoadBookAsync(
-        Guid id,
-        GetBookByIdQueryHandler handler,
-        ICurrentUser currentUser,
-        CancellationToken cancellationToken,
-        Func<BookDetailDto, IActionResult> onSuccess)
-    {
-        var result = await handler.HandleAsync(new GetBookByIdQuery(currentUser.Id, id), cancellationToken);
-        return result.ToActionResult(onSuccess);
+        var note = await handler.HandleAsync(new AddBookNoteCommand(currentUser.Id, id, request.Content, request.PageNumber), cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id }, new { data = note });
     }
 }

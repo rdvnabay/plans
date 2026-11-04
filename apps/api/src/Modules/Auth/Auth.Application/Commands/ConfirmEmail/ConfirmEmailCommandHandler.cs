@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
@@ -20,23 +21,22 @@ public sealed class ConfirmEmailCommandHandler
         _codes = codes;
     }
 
-    public async Task<AuthResult> HandleAsync(ConfirmEmailCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(ConfirmEmailCommand command, CancellationToken cancellationToken = default)
     {
-        if (command.UserId is not { } userId) return AuthResult.Fail(AuthFailure.Unauthenticated);
+        if (command.UserId is not { } userId) throw new UseCaseException(AuthErrors.Unauthenticated);
 
         var account = await _accounts.FindByIdAsync(userId, cancellationToken);
-        if (account is null) return AuthResult.Fail(AuthFailure.Unauthenticated);
-        if (account.EmailConfirmed) return AuthResult.Ok();
+        if (account is null) throw new UseCaseException(AuthErrors.Unauthenticated);
+        if (account.EmailConfirmed) return;
 
         var code = command.Code?.Trim() ?? string.Empty;
         var check = await _codes.VerifyEmailConfirmationCodeAsync(userId, code, cancellationToken);
-        if (check == CodeCheck.LockedOut) return AuthResult.Fail(AuthFailure.LockedOut);
-        if (check != CodeCheck.Valid) return AuthResult.Fail(AuthFailure.InvalidCode);
+        if (check == CodeCheck.LockedOut) throw new UseCaseException(AuthErrors.LockedOut);
+        if (check != CodeCheck.Valid) throw new UseCaseException(AuthErrors.InvalidCode);
 
         var confirmed = await _security.MarkEmailConfirmedAsync(userId, cancellationToken);
-        if (!confirmed.Succeeded) return AuthResult.Fail(AuthFailure.InvalidCode);
+        if (!confirmed.Succeeded) throw new UseCaseException(AuthErrors.InvalidCode);
 
         await _security.ResetFailedAttemptsAsync(userId, cancellationToken);
-        return AuthResult.Ok();
     }
 }

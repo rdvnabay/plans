@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
@@ -25,23 +26,23 @@ public sealed class ResetPasswordCommandHandler
         _tokens = tokens;
     }
 
-    public async Task<AuthResult> HandleAsync(ResetPasswordCommand command, CancellationToken cancellationToken = default)
+    public async Task<TokenResponse> HandleAsync(ResetPasswordCommand command, CancellationToken cancellationToken = default)
     {
         var email = command.Email?.Trim();
         var code = command.Code?.Trim();
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(code) || string.IsNullOrEmpty(command.NewPassword))
-            return AuthResult.Validation([new AuthFieldError("code", "E-posta, kod ve yeni şifre gerekli.")]);
+            throw AuthFieldErrors.Single("code", "E-posta, kod ve yeni şifre gerekli.");
 
         var account = await _accounts.FindByEmailAsync(email, cancellationToken);
-        if (account is null) return AuthResult.Fail(AuthFailure.InvalidCode);
+        if (account is null) throw new UseCaseException(AuthErrors.InvalidCode);
 
         var check = await _codes.VerifyPasswordResetCodeAsync(account.Id, code, cancellationToken);
-        if (check == CodeCheck.LockedOut) return AuthResult.Fail(AuthFailure.LockedOut);
-        if (check != CodeCheck.Valid) return AuthResult.Fail(AuthFailure.InvalidCode);
+        if (check == CodeCheck.LockedOut) throw new UseCaseException(AuthErrors.LockedOut);
+        if (check != CodeCheck.Valid) throw new UseCaseException(AuthErrors.InvalidCode);
 
         // Rotates the security stamp, so this code and any other outstanding code stop working.
         var reset = await _security.ResetPasswordAsync(account.Id, code, command.NewPassword, cancellationToken);
-        if (!reset.Succeeded) return WriteFailure(reset);
+        if (!reset.Succeeded) throw WriteFailure(reset);
 
         // The code arrived at this address, which proves ownership.
         if (!account.EmailConfirmed)
@@ -51,10 +52,10 @@ public sealed class ResetPasswordCommandHandler
         await _refreshTokens.RevokeAllAsync(account.Id, "password-reset", cancellationToken);
 
         var tokens = await _tokens.IssueAsync(account.Id, cancellationToken);
-        return tokens is null ? AuthResult.Fail(AuthFailure.Unauthenticated) : AuthResult.Ok(tokens);
+        return tokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 
     /// <summary>Validation messages when the password is rejected; a vanished account is not a request error.</summary>
-    private static AuthResult WriteFailure(AccountWriteResult result) =>
-        result.Errors is { Count: > 0 } errors ? AuthResult.Validation(errors) : AuthResult.Fail(AuthFailure.InvalidCode);
+    private static Exception WriteFailure(AccountWriteResult result) =>
+        result.Errors is { Count: > 0 } errors ? AuthFieldErrors.From(errors) : new UseCaseException(AuthErrors.InvalidCode);
 }

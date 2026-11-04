@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
@@ -16,7 +17,7 @@ public sealed class LoginCommandHandler
         _tokens = tokens;
     }
 
-    public async Task<AuthResult> HandleAsync(LoginCommand command, CancellationToken cancellationToken = default)
+    public async Task<TokenResponse> HandleAsync(LoginCommand command, CancellationToken cancellationToken = default)
     {
         var email = command.Email?.Trim();
         var password = command.Password ?? string.Empty;
@@ -24,19 +25,19 @@ public sealed class LoginCommandHandler
 
         // A missing account still runs the password check so it spends the same time as a wrong password.
         var check = await _signIn.CheckPasswordAsync(account?.Id, password, cancellationToken);
-        if (account is null) return AuthResult.Fail(AuthFailure.InvalidCredentials);
+        if (account is null) throw new UseCaseException(AuthErrors.InvalidCredentials);
 
         return check switch
         {
-            PasswordCheck.LockedOut => AuthResult.Fail(AuthFailure.LockedOut),
-            PasswordCheck.Invalid => AuthResult.Fail(AuthFailure.InvalidCredentials),
+            PasswordCheck.LockedOut => throw new UseCaseException(AuthErrors.LockedOut),
+            PasswordCheck.Invalid => throw new UseCaseException(AuthErrors.InvalidCredentials),
             _ => await IssueAsync(account.Id, cancellationToken),
         };
     }
 
-    private async Task<AuthResult> IssueAsync(Guid userId, CancellationToken cancellationToken)
+    private async Task<TokenResponse> IssueAsync(Guid userId, CancellationToken cancellationToken)
     {
         var tokens = await _tokens.IssueAsync(userId, cancellationToken);
-        return tokens is null ? AuthResult.Fail(AuthFailure.Unauthenticated) : AuthResult.Ok(tokens);
+        return tokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 }

@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.DeleteBook;
@@ -14,18 +15,18 @@ public sealed class DeleteBookCommandHandler
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
     }
-    public async Task<Result> HandleAsync(DeleteBookCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(DeleteBookCommand command, CancellationToken cancellationToken = default)
     {
         var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
-            return BooksErrors.BookNotFound;
+            throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
         var notes = await _bookRepository.GetNotesByBookIdAsync(book.Id, cancellationToken);
         _bookRepository.RemoveNotes(notes);
         _bookRepository.Remove(book);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success();
+        return;
     }
 }

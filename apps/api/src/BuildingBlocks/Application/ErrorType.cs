@@ -1,6 +1,6 @@
 namespace PersonalHub.BuildingBlocks.Application;
 
-/// <summary>Hatanın HTTP durum kodunu ve eski istemciler için Türkçe metnini belirleyen tür.</summary>
+/// <summary>Hatanın HTTP durum kodunu belirleyen tür.</summary>
 public enum ErrorType
 {
     Failure = 0,
@@ -14,5 +14,8 @@ public enum ErrorType
     NotFound,
     Conflict,
     Unauthorized,
-    Forbidden
+    Forbidden,
+
+    /// <summary>429; çok fazla deneme veya istek sınırı.</summary>
+    TooManyRequests
 }
