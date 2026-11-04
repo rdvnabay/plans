@@ -5,7 +5,6 @@ using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineAc
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Application.Internal;
 using PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
-using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Application;
@@ -14,21 +13,27 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddDailyTimelineApplication(this IServiceCollection services)
     {
-        services.AddScoped(provider => new GetDailyTimelineDayQueryHandler(
-            provider.GetRequiredService<IDailyTimelineRepository>(),
-            provider.GetRequiredService<IRecurringPlanSchedule>()));
+        services.AddScoped<DailyTimelineActivityOperations>();
 
-        services.AddScoped(provider => new SaveDailyTimelineDayCommandHandler(
-            provider.GetRequiredService<IDailyTimelineRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<IRecurringPlanSchedule>(),
-            provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<
+            ICommandHandler<AddDailyTimelineActivityCommand, Guid>,
+            AddDailyTimelineActivityCommandHandler>();
 
-        services.AddScoped(provider => new DailyTimelineActivityCommandHandler(
-            provider.GetRequiredService<IDailyTimelineRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<IRecurringPlanSchedule>(),
-            provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<
+            ICommandHandler<UpdateDailyTimelineActivityCommand>,
+            UpdateDailyTimelineActivityCommandHandler>();
+
+        services.AddScoped<
+            ICommandHandler<DeleteDailyTimelineActivityCommand>,
+            DeleteDailyTimelineActivityCommandHandler>();
+
+        services.AddScoped<
+            ICommandHandler<SaveDailyTimelineDayCommand>,
+            SaveDailyTimelineDayCommandHandler>();
+
+        services.AddScoped<
+            IQueryHandler<GetDailyTimelineDayQuery, GetDailyTimelineDayResponse>,
+            GetDailyTimelineDayQueryHandler>();
 
         services.AddScoped<IDailyTimelineRecurringPlanApi, DailyTimelineRecurringPlanApi>();
 
