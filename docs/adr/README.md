@@ -14,7 +14,8 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi; kısmen değiştirildi: 0009 | 2026-10-21 |
 | [0009](0009-module-project-boundaries.md) | Modül başına katman projeleri ve Contracts sınırı | Kabul edildi | 2026-10-23 |
 | [0010](0010-auth-module-extraction.md) | Auth modülünün katman projelerine taşınması ve Identity platform sınırı | Kabul edildi; kısmen değiştirildi: 0011 | 2026-10-28 |
-| [0011](0011-use-case-contract-and-validation.md) | Use case sözleşmesi, doğrulama hattı ve okuma projeksiyonu | Önerildi | 2026-10-30 |
+| [0011](0011-use-case-contract-and-validation.md) | Use case sözleşmesi, doğrulama hattı ve okuma projeksiyonu | Önerildi; hata kanalı kısmen değiştirildi: 0012 | 2026-10-30 |
+| [0012](0012-use-case-error-channel-and-messages.md) | Use case hata kanalı ve kullanıcı metni kataloğu | Kabul edildi | 2026-11-03 |
 
 ## Şablon
 

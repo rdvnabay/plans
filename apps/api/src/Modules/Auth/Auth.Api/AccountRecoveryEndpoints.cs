@@ -34,14 +34,17 @@ internal static class AccountRecoveryEndpoints
     private static async Task<IResult> ForgotPasswordAsync(
         EmailRequest request,
         ForgotPasswordCommandHandler handler,
-        CancellationToken cancellationToken) =>
-        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(new ForgotPasswordCommand(request.Email), cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new ForgotPasswordCommand(request.Email), cancellationToken);
+        return Results.NoContent();
+    }
 
     private static async Task<IResult> ResetPasswordAsync(
         ResetPasswordRequest request,
         ResetPasswordCommandHandler handler,
         CancellationToken cancellationToken) =>
-        AuthHttpResult.ToTokensResult(await handler.HandleAsync(
+        Results.Ok(await handler.HandleAsync(
             new ResetPasswordCommand(request.Email, request.Code, request.NewPassword),
             cancellationToken));
 
@@ -49,16 +52,18 @@ internal static class AccountRecoveryEndpoints
         ConfirmEmailRequest request,
         ICurrentUser currentUser,
         ConfirmEmailCommandHandler handler,
-        CancellationToken cancellationToken) =>
-        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(
-            new ConfirmEmailCommand(AuthEndpoints.CurrentUserId(currentUser), request.Code),
-            cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new ConfirmEmailCommand(AuthEndpoints.CurrentUserId(currentUser), request.Code), cancellationToken);
+        return Results.NoContent();
+    }
 
     private static async Task<IResult> ResendConfirmationAsync(
         ICurrentUser currentUser,
         ResendConfirmationCommandHandler handler,
-        CancellationToken cancellationToken) =>
-        AuthHttpResult.ToCompletedResult(await handler.HandleAsync(
-            new ResendConfirmationCommand(AuthEndpoints.CurrentUserId(currentUser)),
-            cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new ResendConfirmationCommand(AuthEndpoints.CurrentUserId(currentUser)), cancellationToken);
+        return Results.NoContent();
+    }
 }

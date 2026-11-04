@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
@@ -18,19 +19,19 @@ public sealed class RegisterCommandHandler
         _tokens = tokens;
     }
 
-    public async Task<AuthResult> HandleAsync(RegisterCommand command, CancellationToken cancellationToken = default)
+    public async Task<TokenResponse> HandleAsync(RegisterCommand command, CancellationToken cancellationToken = default)
     {
         var email = command.Email?.Trim();
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(command.Password))
-            return AuthResult.Validation([new AuthFieldError("email", "E-posta ve şifre gerekli.")]);
+            throw AuthFieldErrors.Single("email", "E-posta ve şifre gerekli.");
 
         var created = await _accounts.CreateWithPasswordAsync(email, command.Password, cancellationToken);
-        if (!created.Succeeded) return AuthResult.Validation(created.Errors ?? []);
+        if (!created.Succeeded) throw AuthFieldErrors.From(created.Errors);
 
         var code = await _codes.CreateEmailConfirmationCodeAsync(created.UserId, cancellationToken);
         if (code is not null) await _emails.SendConfirmationAsync(email, code, cancellationToken);
 
         var tokens = await _tokens.IssueAsync(created.UserId, cancellationToken);
-        return tokens is null ? AuthResult.Fail(AuthFailure.Unauthenticated) : AuthResult.Ok(tokens);
+        return tokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 }

@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
@@ -14,13 +15,13 @@ public sealed class RefreshSessionCommandHandler
         _tokens = tokens;
     }
 
-    public async Task<AuthResult> HandleAsync(RefreshSessionCommand command, CancellationToken cancellationToken = default)
+    public async Task<TokenResponse> HandleAsync(RefreshSessionCommand command, CancellationToken cancellationToken = default)
     {
         var rotation = await _refreshTokens.RotateAsync(command.RefreshToken, cancellationToken);
         if (rotation.Status != RefreshRotationStatus.Rotated || rotation.Token is null)
-            return AuthResult.Fail(AuthFailure.SessionExpired);
+            throw new UseCaseException(AuthErrors.SessionExpired);
 
         var access = await _tokens.IssueAccessAsync(rotation.UserId, rotation.Token, cancellationToken);
-        return access is null ? AuthResult.Fail(AuthFailure.SessionExpired) : AuthResult.Ok(access);
+        return access ?? throw new UseCaseException(AuthErrors.SessionExpired);
     }
 }

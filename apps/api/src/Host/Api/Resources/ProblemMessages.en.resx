@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ValidationTitle" xml:space="preserve">
+    <value>Request validation failed.</value>
+  </data>
+  <data name="ValidationDetail" xml:space="preserve">
+    <value>Check the submitted fields.</value>
+  </data>
+  <data name="RuleTitle" xml:space="preserve">
+    <value>The operation is not allowed.</value>
+  </data>
+  <data name="RuleDetail" xml:space="preserve">
+    <value>The record's current state does not allow this operation.</value>
+  </data>
+  <data name="UnauthorizedTitle" xml:space="preserve">
+    <value>Authentication required.</value>
+  </data>
+  <data name="UnauthorizedDetail" xml:space="preserve">
+    <value>Sign in and try again.</value>
+  </data>
+  <data name="ForbiddenTitle" xml:space="preserve">
+    <value>You do not have permission for this action.</value>
+  </data>
+  <data name="ForbiddenDetail" xml:space="preserve">
+    <value>You do not have access to this resource.</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Record not found.</value>
+  </data>
+  <data name="NotFoundDetail" xml:space="preserve">
+    <value>The requested resource was not found.</value>
+  </data>
+  <data name="ConflictTitle" xml:space="preserve">
+    <value>The record changed elsewhere.</value>
+  </data>
+  <data name="ConflictDetail" xml:space="preserve">
+    <value>Reload the latest version and try again.</value>
+  </data>
+  <data name="TooManyRequestsTitle" xml:space="preserve">
+    <value>Too many attempts</value>
+  </data>
+  <data name="TooManyRequestsDetail" xml:space="preserve">
+    <value>Too many failed attempts. Try again in a few minutes.</value>
+  </data>
+  <data name="UnexpectedTitle" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
+  <data name="UnexpectedDetail" xml:space="preserve">
+    <value>The operation cannot be completed right now.</value>
+  </data>
+  <data name="BadRequestTitle" xml:space="preserve">
+    <value>Invalid request.</value>
+  </data>
+  <data name="BadRequestDetail" xml:space="preserve">
+    <value>Check the submitted values.</value>
+  </data>
+  <data name="PayloadTooLargeTitle" xml:space="preserve">
+    <value>Request is too large.</value>
+  </data>
+  <data name="PayloadTooLargeDetail" xml:space="preserve">
+    <value>The submitted data exceeds the allowed limit.</value>
+  </data>
+  <data name="UnsupportedMediaTypeTitle" xml:space="preserve">
+    <value>Unsupported content type.</value>
+  </data>
+  <data name="UnsupportedMediaTypeDetail" xml:space="preserve">
+    <value>Check the content type.</value>
+  </data>
+  <data name="AlreadyExistsTitle" xml:space="preserve">
+    <value>Record already exists.</value>
+  </data>
+  <data name="AlreadyExistsDetail" xml:space="preserve">
+    <value>The same record was added before.</value>
+  </data>
+  <data name="UnreadableDetail" xml:space="preserve">
+    <value>The submitted data could not be read. Check its format.</value>
+  </data>
+  <data name="BindingMissingRequired" xml:space="preserve">
+    <value>This value must be submitted.</value>
+  </data>
+  <data name="BindingMissingKeyOrValue" xml:space="preserve">
+    <value>The key and the value must be submitted together.</value>
+  </data>
+  <data name="BindingMissingBody" xml:space="preserve">
+    <value>The request body cannot be empty.</value>
+  </data>
+  <data name="BindingValueMustNotBeNull" xml:space="preserve">
+    <value>This field cannot be empty.</value>
+  </data>
+  <data name="BindingInvalidValue" xml:space="preserve">
+    <value>The submitted value is invalid.</value>
+  </data>
+  <data name="BindingValueMustBeNumber" xml:space="preserve">
+    <value>The value must be a number.</value>
+  </data>
+  <data name="BindingTooManyErrors" xml:space="preserve">
+    <value>Too many invalid fields were submitted.</value>
+  </data>
+  <data name="Auth.Credentials.Invalid.Title" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Auth.Credentials.Invalid.Detail" xml:space="preserve">
+    <value>The e-mail or password is incorrect.</value>
+  </data>
+  <data name="Auth.Session.Expired.Title" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Auth.Session.Expired.Detail" xml:space="preserve">
+    <value>Your session has expired. Please sign in again.</value>
+  </data>
+  <data name="Auth.Code.Invalid.Title" xml:space="preserve">
+    <value>Code could not be verified</value>
+  </data>
+  <data name="Auth.Code.Invalid.Detail" xml:space="preserve">
+    <value>The code is invalid or expired. You can request a new one.</value>
+  </data>
+  <data name="Auth.Google.NotConfigured.Title" xml:space="preserve">
+    <value>Google sign-in is disabled.</value>
+  </data>
+  <data name="Auth.Google.NotConfigured.Detail" xml:space="preserve">
+    <value>Google sign-in is not enabled in this deployment.</value>
+  </data>
+  <data name="Auth.Google.IdentityRejected.Title" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Auth.Google.IdentityRejected.Detail" xml:space="preserve">
+    <value>The Google account could not be verified. Try again.</value>
+  </data>
+  <data name="Auth.Google.AccountCreationFailed.Title" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Auth.Google.AccountCreationFailed.Detail" xml:space="preserve">
+    <value>The account could not be created with Google.</value>
+  </data>
+  <data name="Auth.Google.LinkFailed.Title" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Auth.Google.LinkFailed.Detail" xml:space="preserve">
+    <value>The Google account could not be linked.</value>
+  </data>
+</root>

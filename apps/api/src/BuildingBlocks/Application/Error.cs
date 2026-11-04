@@ -18,7 +18,7 @@ namespace PersonalHub.BuildingBlocks.Application;
 /// Parametreli hatalar <see cref="WithParams"/> ile kullanılır.
 /// </para>
 /// </summary>
-[SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "Result companion type; the name is the shared vocabulary for expected failures in the error contract.")]
+[SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "The name is the shared vocabulary for expected failures in the error contract.")]
 public record Error(string Code, string Description, ErrorType Type)
 {
     /// <summary>İstemci çevirisinde <c>{{anahtar}}</c> olarak kullanılır. Anahtarlar camelCase olmalıdır.</summary>

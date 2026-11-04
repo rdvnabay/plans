@@ -43,7 +43,7 @@ builder.Services.AddControllers(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase));
     })
-    .AddTurkishRequestBindingMessages()
+    .AddLocalizedRequestBindingMessages()
     .AddBudgetModule(builder.Configuration)
     .AddRecurringPlansModule()
     .AddDailyTimelineModule()
@@ -57,6 +57,7 @@ builder.Services.AddControllers(options =>
     .AddStudySessionsModule()
     .AddTechModule()
     .AddUsersModuleApi();
+builder.Services.AddPersonalHubRequestLocalization();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -64,8 +65,9 @@ builder.Services.AddProblemDetails(options =>
         if (context.ProblemDetails.Status == StatusCodes.Status400BadRequest &&
             context.ProblemDetails.Title is null or "Bad Request")
         {
-            context.ProblemDetails.Title = "İstek geçersiz.";
-            context.ProblemDetails.Detail ??= "Gönderilen veri okunamadı. Biçimini kontrol edin.";
+            var (title, detail) = ProblemMessages.ForStatus(StatusCodes.Status400BadRequest);
+            context.ProblemDetails.Title = title;
+            context.ProblemDetails.Detail ??= detail;
         }
 
         context.ProblemDetails.Extensions["traceId"] = RequestTraceId.Get(context.HttpContext);
@@ -101,6 +103,8 @@ var app = builder.Build();
 
 // Must run first so every later middleware sees the client IP and original scheme.
 app.UseForwardedHeaders();
+// Culture is resolved before anything that can write a user-facing message (exception handler, validation).
+app.UseRequestLocalization();
 app.UseMiddleware<RequestTelemetryMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Contracts;
@@ -15,24 +16,24 @@ public sealed class AddBookNoteCommandHandler
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
     }
-    public async Task<Result<BookNoteDto>> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
+    public async Task<BookNoteDto> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
     {
         var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
-            return BooksErrors.BookNotFound;
+            throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
         if (string.IsNullOrWhiteSpace(command.Content))
         {
-            return BooksErrors.NoteContentRequired;
+            throw new UseCaseException(BooksErrors.NoteContentRequired);
         }
 
         if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
         {
-            return BooksErrors.NotePageOutOfRange.WithParams(
+            throw new UseCaseException(BooksErrors.NotePageOutOfRange.WithParams(
                 ("page", command.PageNumber.Value),
-                ("totalPages", book.TotalPages));
+                ("totalPages", book.TotalPages)));
         }
 
         var note = new BookNote
@@ -43,6 +44,6 @@ public sealed class AddBookNoteCommandHandler
         };
         _bookRepository.AddNote(note);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success(new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt));
+        return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
     }
 }

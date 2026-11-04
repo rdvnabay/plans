@@ -1,5 +1,5 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
-using PersonalHub.Modules.Auth.Application.Contracts;
 
 namespace PersonalHub.Modules.Auth.Application.Commands.LogoutAll;
 
@@ -16,13 +16,13 @@ public sealed class LogoutAllCommandHandler
         _refreshTokens = refreshTokens;
     }
 
-    public async Task<AuthResult> HandleAsync(LogoutAllCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(LogoutAllCommand command, CancellationToken cancellationToken = default)
     {
-        if (command.UserId is not { } userId) return AuthResult.Fail(AuthFailure.Unauthenticated);
-        if (await _accounts.FindByIdAsync(userId, cancellationToken) is null) return AuthResult.Fail(AuthFailure.Unauthenticated);
+        if (command.UserId is not { } userId) throw new UseCaseException(AuthErrors.Unauthenticated);
+        if (await _accounts.FindByIdAsync(userId, cancellationToken) is null) throw new UseCaseException(AuthErrors.Unauthenticated);
 
         await _refreshTokens.RevokeAllAsync(userId, "logout-all", cancellationToken);
         var rotated = await _security.RotateSecurityStampAsync(userId, cancellationToken);
-        return rotated.Succeeded ? AuthResult.Ok() : AuthResult.Fail(AuthFailure.Unauthenticated);
+        if (!rotated.Succeeded) throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 }

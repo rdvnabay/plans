@@ -37,7 +37,8 @@ apps/mobile/
   src/
     features/<alan>/      ekran, özel bileşenler ve hook'lar, api.ts (Query anahtarları ve mutasyonlar)
     components/ui/        ortak UI primitive'leri (ScreenHeader, Card, Button, Chip, Sheet, QueryState …)
-    api/                  HTTP istemcisi: client.ts, fetchApi.ts, config.ts, errors.ts, errorMessages.ts (kod → metin)
+    api/                  HTTP istemcisi: client.ts, fetchApi.ts, config.ts, errors.ts, errorMessages.ts (kod → metin, dil anahtarlı)
+    i18n/                 AppLocale, etkin dil ve `Accept-Language` eşlemesi
     auth/                 oturum, token saklama, yenileme
     state/                küçük global durumlar (tema ve tercihler, withTheme)
     hooks/                özellikten bağımsız hook'lar
@@ -55,7 +56,7 @@ apps/mobile/
 | MOB-05 | Y | Stiller `themedStyles(() => ({ … }))` ile yazılır; `StyleSheet.create` ve ham hex/px yok, yalnız `@personalhub/ui-tokens/native` token'ları. Renkler modül seviyesinde sabitlenmez (tema değişince güncellenmez). Yeni renk token'ı tüm temalara (`nativeThemes`) eklenir. Satır içi stil yalnız dinamik değer için. |
 | MOB-06 | Y | Platformdan bağımsız iş mantığı (ayrıştırıcı, skor, tarih ve kapasite hesabı) `packages/shared`'dadır; ekranda hesap yapılmaz. |
 | MOB-07 | Y | Bileşen yaklaşık 200 satırı geçmez; dosya başına tek ana bileşen. |
-| MOB-08 | Y | Kullanıcıya eyleme dönük Türkçe hata mesajı, teknik ayrıntı Sentry'ye; boş `catch {}` yalnız gerekçe yorumuyla. |
+| MOB-08 | Y | Kullanıcıya eyleme dönük Türkçe hata mesajı, teknik ayrıntı Sentry'ye; boş `catch {}` yalnız gerekçe yorumuyla. API hatasının metni `code` + `params` ile `src/api/errorMessages.ts` kataloğundan üretilir; sunucu `detail`/`title` yalnız yedektir ve katalog dil anahtarlıdır (`src/i18n/locale.ts`, API-20). |
 | MOB-09 | K | Token yalnız SecureStore'da; log, analitik ve Sentry'ye kişisel içerik (plan ve kayıt metni, not, e-posta) gönderilmez ([security.md](security.md)). |
 | MOB-10 | O | 50+ öğeli liste FlashList, pahalı hesap `useMemo`, görsel `expo-image` ile (paket gerektiğinde eklenir). |
 | MOB-11 | Y | Bağımlılık `apps/mobile` içinde `npx expo install <paket>` ile eklenir; gerekçe PR'da. Expo SDK yükseltmesi ayrı PR'dır (`npx expo install --fix`, `npx expo-doctor` temiz). |

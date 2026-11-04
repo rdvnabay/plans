@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
@@ -22,18 +23,18 @@ public sealed class DeleteReadingSessionCommandHandler
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task<Result> HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
         var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
-            return BooksErrors.BookNotFound;
+            throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
         var session = await _activityRepository.GetReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
         if (session is null)
         {
-            return BooksErrors.ReadingSessionNotFound;
+            throw new UseCaseException(BooksErrors.ReadingSessionNotFound);
         }
 
         await _activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
@@ -45,6 +46,6 @@ public sealed class DeleteReadingSessionCommandHandler
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success();
+        return;
     }
 }

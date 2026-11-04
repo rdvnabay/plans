@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ValidationTitle" xml:space="preserve">
+    <value>İstek doğrulaması başarısız oldu.</value>
+  </data>
+  <data name="ValidationDetail" xml:space="preserve">
+    <value>Gönderilen alanları kontrol edin.</value>
+  </data>
+  <data name="RuleTitle" xml:space="preserve">
+    <value>İşleme izin verilmiyor.</value>
+  </data>
+  <data name="RuleDetail" xml:space="preserve">
+    <value>Kaydın mevcut durumu bu işleme izin vermiyor.</value>
+  </data>
+  <data name="UnauthorizedTitle" xml:space="preserve">
+    <value>Kimlik doğrulaması gerekli.</value>
+  </data>
+  <data name="UnauthorizedDetail" xml:space="preserve">
+    <value>Oturum açıp tekrar deneyin.</value>
+  </data>
+  <data name="ForbiddenTitle" xml:space="preserve">
+    <value>Bu işlem için yetkiniz yok.</value>
+  </data>
+  <data name="ForbiddenDetail" xml:space="preserve">
+    <value>Bu kaynağa erişim izniniz bulunmuyor.</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Kayıt bulunamadı.</value>
+  </data>
+  <data name="NotFoundDetail" xml:space="preserve">
+    <value>İstenen kaynak bulunamadı.</value>
+  </data>
+  <data name="ConflictTitle" xml:space="preserve">
+    <value>Kayıt başka bir yerde değişti.</value>
+  </data>
+  <data name="ConflictDetail" xml:space="preserve">
+    <value>Güncel hali alıp tekrar deneyin.</value>
+  </data>
+  <data name="TooManyRequestsTitle" xml:space="preserve">
+    <value>Çok fazla deneme</value>
+  </data>
+  <data name="TooManyRequestsDetail" xml:space="preserve">
+    <value>Çok fazla hatalı deneme yapıldı. Birkaç dakika sonra tekrar dene.</value>
+  </data>
+  <data name="UnexpectedTitle" xml:space="preserve">
+    <value>Beklenmeyen bir hata oluştu.</value>
+  </data>
+  <data name="UnexpectedDetail" xml:space="preserve">
+    <value>İşlem şu anda tamamlanamıyor.</value>
+  </data>
+  <data name="BadRequestTitle" xml:space="preserve">
+    <value>İstek geçersiz.</value>
+  </data>
+  <data name="BadRequestDetail" xml:space="preserve">
+    <value>Gönderilen değerleri kontrol edin.</value>
+  </data>
+  <data name="PayloadTooLargeTitle" xml:space="preserve">
+    <value>İstek boyutu çok büyük.</value>
+  </data>
+  <data name="PayloadTooLargeDetail" xml:space="preserve">
+    <value>Gönderilen veri izin verilen sınırı aşıyor.</value>
+  </data>
+  <data name="UnsupportedMediaTypeTitle" xml:space="preserve">
+    <value>Desteklenmeyen içerik türü.</value>
+  </data>
+  <data name="UnsupportedMediaTypeDetail" xml:space="preserve">
+    <value>İçerik türünü kontrol edin.</value>
+  </data>
+  <data name="AlreadyExistsTitle" xml:space="preserve">
+    <value>Kayıt zaten var.</value>
+  </data>
+  <data name="AlreadyExistsDetail" xml:space="preserve">
+    <value>Aynı kayıt daha önce eklenmiş.</value>
+  </data>
+  <data name="UnreadableDetail" xml:space="preserve">
+    <value>Gönderilen veri okunamadı. Biçimini kontrol edin.</value>
+  </data>
+  <data name="BindingMissingRequired" xml:space="preserve">
+    <value>Bu değer gönderilmeli.</value>
+  </data>
+  <data name="BindingMissingKeyOrValue" xml:space="preserve">
+    <value>Anahtar ve değer birlikte gönderilmeli.</value>
+  </data>
+  <data name="BindingMissingBody" xml:space="preserve">
+    <value>İstek gövdesi boş olamaz.</value>
+  </data>
+  <data name="BindingValueMustNotBeNull" xml:space="preserve">
+    <value>Bu alan boş bırakılamaz.</value>
+  </data>
+  <data name="BindingInvalidValue" xml:space="preserve">
+    <value>Gönderilen değer geçersiz.</value>
+  </data>
+  <data name="BindingValueMustBeNumber" xml:space="preserve">
+    <value>Değer bir sayı olmalı.</value>
+  </data>
+  <data name="BindingTooManyErrors" xml:space="preserve">
+    <value>Çok fazla hatalı alan gönderildi.</value>
+  </data>
+  <data name="Auth.Credentials.Invalid.Title" xml:space="preserve">
+    <value>Giriş başarısız</value>
+  </data>
+  <data name="Auth.Credentials.Invalid.Detail" xml:space="preserve">
+    <value>E-posta veya şifre hatalı.</value>
+  </data>
+  <data name="Auth.Session.Expired.Title" xml:space="preserve">
+    <value>Giriş başarısız</value>
+  </data>
+  <data name="Auth.Session.Expired.Detail" xml:space="preserve">
+    <value>Oturumun süresi doldu. Lütfen yeniden giriş yap.</value>
+  </data>
+  <data name="Auth.Code.Invalid.Title" xml:space="preserve">
+    <value>Kod doğrulanamadı</value>
+  </data>
+  <data name="Auth.Code.Invalid.Detail" xml:space="preserve">
+    <value>Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin.</value>
+  </data>
+  <data name="Auth.Google.NotConfigured.Title" xml:space="preserve">
+    <value>Google ile giriş kapalı.</value>
+  </data>
+  <data name="Auth.Google.NotConfigured.Detail" xml:space="preserve">
+    <value>Google ile giriş bu kurulumda etkin değil.</value>
+  </data>
+  <data name="Auth.Google.IdentityRejected.Title" xml:space="preserve">
+    <value>Giriş başarısız</value>
+  </data>
+  <data name="Auth.Google.IdentityRejected.Detail" xml:space="preserve">
+    <value>Google hesabı doğrulanamadı. Tekrar dene.</value>
+  </data>
+  <data name="Auth.Google.AccountCreationFailed.Title" xml:space="preserve">
+    <value>Giriş başarısız</value>
+  </data>
+  <data name="Auth.Google.AccountCreationFailed.Detail" xml:space="preserve">
+    <value>Google hesabıyla hesap oluşturulamadı.</value>
+  </data>
+  <data name="Auth.Google.LinkFailed.Title" xml:space="preserve">
+    <value>Giriş başarısız</value>
+  </data>
+  <data name="Auth.Google.LinkFailed.Detail" xml:space="preserve">
+    <value>Google hesabı bağlanamadı.</value>
+  </data>
+</root>
