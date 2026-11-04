@@ -57,11 +57,11 @@ public static class DependencyInjection
         return mvcBuilder;
     }
 
-    public static IMvcBuilder AddGoalsModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddGoalsModule(this IServiceCollection services)
     {
-        mvcBuilder.AddGoalsModuleApi();
-        mvcBuilder.Services.AddGoalsModuleInfrastructure();
-        return mvcBuilder;
+        services.AddGoalsModuleApi();
+        services.AddGoalsModuleInfrastructure();
+        return services;
     }
 
     public static IServiceCollection AddExamsModule(this IServiceCollection services)

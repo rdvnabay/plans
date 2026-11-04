@@ -7,5 +7,6 @@
     <ProjectReference Include="../Goals.Application/PersonalHub.Modules.Goals.Application.csproj" />
     <ProjectReference Include="../Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
     <ProjectReference Include="../Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Validation/PersonalHub.BuildingBlocks.Validation.csproj" />
   </ItemGroup>
 </Project>
