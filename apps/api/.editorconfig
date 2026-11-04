@@ -21,6 +21,8 @@ csharp_style_namespace_declarations = file_scoped:suggestion
 # Namespace = proje adı + klasör yolu (docs/standards/backend-modules.md, YER-01).
 dotnet_style_namespace_match_folder = true
 dotnet_diagnostic.IDE0130.severity = error
+# ASP.NET Core uygulama kodunda SynchronizationContext yakalanmadığından ConfigureAwait(false) zorunlu değil.
+dotnet_diagnostic.MA0004.severity = none
 
 dotnet_diagnostic.CA2100.severity = warning
 dotnet_diagnostic.CA2254.severity = warning

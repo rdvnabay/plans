@@ -39,7 +39,7 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
 | YER-06 | **Modül kökünde dosya bulunmaz.** Her tip ilgili katman projesinde ve o katmanın dikey dilim/rol klasöründedir. |
 | YER-07 | **Taşıma davranış değiştirmez.** Route, JSON alanı, HTTP status ve veri korunur. Sözleşme veya DB şeması değişikliği ayrı issue ve açık onay ister. |
 | YER-08 | **Yalnız tanımlı proje sınırları kullanılır.** Yeni katman, ortak kütüphane veya paket eklemeden önce ADR/standart ve onay kapsamı belirlenir. |
-| YER-09 | **HTTP request/response Api'nindir.** Request/response tipleri `<Module>.Api/Endpoints/<UseCase>/` altında endpoint ile aynı klasörde yaşar; request → command/query dönüşümü Api'deki `<UseCase>Mapping` tipindedir. Application HTTP request tipini görmez. Request/response Domain entity'si veya Domain enum'u taşımaz; HTTP enum'u Api'de tanımlanır ve mapping'de use case tipine çevrilir. |
+| YER-09 | **HTTP request/response Api'nindir.** Request/response tipleri `<Module>.Api/Endpoints/<UseCase>/` altında endpoint ile aynı klasörde yaşar. Request → command/query dönüşümü endpoint içinde doğrudan constructor/argument eşlemesiyle yapılır; ayrı `<UseCase>Mapping` tipi, mapping dosyası veya `ToCommand()` / `ToQuery()` extension metodu oluşturulmaz. Application HTTP request tipini görmez. Request/response Domain entity'si veya Domain enum'u taşımaz; HTTP enum'u Api'de tanımlanır ve endpoint içinde use case tipine çevrilir. |
 
 ## 2. Bağımlılık yönü ve görünürlük
 
@@ -86,7 +86,7 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 
 - Her `<Module>.Infrastructure` kendi DbContext, `Persistence/Configurations`, migration seti ve repository implementasyonlarına sahiptir. DbContext/repository `internal` olur; tek public giriş modül kaydıdır. Migration başka modülün tablosuna veya snapshot'ına sahip çıkmaz.
 - Her modülün tabloları kendi şemasındadır (`budget.*`, `books.*` gibi). Modüller arası foreign key, navigation, cross-context join ve repository çağrısı yoktur. Başka modülün kimliği yalnız ID olarak taşınır; okuma ihtiyacı Contracts arayüzü veya modülün dışa açık read modeliyle çözülür.
-- Her `<Module>.Api` kendi HTTP endpoint/controller ve request/response tiplerine sahiptir. Endpoint bind/authorize → dispatcher/facade çağrısı → HTTP sonucu akışında kalır; EF, transaction ve iş kuralı taşımaz. Request/response tipleri endpoint ile aynı `Endpoints/<UseCase>/` klasöründedir; request → command/query dönüşümü Api'deki `<UseCase>Mapping` tipinde yapılır ve Application request tipini görmez. Request/response Domain entity'si veya Domain enum'u taşımaz.
+- Her `<Module>.Api` kendi HTTP endpoint/controller ve request/response tiplerine sahiptir. Endpoint bind/authorize → command/query oluşturma → handler/dispatcher çağrısı → HTTP sonucu akışında kalır; EF, transaction ve iş kuralı taşımaz. Request/response tipleri endpoint ile aynı `Endpoints/<UseCase>/` klasöründedir. Request → command/query alan eşlemesi endpoint metodunun içinde açıkça yapılır; ayrı mapping sınıfı/dosyası veya `ToCommand()` / `ToQuery()` metodu kullanılmaz. Application HTTP request tipini görmez. Request/response Domain entity'si veya Domain enum'u taşımaz.
 - Host route/pipeline/auth composition'ını yürütür; iş modülünün endpoint detayını veya iç handler listesini bilmez.
 - Integration event gerekiyorsa yayımlayan modülün Infrastructure'ı aynı DbContext transaction'ında outbox yazar. Consumer idempotent olmalıdır. Mevcut senkron akış sırf mimari için asenkronlaştırılmaz.
 
