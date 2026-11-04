@@ -9,7 +9,7 @@ Sözleşme = route + HTTP metodu + istek/yanıt şeması + durum kodları + kiml
 | ID | Önem | Kural |
 |---|---|---|
 | API-09 | Y | Route `api/v1/<kaynak>`; kaynak adı kebab-case ve çoğul isimdir (`api/v1/recurring-plans`, `api/v1/books/{id}/sessions/{sessionId}`). Fiil route'a yazılmaz; gerekirse alt kaynak kullanılır. |
-| API-10 | O | Query parametreleri camelCase (`?date=2026-10-20&examType=lgs`). Route sabiti controller'da `[Route("api/v1/…")]` ile tek yerde. |
+| API-10 | O | Query parametreleri camelCase (`?date=2026-10-20&examType=lgs`). Route sabiti controller'da `[Route("api/v1/…")]`, minimal API'de `MapGroup` ile tek yerde. |
 
 ## 2. Metot ve durum kodları
 
@@ -51,7 +51,7 @@ Sözleşme = route + HTTP metodu + istek/yanıt şeması + durum kodları + kiml
 | API-02 | Y | Hata yanıtı RFC 9457 ProblemDetails'tır (`application/problem+json`): `type`, `title`, `status`, `detail`, `traceId`; hata bir use case veya exception eşlemesinden geldiğinde ayrıca `code` ve `params` (API-20). Doğrulamada `errors: { alan: [mesajlar] }`. `title`/`detail` varsayılan dilde (Türkçe) ve kullanıcıya gösterilebilir; dil `Accept-Language` ile seçilir (API-20). Stack trace ve iç mesaj dönmez. |
 | API-20 | Y | **Hata kodu ve istemci çevirisi.** `code` kararlı ve makine tarafından okunur; modül hatalarında biçimi `{Modül}.{Varlık}.{Sebep}` (`Books.Book.NotFound`), modül dışı ortak kodlarda `{Alan}.{Sebep}` (`Common.NotFound`, `Auth.Forbidden`, `Server.Unexpected`). Yayınlanan kod yeniden adlandırılmaz veya başka anlamda kullanılmaz. Parametreli hatalar `params` taşır ve kullanıcı metnini istemci kendi kataloğundan `code` + `params` ile üretir; her kodun katalogda karşılığı olur. Sunucu metni (`title`/`detail`) tek katalogdan (`Resources/ProblemMessages.resx`, `ProblemMessages.en.resx`) gelir ve `Accept-Language` ile seçilir: desteklenen diller `tr` (varsayılan) ve `en`, desteklenmeyen dil Türkçeye düşer. Metin yalnız eski istemciler ve katalogda karşılığı olmayan kodlar için yedektir. Durum kodu `ErrorType`'tan türetilir; 429 için `TooManyRequests` vardır. `code`'u hata use case veya exception eşlemesi ekler; framework'ün ürettiği yanıtlarda (eşleşmeyen route, gövdesiz durum kodu) bulunmayabilir. İlk uygulamalar Books ve Auth modülleridir. |
 | API-13 | Y | Exception → HTTP eşlemesi yalnız `ErrorHandling/GlobalExceptionHandler`'dadır; controller'da exception yakalanıp duruma çevrilmez. Yalnız açıkça eşlenen hata türleri 4xx'e eşlenir; `MissingUserIdentityException` 401, genel `UnauthorizedAccessException` ve framework'ün diğer eşlenmemiş exception'ları 500 + log olur (geçiş #106). Veritabanı unique ihlali Infrastructure'da `ConflictException`'a çevrilir ve 409 döner ([backend.md](backend.md) DATA-12). |
-| API-01 | Y | HTTP girdisi modül Api'sinde typed use case mesajına çevrilir; FluentValidation validator'ı `BuildingBlocks.Application` validation behavior'ında çalışır ve hata ProblemDetails'e eşlenir. Domain invariant'ları ayrıdır. |
+| API-01 | Y | HTTP girdisi modül Api'sindeki `Endpoints/<UseCase>/` request tipiyle karşılanır; request → command/query dönüşümü Api mapping'indedir ve Application request tipini görmez. HTTP request validator'ı request ile aynı klasörde durur ve minimal API endpoint filter'ında çalışır; hata `GlobalExceptionHandler` üzerinden `ValidationProblemDetails`'e eşlenir (Application validation decorator'ı #373 ile geldiğinde use case'e taşınır). Domain invariant'ları ayrıdır. |
 
 ## 5. Tarih, kimlik ve eşzamanlılık
 
