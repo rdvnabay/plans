@@ -11,6 +11,8 @@ public static class DependencyInjection
     public static IServiceCollection AddDailyTimelineModuleInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
+        services.AddScoped<IDailyTimelineReadRepository>(provider =>
+            provider.GetRequiredService<SqlDailyTimelineRepository>());
         services.AddSingleton<IModuleModelConfiguration, DailyTimelineModelConfiguration>();
         return services;
     }
