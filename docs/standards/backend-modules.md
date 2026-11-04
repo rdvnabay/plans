@@ -12,7 +12,7 @@ apps/api/
   src/Host/Infrastructure/                       # paylaşılan platform persistence: DbContext, Identity eşlemesi, migration'lar (geçiş)
   src/BuildingBlocks/
     Domain/                                      # ortak teknik domain primitives
-    Application/                                 # typed dispatcher, command/query/handler arayüzleri, Result/Error
+    Application/                                 # command/query/handler arayüzleri, Error/ErrorType ve use case exception'ları
     Infrastructure/                             # Outbox ve ortak teknik adaptörler
     Web/                                         # HTTP yardımcıları ve ProblemDetails
   src/Modules/<Module>/
@@ -79,7 +79,7 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
   DependencyInjection.cs    bu modülün açık DI kaydı
 ```
 
-Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründe yaşar, teknik `Handlers/`, `Validators/`, `Services/` kovaları açılmaz. Typed dispatcher `BuildingBlocks.Application`'dadır; MediatR yoktur. Dispatcher ve handler kaydı açık, modül başına yapılır. Handler ve message tipleri `internal`; yalnız kendi `.Api` assembly'si friend erişimiyle kullanır, başka modül bunlara referans veremez. Repository implementasyonu veya `DbContext` referansı yoktur.
+Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründe yaşar, teknik `Handlers/`, `Validators/`, `Services/` kovaları açılmaz. Typed dispatcher `BuildingBlocks.Application`'dadır; MediatR yoktur. Dispatcher ve handler kaydı açık, modül başına yapılır. Beklenen hata `Error` taşıyan `UseCaseException` ile fırlatılır; modül kodları `<Module>Errors` sınıfında toplanır, durum kodu ve kullanıcı metni host tarafından üretilir ([ADR 0012](../adr/0012-use-case-error-channel-and-messages.md)). Handler ve message tipleri `internal`; yalnız kendi `.Api` assembly'si friend erişimiyle kullanır, başka modül bunlara referans veremez. Repository implementasyonu veya `DbContext` referansı yoktur.
 
 ## 5. Infrastructure ve API
 
@@ -97,7 +97,7 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 
 Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech ve Users (eski adıyla UserModules; kullanıcı tercihleri de bu modüle dahildir). Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
 
-Auth modülü `src/Modules/Auth` altında dört projeyle çıkarıldı ([ADR 0010](../adr/0010-auth-module-extraction.md)): `Auth.Api` uçlar, istek kayıtları, hız sınırı politikaları ve `AuthResult` → HTTP eşlemesi; `Auth.Application` on bir use case (Register, Login, GoogleSignIn, RefreshSession, Logout, LogoutAll, ForgotPassword, ResetPassword, ConfirmEmail, ResendConfirmation, GetCurrentUser), portlar (`IAccountStore`, `IAccountSignIn`, `IAccountSecurity`, `IAccountCodes`, `IAccountEmails`, `IAuthTokens`, `IRefreshTokenStore`, `IGoogleIdTokenValidator`), Identity'den bağımsız sözleşmeler ve yapılandırma tipleri; `Auth.Infrastructure` portların Identity/EF uygulamaları, token servisleri, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, JWT bearer ve development guest şeması; `Auth.Contracts` şimdilik boş (envanter parity). Identity persistence (`PersonalHubUser`, `RefreshToken`, DbContext eşlemeleri, migration'lar) `src/Host/Infrastructure` altındaki `PersonalHub.Infrastructure` projesinde platform sınırında kalır; bu iş şema ve migration'a dokunmadı. `ICurrentUser`, `HttpCurrentUser` ve `MissingUserIdentityException` modül dışı (cross-cutting) kalır.
+Auth modülü `src/Modules/Auth` altında dört projeyle çıkarıldı ([ADR 0010](../adr/0010-auth-module-extraction.md)): `Auth.Api` uçlar, istek kayıtları ve hız sınırı politikaları; `Auth.Application` on bir use case (Register, Login, GoogleSignIn, RefreshSession, Logout, LogoutAll, ForgotPassword, ResetPassword, ConfirmEmail, ResendConfirmation, GetCurrentUser), portlar (`IAccountStore`, `IAccountSignIn`, `IAccountSecurity`, `IAccountCodes`, `IAccountEmails`, `IAuthTokens`, `IRefreshTokenStore`, `IGoogleIdTokenValidator`), Identity'den bağımsız sözleşmeler ve yapılandırma tipleri; `Auth.Infrastructure` portların Identity/EF uygulamaları, token servisleri, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, JWT bearer ve development guest şeması; `Auth.Contracts` şimdilik boş (envanter parity). Identity persistence (`PersonalHubUser`, `RefreshToken`, DbContext eşlemeleri, migration'lar) `src/Host/Infrastructure` altındaki `PersonalHub.Infrastructure` projesinde platform sınırında kalır; bu iş şema ve migration'a dokunmadı. `ICurrentUser`, `HttpCurrentUser` ve `MissingUserIdentityException` modül dışı (cross-cutting) kalır.
 
 Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirlemek için başlangıç verisidir; yeni referans izni değildir:
 

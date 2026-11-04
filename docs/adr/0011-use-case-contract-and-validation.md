@@ -1,6 +1,6 @@
 # ADR 0011: Use case sözleşmesi, doğrulama hattı ve okuma projeksiyonu
 
-- Durum: Önerildi
+- Durum: Önerildi; hata kanalı kısmen değiştirildi: 0012
 - Tarih: 2026-10-30
 
 ## Bağlam
@@ -29,17 +29,17 @@
   `DailyTimelineActivityCommandHandler` tek sınıfta 3 use case (`AddAsync`, `UpdateAsync`, `DeleteAsync`).
 
 `docs/standards/backend.md` §2 hedefi zaten tarif ediyor: tek `HandleAsync`, `internal` handler, typed
-sözleşme, validation behavior, `Result`. ADR 0010'un ek notu handler'ların `public` kalmasını geçici
+sözleşme, validation behavior ve kararlı hata kodu. ADR 0010'un ek notu handler'ların `public` kalmasını geçici
 konvansiyon sayıyor. `backend.md` §0 toplu taşımayı yalnız "planlı modül aşamaları" istisnasıyla kabul
 ediyor; bu ADR o istisnanın çerçevesini çizer.
 
 ## Karar
 
-1. **Sözleşme.** `ICommand` → `Task<Result>`; `ICommand<TResult>` → `Task<Result<TResult>>`;
-   `IQuery<TResponse>` → `Task<Result<TResponse>>`. Handler arayüzleri `ICommandHandler<TCommand>`,
-   `ICommandHandler<TCommand, TResult>`, `IQueryHandler<TQuery, TResponse>`. Komut DTO döndürmez: ya
-   `Result` ya yeni kimlik (`Result<Guid>`). Query her zaman `Result<TResponse>` döndürür; nullable dönüş
-   yoktur.
+1. **Sözleşme.** `ICommand` → `Task`; `ICommand<TResult>` → `Task<TResult>`;
+   `IQuery<TResponse>` → `Task<TResponse>`. Handler arayüzleri `ICommandHandler<TCommand>`,
+   `ICommandHandler<TCommand, TResult>`, `IQueryHandler<TQuery, TResponse>`. Komut DTO döndürmez: ya sonuçsuz
+   ya yeni kimlik (`Guid`). Query her zaman `TResponse` döndürür; nullable dönüş yoktur. Beklenen hata imzada
+   taşınmaz, `UseCaseException` ile fırlatılır ([ADR 0012](0012-use-case-error-channel-and-messages.md)).
 2. **Handler.** `internal sealed`, tek public `HandleAsync`, tek use case, constructor injection. Başka
    handler'ı çağırmaz; paylaşılan mantık Domain, `Mapping/` veya `Internal/`'dadır. `internal` görünürlük
    için `InternalsVisibleTo` yalnız gerekli test projesine verilir; modül Api'si somut handler görmez,
@@ -62,9 +62,9 @@ ediyor; bu ADR o istisnanın çerçevesini çizer.
    port uygulamasında uygulanır (DATA-02, DATA-10; port `IQueryable` döndürmez). Query `SaveChanges`
    çağırmaz. Liste query'leri `Page`/`PageSize` taşır (varsayılan 1/50); yanıt zarfını değiştirmek ayrı ve
    geriye uyumluluk onayı gerektiren bir iştir.
-7. **Hata.** Beklenen hata `Result` + kararlı `code` ile döner; domain invariant ihlali
-   `DomainRuleViolationException`'dır; beklenen hata için exception atılmaz. Auth en son aşamada
-   `AuthResult`'tan `Result`'a geçer; geçiş boyunca `AuthHttpResult` tek HTTP eşleme noktası kalır.
+7. **Hata.** Beklenen hata `Error` taşıyan `UseCaseException` ile fırlatılır; domain invariant ihlali
+   `DomainRuleViolationException`'dır (ADR 0012). Auth `AuthResult`/`AuthFailure` kanalından aynı kanala geçer;
+   `AuthHttpResult` gibi ikinci bir HTTP eşleme noktası kalmaz.
 8. **Adlandırma.** Klasör = kayıt adı (`CreateEntry` → `CreateBudgetEntry`); dosya = `<Kayıt>.cs`,
    `<Kayıt>Handler.cs`, `<Kayıt>Validator.cs`, `<Kayıt>Response.cs`. Yeni ve dokunulan query yanıtları
    `…Response`; mevcut `…Dto` adları query dokunuldukça değişir. Komut/query klasörüne başka tip konmaz;
@@ -105,7 +105,8 @@ Queries/GetBookById/
 
 ## Sonuçlar
 
-- (+) Tek hata kanalı: beklenen hatalar `Result` + kararlı kod; mobil katalog tüm modüllerde çalışır.
+- (+) Tek hata kanalı: beklenen hatalar `UseCaseException` + kararlı kod (ADR 0012); mobil katalog tüm modüllerde
+  çalışır.
 - (+) Validator komut/query'nin yanında ve gerçekten çalışır; ölü komut validator'ı oluşmaz.
 - (+) Handler'lar tek use case ve `internal`; kayıt use case başına tek satır, service locator yok.
 - (+) Okumalar SQL'de projekte edilir; bellek ve izleme maliyeti düşer, `AsNoTracking` varsayılan olur.

@@ -35,12 +35,12 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 
 ## 2. Use case şekli
 
-- **CQRS-lite.** Durum değiştiren her işlem `<Ad>Command` + `<Ad>CommandHandler`, her okuma `<Ad>Query` + `<Ad>QueryHandler`'dır. Handler `internal sealed` olur, tek bir `HandleAsync` taşır ve tek use case yapar. Command `Result` ya da yeni kimlik (`Result<Guid>`) döndürür, DTO döndürmez; query `Result<TResponse>` döndürür.
+- **CQRS-lite.** Durum değiştiren her işlem `<Ad>Command` + `<Ad>CommandHandler`, her okuma `<Ad>Query` + `<Ad>QueryHandler`'dır. Handler `internal sealed` olur, tek bir `HandleAsync` taşır ve tek use case yapar. Command ya sonuçsuzdur (`Task`) ya yeni kimlik (`Task<Guid>`) döndürür, DTO döndürmez; query `Task<TResponse>` döndürür. Beklenen hata dönüş değeriyle değil, `UseCaseException` ile bildirilir ([ADR 0012](../adr/0012-use-case-error-channel-and-messages.md)).
 - **Typed handler sözleşmesi.** `BuildingBlocks.Application` `ICommand`, `ICommand<TResult>`, `IQuery<TResponse>` ve karşılık gelen handler arayüzlerini sağlar; MediatR, service locator ve reflection taraması yoktur. Controller arayüzü enjekte eder. Kayıt modülün Application DI giriş noktasında `AddCommandHandler`/`AddQueryHandler` ile use case başına tek satırdır ([ADR 0011](../adr/0011-use-case-contract-and-validation.md)).
 - **Doğrulama.** Use case validator'ı (`<Command>Validator` / `<Query>Validator`) komut/query klasöründe durur ve `BuildingBlocks.Application` validation decorator'ında çalışır; alan kuralları API request DTO'sunda tekrarlanmaz. HTTP gövdesi modül API'sinde use case mesajına çevrilir; validation hatası API'nin `ValidationProblemDetails` biçimine kararlı `code` ile eşlenir. Domain invariant'ları ayrıca Domain'dedir; aynı kural tekrarlanmaz.
 - **Mapping elle** yapılır: modül içi küçük metotlar (`Mapping/`). AutoMapper, Mapster ve reflection tabanlı mapper yok.
 - **Unit of work use case'tir.** Command handler değişiklikleri repository'nin `Add`/`Remove`'u ve domain metotlarıyla yapar, en sonda bir kez `IUnitOfWork.SaveChangesAsync` çağırır. Tek `SaveChanges` tek transaction'dır; birden çok aggregate yazan iş için ek transaction gerekmez. `ITransactionRunner` yalnız çok ifadeli yazımdadır: `ExecuteUpdateAsync`/`ExecuteDeleteAsync` ile `SaveChanges` aynı use case'teyse (DATA-03, DATA-11, DATA-13; [ADR 0008](../adr/0008-unit-of-work-and-transaction-boundary.md)).
-- **Hata.** Beklenen use case hataları (kayıt yok, çakışma, doğrulama) `Result`/`Error` ile döner; domain invariant ihlalleri tipli domain exception'ıdır (`DomainRuleViolationException` türevleri). `Result` sınırda `BuildingBlocks.Web` içindeki `ToProblem`/`ToActionResult` ile, exception'lar yalnız `GlobalExceptionHandler` ile ProblemDetails'e çevrilir; veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12) ([api-http.md](api-http.md)).
+- **Hata.** Beklenen use case hataları (kayıt yok, çakışma, iş kuralı, doğrulama) `Error` taşıyan `UseCaseException` ile fırlatılır; alan hataları `UseCaseValidationException` ile taşınır. Domain invariant ihlalleri tipli domain exception'ıdır (`DomainRuleViolationException` türevleri). Tek eşleme noktası `GlobalExceptionHandler`'dır; `ErrorType` durum kodunu, `Error.Code`/`Params` istemci sözleşmesini belirler. Kullanıcı metni sunucuda gömülü değildir: Host kataloğundan (`ProblemMessages.resx`) `Accept-Language` ile üretilir (API-20); veritabanı hataları Infrastructure sınırında tipli hataya çevrilir (DATA-12) ([api-http.md](api-http.md)).
 
 ## 3. İsimlendirme
 
@@ -127,7 +127,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 
 | ID | Önem | Kural |
 |---|---|---|
-| REL-01 | Y | Beklenen iş hataları `Result`/`Error` ile; domain invariant ihlalleri tipli domain exception ile taşınır; kontrol akışı için genel exception kullanılmaz. |
+| REL-01 | Y | **Tek hata kanalı.** Beklenen iş hataları `Error` taşıyan `UseCaseException` ile fırlatılır; durum kodunu `ErrorType`, istemci sözleşmesini `Error.Code`/`Params` belirler. Domain invariant ihlalleri tipli domain exception ile taşınır. Kontrol akışı için genel `Exception`/`ArgumentException` kullanılmaz ([ADR 0012](../adr/0012-use-case-error-channel-and-messages.md)). |
 | REL-02 | K | **Hata yutma yok.** Boş `catch`, sessiz `catch (Exception)` ve `throw ex;` yok: logla ve `throw;` ya da anlamlı sonuca çevir. |
 | REL-03 | Y | Dış çağrılarda timeout ve sınırlı retry (jitter); retry edilen işlem idempotenttir. |
 | REL-04 | Y | DB yazımı + mesaj yayını gerekiyorsa Outbox (bugün yok; ihtiyaçta). |
@@ -135,6 +135,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 | REL-06 | O | `/health/live` ve `/health/ready` ayrı; zorunlu ayarlar açılışta doğrulanır (`ValidateOnStart`). |
 | REL-07 | O | Zaman `TimeProvider` ile, anlık zamanlar UTC. |
 | REL-08 | Y | `Nullable` açık; gerekçesiz `!` (null-forgiving) yok. |
+| REL-09 | Y | **Kullanıcı metni katalogdan gelir.** Sunucuda ProblemDetails başlık/ayrıntı metni koda gömülmez; `Resources/ProblemMessages.resx` (varsayılan Türkçe) ve `ProblemMessages.en.resx` kullanılır, dil `Accept-Language` ile seçilir. `code` ve `params` dilden bağımsızdır (API-20). |
 
 ## 9. Performans (PERF)
 
