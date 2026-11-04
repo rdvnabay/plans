@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Modules.Books.Api.Endpoints.AddBookNote;
 using PersonalHub.Modules.Books.Api.Endpoints.CreateBook;
 using PersonalHub.Modules.Books.Api.Endpoints.DeleteBook;
@@ -21,7 +22,7 @@ public static class BooksEndpoints
     public static IEndpointRouteBuilder MapBooksEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var books = endpoints.MapGroup(BaseRoute);
-        books.AddEndpointFilter<RequestValidationFilter>();
+        books.AddEndpointFilter<RequestValidationEndpointFilter>();
 
         books.MapGet("", GetLibrarySummaryEndpoint.HandleAsync).WithName("GetLibrarySummary");
         books.MapGet("/{id:guid}", GetBookByIdEndpoint.HandleAsync).WithName("GetBookById");

@@ -15,6 +15,9 @@
   <Folder Name="/src/BuildingBlocks/Web/">
     <Project Path="src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
   </Folder>
+  <Folder Name="/src/BuildingBlocks/Validation/">
+    <Project Path="src/BuildingBlocks/Validation/PersonalHub.BuildingBlocks.Validation.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Exams/">
     <Project Path="src/Modules/Exams/Exams.Domain/PersonalHub.Modules.Exams.Domain.csproj" />
     <Project Path="src/Modules/Exams/Exams.Application/PersonalHub.Modules.Exams.Application.csproj" />
