@@ -4,6 +4,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <ProjectReference Include="../../../BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Validation/PersonalHub.BuildingBlocks.Validation.csproj" />
     <ProjectReference Include="../Islam.Application/PersonalHub.Modules.Islam.Application.csproj" />
   </ItemGroup>
 </Project>
