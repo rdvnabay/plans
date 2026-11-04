@@ -1,6 +1,5 @@
 using FluentValidation;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Api.Contracts;
 
