@@ -13,8 +13,10 @@ public sealed class UpdateUserTimeZoneRequestValidator : AbstractValidator<Updat
             .WithMessage("Geçerli bir IANA saat dilimi seçin.");
     }
 
-    private static bool BeValidTimeZone(string timeZoneId)
+    private static bool BeValidTimeZone(string? timeZoneId)
     {
+        if (string.IsNullOrWhiteSpace(timeZoneId)) return false;
+
         try
         {
             if (!TimeZoneInfo.TryConvertIanaIdToWindowsId(timeZoneId, out _)) return false;
