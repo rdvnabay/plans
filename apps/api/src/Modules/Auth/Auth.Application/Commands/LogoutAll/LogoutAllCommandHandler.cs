@@ -18,11 +18,17 @@ public sealed class LogoutAllCommandHandler
 
     public async Task HandleAsync(LogoutAllCommand command, CancellationToken cancellationToken = default)
     {
-        if (command.UserId is not { } userId) throw new UseCaseException(AuthErrors.Unauthenticated);
-        if (await _accounts.FindByIdAsync(userId, cancellationToken) is null) throw new UseCaseException(AuthErrors.Unauthenticated);
+        if (await _accounts.FindByIdAsync(command.UserId, cancellationToken) is null)
+        {
+            throw new UseCaseException(AuthErrors.Unauthenticated);
+        }
 
-        await _refreshTokens.RevokeAllAsync(userId, "logout-all", cancellationToken);
-        var rotated = await _security.RotateSecurityStampAsync(userId, cancellationToken);
-        if (!rotated.Succeeded) throw new UseCaseException(AuthErrors.Unauthenticated);
+        await _refreshTokens.RevokeAllAsync(command.UserId, "logout-all", cancellationToken);
+
+        var rotated = await _security.RotateSecurityStampAsync(command.UserId, cancellationToken);
+        if (!rotated.Succeeded)
+        {
+            throw new UseCaseException(AuthErrors.Unauthenticated);
+        }
     }
 }
