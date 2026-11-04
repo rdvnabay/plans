@@ -1,3 +1,4 @@
+import { ACCEPT_LANGUAGE_HEADER } from "@/i18n/locale";
 import { apiBaseUrl } from "./config";
 import { API_URL_MISSING_MESSAGE, ApiTimeoutError, MobileApiError, NETWORK_ERROR_MESSAGE } from "./errors";
 
@@ -17,11 +18,25 @@ export async function fetchApi(path: string, init: Omit<RequestInit, "signal"> =
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(`${apiBaseUrl}${path}`, { ...init, signal: controller.signal });
+    const response = await fetch(`${apiBaseUrl}${path}`, {
+      ...init,
+      headers: withLanguage(init.headers),
+      signal: controller.signal,
+    });
     return { status: response.status, ok: response.ok, text: await response.text() };
   } catch {
     throw controller.signal.aborted ? new ApiTimeoutError() : new MobileApiError(NETWORK_ERROR_MESSAGE);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/**
+ * Sunucunun kullanıcı metinlerini doğru dilde üretmesi için `Accept-Language` her isteğe eklenir; çağıranın kendi
+ * gönderdiği değer ezilmez. Başlık tek yerden yönetilir, uç noktalar dil bilmez.
+ */
+function withLanguage(headers?: HeadersInit): Headers {
+  const merged = new Headers(headers);
+  if (!merged.has("Accept-Language")) merged.set("Accept-Language", ACCEPT_LANGUAGE_HEADER);
+  return merged;
 }

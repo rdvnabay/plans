@@ -1,12 +1,16 @@
+import { ACTIVE_LOCALE, DEFAULT_LOCALE, type AppLocale } from "@/i18n/locale";
+
 /**
  * API hata kodlarının kullanıcıya gösterilen karşılıkları.
  *
- * Sunucu metin değil kararlı bir `code` ve `params` döndürür; metin burada üretilir. Böylece metin değişikliği
- * sunucu dağıtımı gerektirmez ve aynı kod farklı istemcilerde farklı biçimde gösterilebilir.
- * İkinci dil eklenirse katalog `Record<Locale, …>` yapısına çevrilir ve sözlük `SupportedLocale` birleşimiyle
- * derleme zamanında denetlenir; bugün yalnız Türkçe vardır.
+ * Sunucu metin değil kararlı bir `code` ve `params` döndürür; metin burada üretilir. Böylece metin değişikliği sunucu
+ * dağıtımı gerektirmez ve aynı kod farklı istemcilerde farklı biçimde gösterilebilir. Sunucudaki başlık ve ayrıntı
+ * yalnız yedektir: katalogda karşılığı olmayan kodda istemci sunucunun metnine düşer.
+ *
+ * Kaynak katalog Türkçedir (`DEFAULT_LOCALE`); anahtar listesi buradan türer. Yeni bir dil `AppLocale`'a eklendiğinde
+ * `catalogs` eksik katalogla, katalog da eksik anahtarla derlenmez.
  */
-const messages: Record<string, string> = {
+const tr = {
   "Validation.Failed": "Girdiğin bilgileri kontrol edip tekrar dene.",
   "Validation.Invalid": "Girilen değer geçersiz; alanı kontrol et.",
   "Common.NotFound": "İstenen kayıt bulunamadı.",
@@ -14,20 +18,49 @@ const messages: Record<string, string> = {
   "Auth.Unauthorized": "Devam etmek için giriş yapmalısın.",
   "Auth.Forbidden": "Bu işlem için yetkin yok.",
   "Server.Unexpected": "Beklenmeyen bir hata oluştu. Destek kodu: {{traceId}}",
+  "Auth.Credentials.Invalid": "E-posta veya şifre hatalı.",
+  "Auth.Account.LockedOut": "Çok fazla hatalı deneme yapıldı. Birkaç dakika sonra tekrar dene.",
+  "Auth.Session.Expired": "Oturumun süresi doldu. Lütfen yeniden giriş yap.",
+  "Auth.Unauthenticated": "Oturum bulunamadı. Lütfen yeniden giriş yap.",
+  "Auth.Code.Invalid": "Kod geçersiz ya da süresi dolmuş. Yeni kod isteyebilirsin.",
+  "Auth.Google.NotConfigured": "Google ile giriş şu an kullanılamıyor. E-posta ve şifreyle giriş yap.",
+  "Auth.Google.IdentityRejected": "Google hesabı doğrulanamadı. Tekrar dene.",
+  "Auth.Google.AccountCreationFailed": "Google hesabıyla hesap oluşturulamadı. E-posta ve şifreyle kaydolmayı dene.",
+  "Auth.Google.LinkFailed": "Google hesabı bağlanamadı. Başka bir hesapla dene.",
   "Books.Book.NotFound": "Kitap bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",
   "Books.Book.NoteContentRequired": "Not içeriği boş olamaz.",
   "Books.Book.NotePageOutOfRange": "Sayfa numarası ({{page}}) kitabın toplam sayfa sayısını ({{totalPages}}) aşamaz.",
   "Books.Book.CycleRequiresCompletedBook": "Yeni okuma turu yalnızca bitirilmiş bir kitap için başlatılabilir.",
+} as const;
+
+/** Katalog anahtarları: Türkçe katalog tek kaynaktır, yeni kod önce buraya eklenir. */
+export type ErrorMessageKey = keyof typeof tr;
+
+type ErrorCatalog = Record<ErrorMessageKey, string>;
+
+/** Dil başına eksiksiz katalog. `AppLocale` büyüdüğünde burada eksik dil derlenmez. */
+const catalogs: Record<AppLocale, ErrorCatalog> = {
+  tr,
 };
+
+/** Çözümleme sırası: etkin dil → varsayılan dil. Bulunamazsa `undefined` (sunucu metnine düşülür). */
+function templateFor(code: string): string | undefined {
+  const active: Record<string, string> = catalogs[ACTIVE_LOCALE];
+  if (Object.hasOwn(active, code)) return active[code];
+
+  const fallback: Record<string, string> = catalogs[DEFAULT_LOCALE];
+  return Object.hasOwn(fallback, code) ? fallback[code] : undefined;
+}
 
 /**
  * Kodu ve parametreleri kullanıcı metnine çevirir. Kod katalogda yoksa ya da zorunlu bir parametre eksikse
- * `undefined` döner; çağıran sunucunun Türkçe `detail`/`title` alanına veya genel mesaja düşer.
+ * `undefined` döner; çağıran sunucunun `detail`/`title` alanına veya genel mesaja düşer.
  */
 export function translateErrorCode(code: string | undefined, params?: Record<string, unknown>): string | undefined {
-  if (!code || !Object.hasOwn(messages, code)) return undefined;
-  const template = messages[code];
+  if (!code) return undefined;
+  const template = templateFor(code);
+  if (template === undefined) return undefined;
 
   let missing = false;
   const text = template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
