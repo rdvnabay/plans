@@ -16,6 +16,7 @@ using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Health.Api;
+using PersonalHub.Modules.Health.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Tech.Api;
@@ -55,13 +56,13 @@ builder.Services
     .AddSportsModule()
     .AddLanguagesModule()
     .AddIslamModule()
-    .AddHealthModule()
     .AddStudySessionsModule()
     .AddTechModule()
     .AddUsersModuleApi();
 
 builder.Services.AddBooksModule();
 builder.Services.AddExamsModule();
+builder.Services.AddHealthModule();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -178,6 +179,7 @@ app.MapAuthEndpoints();
 app.MapBooksEndpoints();
 app.MapBudgetEndpoints();
 app.MapExamsEndpoints();
+app.MapHealthEndpoints();
 
 app.Run();
 
