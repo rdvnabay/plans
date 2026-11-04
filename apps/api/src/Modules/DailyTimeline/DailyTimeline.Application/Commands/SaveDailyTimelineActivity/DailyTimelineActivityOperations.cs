@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
