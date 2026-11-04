@@ -8,7 +8,7 @@ internal sealed record SaveDailyTimelineDayCommand(
     DateOnly Date,
     string WakeTime,
     string SleepTime,
-    IReadOnlyList<DailyTimelineActivityRequest> Activities,
+    IReadOnlyList<DailyTimelineActivityData> Activities,
     IReadOnlyList<Guid>? HandledRecurringPlanIds,
     int? ExpectedVersion,
-    DayRitualsRequest? Rituals) : ICommand;
+    DayRitualsData? Rituals) : ICommand;
