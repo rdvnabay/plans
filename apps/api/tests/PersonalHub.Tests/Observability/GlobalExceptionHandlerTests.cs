@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using PersonalHub.Api.ErrorHandling;
-using PersonalHub.Api.Identity;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Tests.Observability;
