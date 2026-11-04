@@ -57,8 +57,7 @@ builder.Services.AddControllers(options =>
     .AddHealthModule()
     .AddStudySessionsModule()
     .AddTechModule()
-    .AddUsersModuleApi()
-    .AddAuthModuleApi();
+    .AddUsersModuleApi();
 builder.Services.AddBooksModule();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -156,6 +155,7 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 }).AllowAnonymous();
 
 app.MapControllers();
+app.MapAuthEndpoints();
 app.MapBooksEndpoints();
 app.MapBudgetEndpoints();
 
