@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Http;
 using PersonalHub.BuildingBlocks.Web;
-using PersonalHub.Modules.Auth.Api.Contracts;
 using PersonalHub.Modules.Auth.Application.Commands.ConfirmEmail;
 
 namespace PersonalHub.Modules.Auth.Api.Endpoints.ConfirmEmail;
