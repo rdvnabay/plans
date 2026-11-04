@@ -10,12 +10,12 @@ Kimlik doğrulama kodu `apps/api/src/Modules/Auth` altındadır ([ADR 0010](../a
 
 | Proje | İçerik |
 | --- | --- |
-| `Auth.Api` | `/api/v1/auth` uçlarını taşıyan `AuthController`, istek kayıtları ve hız sınırı politikaları; hatalar `UseCaseException` ile `GlobalExceptionHandler`'a gider ([ADR 0012](../adr/0012-use-case-error-channel-and-messages.md)). Host `AddAuthModule()`, `AddAuthModuleApi()` ve `AddAuthModuleInfrastructure(configuration, environment)` çağırır |
+| `Auth.Api` | `/api/v1/auth` altındaki 12 Minimal API endpoint'i (`Endpoints/AuthEndpoints.cs`), HTTP request kayıtları ve hız sınırı politikaları; hatalar `UseCaseException` ile `GlobalExceptionHandler`'a gider ([ADR 0012](../adr/0012-use-case-error-channel-and-messages.md)). Host `AddAuthModule()`, `MapAuthEndpoints()` ve `AddAuthModuleInfrastructure(configuration, environment)` çağırır |
 | `Auth.Application` | On bir use case (Register, Login, GoogleSignIn, RefreshSession, Logout, LogoutAll, ForgotPassword, ResetPassword, ConfirmEmail, ResendConfirmation, GetCurrentUser), portlar (`IAccountStore`, `IAccountSignIn`, `IAccountSecurity`, `IAccountCodes`, `IAccountEmails`, `IAuthTokens`, `IRefreshTokenStore`, `IGoogleIdTokenValidator`), Identity'den bağımsız sözleşmeler, `AuthOptions` ve e-posta yapılandırması |
 | `Auth.Infrastructure` | Portların Identity/EF uygulamaları (`IdentityAccountStore`, `IdentityAccountSignIn`, `IdentityAccountSecurity`, `IdentityAccountCodes`, `AccountEmails`, `TokenFactory`, `RefreshTokenService`), `AccessTokenIssuer`, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, Identity kaydı, JWT bearer, development guest şeması |
 | `Auth.Contracts` | Şimdilik boş; başka modülün tükettiği bir sözleşme doğduğunda kullanılır |
 
-Kimlik kuralları Application'da use case olarak yaşar; `Auth.Api` yalnız isteği bağlar ve sonucu HTTP'ye çevirir, `Auth.Infrastructure` portları Identity ve EF üzerinde uygular. Host, `AddAuthModule()` ile use case ve hız sınırlarını, `AddAuthModuleApi()` ile controller'ı, `AddAuthModuleInfrastructure(configuration, environment)` ile Identity/token/e-posta altyapısını ayrı çağırır.
+Kimlik kuralları Application'da use case olarak yaşar; `Auth.Api` yalnız isteği bağlar ve sonucu HTTP'ye çevirir, `Auth.Infrastructure` portları Identity ve EF üzerinde uygular. Host, `AddAuthModule()` ile use case ve hız sınırlarını, `MapAuthEndpoints()` ile Minimal API HTTP yüzeyini, `AddAuthModuleInfrastructure(configuration, environment)` ile Identity/token/e-posta altyapısını ayrı çağırır.
 
 Identity verisi (`PersonalHubUser`, `RefreshToken`, tablo eşlemeleri, migration'lar) platform sınırında, `src/Host/Infrastructure` altındaki `PersonalHub.Infrastructure` projesinde kalır. Bu yüzden kalan tek geçici kenar `Auth.Infrastructure → PersonalHub.Infrastructure`'dır; Identity modüle taşınırken portlara dönüşecektir (#346 aşama 2). `ICurrentUser`/`HttpCurrentUser` ve `MissingUserIdentityException` modül dışıdır.
 
