@@ -1,3 +1,5 @@
+using PersonalHub.Modules.DailyTimeline.Application.Contracts;
+
 namespace PersonalHub.Modules.DailyTimeline.Api.Contracts;
 
 /// <summary>HTTP representation of an activity in a full-day save request.</summary>
@@ -19,4 +21,4 @@ public sealed record DailyTimelineActivityRequest(
     string? TargetUnit = null,
     int? TargetValue = null,
     string? Category = null,
-    Guid? RecurringPlanId = null);
+    Guid? RecurringPlanId = null) : IPlanContentRequest;
