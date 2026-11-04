@@ -20,7 +20,7 @@ public sealed class DailyTimelineController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var query = new GetDailyTimelineDayQuery(Guid.Parse(currentUser.Id), date);
+        var query = new GetDailyTimelineDayQuery(currentUser.RequireUserId(), date);
         var response = await getDay.HandleAsync(query, cancellationToken);
 
         return Ok(new { data = response.Day });
@@ -35,7 +35,7 @@ public sealed class DailyTimelineController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var userId = Guid.Parse(currentUser.Id);
+        var userId = currentUser.RequireUserId();
         var command = new SaveDailyTimelineDayCommand(
             userId,
             date,
@@ -65,7 +65,7 @@ public sealed class DailyTimelineController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var userId = Guid.Parse(currentUser.Id);
+        var userId = currentUser.RequireUserId();
         var activityId = await addActivity.HandleAsync(
             new AddDailyTimelineActivityCommand(userId, date, request),
             cancellationToken);
@@ -90,7 +90,7 @@ public sealed class DailyTimelineController : ControllerBase
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var userId = Guid.Parse(currentUser.Id);
+        var userId = currentUser.RequireUserId();
         await updateActivity.HandleAsync(
             new UpdateDailyTimelineActivityCommand(userId, date, activityId, request),
             cancellationToken);
@@ -112,7 +112,7 @@ public sealed class DailyTimelineController : ControllerBase
         CancellationToken cancellationToken)
     {
         var command = new DeleteDailyTimelineActivityCommand(
-            Guid.Parse(currentUser.Id),
+            currentUser.RequireUserId(),
             date,
             activityId);
 
