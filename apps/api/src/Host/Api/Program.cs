@@ -25,6 +25,7 @@ using PersonalHub.Modules.Islam.Api.Endpoints.QuranReading;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Languages.Api.Endpoints;
 using PersonalHub.Modules.Sports.Api.Endpoints;
+using PersonalHub.Modules.RecurringPlans.Api.Endpoints;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Users.Api;
 using Scalar.AspNetCore;
@@ -56,13 +57,12 @@ builder.Services
                 System.Text.Json.JsonNamingPolicy.CamelCase));
     })
     .AddLocalizedRequestBindingMessages()
-    .AddRecurringPlansModule()
     .AddDailyTimelineModule()
-    .AddIslamModule()
     .AddStudySessionsModule()
     .AddTechModule()
     .AddUsersModuleApi();
 
+builder.Services.AddRecurringPlansModule();
 builder.Services.AddBooksModule();
 builder.Services.AddExamsModule();
 builder.Services.AddGoalsModule();
@@ -183,6 +183,7 @@ app.MapHealthChecks(
 
 app.MapControllers();
 app.MapAuthEndpoints();
+app.MapRecurringPlansEndpoints();
 app.MapBooksEndpoints();
 app.MapBudgetEndpoints();
 app.MapExamsEndpoints();

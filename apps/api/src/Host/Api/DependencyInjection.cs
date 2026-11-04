@@ -43,11 +43,11 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IMvcBuilder AddRecurringPlansModule(this IMvcBuilder mvcBuilder)
+    public static IServiceCollection AddRecurringPlansModule(this IServiceCollection services)
     {
-        mvcBuilder.AddRecurringPlansModuleApi();
-        mvcBuilder.Services.AddRecurringPlansModuleInfrastructure();
-        return mvcBuilder;
+        services.AddRecurringPlansModuleApi();
+        services.AddRecurringPlansModuleInfrastructure();
+        return services;
     }
 
     public static IMvcBuilder AddDailyTimelineModule(this IMvcBuilder mvcBuilder)

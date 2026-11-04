@@ -8,6 +8,7 @@
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../../src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
+    <ProjectReference Include="../../../../src/BuildingBlocks/Validation/PersonalHub.BuildingBlocks.Validation.csproj" />
     <ProjectReference Include="../RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
     <ProjectReference Include="../RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
   </ItemGroup>
