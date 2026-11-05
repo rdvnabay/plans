@@ -2,7 +2,6 @@ using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Goals.Abstractions;
-using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
 using PersonalHub.Modules.Goals.Application.Mapping;
 
