@@ -1,5 +1,5 @@
-using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamNote;
