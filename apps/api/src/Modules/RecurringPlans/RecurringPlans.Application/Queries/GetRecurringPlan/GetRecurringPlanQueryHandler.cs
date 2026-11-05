@@ -1,3 +1,5 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Mapping;
@@ -15,7 +17,7 @@ public sealed class GetRecurringPlanQueryHandler
     public async Task<RecurringPlanDto> HandleAsync(GetRecurringPlanQuery query, CancellationToken cancellationToken = default)
     {
         var plan = await _recurringPlans.GetAsync(query.UserId, query.PlanId, cancellationToken)
-            ?? throw new KeyNotFoundException("Tekrarlayan plan bulunamadı.");
+            ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         return RecurringPlanMapper.ToDto(plan);
     }
 }

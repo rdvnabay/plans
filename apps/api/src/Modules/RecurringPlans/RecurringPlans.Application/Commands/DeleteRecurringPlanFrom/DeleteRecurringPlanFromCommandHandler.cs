@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Contracts;
@@ -32,7 +33,7 @@ public sealed class DeleteRecurringPlanFromCommandHandler
     public async Task<RecurringPlanChangeDto> HandleAsync(DeleteRecurringPlanFromCommand command, CancellationToken cancellationToken = default)
     {
         var rule = await _recurringPlans.GetAsync(command.UserId, command.PlanId, cancellationToken)
-            ?? throw new KeyNotFoundException("Tekrarlayan plan bulunamadı.");
+            ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await _calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
         var now = _calendar.UtcNow();
         if (date <= rule.StartDate) _recurringPlans.Remove(rule);

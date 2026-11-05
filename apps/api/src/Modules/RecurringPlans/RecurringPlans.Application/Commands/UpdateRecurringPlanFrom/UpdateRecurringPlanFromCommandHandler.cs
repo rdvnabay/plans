@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Contracts;
@@ -45,7 +46,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler
             return await _results.BuildAsync(userId, applied, applied.StartDate, cancellationToken);
 
         var rule = await _recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
-            ?? throw new KeyNotFoundException("Tekrarlayan plan bulunamadı.");
+            ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await _calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
         if (request.Weekdays.Count > 0 && request.EndDate < date)
             throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(command));
