@@ -4,7 +4,7 @@ public sealed class QuranJuzCompletion
 {
     public const int TotalJuz = 30;
 
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public int KhatmNumber { get; private set; }
     public int JuzNumber { get; private set; }
@@ -12,8 +12,15 @@ public sealed class QuranJuzCompletion
 
     private QuranJuzCompletion() { }
 
-    public static QuranJuzCompletion Create(string userId, int khatmNumber, int juzNumber, DateOnly completedOn)
+    public static QuranJuzCompletion Create(
+        Guid id,
+        string userId,
+        int khatmNumber,
+        int juzNumber,
+        DateOnly completedOn)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A Quran completion must have an identity.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A Quran completion must belong to a user.", nameof(userId));
         if (khatmNumber < 1)
@@ -25,6 +32,7 @@ public sealed class QuranJuzCompletion
 
         return new QuranJuzCompletion
         {
+            Id = id,
             UserId = userId,
             KhatmNumber = khatmNumber,
             JuzNumber = juzNumber,
@@ -36,6 +44,7 @@ public sealed class QuranJuzCompletion
     {
         if (completedOn == default)
             throw new ArgumentOutOfRangeException(nameof(completedOn));
+
         CompletedOn = completedOn;
     }
 }
