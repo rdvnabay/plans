@@ -1,6 +1,8 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechPhase
+public sealed class TechPhase : AggregateRoot<string>
 {
     private readonly List<TechTopic> _topics = [];
 
@@ -8,7 +10,10 @@ public sealed class TechPhase
     {
     }
 
-    public string Id { get; private set; } = string.Empty;
+    private TechPhase(string id) : base(id)
+    {
+    }
+
     public string PhaseNumber { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string Subtitle { get; private set; } = string.Empty;
@@ -30,9 +35,8 @@ public sealed class TechPhase
         if (order < 1)
             throw new ArgumentOutOfRangeException(nameof(order));
 
-        return new TechPhase
+        return new TechPhase(id.Trim())
         {
-            Id = id.Trim(),
             PhaseNumber = phaseNumber.Trim(),
             Title = title.Trim(),
             Subtitle = subtitle.Trim(),
@@ -59,6 +63,12 @@ public sealed class TechPhase
         var topic = FindTopic(topicId);
         topic.Revise(title, tag, order);
         return topic;
+    }
+
+    public void AddResource(string topicId, TechResource resource)
+    {
+        var topic = FindTopic(topicId);
+        topic.AddResource(resource);
     }
 
     public void RemoveTopic(string topicId) => _topics.Remove(FindTopic(topicId));
