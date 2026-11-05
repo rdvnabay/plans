@@ -63,7 +63,7 @@ builder.Services.AddTechModule();
 builder.Services.AddUsersModuleApi();
 builder.Services.AddDailyTimelineModule();
 builder.Services.AddRecurringPlansModule();
-builder.Services.AddBooksModule();
+builder.Services.AddBooksModule(builder.Configuration);
 builder.Services.AddExamsModule();
 builder.Services.AddGoalsModule();
 builder.Services.AddHealthModule();

@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Books.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
-internal sealed class SqlBookAggregateRepository(PersonalHubDbContext context) : IBookAggregateRepository
+internal sealed class SqlBookAggregateRepository(BooksDbContext context) : IBookAggregateRepository
 {
     public Task<Book?> GetTrackedAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
         context.Books.FirstOrDefaultAsync(book => book.Id == id && book.UserId == userId, cancellationToken);
