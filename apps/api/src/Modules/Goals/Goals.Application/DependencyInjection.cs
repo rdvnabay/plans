@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Goals.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Commands.CreateGoal;
 using PersonalHub.Modules.Goals.Application.Commands.DeleteGoal;
@@ -29,19 +30,19 @@ public static class DependencyInjection
             provider.GetRequiredService<TimeProvider>()));
 
         services.AddScoped(provider => new CreateGoalCommandHandler(
-            provider.GetRequiredService<IGoalRepository>(),
+            provider.GetRequiredService<IGoalAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<GoalProgressSourceReader>(),
             provider.GetRequiredService<TimeProvider>()));
 
         services.AddScoped(provider => new UpdateGoalCommandHandler(
-            provider.GetRequiredService<IGoalRepository>(),
+            provider.GetRequiredService<IGoalAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<GoalProgressSourceReader>(),
             provider.GetRequiredService<TimeProvider>()));
 
         services.AddScoped(provider => new DeleteGoalCommandHandler(
-            provider.GetRequiredService<IGoalRepository>(),
+            provider.GetRequiredService<IGoalAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>()));
 
         return services;
