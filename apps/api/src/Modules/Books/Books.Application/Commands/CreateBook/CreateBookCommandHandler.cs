@@ -1,19 +1,19 @@
 using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Books;
-using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.Domain.Books.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
 public sealed class CreateBookCommandHandler
 {
-    private readonly IBookRepository _bookRepository;
+    private readonly IBookAggregateRepository _bookRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IValidator<CreateBookCommand> _validator;
 
     internal CreateBookCommandHandler(
-        IBookRepository bookRepository,
+        IBookAggregateRepository bookRepository,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider,
         IValidator<CreateBookCommand> validator)
@@ -27,19 +27,10 @@ public sealed class CreateBookCommandHandler
     public async Task<Guid> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
     {
         await _validator.ValidateAndThrowAsync(command, cancellationToken);
-
-        var book = Book.Create(
-            Guid.CreateVersion7(),
-            command.UserId,
-            command.Title,
-            command.Author,
-            command.TotalPages,
-            BookStatus.Planned,
-            _timeProvider.GetUtcNow().UtcDateTime);
-
+        var book = Book.Create(Guid.CreateVersion7(), command.UserId, command.Title, command.Author,
+            command.TotalPages, BookStatus.Planned, _timeProvider.GetUtcNow().UtcDateTime);
         _bookRepository.Add(book);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-
         return book.Id;
     }
 }
