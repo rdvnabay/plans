@@ -25,7 +25,7 @@ export type IndexedBook = { book: BookDetailDto; searchText: string };
 export function indexBooks(books: readonly BookDetailDto[]): IndexedBook[] {
   return books.map(book => ({
     book,
-    searchText: foldTurkish([book.title, book.author, book.category, book.isbn].filter(Boolean).join(" ")),
+    searchText: foldTurkish([book.title, book.author].filter(Boolean).join(" ")),
   }));
 }
 
