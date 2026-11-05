@@ -20,6 +20,7 @@ public sealed class CreateLanguageProfileCommandHandler(
             throw new ValidationException("This language is already in your learning list.");
 
         var profile = LanguageProfile.Create(
+            Guid.CreateVersion7(),
             command.UserId,
             command.LanguageCode,
             command.LanguageName,

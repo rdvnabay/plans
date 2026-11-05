@@ -1,23 +1,24 @@
 namespace PersonalHub.Domain.Language;
 
-public class LanguageProfile
+public sealed class LanguageProfile
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
-    public string LanguageCode { get; set; } = string.Empty; // en, ar, de
-    public string LanguageName { get; set; } = string.Empty;
-    public string Flag { get; set; } = string.Empty;
-    public string CurrentLevel { get; set; } = LanguageLevels.Default;
-    public int ListeningScore { get; set; } = 20;
-    public int ReadingScore { get; set; } = 30;
-    public int WritingScore { get; set; } = 15;
-    public int SpeakingScore { get; set; } = 10;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public Guid Id { get; private set; }
+    public string UserId { get; private set; } = string.Empty;
+    public string LanguageCode { get; private set; } = string.Empty; // en, ar, de
+    public string LanguageName { get; private set; } = string.Empty;
+    public string Flag { get; private set; } = string.Empty;
+    public string CurrentLevel { get; private set; } = LanguageLevels.Default;
+    public int ListeningScore { get; private set; } = 20;
+    public int ReadingScore { get; private set; } = 30;
+    public int WritingScore { get; private set; } = 15;
+    public int SpeakingScore { get; private set; } = 10;
+    public DateTime CreatedAt { get; private set; }
+    public DateTime UpdatedAt { get; private set; }
 
     private LanguageProfile() { }
 
     public static LanguageProfile Create(
+        Guid id,
         string userId,
         string languageCode,
         string languageName,
@@ -25,12 +26,14 @@ public class LanguageProfile
         string currentLevel,
         DateTime createdAt)
     {
+        if (id == Guid.Empty) throw new ArgumentException("A language profile id is required.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("A language profile must belong to a user.", nameof(userId));
         if (string.IsNullOrWhiteSpace(languageCode)) throw new ArgumentException("A language code is required.", nameof(languageCode));
         if (string.IsNullOrWhiteSpace(languageName)) throw new ArgumentException("A language name is required.", nameof(languageName));
 
         return new LanguageProfile
         {
+            Id = id,
             UserId = userId,
             LanguageCode = languageCode.Trim(),
             LanguageName = languageName.Trim(),

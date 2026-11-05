@@ -25,9 +25,9 @@ public sealed class ProfileAndLibraryQueryTests
         await using (var seed = database.CreateContext())
         {
             seed.LanguageProfiles.AddRange(
-                LanguageProfile.Create(UserId, "de", "Almanca", "DE", "A2", Now),
-                LanguageProfile.Create(UserId, "en", "İngilizce", "EN", "B2", Now),
-                LanguageProfile.Create("someone-else", "de", "Almanca", "DE", "C1", Now));
+                LanguageProfile.Create(Guid.NewGuid(), UserId, "de", "Almanca", "DE", "A2", Now),
+                LanguageProfile.Create(Guid.NewGuid(), UserId, "en", "İngilizce", "EN", "B2", Now),
+                LanguageProfile.Create(Guid.NewGuid(), "someone-else", "de", "Almanca", "DE", "C1", Now));
             seed.VocabularyCards.AddRange(
                 VocabularyCard.Create(UserId, "de", "Haus", "ev", null, null, Now.AddDays(-1)),
                 VocabularyCard.Create(UserId, "de", "Baum", "ağaç", null, null, Now.AddDays(2)),
@@ -75,7 +75,7 @@ public sealed class ProfileAndLibraryQueryTests
         {
             foreach (var code in new[] { "de", "en", "fr", "ja" }.Take(profileCount))
             {
-                seed.LanguageProfiles.Add(LanguageProfile.Create(UserId, code, code, code, "A1", Now));
+                seed.LanguageProfiles.Add(LanguageProfile.Create(Guid.NewGuid(), UserId, code, code, code, "A1", Now));
                 seed.VocabularyCards.Add(VocabularyCard.Create(UserId, code, "word", "kelime", null, null, Now));
             }
             await seed.SaveChangesAsync();
