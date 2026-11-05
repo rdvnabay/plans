@@ -14,7 +14,13 @@ internal static class AddBookNoteEndpoint
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var note = await handler.HandleAsync(request.ToCommand(currentUser.Id, id), cancellationToken);
+        var command = new AddBookNoteCommand(
+            currentUser.Id,
+            id,
+            request.Content,
+            request.PageNumber);
+
+        var note = await handler.HandleAsync(command, cancellationToken);
         return Results.CreatedAtRoute("GetBookById", new { id }, new { data = note });
     }
 }
