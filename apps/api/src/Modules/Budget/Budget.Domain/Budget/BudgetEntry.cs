@@ -2,7 +2,7 @@ namespace PersonalHub.Modules.Budget.Domain.Budget;
 
 internal sealed class BudgetEntry
 {
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public BudgetScope Scope { get; private set; }
     public BudgetEntryType Type { get; private set; }
@@ -17,20 +17,43 @@ internal sealed class BudgetEntry
     private BudgetEntry() { }
 
     public static BudgetEntry Create(
-        string userId, BudgetScope scope, BudgetEntryType type, decimal amount,
-        string category, string? description, DateOnly entryDate, string? memberName, DateTime now)
+        Guid id,
+        string userId,
+        BudgetScope scope,
+        BudgetEntryType type,
+        decimal amount,
+        string category,
+        string? description,
+        DateOnly entryDate,
+        string? memberName,
+        DateTime now)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A budget entry must have an identity.", nameof(id));
+
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A budget entry must belong to a user.", nameof(userId));
 
-        var entry = new BudgetEntry { UserId = userId, CreatedAt = now };
+        var entry = new BudgetEntry
+        {
+            Id = id,
+            UserId = userId,
+            CreatedAt = now
+        };
+
         entry.UpdateDetails(scope, type, amount, category, description, entryDate, memberName, now);
         return entry;
     }
 
     public void UpdateDetails(
-        BudgetScope scope, BudgetEntryType type, decimal amount,
-        string category, string? description, DateOnly entryDate, string? memberName, DateTime now)
+        BudgetScope scope,
+        BudgetEntryType type,
+        decimal amount,
+        string category,
+        string? description,
+        DateOnly entryDate,
+        string? memberName,
+        DateTime now)
     {
         if (!Enum.IsDefined(scope))
             throw new ArgumentOutOfRangeException(nameof(scope));
