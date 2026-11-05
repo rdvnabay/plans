@@ -5,9 +5,19 @@ namespace PersonalHub.Modules.Books.Application.Abstractions;
 /// <summary>Read-only Books query port.</summary>
 internal interface IBookRepository
 {
-    Task<IEnumerable<Book>> GetAllAsync(string userId, CancellationToken cancellationToken = default);
-    Task<Book?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
-    Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Book>> GetAllAsync(
+        string userId,
+        CancellationToken cancellationToken = default);
+
+    Task<Book?> GetByIdAsync(
+        Guid id,
+        string userId,
+        CancellationToken cancellationToken = default);
+
+    Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(
+        Guid bookId,
+        CancellationToken cancellationToken = default);
+
     Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(
         IReadOnlyCollection<Guid> bookIds,
         CancellationToken cancellationToken = default);
