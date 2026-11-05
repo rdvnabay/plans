@@ -15,7 +15,16 @@ internal static class CreateBookEndpoint
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var bookId = await handler.HandleAsync(request.ToCommand(currentUser.Id), cancellationToken);
+        var command = new CreateBookCommand(
+            currentUser.Id,
+            request.Title,
+            request.Author,
+            request.Isbn,
+            request.Category,
+            request.TotalPages,
+            (int)request.Status);
+
+        var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
         return Results.CreatedAtRoute("GetBookById", new { id = book.Id }, new { data = book });

@@ -2,7 +2,7 @@ using PersonalHub.Domain.Books;
 
 namespace PersonalHub.Modules.Books.Application.Mapping;
 
-/// <summary>Sayısal durum değerini Domain enum'una çevirir.</summary>
+/// <summary>Command içindeki sayısal durum değerini Domain enum'una çevirir.</summary>
 internal static class BookStatusMapping
 {
     public static BookStatus ToDomain(int status) => status switch

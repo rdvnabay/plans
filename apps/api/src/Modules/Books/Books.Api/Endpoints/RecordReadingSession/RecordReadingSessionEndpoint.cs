@@ -16,7 +16,18 @@ internal static class RecordReadingSessionEndpoint
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var bookId = await handler.HandleAsync(request.ToCommand(currentUser.Id, id), cancellationToken);
+        // DurationMinutes is validated by the HTTP contract; the command derives duration from the reading record.
+        var command = new RecordReadingSessionCommand(
+            currentUser.Id,
+            id,
+            request.StartPage,
+            request.EndPage,
+            request.NewCurrentPage,
+            request.Notes,
+            request.SessionDate,
+            request.PlanBlockId);
+
+        var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
         return Results.CreatedAtRoute("GetBookById", new { id = book.Id }, new { data = book });

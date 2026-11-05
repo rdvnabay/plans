@@ -16,7 +16,18 @@ internal static class UpdateBookEndpoint
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var bookId = await handler.HandleAsync(request.ToCommand(currentUser.Id, id), cancellationToken);
+        var command = new UpdateBookCommand(
+            currentUser.Id,
+            id,
+            request.Title,
+            request.Author,
+            request.Isbn,
+            request.Category,
+            request.TotalPages,
+            request.CurrentPage,
+            (int)request.Status);
+
+        var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 
         return Results.Ok(new { data = book });
