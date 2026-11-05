@@ -8,7 +8,8 @@ internal sealed class GetPrayerTrackingEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/prayer-tracking", HandleAsync);
+        app.MapGet("/prayer-tracking", HandleAsync)
+            .WithTags("Islam - Prayer Tracking");
     }
 
     private static async Task<IResult> HandleAsync(
