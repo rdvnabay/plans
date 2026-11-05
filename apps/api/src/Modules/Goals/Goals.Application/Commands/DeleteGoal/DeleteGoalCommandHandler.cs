@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Domain.Goals.Abstractions;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Goals.Application.Commands.DeleteGoal;
 

@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Domain.Islam.Abstractions;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamTopic;
 

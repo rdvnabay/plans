@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.Modules.Books.Application.Abstractions;
-using PersonalHub.Domain.Books.Abstractions;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
 using PersonalHub.Modules.Books.Infrastructure.Repositories;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Books.Infrastructure;
 

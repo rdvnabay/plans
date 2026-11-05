@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Islam;
-using PersonalHub.Domain.Islam.Abstractions;
 using PersonalHub.Infrastructure.Data;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;

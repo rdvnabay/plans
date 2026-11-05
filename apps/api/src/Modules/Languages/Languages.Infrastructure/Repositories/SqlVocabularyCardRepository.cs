@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
-using PersonalHub.Domain.Language.Abstractions;
 using PersonalHub.Infrastructure.Data;
 
 namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;

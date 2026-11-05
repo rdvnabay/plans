@@ -1,7 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Islam;
-using PersonalHub.Domain.Islam.Abstractions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.UpdateIslamTopic;

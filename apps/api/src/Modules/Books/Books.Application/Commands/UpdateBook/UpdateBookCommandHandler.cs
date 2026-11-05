@@ -1,7 +1,7 @@
 using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Domain.Books.Abstractions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Books.Application.Mapping;
 
 namespace PersonalHub.Modules.Books.Application.Commands.UpdateBook;

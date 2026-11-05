@@ -1,4 +1,4 @@
-namespace PersonalHub.Modules.DailyTimeline.Api;
+namespace PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 
 public static class DailyTimelineEndpoints
 {

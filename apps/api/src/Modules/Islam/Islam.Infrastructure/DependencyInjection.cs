@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
-using PersonalHub.Domain.Islam.Abstractions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Repositories;

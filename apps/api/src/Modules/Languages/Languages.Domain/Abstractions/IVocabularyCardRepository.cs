@@ -1,6 +1,6 @@
 using PersonalHub.Domain.Language;
 
-namespace PersonalHub.Domain.Language.Abstractions;
+namespace PersonalHub.Domain.Abstractions;
 
 /// <summary>Write port for the VocabularyCard aggregate.</summary>
 internal interface IVocabularyCardRepository

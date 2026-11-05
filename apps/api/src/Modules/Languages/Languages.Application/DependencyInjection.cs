@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Domain.Language.Abstractions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 using PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
 using PersonalHub.Modules.Languages.Application.Commands.DeleteCard;

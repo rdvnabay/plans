@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Books.Abstractions;
 using PersonalHub.Infrastructure.Data;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
