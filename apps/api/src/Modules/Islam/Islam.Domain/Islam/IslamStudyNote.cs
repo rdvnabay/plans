@@ -1,8 +1,8 @@
 namespace PersonalHub.Domain.Islam;
 
-public class IslamStudyNote
+public sealed class IslamStudyNote
 {
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string TopicId { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
@@ -10,9 +10,12 @@ public class IslamStudyNote
     public string? ReferenceSource { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
-    private IslamStudyNote() { }
+    private IslamStudyNote()
+    {
+    }
 
     public static IslamStudyNote Create(
+        Guid id,
         string userId,
         string topicId,
         string title,
@@ -20,6 +23,8 @@ public class IslamStudyNote
         string? referenceSource,
         DateTime createdAt)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A note ID is required.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A note must belong to a user.", nameof(userId));
         if (string.IsNullOrWhiteSpace(topicId))
@@ -31,8 +36,9 @@ public class IslamStudyNote
 
         return new IslamStudyNote
         {
-            UserId = userId,
-            TopicId = topicId,
+            Id = id,
+            UserId = userId.Trim(),
+            TopicId = topicId.Trim(),
             Title = title.Trim(),
             Content = content.Trim(),
             ReferenceSource = string.IsNullOrWhiteSpace(referenceSource) ? null : referenceSource.Trim(),
