@@ -1,5 +1,3 @@
-using PersonalHub.BuildingBlocks.Validation;
-
 namespace PersonalHub.Modules.DailyTimeline.Api;
 
 public static class DailyTimelineEndpoints
@@ -8,9 +6,9 @@ public static class DailyTimelineEndpoints
 
     public static IEndpointRouteBuilder MapDailyTimelineEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var dailyTimeline = endpoints.MapGroup(BaseRoute);
-        dailyTimeline.AddEndpointFilter<RequestValidationEndpointFilter>();
-        dailyTimeline.MapEndpoints();
+        endpoints.MapGroup(BaseRoute)
+            .WithTags("DailyTimeline")
+            .MapEndpoints();
 
         return endpoints;
     }
