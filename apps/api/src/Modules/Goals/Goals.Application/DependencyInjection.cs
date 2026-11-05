@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Goals.Abstractions;
@@ -17,6 +18,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddGoalsApplication(this IServiceCollection services)
     {
+        services.AddScoped<IValidator<CreateGoalCommand>, CreateGoalCommandValidator>();
+        services.AddScoped<IValidator<UpdateGoalCommand>, UpdateGoalCommandValidator>();
+
         services.AddScoped<GoalProgressSourceReader>();
 
         services.AddScoped(provider => new GetGoalsQueryHandler(
@@ -33,13 +37,15 @@ public static class DependencyInjection
             provider.GetRequiredService<IGoalAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<GoalProgressSourceReader>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<CreateGoalCommand>>()));
 
         services.AddScoped(provider => new UpdateGoalCommandHandler(
             provider.GetRequiredService<IGoalAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<GoalProgressSourceReader>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<UpdateGoalCommand>>()));
 
         services.AddScoped(provider => new DeleteGoalCommandHandler(
             provider.GetRequiredService<IGoalAggregateRepository>(),
