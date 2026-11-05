@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
@@ -11,10 +12,13 @@ public sealed class AddIslamTopicCommandHandler(IIslamRepository repository, IUn
         CancellationToken cancellationToken = default)
     {
         var category = await repository.GetCategoryWithTopicsAsync(command.CategoryId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Category not found: {command.CategoryId}");
+            ?? throw new UseCaseException(IslamErrors.CategoryNotFound);
+
         var request = command.Request;
         var topic = category.AddTopic(request.Title, request.Description ?? string.Empty, request.Order);
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
         return topic;
     }
 }

@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamNote;
@@ -6,11 +7,16 @@ namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamNote;
 /// <summary>Kullanıcının notunu siler; not yoksa veya başkasınınsa 404 verir.</summary>
 public sealed class DeleteIslamNoteCommandHandler(IIslamRepository repository, IUnitOfWork unitOfWork)
 {
-    public async Task HandleAsync(DeleteIslamNoteCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(
+        DeleteIslamNoteCommand command,
+        CancellationToken cancellationToken = default)
     {
         var note = await repository.GetNoteAsync(command.UserId, command.NoteId, cancellationToken);
+
         if (note is null)
-            throw new KeyNotFoundException($"Islam study note not found: {command.NoteId}");
+        {
+            throw new UseCaseException(IslamErrors.StudyNoteNotFound);
+        }
 
         repository.RemoveNote(note);
         await unitOfWork.SaveChangesAsync(cancellationToken);

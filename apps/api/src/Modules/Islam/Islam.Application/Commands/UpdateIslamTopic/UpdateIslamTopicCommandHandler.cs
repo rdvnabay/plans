@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
@@ -11,14 +12,22 @@ public sealed class UpdateIslamTopicCommandHandler(IIslamRepository repository, 
         CancellationToken cancellationToken = default)
     {
         var category = await repository.GetCategoryWithTopicsAsync(command.CategoryId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Category not found: {command.CategoryId}");
+            ?? throw new UseCaseException(IslamErrors.CategoryNotFound);
+
+        if (category.Topics.All(topic => topic.Id != command.TopicId))
+        {
+            throw new UseCaseException(IslamErrors.TopicNotFound);
+        }
+
         var request = command.Request;
         var topic = category.UpdateTopic(
             command.TopicId,
             request.Title,
             request.Description ?? string.Empty,
             request.Order);
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
         return topic;
     }
 }
