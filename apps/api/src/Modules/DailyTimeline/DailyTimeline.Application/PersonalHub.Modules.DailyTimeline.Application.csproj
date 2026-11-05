@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="FluentValidation" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <InternalsVisibleTo Include="PersonalHub.Modules.DailyTimeline.Api" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
