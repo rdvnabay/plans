@@ -28,7 +28,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 const ROW_GAP = 1;
 
 /**
- * Tüm kitaplar: Türkçe karakterden bağımsız arama (ad, yazar, kategori, ISBN), raf filtresi ve sıralama.
+ * Tüm kitaplar: Türkçe karakterden bağımsız ad ve yazar araması, raf filtresi ve sıralama.
  * Liste sanallaştırılmıştır; binlerce kitapta da yalnız görünen satırlar çizilir.
  */
 export function AllBooksScreen() {
@@ -115,7 +115,7 @@ export function AllBooksScreen() {
           <Ionicons name="search" size={20} color={mobileTheme.colors.textMuted} />
           <TextInput
             accessibilityLabel="Kitap ara"
-            placeholder="Kitap adı, yazar veya ISBN"
+            placeholder="Kitap adı veya yazar"
             placeholderTextColor={mobileTheme.colors.textMuted}
             value={query}
             onChangeText={setQuery}
