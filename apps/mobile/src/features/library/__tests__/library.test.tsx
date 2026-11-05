@@ -24,8 +24,6 @@ const book = (overrides: Partial<BookDetailDto> = {}): BookDetailDto => ({
   id: "b1",
   title: "Kürk Mantolu Madonna",
   author: "Sabahattin Ali",
-  isbn: null,
-  category: null,
   totalPages: 160,
   currentPage: 40,
   progressPercentage: 25,
