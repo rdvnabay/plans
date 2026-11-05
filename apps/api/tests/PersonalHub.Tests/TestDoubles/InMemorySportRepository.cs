@@ -27,25 +27,21 @@ public class InMemorySportRepository : ISportRepository
         _sessions.TryAdd(s4.Id, s4);
 
         // Seed Rekorlar
-        var r1 = new PersonalRecord
-        {
-            UserId = "demo_user",
-            Branch = "Koşu",
-            Title = "En Uzun Koşu Mesafesi",
-            Value = 8.0,
-            Unit = PersonalRecord.DistanceUnit,
-            AchievedAt = DateTime.UtcNow.AddDays(-6)
-        };
+        var r1 = PersonalRecord.ForDistance(
+            Guid.NewGuid(),
+            "demo_user",
+            "Koşu",
+            8.0,
+            DateTime.UtcNow.AddDays(-6));
 
-        var r2 = new PersonalRecord
-        {
-            UserId = "demo_user",
-            Branch = "Fitness",
-            Title = "En Uzun Antrenman Süresi",
-            Value = 60,
-            Unit = "dk",
-            AchievedAt = DateTime.UtcNow.AddDays(-2)
-        };
+        var r2 = PersonalRecord.Create(
+            Guid.NewGuid(),
+            "demo_user",
+            "Fitness",
+            "En Uzun Antrenman Süresi",
+            60,
+            "dk",
+            DateTime.UtcNow.AddDays(-2));
 
         _records.TryAdd(r1.Id, r1);
         _records.TryAdd(r2.Id, r2);
