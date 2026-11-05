@@ -12,9 +12,19 @@ public sealed class GetBudgetEntriesQueryHandler
     {
         _repository = repository;
     }
-    public async Task<IReadOnlyList<BudgetEntryDto>> HandleAsync(GetBudgetEntriesQuery query, CancellationToken cancellationToken = default)
+
+    public async Task<IReadOnlyList<BudgetEntryDto>> HandleAsync(
+        GetBudgetEntriesQuery query,
+        CancellationToken cancellationToken = default)
     {
-        var entries = await _repository.GetMonthAsync(query.UserId, query.Scope, query.From, query.To, cancellationToken).ConfigureAwait(false);
+        var scope = BudgetEnumMapping.ToDomainScope(query.Scope);
+        var entries = await _repository.GetMonthAsync(
+            query.UserId,
+            scope,
+            query.From,
+            query.To,
+            cancellationToken).ConfigureAwait(false);
+
         return entries.Select(BudgetEntryMapper.ToDto).ToArray();
     }
 }

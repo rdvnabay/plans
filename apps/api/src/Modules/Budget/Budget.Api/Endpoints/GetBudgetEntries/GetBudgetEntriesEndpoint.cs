@@ -13,7 +13,12 @@ internal static class GetBudgetEntriesEndpoint
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var query = request.ToQuery(currentUser.Id);
+        var query = new GetBudgetEntriesQuery(
+            currentUser.Id,
+            (int)request.Scope,
+            request.From,
+            request.To);
+
         var entries = await handler.HandleAsync(query, cancellationToken);
         return Results.Ok(new { data = entries });
     }
