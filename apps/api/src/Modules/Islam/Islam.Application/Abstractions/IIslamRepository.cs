@@ -6,9 +6,6 @@ namespace PersonalHub.Modules.Islam.Application.Abstractions;
 public interface IIslamRepository
 {
     Task<IReadOnlyList<IslamCategory>> GetCurriculumAsync(CancellationToken cancellationToken = default);
-    /// <summary>Kategoriyi konularıyla izlenen halde yükler; değişiklik <c>IUnitOfWork</c> ile yazılır.</summary>
-    Task<IslamCategory?> GetCategoryWithTopicsAsync(string categoryId, CancellationToken cancellationToken = default);
-
     Task<IReadOnlyList<IslamStudyNote>> GetNotesAsync(string userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<IslamStudyNote>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default);
     /// <summary>Kullanıcının notunu izlenen halde yükler; başkasının notu için <c>null</c>.</summary>
