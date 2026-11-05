@@ -179,7 +179,7 @@ public sealed class DomainRuleViolationTests
             Guid.Empty,
             "user-1",
             "topic-1",
-            TechTopicStatus.InProgress,
+            TechTopicStatus.Learning,
             Now));
     }
 
