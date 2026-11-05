@@ -10,7 +10,9 @@ internal sealed class SqlIslamActivityApi(
     IStudySessionRepository sessionRepository,
     IUserTimeZoneProvider timeZoneProvider) : IIslamActivityRepository
 {
-    public async Task<IReadOnlyList<IslamActivitySession>> GetSessionsAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IslamActivitySession>> GetSessionsAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
     {
         var sessions = await sessionRepository.GetByModuleAsync(userId, ModuleType.Islam, cancellationToken);
         return sessions
@@ -26,17 +28,15 @@ internal sealed class SqlIslamActivityApi(
     }
 
     public void AddSession(IslamActivitySession session) =>
-        sessionRepository.Add(new StudySession
-        {
-            Id = session.Id,
-            UserId = session.UserId,
-            ModuleType = ModuleType.Islam,
-            SubjectId = session.SubjectId,
-            SubjectName = session.SubjectName,
-            DurationMinutes = session.DurationMinutes,
-            Notes = session.Notes,
-            CreatedAt = session.CreatedAt
-        });
+        sessionRepository.Add(StudySession.Create(
+            session.Id,
+            session.UserId,
+            ModuleType.Islam,
+            session.SubjectId,
+            session.SubjectName,
+            session.DurationMinutes,
+            session.CreatedAt,
+            notes: session.Notes));
 
     public Task<string> GetTimeZoneIdAsync(string userId, CancellationToken cancellationToken = default) =>
         timeZoneProvider.GetTimeZoneIdAsync(userId, cancellationToken);
