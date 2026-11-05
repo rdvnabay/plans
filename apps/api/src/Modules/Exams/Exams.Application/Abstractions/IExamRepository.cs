@@ -2,7 +2,7 @@ using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Modules.Exams.Application.Abstractions;
 
-/// <summary>Exam read queries, deneme sınavları ve raporlama persistence portu.</summary>
+/// <summary>Read-only exam curriculum and mock exam query port.</summary>
 public interface IExamRepository
 {
     Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(
@@ -10,7 +10,6 @@ public interface IExamRepository
         string userId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Read-only subjects by id with shared topics and the user's own personal topics.</summary>
     Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(
         IReadOnlyCollection<string> subjectIds,
         string userId,
@@ -30,6 +29,4 @@ public interface IExamRepository
         string userId,
         Guid id,
         CancellationToken cancellationToken = default);
-
-    void AddMockExam(MockExam exam);
 }
