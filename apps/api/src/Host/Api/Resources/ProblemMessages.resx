@@ -192,4 +192,16 @@
   <data name="Islam.StudyNote.NotFound.Detail" xml:space="preserve">
     <value>İstenen çalışma notu bulunamadı.</value>
   </data>
+  <data name="Languages.VocabularyCard.NotFound.Title" xml:space="preserve">
+    <value>Kelime kartı bulunamadı.</value>
+  </data>
+  <data name="Languages.VocabularyCard.NotFound.Detail" xml:space="preserve">
+    <value>İstenen kelime kartı bulunamadı.</value>
+  </data>
+  <data name="Languages.LanguageProfile.NotFound.Title" xml:space="preserve">
+    <value>Dil profili bulunamadı.</value>
+  </data>
+  <data name="Languages.LanguageProfile.NotFound.Detail" xml:space="preserve">
+    <value>İstenen dil profili bulunamadı.</value>
+  </data>
 </root>

@@ -192,4 +192,16 @@
   <data name="Islam.StudyNote.NotFound.Detail" xml:space="preserve">
     <value>The requested study note could not be found.</value>
   </data>
+  <data name="Languages.VocabularyCard.NotFound.Title" xml:space="preserve">
+    <value>Vocabulary card not found.</value>
+  </data>
+  <data name="Languages.VocabularyCard.NotFound.Detail" xml:space="preserve">
+    <value>The requested vocabulary card could not be found.</value>
+  </data>
+  <data name="Languages.LanguageProfile.NotFound.Title" xml:space="preserve">
+    <value>Language profile not found.</value>
+  </data>
+  <data name="Languages.LanguageProfile.NotFound.Detail" xml:space="preserve">
+    <value>The requested language profile could not be found.</value>
+  </data>
 </root>
