@@ -150,4 +150,10 @@
   <data name="Auth.Google.LinkFailed.Detail" xml:space="preserve">
     <value>Google hesabı bağlanamadı.</value>
   </data>
+  <data name="Goals.Goal.NotFound.Title" xml:space="preserve">
+    <value>Hedef bulunamadı.</value>
+  </data>
+  <data name="Goals.Goal.NotFound.Detail" xml:space="preserve">
+    <value>İstenen hedef kaydı bulunamadı.</value>
+  </data>
 </root>

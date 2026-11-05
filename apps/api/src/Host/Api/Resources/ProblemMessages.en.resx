@@ -150,4 +150,10 @@
   <data name="Auth.Google.LinkFailed.Detail" xml:space="preserve">
     <value>The Google account could not be linked.</value>
   </data>
+  <data name="Goals.Goal.NotFound.Title" xml:space="preserve">
+    <value>Goal not found.</value>
+  </data>
+  <data name="Goals.Goal.NotFound.Detail" xml:space="preserve">
+    <value>The requested goal could not be found.</value>
+  </data>
 </root>

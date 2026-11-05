@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 
 namespace PersonalHub.Modules.Goals.Application.Commands.DeleteGoal;
@@ -8,7 +9,7 @@ public sealed class DeleteGoalCommandHandler(IGoalRepository goalRepository, IUn
     public async Task HandleAsync(DeleteGoalCommand command, CancellationToken cancellationToken = default)
     {
         var goal = await goalRepository.GetByIdAsync(command.GoalId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Goal {command.GoalId} not found.");
+            ?? throw new UseCaseException(GoalsErrors.GoalNotFound);
         goalRepository.Remove(goal);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }

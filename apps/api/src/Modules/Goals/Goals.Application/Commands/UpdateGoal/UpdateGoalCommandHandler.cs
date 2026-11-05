@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
@@ -11,7 +12,7 @@ public sealed class UpdateGoalCommandHandler(IGoalRepository goalRepository, IUn
     public async Task<GoalDto> HandleAsync(UpdateGoalCommand command, CancellationToken cancellationToken = default)
     {
         var goal = await goalRepository.GetByIdAsync(command.GoalId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Goal {command.GoalId} not found.");
+            ?? throw new UseCaseException(GoalsErrors.GoalNotFound);
         goal.Update(command.Request.Title, GoalCanonicalValues.PeriodType(command.Request.PeriodType), command.Request.TargetMinutes);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
