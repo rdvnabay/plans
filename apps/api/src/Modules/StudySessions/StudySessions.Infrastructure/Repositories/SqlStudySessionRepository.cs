@@ -326,15 +326,14 @@ public class SqlStudySessionRepository :
         string bookId,
         CancellationToken cancellationToken = default)
     {
-        var entity = await _context.StudySessions.FirstOrDefaultAsync(
+        var entity = await _context.StudySessions.FirstAsync(
             session => session.Id == sessionId
                 && session.UserId == userId
                 && session.ModuleType == ModuleType.Library
                 && session.SubjectId == bookId,
             cancellationToken);
 
-        if (entity is not null)
-            _context.StudySessions.Remove(entity);
+        _context.StudySessions.Remove(entity);
     }
 
     public async Task<IReadOnlyList<GoalStudySessionRecord>> GetGoalProgressSessionsAsync(
