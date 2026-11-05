@@ -11,7 +11,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
 import { EditBookForm } from "@/features/library/EditBookForm";
-import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
+import { BOOK_STATUS, useChangeBookStatus, useDeleteBook, useLibrarySummary } from "@/features/library/api";
 import { BOOK_ROW_HEIGHT, BookRow } from "@/features/library/BookRow";
 import {
   bookFilters,
@@ -35,6 +35,7 @@ export function AllBooksScreen() {
   const params = useLocalSearchParams<{ focus?: string; filter?: string }>();
   const summary = useLibrarySummary();
   const changeStatus = useChangeBookStatus();
+  const deleteBook = useDeleteBook();
   const initialFilter = bookFilters.some(item => item.value === params.filter) ? (params.filter as BookFilter) : "all";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<BookFilter>(initialFilter);
@@ -182,7 +183,12 @@ export function AllBooksScreen() {
                   onEdit={setEditBook}
                   onFinish={finish}
                   onAbandon={abandon}
-                  busy={changeStatus.isPending}
+                  onDelete={book =>
+                    deleteBook.mutate(book.id, {
+                      onSuccess: () => setToast({ id: `delete-${book.id}`, message: `“${book.title}” silindi.` }),
+                    })
+                  }
+                  busy={changeStatus.isPending || deleteBook.isPending}
                   showStatus={filter === "all"}
                 />
               )}

@@ -275,6 +275,10 @@ export const mobileApi = {
     });
     return { data: normalizeBook(response.data) };
   },
+  /** Kitabı ve ona bağlı kitap kayıtlarını siler. */
+  deleteBook(bookId: string): Promise<void> {
+    return request(`/api/v1/books/${bookId}`, { method: "DELETE" });
+  },
   getSportsSummary(): Promise<{ data: SportsSummaryDto }> {
     return request("/api/v1/sports");
   },

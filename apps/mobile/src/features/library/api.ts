@@ -66,6 +66,14 @@ export function useUpdateBook() {
 }
 
 /** Yalnız durumu değiştirir (ör. "Okumaya başla", "Ara ver"); diğer alanlar korunur. */
+export function useDeleteBook() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: (bookId: string) => mobileApi.deleteBook(bookId),
+    onSuccess: () => refresh([libraryKeys.all]),
+  });
+}
+
 export function useChangeBookStatus() {
   const refresh = useRefreshAfterSave();
   return useMutation({
