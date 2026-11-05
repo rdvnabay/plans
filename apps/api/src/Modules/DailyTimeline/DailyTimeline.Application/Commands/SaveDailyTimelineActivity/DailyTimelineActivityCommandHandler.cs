@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.DailyTimeline;
@@ -19,17 +20,20 @@ public sealed class DailyTimelineActivityCommandHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRecurringPlanSchedule _recurringPlans;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<SaveDailyTimelineActivityRequest> _validator;
 
     internal DailyTimelineActivityCommandHandler(
         IDailyTimelineRepository repository,
         IUnitOfWork unitOfWork,
         IRecurringPlanSchedule recurringPlans,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IValidator<SaveDailyTimelineActivityRequest> validator)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
         _recurringPlans = recurringPlans;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
 
     public async Task<(Guid ActivityId, DailyTimelineDayDto Day)> AddAsync(
@@ -38,6 +42,8 @@ public sealed class DailyTimelineActivityCommandHandler
         SaveDailyTimelineActivityRequest request,
         CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(request, cancellationToken).ConfigureAwait(false);
+
         var (day, isNew, now) = await LoadAsync(userId, date, cancellationToken);
         var activity = DailyTimelineActivity.Create(
             Guid.CreateVersion7(),
@@ -57,6 +63,8 @@ public sealed class DailyTimelineActivityCommandHandler
         SaveDailyTimelineActivityRequest request,
         CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(request, cancellationToken).ConfigureAwait(false);
+
         var (day, isNew, now) = await LoadAsync(userId, date, cancellationToken);
         var content = PlanContentMapper.ToContent(request);
         var status = SaveDailyTimelineDayCommandHandler.ParseStatus(request.Status);
