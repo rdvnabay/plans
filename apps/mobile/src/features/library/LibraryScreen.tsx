@@ -20,7 +20,6 @@ import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } f
 import { BookCover } from "@/features/library/BookCover";
 import { BookActionsButton, BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
-import { DeletedBookSessionsSection } from "@/features/library/DeletedBookSessionsSection";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ProgressForm } from "@/features/library/ProgressForm";
 import {
@@ -146,7 +145,6 @@ function Library({ data, onUpdate, onEdit, onAdd, showToast }: LibraryProps) {
           actionLabel="Kitap ekle"
           onAction={onAdd}
         />
-        <DeletedBookSessionsSection sessions={data.deletedBookSessions} />
       </>
     );
   }
@@ -174,7 +172,6 @@ function Library({ data, onUpdate, onEdit, onAdd, showToast }: LibraryProps) {
         selected={selectedDay}
         onSelect={setSelectedDay}
       />
-      <DeletedBookSessionsSection sessions={data.deletedBookSessions} />
     </>
   );
 }
