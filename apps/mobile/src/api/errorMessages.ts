@@ -29,6 +29,8 @@ const tr = {
   "Auth.Google.LinkFailed": "Google hesabı bağlanamadı. Başka bir hesapla dene.",
   "Books.Book.NotFound": "Kitap bulunamadı.",
   "Goals.Goal.NotFound": "Hedef bulunamadı.",
+  "Health.WeightMeasurement.NotFound": "Kilo ölçümü bulunamadı.",
+  "Health.DailySteps.NotFound": "Adım kaydı bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",
   "Books.Book.NoteContentRequired": "Not içeriği boş olamaz.",
   "Books.Book.NotePageOutOfRange": "Sayfa numarası ({{page}}) kitabın toplam sayfa sayısını ({{totalPages}}) aşamaz.",
