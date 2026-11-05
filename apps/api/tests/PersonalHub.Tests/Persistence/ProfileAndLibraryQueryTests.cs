@@ -93,14 +93,14 @@ public sealed class ProfileAndLibraryQueryTests
     public async Task GetLibrarySummaryReturnsNotesAndSessionsPerBook()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        var reading = Book.Create(Guid.NewGuid(), UserId, "Dune", "Herbert", null, null, 400, BookStatus.Planned, Now);
+        var reading = Book.Create(Guid.NewGuid(), UserId, "Dune", "Herbert", 400, BookStatus.Planned, Now);
         reading.RecordProgress(120, Now);
-        var done = Book.Create(Guid.NewGuid(), UserId, "Kürk Mantolu Madonna", "Sabahattin Ali", null, null, 160, BookStatus.Planned, Now.AddDays(-5));
+        var done = Book.Create(Guid.NewGuid(), UserId, "Kürk Mantolu Madonna", "Sabahattin Ali", 160, BookStatus.Planned, Now.AddDays(-5));
         done.RecordProgress(160, Now.AddDays(-5));
         await using (var seed = database.CreateContext())
         {
             seed.Books.AddRange(reading, done,
-                Book.Create(Guid.NewGuid(), "someone-else", "Başkasının", "X", null, null, 100, BookStatus.Planned, Now));
+                Book.Create(Guid.NewGuid(), "someone-else", "Başkasının", "X", 100, BookStatus.Planned, Now));
             seed.BookNotes.AddRange(
                 BookNote.Create(Guid.NewGuid(), reading.Id, "Baharat", 50, Now.AddDays(-2)),
                 BookNote.Create(Guid.NewGuid(), reading.Id, "Fremen", 110, Now.AddDays(-1)),
@@ -148,7 +148,7 @@ public sealed class ProfileAndLibraryQueryTests
         {
             for (var index = 0; index < bookCount; index++)
             {
-                var book = Book.Create(Guid.NewGuid(), UserId, $"Kitap {index}", "Yazar", null, null, 100, BookStatus.Planned, Now);
+                var book = Book.Create(Guid.NewGuid(), UserId, $"Kitap {index}", "Yazar", 100, BookStatus.Planned, Now);
                 seed.Books.Add(book);
                 seed.BookNotes.Add(BookNote.Create(Guid.NewGuid(), book.Id, "Not", null, Now));
             }
