@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Books;
+using PersonalHub.Domain.Books.Abstractions;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
@@ -11,12 +12,12 @@ namespace PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 /// </summary>
 public sealed class DeleteReadingSessionCommandHandler
 {
-    private readonly IBookRepository _bookRepository;
+    private readonly IBookAggregateRepository _bookRepository;
     private readonly IBooksActivityRepository _activityRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal DeleteReadingSessionCommandHandler(IBookRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal DeleteReadingSessionCommandHandler(IBookAggregateRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     {
         _bookRepository = bookRepository;
         _activityRepository = activityRepository;
@@ -25,7 +26,7 @@ public sealed class DeleteReadingSessionCommandHandler
     }
     public async Task HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
-        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
+        var book = await _bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
             throw new UseCaseException(BooksErrors.BookNotFound);
