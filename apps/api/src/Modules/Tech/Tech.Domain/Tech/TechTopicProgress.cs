@@ -10,15 +10,24 @@ public sealed class TechTopicProgress
     public TechTopicStatus Status { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
-    public static TechTopicProgress Create(string userId, string topicId, TechTopicStatus status, DateTime updatedAt)
+    public static TechTopicProgress Create(
+        Guid id,
+        string userId,
+        string topicId,
+        TechTopicStatus status,
+        DateTime updatedAt)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A topic progress record must have an identity.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
-        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
 
         return new TechTopicProgress
         {
-            Id = Guid.NewGuid(),
+            Id = id,
             UserId = userId,
             TopicId = topicId,
             Status = status,
@@ -28,7 +37,9 @@ public sealed class TechTopicProgress
 
     public void ChangeStatus(TechTopicStatus status, DateTime updatedAt)
     {
-        if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
+
         Status = status;
         UpdatedAt = updatedAt;
     }

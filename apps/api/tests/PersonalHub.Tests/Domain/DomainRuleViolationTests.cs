@@ -173,6 +173,27 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
+    public void TechTopicProgressRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => TechTopicProgress.Create(
+            Guid.Empty,
+            "user-1",
+            "topic-1",
+            TechTopicStatus.Learning,
+            Now));
+    }
+
+    [Fact]
+    public void TechResourceProgressRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => TechResourceProgress.Create(
+            Guid.Empty,
+            "user-1",
+            Guid.CreateVersion7(),
+            Now));
+    }
+
+    [Fact]
     public void TechPortfolioProjectExposesTechStackAsReadOnlyCollection()
     {
         var project = TechPortfolioProject.Create(

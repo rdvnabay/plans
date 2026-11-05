@@ -10,14 +10,18 @@ public sealed class TechResourceProgress
     public bool IsCompleted { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
-    public static TechResourceProgress Create(string userId, Guid resourceId, DateTime updatedAt)
+    public static TechResourceProgress Create(Guid id, string userId, Guid resourceId, DateTime updatedAt)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A resource progress record must have an identity.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        if (resourceId == Guid.Empty) throw new ArgumentException("A resource is required.", nameof(resourceId));
+
+        if (resourceId == Guid.Empty)
+            throw new ArgumentException("A resource is required.", nameof(resourceId));
 
         return new TechResourceProgress
         {
-            Id = Guid.NewGuid(),
+            Id = id,
             UserId = userId,
             ResourceId = resourceId,
             UpdatedAt = updatedAt
