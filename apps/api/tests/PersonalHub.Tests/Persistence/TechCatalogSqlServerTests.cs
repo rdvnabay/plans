@@ -47,8 +47,8 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         context.TechPhases.Add(phase);
         await context.SaveChangesAsync();
 
-        var repository = new SqlTechRepository(context);
-        var loadedPhase = await repository.GetPhaseWithTopicsAsync("phase_test");
+        var repository = new SqlTechCurriculumRepository(context);
+        var loadedPhase = await repository.GetByIdAsync("phase_test");
 
         Assert.NotNull(loadedPhase);
 
@@ -67,8 +67,7 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
             "https://git-scm.com/book",
             ResourceType.Book,
             new DateTime(2026, 11, 5, 12, 0, 0, DateTimeKind.Utc));
-        topic.AddResource(resource);
-        repository.AddResource(resource);
+        loadedPhase.AddResource(topic.Id, resource);
 
         await context.SaveChangesAsync();
 
