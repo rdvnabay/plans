@@ -49,12 +49,7 @@ public sealed class GlobalExceptionHandler(
         ValidationException validation => ValidationProblem(GroupByField(validation.Errors)),
         UseCaseValidationException useCaseValidation => ValidationProblem(ToDictionary(useCaseValidation.Errors)),
         MissingUserIdentityException => FromError(CommonErrors.Unauthorized),
-        PersonalHub.Modules.Exams.Application.ExamAccessDeniedException or ForbiddenAccessException => FromError(CommonErrors.Forbidden),
-        PersonalHub.Modules.Exams.Domain.DuplicateExamTopicException => new ProblemDescription(
-            StatusCodes.Status409Conflict,
-            ProblemMessages.Get(ProblemText.AlreadyExistsTitle),
-            ProblemMessages.Get(ProblemText.AlreadyExistsDetail),
-            CommonErrors.Conflict.Code),
+        ForbiddenAccessException => FromError(CommonErrors.Forbidden),
         DuplicateEntityException => new ProblemDescription(
             StatusCodes.Status409Conflict,
             ProblemMessages.Get(ProblemText.AlreadyExistsTitle),

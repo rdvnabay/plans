@@ -1,5 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.BuildingBlocks.Domain;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Contracts;
@@ -16,7 +16,7 @@ public sealed class UpdateExamTopicCommandHandler(IExamRepository repository, IU
         var existingTopic = subject.Topics.FirstOrDefault(item => item.Id == command.TopicId)
             ?? throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
         if (existingTopic.OwnerUserId != command.UserId && !command.CanManageSharedTopics)
-            throw new ExamAccessDeniedException("Yalnızca kendi eklediğiniz konuları düzenleyebilirsiniz.");
+            throw new UseCaseException(CommonErrors.Forbidden);
         var topic = subject.ReviseTopic(command.TopicId, command.Name, command.Order);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ExamMappings.ToDto(topic);
