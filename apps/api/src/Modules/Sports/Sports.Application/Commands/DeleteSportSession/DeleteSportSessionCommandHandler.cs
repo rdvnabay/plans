@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
 
@@ -20,7 +21,7 @@ public sealed class DeleteSportSessionCommandHandler
     public async Task HandleAsync(DeleteSportSessionCommand command, CancellationToken cancellationToken = default)
     {
         var session = await _sportRepository.GetSessionByIdAsync(command.SessionId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Sport session not found: {command.SessionId}");
+            ?? throw new UseCaseException(SportsErrors.SportSessionNotFound);
         _sportRepository.RemoveSession(session);
         await _activityApi.RemoveSportSessionAsync(command.UserId, session.Id, cancellationToken);
 

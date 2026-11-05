@@ -204,4 +204,10 @@
   <data name="Languages.LanguageProfile.NotFound.Detail" xml:space="preserve">
     <value>The requested language profile could not be found.</value>
   </data>
+  <data name="Sports.SportSession.NotFound.Title" xml:space="preserve">
+    <value>Sport session not found.</value>
+  </data>
+  <data name="Sports.SportSession.NotFound.Detail" xml:space="preserve">
+    <value>The requested sport session could not be found.</value>
+  </data>
 </root>

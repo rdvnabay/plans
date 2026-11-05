@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Contracts;
 using PersonalHub.Modules.Sports.Application.Mapping;
@@ -24,7 +25,7 @@ public sealed class UpdateSportSessionCommandHandler
     public async Task<SportSessionDto> HandleAsync(UpdateSportSessionCommand command, CancellationToken cancellationToken = default)
     {
         var session = await _sportRepository.GetSessionByIdAsync(command.SessionId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Sport session not found: {command.SessionId}");
+            ?? throw new UseCaseException(SportsErrors.SportSessionNotFound);
         session.UpdateDetails(command.Branch, command.DurationMinutes, command.DistanceKm,
             command.CaloriesBurned, command.Notes, command.SessionDate ?? session.SessionDate);
         await _activityApi.SyncSportSessionAsync(session.UserId, session.Id, session.Branch, session.DurationMinutes, session.Notes, session.SessionDate, _timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
