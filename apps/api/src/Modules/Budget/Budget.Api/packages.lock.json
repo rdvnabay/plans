@@ -14,6 +14,12 @@
       "personalhub.buildingblocks.domain": {
         "type": "Project"
       },
+      "personalhub.buildingblocks.validation": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )"
+        }
+      },
       "personalhub.buildingblocks.web": {
         "type": "Project",
         "dependencies": {

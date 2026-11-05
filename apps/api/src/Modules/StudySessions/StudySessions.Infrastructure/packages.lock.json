@@ -387,7 +387,6 @@
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
@@ -402,9 +401,6 @@
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
-      },
-      "personalhub.modules.dailytimeline.contracts": {
-        "type": "Project"
       },
       "personalhub.modules.dailytimeline.domain": {
         "type": "Project",
@@ -460,19 +456,6 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.recurringplans.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.recurringplans.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.recurringplans.domain": {
         "type": "Project",
         "dependencies": {
@@ -517,22 +500,6 @@
       },
       "personalhub.modules.users.contracts": {
         "type": "Project"
-      },
-      "FluentValidation": {
-        "type": "CentralTransitive",
-        "requested": "[12.2.0, )",
-        "resolved": "12.2.0",
-        "contentHash": "DR3lFbdnKucaaj1/8zMNOACMz/64igzox1yVZSFVsLxYB5mxAB+wFP1WZ8fjwrZnbU1KA1DoMzHKYKxUfuZ4wQ=="
-      },
-      "FluentValidation.DependencyInjectionExtensions": {
-        "type": "CentralTransitive",
-        "requested": "[12.2.0, )",
-        "resolved": "12.2.0",
-        "contentHash": "QpKXgiO9E6wXCh19X2Musn8MZM0xt7KQt/QrD6GDBn3MCUfy8a+rkhCzrYJNCfoxTsTRQ7bpKP8T3geTnJNNeQ==",
-        "dependencies": {
-          "FluentValidation": "12.2.0",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "2.1.0"
-        }
       },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
         "type": "CentralTransitive",

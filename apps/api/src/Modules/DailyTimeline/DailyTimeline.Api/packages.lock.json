@@ -23,14 +23,17 @@
       "personalhub.buildingblocks.domain": {
         "type": "Project"
       },
+      "personalhub.buildingblocks.validation": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )"
+        }
+      },
       "personalhub.buildingblocks.web": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
         }
-      },
-      "personalhub.buildingblocks.validation": {
-        "type": "Project"
       },
       "personalhub.modules.dailytimeline.application": {
         "type": "Project",

@@ -23,31 +23,29 @@
       "personalhub.buildingblocks.domain": {
         "type": "Project"
       },
+      "personalhub.buildingblocks.validation": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )"
+        }
+      },
       "personalhub.buildingblocks.web": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )"
         }
       },
-      "personalhub.domain": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
       "personalhub.modules.studysessions.application": {
         "type": "Project",
         "dependencies": {
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
         }
       },
       "personalhub.modules.studysessions.domain": {
         "type": "Project",
         "dependencies": {
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )"
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
       "FluentValidation": {

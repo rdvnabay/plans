@@ -14,17 +14,10 @@
       "personalhub.buildingblocks.domain": {
         "type": "Project"
       },
-      "personalhub.domain": {
-        "type": "Project",
-        "dependencies": {
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
-        }
-      },
       "personalhub.modules.studysessions.domain": {
         "type": "Project",
         "dependencies": {
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Domain": "[1.0.0, )"
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       }
     }
