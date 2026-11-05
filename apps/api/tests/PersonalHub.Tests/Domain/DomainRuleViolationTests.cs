@@ -116,4 +116,16 @@ public sealed class DomainRuleViolationTests
         Assert.Throws<NotSupportedException>(() => techStack.Add("SQL"));
         Assert.Equal(["C#", ".NET"], project.TechStack);
     }
+
+    [Fact]
+    public void TechResourceRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => TechResource.Create(
+            Guid.Empty,
+            "topic-1",
+            "Resource",
+            "https://example.com/resource",
+            ResourceType.Article,
+            Now));
+    }
 }
