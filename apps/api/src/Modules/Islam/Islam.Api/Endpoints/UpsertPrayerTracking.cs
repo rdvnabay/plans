@@ -15,7 +15,8 @@ internal sealed class UpsertPrayerTrackingEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPut("/prayer-tracking", HandleAsync);
+        app.MapPut("/prayer-tracking", HandleAsync)
+            .WithTags("Islam - Prayer Tracking");
     }
 
     private static async Task<IResult> HandleAsync(
