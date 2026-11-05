@@ -13,7 +13,6 @@ using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 using PersonalHub.Modules.Exams.Api.Endpoints;
-using PersonalHub.Modules.Goals.Api;
 using PersonalHub.Modules.Health.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints.PrayerTracking;
@@ -27,6 +26,7 @@ using PersonalHub.Modules.Users.Api;
 using PersonalHub.Modules.Users.Api.Endpoints;
 using Scalar.AspNetCore;
 using PersonalHub.Modules.Books.Api;
+using PersonalHub.Modules.Goals.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 

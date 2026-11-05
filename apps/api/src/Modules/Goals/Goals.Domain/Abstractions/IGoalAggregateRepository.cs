@@ -1,6 +1,6 @@
 using PersonalHub.Domain.Goals;
 
-namespace PersonalHub.Domain.Goals.Abstractions;
+namespace PersonalHub.Domain.Abstractions;
 
 /// <summary>Write port for the Goal aggregate.</summary>
 internal interface IGoalAggregateRepository

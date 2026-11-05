@@ -1,4 +1,4 @@
-namespace PersonalHub.Modules.Goals.Api;
+namespace PersonalHub.Modules.Goals.Api.Endpoints;
 
 public static class GoalsEndpoints
 {

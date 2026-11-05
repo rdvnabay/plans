@@ -1,6 +1,8 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 using PersonalHub.Modules.Exams.Application.Contracts;
+using PersonalHub.Modules.Exams.Application.Validation;
 using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
 
@@ -15,10 +17,12 @@ public sealed class CreateMockExamOwnershipTests
     public async Task HandleAsyncRejectsAnotherUsersPersonalTopic()
     {
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
-        var handler = new CreateMockExamCommandHandler(repository, repository, UnitOfWork, TimeProvider.System);
+        var handler = new CreateMockExamCommandHandler(repository, repository, UnitOfWork, TimeProvider.System, new CreateMockExamInputValidator(TimeProvider.System));
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        var exception = await Assert.ThrowsAsync<UseCaseException>(() =>
             handler.HandleAsync(new CreateMockExamCommand("intruder", CreateRequest("owner_topic"))));
+
+        Assert.Equal("Exams.Topic.NotFound", exception.Error.Code);
         Assert.Null(repository.AddedExam);
     }
 
@@ -26,7 +30,7 @@ public sealed class CreateMockExamOwnershipTests
     public async Task HandleAsyncAcceptsOwnPersonalTopicAndSharedTopic()
     {
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
-        var handler = new CreateMockExamCommandHandler(repository, repository, UnitOfWork, TimeProvider.System);
+        var handler = new CreateMockExamCommandHandler(repository, repository, UnitOfWork, TimeProvider.System, new CreateMockExamInputValidator(TimeProvider.System));
 
         var ownTopicExam = await handler.HandleAsync(new CreateMockExamCommand("owner", CreateRequest("owner_topic")));
         var sharedTopicExam = await handler.HandleAsync(new CreateMockExamCommand("intruder", CreateRequest("shared_topic")));

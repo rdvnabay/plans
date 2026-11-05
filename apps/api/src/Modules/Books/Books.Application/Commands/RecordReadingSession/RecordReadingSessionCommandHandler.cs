@@ -1,8 +1,8 @@
 using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Books.Abstractions;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Time;
 

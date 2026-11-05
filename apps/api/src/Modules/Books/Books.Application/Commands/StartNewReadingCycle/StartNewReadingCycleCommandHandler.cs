@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Domain.Books.Abstractions;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
 

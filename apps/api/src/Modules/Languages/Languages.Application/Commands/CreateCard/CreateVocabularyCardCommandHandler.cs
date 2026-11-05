@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
-using PersonalHub.Domain.Language.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
 

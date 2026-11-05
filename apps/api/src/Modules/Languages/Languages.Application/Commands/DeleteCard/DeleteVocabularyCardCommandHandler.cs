@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Domain.Language.Abstractions;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
 

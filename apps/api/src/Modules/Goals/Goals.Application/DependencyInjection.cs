@@ -1,7 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Domain.Goals.Abstractions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Commands.CreateGoal;
 using PersonalHub.Modules.Goals.Application.Commands.DeleteGoal;

@@ -2,7 +2,6 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Books.Application.Abstractions;
-using PersonalHub.Domain.Books.Abstractions;
 using PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 using PersonalHub.Modules.Books.Application.Commands.CreateBook;
 using PersonalHub.Modules.Books.Application.Commands.DeleteBook;
@@ -12,6 +11,7 @@ using PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
 using PersonalHub.Modules.Books.Application.Commands.UpdateBook;
 using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application;
 
