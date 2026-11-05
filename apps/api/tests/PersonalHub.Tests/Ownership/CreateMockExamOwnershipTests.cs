@@ -2,6 +2,7 @@ using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Domain;
+using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Tests.Ownership;
 
@@ -14,7 +15,7 @@ public sealed class CreateMockExamOwnershipTests
     public async Task HandleAsyncRejectsAnotherUsersPersonalTopic()
     {
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
-        var handler = new CreateMockExamCommandHandler(repository, UnitOfWork, TimeProvider.System);
+        var handler = new CreateMockExamCommandHandler(repository, repository, UnitOfWork, TimeProvider.System);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             handler.HandleAsync(new CreateMockExamCommand("intruder", CreateRequest("owner_topic"))));
@@ -46,7 +47,7 @@ public sealed class CreateMockExamOwnershipTests
         new(PersonalHub.Modules.Exams.Contracts.ExamType.Tyt, PersonalHub.Modules.Exams.Contracts.MockExamScope.Topic, "Deneme", TakenAt, 40, null, null, null,
             [new MockExamResultInput("tyt_math", "Matematik", topicId, null, 10, 2, 3, 40, null)]);
 
-    private sealed class SingleSubjectExamRepository(ExamSubject subject) : IExamRepository
+    private sealed class SingleSubjectExamRepository(ExamSubject subject) : IExamRepository, IMockExamRepository
     {
         public MockExam? AddedExam { get; private set; }
 
@@ -56,7 +57,7 @@ public sealed class CreateMockExamOwnershipTests
                 ? new Dictionary<string, ExamSubject> { [subject.Id] = subject }
                 : new Dictionary<string, ExamSubject>());
 
-        public void AddMockExam(MockExam exam) => AddedExam = exam;
+        public void Add(MockExam mockExam) => AddedExam = mockExam;
 
         public Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(PersonalHub.Modules.Exams.Domain.ExamType examType, string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyDictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>> GetExamTypesAsync(IReadOnlyCollection<string> topicIds, string userId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>>(new Dictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>());
