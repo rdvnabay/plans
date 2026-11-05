@@ -68,7 +68,7 @@ internal sealed class DailyTimelineRecurringPlanApi(
             }
             else if (previousPlanAppliesOnDate && day?.IsRecurringHandled(previousPlanId) != true)
             {
-                day ??= DailyTimelineDay.CreateEmpty(userId, date, now);
+                day ??= DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now);
                 day.AddActivity(DailyTimelineActivity.Create(
                     singleActivityId is { } id && id != Guid.Empty ? id : Guid.NewGuid(),
                     ToContent(replacementContent)), now);
