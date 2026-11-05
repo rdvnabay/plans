@@ -1,8 +1,9 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Language;
 
-public sealed class VocabularyCard
+public sealed class VocabularyCard : AggregateRoot<Guid>
 {
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string LanguageCode { get; private set; } = string.Empty;
     public string Word { get; private set; } = string.Empty;
@@ -16,6 +17,8 @@ public sealed class VocabularyCard
     public DateTime CreatedAt { get; private set; }
 
     private VocabularyCard() { }
+
+    private VocabularyCard(Guid id) : base(id) { }
 
     public static VocabularyCard Create(
         Guid id,
@@ -34,9 +37,8 @@ public sealed class VocabularyCard
         if (string.IsNullOrWhiteSpace(languageCode))
             throw new ArgumentException("A language code is required.", nameof(languageCode));
 
-        var card = new VocabularyCard
+        var card = new VocabularyCard(id)
         {
-            Id = id,
             UserId = userId,
             LanguageCode = languageCode.Trim(),
             CreatedAt = now,

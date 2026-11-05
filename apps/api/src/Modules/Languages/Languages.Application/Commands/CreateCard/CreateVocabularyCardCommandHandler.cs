@@ -1,21 +1,32 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Language;
-using PersonalHub.Modules.Languages.Application.Abstractions;
+using PersonalHub.Domain.Language.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 
-public sealed class CreateVocabularyCardCommandHandler(
-    ILanguageRepository repository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+public sealed class CreateVocabularyCardCommandHandler
 {
+    private readonly IVocabularyCardRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal CreateVocabularyCardCommandHandler(
+        IVocabularyCardRepository repository,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
+    {
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
+
     public async Task<VocabularyCardDto> HandleAsync(
         CreateVocabularyCardCommand command,
         CancellationToken cancellationToken = default)
     {
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var card = VocabularyCard.Create(
             Guid.CreateVersion7(),
             command.UserId,
@@ -26,8 +37,8 @@ public sealed class CreateVocabularyCardCommandHandler(
             command.Phonetic,
             now);
 
-        repository.AddCard(card);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        _repository.Add(card);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return VocabularyCardDtoFactory.Create(card, now);
     }
 }
