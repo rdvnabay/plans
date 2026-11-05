@@ -5,13 +5,14 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
+using PersonalHub.Modules.StudySessions.Contracts;
 
 namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 
 /// <summary>
 /// Günlük oturumlarının tek SQL adaptörü: Activity okuma portunu ve StudySessions modül portunu birlikte uygular.
 /// </summary>
-public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionStore, IGoalStudySessionProvider
+public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionStore, IGoalStudySessionProvider, IStudySessionModuleReader, IStudySessionActivityWriter, IBookReadingSessionReader, IStudySessionGoalProgressReader, IStudySessionDashboardReader, IStudySessionExportReader
 {
     private readonly PersonalHubDbContext _context;
 
@@ -125,5 +126,228 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
                 && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
             .OrderBy(session => session.CreatedAt)
             .ToListAsync(cancellationToken);
+
+
+    public async Task<IReadOnlyList<StudySessionActivity>> GetByModuleAsync(
+        string userId,
+        StudySessionModule module,
+        CancellationToken cancellationToken = default)
+    {
+        var moduleType = ToDomainModule(module);
+        var sessions = await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId && session.ModuleType == moduleType)
+            .OrderByDescending(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return sessions.Select(ToContract).ToArray();
+    }
+
+    public async Task<IReadOnlyList<StudySessionActivity>> GetByModuleSinceAsync(
+        string userId,
+        StudySessionModule module,
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var moduleType = ToDomainModule(module);
+        var sessions = await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId
+                && session.ModuleType == moduleType
+                && session.CreatedAt >= sinceUtc)
+            .OrderByDescending(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return sessions.Select(ToContract).ToArray();
+    }
+
+    public Guid Add(StudySessionActivityDraft activity)
+    {
+        var session = new StudySession
+        {
+            Id = activity.Id ?? Guid.NewGuid(),
+            UserId = activity.UserId,
+            ModuleType = ToDomainModule(activity.Module),
+            SubjectId = activity.SubjectId,
+            SubjectName = activity.SubjectName,
+            DurationMinutes = activity.DurationMinutes,
+            CorrectCount = activity.CorrectCount,
+            IncorrectCount = activity.IncorrectCount,
+            EmptyCount = activity.EmptyCount,
+            TotalCount = activity.TotalCount,
+            StartPage = activity.StartPage,
+            EndPage = activity.EndPage,
+            ReadingCycleNumber = activity.ReadingCycleNumber,
+            Notes = activity.Notes,
+            SourceRecordId = activity.SourceRecordId,
+            PlanBlockId = activity.PlanBlockId,
+            CreatedAt = activity.CreatedAt ?? DateTime.UtcNow
+        };
+
+        _context.StudySessions.Add(session);
+        return session.Id;
+    }
+
+    public async Task<StudySessionActivity?> GetBySourceAsync(
+        string userId,
+        Guid sourceRecordId,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await _context.StudySessions
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                item => item.UserId == userId && item.SourceRecordId == sourceRecordId,
+                cancellationToken);
+
+        return session is null ? null : ToContract(session);
+    }
+
+    public async Task UpdateSportSessionAsync(
+        string userId,
+        Guid sourceRecordId,
+        string branch,
+        int durationMinutes,
+        string? notes,
+        DateTime sessionDate,
+        DateTime updatedAt,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await _context.StudySessions.FirstOrDefaultAsync(
+            item => item.UserId == userId && item.SourceRecordId == sourceRecordId,
+            cancellationToken);
+
+        if (session is not null)
+            session.MirrorSport(sourceRecordId, branch, durationMinutes, notes, sessionDate, updatedAt);
+    }
+
+    public async Task RemoveBySourceAsync(
+        string userId,
+        Guid sourceRecordId,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await _context.StudySessions.FirstOrDefaultAsync(
+            item => item.UserId == userId && item.SourceRecordId == sourceRecordId,
+            cancellationToken);
+
+        if (session is not null)
+            _context.StudySessions.Remove(session);
+    }
+
+    async Task<IReadOnlyList<StudySessionActivity>> IBookReadingSessionReader.GetReadingsAsync(
+        string userId,
+        string bookId,
+        int readingCycleNumber,
+        CancellationToken cancellationToken)
+    {
+        var sessions = await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId
+                && session.ModuleType == ModuleType.Library
+                && session.SubjectId == bookId
+                && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
+            .OrderBy(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return sessions.Select(ToContract).ToArray();
+    }
+
+    async Task<IReadOnlyList<StudySessionActivity>> IStudySessionGoalProgressReader.GetAllAsync(
+        string userId,
+        CancellationToken cancellationToken)
+    {
+        var sessions = await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId)
+            .OrderByDescending(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return sessions.Select(ToContract).ToArray();
+    }
+
+    async Task<PersonalHub.Modules.StudySessions.Contracts.StudySessionDashboardData>
+        IStudySessionDashboardReader.GetDashboardDataAsync(
+            string userId,
+            DateTime weekStartUtc,
+            DateTime trendStartUtc,
+            DateTime trendEndUtc,
+            CancellationToken cancellationToken)
+    {
+        var dashboardData = await GetDashboardDataAsync(
+            userId,
+            weekStartUtc,
+            trendStartUtc,
+            trendEndUtc,
+            cancellationToken);
+
+        return new PersonalHub.Modules.StudySessions.Contracts.StudySessionDashboardData(
+            dashboardData.ModuleSummaries
+                .Select(summary => new PersonalHub.Modules.StudySessions.Contracts.StudySessionModuleSummary(
+                    ToContractModule(summary.ModuleType),
+                    summary.TotalMinutes,
+                    summary.SessionCount))
+                .ToArray(),
+            dashboardData.RecentSessions.Select(ToContract).ToArray(),
+            dashboardData.TrendSessions.Select(ToContract).ToArray(),
+            dashboardData.ActivityInstants,
+            dashboardData.CurrentWeekMinutes);
+    }
+
+    async Task<IReadOnlyList<StudySessionActivity>> IStudySessionExportReader.GetAllAsync(
+        string userId,
+        CancellationToken cancellationToken)
+    {
+        var sessions = await _context.StudySessions
+            .AsNoTracking()
+            .Where(session => session.UserId == userId)
+            .OrderByDescending(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return sessions.Select(ToContract).ToArray();
+    }
+
+    private static StudySessionActivity ToContract(StudySession session) =>
+        new(
+            session.Id,
+            session.UserId,
+            ToContractModule(session.ModuleType),
+            session.SubjectId,
+            session.SubjectName,
+            session.DurationMinutes,
+            session.CorrectCount,
+            session.IncorrectCount,
+            session.EmptyCount,
+            session.TotalCount,
+            session.StartPage,
+            session.EndPage,
+            session.ReadingCycleNumber,
+            session.Notes,
+            session.SourceRecordId,
+            session.PlanBlockId,
+            session.CreatedAt,
+            session.UpdatedAt);
+
+    private static ModuleType ToDomainModule(StudySessionModule module) =>
+        module switch
+        {
+            StudySessionModule.Exam => ModuleType.Exam,
+            StudySessionModule.Library => ModuleType.Library,
+            StudySessionModule.Language => ModuleType.Language,
+            StudySessionModule.Sports => ModuleType.Sports,
+            StudySessionModule.Islam => ModuleType.Islam,
+            StudySessionModule.Tech => ModuleType.Tech,
+            _ => throw new ArgumentOutOfRangeException(nameof(module), module, "Unsupported StudySessions module.")
+        };
+
+    private static StudySessionModule ToContractModule(ModuleType moduleType) =>
+        moduleType switch
+        {
+            ModuleType.Exam => StudySessionModule.Exam,
+            ModuleType.Library => StudySessionModule.Library,
+            ModuleType.Language => StudySessionModule.Language,
+            ModuleType.Sports => StudySessionModule.Sports,
+            ModuleType.Islam => StudySessionModule.Islam,
+            ModuleType.Tech => StudySessionModule.Tech,
+            _ => throw new ArgumentOutOfRangeException(nameof(moduleType), moduleType, "Unsupported StudySessions module.")
+        };
 
 }
