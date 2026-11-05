@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public class ExamSubject
+public sealed class ExamSubject
 {
     private readonly List<ExamTopic> _topics = new();
     private ExamSubject() { }
