@@ -4,6 +4,7 @@
     <ProjectReference Include="../../../BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Application" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
 </Project>
