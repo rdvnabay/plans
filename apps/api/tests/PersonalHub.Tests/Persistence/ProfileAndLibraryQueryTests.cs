@@ -29,10 +29,10 @@ public sealed class ProfileAndLibraryQueryTests
                 LanguageProfile.Create(Guid.NewGuid(), UserId, "en", "İngilizce", "EN", "B2", Now),
                 LanguageProfile.Create(Guid.NewGuid(), "someone-else", "de", "Almanca", "DE", "C1", Now));
             seed.VocabularyCards.AddRange(
-                VocabularyCard.Create(UserId, "de", "Haus", "ev", null, null, Now.AddDays(-1)),
-                VocabularyCard.Create(UserId, "de", "Baum", "ağaç", null, null, Now.AddDays(2)),
-                VocabularyCard.Create(UserId, "en", "tree", "ağaç", null, null, Now.AddDays(-3)),
-                VocabularyCard.Create("someone-else", "de", "Auto", "araba", null, null, Now.AddDays(-1)));
+                VocabularyCard.Create(Guid.CreateVersion7(), UserId, "de", "Haus", "ev", null, null, Now.AddDays(-1)),
+                VocabularyCard.Create(Guid.CreateVersion7(), UserId, "de", "Baum", "ağaç", null, null, Now.AddDays(2)),
+                VocabularyCard.Create(Guid.CreateVersion7(), UserId, "en", "tree", "ağaç", null, null, Now.AddDays(-3)),
+                VocabularyCard.Create(Guid.CreateVersion7(), "someone-else", "de", "Auto", "araba", null, null, Now.AddDays(-1)));
             seed.StudySessions.AddRange(
                 Session(ModuleType.Language, "de", 25),
                 Session(ModuleType.Language, "de", 15),
@@ -76,7 +76,7 @@ public sealed class ProfileAndLibraryQueryTests
             foreach (var code in new[] { "de", "en", "fr", "ja" }.Take(profileCount))
             {
                 seed.LanguageProfiles.Add(LanguageProfile.Create(Guid.NewGuid(), UserId, code, code, code, "A1", Now));
-                seed.VocabularyCards.Add(VocabularyCard.Create(UserId, code, "word", "kelime", null, null, Now));
+                seed.VocabularyCards.Add(VocabularyCard.Create(Guid.CreateVersion7(), UserId, code, "word", "kelime", null, null, Now));
             }
             await seed.SaveChangesAsync();
         }
