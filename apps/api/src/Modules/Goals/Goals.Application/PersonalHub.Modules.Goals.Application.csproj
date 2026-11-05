@@ -16,7 +16,7 @@
     <ProjectReference Include="../Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
     <ProjectReference Include="../Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
     <ProjectReference Include="../../Sports/Sports.Contracts/PersonalHub.Modules.Sports.Contracts.csproj" />
+    <ProjectReference Include="../../StudySessions/StudySessions.Contracts/PersonalHub.Modules.StudySessions.Contracts.csproj" />
     <ProjectReference Include="../../Users/Users.Contracts/PersonalHub.Modules.Users.Contracts.csproj" />
-    <ProjectReference Include="../../StudySessions/StudySessions.Domain/PersonalHub.Modules.StudySessions.Domain.csproj" />
   </ItemGroup>
 </Project>
