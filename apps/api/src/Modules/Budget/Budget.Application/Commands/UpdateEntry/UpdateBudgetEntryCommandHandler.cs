@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Application.Contracts;
 using PersonalHub.Modules.Budget.Application.Mapping;
@@ -28,8 +29,12 @@ public sealed class UpdateBudgetEntryCommandHandler
         var entry = await _repository.GetOwnedAsync(
             command.EntryId,
             command.UserId,
-            cancellationToken).ConfigureAwait(false)
-            ?? throw new KeyNotFoundException("Budget entry was not found.");
+            cancellationToken).ConfigureAwait(false);
+
+        if (entry is null)
+        {
+            throw new UseCaseException(BudgetErrors.EntryNotFound);
+        }
 
         var scope = BudgetEnumMapping.ToDomainScope(command.Scope);
         var type = BudgetEnumMapping.ToDomainEntryType(command.Type);

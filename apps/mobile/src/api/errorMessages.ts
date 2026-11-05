@@ -29,6 +29,7 @@ const tr = {
   "Auth.Google.LinkFailed": "Google hesabı bağlanamadı. Başka bir hesapla dene.",
   "Books.Book.NotFound": "Kitap bulunamadı.",
   "Goals.Goal.NotFound": "Hedef bulunamadı.",
+  "Budget.Entry.NotFound": "Bütçe kaydı bulunamadı.",
   "Health.WeightMeasurement.NotFound": "Kilo ölçümü bulunamadı.",
   "Health.DailySteps.NotFound": "Adım kaydı bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",
