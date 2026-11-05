@@ -13,7 +13,8 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void StartNewReadingCycleRejectsUnfinishedBook()
     {
-        var book = new Book { UserId = "user-1", Title = "Dune", Author = "Herbert", TotalPages = 400, CurrentPage = 120, Status = BookStatus.Reading };
+        var book = Book.Create(Guid.NewGuid(), "user-1", "Dune", "Herbert", null, null, 400, BookStatus.Planned, Now);
+        book.RecordProgress(120, Now);
 
         Assert.Throws<BookDomainRuleViolationException>(() => book.StartNewReadingCycle(Now));
         Assert.Equal(1, book.ReadingCycleNumber);
