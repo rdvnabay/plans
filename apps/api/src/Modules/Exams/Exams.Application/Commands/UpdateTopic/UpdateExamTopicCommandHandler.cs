@@ -12,9 +12,9 @@ public sealed class UpdateExamTopicCommandHandler(IExamRepository repository, IU
     public async Task<ExamTopicResponse> HandleAsync(UpdateExamTopicCommand command, CancellationToken cancellationToken = default)
     {
         var subject = await repository.GetSubjectByIdAsync(command.SubjectId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Subject not found: {command.SubjectId}");
+            ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
         var existingTopic = subject.Topics.FirstOrDefault(item => item.Id == command.TopicId)
-            ?? throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
+            ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
         if (existingTopic.OwnerUserId != command.UserId && !command.CanManageSharedTopics)
             throw new UseCaseException(CommonErrors.Forbidden);
         var topic = subject.ReviseTopic(command.TopicId, command.Name, command.Order);
