@@ -2,7 +2,9 @@ namespace PersonalHub.Domain.Islam;
 
 public sealed class PrayerTrackingDay
 {
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    private PrayerTrackingDay() { }
+
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public DateOnly Date { get; private set; }
     public bool FajrSunnahBefore { get; private set; }
@@ -18,18 +20,24 @@ public sealed class PrayerTrackingDay
     public bool IshaSunnahAfter { get; private set; }
     public bool IshaWitr { get; private set; }
     public bool IshaFard { get; private set; }
-    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private set; }
 
-    private PrayerTrackingDay() { }
-
-    public static PrayerTrackingDay Create(string userId, DateOnly date)
+    public static PrayerTrackingDay Create(Guid id, string userId, DateOnly date, DateTime updatedAt)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A prayer tracking ID is required.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("Prayer tracking must belong to a user.", nameof(userId));
         if (date == default)
             throw new ArgumentOutOfRangeException(nameof(date));
 
-        return new PrayerTrackingDay { UserId = userId, Date = date };
+        return new PrayerTrackingDay
+        {
+            Id = id,
+            UserId = userId.Trim(),
+            Date = date,
+            UpdatedAt = updatedAt
+        };
     }
 
     public void Update(
