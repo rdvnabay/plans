@@ -8,16 +8,30 @@ using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
+
 /// <summary>
 /// Güne tek plan ekleme, düzenleme ve silme. Gün yoksa varsayılan uyanış/yatış saatleriyle oluşturulur.
 /// Düzenlenen ya da silinen kimlik henüz kaydedilmemiş bir tekrar örneğiyse örnek o gün için kalıcılaşır.
 /// </summary>
-public sealed class DailyTimelineActivityCommandHandler(
-    IDailyTimelineRepository repository,
-    IUnitOfWork unitOfWork,
-    IRecurringPlanSchedule recurringPlans,
-    TimeProvider timeProvider)
+public sealed class DailyTimelineActivityCommandHandler
 {
+    private readonly IDailyTimelineRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRecurringPlanSchedule _recurringPlans;
+    private readonly TimeProvider _timeProvider;
+
+    internal DailyTimelineActivityCommandHandler(
+        IDailyTimelineRepository repository,
+        IUnitOfWork unitOfWork,
+        IRecurringPlanSchedule recurringPlans,
+        TimeProvider timeProvider)
+    {
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+        _recurringPlans = recurringPlans;
+        _timeProvider = timeProvider;
+    }
+
     public async Task<(Guid ActivityId, DailyTimelineDayDto Day)> AddAsync(
         string userId,
         DateOnly date,
@@ -30,7 +44,9 @@ public sealed class DailyTimelineActivityCommandHandler(
             PlanContentMapper.ToContent(request),
             SaveDailyTimelineDayCommandHandler.ParseStatus(request.Status),
             request.PagesRead);
+
         day.AddActivity(activity, now);
+
         return (activity.Id, await SaveAsync(userId, date, day, isNew, cancellationToken));
     }
 
@@ -45,6 +61,7 @@ public sealed class DailyTimelineActivityCommandHandler(
         var content = PlanContentMapper.ToContent(request);
         var status = SaveDailyTimelineDayCommandHandler.ParseStatus(request.Status);
         var stored = day.Activities.FirstOrDefault(activity => activity.Id == activityId);
+
         if (stored is not null)
         {
             stored.Update(content, status, request.PagesRead);
@@ -53,7 +70,10 @@ public sealed class DailyTimelineActivityCommandHandler(
         {
             var instance = await FindPendingInstanceAsync(userId, date, day, activityId, cancellationToken)
                 ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
-            day.AddActivity(DailyTimelineActivity.Create(activityId, content, status, request.PagesRead, instance.RecurringPlanId), now);
+
+            day.AddActivity(
+                DailyTimelineActivity.Create(activityId, content, status, request.PagesRead, instance.RecurringPlanId),
+                now);
         }
 
         return await SaveAsync(userId, date, day, isNew, cancellationToken);
@@ -66,10 +86,12 @@ public sealed class DailyTimelineActivityCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var (day, isNew, now) = await LoadAsync(userId, date, cancellationToken);
+
         if (!day.RemoveActivity(activityId, now))
         {
             var instance = await FindPendingInstanceAsync(userId, date, day, activityId, cancellationToken)
                 ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
+
             day.MarkRecurringHandled([instance.RecurringPlanId!.Value]);
         }
 
@@ -81,9 +103,13 @@ public sealed class DailyTimelineActivityCommandHandler(
         DateOnly date,
         CancellationToken cancellationToken)
     {
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        var existing = await repository.GetAsync(userId, date, cancellationToken);
-        return (existing ?? DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now), existing is null, now);
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var existing = await _repository.GetAsync(userId, date, cancellationToken);
+
+        return (
+            existing ?? DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now),
+            existing is null,
+            now);
     }
 
     private async Task<DailyTimelineActivity?> FindPendingInstanceAsync(
@@ -93,8 +119,10 @@ public sealed class DailyTimelineActivityCommandHandler(
         Guid activityId,
         CancellationToken cancellationToken)
     {
-        var occurrences = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
-        return DailyTimelineDayContractMapper.PendingInstances(date, day, occurrences).FirstOrDefault(activity => activity.Id == activityId);
+        var occurrences = await _recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+
+        return DailyTimelineDayContractMapper.PendingInstances(date, day, occurrences)
+            .FirstOrDefault(activity => activity.Id == activityId);
     }
 
     private async Task<DailyTimelineDayDto> SaveAsync(
@@ -105,11 +133,14 @@ public sealed class DailyTimelineActivityCommandHandler(
         CancellationToken cancellationToken)
     {
         day.IncrementVersion();
-        if (isNew)
-            repository.Add(day);
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        var occurrences = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        if (isNew)
+            _repository.Add(day);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var occurrences = await _recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+
         return DailyTimelineDayContractMapper.ToDto(date, day, occurrences)!;
     }
 }
