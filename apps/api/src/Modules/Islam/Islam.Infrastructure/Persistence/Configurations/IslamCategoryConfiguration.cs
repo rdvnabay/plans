@@ -8,12 +8,16 @@ internal sealed class IslamCategoryConfiguration : IEntityTypeConfiguration<Isla
 {
     public void Configure(EntityTypeBuilder<IslamCategory> builder)
     {
-        builder.HasKey(e => e.Id);
-        builder.Property(e => e.Id).HasMaxLength(100);
-        builder.Property(e => e.Name).HasMaxLength(150).IsRequired();
-        builder.HasMany(e => e.Topics)
-              .WithOne()
-              .HasForeignKey(t => t.CategoryId)
-              .OnDelete(DeleteBehavior.Cascade);
+        builder.HasKey(category => category.Id);
+        builder.Property(category => category.Id).HasMaxLength(100);
+        builder.Property(category => category.Name).HasMaxLength(150).IsRequired();
+
+        builder.HasMany(category => category.Topics)
+            .WithOne()
+            .HasForeignKey(topic => topic.CategoryId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(category => category.Topics)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
