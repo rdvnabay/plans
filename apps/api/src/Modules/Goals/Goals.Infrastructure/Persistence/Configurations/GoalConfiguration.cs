@@ -8,6 +8,7 @@ internal sealed class GoalConfiguration : IEntityTypeConfiguration<Goal>
 {
     public void Configure(EntityTypeBuilder<Goal> builder)
     {
+        builder.Ignore(goal => goal.DomainEvents);
         builder.HasKey(e => e.Id);
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.ModuleKey).HasMaxLength(50);

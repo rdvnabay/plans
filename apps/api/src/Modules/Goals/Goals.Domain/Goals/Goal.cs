@@ -1,12 +1,17 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Goals;
 
-public sealed class Goal
+public sealed class Goal : AggregateRoot<Guid>
 {
     private Goal()
     {
     }
 
-    public Guid Id { get; private set; }
+    private Goal(Guid id) : base(id)
+    {
+    }
+
     public string UserId { get; private set; } = string.Empty;
     public string ModuleKey { get; private set; } = string.Empty;
     public string ModuleName { get; private set; } = string.Empty;
@@ -30,9 +35,8 @@ public sealed class Goal
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(moduleKey);
 
-        var goal = new Goal
+        var goal = new Goal(id)
         {
-            Id = id,
             UserId = userId.Trim(),
             ModuleKey = moduleKey.Trim(),
             ModuleName = moduleName.Trim(),
