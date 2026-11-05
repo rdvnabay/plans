@@ -2,7 +2,7 @@ using PersonalHub.Modules.Islam.Application.Queries.GetQuranReading;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
 
-internal sealed class GetQuranReadingRequest(DateOnly From, DateOnly To);
+internal sealed record GetQuranReadingRequest(DateOnly From, DateOnly To);
 
 internal sealed class GetQuranReadingEndpoint : IEndpoint
 {
