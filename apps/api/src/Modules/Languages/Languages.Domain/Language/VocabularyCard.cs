@@ -4,13 +4,16 @@ namespace PersonalHub.Domain.Language;
 
 public sealed class VocabularyCard : AggregateRoot<Guid>
 {
+    private const double MinimumEasinessFactor = 1.3;
+    private const double InitialEasinessFactor = 2.5;
+
     public string UserId { get; private set; } = string.Empty;
     public string LanguageCode { get; private set; } = string.Empty;
     public string Word { get; private set; } = string.Empty;
     public string Meaning { get; private set; } = string.Empty;
     public string? ExampleSentence { get; private set; }
     public string? Phonetic { get; private set; }
-    public double EasinessFactor { get; private set; } = 2.5;
+    public double EasinessFactor { get; private set; } = InitialEasinessFactor;
     public int IntervalDays { get; private set; } = 1;
     public int Repetitions { get; private set; }
     public DateTime NextReviewAt { get; private set; }
@@ -31,11 +34,13 @@ public sealed class VocabularyCard : AggregateRoot<Guid>
         DateTime now)
     {
         if (id == Guid.Empty)
-            throw new ArgumentException("A vocabulary card must have an identity.", nameof(id));
+            throw new LanguageDomainRuleViolationException("A vocabulary card must have an identity.");
         if (string.IsNullOrWhiteSpace(userId))
-            throw new ArgumentException("A vocabulary card must belong to a user.", nameof(userId));
+            throw new LanguageDomainRuleViolationException("A vocabulary card must belong to a user.");
         if (string.IsNullOrWhiteSpace(languageCode))
-            throw new ArgumentException("A language code is required.", nameof(languageCode));
+            throw new LanguageDomainRuleViolationException("A language code is required.");
+
+        EnsureUtc(now, nameof(now));
 
         var card = new VocabularyCard(id)
         {
@@ -44,6 +49,7 @@ public sealed class VocabularyCard : AggregateRoot<Guid>
             CreatedAt = now,
             NextReviewAt = now
         };
+
         card.UpdateContent(word, meaning, exampleSentence, phonetic);
         return card;
     }
@@ -51,9 +57,9 @@ public sealed class VocabularyCard : AggregateRoot<Guid>
     public void UpdateContent(string word, string meaning, string? exampleSentence, string? phonetic)
     {
         if (string.IsNullOrWhiteSpace(word))
-            throw new ArgumentException("A word is required.", nameof(word));
+            throw new LanguageDomainRuleViolationException("A word is required.");
         if (string.IsNullOrWhiteSpace(meaning))
-            throw new ArgumentException("A meaning is required.", nameof(meaning));
+            throw new LanguageDomainRuleViolationException("A meaning is required.");
 
         Word = word.Trim();
         Meaning = meaning.Trim();
@@ -64,26 +70,68 @@ public sealed class VocabularyCard : AggregateRoot<Guid>
     public void Review(ReviewResult result, DateTime reviewedAt)
     {
         if (!Enum.IsDefined(result))
-            throw new ArgumentOutOfRangeException(nameof(result));
+            throw new LanguageDomainRuleViolationException("The review result is not supported.");
+
+        EnsureUtc(reviewedAt, nameof(reviewedAt));
 
         var quality = (int)result;
+        var nextRepetitions = Repetitions;
+        var nextIntervalDays = CalculateNextIntervalDays(quality, ref nextRepetitions);
+        var nextEasinessFactor = CalculateNextEasinessFactor(quality);
+
+        EnsureReviewDateCanBeCalculated(reviewedAt, nextIntervalDays);
+        var nextReviewAt = reviewedAt.AddDays(nextIntervalDays);
+
+        Repetitions = nextRepetitions;
+        IntervalDays = nextIntervalDays;
+        EasinessFactor = nextEasinessFactor;
+        NextReviewAt = nextReviewAt;
+    }
+
+    private int CalculateNextIntervalDays(int quality, ref int repetitions)
+    {
         if (quality < 3)
         {
-            Repetitions = 0;
-            IntervalDays = 1;
-        }
-        else
-        {
-            IntervalDays = Repetitions switch
-            {
-                0 => 1,
-                1 => 6,
-                _ => (int)Math.Round(IntervalDays * EasinessFactor)
-            };
-            Repetitions++;
+            repetitions = 0;
+            return 1;
         }
 
-        EasinessFactor = Math.Max(1.3, EasinessFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
-        NextReviewAt = reviewedAt.AddDays(IntervalDays);
+        var intervalDays = repetitions switch
+        {
+            0 => 1d,
+            1 => 6d,
+            _ => IntervalDays * EasinessFactor
+        };
+
+        if (!double.IsFinite(intervalDays) || intervalDays > int.MaxValue)
+            throw new LanguageDomainRuleViolationException("The next review interval exceeds the supported range.");
+
+        if (repetitions == int.MaxValue)
+            throw new LanguageDomainRuleViolationException("The repetition count exceeds the supported range.");
+
+        repetitions++;
+        return (int)Math.Round(intervalDays);
+    }
+
+    private double CalculateNextEasinessFactor(int quality)
+    {
+        var qualityDifference = 5 - quality;
+        var adjustment = 0.1 - qualityDifference * (0.08 + qualityDifference * 0.02);
+
+        return Math.Max(MinimumEasinessFactor, EasinessFactor + adjustment);
+    }
+
+    private static void EnsureUtc(DateTime value, string parameterName)
+    {
+        if (value.Kind != DateTimeKind.Utc)
+            throw new LanguageDomainRuleViolationException($"The {parameterName} value must be UTC.");
+    }
+
+    private static void EnsureReviewDateCanBeCalculated(DateTime reviewedAt, int intervalDays)
+    {
+        var remainingDays = (DateTime.MaxValue.Ticks - reviewedAt.Ticks) / TimeSpan.TicksPerDay;
+
+        if (intervalDays > remainingDays)
+            throw new LanguageDomainRuleViolationException("The next review date exceeds the supported date range.");
     }
 }
