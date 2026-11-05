@@ -19,15 +19,15 @@ internal sealed class SqlTechActivityApi(IStudySessionRepository sessionReposito
 
     public Guid AddSession(TechActivitySession session)
     {
-        var studySession = new StudySession
-        {
-            UserId = session.UserId,
-            ModuleType = ModuleType.Tech,
-            SubjectId = session.TopicId,
-            SubjectName = session.TopicTitle,
-            DurationMinutes = session.DurationMinutes,
-            Notes = session.Notes
-        };
+        var studySession = StudySession.Create(
+            Guid.NewGuid(),
+            session.UserId,
+            ModuleType.Tech,
+            session.TopicId,
+            session.TopicTitle,
+            session.DurationMinutes,
+            DateTime.UtcNow,
+            notes: session.Notes);
 
         sessionRepository.Add(studySession);
         return studySession.Id;

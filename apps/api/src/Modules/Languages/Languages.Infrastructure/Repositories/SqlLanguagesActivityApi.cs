@@ -19,18 +19,16 @@ internal sealed class SqlLanguagesActivityApi(IStudySessionRepository sessionRep
 
     public Guid AddSession(LanguagesActivitySession session)
     {
-        var studySession = new StudySession
-        {
-            UserId = session.UserId,
-            ModuleType = ModuleType.Language,
-            SubjectId = session.LanguageCode,
-            SubjectName = $"{session.LanguageCode.ToUpperInvariant()} - {session.ActivityType}",
-            DurationMinutes = session.DurationMinutes,
-            Notes = session.Notes,
-            PlanBlockId = session.PlanBlockId
-        };
-        if (session.SessionDate.HasValue)
-            studySession.CreatedAt = session.SessionDate.Value.UtcDateTime;
+        var studySession = StudySession.Create(
+            Guid.NewGuid(),
+            session.UserId,
+            ModuleType.Language,
+            session.LanguageCode,
+            $"{session.LanguageCode.ToUpperInvariant()} - {session.ActivityType}",
+            session.DurationMinutes,
+            session.SessionDate?.UtcDateTime ?? DateTime.UtcNow,
+            notes: session.Notes,
+            planBlockId: session.PlanBlockId);
 
         sessionRepository.Add(studySession);
         return studySession.Id;
