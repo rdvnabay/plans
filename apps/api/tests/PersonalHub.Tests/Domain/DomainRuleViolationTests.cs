@@ -3,6 +3,7 @@ using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
+using PersonalHub.Domain.Language;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
 
@@ -303,5 +304,19 @@ public sealed class DomainRuleViolationTests
             30,
             null,
             ExamType.Tyt));
+    }
+
+    [Fact]
+    public void VocabularyCardRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => VocabularyCard.Create(
+            Guid.Empty,
+            "user-1",
+            "de",
+            "Haus",
+            "ev",
+            null,
+            null,
+            Now));
     }
 }

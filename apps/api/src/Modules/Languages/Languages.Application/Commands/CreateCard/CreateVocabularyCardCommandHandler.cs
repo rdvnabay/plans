@@ -17,6 +17,7 @@ public sealed class CreateVocabularyCardCommandHandler(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var card = VocabularyCard.Create(
+            Guid.CreateVersion7(),
             command.UserId,
             command.LanguageCode,
             command.Word,
