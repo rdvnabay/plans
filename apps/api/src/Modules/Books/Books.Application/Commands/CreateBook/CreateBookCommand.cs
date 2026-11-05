@@ -4,6 +4,4 @@ public sealed record CreateBookCommand(
     string UserId,
     string Title,
     string Author,
-    string? Isbn,
-    string? Category,
     int TotalPages);
