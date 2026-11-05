@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Books.Application.Abstractions;
@@ -17,6 +18,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBooksApplication(this IServiceCollection services)
     {
+        services.AddScoped<IValidator<CreateBookCommand>, CreateBookCommandValidator>();
         services.AddScoped(provider => new GetLibrarySummaryQueryHandler(
             provider.GetRequiredService<IBookRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>()));
@@ -26,7 +28,8 @@ public static class DependencyInjection
         services.AddScoped(provider => new CreateBookCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<CreateBookCommand>>()));
         services.AddScoped(provider => new RecordReadingSessionCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>(),
