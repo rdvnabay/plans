@@ -35,11 +35,6 @@ public sealed class AddBookNoteCommandHandler
             throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
-        if (string.IsNullOrWhiteSpace(command.Content))
-        {
-            throw new UseCaseException(BooksErrors.NoteContentRequired);
-        }
-
         if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
         {
             throw new UseCaseException(BooksErrors.NotePageOutOfRange.WithParams(
