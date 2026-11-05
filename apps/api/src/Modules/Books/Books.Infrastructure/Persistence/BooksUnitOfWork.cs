@@ -1,4 +1,3 @@
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
@@ -6,7 +5,7 @@ namespace PersonalHub.Modules.Books.Infrastructure.Persistence;
 
 internal sealed class BooksUnitOfWork(
     BooksDbContext dbContext,
-    PersonalHubDbContext? hostContext = null) : IBooksUnitOfWork, IUnitOfWork
+    PersonalHubDbContext? hostContext = null) : IBooksUnitOfWork
 {
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {

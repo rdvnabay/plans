@@ -1,6 +1,6 @@
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.DeleteBook;
 
@@ -8,9 +8,11 @@ namespace PersonalHub.Modules.Books.Application.Commands.DeleteBook;
 public sealed class DeleteBookCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
 
-    internal DeleteBookCommandHandler(IBookAggregateRepository bookRepository, IUnitOfWork unitOfWork)
+    internal DeleteBookCommandHandler(
+        IBookAggregateRepository bookRepository,
+        IBooksUnitOfWork unitOfWork)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;

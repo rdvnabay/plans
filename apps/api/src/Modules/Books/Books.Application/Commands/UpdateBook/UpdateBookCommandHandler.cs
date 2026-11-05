@@ -1,7 +1,7 @@
 using FluentValidation;
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Mapping;
 
 namespace PersonalHub.Modules.Books.Application.Commands.UpdateBook;
@@ -9,11 +9,15 @@ namespace PersonalHub.Modules.Books.Application.Commands.UpdateBook;
 public sealed class UpdateBookCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IValidator<UpdateBookCommand> _validator;
 
-    internal UpdateBookCommandHandler(IBookAggregateRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IValidator<UpdateBookCommand> validator)
+    internal UpdateBookCommandHandler(
+        IBookAggregateRepository bookRepository,
+        IBooksUnitOfWork unitOfWork,
+        TimeProvider timeProvider,
+        IValidator<UpdateBookCommand> validator)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;

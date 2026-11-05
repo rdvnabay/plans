@@ -1,5 +1,4 @@
 using FluentValidation;
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
@@ -12,11 +11,16 @@ public sealed class RecordReadingSessionCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
     private readonly IBooksActivityRepository _activityRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IValidator<RecordReadingSessionCommand> _validator;
 
-    internal RecordReadingSessionCommandHandler(IBookAggregateRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IValidator<RecordReadingSessionCommand> validator)
+    internal RecordReadingSessionCommandHandler(
+        IBookAggregateRepository bookRepository,
+        IBooksActivityRepository activityRepository,
+        IBooksUnitOfWork unitOfWork,
+        TimeProvider timeProvider,
+        IValidator<RecordReadingSessionCommand> validator)
     {
         _bookRepository = bookRepository;
         _activityRepository = activityRepository;

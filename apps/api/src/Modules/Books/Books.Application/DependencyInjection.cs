@@ -1,6 +1,5 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 using PersonalHub.Modules.Books.Application.Commands.CreateBook;
@@ -31,35 +30,35 @@ public static class DependencyInjection
             provider.GetRequiredService<IBooksActivityRepository>()));
         services.AddScoped(provider => new CreateBookCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<IBooksUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetRequiredService<IValidator<CreateBookCommand>>()));
         services.AddScoped(provider => new RecordReadingSessionCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<IBooksUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetRequiredService<IValidator<RecordReadingSessionCommand>>()));
         services.AddScoped(provider => new StartNewReadingCycleCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<IBooksUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped(provider => new UpdateBookCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<IBooksUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetRequiredService<IValidator<UpdateBookCommand>>()));
         services.AddScoped(provider => new DeleteBookCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
+            provider.GetRequiredService<IBooksUnitOfWork>()));
         services.AddScoped(provider => new DeleteReadingSessionCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<IBooksUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped(provider => new AddBookNoteCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<IBooksUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>(),
             provider.GetRequiredService<IValidator<AddBookNoteCommand>>()));
         return services;

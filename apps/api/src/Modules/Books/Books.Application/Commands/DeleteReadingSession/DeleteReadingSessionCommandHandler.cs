@@ -1,4 +1,3 @@
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
@@ -14,10 +13,14 @@ public sealed class DeleteReadingSessionCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
     private readonly IBooksActivityRepository _activityRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal DeleteReadingSessionCommandHandler(IBookAggregateRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal DeleteReadingSessionCommandHandler(
+        IBookAggregateRepository bookRepository,
+        IBooksActivityRepository activityRepository,
+        IBooksUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
     {
         _bookRepository = bookRepository;
         _activityRepository = activityRepository;
