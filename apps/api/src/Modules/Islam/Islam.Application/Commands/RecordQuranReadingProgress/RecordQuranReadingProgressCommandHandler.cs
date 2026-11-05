@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
@@ -7,12 +8,15 @@ namespace PersonalHub.Modules.Islam.Application.Commands.RecordQuranReadingProgr
 
 public sealed class RecordQuranReadingProgressCommandHandler(
     IQuranReadingProgressRepository repository,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IValidator<RecordQuranReadingProgressCommand> validator)
 {
     public async Task<QuranReadingProgressDayDto> HandleAsync(
         RecordQuranReadingProgressCommand command,
         CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
+
         var records = await repository.GetAllAsync(command.UserId, cancellationToken);
         var existing = await repository.GetByDateAsync(command.UserId, command.Request.Date, cancellationToken);
         var previous = records
