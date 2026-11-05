@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.DailyTimeline;
@@ -14,17 +15,20 @@ public sealed class SaveDailyTimelineDayCommandHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRecurringPlanSchedule _recurringPlans;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<SaveDailyTimelineDayRequest> _validator;
 
     internal SaveDailyTimelineDayCommandHandler(
         IDailyTimelineRepository repository,
         IUnitOfWork unitOfWork,
         IRecurringPlanSchedule recurringPlans,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IValidator<SaveDailyTimelineDayRequest> validator)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
         _recurringPlans = recurringPlans;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
 
     public async Task<DailyTimelineDayDto> HandleAsync(
@@ -33,6 +37,8 @@ public sealed class SaveDailyTimelineDayCommandHandler
         SaveDailyTimelineDayRequest request,
         CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(request, cancellationToken).ConfigureAwait(false);
+
         var existing = await _repository.GetAsync(userId, date, cancellationToken);
         if (request.ExpectedVersion is { } expected && (existing?.Version ?? 0) != expected)
             throw new ConflictException("Gün başka bir cihazda değişti.");
