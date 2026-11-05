@@ -12,6 +12,7 @@ public static class DependencyInjection
     public static IServiceCollection AddLanguagesModuleInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
+        services.AddScoped<ILanguageProfileRepository, SqlLanguageProfileRepository>();
         services.AddScoped<IVocabularyCardRepository, SqlVocabularyCardRepository>();
         services.AddScoped<ILanguagesActivityRepository, SqlLanguagesActivityApi>();
         services.AddSingleton<IModuleModelConfiguration, LanguagesModelConfiguration>();
