@@ -20,9 +20,24 @@ public sealed class MockExamResult
     public int DurationMinutes { get; private set; }
     public string? Notes { get; private set; }
 
-    public static MockExamResult Create(string subjectId, string subjectName, string? topicId, string? topicName,
-        int correct, int incorrect, int empty, int durationMinutes, string? notes, ExamType examType)
+    public static MockExamResult Create(
+        Guid id,
+        Guid mockExamId,
+        string subjectId,
+        string subjectName,
+        string? topicId,
+        string? topicName,
+        int correct,
+        int incorrect,
+        int empty,
+        int durationMinutes,
+        string? notes,
+        ExamType examType)
     {
+        if (id == Guid.Empty)
+            throw new DomainRuleViolationException("A mock exam result must have an identity.");
+        if (mockExamId == Guid.Empty)
+            throw new DomainRuleViolationException("A mock exam result must belong to a mock exam.");
         if (string.IsNullOrWhiteSpace(subjectId) || string.IsNullOrWhiteSpace(subjectName))
             throw new DomainRuleViolationException("A mock exam result must reference a subject.");
         if (correct < 0 || incorrect < 0 || empty < 0 || durationMinutes < 0)
@@ -30,7 +45,8 @@ public sealed class MockExamResult
 
         return new MockExamResult
         {
-            Id = Guid.NewGuid(),
+            Id = id,
+            MockExamId = mockExamId,
             SubjectId = subjectId.Trim(),
             SubjectName = subjectName.Trim(),
             TopicId = string.IsNullOrWhiteSpace(topicId) ? null : topicId.Trim(),
@@ -40,7 +56,7 @@ public sealed class MockExamResult
             EmptyCount = empty,
             NetScore = ExamNetRule.Calculate(examType, correct, incorrect),
             DurationMinutes = durationMinutes,
-            Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
+            Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()
         };
     }
 }
