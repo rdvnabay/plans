@@ -162,6 +162,17 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
+    public void QuranJuzCompletionRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => QuranJuzCompletion.Create(
+            Guid.Empty,
+            "user-1",
+            1,
+            1,
+            new DateOnly(2026, 11, 5)));
+    }
+
+    [Fact]
     public void TechPortfolioProjectExposesTechStackAsReadOnlyCollection()
     {
         var project = TechPortfolioProject.Create(
