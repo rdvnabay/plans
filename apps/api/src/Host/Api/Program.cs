@@ -10,7 +10,6 @@ using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Infrastructure;
 using PersonalHub.Modules.Auth.Api;
 using PersonalHub.Modules.Auth.Infrastructure;
-using PersonalHub.Modules.Books.Api.Endpoints;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 using PersonalHub.Modules.Exams.Api.Endpoints;
@@ -27,6 +26,7 @@ using PersonalHub.Modules.Tech.Api.Endpoints;
 using PersonalHub.Modules.Users.Api;
 using PersonalHub.Modules.Users.Api.Endpoints;
 using Scalar.AspNetCore;
+using PersonalHub.Modules.Books.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 

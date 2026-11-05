@@ -1,8 +1,6 @@
-using Microsoft.AspNetCore.Routing;
 using PersonalHub.BuildingBlocks.Validation;
-using PersonalHub.BuildingBlocks.Web;
 
-namespace PersonalHub.Modules.Books.Api.Endpoints;
+namespace PersonalHub.Modules.Books.Api;
 
 public static class BooksEndpoints
 {

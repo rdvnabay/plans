@@ -1,5 +1,3 @@
-using FluentValidation;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;
