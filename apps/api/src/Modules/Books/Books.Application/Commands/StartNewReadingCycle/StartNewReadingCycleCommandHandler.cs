@@ -1,16 +1,19 @@
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
 
 public sealed class StartNewReadingCycleCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal StartNewReadingCycleCommandHandler(IBookAggregateRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal StartNewReadingCycleCommandHandler(
+        IBookAggregateRepository bookRepository,
+        IBooksUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;

@@ -1,8 +1,8 @@
 using FluentValidation;
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
+using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Contracts;
 
 namespace PersonalHub.Modules.Books.Application.Commands.AddBookNote;
@@ -10,11 +10,15 @@ namespace PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 public sealed class AddBookNoteCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IValidator<AddBookNoteCommand> _validator;
 
-    internal AddBookNoteCommandHandler(IBookAggregateRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IValidator<AddBookNoteCommand> validator)
+    internal AddBookNoteCommandHandler(
+        IBookAggregateRepository bookRepository,
+        IBooksUnitOfWork unitOfWork,
+        TimeProvider timeProvider,
+        IValidator<AddBookNoteCommand> validator)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;

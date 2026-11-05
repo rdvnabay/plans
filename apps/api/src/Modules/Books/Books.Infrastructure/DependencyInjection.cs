@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Books.Application.Abstractions;
@@ -26,9 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IBookRepository, SqlBookRepository>();
         services.AddScoped<IBookAggregateRepository, SqlBookAggregateRepository>();
         services.AddScoped<IBooksActivityRepository, SqlBooksActivityRepository>();
-        services.AddScoped<BooksUnitOfWork>();
-        services.AddScoped<IBooksUnitOfWork>(sp => sp.GetRequiredService<BooksUnitOfWork>());
-        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<BooksUnitOfWork>());
+        services.AddScoped<IBooksUnitOfWork, BooksUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, BooksModelConfiguration>();
         return services;
     }

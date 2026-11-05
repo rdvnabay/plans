@@ -1,20 +1,20 @@
 using FluentValidation;
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
+using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
 public sealed class CreateBookCommandHandler
 {
     private readonly IBookAggregateRepository _bookRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IBooksUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IValidator<CreateBookCommand> _validator;
 
     internal CreateBookCommandHandler(
         IBookAggregateRepository bookRepository,
-        IUnitOfWork unitOfWork,
+        IBooksUnitOfWork unitOfWork,
         TimeProvider timeProvider,
         IValidator<CreateBookCommand> validator)
     {
