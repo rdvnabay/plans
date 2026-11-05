@@ -95,7 +95,7 @@ public sealed class DaySessionsApiTests : IDisposable
             Assert.True(exam.IsSuccessStatusCode, await exam.Content.ReadAsStringAsync());
 
         using var book = await SendAsync(token, HttpMethod.Post, "/api/v1/books",
-            new { title = "Suç ve Ceza", author = "Dostoyevski", isbn = (string?)null, category = (string?)null, totalPages = 600, status = 2 });
+            new { title = "Suç ve Ceza", author = "Dostoyevski", totalPages = 600, status = 2 });
         Assert.True(book.IsSuccessStatusCode, await book.Content.ReadAsStringAsync());
         var bookId = (await book.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("id").GetGuid();
         // Aynı günün ikinci okuması ilk bağlanan planı korur.
