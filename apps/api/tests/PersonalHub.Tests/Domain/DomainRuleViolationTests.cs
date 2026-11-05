@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Goals;
+using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
@@ -222,5 +223,35 @@ public sealed class DomainRuleViolationTests
             "https://example.com/resource",
             ResourceType.Article,
             Now));
+    }
+
+    [Fact]
+    public void DailyStepCountRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => DailyStepCount.Record(
+            Guid.Empty,
+            "user-1",
+            new DateOnly(2026, 11, 5),
+            5000));
+    }
+
+    [Fact]
+    public void HealthSettingsRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => HealthSettings.Create(
+            Guid.Empty,
+            "user-1",
+            HealthSettings.DefaultStepGoal));
+    }
+
+    [Fact]
+    public void WeightMeasurementRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => WeightMeasurement.Record(
+            Guid.Empty,
+            "user-1",
+            Now,
+            75,
+            null));
     }
 }
