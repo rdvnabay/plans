@@ -174,4 +174,22 @@
   <data name="Budget.Entry.NotFound.Detail" xml:space="preserve">
     <value>İstenen bütçe kaydı bulunamadı.</value>
   </data>
+  <data name="Islam.Category.NotFound.Title" xml:space="preserve">
+    <value>İslam kategorisi bulunamadı.</value>
+  </data>
+  <data name="Islam.Category.NotFound.Detail" xml:space="preserve">
+    <value>İstenen İslam kategorisi bulunamadı.</value>
+  </data>
+  <data name="Islam.Topic.NotFound.Title" xml:space="preserve">
+    <value>Konu bulunamadı.</value>
+  </data>
+  <data name="Islam.Topic.NotFound.Detail" xml:space="preserve">
+    <value>İstenen konu bulunamadı.</value>
+  </data>
+  <data name="Islam.StudyNote.NotFound.Title" xml:space="preserve">
+    <value>Çalışma notu bulunamadı.</value>
+  </data>
+  <data name="Islam.StudyNote.NotFound.Detail" xml:space="preserve">
+    <value>İstenen çalışma notu bulunamadı.</value>
+  </data>
 </root>
