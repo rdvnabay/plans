@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.Modules.Books.Application.Mapping;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
@@ -14,6 +15,7 @@ public sealed class CreateBookCommandHandler
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
     }
+
     public async Task<Guid> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
     {
         var book = new Book
@@ -24,10 +26,12 @@ public sealed class CreateBookCommandHandler
             Isbn = command.Isbn,
             Category = command.Category,
             TotalPages = command.TotalPages,
-            Status = command.Status
+            Status = BookStatusMapping.ToDomain(command.Status)
         };
+
         _bookRepository.Add(book);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
         return book.Id;
     }
 }

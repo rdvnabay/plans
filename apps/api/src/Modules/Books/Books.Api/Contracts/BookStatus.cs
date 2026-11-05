@@ -1,6 +1,6 @@
 namespace PersonalHub.Modules.Books.Api.Contracts;
 
-/// <summary>Kitap durumunun HTTP sözleşmesi. Domain enum'undan bağımsızdır; endpoint içinde çevrilir.</summary>
+/// <summary>Kitap durumunun HTTP sözleşmesi. Domain enum'undan bağımsızdır; Application use case'i tarafından dönüştürülür.</summary>
 public enum BookStatus
 {
     Planned = 1,
