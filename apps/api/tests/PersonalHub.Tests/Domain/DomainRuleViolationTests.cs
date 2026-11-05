@@ -87,4 +87,14 @@ public sealed class DomainRuleViolationTests
 
         Assert.Equal(300, goal.TargetMinutes);
     }
+
+    [Fact]
+    public void PrayerTrackingDayRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => PrayerTrackingDay.Create(
+            Guid.Empty,
+            "user-1",
+            new DateOnly(2026, 11, 5),
+            Now));
+    }
 }
