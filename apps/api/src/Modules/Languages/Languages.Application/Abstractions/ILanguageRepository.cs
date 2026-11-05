@@ -27,12 +27,4 @@ public interface ILanguageRepository
         string languageCode,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Kullanıcının kartı (izlenen; değişiklik <c>IUnitOfWork</c> ile yazılır).</summary>
-    Task<VocabularyCard?> GetOwnedCardAsync(
-        string userId,
-        Guid cardId,
-        CancellationToken cancellationToken = default);
-
-    void AddCard(VocabularyCard card);
-    void RemoveCard(VocabularyCard card);
 }
