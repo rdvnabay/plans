@@ -2,6 +2,7 @@ using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Books;
+using PersonalHub.Domain.Books.Abstractions;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Time;
 
@@ -9,18 +10,13 @@ namespace PersonalHub.Modules.Books.Application.Commands.RecordReadingSession;
 
 public sealed class RecordReadingSessionCommandHandler
 {
-    private readonly IBookRepository _bookRepository;
+    private readonly IBookAggregateRepository _bookRepository;
     private readonly IBooksActivityRepository _activityRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IValidator<RecordReadingSessionCommand> _validator;
 
-    internal RecordReadingSessionCommandHandler(
-        IBookRepository bookRepository,
-        IBooksActivityRepository activityRepository,
-        IUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        IValidator<RecordReadingSessionCommand> validator)
+    internal RecordReadingSessionCommandHandler(IBookAggregateRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IValidator<RecordReadingSessionCommand> validator)
     {
         _bookRepository = bookRepository;
         _activityRepository = activityRepository;
@@ -31,8 +27,7 @@ public sealed class RecordReadingSessionCommandHandler
     public async Task<Guid> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
         await _validator.ValidateAndThrowAsync(command, cancellationToken);
-
-        var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
+        var book = await _bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
             throw new UseCaseException(BooksErrors.BookNotFound);
@@ -49,7 +44,7 @@ public sealed class RecordReadingSessionCommandHandler
 
         if (!string.IsNullOrWhiteSpace(command.Notes))
         {
-            _bookRepository.AddNote(BookNote.Create(
+            _bookRepository.AddNote(book, BookNote.Create(
                 Guid.CreateVersion7(),
                 book.Id,
                 command.Notes,

@@ -5,53 +5,40 @@ using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
-internal class SqlBookRepository : IBookRepository
+internal sealed class SqlBookRepository(PersonalHubDbContext context) : IBookRepository
 {
-    private readonly PersonalHubDbContext _context;
-
-    public SqlBookRepository(PersonalHubDbContext context)
-    {
-        _context = context;
-    }
-
-    public async Task<IEnumerable<Book>> GetAllAsync(string userId, CancellationToken cancellationToken = default)
-    {
-        return await _context.Books
-            .Where(b => b.UserId == userId)
-            .OrderByDescending(b => b.UpdatedAt)
+    public async Task<IEnumerable<Book>> GetAllAsync(string userId, CancellationToken cancellationToken = default) =>
+        await context.Books
+            .AsNoTracking()
+            .Where(book => book.UserId == userId)
+            .OrderByDescending(book => book.UpdatedAt)
             .ToListAsync(cancellationToken);
-    }
 
-    public async Task<Book?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
-    {
-        return await _context.Books.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, cancellationToken);
-    }
+    public Task<Book?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default) =>
+        context.Books
+            .AsNoTracking()
+            .FirstOrDefaultAsync(book => book.Id == id && book.UserId == userId, cancellationToken);
 
-    public void Add(Book book) => _context.Books.Add(book);
-
-    public void Remove(Book book) => _context.Books.Remove(book);
-
-    public void AddNote(BookNote note) => _context.BookNotes.Add(note);
-
-    public void RemoveNotes(IEnumerable<BookNote> notes) => _context.BookNotes.RemoveRange(notes);
-
-    public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default)
-    {
-        return await _context.BookNotes
-            .Where(n => n.BookId == bookId)
-            .OrderByDescending(n => n.CreatedAt)
+    public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default) =>
+        await context.BookNotes
+            .AsNoTracking()
+            .Where(note => note.BookId == bookId)
+            .OrderByDescending(note => note.CreatedAt)
             .ToListAsync(cancellationToken);
-    }
 
-    public async Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(IReadOnlyCollection<Guid> bookIds, CancellationToken cancellationToken = default)
+    public async Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(
+        IReadOnlyCollection<Guid> bookIds,
+        CancellationToken cancellationToken = default)
     {
         if (bookIds.Count == 0)
             return Array.Empty<BookNote>().ToLookup(note => note.BookId);
 
-        var notes = await _context.BookNotes.AsNoTracking()
-            .Where(n => bookIds.Contains(n.BookId))
-            .OrderByDescending(n => n.CreatedAt)
+        var notes = await context.BookNotes
+            .AsNoTracking()
+            .Where(note => bookIds.Contains(note.BookId))
+            .OrderByDescending(note => note.CreatedAt)
             .ToListAsync(cancellationToken);
+
         return notes.ToLookup(note => note.BookId);
     }
 }

@@ -1,8 +1,19 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Books;
 
-public sealed class Book
+public sealed class Book : AggregateRoot<Guid>
 {
-    public Guid Id { get; private set; }
+    private readonly List<BookNote> _notes = [];
+
+    private Book()
+    {
+    }
+
+    private Book(Guid id) : base(id)
+    {
+    }
+
     public string UserId { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string Author { get; private set; } = string.Empty;
@@ -14,30 +25,40 @@ public sealed class Book
     public string? Summary { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
+    public IReadOnlyCollection<BookNote> Notes => _notes.AsReadOnly();
 
-    private Book() { }
-
-    public static Book Create(
-        Guid id,
-        string userId,
-        string title,
-        string author,
-        int totalPages,
-        BookStatus status,
-        DateTime createdAt)
+    public static Book Create(Guid id, string userId, string title, string author, int totalPages, BookStatus status, DateTime createdAt)
     {
-        if (id == Guid.Empty) throw new ArgumentException("A book id is required.", nameof(id));
-        if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("A book must belong to a user.", nameof(userId));
+        if (id == Guid.Empty)
+            throw new ArgumentException("A book id is required.", nameof(id));
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new ArgumentException("A book must belong to a user.", nameof(userId));
 
-        var book = new Book
+        var book = new Book(id)
         {
-            Id = id,
             UserId = userId,
             CreatedAt = createdAt,
             UpdatedAt = createdAt
         };
+
         book.UpdateDetails(title, author, totalPages, 0, status, createdAt);
         return book;
+    }
+
+    public void AddNote(BookNote note)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+        if (note.BookId != Id)
+            throw new BookDomainRuleViolationException("A note must belong to this book.");
+
+        _notes.Add(note);
+    }
+
+    internal IReadOnlyCollection<BookNote> RemoveAllNotes()
+    {
+        var notes = _notes.ToArray();
+        _notes.Clear();
+        return notes;
     }
 
     public void RecordProgress(int currentPage, DateTime updatedAt)
@@ -50,10 +71,6 @@ public sealed class Book
         UpdatedAt = updatedAt;
     }
 
-    /// <summary>
-    /// Okuma kaydı silinince kalınan sayfayı geri çeker; bitmiş sayılan kitap sona ulaşmıyorsa yeniden
-    /// "okunuyor" olur.
-    /// </summary>
     public void RollBackProgress(int currentPage, DateTime correctedAt)
     {
         CurrentPage = Math.Clamp(currentPage, 0, TotalPages);
@@ -62,7 +79,6 @@ public sealed class Book
         UpdatedAt = correctedAt;
     }
 
-    /// <summary>Yeni okuma turu yalnızca bitirilmiş kitapta başlar; kural burada tek kez tanımlıdır.</summary>
     public bool CanStartNewReadingCycle => Status == BookStatus.Done;
 
     public void StartNewReadingCycle(DateTime startedAt)
@@ -76,8 +92,7 @@ public sealed class Book
         UpdatedAt = startedAt;
     }
 
-    public void UpdateDetails(string title, string author,
-        int totalPages, int currentPage, BookStatus status, DateTime updatedAt)
+    public void UpdateDetails(string title, string author, int totalPages, int currentPage, BookStatus status, DateTime updatedAt)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("A book title is required.", nameof(title));
