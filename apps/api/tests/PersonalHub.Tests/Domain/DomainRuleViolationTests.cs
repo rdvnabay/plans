@@ -150,6 +150,18 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
+    public void QuranReadingProgressDayRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => QuranReadingProgressDay.Create(
+            Guid.Empty,
+            "user-1",
+            1,
+            new DateOnly(2026, 11, 5),
+            0,
+            10));
+    }
+
+    [Fact]
     public void TechPortfolioProjectExposesTechStackAsReadOnlyCollection()
     {
         var project = TechPortfolioProject.Create(
