@@ -89,43 +89,43 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
         var initial = new List<StudySession>
         {
             // Bugün
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_temel", SubjectName = "Matematik: Temel Kavramlar", DurationMinutes = 45, CorrectCount = 28, IncorrectCount = 4, TotalCount = 32, CreatedAt = now.AddHours(-2) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "py_dsa", SubjectName = "Veri Yapıları & Algoritmik Düşünce", DurationMinutes = 60, CreatedAt = now.AddHours(-4) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Library, SubjectId = "book_atomic", SubjectName = "Atomik Alışkanlıklar", DurationMinutes = 30, Notes = "Alışkanlık döngüsü ve ipucu sistemi", CreatedAt = now.AddHours(-7) },
+            SeedSession("demo_user", ModuleType.Exam, "mat_temel", "Matematik: Temel Kavramlar", 45, now.AddHours(-2), correctCount: 28, incorrectCount: 4, totalCount: 32),
+            SeedSession("demo_user", ModuleType.Tech, "py_dsa", "Veri Yapıları & Algoritmik Düşünce", 60, now.AddHours(-4)),
+            SeedSession("demo_user", ModuleType.Library, "book_atomic", "Atomik Alışkanlıklar", 30, now.AddHours(-7), notes: "Alışkanlık döngüsü ve ipucu sistemi"),
 
             // Dün (1 gün önce)
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_paragraf", SubjectName = "Türkçe: Paragrafta Anlam", DurationMinutes = 40, CorrectCount = 24, IncorrectCount = 4, TotalCount = 28, CreatedAt = now.AddDays(-1).AddHours(2) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 35, Notes = "5 km tempolu koşu", CreatedAt = now.AddDays(-1).AddHours(4) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Islam, SubjectId = "quran_tecvid", SubjectName = "Tecvid Kuralları & Mahreç", DurationMinutes = 25, CreatedAt = now.AddDays(-1).AddHours(6) },
+            SeedSession("demo_user", ModuleType.Exam, "tur_paragraf", "Türkçe: Paragrafta Anlam", 40, now.AddDays(-1).AddHours(2), correctCount: 24, incorrectCount: 4, totalCount: 28),
+            SeedSession("demo_user", ModuleType.Sports, "Koşu", "Koşu Seansı", 35, now.AddDays(-1).AddHours(4), notes: "5 km tempolu koşu"),
+            SeedSession("demo_user", ModuleType.Islam, "quran_tecvid", "Tecvid Kuralları & Mahreç", 25, now.AddDays(-1).AddHours(6)),
 
             // 2 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_bolme", SubjectName = "Matematik: Bölme & EBOB-EKOK", DurationMinutes = 50, CorrectCount = 22, IncorrectCount = 6, TotalCount = 28, CreatedAt = now.AddDays(-2) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Language, SubjectId = "en", SubjectName = "EN - flashcards", DurationMinutes = 20, CreatedAt = now.AddDays(-2).AddHours(3) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "math_linear", SubjectName = "Lineer Cebir: Vektörler & Matrisler", DurationMinutes = 75, CreatedAt = now.AddDays(-2).AddHours(5) },
+            SeedSession("demo_user", ModuleType.Exam, "mat_bolme", "Matematik: Bölme & EBOB-EKOK", 50, now.AddDays(-2), correctCount: 22, incorrectCount: 6, totalCount: 28),
+            SeedSession("demo_user", ModuleType.Language, "en", "EN - flashcards", 20, now.AddDays(-2).AddHours(3)),
+            SeedSession("demo_user", ModuleType.Tech, "math_linear", "Lineer Cebir: Vektörler & Matrisler", 75, now.AddDays(-2).AddHours(5)),
 
             // 3 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Library, SubjectId = "book_clean", SubjectName = "Clean Code", DurationMinutes = 45, CreatedAt = now.AddDays(-3) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Fitness", SubjectName = "Fitness Seansı", DurationMinutes = 55, CreatedAt = now.AddDays(-3).AddHours(2) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "fen_kuvvet", SubjectName = "Fen: Fizik Kuvvet & Hareket", DurationMinutes = 40, CorrectCount = 18, IncorrectCount = 6, TotalCount = 24, CreatedAt = now.AddDays(-3).AddHours(4) },
+            SeedSession("demo_user", ModuleType.Library, "book_clean", "Clean Code", 45, now.AddDays(-3)),
+            SeedSession("demo_user", ModuleType.Sports, "Fitness", "Fitness Seansı", 55, now.AddDays(-3).AddHours(2)),
+            SeedSession("demo_user", ModuleType.Exam, "fen_kuvvet", "Fen: Fizik Kuvvet & Hareket", 40, now.AddDays(-3).AddHours(4), correctCount: 18, incorrectCount: 6, totalCount: 24),
 
             // 4 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Islam, SubjectId = "fiqh_namaz", SubjectName = "Fıkıh: Namazın Şartları", DurationMinutes = 30, CreatedAt = now.AddDays(-4) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Language, SubjectId = "de", SubjectName = "DE - reading", DurationMinutes = 25, CreatedAt = now.AddDays(-4).AddHours(3) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "mat_rasyonel", SubjectName = "Matematik: Rasyonel Sayılar", DurationMinutes = 60, CorrectCount = 34, IncorrectCount = 2, TotalCount = 36, CreatedAt = now.AddDays(-4).AddHours(5) },
+            SeedSession("demo_user", ModuleType.Islam, "fiqh_namaz", "Fıkıh: Namazın Şartları", 30, now.AddDays(-4)),
+            SeedSession("demo_user", ModuleType.Language, "de", "DE - reading", 25, now.AddDays(-4).AddHours(3)),
+            SeedSession("demo_user", ModuleType.Exam, "mat_rasyonel", "Matematik: Rasyonel Sayılar", 60, now.AddDays(-4).AddHours(5), correctCount: 34, incorrectCount: 2, totalCount: 36),
 
             // 5 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "ml_reg", SubjectName = "Lineer & Lojistik Regresyon", DurationMinutes = 90, CreatedAt = now.AddDays(-5) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Yüzme", SubjectName = "Yüzme Seansı", DurationMinutes = 40, CreatedAt = now.AddDays(-5).AddHours(2) },
+            SeedSession("demo_user", ModuleType.Tech, "ml_reg", "Lineer & Lojistik Regresyon", 90, now.AddDays(-5)),
+            SeedSession("demo_user", ModuleType.Sports, "Yüzme", "Yüzme Seansı", 40, now.AddDays(-5).AddHours(2)),
 
             // 6 gün önce
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "tur_dilbilgisi", SubjectName = "Türkçe: Dil Bilgisi", DurationMinutes = 45, CorrectCount = 26, IncorrectCount = 4, TotalCount = 30, CreatedAt = now.AddDays(-6) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Library, SubjectId = "book_atomic", SubjectName = "Atomik Alışkanlıklar", DurationMinutes = 35, CreatedAt = now.AddDays(-6).AddHours(3) },
+            SeedSession("demo_user", ModuleType.Exam, "tur_dilbilgisi", "Türkçe: Dil Bilgisi", 45, now.AddDays(-6), correctCount: 26, incorrectCount: 4, totalCount: 30),
+            SeedSession("demo_user", ModuleType.Library, "book_atomic", "Atomik Alışkanlıklar", 35, now.AddDays(-6).AddHours(3)),
 
             // Daha önceki haftalar
-            new() { UserId = "demo_user", ModuleType = ModuleType.Tech, SubjectId = "py_syntax", SubjectName = "Python Sözdizimi", DurationMinutes = 120, CreatedAt = now.AddDays(-14) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 45, CreatedAt = now.AddDays(-16) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Islam, SubjectId = "sirah_mekke", SubjectName = "Siyer: Mekke Dönemi", DurationMinutes = 40, CreatedAt = now.AddDays(-20) },
-            new() { UserId = "demo_user", ModuleType = ModuleType.Exam, SubjectId = "ayt_trigo", SubjectName = "İleri Matematik: Trigonometri", DurationMinutes = 75, CorrectCount = 20, IncorrectCount = 10, TotalCount = 30, CreatedAt = now.AddDays(-25) }
+            SeedSession("demo_user", ModuleType.Tech, "py_syntax", "Python Sözdizimi", 120, now.AddDays(-14)),
+            SeedSession("demo_user", ModuleType.Sports, "Koşu", "Koşu Seansı", 45, now.AddDays(-16)),
+            SeedSession("demo_user", ModuleType.Islam, "sirah_mekke", "Siyer: Mekke Dönemi", 40, now.AddDays(-20)),
+            SeedSession("demo_user", ModuleType.Exam, "ayt_trigo", "İleri Matematik: Trigonometri", 75, now.AddDays(-25), correctCount: 20, incorrectCount: 10, totalCount: 30)
         };
 
         foreach (var s in initial)
@@ -133,4 +133,28 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
             _sessions.TryAdd(s.Id, s);
         }
     }
+
+    private static StudySession SeedSession(
+        string userId,
+        ModuleType moduleType,
+        string subjectId,
+        string subjectName,
+        int durationMinutes,
+        DateTime createdAt,
+        int? correctCount = null,
+        int? incorrectCount = null,
+        int? totalCount = null,
+        string? notes = null) =>
+        StudySession.Create(
+            Guid.CreateVersion7(),
+            userId,
+            moduleType,
+            subjectId,
+            subjectName,
+            durationMinutes,
+            createdAt,
+            correctCount: correctCount,
+            incorrectCount: incorrectCount,
+            totalCount: totalCount,
+            notes: notes);
 }

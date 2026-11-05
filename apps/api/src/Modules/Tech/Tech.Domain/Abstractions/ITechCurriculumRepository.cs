@@ -1,6 +1,6 @@
 using PersonalHub.Domain.Tech;
 
-namespace PersonalHub.Modules.Tech.Domain.Abstractions;
+namespace PersonalHub.Domain.Abstractions;
 
 /// <summary>Tech müfredat ağacının aggregate deposu; child kayıtlar yalnız root üzerinden değiştirilir.</summary>
 internal interface ITechCurriculumRepository

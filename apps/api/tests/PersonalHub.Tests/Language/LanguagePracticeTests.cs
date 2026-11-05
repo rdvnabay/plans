@@ -61,7 +61,14 @@ public sealed class LanguagePracticeTests
     public async Task SportsSessionStillCannotBeDeletedHere()
     {
         var repository = new InMemoryStudySessionRepository();
-        var session = new StudySession { UserId = UserId, ModuleType = ModuleType.Sports, SubjectId = "Koşu", SubjectName = "Koşu Seansı", DurationMinutes = 30 };
+        var session = StudySession.Create(
+            Guid.CreateVersion7(),
+            UserId,
+            ModuleType.Sports,
+            "Koşu",
+            "Koşu Seansı",
+            30,
+            DateTime.UtcNow);
         repository.Add(session);
         await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id)));
         Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));

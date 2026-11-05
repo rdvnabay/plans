@@ -16,7 +16,7 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void StartNewReadingCycleRejectsUnfinishedBook()
     {
-        var book = Book.Create(Guid.NewGuid(), "user-1", "Dune", "Herbert", null, null, 400, BookStatus.Planned, Now);
+        var book = Book.Create(Guid.NewGuid(), "user-1", "Dune", "Herbert", 400, BookStatus.Planned, Now);
         book.RecordProgress(120, Now);
 
         Assert.Throws<BookDomainRuleViolationException>(() => book.StartNewReadingCycle(Now));
@@ -85,7 +85,7 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void IslamCategoryExposesTopicsAsReadOnlyCollection()
     {
-        var category = new IslamCategory();
+        var category = IslamCategory.Create("category-1", "Namaz", "mosque", "green");
         category.AddTopic("prayer-1", "Namaz", "Namaz konusu", 1);
 
         var topics = Assert.IsAssignableFrom<IList<IslamTopic>>(category.Topics);
