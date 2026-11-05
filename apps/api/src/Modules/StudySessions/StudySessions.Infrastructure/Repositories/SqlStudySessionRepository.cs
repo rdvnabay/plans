@@ -4,7 +4,7 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
-using PersonalHub.Modules.StudySessions.Application.Contracts;
+using ApplicationStudySessionModuleSummary = PersonalHub.Modules.StudySessions.Application.Contracts.StudySessionModuleSummary;
 using PersonalHub.Modules.StudySessions.Contracts;
 
 namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
@@ -85,7 +85,7 @@ public class SqlStudySessionRepository :
         var userSessions = _context.StudySessions.AsNoTracking().Where(session => session.UserId == userId);
         var moduleSummaries = await userSessions
             .GroupBy(session => session.ModuleType)
-            .Select(group => new StudySessionModuleSummary(
+            .Select(group => new ApplicationStudySessionModuleSummary(
                 group.Key,
                 group.Sum(session => session.DurationMinutes),
                 group.Count()))
