@@ -30,6 +30,7 @@ public sealed class CreateBudgetEntryCommandHandler
         var type = BudgetEnumMapping.ToDomainEntryType(command.Type);
 
         var entry = BudgetEntry.Create(
+            Guid.CreateVersion7(),
             command.UserId,
             scope,
             type,
