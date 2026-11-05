@@ -12,7 +12,16 @@ namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 /// <summary>
 /// Günlük oturumlarının tek SQL adaptörü: Activity okuma portunu ve StudySessions modül portunu birlikte uygular.
 /// </summary>
-public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionStore, IGoalStudySessionProvider, IStudySessionModuleReader, IStudySessionActivityWriter, IBookReadingSessionReader, IStudySessionGoalProgressReader, IStudySessionDashboardReader, IStudySessionExportReader
+public class SqlStudySessionRepository :
+    IStudySessionRepository,
+    IStudySessionStore,
+    IGoalStudySessionProvider,
+    IStudySessionModuleReader,
+    IStudySessionActivityWriter,
+    IBookReadingSessionReader,
+    IStudySessionGoalProgressReader,
+    IStudySessionDashboardReader,
+    IStudySessionExportReader
 {
     private readonly PersonalHubDbContext _context;
 
@@ -66,7 +75,7 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<StudySessionDashboardData> GetDashboardDataAsync(
+    public async Task<PersonalHub.Modules.StudySessions.Application.Contracts.StudySessionDashboardData> GetDashboardDataAsync(
         string userId,
         DateTime weekStartUtc,
         DateTime trendStartUtc,
@@ -126,7 +135,6 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
                 && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
             .OrderBy(session => session.CreatedAt)
             .ToListAsync(cancellationToken);
-
 
     public async Task<IReadOnlyList<StudySessionActivity>> GetByModuleAsync(
         string userId,
@@ -364,5 +372,4 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
             ModuleType.Health => StudySessionModule.Health,
             _ => throw new ArgumentOutOfRangeException(nameof(moduleType), moduleType, "Unsupported StudySessions module.")
         };
-
 }
