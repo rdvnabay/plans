@@ -23,8 +23,6 @@ const mockBook: BookDetailDto = {
   id: "b1",
   title: "Kürk Mantolu Madonna",
   author: "Sabahattin Ali",
-  isbn: null,
-  category: null,
   totalPages: 300,
   currentPage: 60,
   progressPercentage: 20,
