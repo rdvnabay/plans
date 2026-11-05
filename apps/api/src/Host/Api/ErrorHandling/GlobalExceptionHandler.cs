@@ -2,7 +2,6 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PersonalHub.Api.Observability;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
@@ -60,7 +59,7 @@ public sealed class GlobalExceptionHandler(
             ProblemMessages.Get(ProblemText.RuleTitle),
             ProblemMessages.Get(ProblemText.RuleDetail),
             CommonErrors.Invalid.Code),
-        ConflictException or DbUpdateConcurrencyException => FromError(CommonErrors.Conflict),
+        ConflictException => FromError(CommonErrors.Conflict),
         KeyNotFoundException => FromError(CommonErrors.NotFound),
         ArgumentException => new ProblemDescription(
             StatusCodes.Status400BadRequest,
