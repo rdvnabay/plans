@@ -12,7 +12,7 @@ public sealed class RecurringPlanTests
     [Fact]
     public void AppliesOnlyOnSelectedWeekdaysWithinDateRange()
     {
-        var plan = RecurringPlan.Create("user", Running, [1, 3], new DateOnly(2026, 10, 19), new DateOnly(2026, 10, 28), Now);
+        var plan = RecurringPlan.Create(Guid.CreateVersion7(), "user", Running, [1, 3], new DateOnly(2026, 10, 19), new DateOnly(2026, 10, 28), Now);
 
         Assert.True(plan.AppliesOn(new DateOnly(2026, 10, 19)));
         Assert.False(plan.AppliesOn(new DateOnly(2026, 10, 20)));
@@ -25,7 +25,7 @@ public sealed class RecurringPlanTests
     [Fact]
     public void InstanceIdIsStablePerDay()
     {
-        var plan = RecurringPlan.Create("user", Running, [7], new DateOnly(2026, 10, 19), null, Now);
+        var plan = RecurringPlan.Create(Guid.CreateVersion7(), "user", Running, [7], new DateOnly(2026, 10, 19), null, Now);
         var sunday = new DateOnly(2026, 10, 25);
 
         var instance = plan.CreateInstance(sunday);
@@ -37,12 +37,25 @@ public sealed class RecurringPlanTests
     }
 
     [Fact]
+    public void RequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => RecurringPlan.Create(
+            Guid.Empty,
+            "user",
+            Running,
+            [1],
+            new DateOnly(2026, 10, 19),
+            null,
+            Now));
+    }
+
+    [Fact]
     public void RejectsInvalidWeekdaysAndContent()
     {
-        Assert.Throws<ArgumentException>(() => RecurringPlan.Create("user", Running, [], new DateOnly(2026, 10, 19), null, Now));
-        Assert.Throws<ArgumentOutOfRangeException>(() => RecurringPlan.Create("user", Running, [0], new DateOnly(2026, 10, 19), null, Now));
-        Assert.Throws<ArgumentException>(() => RecurringPlan.Create("user", Running with { End = null }, [1], new DateOnly(2026, 10, 19), null, Now));
-        Assert.Throws<ArgumentException>(() => RecurringPlan.Create("user", Running, [1], new DateOnly(2026, 10, 19), new DateOnly(2026, 10, 18), Now));
+        Assert.Throws<ArgumentException>(() => RecurringPlan.Create(Guid.CreateVersion7(), "user", Running, [], new DateOnly(2026, 10, 19), null, Now));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RecurringPlan.Create(Guid.CreateVersion7(), "user", Running, [0], new DateOnly(2026, 10, 19), null, Now));
+        Assert.Throws<ArgumentException>(() => RecurringPlan.Create(Guid.CreateVersion7(), "user", Running with { End = null }, [1], new DateOnly(2026, 10, 19), null, Now));
+        Assert.Throws<ArgumentException>(() => RecurringPlan.Create(Guid.CreateVersion7(), "user", Running, [1], new DateOnly(2026, 10, 19), new DateOnly(2026, 10, 18), Now));
     }
 
     [Fact]

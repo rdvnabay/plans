@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+
 namespace PersonalHub.Modules.RecurringPlans.Domain;
 
 /// <summary>
@@ -44,22 +45,27 @@ public sealed class RecurringPlan
     public IReadOnlyList<int> Weekdays => Enumerable.Range(1, 7).Where(day => (WeekdayMask & (1 << (day - 1))) != 0).ToList();
 
     public static RecurringPlan Create(
+        Guid id,
         string userId,
         RecurringPlanContent content,
         IEnumerable<int> weekdays,
         DateOnly startDate,
         DateOnly? endDate,
-        DateTime now,
-        Guid? id = null)
+        DateTime now)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A recurring plan must have an identity.", nameof(id));
+
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
         var plan = new RecurringPlan
         {
-            Id = id is null || id == Guid.Empty ? Guid.NewGuid() : id.Value,
+            Id = id,
             UserId = userId,
             StartDate = startDate,
             CreatedAt = now
         };
+
         plan.Update(content, weekdays, now);
         plan.SetEndDate(endDate, now);
         return plan;

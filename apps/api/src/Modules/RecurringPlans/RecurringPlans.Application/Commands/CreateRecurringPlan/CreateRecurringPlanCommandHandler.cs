@@ -34,9 +34,11 @@ public sealed class CreateRecurringPlanCommandHandler
         _calendar = calendar;
         _results = results;
     }
+
     public async Task<RecurringPlanChangeDto> HandleAsync(CreateRecurringPlanCommand command, CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
+
         // A retry of an applied request (e.g. the response was lost) returns the existing rule instead of a second one.
         if (await _clientIds.FindAppliedAsync(userId, request.Id, cancellationToken) is { } existing)
             return await _results.BuildAsync(userId, existing, existing.StartDate, cancellationToken);
@@ -44,7 +46,19 @@ public sealed class CreateRecurringPlanCommandHandler
         var now = _calendar.UtcNow();
         var startDate = request.StartDate ?? await _calendar.TodayAsync(userId, cancellationToken);
         var content = RecurringPlanMapper.ToContent(request);
-        var rule = RecurringPlan.Create(userId, content, request.Weekdays, startDate, request.EndDate, now, request.Id);
+        var planId = request.Id is { } requestedId && requestedId != Guid.Empty
+            ? requestedId
+            : Guid.CreateVersion7();
+
+        var rule = RecurringPlan.Create(
+            planId,
+            userId,
+            content,
+            request.Weekdays,
+            startDate,
+            request.EndDate,
+            now);
+
         _recurringPlans.Add(rule);
 
         if (request.ReplaceActivityId is { } activityId)
@@ -57,12 +71,10 @@ public sealed class CreateRecurringPlanCommandHandler
                 rule.AppliesOn(rule.StartDate),
                 now,
                 cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        else
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return await _results.BuildAsync(userId, rule, startDate, cancellationToken);
     }
-
 }
