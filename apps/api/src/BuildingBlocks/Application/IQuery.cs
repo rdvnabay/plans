@@ -1,3 +1,6 @@
 namespace PersonalHub.BuildingBlocks.Application;
 
-public interface IQuery<TResult> { }
+/// <summary>Marker for use case queries that return a typed response.</summary>
+public interface IQuery<out TResponse>
+{
+}

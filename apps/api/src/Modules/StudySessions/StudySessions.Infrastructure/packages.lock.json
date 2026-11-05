@@ -359,7 +359,10 @@
         "contentHash": "s8yUYuYYu+PAwvBdhLG1KyrGrk9gkYeuPxfAsXsTqqWyepwSyEw8hAaflW4nO98NG52YpYI1am2+9o+79h2RtQ=="
       },
       "personalhub.buildingblocks.application": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )"
+        }
       },
       "personalhub.buildingblocks.domain": {
         "type": "Project"
@@ -417,22 +420,6 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.goals.application": {
-        "type": "Project",
-        "dependencies": {
-          "FluentValidation": "[12.2.0, )",
-          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
-          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
-        }
-      },
-      "personalhub.modules.goals.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.goals.domain": {
         "type": "Project",
         "dependencies": {
@@ -463,9 +450,6 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
-      "personalhub.modules.sports.contracts": {
-        "type": "Project"
-      },
       "personalhub.modules.sports.domain": {
         "type": "Project",
         "dependencies": {
@@ -478,6 +462,9 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
         }
+      },
+      "personalhub.modules.studysessions.contracts": {
+        "type": "Project"
       },
       "personalhub.modules.studysessions.domain": {
         "type": "Project",
