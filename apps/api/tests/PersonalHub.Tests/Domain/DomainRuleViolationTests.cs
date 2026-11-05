@@ -97,4 +97,23 @@ public sealed class DomainRuleViolationTests
             new DateOnly(2026, 11, 5),
             Now));
     }
+
+    [Fact]
+    public void TechPortfolioProjectExposesTechStackAsReadOnlyCollection()
+    {
+        var project = TechPortfolioProject.Create(
+            Guid.CreateVersion7(),
+            "user-1",
+            "PersonalHub",
+            "Portfolio project",
+            "https://github.com/user/PersonalHub",
+            null,
+            ["C#", ".NET"],
+            Now);
+
+        var techStack = Assert.IsAssignableFrom<IList<string>>(project.TechStack);
+
+        Assert.Throws<NotSupportedException>(() => techStack.Add("SQL"));
+        Assert.Equal(["C#", ".NET"], project.TechStack);
+    }
 }

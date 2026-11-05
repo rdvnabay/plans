@@ -2,6 +2,8 @@ namespace PersonalHub.Domain.Tech;
 
 public sealed class TechPortfolioProject
 {
+    private readonly List<string> _techStack = [];
+
     private TechPortfolioProject()
     {
     }
@@ -12,7 +14,7 @@ public sealed class TechPortfolioProject
     public string Description { get; private set; } = string.Empty;
     public string RepoUrl { get; private set; } = string.Empty;
     public string? LiveUrl { get; private set; }
-    public List<string> TechStack { get; private set; } = [];
+    public IReadOnlyCollection<string> TechStack => _techStack.AsReadOnly();
     public DateTime CreatedAt { get; private set; }
 
     public static TechPortfolioProject Create(
@@ -33,7 +35,7 @@ public sealed class TechPortfolioProject
         ArgumentException.ThrowIfNullOrWhiteSpace(repoUrl);
         ArgumentNullException.ThrowIfNull(techStack);
 
-        return new TechPortfolioProject
+        var project = new TechPortfolioProject
         {
             Id = id,
             UserId = userId.Trim(),
@@ -41,8 +43,10 @@ public sealed class TechPortfolioProject
             Description = description?.Trim() ?? string.Empty,
             RepoUrl = repoUrl.Trim(),
             LiveUrl = string.IsNullOrWhiteSpace(liveUrl) ? null : liveUrl.Trim(),
-            TechStack = techStack.Select(item => item.Trim()).ToList(),
             CreatedAt = createdAt
         };
+
+        project._techStack.AddRange(techStack.Select(item => item.Trim()));
+        return project;
     }
 }
