@@ -168,4 +168,10 @@
   <data name="Health.DailySteps.NotFound.Detail" xml:space="preserve">
     <value>The requested daily steps record could not be found.</value>
   </data>
+  <data name="Budget.Entry.NotFound.Title" xml:space="preserve">
+    <value>Budget entry not found.</value>
+  </data>
+  <data name="Budget.Entry.NotFound.Detail" xml:space="preserve">
+    <value>The requested budget entry could not be found.</value>
+  </data>
 </root>
