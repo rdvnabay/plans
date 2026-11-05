@@ -10,10 +10,22 @@ public sealed class RecordDailyStepsCommandHandler(IHealthRepository repository,
     public async Task HandleAsync(RecordDailyStepsCommand command, CancellationToken cancellationToken = default)
     {
         var entry = await repository.GetStepsForDayAsync(command.UserId, command.Date, cancellationToken);
+
         if (entry is null)
-            repository.Add(DailyStepCount.Record(command.UserId, command.Date, command.Steps));
+        {
+            var newEntry = DailyStepCount.Record(
+                Guid.CreateVersion7(),
+                command.UserId,
+                command.Date,
+                command.Steps);
+
+            repository.Add(newEntry);
+        }
         else
+        {
             entry.Update(command.Steps);
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
