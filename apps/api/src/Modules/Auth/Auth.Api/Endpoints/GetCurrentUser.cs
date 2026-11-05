@@ -3,11 +3,17 @@ using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Auth.Api.Contracts;
 using PersonalHub.Modules.Auth.Application.Queries.GetCurrentUser;
 
-namespace PersonalHub.Modules.Auth.Api.Endpoints.GetCurrentUser;
+namespace PersonalHub.Modules.Auth.Api.Endpoints;
 
-internal static class GetCurrentUserEndpoint
+internal sealed class GetCurrentUserEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/me", HandleAsync)
+            .WithName("Auth_Me");
+    }
+
+    private static async Task<IResult> HandleAsync(
         ICurrentUser currentUser,
         GetCurrentUserQueryHandler handler,
         CancellationToken cancellationToken)
@@ -17,7 +23,7 @@ internal static class GetCurrentUserEndpoint
             cancellationToken);
 
         return user is null
-            ? Results.Unauthorized()
-            : Results.Ok(new { data = CurrentUserResponse.From(user) });
+            ? TypedResults.Unauthorized()
+            : TypedResults.Ok(new { data = CurrentUserResponse.From(user) });
     }
 }
