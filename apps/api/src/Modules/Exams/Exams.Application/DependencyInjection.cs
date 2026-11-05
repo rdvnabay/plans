@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Exams.Domain.Abstractions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Commands.AddSubject;
 using PersonalHub.Modules.Exams.Application.Commands.AddTopic;
@@ -26,12 +27,26 @@ public static class DependencyInjection
         services.AddScoped<GetExamSummaryQueryHandler>();
         services.AddScoped<GetExamAnalyticsQueryHandler>();
         services.AddScoped<CreateMockExamCommandHandler>();
-        services.AddScoped<AddExamSubjectCommandHandler>();
-        services.AddScoped<UpdateExamSubjectCommandHandler>();
-        services.AddScoped<DeleteExamSubjectCommandHandler>();
-        services.AddScoped<AddExamTopicCommandHandler>();
-        services.AddScoped<UpdateExamTopicCommandHandler>();
-        services.AddScoped<DeleteExamTopicCommandHandler>();
+
+        services.AddScoped(provider => new AddExamSubjectCommandHandler(
+            provider.GetRequiredService<IExamCurriculumRepository>(),
+            provider.GetRequiredService<IUnitOfWork>()));
+        services.AddScoped(provider => new UpdateExamSubjectCommandHandler(
+            provider.GetRequiredService<IExamCurriculumRepository>(),
+            provider.GetRequiredService<IUnitOfWork>()));
+        services.AddScoped(provider => new DeleteExamSubjectCommandHandler(
+            provider.GetRequiredService<IExamCurriculumRepository>(),
+            provider.GetRequiredService<IUnitOfWork>()));
+        services.AddScoped(provider => new AddExamTopicCommandHandler(
+            provider.GetRequiredService<IExamCurriculumRepository>(),
+            provider.GetRequiredService<IUnitOfWork>()));
+        services.AddScoped(provider => new UpdateExamTopicCommandHandler(
+            provider.GetRequiredService<IExamCurriculumRepository>(),
+            provider.GetRequiredService<IUnitOfWork>()));
+        services.AddScoped(provider => new DeleteExamTopicCommandHandler(
+            provider.GetRequiredService<IExamCurriculumRepository>(),
+            provider.GetRequiredService<IUnitOfWork>()));
+
         services.AddScoped<IExamStudyInsightsApi, ExamStudyInsightsApi>();
         return services;
     }
