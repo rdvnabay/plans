@@ -5,19 +5,24 @@ using PersonalHub.Modules.Tech.Application.Contracts;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechProject;
 
-public sealed class AddTechProjectCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
+public sealed class AddTechProjectCommandHandler(
+    ITechRepository techRepository,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
 {
-    public async Task<TechPortfolioProjectDto> HandleAsync(AddTechProjectCommand command, CancellationToken cancellationToken = default)
+    public async Task<TechPortfolioProjectDto> HandleAsync(
+        AddTechProjectCommand command,
+        CancellationToken cancellationToken = default)
     {
         var project = TechPortfolioProject.Create(
-            Guid.NewGuid(),
+            Guid.CreateVersion7(),
             command.UserId,
             command.Title,
             command.Description,
             command.RepoUrl,
             command.LiveUrl,
             command.TechStack,
-            DateTime.UtcNow);
+            timeProvider.GetUtcNow().UtcDateTime);
 
         techRepository.AddProject(project);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -28,7 +33,7 @@ public sealed class AddTechProjectCommandHandler(ITechRepository techRepository,
             project.Description,
             project.RepoUrl,
             project.LiveUrl,
-            project.TechStack,
+            project.TechStack.ToList(),
             project.CreatedAt);
     }
 }
