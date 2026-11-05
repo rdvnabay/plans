@@ -1,16 +1,33 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.DeleteSubject;
 
-public sealed class DeleteExamSubjectCommandHandler(IExamRepository repository, IUnitOfWork unitOfWork)
+public sealed class DeleteExamSubjectCommandHandler
 {
-    public async Task HandleAsync(DeleteExamSubjectCommand command, CancellationToken cancellationToken = default)
+    private readonly IExamCurriculumRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    internal DeleteExamSubjectCommandHandler(
+        IExamCurriculumRepository repository,
+        IUnitOfWork unitOfWork)
     {
-        var subject = await repository.GetSubjectByIdAsync(command.SubjectId, userId: null, cancellationToken)
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task HandleAsync(
+        DeleteExamSubjectCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var subject = await _repository.GetTrackedAsync(
+            command.SubjectId,
+            userId: null,
+            cancellationToken)
             ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
-        repository.RemoveSubject(subject);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        _repository.Remove(subject);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
