@@ -25,7 +25,8 @@ public static class DependencyInjection
             provider.GetRequiredService<IBooksActivityRepository>()));
         services.AddScoped(provider => new CreateBookCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
+            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
         services.AddScoped(provider => new RecordReadingSessionCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>(),
@@ -37,7 +38,8 @@ public static class DependencyInjection
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped(provider => new UpdateBookCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
+            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
         services.AddScoped(provider => new DeleteBookCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
             provider.GetRequiredService<IUnitOfWork>()));
@@ -48,7 +50,8 @@ public static class DependencyInjection
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped(provider => new AddBookNoteCommandHandler(
             provider.GetRequiredService<IBookRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
+            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
         return services;
     }
 }

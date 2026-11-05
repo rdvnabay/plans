@@ -1,10 +1,28 @@
 namespace PersonalHub.Domain.Books;
 
-public class BookNote
+public sealed class BookNote
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid BookId { get; set; }
-    public string Content { get; set; } = string.Empty;
-    public int? PageNumber { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public Guid Id { get; private set; }
+    public Guid BookId { get; private set; }
+    public string Content { get; private set; } = string.Empty;
+    public int? PageNumber { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+
+    private BookNote() { }
+
+    public static BookNote Create(Guid id, Guid bookId, string content, int? pageNumber, DateTime createdAt)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("A book note id is required.", nameof(id));
+        if (bookId == Guid.Empty) throw new ArgumentException("A book note must belong to a book.", nameof(bookId));
+        if (string.IsNullOrWhiteSpace(content)) throw new ArgumentException("A note content is required.", nameof(content));
+
+        return new BookNote
+        {
+            Id = id,
+            BookId = bookId,
+            Content = content.Trim(),
+            PageNumber = pageNumber,
+            CreatedAt = createdAt
+        };
+    }
 }

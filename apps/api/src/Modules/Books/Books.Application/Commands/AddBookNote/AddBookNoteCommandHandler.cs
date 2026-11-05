@@ -10,11 +10,13 @@ public sealed class AddBookNoteCommandHandler
 {
     private readonly IBookRepository _bookRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
 
-    internal AddBookNoteCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
+    internal AddBookNoteCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
     }
     public async Task<BookNoteDto> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
     {
@@ -36,12 +38,12 @@ public sealed class AddBookNoteCommandHandler
                 ("totalPages", book.TotalPages)));
         }
 
-        var note = new BookNote
-        {
-            BookId = book.Id,
-            Content = command.Content.Trim(),
-            PageNumber = command.PageNumber
-        };
+        var note = BookNote.Create(
+            Guid.CreateVersion7(),
+            book.Id,
+            command.Content,
+            command.PageNumber,
+            _timeProvider.GetUtcNow().UtcDateTime);
         _bookRepository.AddNote(note);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);

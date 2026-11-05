@@ -29,21 +29,22 @@ public sealed class RecordReadingSessionCommandHandler
         }
 
         var readingSessions = (await _activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken)).ToList();
-        await RecordDailyReadingAsync(command, book, readingSessions, cancellationToken);
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        await RecordDailyReadingAsync(command, book, readingSessions, now, cancellationToken);
 
         var latestPage = readingSessions
             .OrderBy(session => session.CreatedAt)
             .LastOrDefault()?.EndPage ?? 0;
-        book.RecordProgress(latestPage);
+        book.RecordProgress(latestPage, now);
 
         if (!string.IsNullOrWhiteSpace(command.Notes))
         {
-            _bookRepository.AddNote(new BookNote
-            {
-                BookId = book.Id,
-                Content = command.Notes.Trim(),
-                PageNumber = book.CurrentPage
-            });
+            _bookRepository.AddNote(BookNote.Create(
+                Guid.CreateVersion7(),
+                book.Id,
+                command.Notes,
+                book.CurrentPage,
+                now));
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -54,11 +55,11 @@ public sealed class RecordReadingSessionCommandHandler
         RecordReadingSessionCommand command,
         Book book,
         List<BooksActivitySession> readingSessions,
+        DateTime now,
         CancellationToken cancellationToken)
     {
         var startPage = command.StartPage ?? book.CurrentPage;
         var endPage = command.EndPage ?? command.NewCurrentPage;
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var sessionDate = command.SessionDate?.UtcDateTime ?? now;
         var timeZoneId = await _activityRepository.GetTimeZoneIdAsync(command.UserId, cancellationToken);
         var sessionDay = BooksTime.LocalDate(sessionDate, timeZoneId);

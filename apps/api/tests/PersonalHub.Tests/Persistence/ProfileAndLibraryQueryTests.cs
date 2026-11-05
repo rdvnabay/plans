@@ -93,16 +93,18 @@ public sealed class ProfileAndLibraryQueryTests
     public async Task GetLibrarySummaryReturnsNotesAndSessionsPerBook()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        var reading = new Book { UserId = UserId, Title = "Dune", Author = "Herbert", TotalPages = 400, CurrentPage = 120, Status = BookStatus.Reading, UpdatedAt = Now };
-        var done = new Book { UserId = UserId, Title = "Kürk Mantolu Madonna", Author = "Sabahattin Ali", TotalPages = 160, CurrentPage = 160, Status = BookStatus.Done, UpdatedAt = Now.AddDays(-5) };
+        var reading = Book.Create(Guid.NewGuid(), UserId, "Dune", "Herbert", null, null, 400, BookStatus.Planned, Now);
+        reading.RecordProgress(120, Now);
+        var done = Book.Create(Guid.NewGuid(), UserId, "Kürk Mantolu Madonna", "Sabahattin Ali", null, null, 160, BookStatus.Planned, Now.AddDays(-5));
+        done.RecordProgress(160, Now.AddDays(-5));
         await using (var seed = database.CreateContext())
         {
             seed.Books.AddRange(reading, done,
-                new Book { UserId = "someone-else", Title = "Başkasının", Author = "X", TotalPages = 100 });
+                Book.Create(Guid.NewGuid(), "someone-else", "Başkasının", "X", null, null, 100, BookStatus.Planned, Now));
             seed.BookNotes.AddRange(
-                new BookNote { BookId = reading.Id, Content = "Baharat", PageNumber = 50, CreatedAt = Now.AddDays(-2) },
-                new BookNote { BookId = reading.Id, Content = "Fremen", PageNumber = 110, CreatedAt = Now.AddDays(-1) },
-                new BookNote { BookId = done.Id, Content = "Raif Efendi", CreatedAt = Now.AddDays(-6) });
+                BookNote.Create(Guid.NewGuid(), reading.Id, "Baharat", 50, Now.AddDays(-2)),
+                BookNote.Create(Guid.NewGuid(), reading.Id, "Fremen", 110, Now.AddDays(-1)),
+                BookNote.Create(Guid.NewGuid(), done.Id, "Raif Efendi", null, Now.AddDays(-6)));
             seed.StudySessions.AddRange(
                 Session(ModuleType.Library, reading.Id.ToString(), 45, startPage: 0, endPage: 120),
                 Session(ModuleType.Library, done.Id.ToString(), 90, startPage: 0, endPage: 160));
@@ -146,9 +148,9 @@ public sealed class ProfileAndLibraryQueryTests
         {
             for (var index = 0; index < bookCount; index++)
             {
-                var book = new Book { UserId = UserId, Title = $"Kitap {index}", Author = "Yazar", TotalPages = 100 };
+                var book = Book.Create(Guid.NewGuid(), UserId, $"Kitap {index}", "Yazar", null, null, 100, BookStatus.Planned, Now);
                 seed.Books.Add(book);
-                seed.BookNotes.Add(new BookNote { BookId = book.Id, Content = "Not" });
+                seed.BookNotes.Add(BookNote.Create(Guid.NewGuid(), book.Id, "Not", null, Now));
             }
             await seed.SaveChangesAsync();
         }

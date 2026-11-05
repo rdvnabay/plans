@@ -9,11 +9,13 @@ public sealed class UpdateBookCommandHandler
 {
     private readonly IBookRepository _bookRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
 
-    internal UpdateBookCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork)
+    internal UpdateBookCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
     }
 
     public async Task<Guid> HandleAsync(UpdateBookCommand command, CancellationToken cancellationToken = default)
@@ -31,7 +33,8 @@ public sealed class UpdateBookCommandHandler
             command.Category,
             command.TotalPages,
             command.CurrentPage,
-            BookStatusMapping.ToDomain(command.Status));
+            BookStatusMapping.ToDomain(command.Status),
+            _timeProvider.GetUtcNow().UtcDateTime);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

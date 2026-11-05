@@ -1,31 +1,57 @@
-
 namespace PersonalHub.Domain.Books;
 
-public class Book
+public sealed class Book
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
-    public string Author { get; set; } = string.Empty;
-    public string? Isbn { get; set; }
-    public string? Category { get; set; }
-    public int TotalPages { get; set; }
-    public int CurrentPage { get; set; }
+    public Guid Id { get; private set; }
+    public string UserId { get; private set; } = string.Empty;
+    public string Title { get; private set; } = string.Empty;
+    public string Author { get; private set; } = string.Empty;
+    public string? Isbn { get; private set; }
+    public string? Category { get; private set; }
+    public int TotalPages { get; private set; }
+    public int CurrentPage { get; private set; }
     public int ReadingCycleNumber { get; private set; } = 1;
-    public BookStatus Status { get; set; } = BookStatus.Planned;
-    public int? Rating { get; set; }
-    public string? Summary { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public BookStatus Status { get; private set; } = BookStatus.Planned;
+    public int? Rating { get; private set; }
+    public string? Summary { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+    public DateTime UpdatedAt { get; private set; }
 
-    public void RecordProgress(int currentPage)
+    private Book() { }
+
+    public static Book Create(
+        Guid id,
+        string userId,
+        string title,
+        string author,
+        string? isbn,
+        string? category,
+        int totalPages,
+        BookStatus status,
+        DateTime createdAt)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("A book id is required.", nameof(id));
+        if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("A book must belong to a user.", nameof(userId));
+
+        var book = new Book
+        {
+            Id = id,
+            UserId = userId,
+            CreatedAt = createdAt,
+            UpdatedAt = createdAt
+        };
+        book.UpdateDetails(title, author, isbn, category, totalPages, 0, status, createdAt);
+        return book;
+    }
+
+    public void RecordProgress(int currentPage, DateTime updatedAt)
     {
         CurrentPage = Math.Clamp(currentPage, 0, TotalPages);
         if (CurrentPage >= TotalPages)
             Status = BookStatus.Done;
         else if (CurrentPage > 0 && Status == BookStatus.Planned)
             Status = BookStatus.Reading;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = updatedAt;
     }
 
     /// <summary>
@@ -55,7 +81,7 @@ public class Book
     }
 
     public void UpdateDetails(string title, string author, string? isbn, string? category,
-        int totalPages, int currentPage, BookStatus status)
+        int totalPages, int currentPage, BookStatus status, DateTime updatedAt)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("A book title is required.", nameof(title));
@@ -69,6 +95,6 @@ public class Book
         TotalPages = totalPages;
         CurrentPage = Math.Clamp(currentPage, 0, totalPages);
         Status = status;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = updatedAt;
     }
 }
