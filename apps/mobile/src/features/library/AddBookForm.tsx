@@ -3,18 +3,12 @@ import { View } from "react-native";
 import { themedStyles } from "@/theme";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/Chip";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
-import { BOOK_STATUS, useCreateBook } from "@/features/library/api";
+import { useCreateBook } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
-
-const statuses = [
-  { value: "reading", label: "Okumaya başlıyorum" },
-  { value: "planned", label: "Sıraya ekle" },
-] as const;
 
 /** API yazar adını zorunlu tutar; boş bırakılırsa bu metin gönderilir. */
 export const UNKNOWN_AUTHOR = "Yazar belirtilmemiş";
@@ -25,7 +19,6 @@ export function AddBookForm({ onSaved }: { onSaved: (book: BookDetailDto) => voi
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [pages, setPages] = useState(250);
-  const [status, setStatus] = useState<(typeof statuses)[number]["value"]>("reading");
   const [message, setMessage] = useState<Status>(null);
 
   const save = () => {
@@ -39,7 +32,6 @@ export function AddBookForm({ onSaved }: { onSaved: (book: BookDetailDto) => voi
         title: title.trim(),
         author: author.trim() || UNKNOWN_AUTHOR,
         totalPages: pages,
-        status: status === "reading" ? BOOK_STATUS.reading : BOOK_STATUS.planned,
       },
       {
         onSuccess: onSaved,
@@ -80,7 +72,6 @@ export function AddBookForm({ onSaved }: { onSaved: (book: BookDetailDto) => voi
         max={5000}
         presets={[150, 250, 400]}
       />
-      <SegmentedControl options={statuses} value={status} onChange={setStatus} />
       <StatusMessage status={message} />
       <Button label="Rafa ekle" loading={create.isPending} onPress={save} />
     </View>

@@ -6,5 +6,4 @@ public sealed record CreateBookCommand(
     string Author,
     string? Isbn,
     string? Category,
-    int TotalPages,
-    int Status);
+    int TotalPages);
