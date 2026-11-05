@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.DeleteSubject;
