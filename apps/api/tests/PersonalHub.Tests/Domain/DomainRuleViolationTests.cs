@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Books;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
 
@@ -38,5 +39,18 @@ public sealed class DomainRuleViolationTests
         phase.AddTopic(firstTopic);
 
         Assert.Throws<TechDomainRuleViolationException>(() => phase.AddTopic(duplicateTopic));
+    }
+
+    [Fact]
+    public void IslamStudyNoteRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
+            Guid.Empty,
+            "user-1",
+            "topic-1",
+            "Not",
+            "İçerik",
+            null,
+            Now));
     }
 }
