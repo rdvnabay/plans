@@ -1,6 +1,6 @@
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
+using PersonalHub.Modules.DailyTimeline.Domain.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
@@ -70,7 +70,7 @@ internal sealed class DailyTimelineRecurringPlanApi(
             {
                 day ??= DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now);
                 day.AddActivity(DailyTimelineActivity.Create(
-                    singleActivityId is { } id && id != Guid.Empty ? id : Guid.NewGuid(),
+                    singleActivityId is { } id && id != Guid.Empty ? id : Guid.CreateVersion7(),
                     ToContent(replacementContent)), now);
                 days.Add(day);
             }
