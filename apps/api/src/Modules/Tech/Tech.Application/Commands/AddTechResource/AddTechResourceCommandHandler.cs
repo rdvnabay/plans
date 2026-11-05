@@ -5,20 +5,25 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 
-public sealed class AddTechResourceCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
+public sealed class AddTechResourceCommandHandler(
+    ITechRepository techRepository,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
 {
-    public async Task HandleAsync(AddTechResourceCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(
+        AddTechResourceCommand command,
+        CancellationToken cancellationToken = default)
     {
         var topic = await techRepository.GetTopicWithResourcesAsync(command.TopicId, cancellationToken)
             ?? throw new UseCaseException(TechErrors.TopicNotFound);
 
         var resource = TechResource.Create(
-            Guid.NewGuid(),
+            Guid.CreateVersion7(),
             command.TopicId,
             command.Title,
             command.Url,
             command.Type,
-            DateTime.UtcNow);
+            timeProvider.GetUtcNow().UtcDateTime);
 
         topic.AddResource(resource);
         techRepository.AddResource(resource);
