@@ -60,12 +60,6 @@ public sealed class GlobalExceptionHandler(
             ProblemMessages.Get(ProblemText.RuleDetail),
             CommonErrors.Invalid.Code),
         ConflictException => FromError(CommonErrors.Conflict),
-        KeyNotFoundException => FromError(CommonErrors.NotFound),
-        ArgumentException => new ProblemDescription(
-            StatusCodes.Status400BadRequest,
-            ProblemMessages.Get(ProblemText.BadRequestTitle),
-            ProblemMessages.Get(ProblemText.BadRequestDetail),
-            CommonErrors.Invalid.Code),
         BadHttpRequestException badRequest => FromStatus(badRequest.StatusCode),
         _ => FromError(CommonErrors.Unexpected),
     };
