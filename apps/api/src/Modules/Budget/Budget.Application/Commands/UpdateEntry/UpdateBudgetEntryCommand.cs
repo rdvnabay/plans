@@ -1,6 +1,12 @@
-using PersonalHub.Modules.Budget.Domain.Budget;
-
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
-public sealed record UpdateBudgetEntryCommand(string UserId, Guid EntryId, BudgetScope Scope, BudgetEntryType Type,
-    decimal Amount, string Category, string? Description, DateOnly EntryDate, string? MemberName);
+public sealed record UpdateBudgetEntryCommand(
+    string UserId,
+    Guid EntryId,
+    int Scope,
+    int Type,
+    decimal Amount,
+    string Category,
+    string? Description,
+    DateOnly EntryDate,
+    string? MemberName);

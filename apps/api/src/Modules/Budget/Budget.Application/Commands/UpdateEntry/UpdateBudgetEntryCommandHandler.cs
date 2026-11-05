@@ -2,7 +2,6 @@ using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Application.Contracts;
 using PersonalHub.Modules.Budget.Application.Mapping;
 using PersonalHub.Modules.Budget.Domain.Abstractions;
-using PersonalHub.Modules.Budget.Domain.Budget;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
@@ -12,19 +11,41 @@ public sealed class UpdateBudgetEntryCommandHandler
     private readonly IBudgetUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal UpdateBudgetEntryCommandHandler(IBudgetRepository repository, IBudgetUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal UpdateBudgetEntryCommandHandler(
+        IBudgetRepository repository,
+        IBudgetUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task<BudgetEntryDto> HandleAsync(UpdateBudgetEntryCommand command, CancellationToken cancellationToken = default)
+
+    public async Task<BudgetEntryDto> HandleAsync(
+        UpdateBudgetEntryCommand command,
+        CancellationToken cancellationToken = default)
     {
-        var entry = await _repository.GetOwnedAsync(command.EntryId, command.UserId, cancellationToken).ConfigureAwait(false)
+        var entry = await _repository.GetOwnedAsync(
+            command.EntryId,
+            command.UserId,
+            cancellationToken).ConfigureAwait(false)
             ?? throw new KeyNotFoundException("Budget entry was not found.");
-        entry.UpdateDetails(command.Scope, command.Type, command.Amount, command.Category, command.Description,
-            command.EntryDate, command.MemberName, _timeProvider.GetUtcNow().UtcDateTime);
+
+        var scope = BudgetEnumMapping.ToDomainScope(command.Scope);
+        var type = BudgetEnumMapping.ToDomainEntryType(command.Type);
+
+        entry.UpdateDetails(
+            scope,
+            type,
+            command.Amount,
+            command.Category,
+            command.Description,
+            command.EntryDate,
+            command.MemberName,
+            _timeProvider.GetUtcNow().UtcDateTime);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
         return BudgetEntryMapper.ToDto(entry);
     }
 }

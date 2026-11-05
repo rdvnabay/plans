@@ -14,7 +14,17 @@ internal static class UpdateBudgetEntryEndpoint
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var command = request.ToCommand(currentUser.Id, id);
+        var command = new UpdateBudgetEntryCommand(
+            currentUser.Id,
+            id,
+            (int)request.Scope,
+            (int)request.Type,
+            request.Amount,
+            request.Category,
+            request.Description,
+            request.EntryDate,
+            request.MemberName);
+
         var entry = await handler.HandleAsync(command, cancellationToken);
         return Results.Ok(new { data = entry });
     }
