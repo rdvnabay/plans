@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Books;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.Modules.Books.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
-internal sealed class SqlBookRepository(PersonalHubDbContext context) : IBookRepository
+internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepository
 {
     public async Task<IEnumerable<Book>> GetAllAsync(string userId, CancellationToken cancellationToken = default) =>
         await context.Books

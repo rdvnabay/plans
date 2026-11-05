@@ -78,10 +78,10 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddBooksModule(this IServiceCollection services)
+    public static IServiceCollection AddBooksModule(this IServiceCollection services, IConfiguration? configuration = null)
     {
         services.AddBooksModuleApi();
-        services.AddBooksModuleInfrastructure();
+        services.AddBooksModuleInfrastructure(configuration);
         return services;
     }
 
