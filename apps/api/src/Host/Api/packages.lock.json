@@ -49,6 +49,12 @@
           "Newtonsoft.Json": "13.0.4"
         }
       },
+      "Scalar.AspNetCore": {
+        "type": "Direct",
+        "requested": "[2.18.7, )",
+        "resolved": "2.18.7",
+        "contentHash": "JrNu0Sm4TVeJ//ptvAS3yRbT0oobfR8qp0ecf3HIS9zX4V7uSABr+VYEyWT7uyXjhN2ZTrZ/cpwKv7zHjlK8Gg=="
+      },
       "Azure.Core": {
         "type": "Transitive",
         "resolved": "1.50.0",
@@ -417,6 +423,12 @@
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.buildingblocks.validation": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )"
+        }
+      },
       "personalhub.buildingblocks.web": {
         "type": "Project",
         "dependencies": {
@@ -475,6 +487,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Books.Application": "[1.0.0, )"
         }
@@ -510,6 +523,7 @@
       "personalhub.modules.budget.api": {
         "type": "Project",
         "dependencies": {
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Application": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Contracts": "[1.0.0, )"
@@ -547,6 +561,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )"
@@ -583,6 +598,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Application": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )"
@@ -622,6 +638,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
@@ -662,6 +679,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Health.Application": "[1.0.0, )"
         }
@@ -698,6 +716,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Islam.Application": "[1.0.0, )"
         }
@@ -736,6 +755,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Application": "[1.0.0, )"
         }
@@ -773,6 +793,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )"
@@ -810,6 +831,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )"
@@ -849,6 +871,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )"
         }
@@ -882,6 +905,7 @@
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Tech.Application": "[1.0.0, )"
         }
@@ -918,6 +942,7 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Users.Application": "[1.0.0, )"

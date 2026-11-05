@@ -32,7 +32,7 @@
     <ProjectReference Include="..\..\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
-    <ProjectReference Include="..\..\Infrastructure\PersonalHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\Infrastructure\PersonalHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Budget\Budget.Api\PersonalHub.Modules.Budget.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Books\Books.Api\PersonalHub.Modules.Books.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Books\Books.Infrastructure\PersonalHub.Modules.Books.Infrastructure.csproj" />

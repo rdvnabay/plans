@@ -1,10 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Repositories;
-using PersonalHub.Modules.Exams.Api.Contracts;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 using PersonalHub.Modules.Exams.Application.Contracts;
-using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
