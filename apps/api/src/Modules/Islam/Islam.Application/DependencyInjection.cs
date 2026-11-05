@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Modules.Islam.Application.Commands.AddIslamNote;
 using PersonalHub.Modules.Islam.Application.Commands.AddIslamTopic;
@@ -21,6 +22,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddIslamApplication(this IServiceCollection services)
     {
+        services.AddScoped<IValidator<AddIslamNoteCommand>, AddIslamNoteCommandValidator>();
+        services.AddScoped<IValidator<AddIslamTopicCommand>, AddIslamTopicCommandValidator>();
+        services.AddScoped<IValidator<UpdateIslamTopicCommand>, UpdateIslamTopicCommandValidator>();
+        services.AddScoped<IValidator<RecordIslamSessionCommand>, RecordIslamSessionCommandValidator>();
+        services.AddScoped<IValidator<RecordQuranReadingProgressCommand>, RecordQuranReadingProgressCommandValidator>();
+        services.AddScoped<IValidator<UpsertPrayerTrackingCommand>, UpsertPrayerTrackingCommandValidator>();
+        services.AddScoped<IValidator<GetQuranReadingQuery>, GetQuranReadingQueryValidator>();
+        services.AddScoped<IValidator<GetPrayerTrackingQuery>, GetPrayerTrackingQueryValidator>();
         services.AddScoped<GetIslamSummaryQueryHandler>();
         services.AddScoped<GetTopicNotesQueryHandler>();
         services.AddScoped<AddIslamNoteCommandHandler>();
