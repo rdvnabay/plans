@@ -9,7 +9,8 @@ internal sealed class RecordQuranReadingProgressEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPut("/quran-reading", HandleAsync);
+        app.MapPut("/quran-reading", HandleAsync)
+            .WithTags("Islam - Quran Reading");
     }
 
     private static async Task<IResult> HandleAsync(
