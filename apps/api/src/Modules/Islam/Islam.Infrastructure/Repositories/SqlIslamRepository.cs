@@ -14,11 +14,6 @@ public sealed class SqlIslamRepository(PersonalHubDbContext context) : IIslamRep
             .ToListAsync(cancellationToken);
     }
 
-    public Task<IslamCategory?> GetCategoryWithTopicsAsync(string categoryId, CancellationToken cancellationToken = default) =>
-        context.IslamCategories
-            .Include(category => category.Topics)
-            .FirstOrDefaultAsync(category => category.Id == categoryId, cancellationToken);
-
     public async Task<IReadOnlyList<IslamStudyNote>> GetNotesAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await context.IslamStudyNotes.AsNoTracking()
