@@ -204,4 +204,10 @@
   <data name="Languages.LanguageProfile.NotFound.Detail" xml:space="preserve">
     <value>İstenen dil profili bulunamadı.</value>
   </data>
+  <data name="Sports.SportSession.NotFound.Title" xml:space="preserve">
+    <value>Spor seansı bulunamadı.</value>
+  </data>
+  <data name="Sports.SportSession.NotFound.Detail" xml:space="preserve">
+    <value>İstenen spor seansı bulunamadı.</value>
+  </data>
 </root>

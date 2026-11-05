@@ -35,6 +35,7 @@ const tr = {
   "Islam.StudyNote.NotFound": "Çalışma notu bulunamadı.",
   "Languages.VocabularyCard.NotFound": "Kelime kartı bulunamadı.",
   "Languages.LanguageProfile.NotFound": "Dil profili bulunamadı.",
+  "Sports.SportSession.NotFound": "Spor seansı bulunamadı.",
   "Health.WeightMeasurement.NotFound": "Kilo ölçümü bulunamadı.",
   "Health.DailySteps.NotFound": "Adım kaydı bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",
