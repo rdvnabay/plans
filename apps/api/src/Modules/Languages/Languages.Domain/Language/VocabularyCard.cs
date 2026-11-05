@@ -2,7 +2,7 @@ namespace PersonalHub.Domain.Language;
 
 public sealed class VocabularyCard
 {
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string LanguageCode { get; private set; } = string.Empty;
     public string Word { get; private set; } = string.Empty;
@@ -18,6 +18,7 @@ public sealed class VocabularyCard
     private VocabularyCard() { }
 
     public static VocabularyCard Create(
+        Guid id,
         string userId,
         string languageCode,
         string word,
@@ -26,6 +27,8 @@ public sealed class VocabularyCard
         string? phonetic,
         DateTime now)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A vocabulary card must have an identity.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A vocabulary card must belong to a user.", nameof(userId));
         if (string.IsNullOrWhiteSpace(languageCode))
@@ -33,6 +36,7 @@ public sealed class VocabularyCard
 
         var card = new VocabularyCard
         {
+            Id = id,
             UserId = userId,
             LanguageCode = languageCode.Trim(),
             CreatedAt = now,
