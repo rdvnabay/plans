@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
+    <ProjectReference Include="..\StudySessions.Contracts\PersonalHub.Modules.StudySessions.Contracts.csproj" />
     <ProjectReference Include="..\..\Goals\Goals.Application\PersonalHub.Modules.Goals.Application.csproj" />
     <ProjectReference Include="..\..\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\PersonalHub.BuildingBlocks.Infrastructure.csproj" />
