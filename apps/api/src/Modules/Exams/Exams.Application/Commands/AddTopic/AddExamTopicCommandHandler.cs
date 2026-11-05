@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Mapping;
@@ -11,19 +12,24 @@ public sealed class AddExamTopicCommandHandler
 {
     private readonly IExamCurriculumRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IValidator<AddExamTopicCommand> _validator;
 
     internal AddExamTopicCommandHandler(
         IExamCurriculumRepository repository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IValidator<AddExamTopicCommand> validator)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
+        _validator = validator;
     }
 
     public async Task<(PersonalHub.Modules.Exams.Contracts.ExamType ExamType, ExamTopicResponse Topic)> HandleAsync(
         AddExamTopicCommand command,
         CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
+
         var subject = await _repository.GetTrackedAsync(
             command.SubjectId,
             command.UserId,
