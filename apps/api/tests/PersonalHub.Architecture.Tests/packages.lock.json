@@ -657,12 +657,13 @@
       "personalhub.modules.books.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Books.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
@@ -797,7 +798,7 @@
           "PersonalHub.Modules.Goals.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
@@ -822,7 +823,6 @@
       "personalhub.modules.health.api": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Health.Application": "[1.0.0, )"
@@ -831,6 +831,7 @@
       "personalhub.modules.health.application": {
         "type": "Project",
         "dependencies": {
+          "FluentValidation": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Health.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.Health.Domain": "[1.0.0, )"
@@ -1027,6 +1028,9 @@
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )"
         }
       },
+      "personalhub.modules.studysessions.contracts": {
+        "type": "Project"
+      },
       "personalhub.modules.studysessions.domain": {
         "type": "Project",
         "dependencies": {
@@ -1038,8 +1042,8 @@
         "dependencies": {
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Application": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
+          "PersonalHub.Modules.StudySessions.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
