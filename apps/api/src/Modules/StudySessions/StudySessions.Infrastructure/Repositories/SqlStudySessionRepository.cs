@@ -188,7 +188,7 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
         return session.Id;
     }
 
-    public async Task<StudySessionActivity?> GetBySourceAsync(
+    async Task<StudySessionActivity?> IStudySessionActivityWriter.GetBySourceAsync(
         string userId,
         Guid sourceRecordId,
         CancellationToken cancellationToken = default)
@@ -216,8 +216,21 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
             item => item.UserId == userId && item.SourceRecordId == sourceRecordId,
             cancellationToken);
 
-        if (session is not null)
-            session.MirrorSport(sourceRecordId, branch, durationMinutes, notes, sessionDate, updatedAt);
+        if (session is null)
+        {
+            var newSession = StudySession.ForSport(
+                userId,
+                sourceRecordId,
+                branch,
+                durationMinutes,
+                notes,
+                sessionDate,
+                updatedAt);
+            _context.StudySessions.Add(newSession);
+            return;
+        }
+
+        session.MirrorSport(sourceRecordId, branch, durationMinutes, notes, sessionDate, updatedAt);
     }
 
     public async Task RemoveBySourceAsync(
