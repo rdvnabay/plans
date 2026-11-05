@@ -20,6 +20,9 @@ public static class DependencyInjection
     public static IServiceCollection AddBooksApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateBookCommand>, CreateBookCommandValidator>();
+        services.AddScoped<IValidator<UpdateBookCommand>, UpdateBookCommandValidator>();
+        services.AddScoped<IValidator<RecordReadingSessionCommand>, RecordReadingSessionCommandValidator>();
+        services.AddScoped<IValidator<AddBookNoteCommand>, AddBookNoteCommandValidator>();
         services.AddScoped(provider => new GetLibrarySummaryQueryHandler(
             provider.GetRequiredService<IBookRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>()));
@@ -35,7 +38,8 @@ public static class DependencyInjection
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IBooksActivityRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<RecordReadingSessionCommand>>()));
         services.AddScoped(provider => new StartNewReadingCycleCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
@@ -43,7 +47,8 @@ public static class DependencyInjection
         services.AddScoped(provider => new UpdateBookCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<UpdateBookCommand>>()));
         services.AddScoped(provider => new DeleteBookCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>()));
@@ -55,7 +60,8 @@ public static class DependencyInjection
         services.AddScoped(provider => new AddBookNoteCommandHandler(
             provider.GetRequiredService<IBookAggregateRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<AddBookNoteCommand>>()));
         return services;
     }
 }
