@@ -1,17 +1,29 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Routing;
 using PersonalHub.BuildingBlocks.Web;
+using PersonalHub.Modules.Budget.Api.Contracts;
 using PersonalHub.Modules.Budget.Application.Commands.CreateEntry;
 
-namespace PersonalHub.Modules.Budget.Api.Endpoints.CreateBudgetEntry;
+namespace PersonalHub.Modules.Budget.Api.Endpoints;
 
-internal static class CreateBudgetEntryEndpoint
+internal sealed record CreateBudgetEntryRequest(
+    BudgetScope Scope,
+    BudgetEntryType Type,
+    decimal Amount,
+    string Category,
+    string? Description,
+    DateOnly EntryDate,
+    string? MemberName);
+
+internal sealed class CreateBudgetEntryEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
-        [FromBody] CreateBudgetEntryRequest request,
-        [FromServices] CreateBudgetEntryCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("", HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(
+        CreateBudgetEntryRequest request,
+        CreateBudgetEntryCommandHandler handler,
+        ICurrentUser currentUser,
         LinkGenerator links,
         HttpContext httpContext,
         CancellationToken cancellationToken)
@@ -32,6 +44,6 @@ internal static class CreateBudgetEntryEndpoint
             BudgetEndpoints.GetEntriesRouteName,
             new { scope = request.Scope, from = request.EntryDate, to = request.EntryDate });
 
-        return Results.Created(location, new { data = entry });
+        return TypedResults.Created(location, new { data = entry });
     }
 }
