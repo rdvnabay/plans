@@ -70,4 +70,14 @@ public sealed class RecurringPlanTests
 
         Assert.True(day.IsRecurringHandled(ruleId));
     }
+
+    [Fact]
+    public void DailyTimelineDayRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => DailyTimelineDay.CreateEmpty(
+            Guid.Empty,
+            "user",
+            new DateOnly(2026, 10, 19),
+            Now));
+    }
 }
