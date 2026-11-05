@@ -3,31 +3,93 @@ using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 namespace PersonalHub.Domain.StudySessions;
 
-public class StudySession
+public sealed class StudySession
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
-    public ModuleType ModuleType { get; set; }
-    public string SubjectId { get; set; } = string.Empty;
-    public string SubjectName { get; set; } = string.Empty;
-    public int DurationMinutes { get; set; }
-    public int? CorrectCount { get; set; }
-    public int? IncorrectCount { get; set; }
-    public int? EmptyCount { get; set; }
-    public int? TotalCount { get; set; }
-    public int? StartPage { get; set; }
-    public int? EndPage { get; set; }
-    public int? ReadingCycleNumber { get; set; }
-    public string? Notes { get; set; }
+    private StudySession()
+    {
+    }
+
+    public Guid Id { get; private set; }
+    public string UserId { get; private set; } = string.Empty;
+    public ModuleType ModuleType { get; private set; }
+    public string SubjectId { get; private set; } = string.Empty;
+    public string SubjectName { get; private set; } = string.Empty;
+    public int DurationMinutes { get; private set; }
+    public int? CorrectCount { get; private set; }
+    public int? IncorrectCount { get; private set; }
+    public int? EmptyCount { get; private set; }
+    public int? TotalCount { get; private set; }
+    public int? StartPage { get; private set; }
+    public int? EndPage { get; private set; }
+    public int? ReadingCycleNumber { get; private set; }
+    public string? Notes { get; private set; }
+
     /// <summary>
     /// Bu günlük kaydının yansıttığı alan kaydı (ör. spor seansının kimliği); alan kaydı güncellenince ya da
     /// silinince günlük kaydı bununla bulunur. Kendi başına girilen kayıtlarda (sınav, dil…) boştur.
     /// </summary>
-    public Guid? SourceRecordId { get; set; }
+    public Guid? SourceRecordId { get; private set; }
+
     /// <summary>Bu kaydın karşıladığı günlük plan bloğu (mobil "Tamamla" ya da eşleşme önerisiyle); yoksa plansız kayıttır.</summary>
-    public Guid? PlanBlockId { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public Guid? PlanBlockId { get; private set; }
+
+    public DateTime CreatedAt { get; private set; }
+    public DateTime UpdatedAt { get; private set; }
+
+    public static StudySession Create(
+        Guid id,
+        string userId,
+        ModuleType moduleType,
+        string subjectId,
+        string subjectName,
+        int durationMinutes,
+        DateTime createdAt,
+        int? correctCount = null,
+        int? incorrectCount = null,
+        int? emptyCount = null,
+        int? totalCount = null,
+        int? startPage = null,
+        int? endPage = null,
+        int? readingCycleNumber = null,
+        string? notes = null,
+        Guid? sourceRecordId = null,
+        Guid? planBlockId = null,
+        DateTime? updatedAt = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(subjectId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(subjectName);
+        if (id == Guid.Empty)
+            throw new ArgumentException("Study session ID is required.", nameof(id));
+
+        return new StudySession
+        {
+            Id = id,
+            UserId = userId,
+            ModuleType = moduleType,
+            SubjectId = subjectId,
+            SubjectName = subjectName,
+            DurationMinutes = durationMinutes,
+            CorrectCount = correctCount,
+            IncorrectCount = incorrectCount,
+            EmptyCount = emptyCount,
+            TotalCount = totalCount,
+            StartPage = startPage,
+            EndPage = endPage,
+            ReadingCycleNumber = readingCycleNumber,
+            Notes = notes,
+            SourceRecordId = sourceRecordId,
+            PlanBlockId = planBlockId,
+            CreatedAt = createdAt,
+            UpdatedAt = updatedAt ?? createdAt
+        };
+    }
+
+    public void LinkPlanBlockIfMissing(Guid? planBlockId)
+    {
+        if (!PlanBlockId.HasValue && planBlockId.HasValue)
+            PlanBlockId = planBlockId;
+    }
 
     public void UpdateExamResults(
         int durationMinutes,
@@ -106,6 +168,7 @@ public class StudySession
 
     /// <summary>Spor seansının günlükteki yansıması; zaman antrenman tarihidir (kaydın girildiği an değil).</summary>
     public static StudySession ForSport(
+        Guid id,
         string userId,
         Guid sportSessionId,
         string branch,
@@ -115,7 +178,17 @@ public class StudySession
         DateTime now)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        var session = new StudySession { UserId = userId, ModuleType = ModuleType.Sports };
+        var session = Create(
+            id,
+            userId,
+            ModuleType.Sports,
+            branch,
+            $"{branch.Trim()} Seansı",
+            durationMinutes,
+            sessionDate,
+            notes: notes,
+            sourceRecordId: sportSessionId,
+            updatedAt: now);
         session.MirrorSport(sportSessionId, branch, durationMinutes, notes, sessionDate, now);
         return session;
     }
