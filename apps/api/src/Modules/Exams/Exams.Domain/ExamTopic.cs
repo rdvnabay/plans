@@ -1,6 +1,6 @@
 namespace PersonalHub.Modules.Exams.Domain;
 
-public class ExamTopic
+public sealed class ExamTopic
 {
     private ExamTopic() { }
 
