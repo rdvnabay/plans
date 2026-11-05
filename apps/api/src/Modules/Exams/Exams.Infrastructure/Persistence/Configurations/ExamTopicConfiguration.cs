@@ -8,11 +8,13 @@ internal sealed class ExamTopicConfiguration : IEntityTypeConfiguration<ExamTopi
 {
     public void Configure(EntityTypeBuilder<ExamTopic> builder)
     {
-        builder.HasKey(e => e.Id);
-        builder.Property(e => e.Id).HasMaxLength(100);
-        builder.Property(e => e.Name).HasMaxLength(200).IsRequired();
-        builder.Property(e => e.OwnerUserId).HasMaxLength(100);
-        builder.HasIndex(e => e.OwnerUserId);
-        builder.Ignore(e => e.IsPersonal);
+        builder.HasKey(topic => topic.Id);
+        builder.Property(topic => topic.Id)
+            .HasMaxLength(100)
+            .ValueGeneratedNever();
+        builder.Property(topic => topic.Name).HasMaxLength(200).IsRequired();
+        builder.Property(topic => topic.OwnerUserId).HasMaxLength(100);
+        builder.HasIndex(topic => topic.OwnerUserId);
+        builder.Ignore(topic => topic.IsPersonal);
     }
 }

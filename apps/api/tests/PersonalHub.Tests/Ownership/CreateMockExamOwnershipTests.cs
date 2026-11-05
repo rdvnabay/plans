@@ -50,9 +50,6 @@ public sealed class CreateMockExamOwnershipTests
     {
         public MockExam? AddedExam { get; private set; }
 
-        public Task<ExamSubject?> GetSubjectByIdAsync(string subjectId, string? userId, CancellationToken cancellationToken = default) =>
-            Task.FromResult<ExamSubject?>(subjectId == subject.Id ? subject : null);
-
         // Returns every topic unfiltered so the handler's own ownership check is what the tests exercise.
         public Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(IReadOnlyCollection<string> subjectIds, string userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<string, ExamSubject>>(subjectIds.Contains(subject.Id)
@@ -63,8 +60,6 @@ public sealed class CreateMockExamOwnershipTests
 
         public Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(PersonalHub.Modules.Exams.Domain.ExamType examType, string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<IReadOnlyDictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>> GetExamTypesAsync(IReadOnlyCollection<string> topicIds, string userId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>>(new Dictionary<string, PersonalHub.Modules.Exams.Domain.ExamType>());
-        public void AddSubject(ExamSubject subject) => throw new NotSupportedException();
-        public void RemoveSubject(ExamSubject subject) => throw new NotSupportedException();
         public Task<IReadOnlyList<MockExam>> GetMockExamsAsync(string userId, PersonalHub.Modules.Exams.Domain.ExamType examType, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<MockExam?> GetMockExamAsync(string userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
