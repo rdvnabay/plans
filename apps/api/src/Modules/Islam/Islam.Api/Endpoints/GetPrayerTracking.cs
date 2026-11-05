@@ -2,7 +2,7 @@ using PersonalHub.Modules.Islam.Application.Queries.GetPrayerTracking;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
 
-internal sealed class GetPrayerTrackingRequest(DateOnly From, DateOnly To);
+internal sealed record GetPrayerTrackingRequest(DateOnly From, DateOnly To);
 
 internal sealed class GetPrayerTrackingEndpoint : IEndpoint
 {
