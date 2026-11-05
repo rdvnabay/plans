@@ -81,6 +81,19 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
+    public void IslamCategoryExposesTopicsAsReadOnlyCollection()
+    {
+        var category = new IslamCategory();
+        category.AddTopic("prayer-1", "Namaz", "Namaz konusu", 1);
+
+        var topics = Assert.IsAssignableFrom<IList<IslamTopic>>(category.Topics);
+
+        Assert.Throws<NotSupportedException>(() => topics.Add(
+            IslamTopic.Create("prayer-2", "category-1", "Oruç", "Oruç konusu", 2)));
+        Assert.Single(category.Topics);
+    }
+
+    [Fact]
     public void IslamStudyNoteRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
