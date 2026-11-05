@@ -16,12 +16,14 @@ public sealed class AddIslamNoteCommandHandler(
     {
         var request = command.Request;
         var note = IslamStudyNote.Create(
+            Guid.CreateVersion7(),
             command.UserId,
             request.TopicId,
             request.Title,
             request.Content,
             request.ReferenceSource,
             timeProvider.GetUtcNow().UtcDateTime);
+
         repository.AddNote(note);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
