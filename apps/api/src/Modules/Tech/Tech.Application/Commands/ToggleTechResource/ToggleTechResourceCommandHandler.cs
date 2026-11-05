@@ -13,14 +13,21 @@ public sealed class ToggleTechResourceCommandHandler(
     public async Task HandleAsync(ToggleTechResourceCommand command, CancellationToken cancellationToken = default)
     {
         var (userId, resourceId) = (command.UserId, command.ResourceId);
+
         if (!await techRepository.ResourceExistsAsync(resourceId, cancellationToken))
             throw new UseCaseException(TechErrors.ResourceNotFound);
 
         var progress = await techRepository.GetResourceProgressAsync(userId, resourceId, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;
+
         if (progress is null)
         {
-            progress = TechResourceProgress.Create(userId, resourceId, now);
+            progress = TechResourceProgress.Create(
+                Guid.CreateVersion7(),
+                userId,
+                resourceId,
+                now);
+
             techRepository.AddResourceProgress(progress);
         }
         else
