@@ -56,7 +56,9 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
 const styles = themedStyles(() => ({
   root: { flex: 1, justifyContent: "flex-end" },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: mobileTheme.colors.scrim },
-  avoider: { maxHeight: "92%" },
+  // KAV must occupy the available window height so Android can resize it when the keyboard opens.
+  // The sheet then stays above the keyboard and its content remains scrollable.
+  avoider: { flex: 1, justifyContent: "flex-end" },
   scroll: { flexShrink: 1 },
   sheet: {
     flexShrink: 1,
