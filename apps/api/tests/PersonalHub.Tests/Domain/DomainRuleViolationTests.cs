@@ -254,4 +254,54 @@ public sealed class DomainRuleViolationTests
             75,
             null));
     }
+
+    [Fact]
+    public void MockExamRequiresCallerSuppliedIdentity()
+    {
+        var result = MockExamResult.Create(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7(),
+            "subject-1",
+            "Matematik",
+            null,
+            null,
+            10,
+            2,
+            8,
+            30,
+            null,
+            ExamType.Tyt);
+
+        Assert.Throws<DomainRuleViolationException>(() => MockExam.Create(
+            Guid.Empty,
+            "user-1",
+            ExamType.Tyt,
+            MockExamScope.FullExam,
+            "TYT Denemesi",
+            Now,
+            120,
+            null,
+            null,
+            null,
+            [result],
+            Now));
+    }
+
+    [Fact]
+    public void MockExamResultRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<DomainRuleViolationException>(() => MockExamResult.Create(
+            Guid.Empty,
+            Guid.CreateVersion7(),
+            "subject-1",
+            "Matematik",
+            null,
+            null,
+            10,
+            2,
+            8,
+            30,
+            null,
+            ExamType.Tyt));
+    }
 }

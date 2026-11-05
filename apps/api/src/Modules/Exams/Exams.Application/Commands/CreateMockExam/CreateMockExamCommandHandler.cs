@@ -17,11 +17,15 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUn
         var scope = ExamMappings.ToDomain(request.Scope);
         var subjects = await repository.GetSubjectsByIdsAsync(
             request.Results.Select(result => result.SubjectId).Distinct(StringComparer.Ordinal).ToList(), userId, cancellationToken);
+
+        var mockExamId = Guid.CreateVersion7();
         var results = new List<MockExamResult>();
+
         foreach (var result in request.Results)
         {
             var subject = subjects.GetValueOrDefault(result.SubjectId)
                 ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
+
             if (subject.ExamType != examType)
                 throw new DomainRuleViolationException("Deneme dersi seçilen sınav türüne ait değil.");
 
@@ -34,14 +38,39 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUn
                     ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
                 topicName = topic.Name;
             }
-            results.Add(MockExamResult.Create(subject.Id, subject.Name, result.TopicId, topicName,
-                result.CorrectCount, result.IncorrectCount, result.EmptyCount, result.DurationMinutes, result.Notes,
+
+            results.Add(MockExamResult.Create(
+                Guid.CreateVersion7(),
+                mockExamId,
+                subject.Id,
+                subject.Name,
+                result.TopicId,
+                topicName,
+                result.CorrectCount,
+                result.IncorrectCount,
+                result.EmptyCount,
+                result.DurationMinutes,
+                result.Notes,
                 examType));
         }
-        var exam = MockExam.Create(userId, examType, scope, request.Title, request.TakenAt,
-            request.DurationMinutes, request.Notes, request.StudyNotes, request.ReviewTopics, results, timeProvider.GetUtcNow().UtcDateTime);
+
+        var exam = MockExam.Create(
+            mockExamId,
+            userId,
+            examType,
+            scope,
+            request.Title,
+            request.TakenAt,
+            request.DurationMinutes,
+            request.Notes,
+            request.StudyNotes,
+            request.ReviewTopics,
+            results,
+            timeProvider.GetUtcNow().UtcDateTime);
+
         repository.AddMockExam(exam);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
         return MockExamDtoFactory.From(exam);
     }
 }
