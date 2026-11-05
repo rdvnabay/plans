@@ -1,14 +1,18 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.DailyTimeline;
 
-public sealed class DailyTimelineDay
+public sealed class DailyTimelineDay : AggregateRoot<Guid>
 {
     public static readonly TimeOnly DefaultWakeTime = new(7, 0);
     public static readonly TimeOnly DefaultSleepTime = new(23, 0);
     public const int MaxNoteLength = 500;
 
-    private DailyTimelineDay() { }
+    private readonly List<DailyTimelineActivity> _activities = [];
+    private List<Guid> _handledRecurringPlanIds = [];
 
-    public Guid Id { get; private set; }
+    private DailyTimelineDay() { }
+    private DailyTimelineDay(Guid id) : base(id) { }
     public string UserId { get; private set; } = string.Empty;
     public DateOnly Date { get; private set; }
     public TimeOnly WakeTime { get; private set; }
@@ -16,12 +20,12 @@ public sealed class DailyTimelineDay
     public DateTime UpdatedAt { get; private set; }
     /// <summary>Her kayıtta artar; istemciler çakışmayı bununla anlar (iyimser eşzamanlılık).</summary>
     public int Version { get; private set; }
-    public List<DailyTimelineActivity> Activities { get; private set; } = [];
+    public IReadOnlyList<DailyTimelineActivity> Activities => _activities.AsReadOnly();
 
     /// <summary>
     /// Bu gün için işlenmiş (tamamlanmış, düzenlenmiş ya da silinmiş) tekrar kuralları; bu güne yeniden eklenmezler.
     /// </summary>
-    public List<Guid> HandledRecurringPlanIds { get; private set; } = [];
+    public IReadOnlyCollection<Guid> HandledRecurringPlanIds => _handledRecurringPlanIds.AsReadOnly();
 
     // Gün ritüelleri: gerçek uyanış/yatış anı (UTC; WakeTime/SleepTime planlanan aralıktır), ruh hali ve gün sonu notu.
     public DateTime? StartedAt { get; private set; }
@@ -45,9 +49,8 @@ public sealed class DailyTimelineDay
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentNullException.ThrowIfNull(activities);
 
-        var day = new DailyTimelineDay
+        var day = new DailyTimelineDay(id)
         {
-            Id = id,
             UserId = userId,
             Date = date
         };
@@ -75,7 +78,7 @@ public sealed class DailyTimelineDay
             if (incoming.Remove(existing.Id, out var replacement))
                 existing.ReplaceWith(replacement);
             else
-                Activities.Remove(existing);
+                _activities.Remove(existing);
         }
 
         foreach (var activity in incoming.Values)
@@ -90,7 +93,7 @@ public sealed class DailyTimelineDay
         if (Activities.Any(existing => existing.Id == activity.Id))
             throw new ArgumentException("Activity ID already exists in this day.", nameof(activity));
         activity.AttachTo(Id);
-        Activities.Add(activity);
+        _activities.Add(activity);
         if (activity.RecurringPlanId.HasValue) MarkRecurringHandled([activity.RecurringPlanId.Value]);
         UpdatedAt = updatedAt;
     }
@@ -99,7 +102,7 @@ public sealed class DailyTimelineDay
     {
         var activity = Activities.FirstOrDefault(existing => existing.Id == activityId);
         if (activity is null) return false;
-        Activities.Remove(activity);
+        _activities.Remove(activity);
         UpdatedAt = updatedAt;
         return true;
     }
@@ -132,9 +135,9 @@ public sealed class DailyTimelineDay
 
     public void MarkRecurringHandled(IEnumerable<Guid> recurringPlanIds)
     {
-        var next = HandledRecurringPlanIds.Union(recurringPlanIds).ToList();
+        var next = _handledRecurringPlanIds.Union(recurringPlanIds).ToList();
         // Yeni liste ataması, EF'nin değer dönüştürülmüş koleksiyon değişikliğini kesin algılaması içindir.
-        if (next.Count != HandledRecurringPlanIds.Count) HandledRecurringPlanIds = next;
+        if (next.Count != _handledRecurringPlanIds.Count) _handledRecurringPlanIds = next;
     }
 
     /// <summary>Kalıcılık katmanı her kayıttan önce çağırır.</summary>
