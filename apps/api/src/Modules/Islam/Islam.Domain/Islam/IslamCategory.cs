@@ -1,27 +1,31 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Islam;
 
-public sealed class IslamCategory
+public sealed class IslamCategory : AggregateRoot<string>
 {
     private readonly List<IslamTopic> _topics = [];
-
-    public string Id { get; private set; } = string.Empty;
-    public string Name { get; private set; } = string.Empty;
-    public string Icon { get; private set; } = string.Empty;
-    public string Color { get; private set; } = string.Empty;
-    public IReadOnlyCollection<IslamTopic> Topics => _topics.AsReadOnly();
 
     private IslamCategory()
     {
     }
+
+    private IslamCategory(string id) : base(id)
+    {
+    }
+
+    public string Name { get; private set; } = string.Empty;
+    public string Icon { get; private set; } = string.Empty;
+    public string Color { get; private set; } = string.Empty;
+    public IReadOnlyCollection<IslamTopic> Topics => _topics.AsReadOnly();
 
     public static IslamCategory Create(string id, string name, string icon, string color)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        return new IslamCategory
+        return new IslamCategory(id.Trim())
         {
-            Id = id.Trim(),
             Name = name.Trim(),
             Icon = string.IsNullOrWhiteSpace(icon) ? string.Empty : icon.Trim(),
             Color = string.IsNullOrWhiteSpace(color) ? string.Empty : color.Trim()
@@ -31,10 +35,11 @@ public sealed class IslamCategory
     public IslamTopic AddTopic(string topicId, string title, string description, int order)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
+        if (_topics.Any(topic => topic.Id == topicId.Trim()))
+            throw new DomainRuleViolationException($"Topic already exists: {topicId}");
 
         var topic = IslamTopic.Create(topicId, Id, title, description, order);
         _topics.Add(topic);
-
         return topic;
     }
 
@@ -42,14 +47,10 @@ public sealed class IslamCategory
     {
         var topic = FindTopic(topicId);
         topic.UpdateDetails(title, description, order);
-
         return topic;
     }
 
-    public void RemoveTopic(string topicId)
-    {
-        _topics.Remove(FindTopic(topicId));
-    }
+    public void RemoveTopic(string topicId) => _topics.Remove(FindTopic(topicId));
 
     private IslamTopic FindTopic(string topicId) =>
         _topics.FirstOrDefault(item => item.Id == topicId)
