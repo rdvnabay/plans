@@ -13,7 +13,7 @@ public sealed class TechPhase
     public string Title { get; private set; } = string.Empty;
     public string Subtitle { get; private set; } = string.Empty;
     public int Order { get; private set; }
-    public IReadOnlyCollection<TechTopic> Topics => _topics;
+    public IReadOnlyCollection<TechTopic> Topics => _topics.AsReadOnly();
 
     public static TechPhase Create(
         string id,

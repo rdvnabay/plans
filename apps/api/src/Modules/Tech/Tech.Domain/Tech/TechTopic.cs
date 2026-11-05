@@ -13,7 +13,7 @@ public sealed class TechTopic
     public string Title { get; private set; } = string.Empty;
     public string Tag { get; private set; } = "dev";
     public int Order { get; private set; }
-    public IReadOnlyCollection<TechResource> Resources => _resources;
+    public IReadOnlyCollection<TechResource> Resources => _resources.AsReadOnly();
 
     public static TechTopic Create(
         string id,

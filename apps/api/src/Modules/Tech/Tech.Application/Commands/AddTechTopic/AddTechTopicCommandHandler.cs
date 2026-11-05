@@ -13,7 +13,7 @@ public sealed class AddTechTopicCommandHandler(ITechRepository techRepository, I
             ?? throw new UseCaseException(TechErrors.PhaseNotFound);
 
         var topic = TechTopic.Create(
-            $"topic_{Guid.NewGuid():N}"[..14],
+            $"topic_{Guid.CreateVersion7():N}"[..14],
             command.PhaseId,
             command.Title,
             command.Tag,
