@@ -5,7 +5,7 @@ using PersonalHub.Modules.DailyTimeline.Domain.Abstractions;
 
 namespace PersonalHub.Modules.DailyTimeline.Infrastructure.Repositories;
 
-public sealed class SqlDailyTimelineRepository(PersonalHubDbContext context) : IDailyTimelineRepository
+internal sealed class SqlDailyTimelineRepository(PersonalHubDbContext context) : IDailyTimelineRepository
 {
     public Task<DailyTimelineDay?> GetAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
         context.DailyTimelineDays
