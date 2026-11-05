@@ -37,7 +37,7 @@ public sealed class ProjectReferenceBoundaryTests
         ["PersonalHub.Modules.Sports.Contracts"] = [],
         ["PersonalHub.Modules.Books.Domain"] = ["PersonalHub.BuildingBlocks.Domain"],
         ["PersonalHub.Modules.Books.Application"] = ["PersonalHub.BuildingBlocks.Application", "PersonalHub.Modules.Books.Domain"],
-        ["PersonalHub.Modules.Books.Infrastructure"] = ["PersonalHub.BuildingBlocks.Infrastructure", "PersonalHub.Infrastructure", "PersonalHub.Modules.Books.Application", "PersonalHub.Modules.Books.Contracts", "PersonalHub.Modules.Books.Domain", "PersonalHub.Modules.StudySessions.Domain", "PersonalHub.Modules.Users.Contracts"],
+        ["PersonalHub.Modules.Books.Infrastructure"] = ["PersonalHub.BuildingBlocks.Infrastructure", "PersonalHub.Infrastructure", "PersonalHub.Modules.Books.Application", "PersonalHub.Modules.Books.Contracts", "PersonalHub.Modules.Books.Domain", "PersonalHub.Modules.StudySessions.Contracts", "PersonalHub.Modules.Users.Contracts"],
         ["PersonalHub.Modules.Books.Api"] = ["PersonalHub.BuildingBlocks.Web", "PersonalHub.Modules.Books.Application"],
         ["PersonalHub.Modules.Books.Contracts"] = [],
         ["PersonalHub.Modules.Islam.Domain"] = ["PersonalHub.BuildingBlocks.Domain"],

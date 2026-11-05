@@ -112,7 +112,12 @@ public sealed class ProfileAndLibraryQueryTests
         }
 
         await using var context = database.CreateContext();
-        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlBooksActivityRepository(context, new SqlUserTimeZoneProvider(context)));
+        await using var booksContext = database.CreateBooksContext();
+        var handler = new GetLibrarySummaryQueryHandler(
+            new SqlBookRepository(booksContext),
+            new SqlBooksActivityRepository(
+                new SqlStudySessionRepository(context),
+                new SqlUserTimeZoneProvider(context)));
 
         var summary = await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
 
@@ -156,7 +161,12 @@ public sealed class ProfileAndLibraryQueryTests
         }
 
         await using var context = database.CreateContext();
-        var handler = new GetLibrarySummaryQueryHandler(new SqlBookRepository(context), new SqlBooksActivityRepository(context, new SqlUserTimeZoneProvider(context)));
+        await using var booksContext = database.CreateBooksContext();
+        var handler = new GetLibrarySummaryQueryHandler(
+            new SqlBookRepository(booksContext),
+            new SqlBooksActivityRepository(
+                new SqlStudySessionRepository(context),
+                new SqlUserTimeZoneProvider(context)));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
         return database.QueryCount;

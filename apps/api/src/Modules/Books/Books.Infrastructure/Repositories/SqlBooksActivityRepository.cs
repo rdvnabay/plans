@@ -1,24 +1,20 @@
-using Microsoft.EntityFrameworkCore;
-using PersonalHub.BuildingBlocks.Domain.SharedKernel;
-using PersonalHub.Domain.StudySessions;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.Modules.StudySessions.Contracts;
 using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
 internal sealed class SqlBooksActivityRepository(
-    PersonalHubDbContext context,
+    IBookReadingSessionStore readingSessionStore,
     IUserTimeZoneProvider timeZoneProvider) : IBooksActivityRepository
 {
     public async Task<IReadOnlyList<BooksActivitySession>> GetLibrarySessionsAsync(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var sessions = await context.StudySessions.AsNoTracking()
-            .Where(session => session.UserId == userId && session.ModuleType == ModuleType.Library)
-            .OrderByDescending(session => session.CreatedAt)
-            .ToListAsync(cancellationToken);
+        var sessions = await readingSessionStore.GetLibrarySessionsAsync(
+            userId,
+            cancellationToken);
 
         return sessions.Select(ToContract).ToArray();
     }
@@ -29,13 +25,11 @@ internal sealed class SqlBooksActivityRepository(
         int readingCycleNumber,
         CancellationToken cancellationToken = default)
     {
-        var sessions = await context.StudySessions.AsNoTracking()
-            .Where(session => session.UserId == userId
-                && session.ModuleType == ModuleType.Library
-                && session.SubjectId == bookId.ToString()
-                && (session.ReadingCycleNumber ?? 1) == readingCycleNumber)
-            .OrderBy(session => session.CreatedAt)
-            .ToListAsync(cancellationToken);
+        var sessions = await readingSessionStore.GetReadingSessionsAsync(
+            userId,
+            bookId.ToString(),
+            readingCycleNumber,
+            cancellationToken);
 
         return sessions.Select(ToContract).ToArray();
     }
@@ -46,71 +40,68 @@ internal sealed class SqlBooksActivityRepository(
         Guid bookId,
         CancellationToken cancellationToken = default)
     {
-        var session = await context.StudySessions.AsNoTracking()
-            .FirstOrDefaultAsync(item => item.Id == sessionId
-                && item.UserId == userId
-                && item.ModuleType == ModuleType.Library
-                && item.SubjectId == bookId.ToString(), cancellationToken);
+        var session = await readingSessionStore.GetReadingSessionAsync(
+            sessionId,
+            userId,
+            bookId.ToString(),
+            cancellationToken);
 
         return session is null ? null : ToContract(session);
     }
 
     public void AddReadingSession(BooksActivitySession session)
     {
-        var entity = StudySession.Create(
+        var draft = new StudySessionActivityDraft(
             session.Id,
             session.UserId,
-            ModuleType.Library,
+            StudySessionModule.Library,
             session.SubjectId,
             session.SubjectName,
             session.DurationMinutes,
             session.CreatedAt,
-            startPage: session.StartPage,
-            endPage: session.EndPage,
-            readingCycleNumber: session.ReadingCycleNumber,
-            notes: session.Notes,
-            planBlockId: session.PlanBlockId);
+            StartPage: session.StartPage,
+            EndPage: session.EndPage,
+            ReadingCycleNumber: session.ReadingCycleNumber,
+            Notes: session.Notes,
+            PlanBlockId: session.PlanBlockId);
 
-        context.StudySessions.Add(entity);
+        readingSessionStore.AddReadingSession(draft);
     }
 
-    public async Task UpdateReadingSessionAsync(
+    public Task UpdateReadingSessionAsync(
         BooksActivitySession session,
         int startPage,
         int endPage,
         string? notes,
         DateTime updatedAt,
         Guid? planBlockId,
-        CancellationToken cancellationToken = default)
-    {
-        var entity = await context.StudySessions
-            .FirstAsync(item => item.Id == session.Id, cancellationToken);
-        entity.UpdateReadingProgress(startPage, endPage, notes, updatedAt);
-        entity.LinkPlanBlockIfMissing(planBlockId);
-    }
+        CancellationToken cancellationToken = default) =>
+        readingSessionStore.UpdateReadingSessionAsync(
+            session.Id,
+            startPage,
+            endPage,
+            notes,
+            updatedAt,
+            planBlockId,
+            cancellationToken);
 
-    public async Task RemoveReadingSessionAsync(
+    public Task RemoveReadingSessionAsync(
         Guid sessionId,
         string userId,
         Guid bookId,
-        CancellationToken cancellationToken = default)
-    {
-        var entity = await context.StudySessions.FirstAsync(
-            session => session.Id == sessionId
-                && session.UserId == userId
-                && session.ModuleType == ModuleType.Library
-                && session.SubjectId == bookId.ToString(),
+        CancellationToken cancellationToken = default) =>
+        readingSessionStore.RemoveReadingSessionAsync(
+            sessionId,
+            userId,
+            bookId.ToString(),
             cancellationToken);
-
-        context.StudySessions.Remove(entity);
-    }
 
     public Task<string> GetTimeZoneIdAsync(
         string userId,
         CancellationToken cancellationToken = default) =>
         timeZoneProvider.GetTimeZoneIdAsync(userId, cancellationToken);
 
-    private static BooksActivitySession ToContract(StudySession session) => new(
+    private static BooksActivitySession ToContract(StudySessionRecord session) => new(
         session.Id,
         session.UserId,
         session.SubjectId,
