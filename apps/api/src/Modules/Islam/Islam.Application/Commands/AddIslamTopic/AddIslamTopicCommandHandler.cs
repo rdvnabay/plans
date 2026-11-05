@@ -15,7 +15,12 @@ public sealed class AddIslamTopicCommandHandler(IIslamRepository repository, IUn
             ?? throw new UseCaseException(IslamErrors.CategoryNotFound);
 
         var request = command.Request;
-        var topic = category.AddTopic(request.Title, request.Description ?? string.Empty, request.Order);
+        var topicId = $"{category.Id}_{Guid.CreateVersion7():N}"[..(category.Id.Length + 9)];
+        var topic = category.AddTopic(
+            topicId,
+            request.Title,
+            request.Description ?? string.Empty,
+            request.Order);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
