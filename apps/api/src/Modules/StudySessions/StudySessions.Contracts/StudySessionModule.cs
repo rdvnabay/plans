@@ -11,5 +11,6 @@ public enum StudySessionModule
     Language,
     Sports,
     Islam,
-    Tech
+    Tech,
+    Health
 }
