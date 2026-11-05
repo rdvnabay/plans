@@ -210,4 +210,10 @@
   <data name="Sports.SportSession.NotFound.Detail" xml:space="preserve">
     <value>The requested sport session could not be found.</value>
   </data>
+  <data name="RecurringPlans.RecurringPlan.NotFound.Title" xml:space="preserve">
+    <value>Recurring plan not found.</value>
+  </data>
+  <data name="RecurringPlans.RecurringPlan.NotFound.Detail" xml:space="preserve">
+    <value>The requested recurring plan could not be found.</value>
+  </data>
 </root>

@@ -210,4 +210,10 @@
   <data name="Sports.SportSession.NotFound.Detail" xml:space="preserve">
     <value>İstenen spor seansı bulunamadı.</value>
   </data>
+  <data name="RecurringPlans.RecurringPlan.NotFound.Title" xml:space="preserve">
+    <value>Tekrarlayan plan bulunamadı.</value>
+  </data>
+  <data name="RecurringPlans.RecurringPlan.NotFound.Detail" xml:space="preserve">
+    <value>İstenen tekrarlayan plan bulunamadı.</value>
+  </data>
 </root>
