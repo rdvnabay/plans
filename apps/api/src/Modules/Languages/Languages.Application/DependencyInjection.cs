@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.Domain.Language.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 using PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
 using PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
@@ -21,10 +22,26 @@ public static class DependencyInjection
         services.AddScoped<CreateLanguageProfileCommandHandler>();
         services.AddScoped<UpdateLanguageProfileCommandHandler>();
         services.AddScoped<DeleteLanguageProfileCommandHandler>();
-        services.AddScoped<CreateVocabularyCardCommandHandler>();
-        services.AddScoped<UpdateVocabularyCardCommandHandler>();
-        services.AddScoped<DeleteVocabularyCardCommandHandler>();
-        services.AddScoped<ReviewVocabularyCardCommandHandler>();
+
+        services.AddScoped(provider => new CreateVocabularyCardCommandHandler(
+            provider.GetRequiredService<IVocabularyCardRepository>(),
+            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
+
+        services.AddScoped(provider => new UpdateVocabularyCardCommandHandler(
+            provider.GetRequiredService<IVocabularyCardRepository>(),
+            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
+
+        services.AddScoped(provider => new DeleteVocabularyCardCommandHandler(
+            provider.GetRequiredService<IVocabularyCardRepository>(),
+            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>()));
+
+        services.AddScoped(provider => new ReviewVocabularyCardCommandHandler(
+            provider.GetRequiredService<IVocabularyCardRepository>(),
+            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
+
         services.AddScoped<RecordLanguageSessionCommandHandler>();
         return services;
     }
