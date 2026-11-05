@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
+using PersonalHub.Modules.DailyTimeline.Domain.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Application.Internal;

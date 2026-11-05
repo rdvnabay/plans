@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
-using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
+using PersonalHub.Modules.DailyTimeline.Domain.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 using PersonalHub.Modules.DailyTimeline.Infrastructure.Repositories;
 

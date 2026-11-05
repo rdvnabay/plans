@@ -1,7 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
+using PersonalHub.Modules.DailyTimeline.Domain.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Contracts;
@@ -26,7 +26,7 @@ public sealed class DailyTimelineActivityCommandHandler(
     {
         var (day, isNew, now) = await LoadAsync(userId, date, cancellationToken);
         var activity = DailyTimelineActivity.Create(
-            Guid.NewGuid(),
+            Guid.CreateVersion7(),
             PlanContentMapper.ToContent(request),
             SaveDailyTimelineDayCommandHandler.ParseStatus(request.Status),
             request.PagesRead);
