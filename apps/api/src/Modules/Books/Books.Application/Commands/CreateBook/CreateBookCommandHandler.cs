@@ -24,8 +24,6 @@ public sealed class CreateBookCommandHandler
             command.UserId,
             command.Title,
             command.Author,
-            command.Isbn,
-            command.Category,
             command.TotalPages,
             BookStatus.Planned,
             _timeProvider.GetUtcNow().UtcDateTime);
