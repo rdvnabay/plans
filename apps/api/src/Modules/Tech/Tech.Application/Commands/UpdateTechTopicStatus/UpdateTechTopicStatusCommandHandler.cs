@@ -20,9 +20,16 @@ public sealed class UpdateTechTopicStatusCommandHandler(
 
         var progress = await techRepository.GetTopicProgressAsync(command.UserId, command.TopicId, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;
+
         if (progress is null)
         {
-            progress = TechTopicProgress.Create(command.UserId, command.TopicId, command.Status, now);
+            progress = TechTopicProgress.Create(
+                Guid.CreateVersion7(),
+                command.UserId,
+                command.TopicId,
+                command.Status,
+                now);
+
             techRepository.AddTopicProgress(progress);
         }
         else
