@@ -1,12 +1,17 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechResource
+public sealed class TechResource : Entity<Guid>
 {
     private TechResource()
     {
     }
 
-    public Guid Id { get; private set; }
+    private TechResource(Guid id) : base(id)
+    {
+    }
+
     public string TopicId { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string Url { get; private set; } = string.Empty;
@@ -31,9 +36,8 @@ public sealed class TechResource
         if (!Enum.IsDefined(type))
             throw new ArgumentOutOfRangeException(nameof(type));
 
-        return new TechResource
+        return new TechResource(id)
         {
-            Id = id,
             TopicId = topicId.Trim(),
             Title = title.Trim(),
             Url = url.Trim(),
