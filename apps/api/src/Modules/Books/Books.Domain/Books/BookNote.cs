@@ -17,14 +17,27 @@ public sealed class BookNote : Entity<Guid>
     public int? PageNumber { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
-    public static BookNote Create(Guid id, Guid bookId, string content, int? pageNumber, DateTime createdAt)
+    public static BookNote Create(
+        Guid id,
+        Guid bookId,
+        string content,
+        int? pageNumber,
+        DateTime createdAt)
     {
         if (id == Guid.Empty)
+        {
             throw new ArgumentException("A book note id is required.", nameof(id));
+        }
+
         if (bookId == Guid.Empty)
+        {
             throw new ArgumentException("A book note must belong to a book.", nameof(bookId));
+        }
+
         if (string.IsNullOrWhiteSpace(content))
+        {
             throw new ArgumentException("A note content is required.", nameof(content));
+        }
 
         return new BookNote(id)
         {

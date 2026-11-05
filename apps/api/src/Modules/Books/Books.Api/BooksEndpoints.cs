@@ -1,5 +1,3 @@
-using PersonalHub.BuildingBlocks.Validation;
-
 namespace PersonalHub.Modules.Books.Api;
 
 public static class BooksEndpoints

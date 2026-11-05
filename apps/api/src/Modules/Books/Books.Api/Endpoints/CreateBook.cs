@@ -1,5 +1,4 @@
 using PersonalHub.Modules.Books.Application.Commands.CreateBook;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;
 
@@ -19,7 +18,11 @@ internal sealed class CreateBookEndpoint : IEndpoint
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var command = new CreateBookCommand(currentUser.Id, request.Title, request.Author, request.TotalPages);
+        var command = new CreateBookCommand(
+            currentUser.Id,
+            request.Title,
+            request.Author,
+            request.TotalPages);
         var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
 

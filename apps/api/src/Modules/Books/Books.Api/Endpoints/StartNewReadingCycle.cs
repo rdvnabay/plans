@@ -1,5 +1,4 @@
 using PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;
 

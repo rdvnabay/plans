@@ -1,5 +1,3 @@
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
-
 namespace PersonalHub.Modules.Books.Api.Endpoints;
 
 internal sealed class GetBookByIdEndpoint : IEndpoint

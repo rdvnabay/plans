@@ -83,7 +83,8 @@ internal sealed class SqlBooksActivityRepository(
         Guid? planBlockId,
         CancellationToken cancellationToken = default)
     {
-        var entity = await context.StudySessions.FirstAsync(item => item.Id == session.Id, cancellationToken);
+        var entity = await context.StudySessions
+            .FirstAsync(item => item.Id == session.Id, cancellationToken);
         entity.UpdateReadingProgress(startPage, endPage, notes, updatedAt);
         entity.LinkPlanBlockIfMissing(planBlockId);
     }
@@ -94,15 +95,19 @@ internal sealed class SqlBooksActivityRepository(
         Guid bookId,
         CancellationToken cancellationToken = default)
     {
-        var entity = await context.StudySessions.FirstAsync(session => session.Id == sessionId
-            && session.UserId == userId
-            && session.ModuleType == ModuleType.Library
-            && session.SubjectId == bookId.ToString(), cancellationToken);
+        var entity = await context.StudySessions.FirstAsync(
+            session => session.Id == sessionId
+                && session.UserId == userId
+                && session.ModuleType == ModuleType.Library
+                && session.SubjectId == bookId.ToString(),
+            cancellationToken);
 
         context.StudySessions.Remove(entity);
     }
 
-    public Task<string> GetTimeZoneIdAsync(string userId, CancellationToken cancellationToken = default) =>
+    public Task<string> GetTimeZoneIdAsync(
+        string userId,
+        CancellationToken cancellationToken = default) =>
         timeZoneProvider.GetTimeZoneIdAsync(userId, cancellationToken);
 
     private static BooksActivitySession ToContract(StudySession session) => new(
