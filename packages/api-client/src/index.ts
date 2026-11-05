@@ -394,8 +394,6 @@ export interface CreateBookPayload {
 export interface UpdateBookPayload {
   title: string;
   author: string;
-  isbn?: string;
-  category?: string;
   totalPages: number;
   currentPage: number;
   status: number;
