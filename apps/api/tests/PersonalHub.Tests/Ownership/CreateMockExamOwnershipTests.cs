@@ -26,7 +26,7 @@ public sealed class CreateMockExamOwnershipTests
     public async Task HandleAsyncAcceptsOwnPersonalTopicAndSharedTopic()
     {
         var repository = new SingleSubjectExamRepository(CreateSubjectWithTopics());
-        var handler = new CreateMockExamCommandHandler(repository, UnitOfWork, TimeProvider.System);
+        var handler = new CreateMockExamCommandHandler(repository, repository, UnitOfWork, TimeProvider.System);
 
         var ownTopicExam = await handler.HandleAsync(new CreateMockExamCommand("owner", CreateRequest("owner_topic")));
         var sharedTopicExam = await handler.HandleAsync(new CreateMockExamCommand("intruder", CreateRequest("shared_topic")));
