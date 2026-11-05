@@ -9,10 +9,21 @@ public sealed class UpdateStepGoalCommandHandler(IHealthRepository repository, I
     public async Task<int> HandleAsync(UpdateStepGoalCommand command, CancellationToken cancellationToken = default)
     {
         var settings = await repository.GetSettingsAsync(command.UserId, cancellationToken);
+
         if (settings is null)
-            repository.Add(HealthSettings.Create(command.UserId, command.StepGoal));
+        {
+            var newSettings = HealthSettings.Create(
+                Guid.CreateVersion7(),
+                command.UserId,
+                command.StepGoal);
+
+            repository.Add(newSettings);
+        }
         else
+        {
             settings.UpdateStepGoal(command.StepGoal);
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return command.StepGoal;
     }
