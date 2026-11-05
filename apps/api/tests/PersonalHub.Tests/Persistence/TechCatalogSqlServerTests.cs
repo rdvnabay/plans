@@ -61,12 +61,12 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         loadedPhase.AddTopic(topic);
 
         var resource = TechResource.Create(
-            Guid.NewGuid(),
+            Guid.CreateVersion7(),
             "topic_test",
             "Pro Git",
             "https://git-scm.com/book",
             ResourceType.Book,
-            DateTime.UtcNow);
+            new DateTime(2026, 11, 5, 12, 0, 0, DateTimeKind.Utc));
         topic.AddResource(resource);
         repository.AddResource(resource);
 
