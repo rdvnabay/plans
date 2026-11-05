@@ -1,5 +1,4 @@
 using PersonalHub.Modules.Books.Application.Commands.RecordReadingSession;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;
 
@@ -27,8 +26,16 @@ internal sealed class RecordReadingSessionEndpoint : IEndpoint
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var command = new RecordReadingSessionCommand(currentUser.Id, id, request.StartPage, request.EndPage,
-            request.NewCurrentPage, request.DurationMinutes, request.Notes, request.SessionDate, request.PlanBlockId);
+        var command = new RecordReadingSessionCommand(
+            currentUser.Id,
+            id,
+            request.StartPage,
+            request.EndPage,
+            request.NewCurrentPage,
+            request.DurationMinutes,
+            request.Notes,
+            request.SessionDate,
+            request.PlanBlockId);
         var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
         return TypedResults.CreatedAtRoute(new { data = book }, "GetBookById", new { id = book.Id });

@@ -1,6 +1,5 @@
 using PersonalHub.Modules.Books.Api.Contracts;
 using PersonalHub.Modules.Books.Application.Commands.UpdateBook;
-using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;
 
@@ -21,8 +20,14 @@ internal sealed class UpdateBookEndpoint : IEndpoint
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var command = new UpdateBookCommand(currentUser.Id, id, request.Title, request.Author,
-            request.TotalPages, request.CurrentPage, (int)request.Status);
+        var command = new UpdateBookCommand(
+            currentUser.Id,
+            id,
+            request.Title,
+            request.Author,
+            request.TotalPages,
+            request.CurrentPage,
+            (int)request.Status);
         var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);
         return TypedResults.Ok(new { data = book });
