@@ -29,7 +29,8 @@ Transaction'sız yarım yazım yapan handler yoktu; asıl sorun desenin tutarsı
 4. **Veritabanı hataları Infrastructure sınırında tipli hataya çevrilir.**
    - SQL Server unique ihlali, bir SaveChanges interceptor'ında `ConflictException`'a dönüşür (409).
    - HTTP eşlemesi yalnız `GlobalExceptionHandler`'dadır; handler ve repository `DbUpdateException` yakalamaz.
-   - `DbUpdateConcurrencyException` mevcut eşlemeyle 409 olur. Identity store'u bu exception'ı kendisi yakaladığı için çevrilmez.
+   - Ortak `EfUnitOfWork` üzerinden yapılan yazımlardaki `DbUpdateConcurrencyException`, `EfUnitOfWork` içinde `ConflictException`'a çevrilir (409). Böylece HTTP katmanı EF Core tipini bilmez.
+   - Identity store kendi concurrency davranışını yönetir ve ortak `EfUnitOfWork` yolunu kullanmaz; bu değişiklikten etkilenmez.
 5. **Transaction ayarları.**
    - İzolasyon SQL Server varsayılanı READ COMMITTED kalır.
    - Okuyup karar veren işlerdeki yarış kilitle değil, unique index veya concurrency token ile kapatılır.
@@ -45,13 +46,14 @@ Transaction'sız yarım yazım yapan handler yoktu; asıl sorun desenin tutarsı
 - **`TransactionScope`:** reddedildi. Async akışta `TransactionScopeAsyncFlowOption` gerektirir, dağıtık transaction'a yükselme riski taşır; EF açık `DbContext` transaction'ını önerir.
 - **Generic repository + repository'leri taşıyan `IUnitOfWork`:** reddedildi; DDD-06 (generic `IRepository<T>` yok, port modüle aittir).
 - **Repository başına `SaveChangesAsync` (mevcut durum):** reddedildi. Birden çok aggregate'in atomikliği, kimin flush ettiğine dair örtük bilgiye dayanır.
-- **Unique hatasını `EfUnitOfWork` içinde try/catch ile çevirmek:** reddedildi. Yalnız taşınmış modülleri kapsar; interceptor tüm `SaveChanges` yollarını tek yerde kapsar.
+- **Unique hatasını `EfUnitOfWork` içinde try/catch ile çevirmek:** reddedildi. Yalnız taşınmış modülleri kapsar; interceptor tüm `SaveChanges` yollarını tek yerde kapsar. Concurrency hatası ise yalnız ortak `EfUnitOfWork` kullanan use case'lerde burada çevrilir; Identity kendi store davranışını korur.
 
 ## Sonuçlar
 
 - (+) Atomiklik açık: bir use case'in yazdığı her şey tek `SaveChanges` ile ya birlikte yazılır ya hiç yazılmaz. Transaction kodu handler'lardan kalkar.
 - (+) Repository'ler küçülür ve iş kuralı handler/domain'e döner (DDD-01, DDD-06).
 - (+) Unique yarışları 500 yerine 409 döner (#66).
+- (+) Ortak Unit of Work kullanan concurrency çatışmaları Infrastructure sınırında 409 sözleşmesine çevrilir; Host ORM bağımlılığı taşımaz.
 - (−) 14 repository ve yaklaşık 65 handler modül modül taşınır. Geçiş süresince iki desen birlikte yaşar.
 - (−) Bir use case içinde, kaydedilmemiş `Add`'i SQL sorgusu görmez; okuma sırası dikkat ister.
 - Açık işler:
