@@ -11,7 +11,8 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | [0005](0005-monorepo-layout.md) | Monorepo düzeni: `apps/` + `packages/`, kökte yalnız repo araçları | Kabul edildi | 2026-10-20 |
 | [0006](0006-decision-consolidation.md) | Kuralların tek kaynağa indirilmesi, GitHub Projects ve Claude Code düzeni | Kabul edildi | 2026-10-20 |
 | [0007](0007-domain-entity-shape-without-base-class.md) | Domain entity'lerinde taban sınıf kullanılmaması ve ortak entity şekli | Yerini aldı: 0009 | 2026-10-21 |
-| [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi; kısmen değiştirildi: 0009 | 2026-10-21 |
+| [0008](0008-unit-of-work-and-transaction-boundary.md) | Unit of work ve transaction sınırı | Kabul edildi; kısmen değiştirildi: 0009, 0013 | 2026-10-21 |
+| [0013](0013-aggregate-consistency-and-transaction-boundaries.md) | Aggregate consistency ve modüller arası transaction sınırı | Önerildi | 2026-11-05 |
 | [0009](0009-module-project-boundaries.md) | Modül başına katman projeleri ve Contracts sınırı | Kabul edildi | 2026-10-23 |
 | [0010](0010-auth-module-extraction.md) | Auth modülünün katman projelerine taşınması ve Identity platform sınırı | Kabul edildi; kısmen değiştirildi: 0011 | 2026-10-28 |
 | [0011](0011-use-case-contract-and-validation.md) | Use case sözleşmesi, doğrulama hattı ve okuma projeksiyonu | Önerildi; hata kanalı kısmen değiştirildi: 0012 | 2026-10-30 |
