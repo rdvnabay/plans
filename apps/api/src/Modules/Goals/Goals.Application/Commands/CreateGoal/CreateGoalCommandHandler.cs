@@ -1,27 +1,39 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Goals;
-using PersonalHub.Modules.Goals.Application.Abstractions;
+using PersonalHub.Domain.Goals.Abstractions;
 using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
 using PersonalHub.Modules.Goals.Application.Mapping;
 
 namespace PersonalHub.Modules.Goals.Application.Commands.CreateGoal;
 
-public sealed class CreateGoalCommandHandler(
-    IGoalRepository goalRepository,
-    IUnitOfWork unitOfWork,
-    GoalProgressSourceReader progressSources,
-    TimeProvider timeProvider)
+public sealed class CreateGoalCommandHandler
 {
+    private readonly IGoalAggregateRepository _goalRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly GoalProgressSourceReader _progressSources;
+    private readonly TimeProvider _timeProvider;
+
+    internal CreateGoalCommandHandler(
+        IGoalAggregateRepository goalRepository,
+        IUnitOfWork unitOfWork,
+        GoalProgressSourceReader progressSources,
+        TimeProvider timeProvider)
+    {
+        _goalRepository = goalRepository;
+        _unitOfWork = unitOfWork;
+        _progressSources = progressSources;
+        _timeProvider = timeProvider;
+    }
+
     public async Task<GoalDto> HandleAsync(
         CreateGoalCommand command,
         CancellationToken cancellationToken = default)
     {
-        // The validator rejects unknown module keys, so a miss here is a programming error.
         var module = GoalCanonicalValues.Module(command.Request.ModuleKey)
             ?? throw new InvalidOperationException("A validated goal request has an unknown module key.");
 
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var goal = Goal.Create(
             Guid.CreateVersion7(),
             command.UserId,
@@ -32,10 +44,10 @@ public sealed class CreateGoalCommandHandler(
             command.Request.TargetMinutes,
             now);
 
-        goalRepository.Add(goal);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        _goalRepository.Add(goal);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var sources = await progressSources.ReadAsync(command.UserId, cancellationToken);
-        return GoalProgressProjection.ToDto(goal, sources, timeProvider);
+        var sources = await _progressSources.ReadAsync(command.UserId, cancellationToken);
+        return GoalProgressProjection.ToDto(goal, sources, _timeProvider);
     }
 }
