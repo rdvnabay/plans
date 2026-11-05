@@ -8,7 +8,7 @@ public sealed class IslamCategory
     public string Name { get; private set; } = string.Empty;
     public string Icon { get; private set; } = string.Empty;
     public string Color { get; private set; } = string.Empty;
-    public IReadOnlyCollection<IslamTopic> Topics => _topics;
+    public IReadOnlyCollection<IslamTopic> Topics => _topics.AsReadOnly();
 
     private IslamCategory()
     {
