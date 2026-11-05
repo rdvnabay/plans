@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Infrastructure.Data;
-using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Domain.Goals.Abstractions;
+using PersonalHub.Modules.Goals.Application.Abstractions;
 
 namespace PersonalHub.Modules.Goals.Infrastructure.Repositories;
 
-public sealed class SqlGoalRepository(PersonalHubDbContext context) : IGoalRepository, IGoalAggregateRepository
+internal sealed class SqlGoalRepository(PersonalHubDbContext context) : IGoalRepository, IGoalAggregateRepository
 {
     public async Task<List<Goal>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default) =>
         await context.Goals
