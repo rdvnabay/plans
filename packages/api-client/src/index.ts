@@ -367,15 +367,6 @@ export interface ReadingSessionDto {
   notes: string | null;
 }
 
-export interface DeletedBookReadingDto {
-  id: string;
-  bookTitle: string;
-  createdAt: string;
-  startPage: number | null;
-  endPage: number | null;
-  pagesRead: number | null;
-}
-
 export interface ReadingCycleDto {
   cycleNumber: number;
   startedAt: string;
@@ -394,7 +385,6 @@ export interface LibrarySummaryDto {
   totalPagesRead: number;
   totalMinutesRead: number;
   books: BookDetailDto[];
-  deletedBookSessions: DeletedBookReadingDto[];
 }
 
 export interface CreateBookPayload {
