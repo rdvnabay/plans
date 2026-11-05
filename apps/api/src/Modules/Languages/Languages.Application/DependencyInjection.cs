@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Language.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 using PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
@@ -25,7 +26,7 @@ public static class DependencyInjection
 
         services.AddScoped(provider => new CreateVocabularyCardCommandHandler(
             provider.GetRequiredService<IVocabularyCardRepository>(),
-            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>(),
+            provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<TimeProvider>()));
 
         services.AddScoped(provider => new UpdateVocabularyCardCommandHandler(
