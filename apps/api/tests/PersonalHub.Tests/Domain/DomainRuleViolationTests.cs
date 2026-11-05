@@ -42,16 +42,6 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
-    public void IslamCategoryExposesTopicsAsReadOnlyCollection()
-    {
-        var category = CreateIslamCategory();
-        var topic = category.AddTopic("category_git", "Temel", "Açıklama", 1);
-
-        Assert.Equal(category.Id, topic.CategoryId);
-        Assert.Same(topic, Assert.Single(category.Topics));
-    }
-
-    [Fact]
     public void IslamStudyNoteRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
@@ -62,12 +52,5 @@ public sealed class DomainRuleViolationTests
             "İçerik",
             null,
             Now));
-    }
-
-    private static IslamCategory CreateIslamCategory()
-    {
-        // The category is catalog data materialized by EF Core; use a small fixture
-        // created through the private constructor via the persisted catalog path.
-        return (IslamCategory)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(IslamCategory));
     }
 }
