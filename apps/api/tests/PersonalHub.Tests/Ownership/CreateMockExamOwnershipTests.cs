@@ -1,8 +1,6 @@
-using PersonalHub.Modules.Exams.Api.Contracts;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 using PersonalHub.Modules.Exams.Application.Contracts;
-using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Tests.Ownership;
