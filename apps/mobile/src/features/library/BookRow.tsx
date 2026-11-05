@@ -17,6 +17,7 @@ type BookRowProps = {
   onEdit: (book: BookDetailDto) => void;
   onFinish: (book: BookDetailDto) => void;
   onAbandon: (book: BookDetailDto) => void;
+  onDelete: (book: BookDetailDto) => void;
   busy?: boolean;
   /** Durum etiketini göster (karışık listelerde). */
   showStatus?: boolean;
@@ -31,6 +32,7 @@ export function BookRow({
   onEdit,
   onFinish,
   onAbandon,
+  onDelete,
   busy = false,
   showStatus = false,
 }: BookRowProps) {
@@ -79,7 +81,7 @@ export function BookRow({
           <Text style={styles.startText}>{book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}</Text>
         </Pressable>
       )}
-      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} />
+      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} onDelete={onDelete} />
     </View>
   );
 }
@@ -89,18 +91,32 @@ export function BookActionsButton({
   onEdit,
   onFinish,
   onAbandon,
-}: Pick<BookRowProps, "book" | "onEdit" | "onFinish" | "onAbandon">) {
+  onDelete,
+}: Pick<BookRowProps, "book" | "onEdit" | "onFinish" | "onAbandon" | "onDelete">) {
   const isDone = book.status === BOOK_STATUS.done;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${book.title}: kitap işlemleri`}
-      accessibilityHint="Düzenleme, bitirme veya bırakma seçeneklerini açar"
+      accessibilityHint="Düzenleme, bitirme, bırakma veya silme seçeneklerini açar"
       onPress={() =>
         Alert.alert(book.title, "Kitap işlemleri", [
           { text: "Düzenle", onPress: () => onEdit(book) },
           ...(isDone ? [] : [{ text: "Bitir", onPress: () => onFinish(book) }]),
           ...(book.status === BOOK_STATUS.paused || isDone ? [] : [{ text: "Bırak", onPress: () => onAbandon(book) }]),
+          {
+            text: "Sil",
+            style: "destructive",
+            onPress: () =>
+              Alert.alert(
+                "Kitabı sil",
+                `“${book.title}” ve bu kitaba ait okuma kayıtları silinecek. Bu işlem geri alınamaz.`,
+                [
+                  { text: "Vazgeç", style: "cancel" },
+                  { text: "Sil", style: "destructive", onPress: () => onDelete(book) },
+                ]
+              ),
+          },
           { text: "Vazgeç", style: "cancel" },
         ])
       }
