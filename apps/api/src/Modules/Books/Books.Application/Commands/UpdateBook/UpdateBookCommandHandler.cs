@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Books.Application.Abstractions;
@@ -10,16 +11,24 @@ public sealed class UpdateBookCommandHandler
     private readonly IBookRepository _bookRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<UpdateBookCommand> _validator;
 
-    internal UpdateBookCommandHandler(IBookRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal UpdateBookCommandHandler(
+        IBookRepository bookRepository,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider,
+        IValidator<UpdateBookCommand> validator)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
 
     public async Task<Guid> HandleAsync(UpdateBookCommand command, CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(command, cancellationToken);
+
         var book = await _bookRepository.GetByIdAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {

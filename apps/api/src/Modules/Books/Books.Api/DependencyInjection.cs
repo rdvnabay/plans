@@ -9,7 +9,6 @@ public static class DependencyInjection
     public static IServiceCollection AddBooksModuleApi(this IServiceCollection services)
     {
         services.AddBooksApplication();
-        services.AddValidatorsFromAssemblyContaining<UpdateBookRequestValidator>();
         services.AddEndpoints(typeof(DependencyInjection).Assembly);
         return services;
     }

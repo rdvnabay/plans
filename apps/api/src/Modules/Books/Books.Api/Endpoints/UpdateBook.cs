@@ -6,19 +6,6 @@ namespace PersonalHub.Modules.Books.Api.Endpoints;
 
 internal sealed record UpdateBookRequest(string Title, string Author, int TotalPages, int CurrentPage, BookStatus Status);
 
-internal sealed class UpdateBookRequestValidator : AbstractValidator<UpdateBookRequest>
-{
-    public UpdateBookRequestValidator()
-    {
-        RuleFor(request => request.Title).NotEmpty().MaximumLength(250);
-        RuleFor(request => request.Author).NotEmpty().MaximumLength(150);
-        RuleFor(request => request.TotalPages).InclusiveBetween(1, 100000);
-        RuleFor(request => request.CurrentPage).InclusiveBetween(0, 100000)
-            .LessThanOrEqualTo(request => request.TotalPages);
-        RuleFor(request => request.Status).IsInEnum();
-    }
-}
-
 internal sealed class UpdateBookEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
