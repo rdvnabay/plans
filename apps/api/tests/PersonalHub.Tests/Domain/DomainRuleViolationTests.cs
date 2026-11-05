@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Books;
+using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
@@ -52,5 +53,38 @@ public sealed class DomainRuleViolationTests
             "İçerik",
             null,
             Now));
+    }
+
+    [Fact]
+    public void GoalRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => Goal.Create(
+            Guid.Empty,
+            "user-1",
+            "sports",
+            "Spor",
+            "Haftalık hedef",
+            GoalPeriods.Weekly,
+            300,
+            Now));
+    }
+
+    [Fact]
+    public void GoalUpdateRejectsNonPositiveTarget()
+    {
+        var goal = Goal.Create(
+            Guid.CreateVersion7(),
+            "user-1",
+            "sports",
+            "Spor",
+            "Haftalık hedef",
+            GoalPeriods.Weekly,
+            300,
+            Now);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            goal.Update("Yeni hedef", GoalPeriods.Weekly, 0));
+
+        Assert.Equal(300, goal.TargetMinutes);
     }
 }
