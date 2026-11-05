@@ -6,7 +6,8 @@ internal sealed class DeleteQuranReadingProgressEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete("/quran-reading/{readingId:guid}", HandleAsync);
+        app.MapDelete("/quran-reading/{readingId:guid}", HandleAsync)
+            .WithTags("Islam - Quran Reading");
     }
 
     private static async Task<IResult> HandleAsync(
