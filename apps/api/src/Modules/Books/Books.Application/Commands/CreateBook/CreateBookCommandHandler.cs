@@ -1,7 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
-using PersonalHub.Modules.Books.Application.Mapping;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
@@ -28,7 +27,7 @@ public sealed class CreateBookCommandHandler
             command.Isbn,
             command.Category,
             command.TotalPages,
-            BookStatusMapping.ToDomain(command.Status),
+            BookStatus.Planned,
             _timeProvider.GetUtcNow().UtcDateTime);
 
         _bookRepository.Add(book);

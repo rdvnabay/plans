@@ -21,8 +21,7 @@ internal static class CreateBookEndpoint
             request.Author,
             request.Isbn,
             request.Category,
-            request.TotalPages,
-            (int)request.Status);
+            request.TotalPages);
 
         var bookId = await handler.HandleAsync(command, cancellationToken);
         var book = await getBookByIdHandler.HandleAsync(new GetBookByIdQuery(currentUser.Id, bookId), cancellationToken);

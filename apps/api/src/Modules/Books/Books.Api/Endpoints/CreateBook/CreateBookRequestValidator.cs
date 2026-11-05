@@ -11,6 +11,5 @@ public sealed class CreateBookRequestValidator : AbstractValidator<CreateBookReq
         RuleFor(request => request.Isbn).MaximumLength(20);
         RuleFor(request => request.Category).MaximumLength(500);
         RuleFor(request => request.TotalPages).InclusiveBetween(1, 100000);
-        RuleFor(request => request.Status).IsInEnum();
     }
 }
