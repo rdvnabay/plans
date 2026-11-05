@@ -74,7 +74,7 @@ Kullanıcı metinleri de tek yerde değildi: ProblemDetails başlıkları `Globa
 - (+) `GlobalExceptionHandler` testleri imza değişmeden derlenir; yeni test yazılmaz.
 - (−) `Error.Description` geliştirici/log metni olarak İngilizce kalır; kullanıcı metni ile karıştırılmamalıdır.
 - (−) Auth doğrulama mesajları hâlâ Türkçe metin taşır; katalog anahtarına çevrilmesi doğrulama mesajları işidir.
-- (−) Modüllerdeki 52 `KeyNotFoundException` / 43 `ArgumentException` genel eşlemeye düşer; tipli kodlara çevrilmesi
-  ayrı iş olarak açılır.
-- Açık işler: sözleşme ve validation decorator #373; kalan modüllerin hata kodları; doğrulama mesajlarının kataloğa
-  taşınması; başarı yanıtlarındaki İngilizce `message` alanlarının kaldırılması (kırıcı, onay ister).
+- (+) Modül bazında beklenen NotFound hataları kararlı `UseCaseException(Error)` kodlarına taşındı; genel
+  `KeyNotFoundException` ve `ArgumentException` artık beklenmeyen hata olarak 500'e düşer.
+- Açık işler: sözleşme ve validation decorator #373; doğrulama mesajlarının kataloğa taşınması; başarı yanıtlarındaki
+  İngilizce `message` alanlarının kaldırılması (kırıcı, onay ister).
