@@ -6,7 +6,8 @@ internal sealed class GetQuranReadingStartEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/quran-reading/start", HandleAsync);
+        app.MapGet("/quran-reading/start", HandleAsync)
+            .WithTags("Islam - Quran Reading");
     }
 
     private static async Task<IResult> HandleAsync(
