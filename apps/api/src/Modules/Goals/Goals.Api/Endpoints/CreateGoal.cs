@@ -6,7 +6,7 @@ internal sealed record CreateGoalRequest(string ModuleKey, string Title, string 
 
 internal sealed class CreateGoalEndpoint : IEndpoint
 {
-    public void MapEndpoint(IEndpointRouteBuilder app) => app.MapPost("/", HandleAsync);
+    public void MapEndpoint(IEndpointRouteBuilder app) => app.MapPost("", HandleAsync);
 
     private static async Task<IResult> HandleAsync(CreateGoalRequest request, CreateGoalCommandHandler handler, ICurrentUser currentUser, CancellationToken cancellationToken)
     {
