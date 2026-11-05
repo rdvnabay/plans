@@ -2,9 +2,7 @@ namespace PersonalHub.BuildingBlocks.Domain;
 
 public abstract class Entity<TId> where TId : notnull
 {
-    protected Entity()
-    {
-    }
+    protected Entity() => Id = default!;
 
     protected Entity(TId id) => Id = id;
 
