@@ -12,18 +12,13 @@ using PersonalHub.Modules.Auth.Api;
 using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Api.Endpoints;
 using PersonalHub.Modules.Budget.Api.Endpoints;
-using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
-using PersonalHub.Modules.Exams.Api;
 using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Goals.Api.Endpoints;
-using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Health.Api.Endpoints;
-using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Islam.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints.PrayerTracking;
 using PersonalHub.Modules.Islam.Api.Endpoints.QuranReading;
-using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Languages.Api.Endpoints;
 using PersonalHub.Modules.Sports.Api.Endpoints;
 using PersonalHub.Modules.StudySessions.Api.Endpoints;
@@ -45,7 +40,6 @@ builder.Logging.AddConsole();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddPersonalHubDataProtection(builder.Configuration, builder.Environment);
-builder.Services.AddBudgetModule(builder.Configuration);
 
 builder.Services
     .AddControllers(options =>
@@ -59,12 +53,14 @@ builder.Services
             new System.Text.Json.Serialization.JsonStringEnumConverter(
                 System.Text.Json.JsonNamingPolicy.CamelCase));
     })
-    .AddLocalizedRequestBindingMessages()
-    .AddIslamModule()
-    .AddStudySessionsModule()
-    .AddTechModule()
-    .AddUsersModuleApi();
+    .AddLocalizedRequestBindingMessages();
 
+// Register each module once. Module internals stay behind their public composition methods.
+builder.Services.AddBudgetModule(builder.Configuration);
+builder.Services.AddIslamModule();
+builder.Services.AddStudySessionsModule();
+builder.Services.AddTechModule();
+builder.Services.AddUsersModuleApi();
 builder.Services.AddDailyTimelineModule();
 builder.Services.AddRecurringPlansModule();
 builder.Services.AddBooksModule();
@@ -73,10 +69,6 @@ builder.Services.AddGoalsModule();
 builder.Services.AddHealthModule();
 builder.Services.AddLanguagesModule();
 builder.Services.AddSportsModule();
-builder.Services.AddUsersModuleApi();
-builder.Services.AddStudySessionsModule();
-builder.Services.AddTechModule();
-builder.Services.AddIslamModule();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
