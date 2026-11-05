@@ -43,6 +43,44 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
+    public void TechPhaseExposesTopicsAsReadOnlyCollection()
+    {
+        var phase = TechPhase.Create("phase_1", "01", "Temeller", "Başlangıç", 1);
+        phase.AddTopic(TechTopic.Create("git", phase.Id, "Git", "dev", 1));
+
+        var topics = Assert.IsAssignableFrom<IList<TechTopic>>(phase.Topics);
+
+        Assert.Throws<NotSupportedException>(() => topics.Add(
+            TechTopic.Create("dotnet", phase.Id, ".NET", "dev", 2)));
+        Assert.Single(phase.Topics);
+    }
+
+    [Fact]
+    public void TechTopicExposesResourcesAsReadOnlyCollection()
+    {
+        var topic = TechTopic.Create("git", "phase_1", "Git", "dev", 1);
+        topic.AddResource(TechResource.Create(
+            Guid.CreateVersion7(),
+            topic.Id,
+            "Pro Git",
+            "https://git-scm.com/book",
+            ResourceType.Book,
+            Now));
+
+        var resources = Assert.IsAssignableFrom<IList<TechResource>>(topic.Resources);
+
+        Assert.Throws<NotSupportedException>(() => resources.Add(
+            TechResource.Create(
+                Guid.CreateVersion7(),
+                topic.Id,
+                "Git documentation",
+                "https://git-scm.com/docs",
+                ResourceType.Article,
+                Now)));
+        Assert.Single(topic.Resources);
+    }
+
+    [Fact]
     public void IslamStudyNoteRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
