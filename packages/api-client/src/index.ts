@@ -403,7 +403,6 @@ export interface CreateBookPayload {
   isbn?: string;
   category?: string;
   totalPages: number;
-  status: number;
 }
 
 export interface UpdateBookPayload {
