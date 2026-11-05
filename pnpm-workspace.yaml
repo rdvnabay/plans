@@ -7,5 +7,6 @@ packages:
 # postinstall yalnızca ikiliyi doğrular ya da eksikse yedek indirme yapar.
 # Not: turbo bu dosyayı BOM ile okuyamıyor; dosya BOM'suz kalmalı.
 allowBuilds:
+  '@parcel/watcher': false
   esbuild: false
   unrs-resolver: false
