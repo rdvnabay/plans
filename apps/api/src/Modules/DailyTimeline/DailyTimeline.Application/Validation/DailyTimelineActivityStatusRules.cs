@@ -1,6 +1,6 @@
 using PersonalHub.Domain.DailyTimeline;
 
-namespace PersonalHub.Modules.DailyTimeline.Api.Endpoints.Shared;
+namespace PersonalHub.Modules.DailyTimeline.Application.Validation;
 
 internal static class DailyTimelineActivityStatusRules
 {
