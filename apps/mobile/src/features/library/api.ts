@@ -73,8 +73,6 @@ export function useChangeBookStatus() {
       mobileApi.updateBook(book.id, {
         title: book.title,
         author: book.author,
-        isbn: book.isbn ?? "",
-        category: book.category ?? "",
         totalPages: book.totalPages,
         currentPage: currentPage ?? (status === BOOK_STATUS.done ? book.totalPages : book.currentPage),
         status,
