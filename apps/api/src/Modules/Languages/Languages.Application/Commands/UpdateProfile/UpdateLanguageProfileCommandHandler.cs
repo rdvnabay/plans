@@ -1,13 +1,13 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Modules.Languages.Application.Abstractions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
 
 /// <summary>Dilin seviyesini günceller (ör. A2 → B1).</summary>
 public sealed class UpdateLanguageProfileCommandHandler(
-    ILanguageRepository repository,
+    ILanguageProfileRepository repository,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
@@ -15,7 +15,7 @@ public sealed class UpdateLanguageProfileCommandHandler(
         UpdateLanguageProfileCommand command,
         CancellationToken cancellationToken = default)
     {
-        var profile = await repository.GetOwnedProfileAsync(
+        var profile = await repository.GetTrackedByOwnerAsync(
             command.UserId,
             command.LanguageCode,
             cancellationToken)

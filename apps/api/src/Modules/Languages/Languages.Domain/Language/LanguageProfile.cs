@@ -1,8 +1,9 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Language;
 
-public sealed class LanguageProfile
+public sealed class LanguageProfile : AggregateRoot<Guid>
 {
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string LanguageCode { get; private set; } = string.Empty; // en, ar, de
     public string LanguageName { get; private set; } = string.Empty;
@@ -17,6 +18,8 @@ public sealed class LanguageProfile
 
     private LanguageProfile() { }
 
+    private LanguageProfile(Guid id) : base(id) { }
+
     public static LanguageProfile Create(
         Guid id,
         string userId,
@@ -26,14 +29,22 @@ public sealed class LanguageProfile
         string currentLevel,
         DateTime createdAt)
     {
-        if (id == Guid.Empty) throw new ArgumentException("A language profile id is required.", nameof(id));
-        if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("A language profile must belong to a user.", nameof(userId));
-        if (string.IsNullOrWhiteSpace(languageCode)) throw new ArgumentException("A language code is required.", nameof(languageCode));
-        if (string.IsNullOrWhiteSpace(languageName)) throw new ArgumentException("A language name is required.", nameof(languageName));
+        if (id == Guid.Empty)
+            throw new LanguageDomainRuleViolationException("A language profile id is required.");
 
-        return new LanguageProfile
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new LanguageDomainRuleViolationException("A language profile must belong to a user.");
+
+        if (string.IsNullOrWhiteSpace(languageCode))
+            throw new LanguageDomainRuleViolationException("A language code is required.");
+
+        if (string.IsNullOrWhiteSpace(languageName))
+            throw new LanguageDomainRuleViolationException("A language name is required.");
+
+        EnsureUtc(createdAt, nameof(createdAt));
+
+        return new LanguageProfile(id)
         {
-            Id = id,
             UserId = userId,
             LanguageCode = languageCode.Trim(),
             LanguageName = languageName.Trim(),
@@ -47,9 +58,19 @@ public sealed class LanguageProfile
     /// <summary>Seviye değişikliği (ör. A2 → B1); öğrenme ilerledikçe kullanıcı günceller.</summary>
     public void ChangeLevel(string level, DateTime updatedAt)
     {
-        if (string.IsNullOrWhiteSpace(level)) throw new ArgumentException("A level is required.", nameof(level));
+        if (string.IsNullOrWhiteSpace(level))
+            throw new LanguageDomainRuleViolationException("A level is required.");
+
+        EnsureUtc(updatedAt, nameof(updatedAt));
+
         CurrentLevel = NormalizeLevel(level);
         UpdatedAt = updatedAt;
+    }
+
+    private static void EnsureUtc(DateTime value, string parameterName)
+    {
+        if (value.Kind != DateTimeKind.Utc)
+            throw new LanguageDomainRuleViolationException($"The {parameterName} value must be UTC.");
     }
 
     private static string NormalizeLevel(string? level) =>

@@ -1,5 +1,6 @@
 using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
@@ -8,7 +9,8 @@ using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 namespace PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
 
 public sealed class CreateLanguageProfileCommandHandler(
-    ILanguageRepository repository,
+    ILanguageRepository languageRepository,
+    ILanguageProfileRepository profileRepository,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
@@ -16,8 +18,13 @@ public sealed class CreateLanguageProfileCommandHandler(
         CreateLanguageProfileCommand command,
         CancellationToken cancellationToken = default)
     {
-        if (await repository.ProfileExistsAsync(command.UserId, command.LanguageCode, cancellationToken))
+        if (await languageRepository.ProfileExistsAsync(
+                command.UserId,
+                command.LanguageCode,
+                cancellationToken))
+        {
             throw new ValidationException("This language is already in your learning list.");
+        }
 
         var profile = LanguageProfile.Create(
             Guid.CreateVersion7(),
@@ -27,7 +34,8 @@ public sealed class CreateLanguageProfileCommandHandler(
             command.Flag ?? "🌐",
             command.CurrentLevel,
             timeProvider.GetUtcNow().UtcDateTime);
-        repository.AddProfile(profile);
+
+        profileRepository.Add(profile);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new LanguageProfileDto(

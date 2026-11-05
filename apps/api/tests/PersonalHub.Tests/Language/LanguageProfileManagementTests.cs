@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
 using PersonalHub.Modules.Languages.Api.Endpoints.UpdateLanguageProfile;
 using PersonalHub.Modules.Languages.Application.Abstractions;
@@ -54,12 +55,13 @@ public sealed class LanguageProfileManagementTests
         Assert.False(validator.Validate(new UpdateLanguageProfileRequest("B3")).IsValid);
     }
 
-    private sealed class FakeLanguageRepository(params LanguageProfile[] profiles) : ILanguageRepository
+    private sealed class FakeLanguageRepository(params LanguageProfile[] profiles) : ILanguageRepository, ILanguageProfileRepository
     {
         public List<LanguageProfile> Profiles { get; } = [.. profiles];
-        public Task<LanguageProfile?> GetOwnedProfileAsync(string userId, string languageCode, CancellationToken cancellationToken = default) =>
+        public Task<LanguageProfile?> GetTrackedByOwnerAsync(string userId, string languageCode, CancellationToken cancellationToken = default) =>
             Task.FromResult(Profiles.FirstOrDefault(profile => profile.UserId == userId && profile.LanguageCode == languageCode));
-        public void RemoveProfile(LanguageProfile profile) => Profiles.Remove(profile);
+        public void Add(LanguageProfile profile) => Profiles.Add(profile);
+        public void Remove(LanguageProfile profile) => Profiles.Remove(profile);
         public Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(string userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<bool> ProfileExistsAsync(string userId, string languageCode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public void AddProfile(LanguageProfile profile) => throw new NotSupportedException();
