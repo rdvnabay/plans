@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Books;
@@ -13,16 +14,19 @@ public sealed class RecordReadingSessionCommandHandler
     private readonly IBooksActivityRepository _activityRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<RecordReadingSessionCommand> _validator;
 
-    internal RecordReadingSessionCommandHandler(IBookAggregateRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal RecordReadingSessionCommandHandler(IBookAggregateRepository bookRepository, IBooksActivityRepository activityRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IValidator<RecordReadingSessionCommand> validator)
     {
         _bookRepository = bookRepository;
         _activityRepository = activityRepository;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
     public async Task<Guid> HandleAsync(RecordReadingSessionCommand command, CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(command, cancellationToken);
         var book = await _bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
