@@ -348,6 +348,7 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
             StudySessionModule.Sports => ModuleType.Sports,
             StudySessionModule.Islam => ModuleType.Islam,
             StudySessionModule.Tech => ModuleType.Tech,
+            StudySessionModule.Health => ModuleType.Health,
             _ => throw new ArgumentOutOfRangeException(nameof(module), module, "Unsupported StudySessions module.")
         };
 
@@ -360,6 +361,7 @@ public class SqlStudySessionRepository : IStudySessionRepository, IStudySessionS
             ModuleType.Sports => StudySessionModule.Sports,
             ModuleType.Islam => StudySessionModule.Islam,
             ModuleType.Tech => StudySessionModule.Tech,
+            ModuleType.Health => StudySessionModule.Health,
             _ => throw new ArgumentOutOfRangeException(nameof(moduleType), moduleType, "Unsupported StudySessions module.")
         };
 
