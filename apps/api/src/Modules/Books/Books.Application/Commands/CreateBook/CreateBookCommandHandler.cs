@@ -1,36 +1,30 @@
-using FluentValidation;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.CreateBook;
 
-public sealed class CreateBookCommandHandler
+internal sealed class CreateBookCommandHandler(
+    IBookAggregateRepository bookRepository,
+    IBooksUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<CreateBookCommand, Guid>
 {
-    private readonly IBookAggregateRepository _bookRepository;
-    private readonly IBooksUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-    private readonly IValidator<CreateBookCommand> _validator;
-
-    internal CreateBookCommandHandler(
-        IBookAggregateRepository bookRepository,
-        IBooksUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        IValidator<CreateBookCommand> validator)
+    public async Task<Guid> HandleAsync(
+        CreateBookCommand command,
+        CancellationToken cancellationToken = default)
     {
-        _bookRepository = bookRepository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _validator = validator;
-    }
+        var book = Book.Create(
+            Guid.CreateVersion7(),
+            command.UserId,
+            command.Title,
+            command.Author,
+            command.TotalPages,
+            BookStatus.Planned,
+            timeProvider.GetUtcNow().UtcDateTime);
 
-    public async Task<Guid> HandleAsync(CreateBookCommand command, CancellationToken cancellationToken = default)
-    {
-        await _validator.ValidateAndThrowAsync(command, cancellationToken);
-        var book = Book.Create(Guid.CreateVersion7(), command.UserId, command.Title, command.Author,
-            command.TotalPages, BookStatus.Planned, _timeProvider.GetUtcNow().UtcDateTime);
-        _bookRepository.Add(book);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        bookRepository.Add(book);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return book.Id;
     }
 }

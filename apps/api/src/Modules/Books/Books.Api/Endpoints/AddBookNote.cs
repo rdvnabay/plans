@@ -14,7 +14,7 @@ internal sealed class AddBookNoteEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         Guid id,
         AddBookNoteRequest request,
-        AddBookNoteCommandHandler handler,
+        ICommandHandler<AddBookNoteCommand, BookNoteDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

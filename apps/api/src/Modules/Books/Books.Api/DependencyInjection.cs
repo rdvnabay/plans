@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Modules.Books.Application;
 using PersonalHub.Modules.Books.Api.Endpoints;
+using PersonalHub.Modules.Books.Application;
 
 namespace PersonalHub.Modules.Books.Api;
 

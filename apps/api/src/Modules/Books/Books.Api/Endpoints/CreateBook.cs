@@ -13,8 +13,8 @@ internal sealed class CreateBookEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         CreateBookRequest request,
-        CreateBookCommandHandler handler,
-        GetBookByIdQueryHandler getBookByIdHandler,
+        ICommandHandler<CreateBookCommand, Guid> handler,
+        IQueryHandler<GetBookByIdQuery, BookDetailDto> getBookByIdHandler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

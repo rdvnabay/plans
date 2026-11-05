@@ -15,8 +15,8 @@ internal sealed class UpdateBookEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         Guid id,
         UpdateBookRequest request,
-        UpdateBookCommandHandler handler,
-        GetBookByIdQueryHandler getBookByIdHandler,
+        ICommandHandler<UpdateBookCommand, Guid> handler,
+        IQueryHandler<GetBookByIdQuery, BookDetailDto> getBookByIdHandler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

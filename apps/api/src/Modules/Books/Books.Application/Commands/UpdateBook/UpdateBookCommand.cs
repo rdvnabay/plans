@@ -1,3 +1,5 @@
+using PersonalHub.BuildingBlocks.Application;
+
 namespace PersonalHub.Modules.Books.Application.Commands.UpdateBook;
 
 public sealed record UpdateBookCommand(
@@ -7,4 +9,4 @@ public sealed record UpdateBookCommand(
     string Author,
     int TotalPages,
     int CurrentPage,
-    int Status);
+    int Status) : ICommand<Guid>;

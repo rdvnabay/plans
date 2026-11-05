@@ -12,7 +12,7 @@ internal sealed class DeleteReadingSessionEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         Guid id,
         Guid sessionId,
-        DeleteReadingSessionCommandHandler handler,
+        ICommandHandler<DeleteReadingSessionCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
