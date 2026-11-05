@@ -57,12 +57,4 @@ public class SqlLanguageRepository : ILanguageRepository
             .ToListAsync(cancellationToken);
     }
 
-    public Task<VocabularyCard?> GetOwnedCardAsync(string userId, Guid cardId, CancellationToken cancellationToken = default)
-    {
-        return _context.VocabularyCards.FirstOrDefaultAsync(c => c.Id == cardId && c.UserId == userId, cancellationToken);
-    }
-
-    public void AddCard(VocabularyCard card) => _context.VocabularyCards.Add(card);
-
-    public void RemoveCard(VocabularyCard card) => _context.VocabularyCards.Remove(card);
 }
