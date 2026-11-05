@@ -1,22 +1,25 @@
 namespace PersonalHub.Domain.Sports;
 
-public class SportSession
+public sealed class SportSession
 {
-    private SportSession() { }
+    private SportSession()
+    {
+    }
 
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string Branch { get; private set; } = string.Empty;
     public int DurationMinutes { get; private set; }
     public double? DistanceKm { get; private set; }
     public int? CaloriesBurned { get; private set; }
     public string? Notes { get; private set; }
-    public DateTime SessionDate { get; private set; } = DateTime.UtcNow;
-    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime SessionDate { get; private set; }
+    public DateTime CreatedAt { get; private set; }
     /// <summary>Bu seansın karşıladığı günlük plan bloğu; yoksa plansız kayıttır.</summary>
     public Guid? PlanBlockId { get; private set; }
 
     public static SportSession Record(
+        Guid id,
         string userId,
         string branch,
         int durationMinutes,
@@ -24,12 +27,23 @@ public class SportSession
         int? caloriesBurned,
         string? notes,
         DateTime sessionDate,
+        DateTime createdAt,
         Guid? planBlockId = null)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A sport session ID is required.", nameof(id));
+
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A sport session must belong to a user.", nameof(userId));
 
-        var session = new SportSession { UserId = userId, PlanBlockId = planBlockId };
+        var session = new SportSession
+        {
+            Id = id,
+            UserId = userId,
+            PlanBlockId = planBlockId,
+            CreatedAt = createdAt
+        };
+
         session.UpdateDetails(branch, durationMinutes, distanceKm, caloriesBurned, notes, sessionDate);
         return session;
     }

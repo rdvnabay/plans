@@ -19,8 +19,17 @@ public sealed class InMemorySportRepositoryTests
     public async Task GetAllSessionsReturnsOnlyRequestedUsersData()
     {
         var repository = new InMemorySportRepository();
+        var now = DateTime.UtcNow;
         var otherUserSession = SportSession.Record(
-            "another-user", "Yürüyüş", 20, null, null, null, DateTime.UtcNow);
+            Guid.CreateVersion7(),
+            "another-user",
+            "Yürüyüş",
+            20,
+            null,
+            null,
+            null,
+            now,
+            now);
         repository.AddSession(otherUserSession);
 
         var sessions = (await repository.GetAllSessionsAsync("demo_user")).ToArray();
