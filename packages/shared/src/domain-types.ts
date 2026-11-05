@@ -88,9 +88,7 @@ export interface Book extends BaseEntity {
   userId: string;
   title: string;
   author?: string;
-  isbn?: string;
   coverUrl?: string;
-  category?: string;
   totalPages?: number;
   currentPage?: number;
   status: BookStatus;

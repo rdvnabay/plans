@@ -46,11 +46,6 @@ export type GoalInput = z.infer<typeof GoalSchema>;
 export const BookSchema = z.object({
   title: z.string().min(1, "Kitap adı zorunlu").max(300),
   author: z.string().max(200).optional(),
-  isbn: z
-    .string()
-    .regex(/^\d{10}(\d{3})?$/, "Geçersiz ISBN")
-    .optional(),
-  category: z.string().max(100).optional(),
   totalPages: z.number().int().min(1).max(10000).optional(),
   currentPage: z.number().int().min(0).optional(),
   status: z.enum(["planned", "reading", "done", "paused"]),

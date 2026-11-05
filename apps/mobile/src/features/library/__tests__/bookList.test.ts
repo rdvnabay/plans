@@ -11,8 +11,6 @@ const book = (
   id,
   title,
   author,
-  isbn: null,
-  category: null,
   totalPages: 100,
   currentPage: 0,
   progressPercentage: 0,

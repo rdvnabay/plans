@@ -5,8 +5,6 @@ public sealed record UpdateBookCommand(
     Guid BookId,
     string Title,
     string Author,
-    string? Isbn,
-    string? Category,
     int TotalPages,
     int CurrentPage,
     int Status);

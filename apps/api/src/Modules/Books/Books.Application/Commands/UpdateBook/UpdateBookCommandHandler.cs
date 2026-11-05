@@ -29,8 +29,6 @@ public sealed class UpdateBookCommandHandler
         book.UpdateDetails(
             command.Title,
             command.Author,
-            command.Isbn,
-            command.Category,
             command.TotalPages,
             command.CurrentPage,
             BookStatusMapping.ToDomain(command.Status),

@@ -9,8 +9,6 @@ const book = (index: number, title: string, author: string, status: number): Boo
   id: `b${index}`,
   title,
   author,
-  isbn: null,
-  category: null,
   totalPages: 200,
   currentPage: 0,
   progressPercentage: 0,

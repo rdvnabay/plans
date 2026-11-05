@@ -6,8 +6,6 @@ public sealed class Book
     public string UserId { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string Author { get; private set; } = string.Empty;
-    public string? Isbn { get; private set; }
-    public string? Category { get; private set; }
     public int TotalPages { get; private set; }
     public int CurrentPage { get; private set; }
     public int ReadingCycleNumber { get; private set; } = 1;
@@ -24,8 +22,6 @@ public sealed class Book
         string userId,
         string title,
         string author,
-        string? isbn,
-        string? category,
         int totalPages,
         BookStatus status,
         DateTime createdAt)
@@ -40,7 +36,7 @@ public sealed class Book
             CreatedAt = createdAt,
             UpdatedAt = createdAt
         };
-        book.UpdateDetails(title, author, isbn, category, totalPages, 0, status, createdAt);
+        book.UpdateDetails(title, author, totalPages, 0, status, createdAt);
         return book;
     }
 
@@ -80,7 +76,7 @@ public sealed class Book
         UpdatedAt = startedAt;
     }
 
-    public void UpdateDetails(string title, string author, string? isbn, string? category,
+    public void UpdateDetails(string title, string author,
         int totalPages, int currentPage, BookStatus status, DateTime updatedAt)
     {
         if (string.IsNullOrWhiteSpace(title))
@@ -90,8 +86,6 @@ public sealed class Book
 
         Title = title.Trim();
         Author = author.Trim();
-        Isbn = string.IsNullOrWhiteSpace(isbn) ? null : isbn.Trim();
-        Category = string.IsNullOrWhiteSpace(category) ? null : category.Trim();
         TotalPages = totalPages;
         CurrentPage = Math.Clamp(currentPage, 0, totalPages);
         Status = status;

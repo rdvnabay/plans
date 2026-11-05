@@ -339,8 +339,6 @@ export interface BookDetailDto {
   id: string;
   title: string;
   author: string;
-  isbn: string | null;
-  category: string | null;
   totalPages: number;
   currentPage: number;
   progressPercentage: number;
@@ -390,16 +388,12 @@ export interface LibrarySummaryDto {
 export interface CreateBookPayload {
   title: string;
   author: string;
-  isbn?: string;
-  category?: string;
   totalPages: number;
 }
 
 export interface UpdateBookPayload {
   title: string;
   author: string;
-  isbn?: string;
-  category?: string;
   totalPages: number;
   currentPage: number;
   status: number;

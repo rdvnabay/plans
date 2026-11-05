@@ -6,8 +6,6 @@ public record BookDetailDto(
     Guid Id,
     string Title,
     string Author,
-    string? Isbn,
-    string? Category,
     int TotalPages,
     int CurrentPage,
     double ProgressPercentage,

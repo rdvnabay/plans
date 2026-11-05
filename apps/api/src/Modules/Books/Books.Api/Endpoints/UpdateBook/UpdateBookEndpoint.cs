@@ -21,8 +21,6 @@ internal static class UpdateBookEndpoint
             id,
             request.Title,
             request.Author,
-            request.Isbn,
-            request.Category,
             request.TotalPages,
             request.CurrentPage,
             (int)request.Status);

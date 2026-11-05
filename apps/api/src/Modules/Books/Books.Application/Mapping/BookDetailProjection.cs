@@ -51,7 +51,7 @@ internal static class BookDetailProjection
         var progress = book.TotalPages > 0 ? Math.Round((double)book.CurrentPage / book.TotalPages * 100, 1) : 0;
 
         return new BookDetailDto(
-            book.Id, book.Title, book.Author, book.Isbn, book.Category,
+            book.Id, book.Title, book.Author,
             book.TotalPages, book.CurrentPage, progress, book.Status,
             readingSessions.Sum(session => session.DurationMinutes),
             readingSessions.Count, book.Rating, book.Summary,

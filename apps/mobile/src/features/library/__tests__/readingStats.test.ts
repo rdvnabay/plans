@@ -22,8 +22,6 @@ const book = (
   id: `b-${status}-${readingSessions.length}-${completedAt}`,
   title: "Kitap",
   author: "Yazar",
-  isbn: null,
-  category: null,
   totalPages: 300,
   currentPage: 0,
   progressPercentage: 0,
