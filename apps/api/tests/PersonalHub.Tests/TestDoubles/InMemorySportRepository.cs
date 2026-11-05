@@ -11,15 +11,17 @@ public class InMemorySportRepository : ISportRepository
 
     public InMemorySportRepository()
     {
+        var now = DateTime.UtcNow;
+
         // Seed Seanslar (Farklı branşlar & günler)
-        var s1 = SportSession.Record("demo_user", "Koşu", 45, 6.2, 420,
-            "Sabah tempolu koşu, nabız dengeliydi.", DateTime.UtcNow.AddDays(-1));
-        var s2 = SportSession.Record("demo_user", "Fitness", 60, null, 380,
-            "Üst vücut & omuz antrenmanı.", DateTime.UtcNow.AddDays(-2));
-        var s3 = SportSession.Record("demo_user", "Yüzme", 40, 1.5, 310,
-            "Serbest stil dayanıklılık.", DateTime.UtcNow.AddDays(-4));
-        var s4 = SportSession.Record("demo_user", "Koşu", 55, 8.0, 530,
-            "Hafta sonu uzun mesafe.", DateTime.UtcNow.AddDays(-6));
+        var s1 = SportSession.Record(Guid.CreateVersion7(), "demo_user", "Koşu", 45, 6.2, 420,
+            "Sabah tempolu koşu, nabız dengeliydi.", now.AddDays(-1), now);
+        var s2 = SportSession.Record(Guid.CreateVersion7(), "demo_user", "Fitness", 60, null, 380,
+            "Üst vücut & omuz antrenmanı.", now.AddDays(-2), now);
+        var s3 = SportSession.Record(Guid.CreateVersion7(), "demo_user", "Yüzme", 40, 1.5, 310,
+            "Serbest stil dayanıklılık.", now.AddDays(-4), now);
+        var s4 = SportSession.Record(Guid.CreateVersion7(), "demo_user", "Koşu", 55, 8.0, 530,
+            "Hafta sonu uzun mesafe.", now.AddDays(-6), now);
 
         _sessions.TryAdd(s1.Id, s1);
         _sessions.TryAdd(s2.Id, s2);
@@ -32,7 +34,7 @@ public class InMemorySportRepository : ISportRepository
             "demo_user",
             "Koşu",
             8.0,
-            DateTime.UtcNow.AddDays(-6));
+            now.AddDays(-6));
 
         var r2 = PersonalRecord.Create(
             Guid.NewGuid(),
@@ -41,7 +43,7 @@ public class InMemorySportRepository : ISportRepository
             "En Uzun Antrenman Süresi",
             60,
             "dk",
-            DateTime.UtcNow.AddDays(-2));
+            now.AddDays(-2));
 
         _records.TryAdd(r1.Id, r1);
         _records.TryAdd(r2.Id, r2);
