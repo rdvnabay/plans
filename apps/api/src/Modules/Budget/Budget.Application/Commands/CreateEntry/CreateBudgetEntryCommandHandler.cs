@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Application.Contracts;
 using PersonalHub.Modules.Budget.Application.Mapping;
@@ -11,21 +12,26 @@ public sealed class CreateBudgetEntryCommandHandler
     private readonly IBudgetRepository _repository;
     private readonly IBudgetUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<CreateBudgetEntryCommand> _validator;
 
     internal CreateBudgetEntryCommandHandler(
         IBudgetRepository repository,
         IBudgetUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IValidator<CreateBudgetEntryCommand> validator)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
 
     public async Task<BudgetEntryDto> HandleAsync(
         CreateBudgetEntryCommand command,
         CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
+
         var scope = BudgetEnumMapping.ToDomainScope(command.Scope);
         var type = BudgetEnumMapping.ToDomainEntryType(command.Type);
 
