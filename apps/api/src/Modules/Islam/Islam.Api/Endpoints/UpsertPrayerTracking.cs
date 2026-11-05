@@ -3,7 +3,7 @@ using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
 
-internal sealed record UpsertPrayerTrackingRequest(
+internal sealed record UpsertPrayerTrackingEndpointRequest(
     DateOnly Date,
     bool FajrSunnahBefore, bool FajrFard,
     bool DhuhrSunnahBefore, bool DhuhrFard, bool DhuhrSunnahAfter,
@@ -19,7 +19,7 @@ internal sealed class UpsertPrayerTrackingEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        UpsertPrayerTrackingRequest request,
+        UpsertPrayerTrackingEndpointRequest request,
         UpsertPrayerTrackingCommandHandler handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
