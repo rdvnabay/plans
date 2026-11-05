@@ -3,13 +3,17 @@ using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
+using PersonalHub.Modules.StudySessions.Contracts;
 
 namespace PersonalHub.Modules.Goals.Application.Mapping;
 
 internal static class GoalProgressProjection
 {
-    private static readonly IReadOnlyDictionary<string, ModuleType> ModuleTypes =
-        SessionModules.All.ToDictionary(module => module.Key, module => module.Type, StringComparer.OrdinalIgnoreCase);
+    private static readonly IReadOnlyDictionary<string, StudySessionModule> ModuleTypes =
+        SessionModules.All.ToDictionary(
+            module => module.Key,
+            module => (StudySessionModule)(int)module.Type,
+            StringComparer.OrdinalIgnoreCase);
 
     public static GoalDto ToDto(Goal goal, GoalProgressSources sources, TimeProvider timeProvider)
     {
@@ -67,8 +71,7 @@ internal static class GoalProgressProjection
                     PersonalHubTime.LocalDate(session.SessionDate, timeZoneId) < endExclusive)
                 .Sum(session => session.DurationMinutes)
             : sessions
-                .Where(session => session.UserId == goal.UserId &&
-                    session.ModuleType == moduleType &&
+                .Where(session => session.Module == moduleType &&
                     PersonalHubTime.LocalDate(session.CreatedAt, timeZoneId) >= start &&
                     PersonalHubTime.LocalDate(session.CreatedAt, timeZoneId) < endExclusive)
                 .Sum(session => session.DurationMinutes);
