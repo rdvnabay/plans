@@ -8,7 +8,8 @@ internal sealed class GetQuranReadingEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/quran-reading", HandleAsync);
+        app.MapGet("/quran-reading", HandleAsync)
+            .WithTags("Islam - Quran Reading");
     }
 
     private static async Task<IResult> HandleAsync(
