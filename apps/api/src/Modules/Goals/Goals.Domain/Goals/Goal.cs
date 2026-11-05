@@ -1,36 +1,55 @@
 namespace PersonalHub.Domain.Goals;
 
-public class Goal
+public sealed class Goal
 {
-    private Goal() { }
+    private Goal()
+    {
+    }
 
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string ModuleKey { get; private set; } = string.Empty;
     public string ModuleName { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string PeriodType { get; private set; } = GoalPeriods.Weekly;
     public int TargetMinutes { get; private set; }
-    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; private set; }
 
-    public static Goal Create(string userId, string moduleKey, string moduleName, string title, string periodType, int targetMinutes)
+    public static Goal Create(
+        Guid id,
+        string userId,
+        string moduleKey,
+        string moduleName,
+        string title,
+        string periodType,
+        int targetMinutes,
+        DateTime createdAt)
     {
-        if (string.IsNullOrWhiteSpace(userId))
-            throw new ArgumentException("A goal must belong to a user.", nameof(userId));
-        if (string.IsNullOrWhiteSpace(moduleKey))
-            throw new ArgumentException("A goal must belong to a module.", nameof(moduleKey));
+        if (id == Guid.Empty)
+            throw new ArgumentException("A goal ID is required.", nameof(id));
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(moduleKey);
 
-        var goal = new Goal { UserId = userId, ModuleKey = moduleKey, ModuleName = moduleName };
+        var goal = new Goal
+        {
+            Id = id,
+            UserId = userId.Trim(),
+            ModuleKey = moduleKey.Trim(),
+            ModuleName = moduleName.Trim(),
+            CreatedAt = createdAt
+        };
+
         goal.Update(title, periodType, targetMinutes);
         return goal;
     }
 
     public void Update(string title, string periodType, int targetMinutes)
     {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("A goal title is required.", nameof(title));
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+
         if (periodType is not (GoalPeriods.Weekly or GoalPeriods.Monthly))
             throw new ArgumentException("Goal period must be weekly or monthly.", nameof(periodType));
+
         if (targetMinutes <= 0)
             throw new ArgumentOutOfRangeException(nameof(targetMinutes), "Goal target must be greater than zero.");
 
