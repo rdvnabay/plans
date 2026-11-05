@@ -38,6 +38,8 @@ const tr = {
   "Sports.SportSession.NotFound": "Spor seansı bulunamadı.",
   "RecurringPlans.RecurringPlan.NotFound": "Tekrarlayan plan bulunamadı.",
   "StudySessions.StudySession.NotFound": "Çalışma oturumu bulunamadı.",
+  "Exams.Subject.NotFound": "Sınav dersi bulunamadı.",
+  "Exams.Topic.NotFound": "Sınav konusu bulunamadı.",
   "Health.WeightMeasurement.NotFound": "Kilo ölçümü bulunamadı.",
   "Health.DailySteps.NotFound": "Adım kaydı bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",

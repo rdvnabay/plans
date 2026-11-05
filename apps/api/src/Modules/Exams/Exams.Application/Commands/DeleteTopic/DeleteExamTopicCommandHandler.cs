@@ -9,9 +9,9 @@ public sealed class DeleteExamTopicCommandHandler(IExamRepository repository, IU
     public async Task HandleAsync(DeleteExamTopicCommand command, CancellationToken cancellationToken = default)
     {
         var subject = await repository.GetSubjectByIdAsync(command.SubjectId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Subject not found: {command.SubjectId}");
+            ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
         var topic = subject.Topics.FirstOrDefault(item => item.Id == command.TopicId)
-            ?? throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
+            ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
         if (topic.OwnerUserId != command.UserId && !command.CanManageSharedTopics)
             throw new UseCaseException(CommonErrors.Forbidden);
         subject.RemoveTopic(command.TopicId);

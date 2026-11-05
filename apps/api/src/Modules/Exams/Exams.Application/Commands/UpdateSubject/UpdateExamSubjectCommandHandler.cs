@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Contracts;
@@ -11,7 +12,7 @@ public sealed class UpdateExamSubjectCommandHandler(IExamRepository repository, 
     public async Task<ExamSubjectDto> HandleAsync(UpdateExamSubjectCommand command, CancellationToken cancellationToken = default)
     {
         var subject = await repository.GetSubjectByIdAsync(command.SubjectId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Subject not found: {command.SubjectId}");
+            ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
         subject.Revise(command.Name, command.Icon);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return ExamMappings.ToDto(subject);

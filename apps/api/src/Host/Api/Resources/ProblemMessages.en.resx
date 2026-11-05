@@ -222,4 +222,16 @@
   <data name="StudySessions.StudySession.NotFound.Detail" xml:space="preserve">
     <value>The requested study session could not be found.</value>
   </data>
+  <data name="Exams.Subject.NotFound.Title" xml:space="preserve">
+    <value>Exam subject not found.</value>
+  </data>
+  <data name="Exams.Subject.NotFound.Detail" xml:space="preserve">
+    <value>The requested exam subject could not be found.</value>
+  </data>
+  <data name="Exams.Topic.NotFound.Title" xml:space="preserve">
+    <value>Exam topic not found.</value>
+  </data>
+  <data name="Exams.Topic.NotFound.Detail" xml:space="preserve">
+    <value>The requested exam topic could not be found.</value>
+  </data>
 </root>

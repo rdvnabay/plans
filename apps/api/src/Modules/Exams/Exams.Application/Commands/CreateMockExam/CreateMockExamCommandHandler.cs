@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Contracts;
@@ -20,7 +21,7 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUn
         foreach (var result in request.Results)
         {
             var subject = subjects.GetValueOrDefault(result.SubjectId)
-                ?? throw new KeyNotFoundException($"Ders bulunamadı: {result.SubjectId}");
+                ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
             if (subject.ExamType != examType)
                 throw new DomainRuleViolationException("Deneme dersi seçilen sınav türüne ait değil.");
 
@@ -30,7 +31,7 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUn
                 // Only shared topics and the caller's own personal topics are selectable.
                 var topic = subject.Topics.FirstOrDefault(item => item.Id == result.TopicId
                         && (item.OwnerUserId is null || item.OwnerUserId == userId))
-                    ?? throw new KeyNotFoundException($"Konu bu derse ait değil: {result.TopicId}");
+                    ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
                 topicName = topic.Name;
             }
             results.Add(MockExamResult.Create(subject.Id, subject.Name, result.TopicId, topicName,
