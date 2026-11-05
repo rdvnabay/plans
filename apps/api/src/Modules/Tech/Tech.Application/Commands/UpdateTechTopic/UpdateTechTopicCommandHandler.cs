@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
@@ -10,7 +11,10 @@ public sealed class UpdateTechTopicCommandHandler(ITechRepository techRepository
     {
         var (phaseId, topicId, title, tag, order) = (command.PhaseId, command.TopicId, command.Title, command.Tag, command.Order);
         var phase = await techRepository.GetPhaseWithTopicsAsync(phaseId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Phase not found: {phaseId}");
+            ?? throw new UseCaseException(TechErrors.PhaseNotFound);
+
+        if (!phase.Topics.Any(topic => topic.Id == topicId))
+            throw new UseCaseException(TechErrors.TopicNotFound);
 
         var topic = phase.ReviseTopic(topicId, title, tag, order);
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -234,4 +234,28 @@
   <data name="Exams.Topic.NotFound.Detail" xml:space="preserve">
     <value>The requested exam topic could not be found.</value>
   </data>
+  <data name="Tech.Phase.NotFound.Title" xml:space="preserve">
+    <value>Technology phase not found.</value>
+  </data>
+  <data name="Tech.Phase.NotFound.Detail" xml:space="preserve">
+    <value>The requested technology phase could not be found.</value>
+  </data>
+  <data name="Tech.Topic.NotFound.Title" xml:space="preserve">
+    <value>Technology topic not found.</value>
+  </data>
+  <data name="Tech.Topic.NotFound.Detail" xml:space="preserve">
+    <value>The requested technology topic could not be found.</value>
+  </data>
+  <data name="Tech.Resource.NotFound.Title" xml:space="preserve">
+    <value>Technology resource not found.</value>
+  </data>
+  <data name="Tech.Resource.NotFound.Detail" xml:space="preserve">
+    <value>The requested technology resource could not be found.</value>
+  </data>
+  <data name="Tech.Project.NotFound.Title" xml:space="preserve">
+    <value>Technology project not found.</value>
+  </data>
+  <data name="Tech.Project.NotFound.Detail" xml:space="preserve">
+    <value>The requested technology project could not be found.</value>
+  </data>
 </root>

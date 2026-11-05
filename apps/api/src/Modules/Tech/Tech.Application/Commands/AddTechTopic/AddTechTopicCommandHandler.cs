@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
@@ -9,7 +10,7 @@ public sealed class AddTechTopicCommandHandler(ITechRepository techRepository, I
     public async Task<TechTopic> HandleAsync(AddTechTopicCommand command, CancellationToken cancellationToken = default)
     {
         var phase = await techRepository.GetPhaseWithTopicsAsync(command.PhaseId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Phase not found: {command.PhaseId}");
+            ?? throw new UseCaseException(TechErrors.PhaseNotFound);
 
         var topic = TechTopic.Create(
             $"topic_{Guid.NewGuid():N}"[..14],
