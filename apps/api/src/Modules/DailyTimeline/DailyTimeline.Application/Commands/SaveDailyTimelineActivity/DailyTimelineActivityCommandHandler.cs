@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
@@ -51,7 +52,7 @@ public sealed class DailyTimelineActivityCommandHandler(
         else
         {
             var instance = await FindPendingInstanceAsync(userId, date, day, activityId, cancellationToken)
-                ?? throw new KeyNotFoundException("Plan bulunamadı.");
+                ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
             day.AddActivity(DailyTimelineActivity.Create(activityId, content, status, request.PagesRead, instance.RecurringPlanId), now);
         }
 
@@ -68,7 +69,7 @@ public sealed class DailyTimelineActivityCommandHandler(
         if (!day.RemoveActivity(activityId, now))
         {
             var instance = await FindPendingInstanceAsync(userId, date, day, activityId, cancellationToken)
-                ?? throw new KeyNotFoundException("Plan bulunamadı.");
+                ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
             day.MarkRecurringHandled([instance.RecurringPlanId!.Value]);
         }
 

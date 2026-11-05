@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
@@ -30,7 +31,7 @@ internal sealed class DailyTimelineRecurringPlanApi(
     {
         var day = await days.GetAsync(userId, date, cancellationToken);
         var activity = day?.Activities.FirstOrDefault(item => item.Id == activityId)
-            ?? throw new KeyNotFoundException("Dönüştürülecek plan bulunamadı.");
+            ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
         var content = ToContent(plan);
         if (!appliesOnDate)
             activity.Update(content, activity.Status, activity.PagesRead);
