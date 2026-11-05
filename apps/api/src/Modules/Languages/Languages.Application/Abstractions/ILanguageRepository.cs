@@ -3,7 +3,7 @@ using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Application.Abstractions;
 
-/// <summary>Dil profilleri ve kelime kartları. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile yazılır.</summary>
+/// <summary>Read operations for language profiles and vocabulary cards, plus LanguageProfile writes.</summary>
 public interface ILanguageRepository
 {
     Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(
@@ -26,5 +26,4 @@ public interface ILanguageRepository
         string userId,
         string languageCode,
         CancellationToken cancellationToken = default);
-
 }
