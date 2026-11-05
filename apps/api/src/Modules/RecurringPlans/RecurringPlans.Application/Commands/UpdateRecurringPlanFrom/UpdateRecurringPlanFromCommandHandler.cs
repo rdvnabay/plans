@@ -38,9 +38,11 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         _calendar = calendar;
         _results = results;
     }
+
     public async Task<RecurringPlanChangeDto> HandleAsync(UpdateRecurringPlanFromCommand command, CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
+
         // A split that was already applied (retry) returns the same result.
         if (await _clientIds.FindAppliedAsync(userId, request.NewPlanId, cancellationToken) is { } applied)
             return await _results.BuildAsync(userId, applied, applied.StartDate, cancellationToken);
@@ -48,6 +50,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         var rule = await _recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
             ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await _calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
+
         if (request.Weekdays.Count > 0 && request.EndDate < date)
             throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(command));
 
@@ -57,6 +60,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         var nextOccurrence = next?.AppliesOn(date) == true
             ? RecurringPlanOccurrenceMapper.ToDailyTimelineContent(next, date)
             : null;
+
         await _dailyTimeline.ApplyPlanChangeAsync(
             userId,
             date,
@@ -68,6 +72,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler
             request.SingleActivityId,
             change.Now,
             cancellationToken);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return await _results.BuildAsync(userId, next, date, cancellationToken);
     }
@@ -76,10 +81,14 @@ public sealed class UpdateRecurringPlanFromCommandHandler
     private async Task<RecurringPlan?> ChangeRuleAsync(RecurringPlan rule, Change change, CancellationToken cancellationToken)
     {
         var (date, request, now) = (change.Date, change.Request, change.Now);
+
         if (request.Weekdays.Count == 0)
         {
-            if (date <= rule.StartDate) _recurringPlans.Remove(rule);
-            else rule.SetEndDate(date.AddDays(-1), now);
+            if (date <= rule.StartDate)
+                _recurringPlans.Remove(rule);
+            else
+                rule.SetEndDate(date.AddDays(-1), now);
+
             return null;
         }
 
@@ -91,10 +100,28 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         }
 
         rule.SetEndDate(date.AddDays(-1), now);
-        var next = RecurringPlan.Create(change.UserId, change.Content, request.Weekdays, date, request.EndDate, now, request.NewPlanId);
+
+        var requestedPlanId = request.NewPlanId is { } id && id != Guid.Empty
+            ? id
+            : Guid.CreateVersion7();
+
+        var next = RecurringPlan.Create(
+            requestedPlanId,
+            change.UserId,
+            change.Content,
+            request.Weekdays,
+            date,
+            request.EndDate,
+            now);
+
         _recurringPlans.Add(next);
         return next;
     }
 
-    private sealed record Change(string UserId, DateOnly Date, UpdateRecurringPlanInput Request, RecurringPlanContent Content, DateTime Now);
+    private sealed record Change(
+        string UserId,
+        DateOnly Date,
+        UpdateRecurringPlanInput Request,
+        RecurringPlanContent Content,
+        DateTime Now);
 }
