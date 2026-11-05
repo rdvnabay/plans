@@ -6,6 +6,6 @@ public record TechPortfolioProjectDto(
     string Description,
     string RepoUrl,
     string? LiveUrl,
-    List<string> TechStack,
+    IReadOnlyCollection<string> TechStack,
     DateTime CreatedAt
 );

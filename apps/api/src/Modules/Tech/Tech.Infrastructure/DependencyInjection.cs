@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Tech.Application.Abstractions;
-using PersonalHub.Modules.Tech.Domain.Abstractions;
 using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Repositories;
 

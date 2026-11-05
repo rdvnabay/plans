@@ -1,7 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Tech;
-using PersonalHub.Modules.Tech.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopic;
 

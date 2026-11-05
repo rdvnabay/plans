@@ -1,12 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Modules.DailyTimeline.Domain.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Application.Internal;
 using PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.DailyTimeline.Application;
 

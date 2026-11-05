@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Modules.Tech.Domain.Abstractions;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechProject;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechTopic;
@@ -11,6 +10,7 @@ using PersonalHub.Modules.Tech.Application.Commands.ToggleTechResource;
 using PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopic;
 using PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
 using PersonalHub.Modules.Tech.Application.Queries.GetTechRoadmapSummary;
+using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application;
 

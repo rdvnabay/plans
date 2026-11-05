@@ -14,6 +14,20 @@ public sealed class IslamCategory
     {
     }
 
+    public static IslamCategory Create(string id, string name, string icon, string color)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        return new IslamCategory
+        {
+            Id = id.Trim(),
+            Name = name.Trim(),
+            Icon = string.IsNullOrWhiteSpace(icon) ? string.Empty : icon.Trim(),
+            Color = string.IsNullOrWhiteSpace(color) ? string.Empty : color.Trim()
+        };
+    }
+
     public IslamTopic AddTopic(string topicId, string title, string description, int order)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
