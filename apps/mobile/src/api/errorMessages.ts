@@ -37,6 +37,7 @@ const tr = {
   "Languages.LanguageProfile.NotFound": "Dil profili bulunamadı.",
   "Sports.SportSession.NotFound": "Spor seansı bulunamadı.",
   "RecurringPlans.RecurringPlan.NotFound": "Tekrarlayan plan bulunamadı.",
+  "StudySessions.StudySession.NotFound": "Çalışma oturumu bulunamadı.",
   "Health.WeightMeasurement.NotFound": "Kilo ölçümü bulunamadı.",
   "Health.DailySteps.NotFound": "Adım kaydı bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",

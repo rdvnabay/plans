@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
@@ -12,9 +13,9 @@ public sealed class UpdateExamStudySessionCommandHandler(
     public async Task HandleAsync(UpdateExamStudySessionCommand command, CancellationToken cancellationToken = default)
     {
         var session = await store.GetByIdAsync(command.SessionId, command.UserId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
+            ?? throw new UseCaseException(StudySessionsErrors.StudySessionNotFound);
         if (session.ModuleType != ModuleType.Exam)
-            throw new KeyNotFoundException($"Study session not found: {command.SessionId}");
+            throw new UseCaseException(StudySessionsErrors.StudySessionNotFound);
 
         session.UpdateExamResults(
             command.DurationMinutes,

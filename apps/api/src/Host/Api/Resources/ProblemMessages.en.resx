@@ -216,4 +216,10 @@
   <data name="RecurringPlans.RecurringPlan.NotFound.Detail" xml:space="preserve">
     <value>The requested recurring plan could not be found.</value>
   </data>
+  <data name="StudySessions.StudySession.NotFound.Title" xml:space="preserve">
+    <value>Study session not found.</value>
+  </data>
+  <data name="StudySessions.StudySession.NotFound.Detail" xml:space="preserve">
+    <value>The requested study session could not be found.</value>
+  </data>
 </root>
