@@ -30,8 +30,6 @@ public sealed class BooksApiTests : IDisposable
         {
             title = "Dune",
             author = "Frank Herbert",
-            isbn = (string?)null,
-            category = (string?)null,
             totalPages = 400
         });
 
