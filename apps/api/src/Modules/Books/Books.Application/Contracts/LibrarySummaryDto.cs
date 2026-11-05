@@ -6,6 +6,5 @@ public record LibrarySummaryDto(
     int CompletedBooks,
     int TotalPagesRead,
     int TotalMinutesRead,
-    List<BookDetailDto> Books,
-    List<DeletedBookReadingDto> DeletedBookSessions
+    List<BookDetailDto> Books
 );
