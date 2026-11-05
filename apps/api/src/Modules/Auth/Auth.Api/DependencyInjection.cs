@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PersonalHub.Modules.Auth.Api.Endpoints;
+using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Auth.Application;
 using PersonalHub.Modules.Auth.Application.Options;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
     public static IServiceCollection AddAuthModule(this IServiceCollection services)
     {
         services.AddAuthModuleApplication();
+        services.AddEndpoints(typeof(DependencyInjection).Assembly);
 
         services.AddRateLimiter(limiter =>
         {
@@ -37,7 +39,7 @@ public static class DependencyInjection
     /// <summary>Maps the Auth module's HTTP endpoints.</summary>
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        AuthEndpoints.Map(endpoints.MapGroup("/api/v1/auth").WithTags("Auth"));
+        endpoints.MapGroup("/api/v1/auth").WithTags("Auth").MapEndpoints();
         return endpoints;
     }
 
