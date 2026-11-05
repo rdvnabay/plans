@@ -16,7 +16,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
 import { EditBookForm } from "@/features/library/EditBookForm";
-import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
+import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useDeleteBook, useLibrarySummary } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
 import { BookActionsButton, BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
@@ -41,6 +41,7 @@ import { mobileTheme, themedStyles } from "@/theme";
  */
 export function LibraryScreen() {
   const summary = useLibrarySummary();
+  const deleteBook = useDeleteBook();
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
@@ -74,6 +75,11 @@ export function LibraryScreen() {
               data={data}
               onUpdate={setProgressBook}
               onEdit={setEditBook}
+              onDelete={book =>
+                deleteBook.mutate(book.id, {
+                  onSuccess: () => setToast({ id: `delete-${book.id}`, message: `“${book.title}” silindi.` }),
+                })
+              }
               onAdd={() => setAdding(true)}
               showToast={setToast}
             />
@@ -124,11 +130,12 @@ type LibraryProps = {
   data: LibrarySummaryDto;
   onUpdate: (book: BookDetailDto) => void;
   onEdit: (book: BookDetailDto) => void;
+  onDelete: (book: BookDetailDto) => void;
   onAdd: () => void;
   showToast: (toast: NonNullable<UndoToastState>) => void;
 };
 
-function Library({ data, onUpdate, onEdit, onAdd, showToast }: LibraryProps) {
+function Library({ data, onUpdate, onEdit, onDelete, onAdd, showToast }: LibraryProps) {
   const todayKey = toDateKey(new Date());
   const [selectedDay, setSelectedDay] = useState(todayKey);
   const preferences = useLibraryPreferences();
@@ -164,7 +171,7 @@ function Library({ data, onUpdate, onEdit, onAdd, showToast }: LibraryProps) {
         goals={goals}
         onShowToday={() => setSelectedDay(todayKey)}
       />
-      <BooksSection books={data.books} onUpdate={onUpdate} onEdit={onEdit} showToast={showToast} />
+      <BooksSection books={data.books} onUpdate={onUpdate} onEdit={onEdit} onDelete={onDelete} showToast={showToast} />
       <WeekChart
         books={data.books}
         todayKey={todayKey}
@@ -208,11 +215,13 @@ function BooksSection({
   books,
   onUpdate,
   onEdit,
+  onDelete,
   showToast,
 }: {
   books: BookDetailDto[];
   onUpdate: LibraryProps["onUpdate"];
   onEdit: LibraryProps["onEdit"];
+  onDelete: LibraryProps["onDelete"];
   showToast: LibraryProps["showToast"];
 }) {
   const changeStatus = useChangeBookStatus();
@@ -289,6 +298,7 @@ function BooksSection({
               book={book}
               onUpdate={onUpdate}
               onEdit={onEdit}
+              onDelete={onDelete}
               onFinish={finish}
               onAbandon={abandon}
             />
@@ -305,6 +315,7 @@ function BooksSection({
               onEdit={onEdit}
               onFinish={finish}
               onAbandon={abandon}
+              onDelete={onDelete}
               busy={changeStatus.isPending}
               showStatus={filter === "all"}
             />
@@ -343,10 +354,12 @@ function ReadingCard({
   onEdit,
   onFinish,
   onAbandon,
+  onDelete,
 }: {
   book: BookDetailDto;
   onUpdate: (book: BookDetailDto) => void;
   onEdit: (book: BookDetailDto) => void;
+  onDelete: (book: BookDetailDto) => void;
   onFinish: (book: BookDetailDto) => void;
   onAbandon: (book: BookDetailDto) => void;
 }) {
@@ -387,7 +400,7 @@ function ReadingCard({
           <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
         </View>
       </Pressable>
-      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} />
+      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} onDelete={onDelete} />
     </View>
   );
 }
