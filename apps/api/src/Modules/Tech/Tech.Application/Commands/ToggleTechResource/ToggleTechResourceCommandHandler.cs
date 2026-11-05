@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
@@ -13,7 +14,7 @@ public sealed class ToggleTechResourceCommandHandler(
     {
         var (userId, resourceId) = (command.UserId, command.ResourceId);
         if (!await techRepository.ResourceExistsAsync(resourceId, cancellationToken))
-            throw new KeyNotFoundException($"Resource not found: {resourceId}");
+            throw new UseCaseException(TechErrors.ResourceNotFound);
 
         var progress = await techRepository.GetResourceProgressAsync(userId, resourceId, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;

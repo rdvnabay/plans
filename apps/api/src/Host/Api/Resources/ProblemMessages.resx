@@ -234,4 +234,28 @@
   <data name="Exams.Topic.NotFound.Detail" xml:space="preserve">
     <value>İstenen sınav konusu bulunamadı.</value>
   </data>
+  <data name="Tech.Phase.NotFound.Title" xml:space="preserve">
+    <value>Teknoloji aşaması bulunamadı.</value>
+  </data>
+  <data name="Tech.Phase.NotFound.Detail" xml:space="preserve">
+    <value>İstenen teknoloji aşaması bulunamadı.</value>
+  </data>
+  <data name="Tech.Topic.NotFound.Title" xml:space="preserve">
+    <value>Teknoloji konusu bulunamadı.</value>
+  </data>
+  <data name="Tech.Topic.NotFound.Detail" xml:space="preserve">
+    <value>İstenen teknoloji konusu bulunamadı.</value>
+  </data>
+  <data name="Tech.Resource.NotFound.Title" xml:space="preserve">
+    <value>Teknoloji kaynağı bulunamadı.</value>
+  </data>
+  <data name="Tech.Resource.NotFound.Detail" xml:space="preserve">
+    <value>İstenen teknoloji kaynağı bulunamadı.</value>
+  </data>
+  <data name="Tech.Project.NotFound.Title" xml:space="preserve">
+    <value>Teknoloji projesi bulunamadı.</value>
+  </data>
+  <data name="Tech.Project.NotFound.Detail" xml:space="preserve">
+    <value>İstenen teknoloji projesi bulunamadı.</value>
+  </data>
 </root>

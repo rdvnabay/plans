@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.DeleteTechProject;
@@ -9,7 +10,7 @@ public sealed class DeleteTechProjectCommandHandler(ITechRepository techReposito
     {
         var existing = await techRepository.GetProjectAsync(command.UserId, command.ProjectId, cancellationToken);
         if (existing is null)
-            throw new KeyNotFoundException($"Tech project not found: {command.ProjectId}");
+            throw new UseCaseException(TechErrors.ProjectNotFound);
 
         techRepository.RemoveProject(existing);
         await unitOfWork.SaveChangesAsync(cancellationToken);

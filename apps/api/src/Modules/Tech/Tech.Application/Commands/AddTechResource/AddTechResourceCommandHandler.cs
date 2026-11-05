@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
@@ -9,7 +10,7 @@ public sealed class AddTechResourceCommandHandler(ITechRepository techRepository
     public async Task HandleAsync(AddTechResourceCommand command, CancellationToken cancellationToken = default)
     {
         var topic = await techRepository.GetTopicWithResourcesAsync(command.TopicId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
+            ?? throw new UseCaseException(TechErrors.TopicNotFound);
 
         var resource = TechResource.Create(
             Guid.NewGuid(),

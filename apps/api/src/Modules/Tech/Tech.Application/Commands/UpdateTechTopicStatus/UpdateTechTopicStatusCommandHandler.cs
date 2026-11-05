@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
@@ -15,7 +16,7 @@ public sealed class UpdateTechTopicStatusCommandHandler(
             throw new ArgumentOutOfRangeException(nameof(command), "Invalid topic status");
 
         if (!await techRepository.TopicExistsAsync(command.TopicId, cancellationToken))
-            throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
+            throw new UseCaseException(TechErrors.TopicNotFound);
 
         var progress = await techRepository.GetTopicProgressAsync(command.UserId, command.TopicId, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;
