@@ -44,6 +44,7 @@ const tr = {
   "Tech.Topic.NotFound": "Teknoloji konusu bulunamadı.",
   "Tech.Resource.NotFound": "Teknoloji kaynağı bulunamadı.",
   "Tech.Project.NotFound": "Teknoloji projesi bulunamadı.",
+  "DailyTimeline.Activity.NotFound": "Günlük plan bulunamadı.",
   "Health.WeightMeasurement.NotFound": "Kilo ölçümü bulunamadı.",
   "Health.DailySteps.NotFound": "Adım kaydı bulunamadı.",
   "Books.Book.ReadingSessionNotFound": "Okuma kaydı bulunamadı.",

@@ -258,4 +258,10 @@
   <data name="Tech.Project.NotFound.Detail" xml:space="preserve">
     <value>İstenen teknoloji projesi bulunamadı.</value>
   </data>
+  <data name="DailyTimeline.Activity.NotFound.Title" xml:space="preserve">
+    <value>Günlük plan bulunamadı.</value>
+  </data>
+  <data name="DailyTimeline.Activity.NotFound.Detail" xml:space="preserve">
+    <value>İstenen günlük plan bulunamadı.</value>
+  </data>
 </root>

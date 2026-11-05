@@ -258,4 +258,10 @@
   <data name="Tech.Project.NotFound.Detail" xml:space="preserve">
     <value>The requested technology project could not be found.</value>
   </data>
+  <data name="DailyTimeline.Activity.NotFound.Title" xml:space="preserve">
+    <value>Daily timeline activity not found.</value>
+  </data>
+  <data name="DailyTimeline.Activity.NotFound.Detail" xml:space="preserve">
+    <value>The requested daily timeline activity could not be found.</value>
+  </data>
 </root>
