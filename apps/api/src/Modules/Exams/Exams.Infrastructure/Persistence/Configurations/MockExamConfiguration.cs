@@ -8,8 +8,10 @@ internal sealed class MockExamConfiguration : IEntityTypeConfiguration<MockExam>
 {
     public void Configure(EntityTypeBuilder<MockExam> builder)
     {
+        builder.Ignore(exam => exam.DomainEvents);
         builder.ToTable("MockExams");
         builder.HasKey(exam => exam.Id);
+        builder.Property(exam => exam.Id).ValueGeneratedNever();
         builder.Property(exam => exam.UserId).HasMaxLength(100).IsRequired();
         builder.Property(exam => exam.ExamType).HasConversion<string>().HasMaxLength(20);
         builder.Property(exam => exam.Scope).HasConversion<string>().HasMaxLength(20);

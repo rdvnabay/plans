@@ -26,7 +26,11 @@ public static class DependencyInjection
         services.AddScoped<GetMockExamsQueryHandler>();
         services.AddScoped<GetExamSummaryQueryHandler>();
         services.AddScoped<GetExamAnalyticsQueryHandler>();
-        services.AddScoped<CreateMockExamCommandHandler>();
+        services.AddScoped(provider => new CreateMockExamCommandHandler(
+            provider.GetRequiredService<IExamRepository>(),
+            provider.GetRequiredService<IMockExamRepository>(),
+            provider.GetRequiredService<IUnitOfWork>(),
+            provider.GetRequiredService<TimeProvider>()));
 
         services.AddScoped(provider => new AddExamSubjectCommandHandler(
             provider.GetRequiredService<IExamCurriculumRepository>(),

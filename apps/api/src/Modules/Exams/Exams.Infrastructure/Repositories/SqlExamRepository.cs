@@ -71,7 +71,4 @@ public sealed class SqlExamRepository(PersonalHubDbContext context) : IExamRepos
         context.MockExams
             .Include(exam => exam.Results)
             .FirstOrDefaultAsync(exam => exam.UserId == userId && exam.Id == id, cancellationToken);
-
-    public void AddMockExam(MockExam exam) =>
-        context.MockExams.Add(exam);
 }

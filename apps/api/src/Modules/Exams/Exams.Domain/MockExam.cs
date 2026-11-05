@@ -2,13 +2,18 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public sealed class MockExam
+public sealed class MockExam : AggregateRoot<Guid>
 {
     private readonly List<MockExamResult> _results = [];
 
-    private MockExam() { }
+    private MockExam()
+    {
+    }
 
-    public Guid Id { get; private set; }
+    private MockExam(Guid id) : base(id)
+    {
+    }
+
     public string UserId { get; private set; } = string.Empty;
     public ExamType ExamType { get; private set; }
     public MockExamScope Scope { get; private set; }
@@ -53,9 +58,8 @@ public sealed class MockExam
         if (examResults.Any(result => result.MockExamId != id))
             throw new DomainRuleViolationException("Every result must belong to the mock exam.");
 
-        var exam = new MockExam
+        var exam = new MockExam(id)
         {
-            Id = id,
             UserId = userId,
             ExamType = examType,
             Scope = scope,

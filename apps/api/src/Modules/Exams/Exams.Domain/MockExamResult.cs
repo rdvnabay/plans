@@ -2,11 +2,16 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public sealed class MockExamResult
+public sealed class MockExamResult : Entity<Guid>
 {
-    private MockExamResult() { }
+    private MockExamResult()
+    {
+    }
 
-    public Guid Id { get; private set; }
+    private MockExamResult(Guid id) : base(id)
+    {
+    }
+
     public Guid MockExamId { get; private set; }
     public string SubjectId { get; private set; } = string.Empty;
     public string SubjectName { get; private set; } = string.Empty;
@@ -43,9 +48,8 @@ public sealed class MockExamResult
         if (correct < 0 || incorrect < 0 || empty < 0 || durationMinutes < 0)
             throw new DomainRuleViolationException("Mock exam answer counts and duration cannot be negative.");
 
-        return new MockExamResult
+        return new MockExamResult(id)
         {
-            Id = id,
             MockExamId = mockExamId,
             SubjectId = subjectId.Trim(),
             SubjectName = subjectName.Trim(),

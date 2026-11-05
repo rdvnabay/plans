@@ -12,6 +12,7 @@ public static class DependencyInjection
     public static IServiceCollection AddExamsModuleInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<IExamRepository, SqlExamRepository>();
+        services.AddScoped<IMockExamRepository, SqlMockExamRepository>();
         services.AddScoped<IExamCurriculumRepository, SqlExamCurriculumRepository>();
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
         services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
