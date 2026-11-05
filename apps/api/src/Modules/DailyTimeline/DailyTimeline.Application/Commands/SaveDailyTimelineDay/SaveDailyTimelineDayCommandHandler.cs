@@ -28,7 +28,7 @@ public sealed class SaveDailyTimelineDayCommandHandler(
         var wake = PlanContentMapper.ParseTime(request.WakeTime);
         var sleep = PlanContentMapper.ParseTime(request.SleepTime);
         var isNew = existing is null;
-        var day = existing ?? DailyTimelineDay.Create(userId, date, wake, sleep, activities, now);
+        var day = existing ?? DailyTimelineDay.Create(Guid.CreateVersion7(), userId, date, wake, sleep, activities, now);
 
         if (existing is not null) day.Replace(wake, sleep, activities, now);
         if (request.HandledRecurringPlanIds is { Count: > 0 } handled) day.MarkRecurringHandled(handled);

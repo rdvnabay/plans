@@ -62,12 +62,22 @@ public sealed class RecurringPlanTests
     public void DayRemembersHandledRulesFromStoredActivities()
     {
         var ruleId = Guid.NewGuid();
-        var day = DailyTimelineDay.CreateEmpty("user", new DateOnly(2026, 10, 19), Now);
+        var day = DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), "user", new DateOnly(2026, 10, 19), Now);
 
         var content = new PlanContent("Sabah koşusu", DailyTimelineActivityType.Sport, new TimeOnly(7, 0), new TimeOnly(7, 45));
         day.AddActivity(DailyTimelineActivity.Create(Guid.NewGuid(), content, recurringPlanId: ruleId), Now);
         day.RemoveActivity(day.Activities[0].Id, Now);
 
         Assert.True(day.IsRecurringHandled(ruleId));
+    }
+
+    [Fact]
+    public void DailyTimelineDayRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => DailyTimelineDay.CreateEmpty(
+            Guid.Empty,
+            "user",
+            new DateOnly(2026, 10, 19),
+            Now));
     }
 }

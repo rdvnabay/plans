@@ -31,6 +31,7 @@ public sealed class DailyTimelineDay
     public string? Note { get; private set; }
 
     public static DailyTimelineDay Create(
+        Guid id,
         string userId,
         DateOnly date,
         TimeOnly wakeTime,
@@ -38,12 +39,15 @@ public sealed class DailyTimelineDay
         IEnumerable<DailyTimelineActivity> activities,
         DateTime updatedAt)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("A daily timeline day must have an identity.", nameof(id));
+
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentNullException.ThrowIfNull(activities);
 
         var day = new DailyTimelineDay
         {
-            Id = Guid.NewGuid(),
+            Id = id,
             UserId = userId,
             Date = date
         };
@@ -51,8 +55,8 @@ public sealed class DailyTimelineDay
         return day;
     }
 
-    public static DailyTimelineDay CreateEmpty(string userId, DateOnly date, DateTime updatedAt) =>
-        Create(userId, date, DefaultWakeTime, DefaultSleepTime, [], updatedAt);
+    public static DailyTimelineDay CreateEmpty(Guid id, string userId, DateOnly date, DateTime updatedAt) =>
+        Create(id, userId, date, DefaultWakeTime, DefaultSleepTime, [], updatedAt);
 
     public void Replace(
         TimeOnly wakeTime,

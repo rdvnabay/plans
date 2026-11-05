@@ -83,7 +83,7 @@ public sealed class DailyTimelineActivityCommandHandler(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var existing = await repository.GetAsync(userId, date, cancellationToken);
-        return (existing ?? DailyTimelineDay.CreateEmpty(userId, date, now), existing is null, now);
+        return (existing ?? DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now), existing is null, now);
     }
 
     private async Task<DailyTimelineActivity?> FindPendingInstanceAsync(
