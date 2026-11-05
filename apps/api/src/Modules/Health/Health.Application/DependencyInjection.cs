@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Modules.Health.Application.Commands.DeleteDailySteps;
 using PersonalHub.Modules.Health.Application.Commands.DeleteWeight;
@@ -12,6 +13,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddHealthApplication(this IServiceCollection services)
     {
+        services.AddScoped<IValidator<RecordWeightCommand>, RecordWeightCommandValidator>();
+        services.AddScoped<IValidator<RecordDailyStepsCommand>, RecordDailyStepsCommandValidator>();
+
         services.AddScoped<GetHealthSummaryQueryHandler>();
         services.AddScoped<UpdateStepGoalCommandHandler>();
         services.AddScoped<RecordDailyStepsCommandHandler>();
