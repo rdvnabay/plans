@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Domain;
@@ -15,17 +16,20 @@ public sealed class CreateMockExamCommandHandler
     private readonly IMockExamRepository _writeRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<CreateMockExamInput> _validator;
 
     internal CreateMockExamCommandHandler(
         IExamRepository queryRepository,
         IMockExamRepository writeRepository,
         IUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IValidator<CreateMockExamInput> validator)
     {
         _queryRepository = queryRepository;
         _writeRepository = writeRepository;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
 
     public async Task<MockExamDto> HandleAsync(
@@ -33,6 +37,7 @@ public sealed class CreateMockExamCommandHandler
         CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
+        await _validator.ValidateAndThrowAsync(request, cancellationToken).ConfigureAwait(false);
         var examType = ExamMappings.ToDomain(request.ExamType);
         var scope = ExamMappings.ToDomain(request.Scope);
         var subjects = await _queryRepository.GetSubjectsByIdsAsync(
