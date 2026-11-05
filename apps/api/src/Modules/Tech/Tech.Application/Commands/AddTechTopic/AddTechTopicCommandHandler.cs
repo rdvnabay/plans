@@ -8,22 +8,19 @@ public sealed class AddTechTopicCommandHandler(ITechRepository techRepository, I
 {
     public async Task<TechTopic> HandleAsync(AddTechTopicCommand command, CancellationToken cancellationToken = default)
     {
-        var (phaseId, title, tag, order) = (command.PhaseId, command.Title, command.Tag, command.Order);
-        var phase = await techRepository.GetPhaseWithTopicsAsync(phaseId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Phase not found: {phaseId}");
+        var phase = await techRepository.GetPhaseWithTopicsAsync(command.PhaseId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Phase not found: {command.PhaseId}");
 
-        var topic = new TechTopic
-        {
-            Id = $"topic_{Guid.NewGuid().ToString("N")[..8]}",
-            PhaseId = phaseId,
-            Title = title,
-            Tag = tag,
-            Order = order,
-            Resources = new()
-        };
+        var topic = TechTopic.Create(
+            $"topic_{Guid.NewGuid():N}"[..14],
+            command.PhaseId,
+            command.Title,
+            command.Tag,
+            command.Order);
 
         phase.AddTopic(topic);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
         return topic;
     }
 }
