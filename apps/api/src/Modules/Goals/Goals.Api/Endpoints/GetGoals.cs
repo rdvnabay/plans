@@ -4,7 +4,7 @@ namespace PersonalHub.Modules.Goals.Api.Endpoints;
 
 internal sealed class GetGoalsEndpoint : IEndpoint
 {
-    public void MapEndpoint(IEndpointRouteBuilder app) => app.MapGet("/", HandleAsync);
+    public void MapEndpoint(IEndpointRouteBuilder app) => app.MapGet("", HandleAsync);
 
     private static async Task<IResult> HandleAsync(GetGoalsQueryHandler handler, ICurrentUser currentUser, CancellationToken cancellationToken)
     {
