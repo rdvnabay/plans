@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Health.Application.Commands.UpdateStepGoal;
 
 namespace PersonalHub.Modules.Health.Api.Endpoints;
@@ -10,7 +11,7 @@ internal sealed class UpdateStepGoalEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        int stepGoal,
+        [FromBody] int stepGoal,
         UpdateStepGoalCommandHandler handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
