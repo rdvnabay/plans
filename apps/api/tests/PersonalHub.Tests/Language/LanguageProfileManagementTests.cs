@@ -17,7 +17,7 @@ public sealed class LanguageProfileManagementTests
     [InlineData(" native ", "Native")]
     public void ChangeLevelNormalizesAndStampsUpdate(string level, string expected)
     {
-        var profile = LanguageProfile.Create("user-1", "de", "Almanca", "🇩🇪", "A1", CreatedAt);
+        var profile = LanguageProfile.Create(Guid.NewGuid(), "user-1", "de", "Almanca", "🇩🇪", "A1", CreatedAt);
         var updatedAt = CreatedAt.AddDays(10);
         profile.ChangeLevel(level, updatedAt);
         Assert.Equal(expected, profile.CurrentLevel);
@@ -27,7 +27,7 @@ public sealed class LanguageProfileManagementTests
     [Fact]
     public async Task UpdateChangesOnlyOwnersProfile()
     {
-        var repository = new FakeLanguageRepository(LanguageProfile.Create("user-1", "de", "Almanca", "🇩🇪", "A1", CreatedAt));
+        var repository = new FakeLanguageRepository(LanguageProfile.Create(Guid.NewGuid(), "user-1", "de", "Almanca", "🇩🇪", "A1", CreatedAt));
         var unitOfWork = new CountingUnitOfWork();
         var handler = new UpdateLanguageProfileCommandHandler(repository, unitOfWork, TimeProvider.System);
         var result = await handler.HandleAsync(new UpdateLanguageProfileCommand("user-1", "de", "B1"));
@@ -39,7 +39,7 @@ public sealed class LanguageProfileManagementTests
     [Fact]
     public async Task DeleteRemovesProfile()
     {
-        var repository = new FakeLanguageRepository(LanguageProfile.Create("user-1", "ja", "Japonca", "🇯🇵", "A1", CreatedAt));
+        var repository = new FakeLanguageRepository(LanguageProfile.Create(Guid.NewGuid(), "user-1", "ja", "Japonca", "🇯🇵", "A1", CreatedAt));
         var unitOfWork = new CountingUnitOfWork();
         await new DeleteLanguageProfileCommandHandler(repository, unitOfWork).HandleAsync(new DeleteLanguageProfileCommand("user-1", "ja"));
         Assert.Empty(repository.Profiles);
