@@ -5,18 +5,40 @@ using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Domain;
+using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 
-public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+public sealed class CreateMockExamCommandHandler
 {
-    public async Task<MockExamDto> HandleAsync(CreateMockExamCommand command, CancellationToken cancellationToken = default)
+    private readonly IExamRepository _queryRepository;
+    private readonly IMockExamRepository _writeRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+    internal CreateMockExamCommandHandler(
+        IExamRepository queryRepository,
+        IMockExamRepository writeRepository,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
+    {
+        _queryRepository = queryRepository;
+        _writeRepository = writeRepository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
+
+    public async Task<MockExamDto> HandleAsync(
+        CreateMockExamCommand command,
+        CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
         var examType = ExamMappings.ToDomain(request.ExamType);
         var scope = ExamMappings.ToDomain(request.Scope);
-        var subjects = await repository.GetSubjectsByIdsAsync(
-            request.Results.Select(result => result.SubjectId).Distinct(StringComparer.Ordinal).ToList(), userId, cancellationToken);
+        var subjects = await _queryRepository.GetSubjectsByIdsAsync(
+            request.Results.Select(result => result.SubjectId).Distinct(StringComparer.Ordinal).ToList(),
+            userId,
+            cancellationToken);
 
         var mockExamId = Guid.CreateVersion7();
         var results = new List<MockExamResult>();
@@ -30,12 +52,14 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUn
                 throw new DomainRuleViolationException("Deneme dersi seçilen sınav türüne ait değil.");
 
             var topicName = result.TopicName;
+
             if (!string.IsNullOrWhiteSpace(result.TopicId))
             {
-                // Only shared topics and the caller's own personal topics are selectable.
-                var topic = subject.Topics.FirstOrDefault(item => item.Id == result.TopicId
+                var topic = subject.Topics.FirstOrDefault(item =>
+                        item.Id == result.TopicId
                         && (item.OwnerUserId is null || item.OwnerUserId == userId))
                     ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
+
                 topicName = topic.Name;
             }
 
@@ -66,10 +90,10 @@ public sealed class CreateMockExamCommandHandler(IExamRepository repository, IUn
             request.StudyNotes,
             request.ReviewTopics,
             results,
-            timeProvider.GetUtcNow().UtcDateTime);
+            _timeProvider.GetUtcNow().UtcDateTime);
 
-        repository.AddMockExam(exam);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        _writeRepository.Add(exam);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return MockExamDtoFactory.From(exam);
     }
