@@ -18,8 +18,6 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
   const update = useUpdateBook();
   const [title, setTitle] = useState(book.title);
   const [author, setAuthor] = useState(book.author);
-  const [isbn, setIsbn] = useState(book.isbn ?? "");
-  const [category, setCategory] = useState(book.category ?? "");
   const [totalPages, setTotalPages] = useState(book.totalPages);
   const [message, setMessage] = useState<Status>(null);
 
@@ -43,8 +41,6 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
         payload: {
           title: title.trim(),
           author: author.trim(),
-          ...(isbn.trim() ? { isbn: isbn.trim() } : {}),
-          ...(category.trim() ? { category: category.trim() } : {}),
           totalPages,
           currentPage: book.currentPage,
           status: book.status,
@@ -62,8 +58,6 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
     <View style={styles.form}>
       <TextField label="Kitabın adı" value={title} onChangeText={setTitle} maxLength={250} autoFocus />
       <TextField label="Yazar" value={author} onChangeText={setAuthor} maxLength={150} />
-      <TextField label="ISBN (isteğe bağlı)" value={isbn} onChangeText={setIsbn} maxLength={20} />
-      <TextField label="Kategori (isteğe bağlı)" value={category} onChangeText={setCategory} maxLength={500} />
       <NumberStepper
         label="Sayfa sayısı"
         unit="sayfa"
