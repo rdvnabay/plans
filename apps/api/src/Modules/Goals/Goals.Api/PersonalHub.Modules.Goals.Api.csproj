@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
     <ProjectReference Include="../Goals.Application/PersonalHub.Modules.Goals.Application.csproj" />
-    <ProjectReference Include="../Goals.Contracts/PersonalHub.Modules.Goals.Contracts.csproj" />
-    <ProjectReference Include="../Goals.Domain/PersonalHub.Modules.Goals.Domain.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Validation/PersonalHub.BuildingBlocks.Validation.csproj" />
   </ItemGroup>
 </Project>

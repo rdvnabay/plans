@@ -13,7 +13,7 @@ using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 using PersonalHub.Modules.Exams.Api.Endpoints;
-using PersonalHub.Modules.Goals.Api.Endpoints;
+using PersonalHub.Modules.Goals.Api;
 using PersonalHub.Modules.Health.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints;
 using PersonalHub.Modules.Islam.Api.Endpoints.PrayerTracking;
