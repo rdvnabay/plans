@@ -43,7 +43,7 @@ public sealed class RecordSportSessionCommandHandler
     {
         var record = await _sportRepository.GetDistanceRecordAsync(session.UserId, session.Branch, cancellationToken);
         if (record == null)
-            _sportRepository.AddRecord(PersonalRecord.ForDistance(session.UserId, session.Branch, distanceKm, now));
+            _sportRepository.AddRecord(PersonalRecord.ForDistance(Guid.NewGuid(), session.UserId, session.Branch, distanceKm, now));
         else
             record.KeepBest(distanceKm, now);
     }
