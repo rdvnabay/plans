@@ -1,4 +1,3 @@
-using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Modules.Exams.Api.Endpoints.CreateMockExam;
@@ -12,4 +11,4 @@ public sealed record CreateMockExamRequest(
     string? Notes,
     string? StudyNotes,
     string? ReviewTopics,
-    List<MockExamResultInput> Results);
+    List<CreateMockExamResultRequest> Results);
