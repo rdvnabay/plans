@@ -16,18 +16,21 @@ public sealed class UpsertPrayerTrackingCommandHandler(
     {
         var request = command.Request;
         var day = await repository.GetByDateAsync(command.UserId, request.Date, cancellationToken);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
         if (day is null)
         {
-            day = PrayerTrackingDay.Create(command.UserId, request.Date);
+            day = PrayerTrackingDay.Create(Guid.CreateVersion7(), command.UserId, request.Date, now);
             repository.Add(day);
         }
+
         day.Update(
             request.FajrSunnahBefore, request.FajrFard,
             request.DhuhrSunnahBefore, request.DhuhrFard, request.DhuhrSunnahAfter,
             request.AsrSunnahBefore, request.AsrFard,
             request.MaghribFard, request.MaghribSunnahAfter,
             request.IshaSunnahBefore, request.IshaFard, request.IshaSunnahAfter, request.IshaWitr,
-            timeProvider.GetUtcNow().UtcDateTime);
+            now);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new PrayerTrackingDayDto(
