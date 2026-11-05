@@ -1,10 +1,11 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.DailyTimeline;
 
-public sealed class DailyTimelineActivity
+public sealed class DailyTimelineActivity : Entity<Guid>
 {
     private DailyTimelineActivity() { }
-
-    public Guid Id { get; private set; }
+    private DailyTimelineActivity(Guid id) : base(id) { }
     public Guid DayId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public DailyTimelineActivityType Type { get; private set; }
@@ -44,7 +45,7 @@ public sealed class DailyTimelineActivity
         if (!Enum.IsDefined(status)) throw new ArgumentOutOfRangeException(nameof(status));
         if (pagesRead is < 0) throw new ArgumentOutOfRangeException(nameof(pagesRead));
 
-        var activity = new DailyTimelineActivity { Id = id, Status = status, PagesRead = pagesRead, RecurringPlanId = recurringPlanId };
+        var activity = new DailyTimelineActivity(id) { Status = status, PagesRead = pagesRead, RecurringPlanId = recurringPlanId };
         activity.Apply(content.Normalize());
         return activity;
     }
