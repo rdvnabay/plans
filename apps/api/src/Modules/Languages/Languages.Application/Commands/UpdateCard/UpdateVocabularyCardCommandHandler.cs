@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
@@ -15,7 +16,8 @@ public sealed class UpdateVocabularyCardCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var card = await repository.GetOwnedCardAsync(command.UserId, command.CardId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Card not found: {command.CardId}");
+            ?? throw new UseCaseException(LanguagesErrors.VocabularyCardNotFound);
+
         card.UpdateContent(command.Word, command.Meaning, command.ExampleSentence, command.Phonetic);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

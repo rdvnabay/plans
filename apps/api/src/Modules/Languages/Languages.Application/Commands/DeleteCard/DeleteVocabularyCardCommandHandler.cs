@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
@@ -10,7 +11,8 @@ public sealed class DeleteVocabularyCardCommandHandler(ILanguageRepository repos
         CancellationToken cancellationToken = default)
     {
         var card = await repository.GetOwnedCardAsync(command.UserId, command.CardId, cancellationToken)
-            ?? throw new KeyNotFoundException($"Card not found: {command.CardId}");
+            ?? throw new UseCaseException(LanguagesErrors.VocabularyCardNotFound);
+
         repository.RemoveCard(card);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
