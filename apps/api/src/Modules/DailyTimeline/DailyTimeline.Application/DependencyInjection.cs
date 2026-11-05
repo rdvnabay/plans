@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
 using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
+using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Application.Internal;
 using PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
 using PersonalHub.Modules.DailyTimeline.Application.Validation;
@@ -27,13 +28,15 @@ public static class DependencyInjection
             provider.GetRequiredService<IDailyTimelineRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<IRecurringPlanSchedule>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<SaveDailyTimelineDayRequest>>()));
 
         services.AddScoped(provider => new DailyTimelineActivityCommandHandler(
             provider.GetRequiredService<IDailyTimelineRepository>(),
             provider.GetRequiredService<IUnitOfWork>(),
             provider.GetRequiredService<IRecurringPlanSchedule>(),
-            provider.GetRequiredService<TimeProvider>()));
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IValidator<SaveDailyTimelineActivityRequest>>()));
 
         services.AddScoped<IDailyTimelineRecurringPlanApi, DailyTimelineRecurringPlanApi>();
 
