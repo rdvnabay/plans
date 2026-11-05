@@ -8,12 +8,16 @@ internal sealed class TechTopicConfiguration : IEntityTypeConfiguration<TechTopi
 {
     public void Configure(EntityTypeBuilder<TechTopic> builder)
     {
-        builder.HasKey(e => e.Id);
-        builder.Property(e => e.Id).HasMaxLength(100);
-        builder.Property(e => e.Title).HasMaxLength(200).IsRequired();
-        builder.HasMany(e => e.Resources)
-               .WithOne()
-               .HasForeignKey(r => r.TopicId)
-               .OnDelete(DeleteBehavior.Cascade);
+        builder.HasKey(topic => topic.Id);
+        builder.Property(topic => topic.Id).HasMaxLength(100);
+        builder.Property(topic => topic.Title).HasMaxLength(200).IsRequired();
+
+        builder.HasMany(topic => topic.Resources)
+            .WithOne()
+            .HasForeignKey(resource => resource.TopicId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(topic => topic.Resources)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

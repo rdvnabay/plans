@@ -8,12 +8,16 @@ internal sealed class TechPhaseConfiguration : IEntityTypeConfiguration<TechPhas
 {
     public void Configure(EntityTypeBuilder<TechPhase> builder)
     {
-        builder.HasKey(e => e.Id);
-        builder.Property(e => e.Id).HasMaxLength(100);
-        builder.Property(e => e.Title).HasMaxLength(200).IsRequired();
-        builder.HasMany(e => e.Topics)
-               .WithOne()
-               .HasForeignKey(t => t.PhaseId)
-               .OnDelete(DeleteBehavior.Cascade);
+        builder.HasKey(phase => phase.Id);
+        builder.Property(phase => phase.Id).HasMaxLength(100);
+        builder.Property(phase => phase.Title).HasMaxLength(200).IsRequired();
+
+        builder.HasMany(phase => phase.Topics)
+            .WithOne()
+            .HasForeignKey(topic => topic.PhaseId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(phase => phase.Topics)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

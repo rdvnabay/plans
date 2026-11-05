@@ -9,26 +9,26 @@ public sealed class AddTechProjectCommandHandler(ITechRepository techRepository,
 {
     public async Task<TechPortfolioProjectDto> HandleAsync(AddTechProjectCommand command, CancellationToken cancellationToken = default)
     {
-        var proj = new TechPortfolioProject
-        {
-            UserId = command.UserId,
-            Title = command.Title,
-            Description = command.Description,
-            RepoUrl = command.RepoUrl,
-            LiveUrl = command.LiveUrl,
-            TechStack = command.TechStack
-        };
+        var project = TechPortfolioProject.Create(
+            Guid.NewGuid(),
+            command.UserId,
+            command.Title,
+            command.Description,
+            command.RepoUrl,
+            command.LiveUrl,
+            command.TechStack,
+            DateTime.UtcNow);
 
-        techRepository.AddProject(proj);
+        techRepository.AddProject(project);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new TechPortfolioProjectDto(
-            proj.Id,
-            proj.Title,
-            proj.Description,
-            proj.RepoUrl,
-            proj.LiveUrl,
-            proj.TechStack,
-            proj.CreatedAt);
+            project.Id,
+            project.Title,
+            project.Description,
+            project.RepoUrl,
+            project.LiveUrl,
+            project.TechStack,
+            project.CreatedAt);
     }
 }

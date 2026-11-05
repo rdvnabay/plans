@@ -1,11 +1,44 @@
 namespace PersonalHub.Domain.Tech;
 
-public class TechResource
+public sealed class TechResource
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string TopicId { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
-    public string Url { get; set; } = string.Empty;
-    public ResourceType Type { get; set; } = ResourceType.Article;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    private TechResource()
+    {
+    }
+
+    public Guid Id { get; private set; }
+    public string TopicId { get; private set; } = string.Empty;
+    public string Title { get; private set; } = string.Empty;
+    public string Url { get; private set; } = string.Empty;
+    public ResourceType Type { get; private set; } = ResourceType.Article;
+    public DateTime CreatedAt { get; private set; }
+
+    public static TechResource Create(
+        Guid id,
+        string topicId,
+        string title,
+        string url,
+        ResourceType type,
+        DateTime createdAt)
+    {
+        if (id == Guid.Empty)
+            throw new ArgumentException("Resource ID is required.", nameof(id));
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+
+        if (!Enum.IsDefined(type))
+            throw new ArgumentOutOfRangeException(nameof(type));
+
+        return new TechResource
+        {
+            Id = id,
+            TopicId = topicId.Trim(),
+            Title = title.Trim(),
+            Url = url.Trim(),
+            Type = type,
+            CreatedAt = createdAt
+        };
+    }
 }

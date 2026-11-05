@@ -38,22 +38,47 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
     [SqlServerFact]
     public async Task AddTopicAndResourcePersistAfterAllMigrations()
     {
-        context.TechPhases.Add(new TechPhase { Id = "phase_test", PhaseNumber = "01", Title = "Temeller", Subtitle = "Başlangıç", Order = 1 });
+        var phase = TechPhase.Create(
+            "phase_test",
+            "01",
+            "Temeller",
+            "Başlangıç",
+            1);
+        context.TechPhases.Add(phase);
         await context.SaveChangesAsync();
-        var repository = new SqlTechRepository(context);
 
-        var phase = await repository.GetPhaseWithTopicsAsync("phase_test");
-        Assert.NotNull(phase);
-        var topicToAdd = new TechTopic { Id = "topic_test", Title = "Git", Tag = "dev", Order = 1 };
-        phase.AddTopic(topicToAdd);
-        var resource = new TechResource { TopicId = "topic_test", Title = "Pro Git", Url = "https://git-scm.com/book" };
-        topicToAdd.AddResource(resource);
+        var repository = new SqlTechRepository(context);
+        var loadedPhase = await repository.GetPhaseWithTopicsAsync("phase_test");
+
+        Assert.NotNull(loadedPhase);
+
+        var topic = TechTopic.Create(
+            "topic_test",
+            "phase_test",
+            "Git",
+            "dev",
+            1);
+        loadedPhase.AddTopic(topic);
+
+        var resource = TechResource.Create(
+            Guid.NewGuid(),
+            "topic_test",
+            "Pro Git",
+            "https://git-scm.com/book",
+            ResourceType.Book,
+            DateTime.UtcNow);
+        topic.AddResource(resource);
         repository.AddResource(resource);
+
         await context.SaveChangesAsync();
 
         context.ChangeTracker.Clear();
-        var topic = await context.TechTopics.Include(item => item.Resources).SingleAsync(item => item.Id == "topic_test");
-        Assert.Equal("Pro Git", Assert.Single(topic.Resources).Title);
+
+        var persistedTopic = await context.TechTopics
+            .Include(item => item.Resources)
+            .SingleAsync(item => item.Id == "topic_test");
+
+        Assert.Equal("Pro Git", Assert.Single(persistedTopic.Resources).Title);
     }
 
     [SqlServerFact]
@@ -76,6 +101,7 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         var unmapped = requiredColumns
             .Where(column => !mappedColumns.Contains((column.Table, column.Column)))
             .Select(column => $"{column.Table}.{column.Column}");
+
         Assert.Empty(unmapped);
     }
 

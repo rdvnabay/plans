@@ -1,6 +1,5 @@
 using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
 
@@ -32,9 +31,12 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void TechPhaseRejectsDuplicateTopicId()
     {
-        var phase = new TechPhase { Id = "phase_1", Title = "Temeller", Order = 1 };
-        phase.AddTopic(new TechTopic { Id = "git", Title = "Git", Order = 1 });
+        var phase = TechPhase.Create("phase_1", "01", "Temeller", "Başlangıç", 1);
+        var firstTopic = TechTopic.Create("git", phase.Id, "Git", "dev", 1);
+        var duplicateTopic = TechTopic.Create("git", phase.Id, "Git tekrar", "dev", 2);
 
-        Assert.Throws<TechDomainRuleViolationException>(() => phase.AddTopic(new TechTopic { Id = "git", Title = "Git tekrar", Order = 2 }));
+        phase.AddTopic(firstTopic);
+
+        Assert.Throws<TechDomainRuleViolationException>(() => phase.AddTopic(duplicateTopic));
     }
 }

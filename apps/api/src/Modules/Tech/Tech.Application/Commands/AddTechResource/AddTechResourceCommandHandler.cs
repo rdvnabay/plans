@@ -11,16 +11,16 @@ public sealed class AddTechResourceCommandHandler(ITechRepository techRepository
         var topic = await techRepository.GetTopicWithResourcesAsync(command.TopicId, cancellationToken)
             ?? throw new KeyNotFoundException($"Topic not found: {command.TopicId}");
 
-        var res = new TechResource
-        {
-            TopicId = command.TopicId,
-            Title = command.Title,
-            Url = command.Url,
-            Type = command.Type
-        };
+        var resource = TechResource.Create(
+            Guid.NewGuid(),
+            command.TopicId,
+            command.Title,
+            command.Url,
+            command.Type,
+            DateTime.UtcNow);
 
-        topic.AddResource(res);
-        techRepository.AddResource(res);
+        topic.AddResource(resource);
+        techRepository.AddResource(resource);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
