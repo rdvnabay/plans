@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Books.Abstractions;
@@ -10,16 +11,19 @@ public sealed class UpdateBookCommandHandler
     private readonly IBookAggregateRepository _bookRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IValidator<UpdateBookCommand> _validator;
 
-    internal UpdateBookCommandHandler(IBookAggregateRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal UpdateBookCommandHandler(IBookAggregateRepository bookRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IValidator<UpdateBookCommand> validator)
     {
         _bookRepository = bookRepository;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _validator = validator;
     }
 
     public async Task<Guid> HandleAsync(UpdateBookCommand command, CancellationToken cancellationToken = default)
     {
+        await _validator.ValidateAndThrowAsync(command, cancellationToken);
         var book = await _bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new UseCaseException(BooksErrors.BookNotFound);
         book.UpdateDetails(command.Title, command.Author, command.TotalPages, command.CurrentPage,
