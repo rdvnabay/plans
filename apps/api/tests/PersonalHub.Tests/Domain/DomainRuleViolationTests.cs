@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Books;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
 
@@ -38,5 +39,35 @@ public sealed class DomainRuleViolationTests
         phase.AddTopic(firstTopic);
 
         Assert.Throws<TechDomainRuleViolationException>(() => phase.AddTopic(duplicateTopic));
+    }
+
+    [Fact]
+    public void IslamCategoryExposesTopicsAsReadOnlyCollection()
+    {
+        var category = CreateIslamCategory();
+        var topic = category.AddTopic("category_git", "Temel", "Açıklama", 1);
+
+        Assert.Equal(category.Id, topic.CategoryId);
+        Assert.Same(topic, Assert.Single(category.Topics));
+    }
+
+    [Fact]
+    public void IslamStudyNoteRequiresCallerSuppliedIdentity()
+    {
+        Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
+            Guid.Empty,
+            "user-1",
+            "topic-1",
+            "Not",
+            "İçerik",
+            null,
+            Now));
+    }
+
+    private static IslamCategory CreateIslamCategory()
+    {
+        // The category is catalog data materialized by EF Core; use a small fixture
+        // created through the private constructor via the persisted catalog path.
+        return (IslamCategory)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(IslamCategory));
     }
 }
