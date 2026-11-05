@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
@@ -8,12 +9,15 @@ namespace PersonalHub.Modules.Islam.Application.Commands.AddIslamNote;
 public sealed class AddIslamNoteCommandHandler(
     IIslamRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IValidator<AddIslamNoteCommand> validator)
 {
     public async Task<IslamNoteDto> HandleAsync(
         AddIslamNoteCommand command,
         CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
+
         var request = command.Request;
         var note = IslamStudyNote.Create(
             Guid.CreateVersion7(),

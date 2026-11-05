@@ -1,3 +1,4 @@
+using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
@@ -8,12 +9,15 @@ namespace PersonalHub.Modules.Islam.Application.Commands.UpsertPrayerTracking;
 public sealed class UpsertPrayerTrackingCommandHandler(
     IPrayerTrackingRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IValidator<UpsertPrayerTrackingCommand> validator)
 {
     public async Task<PrayerTrackingDayDto> HandleAsync(
         UpsertPrayerTrackingCommand command,
         CancellationToken cancellationToken = default)
     {
+        await validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
+
         var request = command.Request;
         var day = await repository.GetByDateAsync(command.UserId, request.Date, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;
