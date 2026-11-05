@@ -13,13 +13,12 @@ public sealed class ExamTopic : Entity<string>
     }
 
     public string Name { get; private set; } = string.Empty;
+    public int Order { get; private set; }
 
     [System.Text.Json.Serialization.JsonIgnore]
     public string? OwnerUserId { get; private set; }
 
     public bool IsPersonal => OwnerUserId is not null;
-
-    public int Order { get; private set; }
 
     public static ExamTopic Create(string id, string name, int order, string? ownerUserId = null)
     {
