@@ -20,10 +20,22 @@ public sealed class MockExam
     public DateTime CreatedAt { get; private set; }
     public List<MockExamResult> Results { get; private set; } = [];
 
-    public static MockExam Create(string userId, ExamType examType, MockExamScope scope, string title,
-        DateTime takenAt, int durationMinutes, string? notes, string? studyNotes, string? reviewTopics,
-        IEnumerable<MockExamResult> results, DateTime createdAt)
+    public static MockExam Create(
+        Guid id,
+        string userId,
+        ExamType examType,
+        MockExamScope scope,
+        string title,
+        DateTime takenAt,
+        int durationMinutes,
+        string? notes,
+        string? studyNotes,
+        string? reviewTopics,
+        IEnumerable<MockExamResult> results,
+        DateTime createdAt)
     {
+        if (id == Guid.Empty)
+            throw new DomainRuleViolationException("A mock exam must have an identity.");
         if (string.IsNullOrWhiteSpace(userId))
             throw new DomainRuleViolationException("A mock exam must belong to a user.");
         if (string.IsNullOrWhiteSpace(title))
@@ -31,9 +43,15 @@ public sealed class MockExam
         if (durationMinutes < 0)
             throw new DomainRuleViolationException("Mock exam duration cannot be negative.");
 
-        var exam = new MockExam
+        var examResults = results.ToList();
+        if (examResults.Count == 0)
+            throw new DomainRuleViolationException("A mock exam must have at least one result.");
+        if (examResults.Any(result => result.MockExamId != id))
+            throw new DomainRuleViolationException("Every result must belong to the mock exam.");
+
+        return new MockExam
         {
-            Id = Guid.NewGuid(),
+            Id = id,
             UserId = userId,
             ExamType = examType,
             Scope = scope,
@@ -44,12 +62,9 @@ public sealed class MockExam
             StudyNotes = Clean(studyNotes),
             ReviewTopics = Clean(reviewTopics),
             CreatedAt = createdAt,
+            Results = examResults,
+            TotalNet = ExamNetRule.Total(examResults.Select(result => result.NetScore))
         };
-        exam.Results = results.ToList();
-        if (exam.Results.Count == 0)
-            throw new DomainRuleViolationException("A mock exam must have at least one result.");
-        exam.TotalNet = ExamNetRule.Total(exam.Results.Select(result => result.NetScore));
-        return exam;
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
