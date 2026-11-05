@@ -4,6 +4,8 @@ namespace PersonalHub.Modules.Exams.Domain;
 
 public sealed class MockExam
 {
+    private readonly List<MockExamResult> _results = [];
+
     private MockExam() { }
 
     public Guid Id { get; private set; }
@@ -18,7 +20,7 @@ public sealed class MockExam
     public string? StudyNotes { get; private set; }
     public string? ReviewTopics { get; private set; }
     public DateTime CreatedAt { get; private set; }
-    public List<MockExamResult> Results { get; private set; } = [];
+    public IReadOnlyCollection<MockExamResult> Results => _results.AsReadOnly();
 
     public static MockExam Create(
         Guid id,
@@ -43,13 +45,15 @@ public sealed class MockExam
         if (durationMinutes < 0)
             throw new DomainRuleViolationException("Mock exam duration cannot be negative.");
 
+        ArgumentNullException.ThrowIfNull(results);
+
         var examResults = results.ToList();
         if (examResults.Count == 0)
             throw new DomainRuleViolationException("A mock exam must have at least one result.");
         if (examResults.Any(result => result.MockExamId != id))
             throw new DomainRuleViolationException("Every result must belong to the mock exam.");
 
-        return new MockExam
+        var exam = new MockExam
         {
             Id = id,
             UserId = userId,
@@ -62,9 +66,11 @@ public sealed class MockExam
             StudyNotes = Clean(studyNotes),
             ReviewTopics = Clean(reviewTopics),
             CreatedAt = createdAt,
-            Results = examResults,
             TotalNet = ExamNetRule.Total(examResults.Select(result => result.NetScore))
         };
+
+        exam._results.AddRange(examResults);
+        return exam;
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

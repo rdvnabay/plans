@@ -18,6 +18,12 @@ internal sealed class MockExamConfiguration : IEntityTypeConfiguration<MockExam>
         builder.Property(exam => exam.StudyNotes).HasMaxLength(2000);
         builder.Property(exam => exam.ReviewTopics).HasMaxLength(2000);
         builder.HasIndex(exam => new { exam.UserId, exam.ExamType, exam.TakenAt });
-        builder.HasMany(exam => exam.Results).WithOne().HasForeignKey(result => result.MockExamId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(exam => exam.Results)
+            .WithOne()
+            .HasForeignKey(result => result.MockExamId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(exam => exam.Results)
+            .HasField("_results")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
