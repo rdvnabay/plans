@@ -260,7 +260,7 @@ public sealed class DomainRuleViolationTests
     {
         var result = MockExamResult.Create(
             Guid.CreateVersion7(),
-            Guid.Empty,
+            Guid.CreateVersion7(),
             "subject-1",
             "Matematik",
             null,
@@ -276,7 +276,7 @@ public sealed class DomainRuleViolationTests
             Guid.Empty,
             "user-1",
             ExamType.Tyt,
-            MockExamScope.Full,
+            MockExamScope.FullExam,
             "TYT Denemesi",
             Now,
             120,
