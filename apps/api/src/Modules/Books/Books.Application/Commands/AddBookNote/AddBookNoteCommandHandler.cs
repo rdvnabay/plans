@@ -1,4 +1,4 @@
-using FluentValidation;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
@@ -7,40 +7,39 @@ using PersonalHub.Modules.Books.Application.Contracts;
 
 namespace PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 
-public sealed class AddBookNoteCommandHandler
+internal sealed class AddBookNoteCommandHandler(
+    IBookAggregateRepository bookRepository,
+    IBooksUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<AddBookNoteCommand, BookNoteDto>
 {
-    private readonly IBookAggregateRepository _bookRepository;
-    private readonly IBooksUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-    private readonly IValidator<AddBookNoteCommand> _validator;
-
-    internal AddBookNoteCommandHandler(
-        IBookAggregateRepository bookRepository,
-        IBooksUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        IValidator<AddBookNoteCommand> validator)
+    public async Task<BookNoteDto> HandleAsync(
+        AddBookNoteCommand command,
+        CancellationToken cancellationToken = default)
     {
-        _bookRepository = bookRepository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _validator = validator;
-    }
-
-    public async Task<BookNoteDto> HandleAsync(AddBookNoteCommand command, CancellationToken cancellationToken = default)
-    {
-        await _validator.ValidateAndThrowAsync(command, cancellationToken);
-        var book = await _bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
+        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new UseCaseException(BooksErrors.BookNotFound);
-        if (string.IsNullOrWhiteSpace(command.Content))
-            throw new UseCaseException(BooksErrors.NoteContentRequired);
-        if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
-            throw new UseCaseException(BooksErrors.NotePageOutOfRange.WithParams(
-                ("page", command.PageNumber.Value), ("totalPages", book.TotalPages)));
 
-        var note = BookNote.Create(Guid.CreateVersion7(), book.Id, command.Content, command.PageNumber,
-            _timeProvider.GetUtcNow().UtcDateTime);
-        _bookRepository.AddNote(book, note);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(command.Content))
+        {
+            throw new UseCaseException(BooksErrors.NoteContentRequired);
+        }
+
+        if (command.PageNumber.HasValue && command.PageNumber.Value > book.TotalPages)
+        {
+            throw new UseCaseException(BooksErrors.NotePageOutOfRange.WithParams(
+                ("page", command.PageNumber.Value),
+                ("totalPages", book.TotalPages)));
+        }
+
+        var note = BookNote.Create(
+            Guid.CreateVersion7(),
+            book.Id,
+            command.Content,
+            command.PageNumber,
+            timeProvider.GetUtcNow().UtcDateTime);
+
+        bookRepository.AddNote(book, note);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
     }
 }

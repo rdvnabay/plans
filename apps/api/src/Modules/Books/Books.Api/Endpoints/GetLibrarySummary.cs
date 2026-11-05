@@ -10,7 +10,7 @@ internal sealed class GetLibrarySummaryEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetLibrarySummaryQueryHandler handler,
+        IQueryHandler<GetLibrarySummaryQuery, LibrarySummaryDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

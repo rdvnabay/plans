@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
@@ -9,47 +10,46 @@ namespace PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 /// Kitabın bir günlük okuma kaydını siler. Kayıt kitabın güncel okuma turundaysa kalınan sayfa, kalan en son
 /// kayda (hiç kalmadıysa silinen kaydın başladığı sayfaya) geri çekilir.
 /// </summary>
-public sealed class DeleteReadingSessionCommandHandler
+internal sealed class DeleteReadingSessionCommandHandler(
+    IBookAggregateRepository bookRepository,
+    IBooksActivityRepository activityRepository,
+    IBooksUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<DeleteReadingSessionCommand>
 {
-    private readonly IBookAggregateRepository _bookRepository;
-    private readonly IBooksActivityRepository _activityRepository;
-    private readonly IBooksUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-
-    internal DeleteReadingSessionCommandHandler(
-        IBookAggregateRepository bookRepository,
-        IBooksActivityRepository activityRepository,
-        IBooksUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+    public async Task HandleAsync(
+        DeleteReadingSessionCommand command,
+        CancellationToken cancellationToken = default)
     {
-        _bookRepository = bookRepository;
-        _activityRepository = activityRepository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-    }
-    public async Task HandleAsync(DeleteReadingSessionCommand command, CancellationToken cancellationToken = default)
-    {
-        var book = await _bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
+        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
         if (book is null)
         {
             throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
-        var session = await _activityRepository.GetReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
+        var session = await activityRepository.GetReadingSessionAsync(
+            command.SessionId,
+            command.UserId,
+            book.Id,
+            cancellationToken);
+
         if (session is null)
         {
             throw new UseCaseException(BooksErrors.ReadingSessionNotFound);
         }
 
-        await _activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
+        await activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
         if ((session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
         {
-            var readings = await _activityRepository.GetReadingSessionsAsync(command.UserId, book.Id, book.ReadingCycleNumber, cancellationToken);
+            var readings = await activityRepository.GetReadingSessionsAsync(
+                command.UserId,
+                book.Id,
+                book.ReadingCycleNumber,
+                cancellationToken);
+
             var latest = readings.LastOrDefault(reading => reading.Id != session.Id);
-            book.RollBackProgress(latest?.EndPage ?? session.StartPage ?? 0, _timeProvider.GetUtcNow().UtcDateTime);
+            book.RollBackProgress(latest?.EndPage ?? session.StartPage ?? 0, timeProvider.GetUtcNow().UtcDateTime);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return;
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

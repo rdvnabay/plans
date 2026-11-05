@@ -9,7 +9,7 @@ internal sealed class GetBookByIdEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        GetBookByIdQueryHandler handler,
+        IQueryHandler<GetBookByIdQuery, BookDetailDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

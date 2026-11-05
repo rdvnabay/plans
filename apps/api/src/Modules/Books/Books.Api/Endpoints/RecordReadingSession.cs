@@ -21,8 +21,8 @@ internal sealed class RecordReadingSessionEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         Guid id,
         RecordReadingSessionRequest request,
-        RecordReadingSessionCommandHandler handler,
-        GetBookByIdQueryHandler getBookByIdHandler,
+        ICommandHandler<RecordReadingSessionCommand, Guid> handler,
+        IQueryHandler<GetBookByIdQuery, BookDetailDto> getBookByIdHandler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

@@ -1,6 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Modules.Books.Application.Abstractions;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 using PersonalHub.Modules.Books.Application.Commands.CreateBook;
 using PersonalHub.Modules.Books.Application.Commands.DeleteBook;
@@ -8,9 +8,9 @@ using PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 using PersonalHub.Modules.Books.Application.Commands.RecordReadingSession;
 using PersonalHub.Modules.Books.Application.Commands.StartNewReadingCycle;
 using PersonalHub.Modules.Books.Application.Commands.UpdateBook;
+using PersonalHub.Modules.Books.Application.Contracts;
 using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
-using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application;
 
@@ -22,45 +22,18 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UpdateBookCommand>, UpdateBookCommandValidator>();
         services.AddScoped<IValidator<RecordReadingSessionCommand>, RecordReadingSessionCommandValidator>();
         services.AddScoped<IValidator<AddBookNoteCommand>, AddBookNoteCommandValidator>();
-        services.AddScoped(provider => new GetLibrarySummaryQueryHandler(
-            provider.GetRequiredService<IBookRepository>(),
-            provider.GetRequiredService<IBooksActivityRepository>()));
-        services.AddScoped(provider => new GetBookByIdQueryHandler(
-            provider.GetRequiredService<IBookRepository>(),
-            provider.GetRequiredService<IBooksActivityRepository>()));
-        services.AddScoped(provider => new CreateBookCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<IValidator<CreateBookCommand>>()));
-        services.AddScoped(provider => new RecordReadingSessionCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksActivityRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<IValidator<RecordReadingSessionCommand>>()));
-        services.AddScoped(provider => new StartNewReadingCycleCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped(provider => new UpdateBookCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<IValidator<UpdateBookCommand>>()));
-        services.AddScoped(provider => new DeleteBookCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>()));
-        services.AddScoped(provider => new DeleteReadingSessionCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksActivityRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped(provider => new AddBookNoteCommandHandler(
-            provider.GetRequiredService<IBookAggregateRepository>(),
-            provider.GetRequiredService<IBooksUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<IValidator<AddBookNoteCommand>>()));
+
+        services.AddQueryHandler<GetLibrarySummaryQuery, LibrarySummaryDto, GetLibrarySummaryQueryHandler>();
+        services.AddQueryHandler<GetBookByIdQuery, BookDetailDto, GetBookByIdQueryHandler>();
+
+        services.AddCommandHandler<CreateBookCommand, Guid, CreateBookCommandHandler>();
+        services.AddCommandHandler<RecordReadingSessionCommand, Guid, RecordReadingSessionCommandHandler>();
+        services.AddCommandHandler<StartNewReadingCycleCommand, Guid, StartNewReadingCycleCommandHandler>();
+        services.AddCommandHandler<UpdateBookCommand, Guid, UpdateBookCommandHandler>();
+        services.AddCommandHandler<DeleteBookCommand, DeleteBookCommandHandler>();
+        services.AddCommandHandler<DeleteReadingSessionCommand, DeleteReadingSessionCommandHandler>();
+        services.AddCommandHandler<AddBookNoteCommand, BookNoteDto, AddBookNoteCommandHandler>();
+
         return services;
     }
 }

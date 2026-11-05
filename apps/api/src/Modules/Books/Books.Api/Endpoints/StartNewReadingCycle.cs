@@ -11,8 +11,8 @@ internal sealed class StartNewReadingCycleEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        StartNewReadingCycleCommandHandler handler,
-        GetBookByIdQueryHandler getBookByIdHandler,
+        ICommandHandler<StartNewReadingCycleCommand, Guid> handler,
+        IQueryHandler<GetBookByIdQuery, BookDetailDto> getBookByIdHandler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

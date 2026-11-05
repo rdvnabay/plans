@@ -11,7 +11,7 @@ internal sealed class DeleteBookEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        DeleteBookCommandHandler handler,
+        ICommandHandler<DeleteBookCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
