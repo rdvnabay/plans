@@ -1,6 +1,4 @@
-using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Books.Application;
 using PersonalHub.Modules.Books.Api.Endpoints;
 

@@ -1,5 +1,3 @@
-using FluentValidation;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Books.Api.Contracts;
 using PersonalHub.Modules.Books.Application.Commands.UpdateBook;
 using PersonalHub.Modules.Books.Application.Queries.GetBookById;

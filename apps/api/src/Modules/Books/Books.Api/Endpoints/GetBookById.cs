@@ -1,4 +1,3 @@
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;

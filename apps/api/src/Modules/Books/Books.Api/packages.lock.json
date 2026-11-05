@@ -38,6 +38,7 @@
       "personalhub.modules.books.application": {
         "type": "Project",
         "dependencies": {
+          "FluentValidation": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.Books.Domain": "[1.0.0, )"
         }

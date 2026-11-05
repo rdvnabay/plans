@@ -1,4 +1,3 @@
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 
 namespace PersonalHub.Modules.Books.Api.Endpoints;
