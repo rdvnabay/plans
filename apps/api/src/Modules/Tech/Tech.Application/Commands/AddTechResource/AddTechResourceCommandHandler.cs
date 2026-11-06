@@ -5,13 +5,13 @@ using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 
-public sealed class AddTechResourceCommandHandler
+public sealed class AddTechResourceCommandHandler : ICommandHandler<AddTechResourceCommand>
 {
     private readonly ITechCurriculumRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal AddTechResourceCommandHandler(
+    public AddTechResourceCommandHandler(
         ITechCurriculumRepository repository,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider)

@@ -1,34 +1,34 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Tech.Api.Endpoints.AddTechProject;
+namespace PersonalHub.Modules.Tech.Application.Commands.AddTechProject;
 
-public sealed class AddTechProjectRequestValidator : AbstractValidator<AddTechProjectRequest>
+public sealed class AddTechProjectCommandValidator : AbstractValidator<AddTechProjectCommand>
 {
-    public AddTechProjectRequestValidator()
+    public AddTechProjectCommandValidator()
     {
-        RuleFor(request => request.Title)
+        RuleFor(command => command.Title)
             .NotEmpty()
             .MaximumLength(200);
 
-        RuleFor(request => request.Description)
+        RuleFor(command => command.Description)
             .MaximumLength(4000);
 
-        RuleFor(request => request.RepoUrl)
+        RuleFor(command => command.RepoUrl)
             .NotEmpty()
             .Must(BeAbsoluteHttpUrl)
             .WithMessage("HTTP veya HTTPS ile başlayan geçerli bir depo bağlantısı girilmelidir.");
 
-        RuleFor(request => request.LiveUrl)
+        RuleFor(command => command.LiveUrl)
             .Must(BeAbsoluteHttpUrl)
-            .When(request => !string.IsNullOrWhiteSpace(request.LiveUrl))
+            .When(command => !string.IsNullOrWhiteSpace(command.LiveUrl))
             .WithMessage("HTTP veya HTTPS ile başlayan geçerli bir canlı bağlantısı girilmelidir.");
 
-        RuleFor(request => request.TechStack)
+        RuleFor(command => command.TechStack)
             .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(stack => stack.Count <= 20);
 
-        RuleForEach(request => request.TechStack)
+        RuleForEach(command => command.TechStack)
             .NotEmpty()
             .MaximumLength(50);
     }

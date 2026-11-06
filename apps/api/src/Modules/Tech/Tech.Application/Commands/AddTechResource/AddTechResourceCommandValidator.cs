@@ -1,25 +1,25 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Tech.Api.Endpoints.AddTechResource;
+namespace PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 
-public sealed class AddTechResourceRequestValidator : AbstractValidator<AddTechResourceRequest>
+public sealed class AddTechResourceCommandValidator : AbstractValidator<AddTechResourceCommand>
 {
-    public AddTechResourceRequestValidator()
+    public AddTechResourceCommandValidator()
     {
-        RuleFor(request => request.TopicId)
+        RuleFor(command => command.TopicId)
             .NotEmpty()
             .MaximumLength(100);
 
-        RuleFor(request => request.Title)
+        RuleFor(command => command.Title)
             .NotEmpty()
             .MaximumLength(200);
 
-        RuleFor(request => request.Url)
+        RuleFor(command => command.Url)
             .NotEmpty()
             .Must(BeAbsoluteHttpUrl)
             .WithMessage("HTTP veya HTTPS ile başlayan geçerli bir bağlantı girilmelidir.");
 
-        RuleFor(request => request.Type)
+        RuleFor(command => command.Type)
             .IsInEnum();
     }
 

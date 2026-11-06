@@ -4,7 +4,7 @@ using PersonalHub.Modules.Tech.Application.Contracts;
 
 namespace PersonalHub.Modules.Tech.Application.Queries.GetTechRoadmapSummary;
 
-public sealed class GetTechRoadmapSummaryQueryHandler(
+public sealed class GetTechRoadmapSummaryQueryHandler : IQueryHandler<GetTechRoadmapSummaryQuery, TechRoadmapSummaryDto>(
     ITechRepository techRepository,
     ITechActivityRepository activityRepository)
 {

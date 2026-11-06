@@ -4,12 +4,12 @@ using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.DeleteTechTopic;
 
-public sealed class DeleteTechTopicCommandHandler
+public sealed class DeleteTechTopicCommandHandler : ICommandHandler<DeleteTechTopicCommand>
 {
     private readonly ITechCurriculumRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
 
-    internal DeleteTechTopicCommandHandler(
+    public DeleteTechTopicCommandHandler(
         ITechCurriculumRepository repository,
         IUnitOfWork unitOfWork)
     {

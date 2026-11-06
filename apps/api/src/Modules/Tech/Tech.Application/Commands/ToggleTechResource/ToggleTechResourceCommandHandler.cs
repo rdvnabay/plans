@@ -5,7 +5,7 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.ToggleTechResource;
 
-public sealed class ToggleTechResourceCommandHandler(
+public sealed class ToggleTechResourceCommandHandler : ICommandHandler<ToggleTechResourceCommand>(
     ITechRepository techRepository,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider)

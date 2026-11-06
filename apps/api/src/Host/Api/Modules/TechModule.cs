@@ -5,7 +5,6 @@ using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Tech.Api;
 using PersonalHub.Modules.Tech.Application;
-using PersonalHub.Modules.Tech.Api.Endpoints;
 using PersonalHub.Modules.Tech.Infrastructure;
 
 namespace PersonalHub.Api.Modules;

@@ -1,3 +1,5 @@
+using PersonalHub.BuildingBlocks.Application;
+
 namespace PersonalHub.Modules.Tech.Application.Commands.RecordTechSession;
 
 public sealed record RecordTechSessionCommand(
@@ -5,4 +7,4 @@ public sealed record RecordTechSessionCommand(
     string TopicId,
     string TopicTitle,
     int DurationMinutes,
-    string? Notes);
+    string? Notes) : ICommand<Guid>;

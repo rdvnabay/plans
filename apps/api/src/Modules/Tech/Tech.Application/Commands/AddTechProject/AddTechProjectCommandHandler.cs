@@ -5,7 +5,7 @@ using PersonalHub.Modules.Tech.Application.Contracts;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechProject;
 
-public sealed class AddTechProjectCommandHandler(
+public sealed class AddTechProjectCommandHandler : ICommandHandler<AddTechProjectCommand, TechPortfolioProjectDto>(
     ITechRepository techRepository,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider)

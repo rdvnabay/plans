@@ -3,7 +3,7 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.RecordTechSession;
 
-public sealed class RecordTechSessionCommandHandler(
+public sealed class RecordTechSessionCommandHandler : ICommandHandler<RecordTechSessionCommand, Guid>(
     ITechActivityRepository activityRepository,
     IUnitOfWork unitOfWork)
 {

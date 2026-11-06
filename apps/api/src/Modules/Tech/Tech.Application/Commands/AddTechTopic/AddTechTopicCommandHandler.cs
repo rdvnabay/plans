@@ -5,12 +5,12 @@ using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechTopic;
 
-public sealed class AddTechTopicCommandHandler
+public sealed class AddTechTopicCommandHandler : ICommandHandler<AddTechTopicCommand, TechTopic>
 {
     private readonly ITechCurriculumRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
 
-    internal AddTechTopicCommandHandler(
+    public AddTechTopicCommandHandler(
         ITechCurriculumRepository repository,
         IUnitOfWork unitOfWork)
     {
