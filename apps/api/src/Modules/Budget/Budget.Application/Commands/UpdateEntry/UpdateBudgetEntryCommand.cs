@@ -1,3 +1,6 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Budget.Application.Contracts;
+
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
 public sealed record UpdateBudgetEntryCommand(
@@ -9,4 +12,4 @@ public sealed record UpdateBudgetEntryCommand(
     string Category,
     string? Description,
     DateOnly EntryDate,
-    string? MemberName);
+    string? MemberName) : ICommand<BudgetEntryDto>;

@@ -23,7 +23,7 @@ internal sealed class UpdateBudgetEntryEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         Guid id,
         UpdateBudgetEntryRequest request,
-        UpdateBudgetEntryCommandHandler handler,
+        ICommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

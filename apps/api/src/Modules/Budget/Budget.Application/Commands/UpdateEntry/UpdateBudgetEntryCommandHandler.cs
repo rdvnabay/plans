@@ -1,4 +1,4 @@
-using FluentValidation;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Application.Contracts;
@@ -7,35 +7,19 @@ using PersonalHub.Modules.Budget.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
-public sealed class UpdateBudgetEntryCommandHandler
+internal sealed class UpdateBudgetEntryCommandHandler(
+    IBudgetRepository repository,
+    IBudgetUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto>
 {
-    private readonly IBudgetRepository _repository;
-    private readonly IBudgetUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-    private readonly IValidator<UpdateBudgetEntryCommand> _validator;
-
-    internal UpdateBudgetEntryCommandHandler(
-        IBudgetRepository repository,
-        IBudgetUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        IValidator<UpdateBudgetEntryCommand> validator)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _validator = validator;
-    }
-
     public async Task<BudgetEntryDto> HandleAsync(
         UpdateBudgetEntryCommand command,
         CancellationToken cancellationToken = default)
     {
-        await _validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
-
-        var entry = await _repository.GetOwnedAsync(
+        var entry = await repository.GetOwnedAsync(
             command.EntryId,
             command.UserId,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         if (entry is null)
         {
@@ -53,9 +37,9 @@ public sealed class UpdateBudgetEntryCommandHandler
             command.Description,
             command.EntryDate,
             command.MemberName,
-            _timeProvider.GetUtcNow().UtcDateTime);
+            timeProvider.GetUtcNow().UtcDateTime);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return BudgetEntryMapper.ToDto(entry);
     }

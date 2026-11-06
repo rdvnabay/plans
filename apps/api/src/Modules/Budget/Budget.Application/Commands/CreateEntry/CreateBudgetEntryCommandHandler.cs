@@ -1,4 +1,4 @@
-using FluentValidation;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Application.Contracts;
 using PersonalHub.Modules.Budget.Application.Mapping;
@@ -7,31 +7,15 @@ using PersonalHub.Modules.Budget.Domain.Budget;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.CreateEntry;
 
-public sealed class CreateBudgetEntryCommandHandler
+internal sealed class CreateBudgetEntryCommandHandler(
+    IBudgetRepository repository,
+    IBudgetUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<CreateBudgetEntryCommand, BudgetEntryDto>
 {
-    private readonly IBudgetRepository _repository;
-    private readonly IBudgetUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-    private readonly IValidator<CreateBudgetEntryCommand> _validator;
-
-    internal CreateBudgetEntryCommandHandler(
-        IBudgetRepository repository,
-        IBudgetUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        IValidator<CreateBudgetEntryCommand> validator)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _validator = validator;
-    }
-
     public async Task<BudgetEntryDto> HandleAsync(
         CreateBudgetEntryCommand command,
         CancellationToken cancellationToken = default)
     {
-        await _validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
-
         var scope = BudgetEnumMapping.ToDomainScope(command.Scope);
         var type = BudgetEnumMapping.ToDomainEntryType(command.Type);
 
@@ -45,10 +29,10 @@ public sealed class CreateBudgetEntryCommandHandler
             command.Description,
             command.EntryDate,
             command.MemberName,
-            _timeProvider.GetUtcNow().UtcDateTime);
+            timeProvider.GetUtcNow().UtcDateTime);
 
-        _repository.Add(entry);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        repository.Add(entry);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return BudgetEntryMapper.ToDto(entry);
     }

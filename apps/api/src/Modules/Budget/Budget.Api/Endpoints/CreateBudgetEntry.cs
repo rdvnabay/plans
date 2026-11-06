@@ -22,7 +22,7 @@ internal sealed class CreateBudgetEntryEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         CreateBudgetEntryRequest request,
-        CreateBudgetEntryCommandHandler handler,
+        ICommandHandler<CreateBudgetEntryCommand, BudgetEntryDto> handler,
         ICurrentUser currentUser,
         LinkGenerator links,
         HttpContext httpContext,

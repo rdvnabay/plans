@@ -1,3 +1,6 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Budget.Application.Contracts;
+
 namespace PersonalHub.Modules.Budget.Application.Commands.CreateEntry;
 
 public sealed record CreateBudgetEntryCommand(
@@ -8,4 +11,4 @@ public sealed record CreateBudgetEntryCommand(
     string Category,
     string? Description,
     DateOnly EntryDate,
-    string? MemberName);
+    string? MemberName) : ICommand<BudgetEntryDto>;
