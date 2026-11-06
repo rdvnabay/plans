@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
 using PersonalHub.Modules.Goals.Application.Mapping;
@@ -9,7 +10,7 @@ namespace PersonalHub.Modules.Goals.Application.Commands.UpdateGoal;
 
 internal sealed class UpdateGoalCommandHandler(
     IGoalAggregateRepository goalRepository,
-    IUnitOfWork unitOfWork,
+    IGoalsUnitOfWork unitOfWork,
     GoalProgressSourceReader progressSources,
     TimeProvider timeProvider) : ICommandHandler<UpdateGoalCommand, GoalDto>
 {
