@@ -1058,7 +1058,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasIndex("UserId", "StartDate", "EndDate");
 
-                    b.ToTable("RecurringPlans", (string)null);
+                    b.ToTable("RecurringPlans", "recurringplans");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Sports.PersonalRecord", b =>
