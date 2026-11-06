@@ -4,6 +4,7 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 using PersonalHub.Modules.Languages.Infrastructure.Repositories;
+using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Commands.DeleteStudySession;
 using PersonalHub.Tests.TestDoubles;
 
@@ -74,8 +75,10 @@ public sealed class LanguagePracticeTests
         Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));
     }
 
-    private sealed class NoOpUnitOfWork : IUnitOfWork, ILanguagesUnitOfWork
+    private sealed class NoOpUnitOfWork : IUnitOfWork, ILanguagesUnitOfWork, IStudySessionsUnitOfWork
     {
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        Task<int> IStudySessionsUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => Task.FromResult(0);
     }
 }
