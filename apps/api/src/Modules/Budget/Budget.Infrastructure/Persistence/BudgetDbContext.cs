@@ -8,6 +8,12 @@ internal sealed class BudgetDbContext(DbContextOptions<BudgetDbContext> options)
 {
     internal DbSet<BudgetEntry> BudgetEntries => Set<BudgetEntry>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<BudgetEntryId>().HaveConversion<BudgetEntryIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

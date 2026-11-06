@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Budget.Application.Mapping;
 internal static class BudgetEntryMapper
 {
     internal static BudgetEntryDto ToDto(BudgetEntry entry) => new(
-        entry.Id,
+        entry.Id.Value,
         entry.Scope,
         entry.Type,
         entry.Amount,
