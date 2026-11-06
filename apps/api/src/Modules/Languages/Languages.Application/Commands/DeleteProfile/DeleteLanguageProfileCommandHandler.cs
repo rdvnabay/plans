@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Languages.Application.Abstractions;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
 
@@ -10,7 +11,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
 /// </summary>
 internal sealed class DeleteLanguageProfileCommandHandler(
     ILanguageProfileRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeleteLanguageProfileCommand>
+    ILanguagesUnitOfWork unitOfWork) : ICommandHandler<DeleteLanguageProfileCommand>
 {
     public async Task HandleAsync(
         DeleteLanguageProfileCommand command,

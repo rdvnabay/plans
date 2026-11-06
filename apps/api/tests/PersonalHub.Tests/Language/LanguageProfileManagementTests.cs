@@ -1,4 +1,3 @@
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
 using PersonalHub.Modules.Languages.Application.Abstractions;
@@ -71,7 +70,7 @@ public sealed class LanguageProfileManagementTests
         public void RemoveCard(VocabularyCard card) => throw new NotSupportedException();
     }
 
-    private sealed class CountingUnitOfWork : IUnitOfWork
+    private sealed class CountingUnitOfWork : ILanguagesUnitOfWork
     {
         public int SaveCount { get; private set; }
         public Task SaveChangesAsync(CancellationToken cancellationToken = default)

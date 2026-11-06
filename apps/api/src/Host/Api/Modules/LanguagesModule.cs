@@ -20,7 +20,7 @@ internal sealed class LanguagesModule : IModule
     {
         services.AddLanguagesModuleApi();
         services.AddLanguagesModuleApplication();
-        services.AddLanguagesModuleInfrastructure();
+        services.AddLanguagesModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

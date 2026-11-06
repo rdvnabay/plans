@@ -41,8 +41,9 @@ public sealed class ProfileAndLibraryQueryTests
         }
 
         await using var context = database.CreateContext();
+        await using var languagesContext = database.CreateLanguagesContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(context), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
+            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
 
         var profiles = await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
 
@@ -82,8 +83,9 @@ public sealed class ProfileAndLibraryQueryTests
         }
 
         await using var context = database.CreateContext();
+        await using var languagesContext = database.CreateLanguagesContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(context), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
+            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
         return database.QueryCount;

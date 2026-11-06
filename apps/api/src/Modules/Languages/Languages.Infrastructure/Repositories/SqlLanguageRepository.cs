@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Language;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
+using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
-internal sealed class SqlLanguageRepository(PersonalHubDbContext context) : ILanguageRepository
+internal sealed class SqlLanguageRepository(LanguagesDbContext context) : ILanguageRepository
 {
     public async Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(
         string userId,
