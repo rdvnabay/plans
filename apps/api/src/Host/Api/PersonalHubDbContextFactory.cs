@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
-using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 using PersonalHub.Modules.Goals.Infrastructure.Persistence;
 using PersonalHub.Modules.Health.Infrastructure.Persistence;
@@ -45,7 +44,6 @@ public sealed class PersonalHubDbContextFactory : IDesignTimeDbContextFactory<Pe
             new ExamsModelConfiguration(),
             new HealthModelConfiguration(),
             new GoalModelConfiguration(),
-            new DailyTimelineModelConfiguration(),
             new StudySessionModelConfiguration(),
             new RecurringPlanModelConfiguration(),
         ]);
