@@ -5,7 +5,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../../src/BuildingBlocks/Web/PersonalHub.BuildingBlocks.Web.csproj" />
     <ProjectReference Include="../../../../src/BuildingBlocks/Validation/PersonalHub.BuildingBlocks.Validation.csproj" />

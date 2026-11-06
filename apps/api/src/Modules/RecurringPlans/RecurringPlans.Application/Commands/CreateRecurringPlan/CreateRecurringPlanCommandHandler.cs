@@ -10,7 +10,7 @@ using PersonalHub.Modules.RecurringPlans.Domain;
 namespace PersonalHub.Modules.RecurringPlans.Application.Commands.CreateRecurringPlan;
 
 /// <summary>Creates a rule, optionally turning an existing single plan on the start day into it.</summary>
-public sealed class CreateRecurringPlanCommandHandler
+public sealed class CreateRecurringPlanCommandHandler : ICommandHandler<CreateRecurringPlanCommand, RecurringPlanChangeDto>
 {
     private readonly IRecurringPlanRepository _recurringPlans;
     private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
@@ -35,13 +35,17 @@ public sealed class CreateRecurringPlanCommandHandler
         _results = results;
     }
 
-    public async Task<RecurringPlanChangeDto> HandleAsync(CreateRecurringPlanCommand command, CancellationToken cancellationToken = default)
+    public async Task<RecurringPlanChangeDto> HandleAsync(
+        CreateRecurringPlanCommand command,
+        CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
 
         // A retry of an applied request (e.g. the response was lost) returns the existing rule instead of a second one.
         if (await _clientIds.FindAppliedAsync(userId, request.Id, cancellationToken) is { } existing)
+        {
             return await _results.BuildAsync(userId, existing, existing.StartDate, cancellationToken);
+        }
 
         var now = _calendar.UtcNow();
         var startDate = request.StartDate ?? await _calendar.TodayAsync(userId, cancellationToken);
