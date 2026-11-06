@@ -1,30 +1,46 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Health;
 
-public sealed class WeightMeasurement
+internal sealed class WeightMeasurement : AggregateRoot<WeightMeasurementId>
 {
-    private WeightMeasurement() { }
+    private WeightMeasurement()
+    {
+    }
 
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
+
     public DateTime MeasuredAt { get; private set; }
+
     public decimal WeightKg { get; private set; }
+
     public string? Note { get; private set; }
 
     public static WeightMeasurement Record(
-        Guid id,
+        WeightMeasurementId id,
         string userId,
         DateTime measuredAt,
         decimal weightKg,
         string? note)
     {
-        if (id == Guid.Empty)
-            throw new ArgumentException("A weight measurement must have an identity.", nameof(id));
+        if (id.Value == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "A weight measurement must have an identity.",
+                nameof(id));
+        }
 
         if (string.IsNullOrWhiteSpace(userId))
-            throw new ArgumentException("Kullanıcı zorunludur.", nameof(userId));
+        {
+            throw new ArgumentException(
+                "Kullanıcı zorunludur.",
+                nameof(userId));
+        }
 
         if (weightKg is < 20 or > 500)
+        {
             throw new ArgumentOutOfRangeException(nameof(weightKg));
+        }
 
         return new WeightMeasurement
         {

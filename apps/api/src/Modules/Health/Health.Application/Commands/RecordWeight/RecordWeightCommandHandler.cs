@@ -14,7 +14,7 @@ internal sealed class RecordWeightCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var weight = WeightMeasurement.Record(
-            Guid.CreateVersion7(),
+            WeightMeasurementId.New(),
             command.UserId,
             command.MeasuredAt,
             command.WeightKg,
@@ -23,6 +23,10 @@ internal sealed class RecordWeightCommandHandler(
         repository.Add(weight);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new RecordedWeightDto(weight.Id, weight.MeasuredAt, weight.WeightKg, weight.Note);
+        return new RecordedWeightDto(
+            weight.Id.Value,
+            weight.MeasuredAt,
+            weight.WeightKg,
+            weight.Note);
     }
 }

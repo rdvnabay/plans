@@ -1,24 +1,43 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Health;
 
-public sealed class DailyStepCount
+internal sealed class DailyStepCount : AggregateRoot<DailyStepCountId>
 {
-    private DailyStepCount() { }
+    private DailyStepCount()
+    {
+    }
 
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
+
     public DateOnly Date { get; private set; }
+
     public int Steps { get; private set; }
 
-    public static DailyStepCount Record(Guid id, string userId, DateOnly date, int steps)
+    public static DailyStepCount Record(
+        DailyStepCountId id,
+        string userId,
+        DateOnly date,
+        int steps)
     {
-        if (id == Guid.Empty)
-            throw new ArgumentException("A daily step record must have an identity.", nameof(id));
+        if (id.Value == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "A daily step record must have an identity.",
+                nameof(id));
+        }
 
         if (string.IsNullOrWhiteSpace(userId))
-            throw new ArgumentException("Kullanıcı zorunludur.", nameof(userId));
+        {
+            throw new ArgumentException(
+                "Kullanıcı zorunludur.",
+                nameof(userId));
+        }
 
-        if (steps < 0 || steps > 200_000)
+        if (steps is < 0 or > 200_000)
+        {
             throw new ArgumentOutOfRangeException(nameof(steps));
+        }
 
         return new DailyStepCount
         {
@@ -31,8 +50,10 @@ public sealed class DailyStepCount
 
     public void Update(int steps)
     {
-        if (steps < 0 || steps > 200_000)
+        if (steps is < 0 or > 200_000)
+        {
             throw new ArgumentOutOfRangeException(nameof(steps));
+        }
 
         Steps = steps;
     }

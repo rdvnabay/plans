@@ -237,7 +237,7 @@ public sealed class DomainRuleViolationTests
     public void DailyStepCountRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => DailyStepCount.Record(
-            Guid.Empty,
+            new DailyStepCountId(Guid.Empty),
             "user-1",
             new DateOnly(2026, 11, 5),
             5000));
@@ -247,7 +247,7 @@ public sealed class DomainRuleViolationTests
     public void HealthSettingsRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => HealthSettings.Create(
-            Guid.Empty,
+            new HealthSettingsId(Guid.Empty),
             "user-1",
             HealthSettings.DefaultStepGoal));
     }
@@ -256,7 +256,7 @@ public sealed class DomainRuleViolationTests
     public void WeightMeasurementRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => WeightMeasurement.Record(
-            Guid.Empty,
+            new WeightMeasurementId(Guid.Empty),
             "user-1",
             Now,
             75,

@@ -8,14 +8,18 @@ internal sealed class UpdateStepGoalCommandHandler(
     IHealthRepository repository,
     IHealthUnitOfWork unitOfWork) : ICommandHandler<UpdateStepGoalCommand, int>
 {
-    public async Task<int> HandleAsync(UpdateStepGoalCommand command, CancellationToken cancellationToken = default)
+    public async Task<int> HandleAsync(
+        UpdateStepGoalCommand command,
+        CancellationToken cancellationToken = default)
     {
-        var settings = await repository.GetSettingsAsync(command.UserId, cancellationToken);
+        var settings = await repository.GetSettingsAsync(
+            command.UserId,
+            cancellationToken);
 
         if (settings is null)
         {
             var newSettings = HealthSettings.Create(
-                Guid.CreateVersion7(),
+                HealthSettingsId.New(),
                 command.UserId,
                 command.StepGoal);
 
