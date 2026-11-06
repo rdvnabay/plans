@@ -1,9 +1,11 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Queries.GetTopicNotes;
 
-public sealed class GetTopicNotesQueryHandler(IIslamRepository repository)
+internal sealed class GetTopicNotesQueryHandler(
+    IIslamRepository repository) : IQueryHandler<GetTopicNotesQuery, IReadOnlyList<IslamNoteDto>>
 {
     public async Task<IReadOnlyList<IslamNoteDto>> HandleAsync(
         GetTopicNotesQuery query,

@@ -1,16 +1,17 @@
-using FluentValidation;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Queries.GetQuranReading;
 
-public sealed class GetQuranReadingQueryHandler(IQuranReadingProgressRepository repository, IValidator<GetQuranReadingQuery> validator)
+internal sealed class GetQuranReadingQueryHandler(
+    IQuranReadingProgressRepository repository) : IQueryHandler<GetQuranReadingQuery, IReadOnlyList<QuranReadingProgressDayDto>>
 {
-    public async Task<IReadOnlyList<QuranReadingProgressDayDto>> HandleAsync(GetQuranReadingQuery query, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<QuranReadingProgressDayDto>> HandleAsync(
+        GetQuranReadingQuery query,
+        CancellationToken cancellationToken = default)
     {
-        await validator.ValidateAndThrowAsync(query, cancellationToken).ConfigureAwait(false);
-
         var records = await repository.GetAllAsync(query.UserId, cancellationToken);
         var inRange = records.Where(item => item.Date >= query.From && item.Date <= query.To).ToArray();
         return inRange.Select(item =>

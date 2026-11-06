@@ -12,11 +12,11 @@ internal sealed class DeleteQuranReadingProgressEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid readingId,
-        DeleteQuranReadingProgressCommandHandler handler,
+        ICommandHandler<DeleteQuranReadingProgressCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var deleted = await handler.HandleAsync(new DeleteQuranReadingProgressCommand(currentUser.Id, readingId), cancellationToken);
-        return deleted ? TypedResults.NoContent() : TypedResults.NotFound();
+        await handler.HandleAsync(new DeleteQuranReadingProgressCommand(currentUser.Id, readingId), cancellationToken);
+        return TypedResults.NoContent();
     }
 }

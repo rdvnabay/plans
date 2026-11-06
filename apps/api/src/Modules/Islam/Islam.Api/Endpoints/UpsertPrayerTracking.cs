@@ -21,11 +21,12 @@ internal sealed class UpsertPrayerTrackingEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         UpsertPrayerTrackingEndpointRequest request,
-        UpsertPrayerTrackingCommandHandler handler,
+        ICommandHandler<UpsertPrayerTrackingCommand, PrayerTrackingDayDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var commandRequest = new UpsertPrayerTrackingRequest(
+        var command = new UpsertPrayerTrackingCommand(
+            currentUser.Id,
             request.Date,
             request.FajrSunnahBefore, request.FajrFard,
             request.DhuhrSunnahBefore, request.DhuhrFard, request.DhuhrSunnahAfter,
@@ -33,7 +34,7 @@ internal sealed class UpsertPrayerTrackingEndpoint : IEndpoint
             request.MaghribFard, request.MaghribSunnahAfter,
             request.IshaSunnahBefore, request.IshaFard, request.IshaSunnahAfter, request.IshaWitr);
 
-        var result = await handler.HandleAsync(new UpsertPrayerTrackingCommand(currentUser.Id, commandRequest), cancellationToken);
+        var result = await handler.HandleAsync(command, cancellationToken);
         return TypedResults.Ok(new { data = result });
     }
 }

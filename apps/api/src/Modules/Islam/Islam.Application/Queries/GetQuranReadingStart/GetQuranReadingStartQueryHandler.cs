@@ -1,11 +1,15 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Queries.GetQuranReadingStart;
 
-public sealed class GetQuranReadingStartQueryHandler(IQuranReadingProgressRepository repository)
+internal sealed class GetQuranReadingStartQueryHandler(
+    IQuranReadingProgressRepository repository) : IQueryHandler<GetQuranReadingStartQuery, QuranReadingStartDto>
 {
-    public async Task<QuranReadingStartDto> HandleAsync(GetQuranReadingStartQuery query, CancellationToken cancellationToken = default)
+    public async Task<QuranReadingStartDto> HandleAsync(
+        GetQuranReadingStartQuery query,
+        CancellationToken cancellationToken = default)
     {
         var previous = (await repository.GetAllAsync(query.UserId, cancellationToken))
             .Where(item => item.Date < query.Date)

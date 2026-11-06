@@ -1,4 +1,3 @@
-using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
@@ -6,21 +5,18 @@ using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.RecordQuranReadingProgress;
 
-public sealed class RecordQuranReadingProgressCommandHandler(
+internal sealed class RecordQuranReadingProgressCommandHandler(
     IQuranReadingProgressRepository repository,
-    IUnitOfWork unitOfWork,
-    IValidator<RecordQuranReadingProgressCommand> validator)
+    IUnitOfWork unitOfWork) : ICommandHandler<RecordQuranReadingProgressCommand, QuranReadingProgressDayDto>
 {
     public async Task<QuranReadingProgressDayDto> HandleAsync(
         RecordQuranReadingProgressCommand command,
         CancellationToken cancellationToken = default)
     {
-        await validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
-
         var records = await repository.GetAllAsync(command.UserId, cancellationToken);
-        var existing = await repository.GetByDateAsync(command.UserId, command.Request.Date, cancellationToken);
+        var existing = await repository.GetByDateAsync(command.UserId, command.Date, cancellationToken);
         var previous = records
-            .Where(item => item.Date < command.Request.Date)
+            .Where(item => item.Date < command.Date)
             .OrderBy(item => item.Date)
             .LastOrDefault();
 
@@ -32,7 +28,7 @@ public sealed class RecordQuranReadingProgressCommandHandler(
                     ? 0
                     : previous.LastPage;
 
-            existing.UpdateProgress(startPage, command.Request.LastPage);
+            existing.UpdateProgress(startPage, command.LastPage);
         }
         else
         {
@@ -48,9 +44,9 @@ public sealed class RecordQuranReadingProgressCommandHandler(
                 Guid.CreateVersion7(),
                 command.UserId,
                 khatmNumber,
-                command.Request.Date,
+                command.Date,
                 startPage,
-                command.Request.LastPage);
+                command.LastPage);
 
             repository.Add(existing);
         }

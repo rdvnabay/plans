@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Islam.Application.Contracts;
 using PersonalHub.Modules.Islam.Application.Queries.GetPrayerTracking;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
@@ -14,7 +15,7 @@ internal sealed class GetPrayerTrackingEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         [AsParameters] GetPrayerTrackingRequest request,
-        GetPrayerTrackingQueryHandler handler,
+        IQueryHandler<GetPrayerTrackingQuery, IReadOnlyList<PrayerTrackingDayDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

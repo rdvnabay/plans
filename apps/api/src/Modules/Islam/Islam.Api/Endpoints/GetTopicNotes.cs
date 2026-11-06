@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Islam.Application.Contracts;
 using PersonalHub.Modules.Islam.Application.Queries.GetTopicNotes;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
@@ -11,7 +12,7 @@ internal sealed class GetTopicNotesEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string topicId,
-        GetTopicNotesQueryHandler handler,
+        IQueryHandler<GetTopicNotesQuery, IReadOnlyList<IslamNoteDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

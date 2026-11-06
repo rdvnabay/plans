@@ -1,20 +1,18 @@
-using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
-using PersonalHub.Domain.Islam;
-using PersonalHub.Modules.Islam.Application.Abstractions;
+using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.UpdateIslamTopic;
 
-public sealed class UpdateIslamTopicCommandHandler(IIslamCategoryRepository repository, IUnitOfWork unitOfWork, IValidator<UpdateIslamTopicCommand> validator)
+internal sealed class UpdateIslamTopicCommandHandler(
+    IIslamCategoryRepository repository,
+    IUnitOfWork unitOfWork) : ICommandHandler<UpdateIslamTopicCommand, IslamTopicDto>
 {
-    public async Task<IslamTopic> HandleAsync(
+    public async Task<IslamTopicDto> HandleAsync(
         UpdateIslamTopicCommand command,
         CancellationToken cancellationToken = default)
     {
-        await validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
-
         var category = await repository.GetTrackedWithTopicsAsync(command.CategoryId, cancellationToken)
             ?? throw new UseCaseException(IslamErrors.CategoryNotFound);
 
@@ -23,15 +21,19 @@ public sealed class UpdateIslamTopicCommandHandler(IIslamCategoryRepository repo
             throw new UseCaseException(IslamErrors.TopicNotFound);
         }
 
-        var request = command.Request;
         var topic = category.UpdateTopic(
             command.TopicId,
-            request.Title,
-            request.Description ?? string.Empty,
-            request.Order);
+            command.Title,
+            command.Description ?? string.Empty,
+            command.Order);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return topic;
+        return new IslamTopicDto(
+            topic.Id,
+            topic.CategoryId,
+            topic.Title,
+            topic.Description,
+            topic.Order);
     }
 }

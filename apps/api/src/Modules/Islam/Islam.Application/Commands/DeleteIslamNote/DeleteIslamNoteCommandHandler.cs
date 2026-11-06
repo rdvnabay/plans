@@ -5,7 +5,9 @@ using PersonalHub.Modules.Islam.Application.Abstractions;
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamNote;
 
 /// <summary>Kullanıcının notunu siler; not yoksa veya başkasınınsa 404 verir.</summary>
-public sealed class DeleteIslamNoteCommandHandler(IIslamRepository repository, IUnitOfWork unitOfWork)
+internal sealed class DeleteIslamNoteCommandHandler(
+    IIslamRepository repository,
+    IUnitOfWork unitOfWork) : ICommandHandler<DeleteIslamNoteCommand>
 {
     public async Task HandleAsync(
         DeleteIslamNoteCommand command,

@@ -1,4 +1,3 @@
-using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
@@ -6,34 +5,30 @@ using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.UpsertPrayerTracking;
 
-public sealed class UpsertPrayerTrackingCommandHandler(
+internal sealed class UpsertPrayerTrackingCommandHandler(
     IPrayerTrackingRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider,
-    IValidator<UpsertPrayerTrackingCommand> validator)
+    TimeProvider timeProvider) : ICommandHandler<UpsertPrayerTrackingCommand, PrayerTrackingDayDto>
 {
     public async Task<PrayerTrackingDayDto> HandleAsync(
         UpsertPrayerTrackingCommand command,
         CancellationToken cancellationToken = default)
     {
-        await validator.ValidateAndThrowAsync(command, cancellationToken).ConfigureAwait(false);
-
-        var request = command.Request;
-        var day = await repository.GetByDateAsync(command.UserId, request.Date, cancellationToken);
+        var day = await repository.GetByDateAsync(command.UserId, command.Date, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         if (day is null)
         {
-            day = PrayerTrackingDay.Create(Guid.CreateVersion7(), command.UserId, request.Date, now);
+            day = PrayerTrackingDay.Create(Guid.CreateVersion7(), command.UserId, command.Date, now);
             repository.Add(day);
         }
 
         day.Update(
-            request.FajrSunnahBefore, request.FajrFard,
-            request.DhuhrSunnahBefore, request.DhuhrFard, request.DhuhrSunnahAfter,
-            request.AsrSunnahBefore, request.AsrFard,
-            request.MaghribFard, request.MaghribSunnahAfter,
-            request.IshaSunnahBefore, request.IshaFard, request.IshaSunnahAfter, request.IshaWitr,
+            command.FajrSunnahBefore, command.FajrFard,
+            command.DhuhrSunnahBefore, command.DhuhrFard, command.DhuhrSunnahAfter,
+            command.AsrSunnahBefore, command.AsrFard,
+            command.MaghribFard, command.MaghribSunnahAfter,
+            command.IshaSunnahBefore, command.IshaFard, command.IshaSunnahAfter, command.IshaWitr,
             now);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

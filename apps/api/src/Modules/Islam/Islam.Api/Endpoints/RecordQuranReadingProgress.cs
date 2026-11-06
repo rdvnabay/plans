@@ -15,12 +15,12 @@ internal sealed class RecordQuranReadingProgressEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         RecordQuranReadingProgressRequest request,
-        RecordQuranReadingProgressCommandHandler handler,
+        ICommandHandler<RecordQuranReadingProgressCommand, QuranReadingProgressDayDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new RecordQuranReadingProgressCommand(currentUser.Id, new RecordQuranReadingRequest(request.Date, request.LastPage)),
+            new RecordQuranReadingProgressCommand(currentUser.Id, request.Date, request.LastPage),
             cancellationToken);
 
         return TypedResults.Ok(new { data = result });

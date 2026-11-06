@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
@@ -5,10 +6,10 @@ using PersonalHub.Modules.Islam.Application.Time;
 
 namespace PersonalHub.Modules.Islam.Application.Queries.GetIslamSummary;
 
-public sealed class GetIslamSummaryQueryHandler(
+internal sealed class GetIslamSummaryQueryHandler(
     IIslamRepository islamRepository,
     IIslamActivityRepository activityRepository,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : IQueryHandler<GetIslamSummaryQuery, IslamSummaryDto>
 {
     public async Task<IslamSummaryDto> HandleAsync(
         GetIslamSummaryQuery query,

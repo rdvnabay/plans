@@ -1,5 +1,5 @@
 using FluentValidation;
-using PersonalHub.Modules.Islam.Application.Contracts;
+using PersonalHub.Domain.Islam;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.RecordQuranReadingProgress;
 
@@ -8,6 +8,7 @@ public sealed class RecordQuranReadingProgressCommandValidator : AbstractValidat
     public RecordQuranReadingProgressCommandValidator()
     {
         RuleFor(command => command.UserId).NotEmpty();
-        RuleFor(command => command.Request).SetValidator(new RecordQuranReadingRequestValidator());
+        RuleFor(command => command.Date).NotEmpty();
+        RuleFor(command => command.LastPage).InclusiveBetween(1, QuranReadingProgressDay.TotalPages);
     }
 }

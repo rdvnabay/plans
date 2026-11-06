@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Islam.Application.Commands.AddIslamNote;
 using PersonalHub.Modules.Islam.Application.Commands.AddIslamTopic;
 using PersonalHub.Modules.Islam.Application.Commands.DeleteIslamNote;
@@ -9,6 +10,7 @@ using PersonalHub.Modules.Islam.Application.Commands.RecordIslamSession;
 using PersonalHub.Modules.Islam.Application.Commands.RecordQuranReadingProgress;
 using PersonalHub.Modules.Islam.Application.Commands.UpdateIslamTopic;
 using PersonalHub.Modules.Islam.Application.Commands.UpsertPrayerTracking;
+using PersonalHub.Modules.Islam.Application.Contracts;
 using PersonalHub.Modules.Islam.Application.Queries.GetIslamSummary;
 using PersonalHub.Modules.Islam.Application.Queries.GetPrayerTracking;
 using PersonalHub.Modules.Islam.Application.Queries.GetQuranReading;
@@ -30,21 +32,24 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UpsertPrayerTrackingCommand>, UpsertPrayerTrackingCommandValidator>();
         services.AddScoped<IValidator<GetQuranReadingQuery>, GetQuranReadingQueryValidator>();
         services.AddScoped<IValidator<GetPrayerTrackingQuery>, GetPrayerTrackingQueryValidator>();
-        services.AddScoped<GetIslamSummaryQueryHandler>();
-        services.AddScoped<GetTopicNotesQueryHandler>();
-        services.AddScoped<AddIslamNoteCommandHandler>();
-        services.AddScoped<DeleteIslamNoteCommandHandler>();
-        services.AddScoped<RecordIslamSessionCommandHandler>();
-        services.AddScoped<AddIslamTopicCommandHandler>();
-        services.AddScoped<UpdateIslamTopicCommandHandler>();
-        services.AddScoped<DeleteIslamTopicCommandHandler>();
-        services.AddScoped<GetPrayerTrackingQueryHandler>();
-        services.AddScoped<UpsertPrayerTrackingCommandHandler>();
-        services.AddScoped<GetQuranReadingQueryHandler>();
-        services.AddScoped<GetQuranReadingProgressQueryHandler>();
-        services.AddScoped<GetQuranReadingStartQueryHandler>();
-        services.AddScoped<RecordQuranReadingProgressCommandHandler>();
-        services.AddScoped<DeleteQuranReadingProgressCommandHandler>();
+
+        services.AddQueryHandler<GetIslamSummaryQuery, IslamSummaryDto, GetIslamSummaryQueryHandler>();
+        services.AddQueryHandler<GetTopicNotesQuery, IReadOnlyList<IslamNoteDto>, GetTopicNotesQueryHandler>();
+        services.AddQueryHandler<GetPrayerTrackingQuery, IReadOnlyList<PrayerTrackingDayDto>, GetPrayerTrackingQueryHandler>();
+        services.AddQueryHandler<GetQuranReadingQuery, IReadOnlyList<QuranReadingProgressDayDto>, GetQuranReadingQueryHandler>();
+        services.AddQueryHandler<GetQuranReadingProgressQuery, QuranReadingProgressDto, GetQuranReadingProgressQueryHandler>();
+        services.AddQueryHandler<GetQuranReadingStartQuery, QuranReadingStartDto, GetQuranReadingStartQueryHandler>();
+
+        services.AddCommandHandler<AddIslamNoteCommand, IslamNoteDto, AddIslamNoteCommandHandler>();
+        services.AddCommandHandler<DeleteIslamNoteCommand, DeleteIslamNoteCommandHandler>();
+        services.AddCommandHandler<RecordIslamSessionCommand, Guid, RecordIslamSessionCommandHandler>();
+        services.AddCommandHandler<AddIslamTopicCommand, IslamTopicDto, AddIslamTopicCommandHandler>();
+        services.AddCommandHandler<UpdateIslamTopicCommand, IslamTopicDto, UpdateIslamTopicCommandHandler>();
+        services.AddCommandHandler<DeleteIslamTopicCommand, DeleteIslamTopicCommandHandler>();
+        services.AddCommandHandler<UpsertPrayerTrackingCommand, PrayerTrackingDayDto, UpsertPrayerTrackingCommandHandler>();
+        services.AddCommandHandler<RecordQuranReadingProgressCommand, QuranReadingProgressDayDto, RecordQuranReadingProgressCommandHandler>();
+        services.AddCommandHandler<DeleteQuranReadingProgressCommand, DeleteQuranReadingProgressCommandHandler>();
+
         return services;
     }
 }

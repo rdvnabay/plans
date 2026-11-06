@@ -13,4 +13,7 @@ public static class IslamErrors
 
     public static readonly Error StudyNoteNotFound =
         new("Islam.StudyNote.NotFound", "The Islam study note was not found.", ErrorType.NotFound);
+
+    public static readonly Error QuranReadingProgressNotFound =
+        new("Islam.QuranReadingProgress.NotFound", "The Quran reading progress record was not found.", ErrorType.NotFound);
 }

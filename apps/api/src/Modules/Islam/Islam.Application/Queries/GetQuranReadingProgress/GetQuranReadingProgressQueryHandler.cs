@@ -1,14 +1,18 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Queries.GetQuranReadingProgress;
 
-public sealed class GetQuranReadingProgressQueryHandler(IQuranReadingProgressRepository repository)
+internal sealed class GetQuranReadingProgressQueryHandler(
+    IQuranReadingProgressRepository repository) : IQueryHandler<GetQuranReadingProgressQuery, QuranReadingProgressDto>
 {
     private static readonly int[] JuzStartPages = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
 
-    public async Task<QuranReadingProgressDto> HandleAsync(GetQuranReadingProgressQuery query, CancellationToken cancellationToken = default)
+    public async Task<QuranReadingProgressDto> HandleAsync(
+        GetQuranReadingProgressQuery query,
+        CancellationToken cancellationToken = default)
     {
         var records = await repository.GetAllAsync(query.UserId, cancellationToken);
         if (records.Count == 0)

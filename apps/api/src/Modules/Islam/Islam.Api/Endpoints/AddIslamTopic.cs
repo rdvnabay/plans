@@ -17,11 +17,11 @@ internal sealed class AddIslamTopicEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         string categoryId,
         AddIslamTopicRequest request,
-        AddIslamTopicCommandHandler handler,
+        ICommandHandler<AddIslamTopicCommand, IslamTopicDto> handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new AddIslamTopicCommand(categoryId, new CreateIslamTopicRequest(request.Title, request.Description, request.Order)),
+            new AddIslamTopicCommand(categoryId, request.Title, request.Description, request.Order),
             cancellationToken);
 
         return TypedResults.CreatedAtRoute(new { data = result }, IslamEndpoints.GetSummaryRouteName);

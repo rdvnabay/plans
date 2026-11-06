@@ -14,12 +14,12 @@ internal sealed class AddIslamNoteEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         AddIslamNoteRequest request,
-        AddIslamNoteCommandHandler handler,
+        ICommandHandler<AddIslamNoteCommand, IslamNoteDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new AddIslamNoteCommand(currentUser.Id, new CreateIslamNoteRequest(request.TopicId, request.Title, request.Content, request.ReferenceSource)),
+            new AddIslamNoteCommand(currentUser.Id, request.TopicId, request.Title, request.Content, request.ReferenceSource),
             cancellationToken);
 
         return TypedResults.Created($"/api/v1/islam/topics/{request.TopicId}/notes", new { data = result });

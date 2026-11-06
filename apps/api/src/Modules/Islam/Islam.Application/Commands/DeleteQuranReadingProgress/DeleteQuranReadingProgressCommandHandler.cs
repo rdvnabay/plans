@@ -1,16 +1,21 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteQuranReadingProgress;
 
-public sealed class DeleteQuranReadingProgressCommandHandler(IQuranReadingProgressRepository repository, IUnitOfWork unitOfWork)
+internal sealed class DeleteQuranReadingProgressCommandHandler(
+    IQuranReadingProgressRepository repository,
+    IUnitOfWork unitOfWork) : ICommandHandler<DeleteQuranReadingProgressCommand>
 {
-    public async Task<bool> HandleAsync(DeleteQuranReadingProgressCommand command, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(
+        DeleteQuranReadingProgressCommand command,
+        CancellationToken cancellationToken = default)
     {
-        var record = await repository.GetByIdAsync(command.UserId, command.ReadingId, cancellationToken);
-        if (record is null) return false;
+        var record = await repository.GetByIdAsync(command.UserId, command.ReadingId, cancellationToken)
+            ?? throw new UseCaseException(IslamErrors.QuranReadingProgressNotFound);
+
         repository.Remove(record);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return true;
     }
 }

@@ -1,5 +1,4 @@
 using PersonalHub.Modules.Islam.Application.Commands.RecordIslamSession;
-using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
 
@@ -14,12 +13,12 @@ internal sealed class RecordIslamSessionEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         RecordIslamSessionRequest request,
-        RecordIslamSessionCommandHandler handler,
+        ICommandHandler<RecordIslamSessionCommand, Guid> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var sessionId = await handler.HandleAsync(
-            new RecordIslamSessionCommand(currentUser.Id, new CreateIslamSessionRequest(request.TopicId, request.TopicTitle, request.DurationMinutes, request.Notes, request.ReferenceSource)),
+            new RecordIslamSessionCommand(currentUser.Id, request.TopicId, request.TopicTitle, request.DurationMinutes, request.Notes, request.ReferenceSource),
             cancellationToken);
 
         return TypedResults.Created($"/api/v1/sessions/{sessionId}", new
