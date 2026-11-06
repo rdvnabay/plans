@@ -9,12 +9,12 @@ public sealed class DeleteSportSessionCommandHandler : ICommandHandler<DeleteSpo
 {
     private readonly ISportRepository _sportRepository;
     private readonly ISportsActivityApi _activityApi;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ISportsUnitOfWork _unitOfWork;
 
     internal DeleteSportSessionCommandHandler(
         ISportRepository sportRepository,
         ISportsActivityApi activityApi,
-        IUnitOfWork unitOfWork)
+        ISportsUnitOfWork unitOfWork)
     {
         _sportRepository = sportRepository;
         _activityApi = activityApi;

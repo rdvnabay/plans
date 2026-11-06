@@ -21,7 +21,7 @@ internal sealed class SportsModule : IModule
     {
         services.AddSportsModuleApi();
         services.AddSportsModuleApplication();
-        services.AddSportsModuleInfrastructure();
+        services.AddSportsModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

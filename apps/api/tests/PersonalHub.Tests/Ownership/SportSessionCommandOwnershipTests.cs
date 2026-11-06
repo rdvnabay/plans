@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Commands.DeleteSportSession;
 using PersonalHub.Modules.Sports.Application.Commands.UpdateSportSession;
 using PersonalHub.Modules.Sports.Contracts;
@@ -44,7 +45,7 @@ public sealed class SportSessionCommandOwnershipTests
         public Task RemoveSportSessionAsync(string userId, Guid sessionId, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
-    private sealed class NoOpUnitOfWork : IUnitOfWork
+    private sealed class NoOpUnitOfWork : IUnitOfWork, ISportsUnitOfWork
     {
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }

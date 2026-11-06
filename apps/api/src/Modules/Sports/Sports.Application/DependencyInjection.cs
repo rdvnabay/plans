@@ -34,33 +34,33 @@ public static class DependencyInjection
             provider => new RecordSportSessionCommandHandler(
                 provider.GetRequiredService<ISportRepository>(),
                 provider.GetRequiredService<ISportsActivityApi>(),
-                provider.GetRequiredService<IUnitOfWork>(),
+                provider.GetRequiredService<ISportsUnitOfWork>(),
                 provider.GetRequiredService<TimeProvider>()));
 
         services.AddCommandHandler<PatchSportSessionCommand, SportSessionDto, PatchSportSessionCommandHandler>(
             provider => new PatchSportSessionCommandHandler(
                 provider.GetRequiredService<ISportRepository>(),
                 provider.GetRequiredService<ISportsActivityApi>(),
-                provider.GetRequiredService<IUnitOfWork>(),
+                provider.GetRequiredService<ISportsUnitOfWork>(),
                 provider.GetRequiredService<TimeProvider>()));
 
         services.AddCommandHandler<UpdateSportSessionCommand, SportSessionDto, UpdateSportSessionCommandHandler>(
             provider => new UpdateSportSessionCommandHandler(
                 provider.GetRequiredService<ISportRepository>(),
                 provider.GetRequiredService<ISportsActivityApi>(),
-                provider.GetRequiredService<IUnitOfWork>(),
+                provider.GetRequiredService<ISportsUnitOfWork>(),
                 provider.GetRequiredService<TimeProvider>()));
 
         services.AddCommandHandler<DeleteSportSessionCommand, DeleteSportSessionCommandHandler>(
             provider => new DeleteSportSessionCommandHandler(
                 provider.GetRequiredService<ISportRepository>(),
                 provider.GetRequiredService<ISportsActivityApi>(),
-                provider.GetRequiredService<IUnitOfWork>()));
+                provider.GetRequiredService<ISportsUnitOfWork>()));
 
         services.AddCommandHandler<UpdateSportsPreferencesCommand, SportsPreferencesResponse?, UpdateSportsPreferencesCommandHandler>(
             provider => new UpdateSportsPreferencesCommandHandler(
                 provider.GetRequiredService<ISportsPreferencesRepository>(),
-                provider.GetRequiredService<IUnitOfWork>()));
+                provider.GetRequiredService<ISportsUnitOfWork>()));
 
         return services;
     }
