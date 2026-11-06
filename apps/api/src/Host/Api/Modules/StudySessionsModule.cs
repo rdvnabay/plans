@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.StudySessions.Api;
-using PersonalHub.Modules.StudySessions.Api.Endpoints;
 using PersonalHub.Modules.StudySessions.Infrastructure;
 
 namespace PersonalHub.Api.Modules;

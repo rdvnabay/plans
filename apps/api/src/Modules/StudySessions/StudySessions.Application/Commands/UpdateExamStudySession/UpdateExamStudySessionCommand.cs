@@ -1,3 +1,5 @@
+using PersonalHub.BuildingBlocks.Application;
+
 namespace PersonalHub.Modules.StudySessions.Application.Commands.UpdateExamStudySession;
 
 public sealed record UpdateExamStudySessionCommand(
@@ -7,4 +9,4 @@ public sealed record UpdateExamStudySessionCommand(
     int CorrectCount,
     int IncorrectCount,
     int EmptyCount,
-    string? Notes);
+    string? Notes) : ICommand;
