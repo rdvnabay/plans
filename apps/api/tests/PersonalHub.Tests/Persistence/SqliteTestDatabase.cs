@@ -14,6 +14,7 @@ using PersonalHub.Modules.Sports.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
+using PersonalHub.Modules.Budget.Infrastructure.Persistence;
 using PersonalHub.Tests.Auth;
 
 namespace PersonalHub.Tests.Persistence;
@@ -57,6 +58,8 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         await studySessionsContext.Database.EnsureCreatedAsync();
         await using var recurringPlansContext = database.CreateRecurringPlansContext();
         await recurringPlansContext.Database.EnsureCreatedAsync();
+        await using var budgetContext = database.CreateBudgetContext();
+        await budgetContext.Database.EnsureCreatedAsync();
         return database;
     }
 
@@ -112,6 +115,11 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         .Options);
 
     internal RecurringPlansDbContext CreateRecurringPlansContext() => new(new DbContextOptionsBuilder<RecurringPlansDbContext>()
+        .UseSqlite(connection)
+        .AddInterceptors(counter)
+        .Options);
+
+    internal BudgetDbContext CreateBudgetContext() => new(new DbContextOptionsBuilder<BudgetDbContext>()
         .UseSqlite(connection)
         .AddInterceptors(counter)
         .Options);

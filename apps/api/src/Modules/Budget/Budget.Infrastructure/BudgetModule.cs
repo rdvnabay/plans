@@ -20,7 +20,9 @@ public static class BudgetModule
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
-        services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(
+            connectionString,
+            sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "budget")));
         services.AddScoped<IBudgetRepository, SqlBudgetRepository>();
         services.AddScoped<IBudgetUnitOfWork, BudgetUnitOfWork>();
         return services;

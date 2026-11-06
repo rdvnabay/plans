@@ -21,6 +21,7 @@ using PersonalHub.Modules.Sports.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
+using PersonalHub.Modules.Budget.Infrastructure.Persistence;
 
 namespace PersonalHub.Tests.Auth;
 
@@ -87,6 +88,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<RecurringPlansDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<RecurringPlansDbContext>>();
             services.AddDbContext<RecurringPlansDbContext>(options => options.UseSqlite(connection));
+            services.RemoveAll<DbContextOptions<BudgetDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<BudgetDbContext>>();
+            services.AddDbContext<BudgetDbContext>(options => options.UseSqlite(connection));
             services.RemoveAll<IGoogleIdTokenValidator>();
             services.AddSingleton<IGoogleIdTokenValidator, FakeGoogleIdTokenValidator>();
             services.RemoveAll<IEmailTransport>();
@@ -110,6 +114,7 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         scope.ServiceProvider.GetRequiredService<TechDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<StudySessionsDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<RecurringPlansDbContext>().Database.EnsureCreated();
+        scope.ServiceProvider.GetRequiredService<BudgetDbContext>().Database.EnsureCreated();
         return host;
     }
 
