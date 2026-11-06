@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
@@ -12,8 +11,8 @@ internal sealed class DeleteLanguageProfileEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string code,
-        [FromServices] DeleteLanguageProfileCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        ICommandHandler<DeleteLanguageProfileCommand> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(

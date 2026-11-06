@@ -1,7 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
+
+internal sealed record RecordLanguageSessionRequest(
+    int DurationMinutes,
+    string ActivityType,
+    string? Notes,
+    DateTimeOffset? SessionDate = null,
+    Guid? PlanBlockId = null);
 
 internal sealed class RecordLanguageSessionEndpoint : IEndpoint
 {
@@ -12,9 +18,9 @@ internal sealed class RecordLanguageSessionEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string code,
-        [FromBody] RecordLanguageSessionRequest request,
-        [FromServices] RecordLanguageSessionCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        RecordLanguageSessionRequest request,
+        ICommandHandler<RecordLanguageSessionCommand, Guid> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var id = await handler.HandleAsync(

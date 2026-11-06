@@ -1,28 +1,28 @@
 using FluentValidation;
 using PersonalHub.Domain.Language;
 
-namespace PersonalHub.Modules.Languages.Api.Endpoints;
+namespace PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 
-public sealed class RecordLanguageSessionRequestValidator : AbstractValidator<RecordLanguageSessionRequest>
+public sealed class RecordLanguageSessionCommandValidator : AbstractValidator<RecordLanguageSessionCommand>
 {
     private static readonly string[] ActivityTypes = Enum.GetNames<LanguageActivityType>();
 
-    public RecordLanguageSessionRequestValidator(TimeProvider? timeProvider = null)
+    public RecordLanguageSessionCommandValidator(TimeProvider? timeProvider = null)
     {
         var clock = timeProvider ?? TimeProvider.System;
 
-        RuleFor(x => x.DurationMinutes)
+        RuleFor(command => command.DurationMinutes)
             .InclusiveBetween(1, 1440);
 
-        RuleFor(x => x.ActivityType)
+        RuleFor(command => command.ActivityType)
             .Must(value => ActivityTypes.Contains(value, StringComparer.OrdinalIgnoreCase));
 
-        RuleFor(x => x.Notes)
+        RuleFor(command => command.Notes)
             .MaximumLength(2000);
 
-        RuleFor(x => x.SessionDate)
+        RuleFor(command => command.SessionDate)
             .Must(date => date!.Value <= clock.GetUtcNow().AddDays(1))
-            .When(x => x.SessionDate.HasValue)
+            .When(command => command.SessionDate.HasValue)
             .WithMessage("Gelecek bir tarihe pratik kaydedilemez.");
     }
 }

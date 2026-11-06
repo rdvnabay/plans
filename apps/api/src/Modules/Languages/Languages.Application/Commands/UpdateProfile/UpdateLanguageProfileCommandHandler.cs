@@ -5,11 +5,10 @@ using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
 
-/// <summary>Dilin seviyesini günceller (ör. A2 → B1).</summary>
 public sealed class UpdateLanguageProfileCommandHandler(
     ILanguageProfileRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : ICommandHandler<UpdateLanguageProfileCommand, UpdatedLanguageProfileDto>
 {
     public async Task<UpdatedLanguageProfileDto> HandleAsync(
         UpdateLanguageProfileCommand command,

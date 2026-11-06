@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
@@ -12,8 +11,8 @@ internal sealed class DeleteVocabularyCardEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        [FromServices] DeleteVocabularyCardCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        ICommandHandler<DeleteVocabularyCardCommand> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(

@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
@@ -9,6 +10,7 @@ using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 using PersonalHub.Modules.Languages.Application.Commands.ReviewCard;
 using PersonalHub.Modules.Languages.Application.Commands.UpdateCard;
 using PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
+using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Queries.GetCards;
 using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
@@ -18,32 +20,25 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddLanguagesApplication(this IServiceCollection services)
     {
+        services.AddScoped<IValidator<CreateLanguageProfileCommand>, CreateLanguageProfileCommandValidator>();
+        services.AddScoped<IValidator<CreateVocabularyCardCommand>, CreateVocabularyCardCommandValidator>();
+        services.AddScoped<IValidator<UpdateLanguageProfileCommand>, UpdateLanguageProfileCommandValidator>();
+        services.AddScoped<IValidator<UpdateVocabularyCardCommand>, UpdateVocabularyCardCommandValidator>();
+        services.AddScoped<IValidator<ReviewVocabularyCardCommand>, ReviewVocabularyCardCommandValidator>();
+        services.AddScoped<IValidator<RecordLanguageSessionCommand>, RecordLanguageSessionCommandValidator>();
+
         services.AddScoped<GetLanguageProfilesQueryHandler>();
         services.AddScoped<GetVocabularyCardsQueryHandler>();
-        services.AddScoped<CreateLanguageProfileCommandHandler>();
-        services.AddScoped<UpdateLanguageProfileCommandHandler>();
-        services.AddScoped<DeleteLanguageProfileCommandHandler>();
 
-        services.AddScoped(provider => new CreateVocabularyCardCommandHandler(
-            provider.GetRequiredService<IVocabularyCardRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
+        services.AddCommandHandler<CreateLanguageProfileCommand, LanguageProfileDto, CreateLanguageProfileCommandHandler>();
+        services.AddCommandHandler<CreateVocabularyCardCommand, VocabularyCardDto, CreateVocabularyCardCommandHandler>();
+        services.AddCommandHandler<UpdateLanguageProfileCommand, UpdatedLanguageProfileDto, UpdateLanguageProfileCommandHandler>();
+        services.AddCommandHandler<DeleteLanguageProfileCommand, DeleteLanguageProfileCommandHandler>();
+        services.AddCommandHandler<UpdateVocabularyCardCommand, VocabularyCardDto, UpdateVocabularyCardCommandHandler>();
+        services.AddCommandHandler<DeleteVocabularyCardCommand, DeleteVocabularyCardCommandHandler>();
+        services.AddCommandHandler<ReviewVocabularyCardCommand, VocabularyCardDto, ReviewVocabularyCardCommandHandler>();
+        services.AddCommandHandler<RecordLanguageSessionCommand, Guid, RecordLanguageSessionCommandHandler>();
 
-        services.AddScoped(provider => new UpdateVocabularyCardCommandHandler(
-            provider.GetRequiredService<IVocabularyCardRepository>(),
-            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-
-        services.AddScoped(provider => new DeleteVocabularyCardCommandHandler(
-            provider.GetRequiredService<IVocabularyCardRepository>(),
-            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>()));
-
-        services.AddScoped(provider => new ReviewVocabularyCardCommandHandler(
-            provider.GetRequiredService<IVocabularyCardRepository>(),
-            provider.GetRequiredService<BuildingBlocks.Application.IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-
-        services.AddScoped<RecordLanguageSessionCommandHandler>();
         return services;
     }
 }

@@ -4,12 +4,14 @@ using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
 
-public sealed class DeleteVocabularyCardCommandHandler
+public sealed class DeleteVocabularyCardCommandHandler : ICommandHandler<DeleteVocabularyCardCommand>
 {
     private readonly IVocabularyCardRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
 
-    internal DeleteVocabularyCardCommandHandler(IVocabularyCardRepository repository, IUnitOfWork unitOfWork)
+    public DeleteVocabularyCardCommandHandler(
+        IVocabularyCardRepository repository,
+        IUnitOfWork unitOfWork)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;

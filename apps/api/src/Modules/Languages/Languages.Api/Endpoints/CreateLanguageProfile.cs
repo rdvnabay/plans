@@ -1,7 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
+using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
+
+internal sealed record CreateLanguageProfileRequest(
+    string LanguageCode,
+    string LanguageName,
+    string CurrentLevel,
+    string? Flag);
 
 internal sealed class CreateLanguageProfileEndpoint : IEndpoint
 {
@@ -11,9 +17,9 @@ internal sealed class CreateLanguageProfileEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        [FromBody] CreateLanguageProfileRequest request,
-        [FromServices] CreateLanguageProfileCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        CreateLanguageProfileRequest request,
+        ICommandHandler<CreateLanguageProfileCommand, LanguageProfileDto> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var profile = await handler.HandleAsync(

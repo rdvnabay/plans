@@ -6,13 +6,13 @@ using PersonalHub.Modules.Languages.Application.Mapping;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.ReviewCard;
 
-public sealed class ReviewVocabularyCardCommandHandler
+public sealed class ReviewVocabularyCardCommandHandler : ICommandHandler<ReviewVocabularyCardCommand, VocabularyCardDto>
 {
     private readonly IVocabularyCardRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal ReviewVocabularyCardCommandHandler(
+    public ReviewVocabularyCardCommandHandler(
         IVocabularyCardRepository repository,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider)
