@@ -12,7 +12,7 @@ public static class BudgetEndpoints
     {
         var group = endpoints.MapGroup("/api/v1/budget/entries");
         group.AddEndpointFilter<RequestValidationEndpointFilter>();
-        group.MapEndpoints();
+        group.MapEndpoints(typeof(BudgetEndpoints).Assembly);
 
         return endpoints;
     }

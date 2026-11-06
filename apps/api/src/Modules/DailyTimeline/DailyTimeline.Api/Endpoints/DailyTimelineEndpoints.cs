@@ -8,7 +8,7 @@ public static class DailyTimelineEndpoints
     {
         endpoints.MapGroup(BaseRoute)
             .WithTags("DailyTimeline")
-            .MapEndpoints();
+            .MapEndpoints(typeof(DailyTimelineEndpoints).Assembly);
 
         return endpoints;
     }

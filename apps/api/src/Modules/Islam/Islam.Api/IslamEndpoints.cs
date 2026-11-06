@@ -12,7 +12,7 @@ public static class IslamEndpoints
             .WithTags("Islam")
             .AddEndpointFilter<RequestValidationEndpointFilter>();
 
-        islam.MapEndpoints();
+        islam.MapEndpoints(typeof(IslamEndpoints).Assembly);
         return endpoints;
     }
 }

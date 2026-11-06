@@ -8,7 +8,7 @@ public static class BooksEndpoints
     {
         var books = endpoints.MapGroup(BaseRoute);
         books.AddEndpointFilter<RequestValidationEndpointFilter>();
-        books.MapEndpoints();
+        books.MapEndpoints(typeof(BooksEndpoints).Assembly);
         return endpoints;
     }
 }

@@ -18,9 +18,13 @@ public static class EndpointExtensions
         return services;
     }
 
-    public static IEndpointRouteBuilder MapEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapEndpoints(this IEndpointRouteBuilder app, Assembly assembly)
     {
-        foreach (var endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<IEndpoint>>())
+        var endpoints = app.ServiceProvider
+            .GetRequiredService<IEnumerable<IEndpoint>>()
+            .Where(endpoint => endpoint.GetType().Assembly == assembly);
+
+        foreach (var endpoint in endpoints)
         {
             endpoint.MapEndpoint(app);
         }
