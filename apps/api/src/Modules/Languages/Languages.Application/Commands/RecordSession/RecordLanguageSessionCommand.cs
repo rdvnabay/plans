@@ -1,3 +1,5 @@
+using PersonalHub.BuildingBlocks.Application;
+
 namespace PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 
 public sealed record RecordLanguageSessionCommand(
@@ -7,4 +9,4 @@ public sealed record RecordLanguageSessionCommand(
     string ActivityType,
     string? Notes,
     DateTimeOffset? SessionDate = null,
-    Guid? PlanBlockId = null);
+    Guid? PlanBlockId = null) : ICommand<Guid>;

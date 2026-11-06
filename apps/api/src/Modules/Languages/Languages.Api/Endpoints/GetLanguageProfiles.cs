@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
@@ -12,8 +11,8 @@ internal sealed class GetLanguageProfilesEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        [FromServices] GetLanguageProfilesQueryHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        GetLanguageProfilesQueryHandler handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var profiles = await handler.HandleAsync(

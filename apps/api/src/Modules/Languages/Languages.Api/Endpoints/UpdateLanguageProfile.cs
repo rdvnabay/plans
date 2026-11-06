@@ -1,7 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
+using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
+
+internal sealed record UpdateLanguageProfileRequest(string CurrentLevel);
 
 internal sealed class UpdateLanguageProfileEndpoint : IEndpoint
 {
@@ -12,9 +14,9 @@ internal sealed class UpdateLanguageProfileEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string code,
-        [FromBody] UpdateLanguageProfileRequest request,
-        [FromServices] UpdateLanguageProfileCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        UpdateLanguageProfileRequest request,
+        ICommandHandler<UpdateLanguageProfileCommand, UpdatedLanguageProfileDto> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var updated = await handler.HandleAsync(

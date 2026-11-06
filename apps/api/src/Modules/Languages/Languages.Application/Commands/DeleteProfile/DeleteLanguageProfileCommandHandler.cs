@@ -10,7 +10,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
 /// </summary>
 public sealed class DeleteLanguageProfileCommandHandler(
     ILanguageProfileRepository repository,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : ICommandHandler<DeleteLanguageProfileCommand>
 {
     public async Task HandleAsync(
         DeleteLanguageProfileCommand command,

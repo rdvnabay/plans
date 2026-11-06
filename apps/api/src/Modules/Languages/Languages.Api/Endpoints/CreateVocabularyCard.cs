@@ -1,7 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.CreateCard;
+using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
+
+internal sealed record CreateVocabularyCardRequest(
+    string LanguageCode,
+    string Word,
+    string Meaning,
+    string? ExampleSentence,
+    string? Phonetic);
 
 internal sealed class CreateVocabularyCardEndpoint : IEndpoint
 {
@@ -11,9 +18,9 @@ internal sealed class CreateVocabularyCardEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        [FromBody] CreateVocabularyCardRequest request,
-        [FromServices] CreateVocabularyCardCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        CreateVocabularyCardRequest request,
+        ICommandHandler<CreateVocabularyCardCommand, VocabularyCardDto> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var created = await handler.HandleAsync(

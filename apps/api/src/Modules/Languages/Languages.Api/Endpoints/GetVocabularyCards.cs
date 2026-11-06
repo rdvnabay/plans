@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Queries.GetCards;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
@@ -13,9 +12,9 @@ internal sealed class GetVocabularyCardsEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string code,
-        [FromServices] GetVocabularyCardsQueryHandler handler,
-        [FromServices] ICurrentUser currentUser,
-        [FromQuery] bool dueOnly = false,
+        GetVocabularyCardsQueryHandler handler,
+        ICurrentUser currentUser,
+        bool dueOnly = false,
         CancellationToken cancellationToken = default)
     {
         var cards = await handler.HandleAsync(

@@ -12,7 +12,7 @@ public sealed class CreateLanguageProfileCommandHandler(
     ILanguageRepository languageRepository,
     ILanguageProfileRepository profileRepository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : ICommandHandler<CreateLanguageProfileCommand, LanguageProfileDto>
 {
     public async Task<LanguageProfileDto> HandleAsync(
         CreateLanguageProfileCommand command,

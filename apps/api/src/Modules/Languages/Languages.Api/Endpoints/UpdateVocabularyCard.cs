@@ -1,7 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
 using PersonalHub.Modules.Languages.Application.Commands.UpdateCard;
+using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
+
+internal sealed record UpdateVocabularyCardRequest(
+    string Word,
+    string Meaning,
+    string? ExampleSentence,
+    string? Phonetic);
 
 internal sealed class UpdateVocabularyCardEndpoint : IEndpoint
 {
@@ -12,9 +18,9 @@ internal sealed class UpdateVocabularyCardEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        [FromBody] UpdateVocabularyCardRequest request,
-        [FromServices] UpdateVocabularyCardCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+        UpdateVocabularyCardRequest request,
+        ICommandHandler<UpdateVocabularyCardCommand, VocabularyCardDto> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var updated = await handler.HandleAsync(
