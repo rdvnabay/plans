@@ -15,7 +15,7 @@ using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Health.Api;
 using PersonalHub.Modules.Islam.Api;
-using PersonalHub.Modules.Languages.Api.Endpoints;
+using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Sports.Api.Endpoints;
 using PersonalHub.Modules.StudySessions.Api.Endpoints;
 using PersonalHub.Modules.RecurringPlans.Api.Endpoints;
