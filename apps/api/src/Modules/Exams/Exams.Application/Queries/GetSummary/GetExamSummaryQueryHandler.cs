@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Application.Mapping;
@@ -5,9 +6,13 @@ using PersonalHub.Modules.Exams.Domain;
 
 namespace PersonalHub.Modules.Exams.Application.Queries.GetSummary;
 
-public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IExamStudySessionReader sessions)
+internal sealed class GetExamSummaryQueryHandler(
+    IExamRepository exams,
+    IExamStudySessionReader sessions) : IQueryHandler<GetExamSummaryQuery, ExamSummaryResponse>
 {
-    public async Task<ExamSummaryResponse> HandleAsync(GetExamSummaryQuery query, CancellationToken cancellationToken = default)
+    public async Task<ExamSummaryResponse> HandleAsync(
+        GetExamSummaryQuery query,
+        CancellationToken cancellationToken = default)
     {
         var examType = ExamMappings.ToDomain(query.ExamType);
         var subjects = await exams.GetCurriculumAsync(examType, query.UserId, cancellationToken);
@@ -27,8 +32,19 @@ public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IExamStudy
                 + (total > 0 ? (int)(accuracy / 100d * 40) : 0)
                 + Math.Min(20, topicSessions.Count * 4);
 
-            return new ExamProgressDto(subject.Id, subject.Name, topic.Id, topic.Name, minutes, topicSessions.Count,
-                correct, incorrect, total, ExamNetRule.Calculate(examType, correct, incorrect), accuracy, mastery,
+            return new ExamProgressDto(
+                subject.Id,
+                subject.Name,
+                topic.Id,
+                topic.Name,
+                minutes,
+                topicSessions.Count,
+                correct,
+                incorrect,
+                total,
+                ExamNetRule.Calculate(examType, correct, incorrect),
+                accuracy,
+                mastery,
                 topicSessions.Count == 0 ? null : topicSessions.Max(session => session.CreatedAt));
         })).ToList();
 
@@ -37,8 +53,16 @@ public sealed class GetExamSummaryQueryHandler(IExamRepository exams, IExamStudy
         var totalCorrect = progresses.Sum(item => item.CorrectCount);
         var totalIncorrect = progresses.Sum(item => item.IncorrectCount);
         var overallAccuracy = totalQuestions > 0 ? Math.Round((double)totalCorrect / totalQuestions * 100, 1) : 0;
-        return new ExamSummaryResponse(query.ExamType, totalMinutes, totalQuestions, totalCorrect, totalIncorrect,
-            ExamNetRule.Calculate(examType, totalCorrect, totalIncorrect), overallAccuracy, progresses,
+
+        return new ExamSummaryResponse(
+            query.ExamType,
+            totalMinutes,
+            totalQuestions,
+            totalCorrect,
+            totalIncorrect,
+            ExamNetRule.Calculate(examType, totalCorrect, totalIncorrect),
+            overallAccuracy,
+            progresses,
             progresses.OrderBy(item => item.MasteryScore).Take(4).ToList());
     }
 }

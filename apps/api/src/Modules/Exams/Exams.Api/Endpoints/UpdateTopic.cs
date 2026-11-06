@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using PersonalHub.Modules.Exams.Application.Commands.UpdateTopic;
+using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Modules.Exams.Api.Endpoints;
 
@@ -16,13 +17,13 @@ internal sealed class UpdateTopicEndpoint : IEndpoint
         string subjectId,
         string topicId,
         UpdateTopicRequest request,
-        UpdateExamTopicCommandHandler handler,
+        ICommandHandler<UpdateExamTopicCommand, ExamTopicResponse> handler,
         ICurrentUser currentUser,
         ClaimsPrincipal user,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new(
+            new UpdateExamTopicCommand(
                 subjectId,
                 topicId,
                 currentUser.Id,

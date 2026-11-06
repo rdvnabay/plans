@@ -4,24 +4,15 @@ using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.DeleteTopic;
 
-public sealed class DeleteExamTopicCommandHandler
+internal sealed class DeleteExamTopicCommandHandler(
+    IExamCurriculumRepository repository,
+    IUnitOfWork unitOfWork) : ICommandHandler<DeleteExamTopicCommand>
 {
-    private readonly IExamCurriculumRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-
-    internal DeleteExamTopicCommandHandler(
-        IExamCurriculumRepository repository,
-        IUnitOfWork unitOfWork)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task HandleAsync(
         DeleteExamTopicCommand command,
         CancellationToken cancellationToken = default)
     {
-        var subject = await _repository.GetTrackedAsync(
+        var subject = await repository.GetTrackedAsync(
             command.SubjectId,
             command.UserId,
             cancellationToken)
@@ -31,9 +22,11 @@ public sealed class DeleteExamTopicCommandHandler
             ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
 
         if (topic.OwnerUserId != command.UserId && !command.CanManageSharedTopics)
+        {
             throw new UseCaseException(CommonErrors.Forbidden);
+        }
 
         subject.RemoveTopic(command.TopicId);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

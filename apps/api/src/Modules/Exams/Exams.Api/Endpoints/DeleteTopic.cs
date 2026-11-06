@@ -13,13 +13,13 @@ internal sealed class DeleteTopicEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         string subjectId,
         string topicId,
-        DeleteExamTopicCommandHandler handler,
+        ICommandHandler<DeleteExamTopicCommand> handler,
         ICurrentUser currentUser,
         ClaimsPrincipal user,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            new(subjectId, topicId, currentUser.Id, user.IsInRole("Administrator")),
+            new DeleteExamTopicCommand(subjectId, topicId, currentUser.Id, user.IsInRole("Administrator")),
             cancellationToken);
 
         return TypedResults.NoContent();

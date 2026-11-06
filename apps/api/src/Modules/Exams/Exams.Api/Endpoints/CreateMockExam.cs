@@ -35,7 +35,7 @@ internal sealed class CreateMockExamEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         CreateMockExamRequest request,
-        CreateMockExamCommandHandler handler,
+        ICommandHandler<CreateMockExamCommand, MockExamDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

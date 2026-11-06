@@ -12,10 +12,10 @@ internal sealed class DeleteSubjectEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string subjectId,
-        DeleteExamSubjectCommandHandler handler,
+        ICommandHandler<DeleteExamSubjectCommand> handler,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(new(subjectId), cancellationToken);
+        await handler.HandleAsync(new DeleteExamSubjectCommand(subjectId), cancellationToken);
         return TypedResults.NoContent();
     }
 }

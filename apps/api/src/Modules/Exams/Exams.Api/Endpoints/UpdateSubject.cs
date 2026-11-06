@@ -1,4 +1,5 @@
 using PersonalHub.Modules.Exams.Application.Commands.UpdateSubject;
+using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Modules.Exams.Api.Endpoints;
 
@@ -15,12 +16,12 @@ internal sealed class UpdateSubjectEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         string subjectId,
         UpdateSubjectRequest request,
-        UpdateExamSubjectCommandHandler handler,
+        ICommandHandler<UpdateExamSubjectCommand, ExamSubjectDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new(subjectId, currentUser.Id, request.Name, request.Icon),
+            new UpdateExamSubjectCommand(subjectId, currentUser.Id, request.Name, request.Icon),
             cancellationToken);
 
         return TypedResults.Ok(new { data = result });
