@@ -8,7 +8,6 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddDailyTimelineModuleApi(this IServiceCollection services)
     {
-        services.AddDailyTimelineApplication();
         services.AddEndpoints(typeof(DependencyInjection).Assembly);
         return services;
     }

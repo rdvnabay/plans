@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Islam.Api;
+using PersonalHub.Modules.Islam.Application;
 using PersonalHub.Modules.Islam.Infrastructure;
 
 namespace PersonalHub.Api.Modules;
@@ -18,6 +19,7 @@ internal sealed class IslamModule : IModule
         IHostEnvironment environment)
     {
         services.AddIslamModuleApi();
+        services.AddIslamModuleApplication();
         services.AddIslamModuleInfrastructure();
     }
 

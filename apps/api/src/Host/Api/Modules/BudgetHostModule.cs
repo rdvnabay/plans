@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Budget.Api;
+using PersonalHub.Modules.Budget.Application;
 using PersonalHub.Modules.Budget.Api.Endpoints;
 using PersonalHub.Modules.Budget.Infrastructure;
 
@@ -19,6 +20,7 @@ internal sealed class BudgetHostModule : IModule
         IHostEnvironment environment)
     {
         services.AddBudgetModuleApi();
+        services.AddBudgetModuleApplication();
         services.AddBudgetModuleInfrastructure(configuration);
     }
 

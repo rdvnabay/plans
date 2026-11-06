@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.StudySessions.Api;
+using PersonalHub.Modules.StudySessions.Application;
 using PersonalHub.Modules.StudySessions.Infrastructure;
 
 namespace PersonalHub.Api.Modules;
@@ -18,6 +19,7 @@ internal sealed class StudySessionsModule : IModule
         IHostEnvironment environment)
     {
         services.AddStudySessionsModuleApi();
+        services.AddStudySessionsModuleApplication();
         services.AddStudySessionsModuleInfrastructure();
     }
 

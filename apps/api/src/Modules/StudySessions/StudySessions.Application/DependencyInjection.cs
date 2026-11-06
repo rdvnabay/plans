@@ -12,7 +12,7 @@ namespace PersonalHub.Modules.StudySessions.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddStudySessionsApplication(this IServiceCollection services)
+    public static IServiceCollection AddStudySessionsModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateStudySessionCommand>, CreateStudySessionCommandValidator>();
         services.AddScoped<IValidator<AdjustStudySessionCommand>, AdjustStudySessionCommandValidator>();

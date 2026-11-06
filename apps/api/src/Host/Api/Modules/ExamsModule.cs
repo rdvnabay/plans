@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Exams.Api;
+using PersonalHub.Modules.Exams.Application;
 using PersonalHub.Modules.Exams.Api.Endpoints;
 using PersonalHub.Modules.Exams.Infrastructure;
 
@@ -19,6 +20,7 @@ internal sealed class ExamsModule : IModule
         IHostEnvironment environment)
     {
         services.AddExamsModuleApi();
+        services.AddExamsModuleApplication();
         services.AddExamsModuleInfrastructure();
     }
 

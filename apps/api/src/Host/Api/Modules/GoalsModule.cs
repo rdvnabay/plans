@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Goals.Api;
+using PersonalHub.Modules.Goals.Application;
 using PersonalHub.Modules.Goals.Api.Endpoints;
 using PersonalHub.Modules.Goals.Infrastructure;
 
@@ -19,6 +20,7 @@ internal sealed class GoalsModule : IModule
         IHostEnvironment environment)
     {
         services.AddGoalsModuleApi();
+        services.AddGoalsModuleApplication();
         services.AddGoalsModuleInfrastructure();
     }
 

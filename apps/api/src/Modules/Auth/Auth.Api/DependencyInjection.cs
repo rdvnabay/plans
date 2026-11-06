@@ -14,10 +14,9 @@ namespace PersonalHub.Modules.Auth.Api;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers the auth use cases and their rate limiting policies.</summary>
-    public static IServiceCollection AddAuthModule(this IServiceCollection services)
+    /// <summary>Registers the Auth HTTP endpoints and rate limiting policies.</summary>
+    public static IServiceCollection AddAuthModuleApi(this IServiceCollection services)
     {
-        services.AddAuthModuleApplication();
         services.AddEndpoints(typeof(DependencyInjection).Assembly);
 
         services.AddRateLimiter(limiter =>

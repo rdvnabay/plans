@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Books.Api;
+using PersonalHub.Modules.Books.Application;
 using PersonalHub.Modules.Books.Infrastructure;
 
 namespace PersonalHub.Api.Modules;
@@ -18,6 +19,7 @@ internal sealed class BooksModule : IModule
         IHostEnvironment environment)
     {
         services.AddBooksModuleApi();
+        services.AddBooksModuleApplication();
         services.AddBooksModuleInfrastructure(configuration);
     }
 

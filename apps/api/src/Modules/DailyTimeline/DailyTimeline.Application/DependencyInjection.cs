@@ -15,7 +15,7 @@ namespace PersonalHub.Modules.DailyTimeline.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddDailyTimelineApplication(this IServiceCollection services)
+    public static IServiceCollection AddDailyTimelineModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<DailyTimelineDayOperations>();
 

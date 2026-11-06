@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Tech.Api;
+using PersonalHub.Modules.Tech.Application;
 using PersonalHub.Modules.Tech.Api.Endpoints;
 using PersonalHub.Modules.Tech.Infrastructure;
 
@@ -19,6 +20,7 @@ internal sealed class TechModule : IModule
         IHostEnvironment environment)
     {
         services.AddTechModuleApi();
+        services.AddTechModuleApplication();
         services.AddTechModuleInfrastructure();
     }
 

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Users.Api;
+using PersonalHub.Modules.Users.Application;
 using PersonalHub.Modules.Users.Api.Endpoints;
 
 namespace PersonalHub.Api.Modules;
@@ -18,6 +19,7 @@ internal sealed class UsersModule : IModule
         IHostEnvironment environment)
     {
         services.AddUsersModuleApi();
+        services.AddUsersModuleApplication();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

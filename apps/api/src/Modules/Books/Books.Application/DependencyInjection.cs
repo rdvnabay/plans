@@ -16,7 +16,7 @@ namespace PersonalHub.Modules.Books.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddBooksApplication(this IServiceCollection services)
+    public static IServiceCollection AddBooksModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateBookCommand>, CreateBookCommandValidator>();
         services.AddScoped<IValidator<UpdateBookCommand>, UpdateBookCommandValidator>();

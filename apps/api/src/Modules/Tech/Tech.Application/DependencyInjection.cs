@@ -16,7 +16,7 @@ namespace PersonalHub.Modules.Tech.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddTechApplication(this IServiceCollection services)
+    public static IServiceCollection AddTechModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<GetTechRoadmapSummaryQueryHandler>();
         services.AddScoped<UpdateTechTopicStatusCommandHandler>();

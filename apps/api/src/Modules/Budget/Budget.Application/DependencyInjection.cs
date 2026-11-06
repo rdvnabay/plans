@@ -11,7 +11,7 @@ namespace PersonalHub.Modules.Budget.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddBudgetApplication(this IServiceCollection services)
+    public static IServiceCollection AddBudgetModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateBudgetEntryCommand>, CreateBudgetEntryCommandValidator>();
         services.AddScoped<IValidator<UpdateBudgetEntryCommand>, UpdateBudgetEntryCommandValidator>();

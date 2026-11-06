@@ -18,7 +18,7 @@ namespace PersonalHub.Modules.Sports.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddSportsApplication(this IServiceCollection services)
+    public static IServiceCollection AddSportsModuleApplication(this IServiceCollection services)
     {
         services.AddQueryHandler<GetSportsSummaryQuery, SportsSummaryDto, GetSportsSummaryQueryHandler>();
         services.AddQueryHandler<GetSportsPreferencesQuery, SportsPreferencesResponse?, GetSportsPreferencesQueryHandler>();

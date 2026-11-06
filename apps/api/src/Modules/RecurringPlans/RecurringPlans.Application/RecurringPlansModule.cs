@@ -16,7 +16,7 @@ namespace PersonalHub.Modules.RecurringPlans.Application;
 
 public static class RecurringPlansModule
 {
-    public static IServiceCollection AddRecurringPlansModule(this IServiceCollection services)
+    public static IServiceCollection AddRecurringPlansModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<RecurringPlanCalendar>();
         services.AddScoped<RecurringPlanClientIds>();
