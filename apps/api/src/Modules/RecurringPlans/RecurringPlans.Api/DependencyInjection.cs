@@ -1,6 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.BuildingBlocks.Web;
-using PersonalHub.Modules.RecurringPlans.Api.Endpoints;
 
 namespace PersonalHub.Modules.RecurringPlans.Api;
 

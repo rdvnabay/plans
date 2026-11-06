@@ -10,31 +10,14 @@ using PersonalHub.Modules.RecurringPlans.Domain;
 namespace PersonalHub.Modules.RecurringPlans.Application.Commands.CreateRecurringPlan;
 
 /// <summary>Creates a rule, optionally turning an existing single plan on the start day into it.</summary>
-public sealed class CreateRecurringPlanCommandHandler : ICommandHandler<CreateRecurringPlanCommand, RecurringPlanChangeDto>
+internal sealed class CreateRecurringPlanCommandHandler(
+    IRecurringPlanRepository recurringPlans,
+    IDailyTimelineRecurringPlanApi dailyTimeline,
+    IUnitOfWork unitOfWork,
+    RecurringPlanClientIds clientIds,
+    RecurringPlanCalendar calendar,
+    RecurringPlanChangeResultBuilder results) : ICommandHandler<CreateRecurringPlanCommand, RecurringPlanChangeDto>
 {
-    private readonly IRecurringPlanRepository _recurringPlans;
-    private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly RecurringPlanClientIds _clientIds;
-    private readonly RecurringPlanCalendar _calendar;
-    private readonly RecurringPlanChangeResultBuilder _results;
-
-    internal CreateRecurringPlanCommandHandler(
-        IRecurringPlanRepository recurringPlans,
-        IDailyTimelineRecurringPlanApi dailyTimeline,
-        IUnitOfWork unitOfWork,
-        RecurringPlanClientIds clientIds,
-        RecurringPlanCalendar calendar,
-        RecurringPlanChangeResultBuilder results)
-    {
-        _recurringPlans = recurringPlans;
-        _dailyTimeline = dailyTimeline;
-        _unitOfWork = unitOfWork;
-        _clientIds = clientIds;
-        _calendar = calendar;
-        _results = results;
-    }
-
     public async Task<RecurringPlanChangeDto> HandleAsync(
         CreateRecurringPlanCommand command,
         CancellationToken cancellationToken = default)
@@ -42,13 +25,13 @@ public sealed class CreateRecurringPlanCommandHandler : ICommandHandler<CreateRe
         var (userId, request) = (command.UserId, command.Request);
 
         // A retry of an applied request (e.g. the response was lost) returns the existing rule instead of a second one.
-        if (await _clientIds.FindAppliedAsync(userId, request.Id, cancellationToken) is { } existing)
+        if (await clientIds.FindAppliedAsync(userId, request.Id, cancellationToken) is { } existing)
         {
-            return await _results.BuildAsync(userId, existing, existing.StartDate, cancellationToken);
+            return await results.BuildAsync(userId, existing, existing.StartDate, cancellationToken);
         }
 
-        var now = _calendar.UtcNow();
-        var startDate = request.StartDate ?? await _calendar.TodayAsync(userId, cancellationToken);
+        var now = calendar.UtcNow();
+        var startDate = request.StartDate ?? await calendar.TodayAsync(userId, cancellationToken);
         var content = RecurringPlanMapper.ToContent(request);
         var planId = request.Id is { } requestedId && requestedId != Guid.Empty
             ? requestedId
@@ -63,11 +46,11 @@ public sealed class CreateRecurringPlanCommandHandler : ICommandHandler<CreateRe
             request.EndDate,
             now);
 
-        _recurringPlans.Add(rule);
+        recurringPlans.Add(rule);
 
         if (request.ReplaceActivityId is { } activityId)
         {
-            await _dailyTimeline.ReplaceSingleActivityAsync(
+            await dailyTimeline.ReplaceSingleActivityAsync(
                 rule.UserId,
                 rule.StartDate,
                 activityId,
@@ -77,8 +60,8 @@ public sealed class CreateRecurringPlanCommandHandler : ICommandHandler<CreateRe
                 cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return await _results.BuildAsync(userId, rule, startDate, cancellationToken);
+        return await results.BuildAsync(userId, rule, startDate, cancellationToken);
     }
 }

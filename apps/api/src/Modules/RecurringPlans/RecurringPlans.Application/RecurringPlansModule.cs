@@ -1,8 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Modules.DailyTimeline.Contracts;
-using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Commands.CreateRecurringPlan;
 using PersonalHub.Modules.RecurringPlans.Application.Commands.DeleteRecurringPlanFrom;
 using PersonalHub.Modules.RecurringPlans.Application.Commands.UpdateRecurringPlanFrom;
@@ -26,36 +24,12 @@ public static class RecurringPlansModule
         services.AddScoped<IValidator<CreateRecurringPlanCommand>, CreateRecurringPlanCommandValidator>();
         services.AddScoped<IValidator<UpdateRecurringPlanFromCommand>, UpdateRecurringPlanFromCommandValidator>();
 
-        services.AddScoped(provider => new GetRecurringPlansQueryHandler(
-            provider.GetRequiredService<IRecurringPlanRepository>()));
-        services.AddScoped(provider => new GetRecurringPlanQueryHandler(
-            provider.GetRequiredService<IRecurringPlanRepository>()));
+        services.AddQueryHandler<GetRecurringPlansQuery, IReadOnlyList<RecurringPlanDto>, GetRecurringPlansQueryHandler>();
+        services.AddQueryHandler<GetRecurringPlanQuery, RecurringPlanDto, GetRecurringPlanQueryHandler>();
 
-        services.AddCommandHandler<CreateRecurringPlanCommand, RecurringPlanChangeDto, CreateRecurringPlanCommandHandler>(
-            provider => new CreateRecurringPlanCommandHandler(
-                provider.GetRequiredService<IRecurringPlanRepository>(),
-                provider.GetRequiredService<IDailyTimelineRecurringPlanApi>(),
-                provider.GetRequiredService<IUnitOfWork>(),
-                provider.GetRequiredService<RecurringPlanClientIds>(),
-                provider.GetRequiredService<RecurringPlanCalendar>(),
-                provider.GetRequiredService<RecurringPlanChangeResultBuilder>()));
-
-        services.AddCommandHandler<UpdateRecurringPlanFromCommand, RecurringPlanChangeDto, UpdateRecurringPlanFromCommandHandler>(
-            provider => new UpdateRecurringPlanFromCommandHandler(
-                provider.GetRequiredService<IRecurringPlanRepository>(),
-                provider.GetRequiredService<IDailyTimelineRecurringPlanApi>(),
-                provider.GetRequiredService<IUnitOfWork>(),
-                provider.GetRequiredService<RecurringPlanClientIds>(),
-                provider.GetRequiredService<RecurringPlanCalendar>(),
-                provider.GetRequiredService<RecurringPlanChangeResultBuilder>()));
-
-        services.AddCommandHandler<DeleteRecurringPlanFromCommand, RecurringPlanChangeDto, DeleteRecurringPlanFromCommandHandler>(
-            provider => new DeleteRecurringPlanFromCommandHandler(
-                provider.GetRequiredService<IRecurringPlanRepository>(),
-                provider.GetRequiredService<IDailyTimelineRecurringPlanApi>(),
-                provider.GetRequiredService<IUnitOfWork>(),
-                provider.GetRequiredService<RecurringPlanCalendar>(),
-                provider.GetRequiredService<RecurringPlanChangeResultBuilder>()));
+        services.AddCommandHandler<CreateRecurringPlanCommand, RecurringPlanChangeDto, CreateRecurringPlanCommandHandler>();
+        services.AddCommandHandler<UpdateRecurringPlanFromCommand, RecurringPlanChangeDto, UpdateRecurringPlanFromCommandHandler>();
+        services.AddCommandHandler<DeleteRecurringPlanFromCommand, RecurringPlanChangeDto, DeleteRecurringPlanFromCommandHandler>();
 
         return services;
     }
