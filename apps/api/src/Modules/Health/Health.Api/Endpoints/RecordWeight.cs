@@ -1,4 +1,5 @@
 using PersonalHub.Modules.Health.Application.Commands.RecordWeight;
+using PersonalHub.Modules.Health.Application.Contracts;
 
 namespace PersonalHub.Modules.Health.Api.Endpoints;
 
@@ -13,7 +14,7 @@ internal sealed class RecordWeightEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         RecordWeightRequest request,
-        RecordWeightCommandHandler handler,
+        ICommandHandler<RecordWeightCommand, RecordedWeightDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

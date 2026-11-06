@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Health.Application.Contracts;
 using PersonalHub.Modules.Health.Application.Queries.GetHealthSummary;
 
 namespace PersonalHub.Modules.Health.Api.Endpoints;
@@ -13,7 +14,7 @@ internal sealed class GetHealthSummaryEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         DateOnly? from,
         DateOnly? to,
-        GetHealthSummaryQueryHandler handler,
+        IQueryHandler<GetHealthSummaryQuery, HealthSummaryDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

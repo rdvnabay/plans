@@ -12,7 +12,7 @@ internal sealed class UpdateStepGoalEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         [FromBody] int stepGoal,
-        UpdateStepGoalCommandHandler handler,
+        ICommandHandler<UpdateStepGoalCommand, int> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

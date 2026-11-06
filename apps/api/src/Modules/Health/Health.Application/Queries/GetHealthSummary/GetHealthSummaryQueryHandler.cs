@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Health;
 using PersonalHub.Modules.Health.Application.Abstractions;
 using PersonalHub.Modules.Health.Application.Contracts;
@@ -6,10 +7,10 @@ using PersonalHub.Modules.Health.Contracts;
 
 namespace PersonalHub.Modules.Health.Application.Queries.GetHealthSummary;
 
-public sealed class GetHealthSummaryQueryHandler(
+internal sealed class GetHealthSummaryQueryHandler(
     IHealthSummaryReader reader,
     IHealthTimeZoneApi timeZoneProvider,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : IQueryHandler<GetHealthSummaryQuery, HealthSummaryDto>
 {
     private const int DefaultRangeDays = 30;
     private const int MaxRangeDays = 367;
