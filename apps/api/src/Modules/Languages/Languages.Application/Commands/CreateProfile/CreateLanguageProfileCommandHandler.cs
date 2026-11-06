@@ -10,7 +10,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
 internal sealed class CreateLanguageProfileCommandHandler(
     ILanguageRepository languageRepository,
     ILanguageProfileRepository profileRepository,
-    IUnitOfWork unitOfWork,
+    ILanguagesUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateLanguageProfileCommand, LanguageProfileDto>
 {
     public async Task<LanguageProfileDto> HandleAsync(

@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
 
@@ -8,7 +9,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.ReviewCard;
 
 internal sealed class ReviewVocabularyCardCommandHandler(
     IVocabularyCardRepository repository,
-    IUnitOfWork unitOfWork,
+    ILanguagesUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<ReviewVocabularyCardCommand, VocabularyCardDto>
 {
     public async Task<VocabularyCardDto> HandleAsync(

@@ -5,7 +5,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 
 internal sealed class RecordLanguageSessionCommandHandler(
     ILanguagesActivityRepository activityRepository,
-    IUnitOfWork unitOfWork) : ICommandHandler<RecordLanguageSessionCommand, Guid>
+    ILanguagesUnitOfWork unitOfWork) : ICommandHandler<RecordLanguageSessionCommand, Guid>
 {
     /// <returns>Oluşturulan oturumun kimliği (istemci "Geri al" için kullanır).</returns>
     public async Task<Guid> HandleAsync(

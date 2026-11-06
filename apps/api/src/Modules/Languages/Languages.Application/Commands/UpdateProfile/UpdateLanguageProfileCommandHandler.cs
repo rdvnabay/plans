@@ -1,13 +1,14 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
 
 internal sealed class UpdateLanguageProfileCommandHandler(
     ILanguageProfileRepository repository,
-    IUnitOfWork unitOfWork,
+    ILanguagesUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpdateLanguageProfileCommand, UpdatedLanguageProfileDto>
 {
     public async Task<UpdatedLanguageProfileDto> HandleAsync(

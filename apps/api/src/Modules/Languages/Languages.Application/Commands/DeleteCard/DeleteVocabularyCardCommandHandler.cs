@@ -1,12 +1,13 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Languages.Application.Abstractions;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
 
 internal sealed class DeleteVocabularyCardCommandHandler(
     IVocabularyCardRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeleteVocabularyCardCommand>
+    ILanguagesUnitOfWork unitOfWork) : ICommandHandler<DeleteVocabularyCardCommand>
 {
     public async Task HandleAsync(
         DeleteVocabularyCardCommand command,

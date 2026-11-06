@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
+using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
 
@@ -8,7 +9,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 
 internal sealed class CreateVocabularyCardCommandHandler(
     IVocabularyCardRepository repository,
-    IUnitOfWork unitOfWork,
+    ILanguagesUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateVocabularyCardCommand, VocabularyCardDto>
 {
     public async Task<VocabularyCardDto> HandleAsync(

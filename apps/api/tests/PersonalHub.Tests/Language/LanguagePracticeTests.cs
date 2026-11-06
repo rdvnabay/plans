@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
+using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 using PersonalHub.Modules.Languages.Infrastructure.Repositories;
 using PersonalHub.Modules.StudySessions.Application.Commands.DeleteStudySession;
@@ -11,7 +12,7 @@ namespace PersonalHub.Tests.Language;
 public sealed class LanguagePracticeTests
 {
     private const string UserId = "language-user";
-    private static readonly IUnitOfWork UnitOfWork = new NoOpUnitOfWork();
+    private static readonly NoOpUnitOfWork UnitOfWork = new();
 
     [Fact]
     public async Task RecordReturnsIdAndUsesSessionDate()
@@ -73,7 +74,7 @@ public sealed class LanguagePracticeTests
         Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));
     }
 
-    private sealed class NoOpUnitOfWork : IUnitOfWork
+    private sealed class NoOpUnitOfWork : IUnitOfWork, ILanguagesUnitOfWork
     {
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }

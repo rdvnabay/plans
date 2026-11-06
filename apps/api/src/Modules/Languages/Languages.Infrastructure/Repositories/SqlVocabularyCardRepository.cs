@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
-internal sealed class SqlVocabularyCardRepository(PersonalHubDbContext context) : IVocabularyCardRepository
+internal sealed class SqlVocabularyCardRepository(LanguagesDbContext context) : IVocabularyCardRepository
 {
     public Task<VocabularyCard?> GetTrackedByIdAsync(
         string userId,

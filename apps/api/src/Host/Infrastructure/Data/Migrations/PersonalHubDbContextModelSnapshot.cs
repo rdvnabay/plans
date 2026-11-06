@@ -920,7 +920,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LanguageProfiles");
+                    b.ToTable("LanguageProfiles", "languages");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Language.VocabularyCard", b =>
@@ -972,7 +972,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("VocabularyCards");
+                    b.ToTable("VocabularyCards", "languages");
                 });
 
             modelBuilder.Entity("PersonalHub.Modules.RecurringPlans.Domain.RecurringPlan", b =>
