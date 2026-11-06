@@ -5,7 +5,7 @@ using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Modules.StudySessions.Application.Commands.DeleteStudySession;
 
-public sealed class DeleteStudySessionCommandHandler(IStudySessionStore store, IUnitOfWork unitOfWork)
+public sealed class DeleteStudySessionCommandHandler(IStudySessionStore store, IUnitOfWork unitOfWork) : ICommandHandler<DeleteStudySessionCommand>
 {
     public async Task HandleAsync(DeleteStudySessionCommand command, CancellationToken cancellationToken = default)
     {

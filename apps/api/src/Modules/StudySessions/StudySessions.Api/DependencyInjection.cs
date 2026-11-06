@@ -1,4 +1,5 @@
 using FluentValidation;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.Modules.StudySessions.Api.Endpoints.AdjustStudySession;
 using PersonalHub.Modules.StudySessions.Api.Endpoints.CreateStudySession;

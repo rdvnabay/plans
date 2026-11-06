@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.StudySessions.Application.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Commands.AdjustStudySession;
 using PersonalHub.Modules.StudySessions.Application.Commands.CreateStudySession;
 using PersonalHub.Modules.StudySessions.Application.Commands.DeleteStudySession;
@@ -11,11 +13,12 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddStudySessionsApplication(this IServiceCollection services)
     {
-        services.AddScoped<GetStudySessionsQueryHandler>();
-        services.AddScoped<CreateStudySessionCommandHandler>();
-        services.AddScoped<UpdateExamStudySessionCommandHandler>();
-        services.AddScoped<AdjustStudySessionCommandHandler>();
-        services.AddScoped<DeleteStudySessionCommandHandler>();
+        services.AddCommandHandler<CreateStudySessionCommand, StudySessionResponse, CreateStudySessionCommandHandler>();
+        services.AddCommandHandler<AdjustStudySessionCommand, AdjustStudySessionCommandHandler>();
+        services.AddCommandHandler<UpdateExamStudySessionCommand, UpdateExamStudySessionCommandHandler>();
+        services.AddCommandHandler<DeleteStudySessionCommand, DeleteStudySessionCommandHandler>();
+        services.AddQueryHandler<GetStudySessionsQuery, IEnumerable<StudySessionResponse>, GetStudySessionsQueryHandler>();
+
         return services;
     }
 }

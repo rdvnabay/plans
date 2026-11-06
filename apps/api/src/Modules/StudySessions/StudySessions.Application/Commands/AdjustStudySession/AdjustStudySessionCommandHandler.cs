@@ -11,7 +11,7 @@ public sealed class AdjustStudySessionCommandHandler(
     IStudySessionStore store,
     IUnitOfWork unitOfWork,
     IStudySessionTimeZoneProvider timeZoneProvider,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : ICommandHandler<AdjustStudySessionCommand>
 {
     public async Task HandleAsync(AdjustStudySessionCommand command, CancellationToken cancellationToken = default)
     {

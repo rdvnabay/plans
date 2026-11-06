@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Mapping;
@@ -5,7 +6,7 @@ using PersonalHub.Modules.StudySessions.Application.Time;
 
 namespace PersonalHub.Modules.StudySessions.Application.Queries.GetStudySessions;
 
-public sealed class GetStudySessionsQueryHandler(IStudySessionStore store, IStudySessionTimeZoneProvider timeZoneProvider)
+public sealed class GetStudySessionsQueryHandler(IStudySessionStore store, IStudySessionTimeZoneProvider timeZoneProvider) : IQueryHandler<GetStudySessionsQuery, IEnumerable<StudySessionResponse>>
 {
     public async Task<IEnumerable<StudySessionResponse>> HandleAsync(GetStudySessionsQuery query, CancellationToken cancellationToken = default)
     {

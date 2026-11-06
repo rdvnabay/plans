@@ -1,4 +1,6 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
+using PersonalHub.Modules.StudySessions.Application.Contracts;
 
 namespace PersonalHub.Modules.StudySessions.Application.Commands.CreateStudySession;
 
@@ -15,4 +17,4 @@ public sealed record CreateStudySessionCommand(
     string? Notes,
     DateTimeOffset? SessionDate = null,
     // Karşılanan günlük plan bloğu; eski istemciler göndermez.
-    Guid? PlanBlockId = null);
+    Guid? PlanBlockId = null) : ICommand<StudySessionResponse>;
