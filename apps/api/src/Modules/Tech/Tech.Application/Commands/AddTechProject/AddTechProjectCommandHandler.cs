@@ -15,7 +15,7 @@ internal sealed class AddTechProjectCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var project = TechPortfolioProject.Create(
-            Guid.CreateVersion7(),
+            TechPortfolioProjectId.New(),
             command.UserId,
             command.Title,
             command.Description,
@@ -28,7 +28,7 @@ internal sealed class AddTechProjectCommandHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new TechPortfolioProjectDto(
-            project.Id,
+            project.Id.Value,
             project.Title,
             project.Description,
             project.RepoUrl,

@@ -2,13 +2,13 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechResource : Entity<Guid>
+public sealed class TechResource : Entity<TechResourceId>
 {
     private TechResource()
     {
     }
 
-    private TechResource(Guid id) : base(id)
+    private TechResource(TechResourceId id) : base(id)
     {
     }
 
@@ -19,14 +19,14 @@ public sealed class TechResource : Entity<Guid>
     public DateTime CreatedAt { get; private set; }
 
     public static TechResource Create(
-        Guid id,
+        TechResourceId id,
         string topicId,
         string title,
         string url,
         ResourceType type,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("Resource ID is required.", nameof(id));
 
         ArgumentException.ThrowIfNullOrWhiteSpace(topicId);

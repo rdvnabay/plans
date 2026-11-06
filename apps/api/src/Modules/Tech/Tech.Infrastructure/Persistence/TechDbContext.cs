@@ -12,6 +12,15 @@ internal sealed class TechDbContext(DbContextOptions<TechDbContext> options) : D
     internal DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     internal DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<TechPortfolioProjectId>().HaveConversion<TechPortfolioProjectIdConverter>();
+        configurationBuilder.Properties<TechResourceProgressId>().HaveConversion<TechResourceProgressIdConverter>();
+        configurationBuilder.Properties<TechTopicProgressId>().HaveConversion<TechTopicProgressIdConverter>();
+        configurationBuilder.Properties<TechResourceId>().HaveConversion<TechResourceIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

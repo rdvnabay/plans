@@ -1,27 +1,29 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechResourceProgress
+internal sealed class TechResourceProgress : AggregateRoot<TechResourceProgressId>
 {
     private TechResourceProgress() { }
 
-    public Guid Id { get; private set; }
+    private TechResourceProgress(TechResourceProgressId id) : base(id) { }
+
     public string UserId { get; private set; } = string.Empty;
-    public Guid ResourceId { get; private set; }
+    public TechResourceId ResourceId { get; private set; }
     public bool IsCompleted { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
-    public static TechResourceProgress Create(Guid id, string userId, Guid resourceId, DateTime updatedAt)
+    public static TechResourceProgress Create(TechResourceProgressId id, string userId, TechResourceId resourceId, DateTime updatedAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A resource progress record must have an identity.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
 
-        if (resourceId == Guid.Empty)
+        if (resourceId.Value == Guid.Empty)
             throw new ArgumentException("A resource is required.", nameof(resourceId));
 
-        return new TechResourceProgress
+        return new TechResourceProgress(id)
         {
-            Id = id,
             UserId = userId,
             ResourceId = resourceId,
             UpdatedAt = updatedAt

@@ -69,7 +69,7 @@ public sealed class DomainRuleViolationTests
     {
         var topic = TechTopic.Create("git", "phase_1", "Git", "dev", 1);
         topic.AddResource(TechResource.Create(
-            Guid.CreateVersion7(),
+            TechResourceId.New(),
             topic.Id,
             "Pro Git",
             "https://git-scm.com/book",
@@ -80,7 +80,7 @@ public sealed class DomainRuleViolationTests
 
         Assert.Throws<NotSupportedException>(() => resources.Add(
             TechResource.Create(
-                Guid.CreateVersion7(),
+                TechResourceId.New(),
                 topic.Id,
                 "Git documentation",
                 "https://git-scm.com/docs",
@@ -185,7 +185,7 @@ public sealed class DomainRuleViolationTests
     public void TechTopicProgressRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => TechTopicProgress.Create(
-            Guid.Empty,
+            new TechTopicProgressId(Guid.Empty),
             "user-1",
             "topic-1",
             TechTopicStatus.Learning,
@@ -196,9 +196,9 @@ public sealed class DomainRuleViolationTests
     public void TechResourceProgressRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => TechResourceProgress.Create(
-            Guid.Empty,
+            new TechResourceProgressId(Guid.Empty),
             "user-1",
-            Guid.CreateVersion7(),
+            TechResourceId.New(),
             Now));
     }
 
@@ -206,7 +206,7 @@ public sealed class DomainRuleViolationTests
     public void TechPortfolioProjectExposesTechStackAsReadOnlyCollection()
     {
         var project = TechPortfolioProject.Create(
-            Guid.CreateVersion7(),
+            TechPortfolioProjectId.New(),
             "user-1",
             "PersonalHub",
             "Portfolio project",
@@ -225,7 +225,7 @@ public sealed class DomainRuleViolationTests
     public void TechResourceRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => TechResource.Create(
-            Guid.Empty,
+            new TechResourceId(Guid.Empty),
             "topic-1",
             "Resource",
             "https://example.com/resource",

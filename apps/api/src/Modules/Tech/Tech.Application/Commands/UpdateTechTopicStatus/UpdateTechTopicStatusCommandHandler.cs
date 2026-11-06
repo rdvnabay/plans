@@ -24,7 +24,7 @@ internal sealed class UpdateTechTopicStatusCommandHandler(
         if (progress is null)
         {
             progress = TechTopicProgress.Create(
-                Guid.CreateVersion7(),
+                TechTopicProgressId.New(),
                 command.UserId,
                 command.TopicId,
                 command.Status,

@@ -24,7 +24,7 @@ internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
             .Where(progress => progress.UserId == userId)
             .ToListAsync(cancellationToken);
 
-    public Task<TechResourceProgress?> GetResourceProgressAsync(string userId, Guid resourceId, CancellationToken cancellationToken = default) =>
+    public Task<TechResourceProgress?> GetResourceProgressAsync(string userId, TechResourceId resourceId, CancellationToken cancellationToken = default) =>
         context.TechResourceProgress
             .FirstOrDefaultAsync(item => item.UserId == userId && item.ResourceId == resourceId, cancellationToken);
 
@@ -48,7 +48,7 @@ internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
     public Task<bool> TopicExistsAsync(string topicId, CancellationToken cancellationToken = default) =>
         context.TechTopics.AnyAsync(topic => topic.Id == topicId, cancellationToken);
 
-    public Task<bool> ResourceExistsAsync(Guid resourceId, CancellationToken cancellationToken = default) =>
+    public Task<bool> ResourceExistsAsync(TechResourceId resourceId, CancellationToken cancellationToken = default) =>
         context.TechResources.AnyAsync(resource => resource.Id == resourceId, cancellationToken);
 
     public async Task<IEnumerable<TechPortfolioProject>> GetProjectsAsync(string userId, CancellationToken cancellationToken = default) =>
@@ -58,7 +58,7 @@ internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
             .OrderByDescending(project => project.CreatedAt)
             .ToListAsync(cancellationToken);
 
-    public Task<TechPortfolioProject?> GetProjectAsync(string userId, Guid projectId, CancellationToken cancellationToken = default) =>
+    public Task<TechPortfolioProject?> GetProjectAsync(string userId, TechPortfolioProjectId projectId, CancellationToken cancellationToken = default) =>
         context.TechPortfolioProjects
             .FirstOrDefaultAsync(project => project.Id == projectId && project.UserId == userId, cancellationToken);
 

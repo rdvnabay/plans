@@ -1,6 +1,8 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechPortfolioProject
+internal sealed class TechPortfolioProject : AggregateRoot<TechPortfolioProjectId>
 {
     private readonly List<string> _techStack = [];
 
@@ -8,7 +10,10 @@ public sealed class TechPortfolioProject
     {
     }
 
-    public Guid Id { get; private set; }
+    private TechPortfolioProject(TechPortfolioProjectId id) : base(id)
+    {
+    }
+
     public string UserId { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
@@ -18,7 +23,7 @@ public sealed class TechPortfolioProject
     public DateTime CreatedAt { get; private set; }
 
     public static TechPortfolioProject Create(
-        Guid id,
+        TechPortfolioProjectId id,
         string userId,
         string title,
         string description,
@@ -27,7 +32,7 @@ public sealed class TechPortfolioProject
         IEnumerable<string> techStack,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("Project ID is required.", nameof(id));
 
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
@@ -35,9 +40,8 @@ public sealed class TechPortfolioProject
         ArgumentException.ThrowIfNullOrWhiteSpace(repoUrl);
         ArgumentNullException.ThrowIfNull(techStack);
 
-        var project = new TechPortfolioProject
+        var project = new TechPortfolioProject(id)
         {
-            Id = id,
             UserId = userId.Trim(),
             Title = title.Trim(),
             Description = description?.Trim() ?? string.Empty,
