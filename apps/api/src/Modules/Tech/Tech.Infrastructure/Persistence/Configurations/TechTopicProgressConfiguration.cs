@@ -8,7 +8,7 @@ internal sealed class TechTopicProgressConfiguration : IEntityTypeConfiguration<
 {
     public void Configure(EntityTypeBuilder<TechTopicProgress> builder)
     {
-        builder.ToTable("TechTopicProgress");
+        builder.ToTable("TechTopicProgress", "tech");
         builder.HasKey(progress => progress.Id);
         builder.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
         builder.Property(progress => progress.TopicId).HasMaxLength(100).IsRequired();

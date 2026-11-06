@@ -20,7 +20,7 @@ internal sealed class TechModule : IModule
     {
         services.AddTechModuleApi();
         services.AddTechModuleApplication();
-        services.AddTechModuleInfrastructure();
+        services.AddTechModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

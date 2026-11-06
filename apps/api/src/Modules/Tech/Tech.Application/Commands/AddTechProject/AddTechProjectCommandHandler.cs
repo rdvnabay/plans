@@ -5,10 +5,10 @@ using PersonalHub.Modules.Tech.Application.Contracts;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechProject;
 
-public sealed class AddTechProjectCommandHandler : ICommandHandler<AddTechProjectCommand, TechPortfolioProjectDto>(
+internal sealed class AddTechProjectCommandHandler(
     ITechRepository techRepository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    ITechUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<AddTechProjectCommand, TechPortfolioProjectDto>
 {
     public async Task<TechPortfolioProjectDto> HandleAsync(
         AddTechProjectCommand command,

@@ -1,12 +1,13 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 using PersonalHub.Modules.Tech.Application.Contracts;
 
 namespace PersonalHub.Modules.Tech.Application.Queries.GetTechRoadmapSummary;
 
-public sealed class GetTechRoadmapSummaryQueryHandler : IQueryHandler<GetTechRoadmapSummaryQuery, TechRoadmapSummaryDto>(
+internal sealed class GetTechRoadmapSummaryQueryHandler(
     ITechRepository techRepository,
-    ITechActivityRepository activityRepository)
+    ITechActivityRepository activityRepository) : IQueryHandler<GetTechRoadmapSummaryQuery, TechRoadmapSummaryDto>
 {
     public async Task<TechRoadmapSummaryDto> HandleAsync(GetTechRoadmapSummaryQuery query, CancellationToken cancellationToken = default)
     {

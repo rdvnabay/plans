@@ -5,10 +5,10 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.ToggleTechResource;
 
-public sealed class ToggleTechResourceCommandHandler : ICommandHandler<ToggleTechResourceCommand>(
+internal sealed class ToggleTechResourceCommandHandler(
     ITechRepository techRepository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    ITechUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<ToggleTechResourceCommand>
 {
     public async Task HandleAsync(ToggleTechResourceCommand command, CancellationToken cancellationToken = default)
     {

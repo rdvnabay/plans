@@ -8,7 +8,7 @@ internal sealed class TechResourceProgressConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<TechResourceProgress> builder)
     {
-        builder.ToTable("TechResourceProgress");
+        builder.ToTable("TechResourceProgress", "tech");
         builder.HasKey(progress => progress.Id);
         builder.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
         builder.HasIndex(progress => new { progress.UserId, progress.ResourceId }).IsUnique();

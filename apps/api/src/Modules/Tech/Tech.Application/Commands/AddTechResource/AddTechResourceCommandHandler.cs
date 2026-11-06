@@ -2,30 +2,20 @@ using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Tech;
+using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 
-public sealed class AddTechResourceCommandHandler : ICommandHandler<AddTechResourceCommand>
+internal sealed class AddTechResourceCommandHandler(
+    ITechCurriculumRepository repository,
+    ITechUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<AddTechResourceCommand>
 {
-    private readonly ITechCurriculumRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-
-    public AddTechResourceCommandHandler(
-        ITechCurriculumRepository repository,
-        IUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-    }
-
     public async Task HandleAsync(
         AddTechResourceCommand command,
         CancellationToken cancellationToken = default)
     {
-        var phase = await _repository.GetByTopicIdAsync(command.TopicId, cancellationToken)
+        var phase = await repository.GetByTopicIdAsync(command.TopicId, cancellationToken)
             ?? throw new UseCaseException(TechErrors.TopicNotFound);
 
         var resource = TechResource.Create(
@@ -34,9 +24,9 @@ public sealed class AddTechResourceCommandHandler : ICommandHandler<AddTechResou
             command.Title,
             command.Url,
             command.Type,
-            _timeProvider.GetUtcNow().UtcDateTime);
+            timeProvider.GetUtcNow().UtcDateTime);
 
         phase.AddResource(command.TopicId, resource);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
