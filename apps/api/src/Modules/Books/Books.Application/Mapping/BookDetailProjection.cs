@@ -6,10 +6,22 @@ namespace PersonalHub.Modules.Books.Application.Mapping;
 
 internal static class BookDetailProjection
 {
-    public static BookDetailDto Create(Book book, IReadOnlyCollection<BooksActivitySession> sessions, IEnumerable<BookNote> notes)
+    public static BookDetailDto Create(
+        Book book,
+        IReadOnlyCollection<BooksActivitySession> sessions,
+        IEnumerable<BookNote> notes)
     {
-        var readingSessions = sessions.Where(session => session.SubjectId == book.Id.ToString()).ToList();
-        var noteDtos = notes.Select(note => new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt)).ToList();
+        var readingSessions = sessions
+            .Where(session => session.SubjectId == book.Id.ToString())
+            .ToList();
+
+        var noteDtos = notes.Select(note => new BookNoteDto(
+            note.Id.Value,
+            note.BookId.Value,
+            note.Content,
+            note.PageNumber,
+            note.CreatedAt)).ToList();
+
         var readingSessionDtos = readingSessions
             .OrderBy(session => session.CreatedAt)
             .Select(session => new ReadingSessionDto(
@@ -24,6 +36,7 @@ internal static class BookDetailProjection
                 session.ReadingCycleNumber ?? 1,
                 session.Notes))
             .ToList();
+
         var readingCycles = readingSessions
             .GroupBy(session => session.ReadingCycleNumber ?? 1)
             .OrderBy(group => group.Key)
@@ -48,13 +61,21 @@ internal static class BookDetailProjection
                     cycleSessions.Count);
             })
             .ToList();
+
         var progress = book.TotalPages > 0 ? Math.Round((double)book.CurrentPage / book.TotalPages * 100, 1) : 0;
 
         return new BookDetailDto(
-            book.Id, book.Title, book.Author,
-            book.TotalPages, book.CurrentPage, progress, book.Status,
+            book.Id.Value,
+            book.Title,
+            book.Author,
+            book.TotalPages,
+            book.CurrentPage,
+            progress,
+            book.Status,
             readingSessions.Sum(session => session.DurationMinutes),
-            readingSessions.Count, book.Rating, book.Summary,
+            readingSessions.Count,
+            book.Rating,
+            book.Summary,
             readingSessions.Count > 0 ? readingSessions.Max(session => session.CreatedAt) : null,
             noteDtos,
             book.ReadingCycleNumber,

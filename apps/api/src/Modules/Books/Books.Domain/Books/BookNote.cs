@@ -2,34 +2,38 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Books;
 
-public sealed class BookNote : Entity<Guid>
+internal sealed class BookNote : Entity<BookNoteId>
 {
     private BookNote()
     {
     }
 
-    private BookNote(Guid id) : base(id)
+    private BookNote(BookNoteId id)
+        : base(id)
     {
     }
 
-    public Guid BookId { get; private set; }
+    public BookId BookId { get; private set; }
+
     public string Content { get; private set; } = string.Empty;
+
     public int? PageNumber { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     public static BookNote Create(
-        Guid id,
-        Guid bookId,
+        BookNoteId id,
+        BookId bookId,
         string content,
         int? pageNumber,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
         {
             throw new ArgumentException("A book note id is required.", nameof(id));
         }
 
-        if (bookId == Guid.Empty)
+        if (bookId.Value == Guid.Empty)
         {
             throw new ArgumentException("A book note must belong to a book.", nameof(bookId));
         }

@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Books;
 
-public sealed class Book : AggregateRoot<Guid>
+internal sealed class Book : AggregateRoot<BookId>
 {
     private readonly List<BookNote> _notes = [];
 
@@ -10,25 +10,37 @@ public sealed class Book : AggregateRoot<Guid>
     {
     }
 
-    private Book(Guid id) : base(id)
+    private Book(BookId id)
+        : base(id)
     {
     }
 
     public string UserId { get; private set; } = string.Empty;
+
     public string Title { get; private set; } = string.Empty;
+
     public string Author { get; private set; } = string.Empty;
+
     public int TotalPages { get; private set; }
+
     public int CurrentPage { get; private set; }
+
     public int ReadingCycleNumber { get; private set; } = 1;
+
     public BookStatus Status { get; private set; } = BookStatus.Planned;
+
     public int? Rating { get; private set; }
+
     public string? Summary { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
+
     public DateTime UpdatedAt { get; private set; }
+
     public IReadOnlyCollection<BookNote> Notes => _notes.AsReadOnly();
 
     public static Book Create(
-        Guid id,
+        BookId id,
         string userId,
         string title,
         string author,
@@ -36,7 +48,7 @@ public sealed class Book : AggregateRoot<Guid>
         BookStatus status,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
         {
             throw new ArgumentException("A book id is required.", nameof(id));
         }
@@ -53,7 +65,13 @@ public sealed class Book : AggregateRoot<Guid>
             UpdatedAt = createdAt
         };
 
-        book.UpdateDetails(title, author, totalPages, 0, status, createdAt);
+        book.UpdateDetails(
+            title,
+            author,
+            totalPages,
+            0,
+            status,
+            createdAt);
         return book;
     }
 
@@ -68,7 +86,9 @@ public sealed class Book : AggregateRoot<Guid>
         _notes.Add(note);
     }
 
-    public void RecordProgress(int currentPage, DateTime updatedAt)
+    public void RecordProgress(
+        int currentPage,
+        DateTime updatedAt)
     {
         CurrentPage = Math.Clamp(currentPage, 0, TotalPages);
         if (CurrentPage >= TotalPages)
@@ -83,7 +103,9 @@ public sealed class Book : AggregateRoot<Guid>
         UpdatedAt = updatedAt;
     }
 
-    public void RollBackProgress(int currentPage, DateTime correctedAt)
+    public void RollBackProgress(
+        int currentPage,
+        DateTime correctedAt)
     {
         CurrentPage = Math.Clamp(currentPage, 0, TotalPages);
         if (Status == BookStatus.Done && CurrentPage < TotalPages)

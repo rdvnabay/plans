@@ -10,6 +10,9 @@ internal sealed class BookConfiguration : IEntityTypeConfiguration<Book>
     {
         builder.Ignore(book => book.DomainEvents);
         builder.HasKey(e => e.Id);
+        builder
+            .Property(e => e.Id)
+            .ValueGeneratedNever();
         builder.ToTable("Books", "books");
         builder.HasMany(book => book.Notes)
             .WithOne()

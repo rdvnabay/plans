@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.DeleteBook;
@@ -14,7 +15,11 @@ internal sealed class DeleteBookCommandHandler(
         DeleteBookCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
+        var bookId = new BookId(command.BookId);
+        var book = await bookRepository.GetTrackedAsync(
+            bookId,
+            command.UserId,
+            cancellationToken)
             ?? throw new UseCaseException(BooksErrors.BookNotFound);
 
         bookRepository.Remove(book);

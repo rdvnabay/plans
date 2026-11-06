@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Mapping;
 
@@ -15,7 +16,11 @@ internal sealed class UpdateBookCommandHandler(
         UpdateBookCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
+        var bookId = new BookId(command.BookId);
+        var book = await bookRepository.GetTrackedAsync(
+            bookId,
+            command.UserId,
+            cancellationToken)
             ?? throw new UseCaseException(BooksErrors.BookNotFound);
 
         book.UpdateDetails(
@@ -27,6 +32,6 @@ internal sealed class UpdateBookCommandHandler(
             timeProvider.GetUtcNow().UtcDateTime);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return book.Id;
+        return book.Id.Value;
     }
 }

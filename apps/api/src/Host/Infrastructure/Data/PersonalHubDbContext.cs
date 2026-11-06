@@ -36,7 +36,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
 
     public DbSet<StudySession> StudySessions => Set<StudySession>();
     public DbSet<Goal> Goals => Set<Goal>();
-    public DbSet<Book> Books => Set<Book>();
+    internal DbSet<Book> Books => Set<Book>();
     public DbSet<ExamSubject> ExamSubjects => Set<ExamSubject>();
     public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
     public DbSet<SportSession> SportSessions => Set<SportSession>();
@@ -64,6 +64,16 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<WeightMeasurement> WeightMeasurements => Set<WeightMeasurement>();
     public DbSet<HealthSettings> HealthSettings => Set<HealthSettings>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        foreach (var moduleConfiguration in _moduleConfigurations)
+        {
+            moduleConfiguration.ConfigureConventions(configurationBuilder);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

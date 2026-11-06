@@ -14,10 +14,19 @@ internal sealed class GetLibrarySummaryQueryHandler(
         GetLibrarySummaryQuery query,
         CancellationToken cancellationToken = default)
     {
-        var books = (await bookRepository.GetAllAsync(query.UserId, cancellationToken)).ToList();
-        var sessions = await activityRepository.GetLibrarySessionsAsync(query.UserId, cancellationToken);
-        var notesByBook = await bookRepository.GetNotesByBookIdsAsync(books.Select(book => book.Id).ToList(), cancellationToken);
-        var details = books.Select(book => BookDetailProjection.Create(book, sessions, notesByBook[book.Id])).ToList();
+        var books = (await bookRepository.GetAllAsync(
+            query.UserId,
+            cancellationToken)).ToList();
+        var sessions = await activityRepository.GetLibrarySessionsAsync(
+            query.UserId,
+            cancellationToken);
+        var notesByBook = await bookRepository.GetNotesByBookIdsAsync(
+            books.Select(book => book.Id.Value).ToList(),
+            cancellationToken);
+        var details = books.Select(book => BookDetailProjection.Create(
+            book,
+            sessions,
+            notesByBook[book.Id.Value])).ToList();
         return new LibrarySummaryDto(
             books.Count,
             books.Count(book => book.Status == BookStatus.Reading),

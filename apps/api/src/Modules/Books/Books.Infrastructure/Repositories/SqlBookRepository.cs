@@ -9,31 +9,37 @@ internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepositor
 {
     public async Task<IEnumerable<Book>> GetAllAsync(
         string userId,
-        CancellationToken cancellationToken = default) =>
-        await context.Books
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Books
             .AsNoTracking()
             .Where(book => book.UserId == userId)
             .OrderByDescending(book => book.UpdatedAt)
             .ToListAsync(cancellationToken);
+    }
 
     public Task<Book?> GetByIdAsync(
-        Guid id,
+        BookId id,
         string userId,
-        CancellationToken cancellationToken = default) =>
-        context.Books
+        CancellationToken cancellationToken = default)
+    {
+        return context.Books
             .AsNoTracking()
             .FirstOrDefaultAsync(
                 book => book.Id == id && book.UserId == userId,
                 cancellationToken);
+    }
 
     public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(
-        Guid bookId,
-        CancellationToken cancellationToken = default) =>
-        await context.Set<BookNote>()
+        BookId bookId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Set<BookNote>()
             .AsNoTracking()
             .Where(note => note.BookId == bookId)
             .OrderByDescending(note => note.CreatedAt)
             .ToListAsync(cancellationToken);
+    }
 
     public async Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(
         IReadOnlyCollection<Guid> bookIds,
@@ -41,15 +47,17 @@ internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepositor
     {
         if (bookIds.Count == 0)
         {
-            return Array.Empty<BookNote>().ToLookup(note => note.BookId);
+            return Array.Empty<BookNote>().ToLookup(note => note.BookId.Value);
         }
+
+        var typedIds = bookIds.Select(id => new BookId(id)).ToList();
 
         var notes = await context.Set<BookNote>()
             .AsNoTracking()
-            .Where(note => bookIds.Contains(note.BookId))
+            .Where(note => typedIds.Contains(note.BookId))
             .OrderByDescending(note => note.CreatedAt)
             .ToListAsync(cancellationToken);
 
-        return notes.ToLookup(note => note.BookId);
+        return notes.ToLookup(note => note.BookId.Value);
     }
 }

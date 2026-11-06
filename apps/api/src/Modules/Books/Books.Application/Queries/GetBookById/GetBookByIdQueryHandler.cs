@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Application.Contracts;
 using PersonalHub.Modules.Books.Application.Mapping;
@@ -14,14 +15,26 @@ internal sealed class GetBookByIdQueryHandler(
         GetBookByIdQuery query,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetByIdAsync(query.BookId, query.UserId, cancellationToken);
+        var bookId = new BookId(query.BookId);
+        var book = await bookRepository.GetByIdAsync(
+            bookId,
+            query.UserId,
+            cancellationToken);
+
         if (book is null)
         {
             throw new UseCaseException(BooksErrors.BookNotFound);
         }
 
-        var sessions = await activityRepository.GetLibrarySessionsAsync(query.UserId, cancellationToken);
-        var notes = await bookRepository.GetNotesByBookIdAsync(book.Id, cancellationToken);
-        return BookDetailProjection.Create(book, sessions, notes);
+        var sessions = await activityRepository.GetLibrarySessionsAsync(
+            query.UserId,
+            cancellationToken);
+        var notes = await bookRepository.GetNotesByBookIdAsync(
+            book.Id,
+            cancellationToken);
+        return BookDetailProjection.Create(
+            book,
+            sessions,
+            notes);
     }
 }

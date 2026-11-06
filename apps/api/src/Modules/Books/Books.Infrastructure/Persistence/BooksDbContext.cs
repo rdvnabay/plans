@@ -7,6 +7,19 @@ internal sealed class BooksDbContext(DbContextOptions<BooksDbContext> options) :
 {
     internal DbSet<Book> Books => Set<Book>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        configurationBuilder
+            .Properties<BookId>()
+            .HaveConversion<BookIdConverter>();
+
+        configurationBuilder
+            .Properties<BookNoteId>()
+            .HaveConversion<BookNoteIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

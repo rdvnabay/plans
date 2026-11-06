@@ -10,4 +10,8 @@ namespace PersonalHub.BuildingBlocks.Infrastructure;
 public interface IModuleModelConfiguration
 {
     void Configure(ModelBuilder modelBuilder);
+
+    void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+    }
 }
