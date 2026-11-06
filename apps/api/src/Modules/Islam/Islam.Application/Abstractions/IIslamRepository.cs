@@ -3,7 +3,7 @@ using PersonalHub.Domain.Islam;
 namespace PersonalHub.Modules.Islam.Application.Abstractions;
 
 /// <summary>İslami müfredat ve çalışma notları. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile yazılır.</summary>
-public interface IIslamRepository
+internal interface IIslamRepository
 {
     Task<IReadOnlyList<IslamCategory>> GetCurriculumAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<IslamStudyNote>> GetNotesAsync(string userId, CancellationToken cancellationToken = default);

@@ -3,7 +3,7 @@ using PersonalHub.Domain.Islam;
 namespace PersonalHub.Modules.Islam.Application.Abstractions;
 
 /// <summary>Kur'an okuma ilerlemesi. Yazımlar kaydedilmez; <c>IUnitOfWork</c> ile yazılır.</summary>
-public interface IQuranReadingProgressRepository
+internal interface IQuranReadingProgressRepository
 {
     Task<IReadOnlyList<QuranReadingProgressDay>> GetRangeAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<QuranReadingProgressDay>> GetAllAsync(string userId, CancellationToken cancellationToken = default);
