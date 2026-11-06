@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Islam;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Islam.Application.Abstractions;
+using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-public sealed class SqlQuranReadingProgressRepository(PersonalHubDbContext context) : IQuranReadingProgressRepository
+internal sealed class SqlQuranReadingProgressRepository(IslamDbContext context) : IQuranReadingProgressRepository
 {
     public async Task<IReadOnlyList<QuranReadingProgressDay>> GetRangeAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
         await context.QuranReadingProgressDays.AsNoTracking().Where(item => item.UserId == userId && item.Date >= from && item.Date <= to)

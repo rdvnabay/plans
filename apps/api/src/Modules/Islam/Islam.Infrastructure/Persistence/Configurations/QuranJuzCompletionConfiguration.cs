@@ -8,7 +8,7 @@ internal sealed class QuranJuzCompletionConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<QuranJuzCompletion> builder)
     {
-        builder.ToTable("QuranJuzCompletions");
+        builder.ToTable("QuranJuzCompletions", "islam");
         builder.HasKey(completion => completion.Id);
         builder.Property(completion => completion.UserId).HasMaxLength(100).IsRequired();
         builder.Property(completion => completion.CompletedOn).HasColumnType("date");

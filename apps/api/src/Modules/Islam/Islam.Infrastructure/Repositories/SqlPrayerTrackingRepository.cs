@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Islam;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Islam.Application.Abstractions;
+using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-public sealed class SqlPrayerTrackingRepository(PersonalHubDbContext context) : IPrayerTrackingRepository
+internal sealed class SqlPrayerTrackingRepository(IslamDbContext context) : IPrayerTrackingRepository
 {
     public async Task<IReadOnlyList<PrayerTrackingDay>> GetRangeAsync(
         string userId,

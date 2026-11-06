@@ -8,7 +8,7 @@ internal sealed class QuranReadingProgressDayConfiguration : IEntityTypeConfigur
 {
     public void Configure(EntityTypeBuilder<QuranReadingProgressDay> builder)
     {
-        builder.ToTable("QuranReadingProgressDays");
+        builder.ToTable("QuranReadingProgressDays", "islam");
         builder.HasKey(day => day.Id);
         builder.Property(day => day.UserId).HasMaxLength(100).IsRequired();
         builder.Property(day => day.Date).HasColumnType("date");

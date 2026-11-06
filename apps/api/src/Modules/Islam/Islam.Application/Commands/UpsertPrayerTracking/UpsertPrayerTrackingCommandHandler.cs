@@ -7,7 +7,7 @@ namespace PersonalHub.Modules.Islam.Application.Commands.UpsertPrayerTracking;
 
 internal sealed class UpsertPrayerTrackingCommandHandler(
     IPrayerTrackingRepository repository,
-    IUnitOfWork unitOfWork,
+    IIslamUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpsertPrayerTrackingCommand, PrayerTrackingDayDto>
 {
     public async Task<PrayerTrackingDayDto> HandleAsync(

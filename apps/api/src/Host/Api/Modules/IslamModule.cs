@@ -20,7 +20,7 @@ internal sealed class IslamModule : IModule
     {
         services.AddIslamModuleApi();
         services.AddIslamModuleApplication();
-        services.AddIslamModuleInfrastructure();
+        services.AddIslamModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

@@ -682,7 +682,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("IslamCategories");
+                    b.ToTable("IslamCategories", "islam");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.IslamStudyNote", b =>
@@ -717,7 +717,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("IslamStudyNotes");
+                    b.ToTable("IslamStudyNotes", "islam");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.IslamTopic", b =>
@@ -746,7 +746,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("IslamTopics");
+                    b.ToTable("IslamTopics", "islam");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.PrayerTrackingDay", b =>
@@ -810,7 +810,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "Date")
                         .IsUnique();
 
-                    b.ToTable("PrayerTrackingDays", (string)null);
+                    b.ToTable("PrayerTrackingDays", "islam");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.QuranJuzCompletion", b =>
@@ -838,7 +838,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "KhatmNumber", "JuzNumber")
                         .IsUnique();
 
-                    b.ToTable("QuranJuzCompletions", (string)null);
+                    b.ToTable("QuranJuzCompletions", "islam");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.QuranReadingProgressDay", b =>
@@ -869,7 +869,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "Date")
                         .IsUnique();
 
-                    b.ToTable("QuranReadingProgressDays", (string)null);
+                    b.ToTable("QuranReadingProgressDays", "islam");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Language.LanguageProfile", b =>

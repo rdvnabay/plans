@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Islam.Application.Commands.DeleteQuranReadingProgr
 
 internal sealed class DeleteQuranReadingProgressCommandHandler(
     IQuranReadingProgressRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeleteQuranReadingProgressCommand>
+    IIslamUnitOfWork unitOfWork) : ICommandHandler<DeleteQuranReadingProgressCommand>
 {
     public async Task HandleAsync(
         DeleteQuranReadingProgressCommand command,
