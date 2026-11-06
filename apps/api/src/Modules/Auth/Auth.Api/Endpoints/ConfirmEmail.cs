@@ -18,7 +18,7 @@ internal sealed class ConfirmEmailEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         ConfirmEmailRequest request,
         ICurrentUser currentUser,
-        ConfirmEmailCommandHandler handler,
+        ICommandHandler<ConfirmEmailCommand> handler,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(

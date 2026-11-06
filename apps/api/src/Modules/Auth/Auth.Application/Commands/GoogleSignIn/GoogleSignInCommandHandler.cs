@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
@@ -8,42 +9,27 @@ namespace PersonalHub.Modules.Auth.Application.Commands.GoogleSignIn;
 /// Links the verified Google identity to an account, creating or taking it over when needed. Error messages
 /// stay generic so they do not reveal which accounts exist.
 /// </summary>
-public sealed class GoogleSignInCommandHandler
+internal sealed class GoogleSignInCommandHandler(
+    IGoogleIdTokenValidator validator,
+    IAccountStore accounts,
+    IAccountSecurity security,
+    IRefreshTokenStore refreshTokens,
+    IAuthTokens tokens) : ICommandHandler<GoogleSignInCommand, TokenResponse>
 {
-    private readonly IGoogleIdTokenValidator _validator;
-    private readonly IAccountStore _accounts;
-    private readonly IAccountSecurity _security;
-    private readonly IRefreshTokenStore _refreshTokens;
-    private readonly IAuthTokens _tokens;
-
-    internal GoogleSignInCommandHandler(
-        IGoogleIdTokenValidator validator,
-        IAccountStore accounts,
-        IAccountSecurity security,
-        IRefreshTokenStore refreshTokens,
-        IAuthTokens tokens)
-    {
-        _validator = validator;
-        _accounts = accounts;
-        _security = security;
-        _refreshTokens = refreshTokens;
-        _tokens = tokens;
-    }
-
     public async Task<TokenResponse> HandleAsync(GoogleSignInCommand command, CancellationToken cancellationToken = default)
     {
         if (!command.GoogleEnabled) throw new UseCaseException(AuthErrors.GoogleNotConfigured);
 
-        var identity = await _validator.ValidateAsync(command.IdToken, cancellationToken);
+        var identity = await validator.ValidateAsync(command.IdToken, cancellationToken);
         if (identity is null || !identity.EmailVerified) throw new UseCaseException(AuthErrors.GoogleIdentityRejected);
 
-        var userId = await _accounts.FindIdByLoginAsync(ExternalLoginProviders.Google, identity.Subject, cancellationToken);
+        var userId = await accounts.FindIdByLoginAsync(ExternalLoginProviders.Google, identity.Subject, cancellationToken);
         if (userId is null)
         {
-            userId = (await _accounts.FindByEmailAsync(identity.Email, cancellationToken))?.Id;
+            userId = (await accounts.FindByEmailAsync(identity.Email, cancellationToken))?.Id;
             if (userId is null)
             {
-                var created = await _accounts.CreateExternalAsync(identity.Email, cancellationToken);
+                var created = await accounts.CreateExternalAsync(identity.Email, cancellationToken);
                 if (!created.Succeeded) throw new UseCaseException(AuthErrors.GoogleAccountCreationFailed);
                 userId = created.UserId;
             }
@@ -53,12 +39,12 @@ public sealed class GoogleSignInCommandHandler
                     throw new UseCaseException(AuthErrors.GoogleLinkFailed);
             }
 
-            var linked = await _accounts.AddLoginAsync(userId.Value, ExternalLoginProviders.Google, identity.Subject, cancellationToken);
+            var linked = await accounts.AddLoginAsync(userId.Value, ExternalLoginProviders.Google, identity.Subject, cancellationToken);
             if (!linked.Succeeded) throw new UseCaseException(AuthErrors.GoogleLinkFailed);
         }
 
-        var tokens = await _tokens.IssueAsync(userId.Value, cancellationToken);
-        return tokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
+        var issuedTokens = await tokens.IssueAsync(userId.Value, cancellationToken);
+        return issuedTokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 
     /// <summary>
@@ -68,14 +54,14 @@ public sealed class GoogleSignInCommandHandler
     /// </summary>
     private async Task<bool> LinkUnverifiedAccountAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var account = await _accounts.FindByIdAsync(userId, cancellationToken);
+        var account = await accounts.FindByIdAsync(userId, cancellationToken);
         if (account is not { EmailConfirmed: false }) return true;
 
-        if (!(await _security.RemovePasswordAsync(userId, cancellationToken)).Succeeded) return false;
-        if (!(await _security.MarkEmailConfirmedAsync(userId, cancellationToken)).Succeeded) return false;
-        if (!(await _security.RotateSecurityStampAsync(userId, cancellationToken)).Succeeded) return false;
+        if (!(await security.RemovePasswordAsync(userId, cancellationToken)).Succeeded) return false;
+        if (!(await security.MarkEmailConfirmedAsync(userId, cancellationToken)).Succeeded) return false;
+        if (!(await security.RotateSecurityStampAsync(userId, cancellationToken)).Succeeded) return false;
 
-        await _refreshTokens.RevokeAllAsync(userId, "google-link", cancellationToken);
+        await refreshTokens.RevokeAllAsync(userId, "google-link", cancellationToken);
         return true;
     }
 }

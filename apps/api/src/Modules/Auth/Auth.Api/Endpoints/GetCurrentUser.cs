@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Auth.Api.Contracts;
+using PersonalHub.Modules.Auth.Application.Contracts;
 using PersonalHub.Modules.Auth.Application.Queries.GetCurrentUser;
 
 namespace PersonalHub.Modules.Auth.Api.Endpoints;
@@ -15,7 +16,7 @@ internal sealed class GetCurrentUserEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ICurrentUser currentUser,
-        GetCurrentUserQueryHandler handler,
+        IQueryHandler<GetCurrentUserQuery, CurrentUserDto?> handler,
         CancellationToken cancellationToken)
     {
         var user = await handler.HandleAsync(

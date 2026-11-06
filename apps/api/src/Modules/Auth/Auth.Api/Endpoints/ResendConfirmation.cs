@@ -15,7 +15,7 @@ internal sealed class ResendConfirmationEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ICurrentUser currentUser,
-        ResendConfirmationCommandHandler handler,
+        ICommandHandler<ResendConfirmationCommand> handler,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(

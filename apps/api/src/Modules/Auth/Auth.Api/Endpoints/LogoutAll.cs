@@ -15,7 +15,7 @@ internal sealed class LogoutAllEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ICurrentUser currentUser,
-        LogoutAllCommandHandler handler,
+        ICommandHandler<LogoutAllCommand> handler,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(

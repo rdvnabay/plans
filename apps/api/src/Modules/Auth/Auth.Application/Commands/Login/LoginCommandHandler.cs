@@ -1,30 +1,23 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
 namespace PersonalHub.Modules.Auth.Application.Commands.Login;
 
-public sealed class LoginCommandHandler
+internal sealed class LoginCommandHandler(
+    IAccountStore accounts,
+    IAccountSignIn signIn,
+    IAuthTokens tokens) : ICommandHandler<LoginCommand, TokenResponse>
 {
-    private readonly IAccountStore _accounts;
-    private readonly IAccountSignIn _signIn;
-    private readonly IAuthTokens _tokens;
-
-    internal LoginCommandHandler(IAccountStore accounts, IAccountSignIn signIn, IAuthTokens tokens)
-    {
-        _accounts = accounts;
-        _signIn = signIn;
-        _tokens = tokens;
-    }
-
     public async Task<TokenResponse> HandleAsync(LoginCommand command, CancellationToken cancellationToken = default)
     {
         var email = command.Email?.Trim();
         var password = command.Password ?? string.Empty;
-        var account = string.IsNullOrEmpty(email) ? null : await _accounts.FindByEmailAsync(email, cancellationToken);
+        var account = string.IsNullOrEmpty(email) ? null : await accounts.FindByEmailAsync(email, cancellationToken);
 
         // A missing account still runs the password check so it spends the same time as a wrong password.
-        var check = await _signIn.CheckPasswordAsync(account?.Id, password, cancellationToken);
+        var check = await signIn.CheckPasswordAsync(account?.Id, password, cancellationToken);
         if (account is null) throw new UseCaseException(AuthErrors.InvalidCredentials);
 
         return check switch
@@ -37,7 +30,7 @@ public sealed class LoginCommandHandler
 
     private async Task<TokenResponse> IssueAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var tokens = await _tokens.IssueAsync(userId, cancellationToken);
-        return tokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
+        var issuedTokens = await tokens.IssueAsync(userId, cancellationToken);
+        return issuedTokens ?? throw new UseCaseException(AuthErrors.Unauthenticated);
     }
 }
