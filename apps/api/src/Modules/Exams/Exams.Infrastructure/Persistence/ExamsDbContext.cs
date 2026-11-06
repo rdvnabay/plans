@@ -12,6 +12,8 @@ internal sealed class ExamsDbContext(DbContextOptions<ExamsDbContext> options) :
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("exams");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ExamsDbContext).Assembly);
     }
 }

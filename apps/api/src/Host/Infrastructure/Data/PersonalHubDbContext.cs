@@ -13,7 +13,6 @@ using PersonalHub.Domain.StudySessions;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Infrastructure.Data.Identity;
 using PersonalHub.Modules.Exams.Contracts;
-using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Infrastructure.Data;
@@ -36,8 +35,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<StudySession> StudySessions => Set<StudySession>();
     internal DbSet<Goal> Goals => Set<Goal>();
     internal DbSet<Book> Books => Set<Book>();
-    public DbSet<ExamSubject> ExamSubjects => Set<ExamSubject>();
-    public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
     public DbSet<SportSession> SportSessions => Set<SportSession>();
     public DbSet<PersonalRecord> PersonalRecords => Set<PersonalRecord>();
     internal DbSet<LanguageProfile> LanguageProfiles => Set<LanguageProfile>();
@@ -55,8 +52,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
     public DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
-    public DbSet<MockExam> MockExams => Set<MockExam>();
-    public DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
     public DbSet<DailyStepCount> DailyStepCounts => Set<DailyStepCount>();
     public DbSet<WeightMeasurement> WeightMeasurements => Set<WeightMeasurement>();
     public DbSet<HealthSettings> HealthSettings => Set<HealthSettings>();

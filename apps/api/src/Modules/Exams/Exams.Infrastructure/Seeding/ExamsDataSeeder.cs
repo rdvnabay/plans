@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
-namespace PersonalHub.Infrastructure.Data.Seeding;
+namespace PersonalHub.Modules.Exams.Infrastructure.Seeding;
 
-public static class DevelopmentDataSeeder
+internal static class ExamsDataSeeder
 {
     public static async Task SeedCurriculumAsync(
-        PersonalHubDbContext context,
+        ExamsDbContext context,
         CancellationToken cancellationToken = default)
     {
         var seededSubjects = ExamCurriculumCatalog.Create();
@@ -13,7 +14,7 @@ public static class DevelopmentDataSeeder
         var existingSubjects = await context.ExamSubjects
             .Include(subject => subject.Topics)
             .Where(subject => subjectIds.Contains(subject.Id))
-            .ToDictionaryAsync(subject => subject.Id, cancellationToken);
+            .ToDictionaryAsync(subject => subject.Id, StringComparer.Ordinal, cancellationToken);
 
         foreach (var seed in seededSubjects)
         {
