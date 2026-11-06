@@ -580,7 +580,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Goals");
+                    b.ToTable("Goals", "goals");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Health.DailyStepCount", b =>

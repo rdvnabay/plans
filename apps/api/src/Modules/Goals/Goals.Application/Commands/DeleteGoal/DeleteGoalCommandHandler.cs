@@ -1,12 +1,13 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Goals.Application.Abstractions;
 
 namespace PersonalHub.Modules.Goals.Application.Commands.DeleteGoal;
 
 internal sealed class DeleteGoalCommandHandler(
     IGoalAggregateRepository goalRepository,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeleteGoalCommand>
+    IGoalsUnitOfWork unitOfWork) : ICommandHandler<DeleteGoalCommand>
 {
     public async Task HandleAsync(
         DeleteGoalCommand command,

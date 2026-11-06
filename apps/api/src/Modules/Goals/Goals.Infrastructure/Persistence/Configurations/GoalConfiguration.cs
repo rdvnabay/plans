@@ -10,6 +10,7 @@ internal sealed class GoalConfiguration : IEntityTypeConfiguration<Goal>
     {
         builder.Ignore(goal => goal.DomainEvents);
         builder.HasKey(e => e.Id);
+        builder.ToTable("Goals", "goals");
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.ModuleKey).HasMaxLength(50);
         builder.Property(e => e.Title).HasMaxLength(200);

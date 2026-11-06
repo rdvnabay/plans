@@ -8,6 +8,6 @@ public interface IGoalRepository
     /// <summary>Kullanıcının tüm hedefleri (salt okunur).</summary>
     Task<List<Goal>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
 
-    /// <summary>Kullanıcının tek bir hedefi (izlenen; değişiklik <c>IUnitOfWork</c> ile yazılır).</summary>
+    /// <summary>Kullanıcının tek bir hedefi (salt okunur).</summary>
     Task<Goal?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
 }
