@@ -226,6 +226,8 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BookId");
+
                     b.ToTable("BookNotes", "books");
                 });
 

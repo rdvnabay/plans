@@ -39,10 +39,21 @@ public sealed class MoveBooksToBooksSchema : Migration
             principalTable: "Books",
             principalColumn: "Id",
             onDelete: ReferentialAction.Cascade);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_BookNotes_BookId",
+            schema: "books",
+            table: "BookNotes",
+            column: "BookId");
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.DropIndex(
+            name: "IX_BookNotes_BookId",
+            schema: "books",
+            table: "BookNotes");
+
         migrationBuilder.DropForeignKey(
             name: "FK_BookNotes_Books_BookId",
             schema: "books",
