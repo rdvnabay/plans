@@ -1,12 +1,13 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
-public sealed class GetLanguageProfilesQueryHandler(
+internal sealed class GetLanguageProfilesQueryHandler(
     ILanguageRepository languageRepository,
     ILanguagesActivityRepository activityRepository,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : IQueryHandler<GetLanguageProfilesQuery, IReadOnlyList<LanguageProfileDto>>
 {
     public async Task<IReadOnlyList<LanguageProfileDto>> HandleAsync(
         GetLanguageProfilesQuery query,

@@ -4,11 +4,10 @@ using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
-using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
 
-public sealed class CreateLanguageProfileCommandHandler(
+internal sealed class CreateLanguageProfileCommandHandler(
     ILanguageRepository languageRepository,
     ILanguageProfileRepository profileRepository,
     IUnitOfWork unitOfWork,

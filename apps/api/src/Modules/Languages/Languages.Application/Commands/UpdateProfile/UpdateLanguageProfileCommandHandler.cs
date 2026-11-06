@@ -5,7 +5,7 @@ using PersonalHub.Modules.Languages.Application.Contracts;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
 
-public sealed class UpdateLanguageProfileCommandHandler(
+internal sealed class UpdateLanguageProfileCommandHandler(
     ILanguageProfileRepository repository,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpdateLanguageProfileCommand, UpdatedLanguageProfileDto>

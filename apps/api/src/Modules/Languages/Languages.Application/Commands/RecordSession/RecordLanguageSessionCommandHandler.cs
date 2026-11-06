@@ -3,7 +3,7 @@ using PersonalHub.Modules.Languages.Application.Abstractions;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 
-public sealed class RecordLanguageSessionCommandHandler(
+internal sealed class RecordLanguageSessionCommandHandler(
     ILanguagesActivityRepository activityRepository,
     IUnitOfWork unitOfWork) : ICommandHandler<RecordLanguageSessionCommand, Guid>
 {

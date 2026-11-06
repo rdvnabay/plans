@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.BuildingBlocks.Web;
 
 namespace PersonalHub.Modules.Languages.Api;
 

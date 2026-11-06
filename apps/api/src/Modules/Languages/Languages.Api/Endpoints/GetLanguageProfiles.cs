@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
@@ -11,7 +12,7 @@ internal sealed class GetLanguageProfilesEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetLanguageProfilesQueryHandler handler,
+        IQueryHandler<GetLanguageProfilesQuery, IReadOnlyList<LanguageProfileDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
