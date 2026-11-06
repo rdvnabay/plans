@@ -10,14 +10,7 @@ internal interface IBookAggregateRepository
         string userId,
         CancellationToken cancellationToken = default);
 
-    Task<Book?> GetTrackedWithNotesAsync(
-        Guid id,
-        string userId,
-        CancellationToken cancellationToken = default);
-
     void Add(Book book);
-
-    void AddNote(Book book, BookNote note);
 
     void Remove(Book book);
 }

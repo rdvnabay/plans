@@ -38,7 +38,7 @@ internal sealed class AddBookNoteCommandHandler(
             command.PageNumber,
             timeProvider.GetUtcNow().UtcDateTime);
 
-        bookRepository.AddNote(book, note);
+        book.AddNote(note);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
     }

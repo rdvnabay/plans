@@ -29,7 +29,7 @@ internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepositor
     public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(
         Guid bookId,
         CancellationToken cancellationToken = default) =>
-        await context.BookNotes
+        await context.Set<BookNote>()
             .AsNoTracking()
             .Where(note => note.BookId == bookId)
             .OrderByDescending(note => note.CreatedAt)
@@ -44,7 +44,7 @@ internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepositor
             return Array.Empty<BookNote>().ToLookup(note => note.BookId);
         }
 
-        var notes = await context.BookNotes
+        var notes = await context.Set<BookNote>()
             .AsNoTracking()
             .Where(note => bookIds.Contains(note.BookId))
             .OrderByDescending(note => note.CreatedAt)

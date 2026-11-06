@@ -19,7 +19,9 @@ public static class DependencyInjection
         {
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
-            services.AddDbContext<BooksDbContext>(options => options.UseSqlServer(connectionString));
+            services.AddDbContext<BooksDbContext>(options => options.UseSqlServer(
+                connectionString,
+                sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "books")));
         }
 
         services.AddScoped<IBookRepository, SqlBookRepository>();
