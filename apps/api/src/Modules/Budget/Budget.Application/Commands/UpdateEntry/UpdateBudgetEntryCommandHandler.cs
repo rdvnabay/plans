@@ -4,6 +4,7 @@ using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Application.Contracts;
 using PersonalHub.Modules.Budget.Application.Mapping;
 using PersonalHub.Modules.Budget.Domain.Abstractions;
+using PersonalHub.Modules.Budget.Domain.Budget;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
@@ -17,7 +18,7 @@ internal sealed class UpdateBudgetEntryCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var entry = await repository.GetOwnedAsync(
-            command.EntryId,
+            new BudgetEntryId(command.EntryId),
             command.UserId,
             cancellationToken);
 

@@ -1,8 +1,9 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Modules.Budget.Domain.Budget;
 
-internal sealed class BudgetEntry
+internal sealed class BudgetEntry : AggregateRoot<BudgetEntryId>
 {
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public BudgetScope Scope { get; private set; }
     public BudgetEntryType Type { get; private set; }
@@ -16,8 +17,10 @@ internal sealed class BudgetEntry
 
     private BudgetEntry() { }
 
+    private BudgetEntry(BudgetEntryId id) : base(id) { }
+
     public static BudgetEntry Create(
-        Guid id,
+        BudgetEntryId id,
         string userId,
         BudgetScope scope,
         BudgetEntryType type,
@@ -28,15 +31,14 @@ internal sealed class BudgetEntry
         string? memberName,
         DateTime now)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A budget entry must have an identity.", nameof(id));
 
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A budget entry must belong to a user.", nameof(userId));
 
-        var entry = new BudgetEntry
+        var entry = new BudgetEntry(id)
         {
-            Id = id,
             UserId = userId,
             CreatedAt = now
         };

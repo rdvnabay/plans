@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Budget.Domain.Abstractions;
 internal interface IBudgetRepository
 {
     Task<IReadOnlyList<BudgetEntry>> GetMonthAsync(string userId, BudgetScope scope, DateOnly from, DateOnly through, CancellationToken cancellationToken = default);
-    Task<BudgetEntry?> GetOwnedAsync(Guid entryId, string userId, CancellationToken cancellationToken = default);
+    Task<BudgetEntry?> GetOwnedAsync(BudgetEntryId entryId, string userId, CancellationToken cancellationToken = default);
     void Add(BudgetEntry entry);
     void Remove(BudgetEntry entry);
 }

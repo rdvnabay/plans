@@ -2,6 +2,7 @@ using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Budget.Application.Abstractions;
 using PersonalHub.Modules.Budget.Domain.Abstractions;
+using PersonalHub.Modules.Budget.Domain.Budget;
 
 namespace PersonalHub.Modules.Budget.Application.Commands.DeleteEntry;
 
@@ -14,7 +15,7 @@ internal sealed class DeleteBudgetEntryCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var entry = await repository.GetOwnedAsync(
-            command.EntryId,
+            new BudgetEntryId(command.EntryId),
             command.UserId,
             cancellationToken);
 
