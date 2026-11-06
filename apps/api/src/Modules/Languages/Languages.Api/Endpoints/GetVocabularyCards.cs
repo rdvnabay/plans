@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Queries.GetCards;
 
 namespace PersonalHub.Modules.Languages.Api.Endpoints;
@@ -12,7 +13,7 @@ internal sealed class GetVocabularyCardsEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         string code,
-        GetVocabularyCardsQueryHandler handler,
+        IQueryHandler<GetVocabularyCardsQuery, IReadOnlyList<VocabularyCardDto>> handler,
         ICurrentUser currentUser,
         bool dueOnly = false,
         CancellationToken cancellationToken = default)

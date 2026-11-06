@@ -1,12 +1,13 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
 
 namespace PersonalHub.Modules.Languages.Application.Queries.GetCards;
 
-public sealed class GetVocabularyCardsQueryHandler(
+internal sealed class GetVocabularyCardsQueryHandler(
     ILanguageRepository repository,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : IQueryHandler<GetVocabularyCardsQuery, IReadOnlyList<VocabularyCardDto>>
 {
     public async Task<IReadOnlyList<VocabularyCardDto>> HandleAsync(
         GetVocabularyCardsQuery query,

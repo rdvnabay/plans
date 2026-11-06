@@ -1,7 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 using PersonalHub.Modules.Languages.Application.Commands.CreateProfile;
 using PersonalHub.Modules.Languages.Application.Commands.DeleteCard;
@@ -27,8 +26,8 @@ public static class DependencyInjection
         services.AddScoped<IValidator<ReviewVocabularyCardCommand>, ReviewVocabularyCardCommandValidator>();
         services.AddScoped<IValidator<RecordLanguageSessionCommand>, RecordLanguageSessionCommandValidator>();
 
-        services.AddScoped<GetLanguageProfilesQueryHandler>();
-        services.AddScoped<GetVocabularyCardsQueryHandler>();
+        services.AddQueryHandler<GetLanguageProfilesQuery, IReadOnlyList<LanguageProfileDto>, GetLanguageProfilesQueryHandler>();
+        services.AddQueryHandler<GetVocabularyCardsQuery, IReadOnlyList<VocabularyCardDto>, GetVocabularyCardsQueryHandler>();
 
         services.AddCommandHandler<CreateLanguageProfileCommand, LanguageProfileDto, CreateLanguageProfileCommandHandler>();
         services.AddCommandHandler<CreateVocabularyCardCommand, VocabularyCardDto, CreateVocabularyCardCommandHandler>();

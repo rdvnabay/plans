@@ -8,7 +8,7 @@ namespace PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
 /// Dili öğrenme listesinden çıkarır. Pratik oturumları (çalışma geçmişi ve istatistikler) silinmez;
 /// dil yeniden eklenirse geçmiş geri görünür.
 /// </summary>
-public sealed class DeleteLanguageProfileCommandHandler(
+internal sealed class DeleteLanguageProfileCommandHandler(
     ILanguageProfileRepository repository,
     IUnitOfWork unitOfWork) : ICommandHandler<DeleteLanguageProfileCommand>
 {
