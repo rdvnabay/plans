@@ -8,7 +8,7 @@ internal sealed class DailyStepCountConfiguration : IEntityTypeConfiguration<Dai
 {
     public void Configure(EntityTypeBuilder<DailyStepCount> builder)
     {
-        builder.ToTable("DailyStepCounts"); builder.HasKey(x => x.Id);
+        builder.ToTable("DailyStepCounts", "health"); builder.HasKey(x => x.Id);
         builder.Property(x => x.UserId).HasMaxLength(100).IsRequired();
         builder.Property(x => x.Date).HasColumnType("date");
         builder.HasIndex(x => new { x.UserId, x.Date }).IsUnique();

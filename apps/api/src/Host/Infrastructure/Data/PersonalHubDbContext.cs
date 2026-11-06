@@ -5,7 +5,6 @@ using PersonalHub.BuildingBlocks.Application.Time;
 using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Goals;
-using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.Sports;
@@ -52,9 +51,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
     public DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
-    public DbSet<DailyStepCount> DailyStepCounts => Set<DailyStepCount>();
-    public DbSet<WeightMeasurement> WeightMeasurements => Set<WeightMeasurement>();
-    public DbSet<HealthSettings> HealthSettings => Set<HealthSettings>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

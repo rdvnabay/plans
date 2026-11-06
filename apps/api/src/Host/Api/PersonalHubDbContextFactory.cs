@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.Design;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
 using PersonalHub.Modules.Goals.Infrastructure.Persistence;
-using PersonalHub.Modules.Health.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
@@ -40,7 +39,6 @@ public sealed class PersonalHubDbContextFactory : IDesignTimeDbContextFactory<Pe
             new LanguagesModelConfiguration(),
             new TechModelConfiguration(),
             new IslamModelConfiguration(),
-            new HealthModelConfiguration(),
             new GoalModelConfiguration(),
             new StudySessionModelConfiguration(),
             new RecurringPlanModelConfiguration(),

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.Health.Application.Abstractions;
 using PersonalHub.Modules.Health.Contracts;
@@ -21,7 +20,9 @@ public static class DependencyInjection
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
             services.AddDbContext<HealthDbContext>(options => options
-                .UseSqlServer(connectionString)
+                .UseSqlServer(
+                    connectionString,
+                    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "health"))
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
@@ -29,7 +30,13 @@ public static class DependencyInjection
         services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
         services.AddScoped<IHealthTimeZoneApi, SqlHealthTimeZoneApi>();
         services.AddScoped<IHealthUnitOfWork, HealthUnitOfWork>();
-        services.AddSingleton<IModuleModelConfiguration, HealthModelConfiguration>();
         return services;
+    }
+
+    public static async Task MigrateHealthDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HealthDbContext>();
+        await context.Database.MigrateAsync();
     }
 }
