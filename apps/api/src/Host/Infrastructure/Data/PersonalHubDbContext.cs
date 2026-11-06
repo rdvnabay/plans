@@ -50,7 +50,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<TechTopicProgress> TechTopicProgress => Set<TechTopicProgress>();
     public DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
-    public DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
+    internal DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

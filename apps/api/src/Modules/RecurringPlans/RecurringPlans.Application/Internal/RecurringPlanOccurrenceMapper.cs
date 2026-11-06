@@ -9,7 +9,7 @@ namespace PersonalHub.Modules.RecurringPlans.Application.Internal;
 internal static class RecurringPlanOccurrenceMapper
 {
     public static RecurringPlanOccurrenceDto ToOccurrence(RecurringPlan plan, DateOnly date) => new(
-        plan.Id,
+        plan.Id.Value,
         RecurringPlan.InstanceId(plan.Id, date),
         plan.Title,
         JsonNamingPolicy.CamelCase.ConvertName(plan.Type.ToString()),

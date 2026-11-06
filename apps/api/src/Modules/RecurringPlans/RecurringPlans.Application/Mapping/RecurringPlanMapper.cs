@@ -24,7 +24,7 @@ internal static class RecurringPlanMapper
         request.Category);
 
     public static RecurringPlanDto ToDto(RecurringPlan plan) => new(
-        plan.Id,
+        plan.Id.Value,
         plan.Title,
         JsonNamingPolicy.CamelCase.ConvertName(plan.Type.ToString()),
         FormatTime(plan.Start),

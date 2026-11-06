@@ -34,7 +34,7 @@ internal sealed class UpdateRecurringPlanFromCommandHandler(
             return await results.BuildAsync(userId, applied, applied.StartDate, cancellationToken);
         }
 
-        var rule = await recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
+        var rule = await recurringPlans.GetAsync(userId, new RecurringPlanId(command.PlanId), cancellationToken)
             ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
 
@@ -53,7 +53,7 @@ internal sealed class UpdateRecurringPlanFromCommandHandler(
         await dailyTimeline.ApplyPlanChangeAsync(
             userId,
             date,
-            rule.Id,
+            rule.Id.Value,
             previousPlanAppliesOnDate,
             request.Weekdays.Count == 0,
             nextOccurrence,
@@ -98,8 +98,8 @@ internal sealed class UpdateRecurringPlanFromCommandHandler(
         rule.SetEndDate(date.AddDays(-1), now);
 
         var requestedPlanId = request.NewPlanId is { } id && id != Guid.Empty
-            ? id
-            : Guid.CreateVersion7();
+            ? new RecurringPlanId(id)
+            : RecurringPlanId.New();
 
         var next = RecurringPlan.Create(
             requestedPlanId,
