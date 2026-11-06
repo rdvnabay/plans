@@ -35,7 +35,7 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     }
 
     public DbSet<StudySession> StudySessions => Set<StudySession>();
-    public DbSet<Goal> Goals => Set<Goal>();
+    internal DbSet<Goal> Goals => Set<Goal>();
     internal DbSet<Book> Books => Set<Book>();
     public DbSet<ExamSubject> ExamSubjects => Set<ExamSubject>();
     public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();

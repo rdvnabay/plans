@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Goals;
 using PersonalHub.Modules.Goals.Application.Abstractions;
 using PersonalHub.Modules.Goals.Application.Contracts;
 using PersonalHub.Modules.Goals.Application.Internal;
@@ -16,7 +17,10 @@ internal sealed class GetGoalQueryHandler(
         GetGoalQuery query,
         CancellationToken cancellationToken = default)
     {
-        var goal = await goalRepository.GetByIdAsync(query.GoalId, query.UserId, cancellationToken)
+        var goal = await goalRepository.GetByIdAsync(
+            new GoalId(query.GoalId),
+            query.UserId,
+            cancellationToken)
             ?? throw new UseCaseException(GoalsErrors.GoalNotFound);
 
         var sources = await progressSources.ReadAsync(query.UserId, cancellationToken);
