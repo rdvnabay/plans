@@ -10,6 +10,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Internal;
 using PersonalHub.Modules.RecurringPlans.Application.Queries.GetRecurringPlan;
 using PersonalHub.Modules.RecurringPlans.Application.Queries.GetRecurringPlans;
+using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Modules.RecurringPlans.Application;
 
