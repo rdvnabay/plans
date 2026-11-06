@@ -1,7 +1,6 @@
 using PersonalHub.Api;
 using PersonalHub.Api.Configuration;
 using PersonalHub.Api.ErrorHandling;
-using PersonalHub.Api.Filters;
 using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Middleware;
@@ -42,7 +41,6 @@ builder.Services.AddPersonalHubDataProtection(builder.Configuration, builder.Env
 builder.Services
     .AddControllers(options =>
     {
-        options.Filters.AddService<FluentValidationFilter>();
         options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     })
     .AddJsonOptions(options =>
@@ -111,7 +109,6 @@ builder.Services.AddRequestTimeouts(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<FluentValidationRunner>();
-builder.Services.AddScoped<FluentValidationFilter>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(
     services => services.GetRequiredService<ICurrentUser>());
