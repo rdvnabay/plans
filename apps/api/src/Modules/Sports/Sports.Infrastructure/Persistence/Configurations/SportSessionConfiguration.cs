@@ -10,6 +10,7 @@ internal sealed class SportSessionConfiguration : IEntityTypeConfiguration<Sport
     {
         builder.ToTable("SportSessions", "sports");
         builder.HasKey(e => e.Id);
+        builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.Branch).HasMaxLength(100).IsRequired();
     }

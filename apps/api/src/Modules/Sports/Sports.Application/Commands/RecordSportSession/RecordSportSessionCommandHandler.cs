@@ -33,7 +33,7 @@ public sealed class RecordSportSessionCommandHandler : ICommandHandler<RecordSpo
     {
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var session = SportSession.Record(
-            Guid.CreateVersion7(),
+            SportSessionId.New(),
             command.UserId,
             command.Branch,
             command.DurationMinutes,
@@ -48,7 +48,7 @@ public sealed class RecordSportSessionCommandHandler : ICommandHandler<RecordSpo
 
         _activityApi.AddSportSession(
             command.UserId,
-            session.Id,
+            session.Id.Value,
             session.Branch,
             session.DurationMinutes,
             session.Notes,
@@ -78,7 +78,7 @@ public sealed class RecordSportSessionCommandHandler : ICommandHandler<RecordSpo
         if (record is null)
         {
             _sportRepository.AddRecord(PersonalRecord.ForDistance(
-                Guid.CreateVersion7(),
+                PersonalRecordId.New(),
                 session.UserId,
                 session.Branch,
                 distanceKm,

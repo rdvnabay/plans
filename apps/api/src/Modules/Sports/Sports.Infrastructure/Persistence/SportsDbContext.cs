@@ -8,6 +8,13 @@ internal sealed class SportsDbContext(DbContextOptions<SportsDbContext> options)
     internal DbSet<SportSession> SportSessions => Set<SportSession>();
     internal DbSet<PersonalRecord> PersonalRecords => Set<PersonalRecord>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<SportSessionId>().HaveConversion<SportSessionIdConverter>();
+        configurationBuilder.Properties<PersonalRecordId>().HaveConversion<PersonalRecordIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

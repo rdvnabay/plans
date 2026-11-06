@@ -52,7 +52,7 @@ public sealed class MockExamCreationTests
 
     internal static async Task SeedSubjectsAsync(SqliteTestDatabase database)
     {
-        await using var seed = database.CreateContext();
+        await using var seed = database.CreateExamsContext();
         var math = ExamSubject.Create("tyt_math", PersonalHub.Modules.Exams.Domain.ExamType.Tyt, "Matematik", "calc");
         math.AddTopic("math_numbers", "Sayılar", 1);
         math.AddTopic("math_other_users", "Başkasının konusu", 2, ownerUserId: "someone-else");

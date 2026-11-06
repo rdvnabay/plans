@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Sports.Contracts;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
@@ -15,7 +16,7 @@ internal sealed class SqlSportsActivityApi(IStudySessionRepository activityRepos
         DateTime sessionDate,
         DateTime createdAt) =>
         activityRepository.Add(StudySession.ForSport(
-            Guid.NewGuid(),
+            IdGenerator.New(),
             userId,
             sessionId,
             branch,
@@ -34,14 +35,31 @@ internal sealed class SqlSportsActivityApi(IStudySessionRepository activityRepos
         DateTime updatedAt,
         CancellationToken cancellationToken = default)
     {
-        var entry = await activityRepository.GetBySourceAsync(userId, sessionId, cancellationToken);
+        var entry = await activityRepository.GetBySourceAsync(
+            userId,
+            sessionId,
+            cancellationToken);
+
         if (entry is null)
         {
-            AddSportSession(userId, sessionId, branch, durationMinutes, notes, sessionDate, updatedAt);
+            AddSportSession(
+                userId,
+                sessionId,
+                branch,
+                durationMinutes,
+                notes,
+                sessionDate,
+                updatedAt);
             return;
         }
 
-        entry.MirrorSport(sessionId, branch, durationMinutes, notes, sessionDate, updatedAt);
+        entry.MirrorSport(
+            sessionId,
+            branch,
+            durationMinutes,
+            notes,
+            sessionDate,
+            updatedAt);
     }
 
     public async Task RemoveSportSessionAsync(
@@ -50,6 +68,8 @@ internal sealed class SqlSportsActivityApi(IStudySessionRepository activityRepos
         CancellationToken cancellationToken = default)
     {
         if (await activityRepository.GetBySourceAsync(userId, sessionId, cancellationToken) is { } entry)
+        {
             activityRepository.Remove(entry);
+        }
     }
 }

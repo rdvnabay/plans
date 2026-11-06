@@ -8,6 +8,7 @@
     <PackageReference Include="FluentValidation" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Sports.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Sports.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
   <ItemGroup>

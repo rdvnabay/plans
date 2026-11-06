@@ -40,7 +40,7 @@ internal sealed class GetSportsAnalyticsQueryHandler : IQueryHandler<GetSportsAn
         };
 
         var selectedSessionIds = periods.SelectMany(period => period.Sessions).Select(session => session.Id).ToHashSet();
-        var selectedSessions = sessions.Where(session => selectedSessionIds.Contains(session.Id)).ToList();
+        var selectedSessions = sessions.Where(session => selectedSessionIds.Contains(session.Id.Value)).ToList();
         var totalMinutes = selectedSessions.Sum(session => session.DurationMinutes);
         var branchBreakdown = selectedSessions.GroupBy(session => session.Branch)
             .Select(group => new BranchStatDto(

@@ -21,7 +21,7 @@ public sealed class InMemorySportRepositoryTests
         var repository = new InMemorySportRepository();
         var now = DateTime.UtcNow;
         var otherUserSession = SportSession.Record(
-            Guid.CreateVersion7(),
+            SportSessionId.New(),
             "another-user",
             "Yürüyüş",
             20,

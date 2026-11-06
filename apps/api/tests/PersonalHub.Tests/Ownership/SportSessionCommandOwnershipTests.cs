@@ -15,7 +15,7 @@ public sealed class SportSessionCommandOwnershipTests
         var repository = new InMemorySportRepository();
         var ownerSession = (await repository.GetAllSessionsAsync("demo_user")).First();
         var handler = new UpdateSportSessionCommandHandler(repository, new NoOpSportsActivityApi(), new NoOpUnitOfWork(), TimeProvider.System);
-        var command = new UpdateSportSessionCommand("another-user", ownerSession.Id, "Bisiklet", 90, 25, 400, "değiştir", DateTime.UtcNow);
+        var command = new UpdateSportSessionCommand("another-user", ownerSession.Id.Value, "Bisiklet", 90, 25, 400, "değiştir", DateTime.UtcNow);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => handler.HandleAsync(command));
 
@@ -33,7 +33,7 @@ public sealed class SportSessionCommandOwnershipTests
         var handler = new DeleteSportSessionCommandHandler(repository, new NoOpSportsActivityApi(), new NoOpUnitOfWork());
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => handler.HandleAsync(
-            new DeleteSportSessionCommand("another-user", ownerSession.Id)));
+            new DeleteSportSessionCommand("another-user", ownerSession.Id.Value)));
 
         Assert.NotNull(await repository.GetSessionByIdAsync(ownerSession.Id, "demo_user"));
     }
