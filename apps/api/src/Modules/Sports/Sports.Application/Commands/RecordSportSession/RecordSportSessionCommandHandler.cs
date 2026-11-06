@@ -8,7 +8,7 @@ using PersonalHub.Modules.Sports.Contracts;
 namespace PersonalHub.Modules.Sports.Application.Commands.RecordSportSession;
 
 /// <summary>Spor seansını, günlükteki yansımasını ve mesafe rekorunu tek kayıtta yazar.</summary>
-public sealed class RecordSportSessionCommandHandler
+public sealed class RecordSportSessionCommandHandler : ICommandHandler<RecordSportSessionCommand, SportSessionDto>
 {
     private readonly ISportRepository _sportRepository;
     private readonly ISportsActivityApi _activityApi;
@@ -46,7 +46,6 @@ public sealed class RecordSportSessionCommandHandler
 
         _sportRepository.AddSession(session);
 
-        // Günlükteki zaman antrenman tarihidir; geçmiş güne girilen antrenman o güne sayılır.
         _activityApi.AddSportSession(
             command.UserId,
             session.Id,
@@ -57,7 +56,9 @@ public sealed class RecordSportSessionCommandHandler
             now);
 
         if (session.DistanceKm is { } distanceKm)
+        {
             await TrackDistanceRecordAsync(session, distanceKm, now, cancellationToken);
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return SportSessionProjection.ToDto(session);

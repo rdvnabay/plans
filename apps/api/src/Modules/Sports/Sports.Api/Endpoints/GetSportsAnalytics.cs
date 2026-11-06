@@ -1,15 +1,18 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Sports.Application.Queries.GetSportsAnalytics;
 
-namespace PersonalHub.Modules.Sports.Api.Endpoints.GetSportsAnalytics;
+namespace PersonalHub.Modules.Sports.Api.Endpoints;
 
-internal static class GetSportsAnalyticsEndpoint
+internal sealed class GetSportsAnalyticsEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
-        [FromServices] GetSportsAnalyticsQueryHandler handler,
-        [FromServices] ICurrentUser currentUser,
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/analytics", HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(
+        GetSportsAnalyticsQueryHandler handler,
+        ICurrentUser currentUser,
         [FromQuery] AnalyticsTimeframe timeframe = AnalyticsTimeframe.Daily,
         CancellationToken cancellationToken = default)
     {

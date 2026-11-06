@@ -8,27 +8,52 @@ using PersonalHub.Modules.Sports.Contracts;
 namespace PersonalHub.Modules.Sports.Application.Commands.UpdateSportSession;
 
 /// <summary>Spor seansını ve ortak aktivite günlüğündeki yansımasını tek kayıtta günceller.</summary>
-public sealed class UpdateSportSessionCommandHandler
+public sealed class UpdateSportSessionCommandHandler : ICommandHandler<UpdateSportSessionCommand, SportSessionDto>
 {
     private readonly ISportRepository _sportRepository;
     private readonly ISportsActivityApi _activityApi;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    internal UpdateSportSessionCommandHandler(ISportRepository sportRepository, ISportsActivityApi activityApi, IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    internal UpdateSportSessionCommandHandler(
+        ISportRepository sportRepository,
+        ISportsActivityApi activityApi,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
     {
         _sportRepository = sportRepository;
         _activityApi = activityApi;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
-    public async Task<SportSessionDto> HandleAsync(UpdateSportSessionCommand command, CancellationToken cancellationToken = default)
+
+    public async Task<SportSessionDto> HandleAsync(
+        UpdateSportSessionCommand command,
+        CancellationToken cancellationToken = default)
     {
-        var session = await _sportRepository.GetSessionByIdAsync(command.SessionId, command.UserId, cancellationToken)
+        var session = await _sportRepository.GetSessionByIdAsync(
+            command.SessionId,
+            command.UserId,
+            cancellationToken)
             ?? throw new UseCaseException(SportsErrors.SportSessionNotFound);
-        session.UpdateDetails(command.Branch, command.DurationMinutes, command.DistanceKm,
-            command.CaloriesBurned, command.Notes, command.SessionDate ?? session.SessionDate);
-        await _activityApi.SyncSportSessionAsync(session.UserId, session.Id, session.Branch, session.DurationMinutes, session.Notes, session.SessionDate, _timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+
+        session.UpdateDetails(
+            command.Branch,
+            command.DurationMinutes,
+            command.DistanceKm,
+            command.CaloriesBurned,
+            command.Notes,
+            command.SessionDate ?? session.SessionDate);
+
+        await _activityApi.SyncSportSessionAsync(
+            session.UserId,
+            session.Id,
+            session.Branch,
+            session.DurationMinutes,
+            session.Notes,
+            session.SessionDate,
+            _timeProvider.GetUtcNow().UtcDateTime,
+            cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return SportSessionProjection.ToDto(session);
