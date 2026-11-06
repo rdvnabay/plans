@@ -12,7 +12,7 @@ namespace PersonalHub.Modules.RecurringPlans.Application.Commands.DeleteRecurrin
 internal sealed class DeleteRecurringPlanFromCommandHandler(
     IRecurringPlanRepository recurringPlans,
     IDailyTimelineRecurringPlanApi dailyTimeline,
-    IUnitOfWork unitOfWork,
+    IRecurringPlansUnitOfWork unitOfWork,
     RecurringPlanCalendar calendar,
     RecurringPlanChangeResultBuilder results) : ICommandHandler<DeleteRecurringPlanFromCommand, RecurringPlanChangeDto>
 {

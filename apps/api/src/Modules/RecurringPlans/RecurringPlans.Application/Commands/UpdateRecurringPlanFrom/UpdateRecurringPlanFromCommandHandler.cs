@@ -17,7 +17,7 @@ namespace PersonalHub.Modules.RecurringPlans.Application.Commands.UpdateRecurrin
 internal sealed class UpdateRecurringPlanFromCommandHandler(
     IRecurringPlanRepository recurringPlans,
     IDailyTimelineRecurringPlanApi dailyTimeline,
-    IUnitOfWork unitOfWork,
+    IRecurringPlansUnitOfWork unitOfWork,
     RecurringPlanClientIds clientIds,
     RecurringPlanCalendar calendar,
     RecurringPlanChangeResultBuilder results) : ICommandHandler<UpdateRecurringPlanFromCommand, RecurringPlanChangeDto>

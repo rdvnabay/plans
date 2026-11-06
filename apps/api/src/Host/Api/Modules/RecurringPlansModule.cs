@@ -20,7 +20,7 @@ internal sealed class RecurringPlansModule : IModule
     {
         services.AddRecurringPlansModuleApi();
         services.AddRecurringPlansModuleApplication();
-        services.AddRecurringPlansModuleInfrastructure();
+        services.AddRecurringPlansModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
