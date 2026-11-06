@@ -16,7 +16,7 @@ internal sealed class SqlSportsActivityApi(IStudySessionRepository activityRepos
         DateTime sessionDate,
         DateTime createdAt) =>
         activityRepository.Add(StudySession.ForSport(
-            IdGenerator.New(),
+            StudySessionId.New(),
             userId,
             sessionId,
             branch,

@@ -7,7 +7,7 @@ internal static class StudySessionProjection
 {
     public static StudySessionResponse ToDto(StudySession session) =>
         new(
-            session.Id,
+            session.Id.Value,
             session.UserId,
             session.ModuleType,
             session.SubjectId,

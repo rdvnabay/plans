@@ -20,7 +20,7 @@ public interface IStudySessionRepository
         DateTime trendStartUtc,
         DateTime trendEndUtc,
         CancellationToken cancellationToken = default);
-    Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
+    Task<StudySession?> GetByIdAsync(StudySessionId id, string userId, CancellationToken cancellationToken = default);
     /// <summary>Bir alan kaydının (ör. spor seansı) günlükteki yansıması.</summary>
     Task<StudySession?> GetBySourceAsync(string userId, Guid sourceRecordId, CancellationToken cancellationToken = default);
     /// <summary>Kaydı ekler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>

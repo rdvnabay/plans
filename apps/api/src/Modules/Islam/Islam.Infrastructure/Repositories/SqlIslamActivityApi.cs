@@ -17,7 +17,7 @@ internal sealed class SqlIslamActivityApi(
         var sessions = await sessionRepository.GetByModuleAsync(userId, ModuleType.Islam, cancellationToken);
         return sessions
             .Select(session => new IslamActivitySession(
-                session.Id,
+                session.Id.Value,
                 session.UserId,
                 session.SubjectId,
                 session.SubjectName,
@@ -29,7 +29,7 @@ internal sealed class SqlIslamActivityApi(
 
     public void AddSession(IslamActivitySession session) =>
         sessionRepository.Add(StudySession.Create(
-            session.Id,
+            new StudySessionId(session.Id),
             session.UserId,
             ModuleType.Islam,
             session.SubjectId,

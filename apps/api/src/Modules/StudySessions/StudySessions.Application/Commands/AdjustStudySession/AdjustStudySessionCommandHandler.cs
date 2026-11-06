@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
+using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Time;
 
@@ -15,7 +16,7 @@ public sealed class AdjustStudySessionCommandHandler(
 {
     public async Task HandleAsync(AdjustStudySessionCommand command, CancellationToken cancellationToken = default)
     {
-        var session = await store.GetByIdAsync(command.SessionId, command.UserId, cancellationToken)
+        var session = await store.GetByIdAsync(new StudySessionId(command.SessionId), command.UserId, cancellationToken)
             ?? throw new UseCaseException(StudySessionsErrors.StudySessionNotFound);
         if (session.ModuleType == ModuleType.Sports)
             throw new UseCaseException(StudySessionsErrors.StudySessionNotFound);

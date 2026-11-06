@@ -3,13 +3,16 @@ using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 
 namespace PersonalHub.Domain.StudySessions;
 
-public sealed class StudySession
+public sealed class StudySession : AggregateRoot<StudySessionId>
 {
     private StudySession()
     {
     }
 
-    public Guid Id { get; private set; }
+    private StudySession(StudySessionId id) : base(id)
+    {
+    }
+
     public string UserId { get; private set; } = string.Empty;
     public ModuleType ModuleType { get; private set; }
     public string SubjectId { get; private set; } = string.Empty;
@@ -37,7 +40,7 @@ public sealed class StudySession
     public DateTime UpdatedAt { get; private set; }
 
     public static StudySession Create(
-        Guid id,
+        StudySessionId id,
         string userId,
         ModuleType moduleType,
         string subjectId,
@@ -59,12 +62,11 @@ public sealed class StudySession
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(subjectId);
         ArgumentException.ThrowIfNullOrWhiteSpace(subjectName);
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("Study session ID is required.", nameof(id));
 
-        return new StudySession
+        return new StudySession(id)
         {
-            Id = id,
             UserId = userId,
             ModuleType = moduleType,
             SubjectId = subjectId,
@@ -168,7 +170,7 @@ public sealed class StudySession
 
     /// <summary>Spor seansının günlükteki yansıması; zaman antrenman tarihidir (kaydın girildiği an değil).</summary>
     public static StudySession ForSport(
-        Guid id,
+        StudySessionId id,
         string userId,
         Guid sportSessionId,
         string branch,
