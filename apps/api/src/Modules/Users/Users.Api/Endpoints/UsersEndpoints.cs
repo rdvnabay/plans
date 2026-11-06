@@ -1,7 +1,6 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Modules.Users.Api.Endpoints.GetExamPreparationPreferences;
 using PersonalHub.Modules.Users.Api.Endpoints.GetModulePreferences;
 using PersonalHub.Modules.Users.Api.Endpoints.GetUserPreferences;
@@ -17,16 +16,14 @@ public static class UsersEndpoints
     {
         var userModules = endpoints
             .MapGroup("/api/v1/user-modules")
-            .WithTags("User Modules")
-            .AddEndpointFilter<RequestValidationEndpointFilter>();
+            .WithTags("User Modules");
 
         userModules.MapGet("", GetModulePreferencesEndpoint.HandleAsync);
         userModules.MapPut("", UpdateModulePreferencesEndpoint.HandleAsync);
 
         var userPreferences = endpoints
             .MapGroup("/api/v1/user-preferences")
-            .WithTags("User Preferences")
-            .AddEndpointFilter<RequestValidationEndpointFilter>();
+            .WithTags("User Preferences");
 
         userPreferences.MapGet("", GetUserPreferencesEndpoint.HandleAsync);
         userPreferences.MapGet(

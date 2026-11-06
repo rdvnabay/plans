@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Users.Api.Contracts;
 using PersonalHub.Modules.Users.Application.Commands.UpdateExamPreparation;
+using PersonalHub.Modules.Users.Application.Contracts;
 
 namespace PersonalHub.Modules.Users.Api.Endpoints.UpdateExamPreparationPreferences;
 
@@ -10,7 +12,7 @@ internal static class UpdateExamPreparationPreferencesEndpoint
 {
     internal static async Task<IResult> HandleAsync(
         [FromBody] UpdateExamPreparationPreferencesRequest request,
-        [FromServices] UpdateExamPreparationPreferencesCommandHandler handler,
+        [FromServices] ICommandHandler<UpdateExamPreparationPreferencesCommand, ExamPreparationPreferencesResponse?> handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

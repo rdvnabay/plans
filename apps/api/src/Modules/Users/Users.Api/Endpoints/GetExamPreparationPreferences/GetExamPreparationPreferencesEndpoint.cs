@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Web;
+using PersonalHub.Modules.Users.Application.Contracts;
 using PersonalHub.Modules.Users.Application.Queries.GetExamPreparation;
 
 namespace PersonalHub.Modules.Users.Api.Endpoints.GetExamPreparationPreferences;
@@ -8,7 +10,7 @@ namespace PersonalHub.Modules.Users.Api.Endpoints.GetExamPreparationPreferences;
 internal static class GetExamPreparationPreferencesEndpoint
 {
     internal static async Task<IResult> HandleAsync(
-        [FromServices] GetExamPreparationPreferencesQueryHandler handler,
+        [FromServices] IQueryHandler<GetExamPreparationPreferencesQuery, ExamPreparationPreferencesResponse?> handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
