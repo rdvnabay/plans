@@ -11,7 +11,7 @@ public interface IStudySessionStore
     Task<IEnumerable<StudySession>> GetAllAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>[fromUtc, toUtc) aralığındaki kayıtlar, eskiden yeniye.</summary>
     Task<IEnumerable<StudySession>> GetBetweenAsync(string userId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default);
-    Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default);
+    Task<StudySession?> GetByIdAsync(StudySessionId id, string userId, CancellationToken cancellationToken = default);
     /// <summary>Kaydı ekler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>
     void Add(StudySession session);
     /// <summary>İzlenen kaydı siler ama kaydetmez; yazım <c>IUnitOfWork</c> ile yapılır.</summary>

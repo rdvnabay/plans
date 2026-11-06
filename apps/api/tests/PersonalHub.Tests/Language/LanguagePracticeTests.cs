@@ -22,7 +22,7 @@ public sealed class LanguagePracticeTests
         var handler = new RecordLanguageSessionCommandHandler(new SqlLanguagesActivityApi(repository), UnitOfWork);
         var yesterday = new DateTimeOffset(2026, 10, 16, 9, 0, 0, TimeSpan.FromHours(3));
         var id = await handler.HandleAsync(new RecordLanguageSessionCommand(UserId, "en", 25, "listening", "podcast", yesterday));
-        var session = await repository.GetByIdAsync(id, UserId);
+        var session = await repository.GetByIdAsync(new StudySessionId(id), UserId);
         Assert.NotNull(session);
         Assert.Equal(ModuleType.Language, session!.ModuleType);
         Assert.Equal("EN - listening", session.SubjectName);
@@ -36,7 +36,7 @@ public sealed class LanguagePracticeTests
         var before = DateTime.UtcNow.AddSeconds(-1);
         var id = await new RecordLanguageSessionCommandHandler(new SqlLanguagesActivityApi(repository), UnitOfWork)
             .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", 10, "reading", null));
-        Assert.True((await repository.GetByIdAsync(id, UserId))!.CreatedAt >= before);
+        Assert.True((await repository.GetByIdAsync(new StudySessionId(id), UserId))!.CreatedAt >= before);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class LanguagePracticeTests
         var id = await new RecordLanguageSessionCommandHandler(new SqlLanguagesActivityApi(repository), UnitOfWork)
             .HandleAsync(new RecordLanguageSessionCommand(UserId, "en", 15, "writing", null));
         await new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, id));
-        Assert.Null(await repository.GetByIdAsync(id, UserId));
+        Assert.Null(await repository.GetByIdAsync(new StudySessionId(id), UserId));
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class LanguagePracticeTests
     {
         var repository = new InMemoryStudySessionRepository();
         var session = StudySession.Create(
-            Guid.CreateVersion7(),
+            StudySessionId.New(),
             UserId,
             ModuleType.Sports,
             "Koşu",
@@ -71,7 +71,7 @@ public sealed class LanguagePracticeTests
             30,
             DateTime.UtcNow);
         repository.Add(session);
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id)));
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => new DeleteStudySessionCommandHandler(repository, UnitOfWork).HandleAsync(new DeleteStudySessionCommand(UserId, session.Id.Value)));
         Assert.NotNull(await repository.GetByIdAsync(session.Id, UserId));
     }
 

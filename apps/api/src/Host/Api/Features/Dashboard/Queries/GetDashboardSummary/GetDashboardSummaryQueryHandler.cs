@@ -188,7 +188,7 @@ public sealed class GetDashboardSummaryQueryHandler
             var net = _examStudyInsightsApi.CalculateSessionNet(session.ModuleType == ModuleType.Exam, session.CorrectCount, session.IncorrectCount, examTypeKey);
 
             return new RecentActivityItemDto(
-                session.Id,
+                session.Id.Value,
                 moduleKey,
                 moduleName,
                 session.SubjectName,

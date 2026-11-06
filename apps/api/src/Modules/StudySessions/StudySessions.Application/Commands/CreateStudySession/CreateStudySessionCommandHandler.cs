@@ -21,7 +21,7 @@ public sealed class CreateStudySessionCommandHandler(
         var sessionDate = command.SessionDate?.UtcDateTime ?? timeProvider.GetUtcNow().UtcDateTime;
 
         var session = StudySession.Create(
-            Guid.NewGuid(),
+            StudySessionId.New(),
             command.UserId,
             command.ModuleType,
             command.SubjectId,

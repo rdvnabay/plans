@@ -21,7 +21,7 @@ internal sealed class SqlLanguagesActivityApi(IStudySessionRepository sessionRep
     public Guid AddSession(LanguagesActivitySession session)
     {
         var studySession = StudySession.Create(
-            IdGenerator.New(),
+            StudySessionId.New(),
             session.UserId,
             ModuleType.Language,
             session.LanguageCode,
@@ -32,6 +32,6 @@ internal sealed class SqlLanguagesActivityApi(IStudySessionRepository sessionRep
             planBlockId: session.PlanBlockId);
 
         sessionRepository.Add(studySession);
-        return studySession.Id;
+        return studySession.Id.Value;
     }
 }

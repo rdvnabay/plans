@@ -131,7 +131,7 @@ public class SqlStudySessionRepository :
     public void Remove(StudySession session) => ActivitySet.Remove(session);
 
     public Task<StudySession?> GetByIdAsync(
-        Guid id,
+        StudySessionId id,
         string userId,
         CancellationToken cancellationToken = default) =>
         StoreSet.FirstOrDefaultAsync(
@@ -195,7 +195,7 @@ public class SqlStudySessionRepository :
     public void Add(StudySessionActivityDraft activity)
     {
         var entity = StudySession.Create(
-            activity.Id,
+            new StudySessionId(activity.Id),
             activity.UserId,
             ToDomainModule(activity.Module),
             activity.SubjectId,
@@ -234,7 +234,7 @@ public class SqlStudySessionRepository :
         if (activity is null)
         {
             ActivitySet.Add(StudySession.ForSport(
-                Guid.NewGuid(),
+                StudySessionId.New(),
                 userId,
                 sportSessionId,
                 branch,
@@ -298,9 +298,10 @@ public class SqlStudySessionRepository :
         string bookId,
         CancellationToken cancellationToken = default)
     {
+        var sessionTypedId = new StudySessionId(sessionId);
         var session = await ReadSet
             .AsNoTracking()
-            .FirstOrDefaultAsync(item => item.Id == sessionId
+            .FirstOrDefaultAsync(item => item.Id == sessionTypedId
                 && item.UserId == userId
                 && item.ModuleType == ModuleType.Library
                 && item.SubjectId == bookId,
@@ -320,8 +321,9 @@ public class SqlStudySessionRepository :
         Guid? planBlockId,
         CancellationToken cancellationToken = default)
     {
+        var sessionTypedId = new StudySessionId(sessionId);
         var entity = await ActivitySet.FirstAsync(
-            item => item.Id == sessionId && item.ModuleType == ModuleType.Library,
+            item => item.Id == sessionTypedId && item.ModuleType == ModuleType.Library,
             cancellationToken);
 
         entity.UpdateReadingProgress(startPage, endPage, notes, updatedAt);
@@ -334,8 +336,9 @@ public class SqlStudySessionRepository :
         string bookId,
         CancellationToken cancellationToken = default)
     {
+        var sessionTypedId = new StudySessionId(sessionId);
         var entity = await ActivitySet.FirstAsync(
-            session => session.Id == sessionId
+            session => session.Id == sessionTypedId
                 && session.UserId == userId
                 && session.ModuleType == ModuleType.Library
                 && session.SubjectId == bookId,
@@ -415,7 +418,7 @@ public class SqlStudySessionRepository :
     }
 
     private static StudySessionRecord ToContract(StudySession session) => new(
-        session.Id,
+        session.Id.Value,
         session.UserId,
         (StudySessionModule)(int)session.ModuleType,
         session.SubjectId,

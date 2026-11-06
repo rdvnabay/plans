@@ -7,6 +7,12 @@ public sealed class StudySessionsDbContext(DbContextOptions<StudySessionsDbConte
 {
     public DbSet<StudySession> StudySessions => Set<StudySession>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<StudySessionId>().HaveConversion<StudySessionIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

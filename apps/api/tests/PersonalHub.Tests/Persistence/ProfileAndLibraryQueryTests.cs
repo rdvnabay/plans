@@ -234,7 +234,7 @@ public sealed class ProfileAndLibraryQueryTests
 
     private static StudySession Session(ModuleType module, string subjectId, int minutes, int? startPage = null, int? endPage = null) =>
         StudySession.Create(
-            Guid.CreateVersion7(),
+            StudySessionId.New(),
             UserId,
             module,
             subjectId,

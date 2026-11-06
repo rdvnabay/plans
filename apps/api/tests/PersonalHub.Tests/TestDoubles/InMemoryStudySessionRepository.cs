@@ -8,7 +8,7 @@ namespace PersonalHub.Tests.TestDoubles;
 
 public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySessionStore
 {
-    private readonly ConcurrentDictionary<Guid, StudySession> _sessions = new();
+    private readonly ConcurrentDictionary<StudySessionId, StudySession> _sessions = new();
 
     public InMemoryStudySessionRepository()
     {
@@ -65,7 +65,7 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
 
     public void Remove(StudySession session) => _sessions.TryRemove(session.Id, out _);
 
-    public Task<StudySession?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken = default)
+    public Task<StudySession?> GetByIdAsync(StudySessionId id, string userId, CancellationToken cancellationToken = default)
     {
         var session = _sessions.TryGetValue(id, out var found) && found.UserId == userId ? found : null;
         return Task.FromResult(session);
@@ -146,7 +146,7 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
         int? totalCount = null,
         string? notes = null) =>
         StudySession.Create(
-            Guid.CreateVersion7(),
+            StudySessionId.New(),
             userId,
             moduleType,
             subjectId,
