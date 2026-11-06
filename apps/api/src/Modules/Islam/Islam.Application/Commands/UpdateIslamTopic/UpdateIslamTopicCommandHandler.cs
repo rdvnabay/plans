@@ -1,13 +1,14 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.UpdateIslamTopic;
 
 internal sealed class UpdateIslamTopicCommandHandler(
     IIslamCategoryRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<UpdateIslamTopicCommand, IslamTopicDto>
+    IIslamUnitOfWork unitOfWork) : ICommandHandler<UpdateIslamTopicCommand, IslamTopicDto>
 {
     public async Task<IslamTopicDto> HandleAsync(
         UpdateIslamTopicCommand command,

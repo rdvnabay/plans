@@ -8,6 +8,7 @@ internal sealed class IslamStudyNoteConfiguration : IEntityTypeConfiguration<Isl
 {
     public void Configure(EntityTypeBuilder<IslamStudyNote> builder)
     {
+        builder.ToTable("IslamStudyNotes", "islam");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.Title).HasMaxLength(200);

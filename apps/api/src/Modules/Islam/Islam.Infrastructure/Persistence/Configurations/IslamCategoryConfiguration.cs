@@ -8,6 +8,7 @@ internal sealed class IslamCategoryConfiguration : IEntityTypeConfiguration<Isla
 {
     public void Configure(EntityTypeBuilder<IslamCategory> builder)
     {
+        builder.ToTable("IslamCategories", "islam");
         builder.Ignore(category => category.DomainEvents);
         builder.HasKey(category => category.Id);
         builder.Property(category => category.Id).HasMaxLength(100);

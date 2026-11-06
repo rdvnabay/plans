@@ -8,7 +8,7 @@ internal sealed class PrayerTrackingDayConfiguration : IEntityTypeConfiguration<
 {
     public void Configure(EntityTypeBuilder<PrayerTrackingDay> builder)
     {
-        builder.ToTable("PrayerTrackingDays");
+        builder.ToTable("PrayerTrackingDays", "islam");
         builder.HasKey(day => day.Id);
         builder.Property(day => day.UserId).HasMaxLength(100).IsRequired();
         builder.Property(day => day.Date).HasColumnType("date");

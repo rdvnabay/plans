@@ -8,7 +8,7 @@ namespace PersonalHub.Modules.Islam.Application.Commands.RecordIslamSession;
 internal sealed class RecordIslamSessionCommandHandler(
     IIslamRepository islamRepository,
     IIslamActivityRepository activityRepository,
-    IUnitOfWork unitOfWork,
+    IIslamUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<RecordIslamSessionCommand, Guid>
 {
     public async Task<Guid> HandleAsync(

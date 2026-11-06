@@ -60,6 +60,7 @@
     <ProjectReference Include="..\..\src\Modules\Health\Health.Infrastructure\PersonalHub.Modules.Health.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Health\Health.Api\PersonalHub.Modules.Health.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules\Health\Health.Contracts\PersonalHub.Modules.Health.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Islam\Islam.Infrastructure\PersonalHub.Modules.Islam.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\StudySessions\StudySessions.Infrastructure\PersonalHub.Modules.StudySessions.Infrastructure.csproj" />
