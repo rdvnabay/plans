@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="FluentValidation" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
   <ItemGroup>

@@ -5,6 +5,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Application.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Internal;
 using PersonalHub.Modules.RecurringPlans.Application.Mapping;
+using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Modules.RecurringPlans.Application.Commands.DeleteRecurringPlanFrom;
 
@@ -20,7 +21,10 @@ internal sealed class DeleteRecurringPlanFromCommandHandler(
         DeleteRecurringPlanFromCommand command,
         CancellationToken cancellationToken = default)
     {
-        var rule = await recurringPlans.GetAsync(command.UserId, command.PlanId, cancellationToken)
+        var rule = await recurringPlans.GetAsync(
+            command.UserId,
+            new RecurringPlanId(command.PlanId),
+            cancellationToken)
             ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
         var now = calendar.UtcNow();
@@ -34,7 +38,12 @@ internal sealed class DeleteRecurringPlanFromCommandHandler(
             rule.SetEndDate(date.AddDays(-1), now);
         }
 
-        await dailyTimeline.ReleaseInstanceAsync(command.UserId, date, rule.Id, now, cancellationToken);
+        await dailyTimeline.ReleaseInstanceAsync(
+            command.UserId,
+            date,
+            rule.Id.Value,
+            now,
+            cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await results.BuildAsync(command.UserId, plan: null, date, cancellationToken);

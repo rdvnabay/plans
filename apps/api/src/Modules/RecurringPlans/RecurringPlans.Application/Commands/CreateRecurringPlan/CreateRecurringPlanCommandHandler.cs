@@ -34,8 +34,8 @@ internal sealed class CreateRecurringPlanCommandHandler(
         var startDate = request.StartDate ?? await calendar.TodayAsync(userId, cancellationToken);
         var content = RecurringPlanMapper.ToContent(request);
         var planId = request.Id is { } requestedId && requestedId != Guid.Empty
-            ? requestedId
-            : Guid.CreateVersion7();
+            ? new RecurringPlanId(requestedId)
+            : RecurringPlanId.New();
 
         var rule = RecurringPlan.Create(
             planId,

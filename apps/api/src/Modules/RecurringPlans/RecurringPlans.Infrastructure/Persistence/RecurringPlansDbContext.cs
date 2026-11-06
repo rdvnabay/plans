@@ -3,9 +3,15 @@ using PersonalHub.Modules.RecurringPlans.Domain;
 
 namespace PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
 
-public sealed class RecurringPlansDbContext(DbContextOptions<RecurringPlansDbContext> options) : DbContext(options)
+internal sealed class RecurringPlansDbContext(DbContextOptions<RecurringPlansDbContext> options) : DbContext(options)
 {
-    public DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
+    internal DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<RecurringPlanId>().HaveConversion<RecurringPlanIdConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
