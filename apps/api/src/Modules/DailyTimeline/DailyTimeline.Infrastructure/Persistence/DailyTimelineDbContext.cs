@@ -6,10 +6,11 @@ namespace PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 internal sealed class DailyTimelineDbContext(DbContextOptions<DailyTimelineDbContext> options) : DbContext(options)
 {
     internal DbSet<DailyTimelineDay> DailyTimelineDays => Set<DailyTimelineDay>();
-    internal DbSet<DailyTimelineActivity> DailyTimelineActivities => Set<DailyTimelineActivity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("daily_timeline");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DailyTimelineDbContext).Assembly);
     }
 }

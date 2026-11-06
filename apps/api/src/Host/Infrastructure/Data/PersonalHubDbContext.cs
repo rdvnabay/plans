@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Application.Time;
 using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.Domain.Books;
-using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
 using PersonalHub.Domain.Islam;
@@ -55,8 +54,6 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<TechTopicProgress> TechTopicProgress => Set<TechTopicProgress>();
     public DbSet<TechResourceProgress> TechResourceProgress => Set<TechResourceProgress>();
     public DbSet<TechPortfolioProject> TechPortfolioProjects => Set<TechPortfolioProject>();
-    public DbSet<DailyTimelineDay> DailyTimelineDays => Set<DailyTimelineDay>();
-    public DbSet<DailyTimelineActivity> DailyTimelineActivities => Set<DailyTimelineActivity>();
     public DbSet<RecurringPlan> RecurringPlans => Set<RecurringPlan>();
     public DbSet<MockExam> MockExams => Set<MockExam>();
     public DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();

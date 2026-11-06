@@ -8,7 +8,7 @@ internal sealed class DailyTimelineActivityConfiguration : IEntityTypeConfigurat
 {
     public void Configure(EntityTypeBuilder<DailyTimelineActivity> entity)
     {
-        entity.ToTable("DailyTimelineActivities");
+        entity.ToTable("DailyTimelineActivities", "daily_timeline");
         entity.HasKey(activity => activity.Id);
         // Kimliği istemci üretir; EF var olan güne eklenen yeni etkinliği "değişmiş" sanıp UPDATE etmesin.
         entity.Property(activity => activity.Id).ValueGeneratedNever();
