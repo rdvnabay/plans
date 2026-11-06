@@ -7,7 +7,7 @@ namespace PersonalHub.Modules.StudySessions.Application.Commands.UpdateExamStudy
 
 public sealed class UpdateExamStudySessionCommandHandler(
     IStudySessionStore store,
-    IUnitOfWork unitOfWork,
+    IStudySessionsUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpdateExamStudySessionCommand>
 {
     public async Task HandleAsync(UpdateExamStudySessionCommand command, CancellationToken cancellationToken = default)

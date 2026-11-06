@@ -8,6 +8,7 @@ internal sealed class StudySessionConfiguration : IEntityTypeConfiguration<Study
 {
     public void Configure(EntityTypeBuilder<StudySession> builder)
     {
+        builder.ToTable("StudySessions", "studysessions");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.SubjectId).HasMaxLength(100);

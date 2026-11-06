@@ -19,6 +19,7 @@ using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 using PersonalHub.Modules.Sports.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Persistence;
+using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
 
 namespace PersonalHub.Tests.Auth;
 
@@ -79,6 +80,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<TechDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<TechDbContext>>();
             services.AddDbContext<TechDbContext>(options => options.UseSqlite(connection));
+            services.RemoveAll<DbContextOptions<StudySessionsDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<StudySessionsDbContext>>();
+            services.AddDbContext<StudySessionsDbContext>(options => options.UseSqlite(connection));
             services.RemoveAll<IGoogleIdTokenValidator>();
             services.AddSingleton<IGoogleIdTokenValidator, FakeGoogleIdTokenValidator>();
             services.RemoveAll<IEmailTransport>();
@@ -100,6 +104,7 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         scope.ServiceProvider.GetRequiredService<IslamDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<SportsDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<TechDbContext>().Database.EnsureCreated();
+        scope.ServiceProvider.GetRequiredService<StudySessionsDbContext>().Database.EnsureCreated();
         return host;
     }
 

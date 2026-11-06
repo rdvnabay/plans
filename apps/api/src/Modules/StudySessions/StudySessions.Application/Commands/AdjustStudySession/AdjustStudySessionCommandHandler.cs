@@ -9,7 +9,7 @@ namespace PersonalHub.Modules.StudySessions.Application.Commands.AdjustStudySess
 /// <summary>Günlükteki sınav dışı kaydın zamanını, süresini veya içerik alanlarını düzeltir.</summary>
 public sealed class AdjustStudySessionCommandHandler(
     IStudySessionStore store,
-    IUnitOfWork unitOfWork,
+    IStudySessionsUnitOfWork unitOfWork,
     IStudySessionTimeZoneProvider timeZoneProvider,
     TimeProvider timeProvider) : ICommandHandler<AdjustStudySessionCommand>
 {
