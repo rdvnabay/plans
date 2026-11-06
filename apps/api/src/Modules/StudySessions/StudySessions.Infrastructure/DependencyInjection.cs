@@ -23,7 +23,7 @@ public static class DependencyInjection
             services.AddDbContext<StudySessionsDbContext>(options => options
                 .UseSqlServer(
                     connectionString,
-                    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "studysessions"))
+                    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "study_sessions"))
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
@@ -40,5 +40,12 @@ public static class DependencyInjection
         services.AddScoped<IStudySessionsUnitOfWork, StudySessionsUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, StudySessionModelConfiguration>();
         return services;
+    }
+
+    public static async Task MigrateStudySessionsDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<StudySessionsDbContext>();
+        await context.Database.MigrateAsync();
     }
 }

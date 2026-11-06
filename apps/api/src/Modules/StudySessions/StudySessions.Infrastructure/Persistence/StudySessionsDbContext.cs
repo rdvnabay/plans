@@ -10,7 +10,7 @@ public sealed class StudySessionsDbContext(DbContextOptions<StudySessionsDbConte
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.HasDefaultSchema("studysessions");
+        modelBuilder.HasDefaultSchema("study_sessions");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(StudySessionsDbContext).Assembly);
     }
 }

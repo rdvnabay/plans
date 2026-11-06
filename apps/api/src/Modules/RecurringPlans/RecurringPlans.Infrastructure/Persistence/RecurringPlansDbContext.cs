@@ -16,7 +16,7 @@ internal sealed class RecurringPlansDbContext(DbContextOptions<RecurringPlansDbC
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.HasDefaultSchema("recurringplans");
+        modelBuilder.HasDefaultSchema("recurring_plans");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(RecurringPlansDbContext).Assembly);
     }
 }
