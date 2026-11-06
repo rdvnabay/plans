@@ -29,7 +29,7 @@ internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepositor
     public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(
         Guid bookId,
         CancellationToken cancellationToken = default) =>
-        await context.BookNotes
+        await context.Set<BookNote>()
             .AsNoTracking()
             .Where(note => note.BookId == bookId)
             .OrderByDescending(note => note.CreatedAt)

@@ -68,13 +68,6 @@ public sealed class Book : AggregateRoot<Guid>
         _notes.Add(note);
     }
 
-    internal IReadOnlyCollection<BookNote> RemoveAllNotes()
-    {
-        var notes = _notes.ToArray();
-        _notes.Clear();
-        return notes;
-    }
-
     public void RecordProgress(int currentPage, DateTime updatedAt)
     {
         CurrentPage = Math.Clamp(currentPage, 0, TotalPages);

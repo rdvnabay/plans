@@ -5,7 +5,7 @@ using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.DeleteBook;
 
-/// <summary>Deletes the book and its loaded notes in one unit of work.</summary>
+/// <summary>Deletes the book; its notes are deleted by the aggregate relationship.</summary>
 internal sealed class DeleteBookCommandHandler(
     IBookAggregateRepository bookRepository,
     IBooksUnitOfWork unitOfWork) : ICommandHandler<DeleteBookCommand>
@@ -14,7 +14,7 @@ internal sealed class DeleteBookCommandHandler(
         DeleteBookCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetTrackedWithNotesAsync(command.BookId, command.UserId, cancellationToken)
+        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
             ?? throw new UseCaseException(BooksErrors.BookNotFound);
 
         bookRepository.Remove(book);

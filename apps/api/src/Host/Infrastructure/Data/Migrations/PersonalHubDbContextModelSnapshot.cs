@@ -202,7 +202,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Books");
+                    b.ToTable("Books", "books");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Books.BookNote", b =>
@@ -226,7 +226,21 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("BookNotes");
+                    b.ToTable("BookNotes", "books");
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Books.BookNote", b =>
+                {
+                    b.HasOne("PersonalHub.Domain.Books.Book", null)
+                        .WithMany("Notes")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PersonalHub.Domain.Books.Book", b =>
+                {
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.DailyTimeline.DailyTimelineActivity", b =>
