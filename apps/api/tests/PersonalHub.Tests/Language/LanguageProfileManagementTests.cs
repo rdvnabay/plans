@@ -1,7 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Language;
-using PersonalHub.Modules.Languages.Api.Endpoints.UpdateLanguageProfile;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Commands.DeleteProfile;
 using PersonalHub.Modules.Languages.Application.Commands.UpdateProfile;
@@ -50,9 +49,9 @@ public sealed class LanguageProfileManagementTests
     [Fact]
     public void ValidatorAcceptsCefrLevelsOnly()
     {
-        var validator = new UpdateLanguageProfileRequestValidator();
-        Assert.True(validator.Validate(new UpdateLanguageProfileRequest("c2")).IsValid);
-        Assert.False(validator.Validate(new UpdateLanguageProfileRequest("B3")).IsValid);
+        var validator = new UpdateLanguageProfileCommandValidator();
+        Assert.True(validator.Validate(new UpdateLanguageProfileCommand("user-1", "de", "c2")).IsValid);
+        Assert.False(validator.Validate(new UpdateLanguageProfileCommand("user-1", "de", "B3")).IsValid);
     }
 
     private sealed class FakeLanguageRepository(params LanguageProfile[] profiles) : ILanguageRepository, ILanguageProfileRepository

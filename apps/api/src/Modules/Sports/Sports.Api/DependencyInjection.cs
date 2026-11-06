@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Sports.Api;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddSportsModule(this IServiceCollection services)
+    public static IServiceCollection AddSportsModuleApi(this IServiceCollection services)
     {
         services.AddSportsApplication();
         services.AddEndpoints(typeof(DependencyInjection).Assembly);

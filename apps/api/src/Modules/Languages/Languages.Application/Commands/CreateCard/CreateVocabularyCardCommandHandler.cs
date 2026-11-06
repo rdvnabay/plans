@@ -6,7 +6,7 @@ using PersonalHub.Modules.Languages.Application.Mapping;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.CreateCard;
 
-public sealed class CreateVocabularyCardCommandHandler : ICommandHandler<CreateVocabularyCardCommand, VocabularyCardDto>
+internal sealed class CreateVocabularyCardCommandHandler : ICommandHandler<CreateVocabularyCardCommand, VocabularyCardDto>
 {
     private readonly IVocabularyCardRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
