@@ -317,7 +317,7 @@ public sealed class DomainRuleViolationTests
     public void VocabularyCardRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => VocabularyCard.Create(
-            Guid.Empty,
+            new VocabularyCardId(Guid.Empty),
             "user-1",
             "de",
             "Haus",

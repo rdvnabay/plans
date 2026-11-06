@@ -10,6 +10,8 @@ internal sealed class LanguageProfileConfiguration : IEntityTypeConfiguration<La
     {
         builder.ToTable("LanguageProfiles", "languages");
         builder.HasKey(e => e.Id);
+        builder.Property(e => e.Id)
+            .ValueGeneratedNever();
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.LanguageCode).HasMaxLength(10).IsRequired();
     }

@@ -11,6 +11,8 @@ internal sealed class VocabularyCardConfiguration : IEntityTypeConfiguration<Voc
         builder.ToTable("VocabularyCards", "languages");
         builder.Ignore(card => card.DomainEvents);
         builder.HasKey(e => e.Id);
+        builder.Property(e => e.Id)
+            .ValueGeneratedNever();
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.LanguageCode).HasMaxLength(10).IsRequired();
         builder.Property(e => e.Word).HasMaxLength(150).IsRequired();

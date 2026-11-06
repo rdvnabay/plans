@@ -8,6 +8,19 @@ internal sealed class LanguagesDbContext(DbContextOptions<LanguagesDbContext> op
     internal DbSet<LanguageProfile> LanguageProfiles => Set<LanguageProfile>();
     internal DbSet<VocabularyCard> VocabularyCards => Set<VocabularyCard>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        configurationBuilder
+            .Properties<LanguageProfileId>()
+            .HaveConversion<LanguageProfileIdConverter>();
+
+        configurationBuilder
+            .Properties<VocabularyCardId>()
+            .HaveConversion<VocabularyCardIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
 using PersonalHub.Modules.Languages.Application.Abstractions;
@@ -20,7 +21,7 @@ internal sealed class SqlLanguagesActivityApi(IStudySessionRepository sessionRep
     public Guid AddSession(LanguagesActivitySession session)
     {
         var studySession = StudySession.Create(
-            Guid.NewGuid(),
+            IdGenerator.New(),
             session.UserId,
             ModuleType.Language,
             session.LanguageCode,

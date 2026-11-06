@@ -41,8 +41,8 @@ public class PersonalHubDbContext : IdentityDbContext<PersonalHubUser, IdentityR
     public DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
     public DbSet<SportSession> SportSessions => Set<SportSession>();
     public DbSet<PersonalRecord> PersonalRecords => Set<PersonalRecord>();
-    public DbSet<LanguageProfile> LanguageProfiles => Set<LanguageProfile>();
-    public DbSet<VocabularyCard> VocabularyCards => Set<VocabularyCard>();
+    internal DbSet<LanguageProfile> LanguageProfiles => Set<LanguageProfile>();
+    internal DbSet<VocabularyCard> VocabularyCards => Set<VocabularyCard>();
     public DbSet<IslamCategory> IslamCategories => Set<IslamCategory>();
     public DbSet<IslamTopic> IslamTopics => Set<IslamTopic>();
     public DbSet<IslamStudyNote> IslamStudyNotes => Set<IslamStudyNote>();

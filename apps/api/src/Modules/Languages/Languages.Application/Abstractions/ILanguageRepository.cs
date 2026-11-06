@@ -4,7 +4,7 @@ using PersonalHub.Modules.Languages.Application.Contracts;
 namespace PersonalHub.Modules.Languages.Application.Abstractions;
 
 /// <summary>Read operations for language profiles and vocabulary cards.</summary>
-public interface ILanguageRepository
+internal interface ILanguageRepository
 {
     Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(
         string userId,

@@ -27,7 +27,7 @@ internal sealed class GetLanguageProfilesQueryHandler(
                 .Sum(session => session.DurationMinutes);
 
             result.Add(new LanguageProfileDto(
-                profile.Id,
+                profile.Id.Value,
                 profile.LanguageCode,
                 profile.LanguageName,
                 profile.Flag,

@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Languages.Application.Mapping;
 internal static class VocabularyCardDtoFactory
 {
     public static VocabularyCardDto Create(VocabularyCard card, DateTime now) => new(
-        card.Id,
+        card.Id.Value,
         card.LanguageCode,
         card.Word,
         card.Meaning,
