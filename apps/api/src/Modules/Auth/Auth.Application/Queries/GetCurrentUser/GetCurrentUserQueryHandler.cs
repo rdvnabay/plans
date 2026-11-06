@@ -1,15 +1,13 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 
 namespace PersonalHub.Modules.Auth.Application.Queries.GetCurrentUser;
 
-public sealed class GetCurrentUserQueryHandler
+internal sealed class GetCurrentUserQueryHandler(IAccountStore accounts)
+    : IQueryHandler<GetCurrentUserQuery, CurrentUserDto?>
 {
-    private readonly IAccountStore _accounts;
-
-    internal GetCurrentUserQueryHandler(IAccountStore accounts) => _accounts = accounts;
-
     /// <summary>Null when the account no longer exists.</summary>
     public Task<CurrentUserDto?> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken = default) =>
-        _accounts.GetProfileAsync(query.UserId, cancellationToken);
+        accounts.GetProfileAsync(query.UserId, cancellationToken);
 }

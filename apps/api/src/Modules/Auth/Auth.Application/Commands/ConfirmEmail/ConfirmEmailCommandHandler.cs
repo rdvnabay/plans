@@ -1,3 +1,4 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
@@ -8,22 +9,14 @@ namespace PersonalHub.Modules.Auth.Application.Commands.ConfirmEmail;
 /// Confirms the address with a short code. A wrong code counts as a failed access attempt, so the account
 /// lockout caps guessing.
 /// </summary>
-public sealed class ConfirmEmailCommandHandler
+internal sealed class ConfirmEmailCommandHandler(
+    IAccountStore accounts,
+    IAccountSecurity security,
+    IAccountCodes codes) : ICommandHandler<ConfirmEmailCommand>
 {
-    private readonly IAccountStore _accounts;
-    private readonly IAccountSecurity _security;
-    private readonly IAccountCodes _codes;
-
-    internal ConfirmEmailCommandHandler(IAccountStore accounts, IAccountSecurity security, IAccountCodes codes)
-    {
-        _accounts = accounts;
-        _security = security;
-        _codes = codes;
-    }
-
     public async Task HandleAsync(ConfirmEmailCommand command, CancellationToken cancellationToken = default)
     {
-        var account = await _accounts.FindByIdAsync(command.UserId, cancellationToken);
+        var account = await accounts.FindByIdAsync(command.UserId, cancellationToken);
         if (account is null)
         {
             throw new UseCaseException(AuthErrors.Unauthenticated);
@@ -35,7 +28,7 @@ public sealed class ConfirmEmailCommandHandler
         }
 
         var code = command.Code?.Trim() ?? string.Empty;
-        var check = await _codes.VerifyEmailConfirmationCodeAsync(command.UserId, code, cancellationToken);
+        var check = await codes.VerifyEmailConfirmationCodeAsync(command.UserId, code, cancellationToken);
         if (check == CodeCheck.LockedOut)
         {
             throw new UseCaseException(AuthErrors.LockedOut);
@@ -46,12 +39,12 @@ public sealed class ConfirmEmailCommandHandler
             throw new UseCaseException(AuthErrors.InvalidCode);
         }
 
-        var confirmed = await _security.MarkEmailConfirmedAsync(command.UserId, cancellationToken);
+        var confirmed = await security.MarkEmailConfirmedAsync(command.UserId, cancellationToken);
         if (!confirmed.Succeeded)
         {
             throw new UseCaseException(AuthErrors.InvalidCode);
         }
 
-        await _security.ResetFailedAttemptsAsync(command.UserId, cancellationToken);
+        await security.ResetFailedAttemptsAsync(command.UserId, cancellationToken);
     }
 }

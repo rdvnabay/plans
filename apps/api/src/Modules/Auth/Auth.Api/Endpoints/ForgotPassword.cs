@@ -17,7 +17,7 @@ internal sealed class ForgotPasswordEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         EmailRequest request,
-        ForgotPasswordCommandHandler handler,
+        ICommandHandler<ForgotPasswordCommand> handler,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new ForgotPasswordCommand(request.Email), cancellationToken);

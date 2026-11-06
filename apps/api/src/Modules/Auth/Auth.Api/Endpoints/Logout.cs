@@ -17,7 +17,7 @@ internal sealed class LogoutEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         RefreshRequest request,
-        LogoutCommandHandler handler,
+        ICommandHandler<LogoutCommand> handler,
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(new LogoutCommand(request.RefreshToken), cancellationToken);
