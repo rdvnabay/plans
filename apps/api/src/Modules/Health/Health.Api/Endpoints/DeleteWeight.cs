@@ -11,7 +11,7 @@ internal sealed class DeleteWeightEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        DeleteWeightCommandHandler handler,
+        ICommandHandler<DeleteWeightCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

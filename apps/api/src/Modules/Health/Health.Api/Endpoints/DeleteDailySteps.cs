@@ -11,7 +11,7 @@ internal sealed class DeleteDailyStepsEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        DeleteDailyStepsCommandHandler handler,
+        ICommandHandler<DeleteDailyStepsCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

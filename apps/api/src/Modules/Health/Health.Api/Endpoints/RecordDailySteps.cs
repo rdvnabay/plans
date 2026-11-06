@@ -13,7 +13,7 @@ internal sealed class RecordDailyStepsEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         RecordDailyStepsRequest request,
-        RecordDailyStepsCommandHandler handler,
+        ICommandHandler<RecordDailyStepsCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
