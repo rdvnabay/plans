@@ -119,7 +119,7 @@ public sealed class DomainRuleViolationTests
     public void GoalRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => Goal.Create(
-            Guid.Empty,
+            new GoalId(Guid.Empty),
             "user-1",
             "sports",
             "Spor",
@@ -133,7 +133,7 @@ public sealed class DomainRuleViolationTests
     public void GoalUpdateRejectsNonPositiveTarget()
     {
         var goal = Goal.Create(
-            Guid.CreateVersion7(),
+            GoalId.New(),
             "user-1",
             "sports",
             "Spor",

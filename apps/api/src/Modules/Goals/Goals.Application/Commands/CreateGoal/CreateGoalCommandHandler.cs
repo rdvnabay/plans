@@ -23,7 +23,7 @@ internal sealed class CreateGoalCommandHandler(
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var goal = Goal.Create(
-            Guid.CreateVersion7(),
+            GoalId.New(),
             command.UserId,
             module.Key,
             module.Name,

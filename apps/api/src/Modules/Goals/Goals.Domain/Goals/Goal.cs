@@ -2,26 +2,33 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Goals;
 
-public sealed class Goal : AggregateRoot<Guid>
+internal sealed class Goal : AggregateRoot<GoalId>
 {
     private Goal()
     {
     }
 
-    private Goal(Guid id) : base(id)
+    private Goal(GoalId id)
+        : base(id)
     {
     }
 
     public string UserId { get; private set; } = string.Empty;
+
     public string ModuleKey { get; private set; } = string.Empty;
+
     public string ModuleName { get; private set; } = string.Empty;
+
     public string Title { get; private set; } = string.Empty;
+
     public string PeriodType { get; private set; } = GoalPeriods.Weekly;
+
     public int TargetMinutes { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     public static Goal Create(
-        Guid id,
+        GoalId id,
         string userId,
         string moduleKey,
         string moduleName,
@@ -30,8 +37,11 @@ public sealed class Goal : AggregateRoot<Guid>
         int targetMinutes,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
+        {
             throw new ArgumentException("A goal ID is required.", nameof(id));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(moduleKey);
 
@@ -47,15 +57,22 @@ public sealed class Goal : AggregateRoot<Guid>
         return goal;
     }
 
-    public void Update(string title, string periodType, int targetMinutes)
+    public void Update(
+        string title,
+        string periodType,
+        int targetMinutes)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
         if (periodType is not (GoalPeriods.Weekly or GoalPeriods.Monthly))
+        {
             throw new ArgumentException("Goal period must be weekly or monthly.", nameof(periodType));
+        }
 
         if (targetMinutes <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(targetMinutes), "Goal target must be greater than zero.");
+        }
 
         Title = title.Trim();
         PeriodType = periodType;
