@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Islam.Application.Contracts;
 using PersonalHub.Modules.Islam.Application.Queries.GetIslamSummary;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
@@ -10,7 +11,7 @@ internal sealed class GetIslamSummaryEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetIslamSummaryQueryHandler handler,
+        IQueryHandler<GetIslamSummaryQuery, IslamSummaryDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

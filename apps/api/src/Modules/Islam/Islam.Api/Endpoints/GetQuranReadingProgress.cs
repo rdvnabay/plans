@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Islam.Application.Contracts;
 using PersonalHub.Modules.Islam.Application.Queries.GetQuranReadingProgress;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
@@ -11,7 +12,7 @@ internal sealed class GetQuranReadingProgressEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetQuranReadingProgressQueryHandler handler,
+        IQueryHandler<GetQuranReadingProgressQuery, QuranReadingProgressDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

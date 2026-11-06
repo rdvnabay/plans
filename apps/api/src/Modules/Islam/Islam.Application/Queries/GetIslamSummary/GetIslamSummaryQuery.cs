@@ -1,3 +1,6 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Islam.Application.Contracts;
+
 namespace PersonalHub.Modules.Islam.Application.Queries.GetIslamSummary;
 
-public sealed record GetIslamSummaryQuery(string UserId);
+public sealed record GetIslamSummaryQuery(string UserId) : IQuery<IslamSummaryDto>;

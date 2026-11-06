@@ -1,17 +1,16 @@
-using FluentValidation;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Queries.GetPrayerTracking;
 
-public sealed class GetPrayerTrackingQueryHandler(IPrayerTrackingRepository repository, IValidator<GetPrayerTrackingQuery> validator)
+internal sealed class GetPrayerTrackingQueryHandler(
+    IPrayerTrackingRepository repository) : IQueryHandler<GetPrayerTrackingQuery, IReadOnlyList<PrayerTrackingDayDto>>
 {
     public async Task<IReadOnlyList<PrayerTrackingDayDto>> HandleAsync(
         GetPrayerTrackingQuery query,
         CancellationToken cancellationToken = default)
     {
-        await validator.ValidateAndThrowAsync(query, cancellationToken).ConfigureAwait(false);
-
         var days = await repository.GetRangeAsync(query.UserId, query.From, query.To, cancellationToken);
         return days.Select(day => new PrayerTrackingDayDto(
             day.Date,

@@ -11,7 +11,7 @@ internal sealed class DeleteIslamNoteEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid noteId,
-        DeleteIslamNoteCommandHandler handler,
+        ICommandHandler<DeleteIslamNoteCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

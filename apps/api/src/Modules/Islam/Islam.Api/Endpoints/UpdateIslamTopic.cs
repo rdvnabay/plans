@@ -18,11 +18,11 @@ internal sealed class UpdateIslamTopicEndpoint : IEndpoint
         string categoryId,
         string topicId,
         UpdateIslamTopicRequest request,
-        UpdateIslamTopicCommandHandler handler,
+        ICommandHandler<UpdateIslamTopicCommand, IslamTopicDto> handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new UpdateIslamTopicCommand(categoryId, topicId, new CreateIslamTopicRequest(request.Title, request.Description, request.Order)),
+            new UpdateIslamTopicCommand(categoryId, topicId, request.Title, request.Description, request.Order),
             cancellationToken);
 
         return TypedResults.Ok(new { data = result });

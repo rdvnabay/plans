@@ -4,7 +4,9 @@ using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamTopic;
 
-public sealed class DeleteIslamTopicCommandHandler(IIslamCategoryRepository repository, IUnitOfWork unitOfWork)
+internal sealed class DeleteIslamTopicCommandHandler(
+    IIslamCategoryRepository repository,
+    IUnitOfWork unitOfWork) : ICommandHandler<DeleteIslamTopicCommand>
 {
     public async Task HandleAsync(
         DeleteIslamTopicCommand command,

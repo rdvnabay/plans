@@ -1,5 +1,4 @@
 using FluentValidation;
-using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.UpsertPrayerTracking;
 
@@ -8,6 +7,6 @@ public sealed class UpsertPrayerTrackingCommandValidator : AbstractValidator<Ups
     public UpsertPrayerTrackingCommandValidator()
     {
         RuleFor(command => command.UserId).NotEmpty();
-        RuleFor(command => command.Request).SetValidator(new UpsertPrayerTrackingRequestValidator());
+        RuleFor(command => command.Date).Must(date => date != default).WithMessage("Geçerli bir gün seçilmelidir.");
     }
 }
