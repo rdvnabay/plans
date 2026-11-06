@@ -16,7 +16,7 @@ internal sealed class GetBudgetEntriesEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         [AsParameters] GetBudgetEntriesRequest request,
-        GetBudgetEntriesQueryHandler handler,
+        IQueryHandler<GetBudgetEntriesQuery, IReadOnlyList<BudgetEntryDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

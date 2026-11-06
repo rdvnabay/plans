@@ -12,7 +12,7 @@ internal sealed class DeleteBudgetEntryEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id,
-        DeleteBudgetEntryCommandHandler handler,
+        ICommandHandler<DeleteBudgetEntryCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
