@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamNote;
@@ -13,7 +14,7 @@ internal sealed class DeleteIslamNoteCommandHandler(
         DeleteIslamNoteCommand command,
         CancellationToken cancellationToken = default)
     {
-        var note = await repository.GetNoteAsync(command.UserId, command.NoteId, cancellationToken);
+        var note = await repository.GetNoteAsync(command.UserId, new IslamStudyNoteId(command.NoteId), cancellationToken);
 
         if (note is null)
         {

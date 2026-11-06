@@ -20,7 +20,7 @@ internal sealed class GetQuranReadingQueryHandler(
             var startPage = previous is null || previous.LastPage == QuranReadingProgressDay.TotalPages || previous.KhatmNumber != item.KhatmNumber
                 ? 0
                 : Math.Min(previous.LastPage, item.LastPage);
-            return new QuranReadingProgressDayDto(item.Id, item.Date, item.KhatmNumber, startPage, item.LastPage);
+            return new QuranReadingProgressDayDto(item.Id.Value, item.Date, item.KhatmNumber, startPage, item.LastPage);
         }).ToArray();
     }
 }

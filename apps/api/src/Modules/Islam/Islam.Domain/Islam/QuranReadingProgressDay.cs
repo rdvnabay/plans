@@ -1,10 +1,11 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Islam;
 
-public sealed class QuranReadingProgressDay
+internal sealed class QuranReadingProgressDay : AggregateRoot<QuranReadingProgressDayId>
 {
     public const int TotalPages = 604;
 
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public int KhatmNumber { get; private set; }
     public DateOnly Date { get; private set; }
@@ -13,15 +14,17 @@ public sealed class QuranReadingProgressDay
 
     private QuranReadingProgressDay() { }
 
+    private QuranReadingProgressDay(QuranReadingProgressDayId id) : base(id) { }
+
     public static QuranReadingProgressDay Create(
-        Guid id,
+        QuranReadingProgressDayId id,
         string userId,
         int khatmNumber,
         DateOnly date,
         int startPage,
         int lastPage)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A Quran reading record must have an identity.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A Quran reading record must belong to a user.", nameof(userId));
@@ -32,9 +35,8 @@ public sealed class QuranReadingProgressDay
 
         ValidateRange(startPage, lastPage);
 
-        return new QuranReadingProgressDay
+        return new QuranReadingProgressDay(id)
         {
-            Id = id,
             UserId = userId,
             KhatmNumber = khatmNumber,
             Date = date,
@@ -52,9 +54,11 @@ public sealed class QuranReadingProgressDay
 
     private static void ValidateRange(int startPage, int lastPage)
     {
-        if (startPage is < 0 or >= TotalPages)
+        if (startPage is < 1 or > TotalPages)
             throw new ArgumentOutOfRangeException(nameof(startPage));
-        if (lastPage <= startPage || lastPage > TotalPages)
+        if (lastPage is < 1 or > TotalPages)
             throw new ArgumentOutOfRangeException(nameof(lastPage));
+        if (lastPage < startPage)
+            throw new ArgumentException("Last page cannot precede start page.");
     }
 }

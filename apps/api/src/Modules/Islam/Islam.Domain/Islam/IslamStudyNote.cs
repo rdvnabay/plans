@@ -1,8 +1,9 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Islam;
 
-public sealed class IslamStudyNote
+internal sealed class IslamStudyNote : AggregateRoot<IslamStudyNoteId>
 {
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public string TopicId { get; private set; } = string.Empty;
     public string Title { get; private set; } = string.Empty;
@@ -14,8 +15,12 @@ public sealed class IslamStudyNote
     {
     }
 
+    private IslamStudyNote(IslamStudyNoteId id) : base(id)
+    {
+    }
+
     public static IslamStudyNote Create(
-        Guid id,
+        IslamStudyNoteId id,
         string userId,
         string topicId,
         string title,
@@ -23,7 +28,7 @@ public sealed class IslamStudyNote
         string? referenceSource,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A note ID is required.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A note must belong to a user.", nameof(userId));
@@ -34,9 +39,8 @@ public sealed class IslamStudyNote
         if (string.IsNullOrWhiteSpace(content))
             throw new ArgumentException("Note content is required.", nameof(content));
 
-        return new IslamStudyNote
+        return new IslamStudyNote(id)
         {
-            Id = id,
             UserId = userId.Trim(),
             TopicId = topicId.Trim(),
             Title = title.Trim(),

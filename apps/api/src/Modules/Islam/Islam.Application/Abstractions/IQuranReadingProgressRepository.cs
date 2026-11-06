@@ -10,7 +10,7 @@ public interface IQuranReadingProgressRepository
     /// <summary>Günün kaydını izlenen halde yükler.</summary>
     Task<QuranReadingProgressDay?> GetByDateAsync(string userId, DateOnly date, CancellationToken cancellationToken = default);
     /// <summary>Kaydı izlenen halde yükler.</summary>
-    Task<QuranReadingProgressDay?> GetByIdAsync(string userId, Guid id, CancellationToken cancellationToken = default);
+    Task<QuranReadingProgressDay?> GetByIdAsync(string userId, QuranReadingProgressDayId id, CancellationToken cancellationToken = default);
     void Add(QuranReadingProgressDay record);
     void Remove(QuranReadingProgressDay record);
 }

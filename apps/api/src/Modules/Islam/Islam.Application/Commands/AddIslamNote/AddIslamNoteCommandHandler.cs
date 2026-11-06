@@ -15,7 +15,7 @@ internal sealed class AddIslamNoteCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var note = IslamStudyNote.Create(
-            Guid.CreateVersion7(),
+            IslamStudyNoteId.New(),
             command.UserId,
             command.TopicId,
             command.Title,
@@ -27,7 +27,7 @@ internal sealed class AddIslamNoteCommandHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new IslamNoteDto(
-            note.Id,
+            note.Id.Value,
             note.TopicId,
             note.Title,
             note.Content,

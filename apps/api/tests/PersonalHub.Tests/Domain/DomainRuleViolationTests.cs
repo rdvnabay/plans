@@ -106,7 +106,7 @@ public sealed class DomainRuleViolationTests
     public void IslamStudyNoteRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
-            Guid.Empty,
+            new IslamStudyNoteId(Guid.Empty),
             "user-1",
             "topic-1",
             "Not",
@@ -152,7 +152,7 @@ public sealed class DomainRuleViolationTests
     public void PrayerTrackingDayRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => PrayerTrackingDay.Create(
-            Guid.Empty,
+            new PrayerTrackingDayId(Guid.Empty),
             "user-1",
             new DateOnly(2026, 11, 5),
             Now));
@@ -162,7 +162,7 @@ public sealed class DomainRuleViolationTests
     public void QuranReadingProgressDayRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => QuranReadingProgressDay.Create(
-            Guid.Empty,
+            new QuranReadingProgressDayId(Guid.Empty),
             "user-1",
             1,
             new DateOnly(2026, 11, 5),
@@ -174,7 +174,7 @@ public sealed class DomainRuleViolationTests
     public void QuranJuzCompletionRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => QuranJuzCompletion.Create(
-            Guid.Empty,
+            new QuranJuzCompletionId(Guid.Empty),
             "user-1",
             1,
             1,

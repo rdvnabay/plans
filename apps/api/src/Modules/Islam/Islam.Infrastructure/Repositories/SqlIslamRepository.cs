@@ -31,7 +31,7 @@ internal sealed class SqlIslamRepository(IslamDbContext context) : IIslamReposit
             .ToListAsync(cancellationToken);
     }
 
-    public Task<IslamStudyNote?> GetNoteAsync(string userId, Guid noteId, CancellationToken cancellationToken = default) =>
+    public Task<IslamStudyNote?> GetNoteAsync(string userId, IslamStudyNoteId noteId, CancellationToken cancellationToken = default) =>
         context.IslamStudyNotes.FirstOrDefaultAsync(note => note.Id == noteId && note.UserId == userId, cancellationToken);
 
     public void AddNote(IslamStudyNote note) => context.IslamStudyNotes.Add(note);
