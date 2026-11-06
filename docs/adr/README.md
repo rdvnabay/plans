@@ -18,6 +18,7 @@ Mimariyi, yığını, süreci veya bir standardı kalıcı olarak değiştiren h
 | [0011](0011-use-case-contract-and-validation.md) | Use case sözleşmesi, doğrulama hattı ve okuma projeksiyonu | Önerildi; hata kanalı kısmen değiştirildi: 0012 | 2026-10-30 |
 | [0012](0012-use-case-error-channel-and-messages.md) | Use case hata kanalı ve kullanıcı metni kataloğu | Kabul edildi | 2026-11-03 |
 | [0014](0014-host-module-bootstrap.md) | Host modül bootstrap sözleşmesi ve açık registry | Kabul edildi | 2026-11-06 |
+| [0015](0015-entity-id-standard.md) | Entity kimlik standardı: Guid, tek üretim noktası ve modül içi tipli kimlik | Önerildi | 2026-11-06 |
 
 ## Şablon
 
