@@ -8,6 +8,7 @@ internal sealed class TechTopicConfiguration : IEntityTypeConfiguration<TechTopi
 {
     public void Configure(EntityTypeBuilder<TechTopic> builder)
     {
+        builder.ToTable("TechTopics", "tech");
         builder.HasKey(topic => topic.Id);
         builder.Property(topic => topic.Id)
             .HasMaxLength(100)

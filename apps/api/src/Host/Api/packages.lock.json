@@ -862,6 +862,7 @@
       "personalhub.modules.sports.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
@@ -936,6 +937,7 @@
       "personalhub.modules.tech.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
@@ -948,7 +950,6 @@
       "personalhub.modules.users.api": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",

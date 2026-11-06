@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Tech.Domain\PersonalHub.Modules.Tech.Domain.csproj" />
     <ProjectReference Include="..\Tech.Application\PersonalHub.Modules.Tech.Application.csproj" />
     <ProjectReference Include="..\Tech.Contracts\PersonalHub.Modules.Tech.Contracts.csproj" />

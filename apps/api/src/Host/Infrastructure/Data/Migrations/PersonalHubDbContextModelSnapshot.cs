@@ -1239,7 +1239,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TechPhases");
+                    b.ToTable("TechPhases", "tech");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechPortfolioProject", b =>
@@ -1278,7 +1278,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TechPortfolioProjects");
+                    b.ToTable("TechPortfolioProjects", "tech");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechResource", b =>
@@ -1310,7 +1310,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasIndex("TopicId");
 
-                    b.ToTable("TechResources");
+                    b.ToTable("TechResources", "tech");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechResourceProgress", b =>
@@ -1340,7 +1340,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "ResourceId")
                         .IsUnique();
 
-                    b.ToTable("TechResourceProgress", (string)null);
+                    b.ToTable("TechResourceProgress", "tech");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechTopic", b =>
@@ -1369,7 +1369,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasIndex("PhaseId");
 
-                    b.ToTable("TechTopics");
+                    b.ToTable("TechTopics", "tech");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechTopicProgress", b =>
@@ -1401,7 +1401,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
                     b.HasIndex("UserId", "TopicId")
                         .IsUnique();
 
-                    b.ToTable("TechTopicProgress", (string)null);
+                    b.ToTable("TechTopicProgress", "tech");
                 });
 
             modelBuilder.Entity("PersonalHub.Infrastructure.Data.Identity.PersonalHubUser", b =>

@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Tech;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
-internal sealed class SqlTechCurriculumRepository(PersonalHubDbContext context) : ITechCurriculumRepository
+internal sealed class SqlTechCurriculumRepository(TechDbContext context) : ITechCurriculumRepository
 {
     public Task<TechPhase?> GetByIdAsync(string phaseId, CancellationToken cancellationToken = default) =>
         QueryAggregate()

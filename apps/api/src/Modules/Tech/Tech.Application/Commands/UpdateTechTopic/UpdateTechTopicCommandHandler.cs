@@ -2,25 +2,17 @@ using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Tech;
+using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopic;
 
-public sealed class UpdateTechTopicCommandHandler : ICommandHandler<UpdateTechTopicCommand, TechTopic>
+internal sealed class UpdateTechTopicCommandHandler(
+    ITechCurriculumRepository repository,
+    ITechUnitOfWork unitOfWork) : ICommandHandler<UpdateTechTopicCommand, TechTopic>
 {
-    private readonly ITechCurriculumRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public UpdateTechTopicCommandHandler(
-        ITechCurriculumRepository repository,
-        IUnitOfWork unitOfWork)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<TechTopic> HandleAsync(UpdateTechTopicCommand command, CancellationToken cancellationToken = default)
     {
-        var phase = await _repository.GetByIdAsync(command.PhaseId, cancellationToken)
+        var phase = await repository.GetByIdAsync(command.PhaseId, cancellationToken)
             ?? throw new UseCaseException(TechErrors.PhaseNotFound);
 
         if (!phase.Topics.Any(topic => topic.Id == command.TopicId))
@@ -32,7 +24,7 @@ public sealed class UpdateTechTopicCommandHandler : ICommandHandler<UpdateTechTo
             command.Tag,
             command.Order);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return topic;
     }
 }

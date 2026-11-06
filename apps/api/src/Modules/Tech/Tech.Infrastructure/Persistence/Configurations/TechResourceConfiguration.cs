@@ -8,6 +8,7 @@ internal sealed class TechResourceConfiguration : IEntityTypeConfiguration<TechR
 {
     public void Configure(EntityTypeBuilder<TechResource> builder)
     {
+        builder.ToTable("TechResources", "tech");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Title).HasMaxLength(250).IsRequired();
     }

@@ -14,6 +14,7 @@ namespace PersonalHub.Tests.Persistence;
 public sealed class TechCatalogSqlServerTests : IAsyncLifetime
 {
     private PersonalHubDbContext context = null!;
+    private TechDbContext techContext = null!;
 
     public async Task InitializeAsync()
     {
@@ -27,10 +28,15 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
                 .Options,
             [new TechModelConfiguration()]);
         await context.Database.MigrateAsync();
+        techContext = new TechDbContext(
+            new DbContextOptionsBuilder<TechDbContext>()
+                .UseSqlServer(connectionString)
+                .Options);
     }
 
     public async Task DisposeAsync()
     {
+        await techContext.DisposeAsync();
         await context.Database.EnsureDeletedAsync();
         await context.DisposeAsync();
     }
@@ -44,10 +50,10 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
             "Temeller",
             "Başlangıç",
             1);
-        context.TechPhases.Add(phase);
-        await context.SaveChangesAsync();
+        techContext.TechPhases.Add(phase);
+        await techContext.SaveChangesAsync();
 
-        var repository = new SqlTechCurriculumRepository(context);
+        var repository = new SqlTechCurriculumRepository(techContext);
         var loadedPhase = await repository.GetByIdAsync("phase_test");
 
         Assert.NotNull(loadedPhase);
@@ -69,11 +75,11 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
             new DateTime(2026, 11, 5, 12, 0, 0, DateTimeKind.Utc));
         loadedPhase.AddResource(topic.Id, resource);
 
-        await context.SaveChangesAsync();
+        await techContext.SaveChangesAsync();
 
-        context.ChangeTracker.Clear();
+        techContext.ChangeTracker.Clear();
 
-        var persistedTopic = await context.TechTopics
+        var persistedTopic = await techContext.TechTopics
             .Include(item => item.Resources)
             .SingleAsync(item => item.Id == "topic_test");
 

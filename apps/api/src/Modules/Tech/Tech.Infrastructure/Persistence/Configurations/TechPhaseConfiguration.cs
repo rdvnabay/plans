@@ -8,6 +8,7 @@ internal sealed class TechPhaseConfiguration : IEntityTypeConfiguration<TechPhas
 {
     public void Configure(EntityTypeBuilder<TechPhase> builder)
     {
+        builder.ToTable("TechPhases", "tech");
         builder.Ignore(phase => phase.DomainEvents);
         builder.HasKey(phase => phase.Id);
         builder.Property(phase => phase.Id)

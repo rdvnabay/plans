@@ -1,31 +1,23 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.DeleteTechTopic;
 
-public sealed class DeleteTechTopicCommandHandler : ICommandHandler<DeleteTechTopicCommand>
+internal sealed class DeleteTechTopicCommandHandler(
+    ITechCurriculumRepository repository,
+    ITechUnitOfWork unitOfWork) : ICommandHandler<DeleteTechTopicCommand>
 {
-    private readonly ITechCurriculumRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public DeleteTechTopicCommandHandler(
-        ITechCurriculumRepository repository,
-        IUnitOfWork unitOfWork)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task HandleAsync(DeleteTechTopicCommand command, CancellationToken cancellationToken = default)
     {
-        var phase = await _repository.GetByIdAsync(command.PhaseId, cancellationToken)
+        var phase = await repository.GetByIdAsync(command.PhaseId, cancellationToken)
             ?? throw new UseCaseException(TechErrors.PhaseNotFound);
 
         if (!phase.Topics.Any(topic => topic.Id == command.TopicId))
             throw new UseCaseException(TechErrors.TopicNotFound);
 
         phase.RemoveTopic(command.TopicId);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

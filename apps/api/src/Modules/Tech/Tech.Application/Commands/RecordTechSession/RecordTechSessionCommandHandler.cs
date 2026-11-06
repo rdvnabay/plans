@@ -3,9 +3,9 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.RecordTechSession;
 
-public sealed class RecordTechSessionCommandHandler : ICommandHandler<RecordTechSessionCommand, Guid>(
+internal sealed class RecordTechSessionCommandHandler(
     ITechActivityRepository activityRepository,
-    IUnitOfWork unitOfWork)
+    ITechUnitOfWork unitOfWork) : ICommandHandler<RecordTechSessionCommand, Guid>
 {
     public async Task<Guid> HandleAsync(RecordTechSessionCommand command, CancellationToken cancellationToken = default)
     {

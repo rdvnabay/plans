@@ -8,6 +8,7 @@ internal sealed class TechPortfolioProjectConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<TechPortfolioProject> builder)
     {
+        builder.ToTable("TechPortfolioProjects", "tech");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.Title).HasMaxLength(200).IsRequired();

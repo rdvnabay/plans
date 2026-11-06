@@ -5,10 +5,10 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
 
-public sealed class UpdateTechTopicStatusCommandHandler : ICommandHandler<UpdateTechTopicStatusCommand>(
+internal sealed class UpdateTechTopicStatusCommandHandler(
     ITechRepository techRepository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    ITechUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : ICommandHandler<UpdateTechTopicStatusCommand>
 {
     public async Task HandleAsync(UpdateTechTopicStatusCommand command, CancellationToken cancellationToken = default)
     {

@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Tech;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Tech.Application.Abstractions;
+using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
-internal sealed class SqlTechRepository(PersonalHubDbContext context) : ITechRepository
+internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
 {
     public async Task<IReadOnlyList<TechTopicProgress>> GetTopicProgressAsync(string userId, CancellationToken cancellationToken = default) =>
         await context.TechTopicProgress.AsNoTracking()
