@@ -4,28 +4,15 @@ using PersonalHub.Api.ErrorHandling;
 using PersonalHub.Api.HealthChecks;
 using PersonalHub.Api.Identity;
 using PersonalHub.Api.Middleware;
+using PersonalHub.Api.Modularity;
 using PersonalHub.Api.Observability;
 using PersonalHub.BuildingBlocks.Validation;
 using PersonalHub.Infrastructure;
-using PersonalHub.Modules.Auth.Api;
-using PersonalHub.Modules.Auth.Infrastructure;
-using PersonalHub.Modules.Budget.Api.Endpoints;
-using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
-using PersonalHub.Modules.Exams.Api.Endpoints;
-using PersonalHub.Modules.Health.Api;
-using PersonalHub.Modules.Islam.Api;
-using PersonalHub.Modules.Languages.Api;
-using PersonalHub.Modules.Sports.Api;
-using PersonalHub.Modules.StudySessions.Api.Endpoints;
-using PersonalHub.Modules.RecurringPlans.Api;
-using PersonalHub.Modules.Tech.Api.Endpoints;
-using PersonalHub.Modules.Users.Api;
-using PersonalHub.Modules.Users.Api.Endpoints;
 using Scalar.AspNetCore;
-using PersonalHub.Modules.Books.Api;
-using PersonalHub.Modules.Goals.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var modules = ModuleRegistry.CreateModules();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -51,20 +38,11 @@ builder.Services
     })
     .AddLocalizedRequestBindingMessages();
 
-// Register each module once. Module internals stay behind their public composition methods.
-builder.Services.AddBudgetModule(builder.Configuration);
-builder.Services.AddIslamModule();
-builder.Services.AddStudySessionsModule();
-builder.Services.AddTechModule();
-builder.Services.AddUsersModuleApi();
-builder.Services.AddDailyTimelineModule();
-builder.Services.AddRecurringPlansModule();
-builder.Services.AddBooksModule(builder.Configuration);
-builder.Services.AddExamsModule();
-builder.Services.AddGoalsModule();
-builder.Services.AddHealthModule();
-builder.Services.AddLanguagesModule();
-builder.Services.AddSportsModule();
+// Register all modules through the Host-owned bootstrap contract.
+builder.Services.AddModules(
+    modules,
+    builder.Configuration,
+    builder.Environment);
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -113,8 +91,6 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<PersonalHub.BuildingBlocks.Web.ICurrentUser>(
     services => services.GetRequiredService<ICurrentUser>());
 
-builder.Services.AddAuthModule();
-builder.Services.AddAuthModuleInfrastructure(builder.Configuration, builder.Environment);
 builder.Services
     .AddHealthChecks()
     .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
@@ -176,20 +152,7 @@ app.MapHealthChecks(
     .AllowAnonymous();
 
 app.MapControllers();
-app.MapAuthEndpoints();
-app.MapRecurringPlansEndpoints();
-app.MapBooksEndpoints();
-app.MapBudgetEndpoints();
-app.MapExamsEndpoints();
-app.MapGoalsEndpoints();
-app.MapHealthEndpoints();
-app.MapLanguagesEndpoints();
-app.MapIslamEndpoints();
-app.MapSportsEndpoints();
-app.MapStudySessionsEndpoints();
-app.MapUsersEndpoints();
-app.MapTechEndpoints();
-app.MapDailyTimelineEndpoints();
+app.MapModules(modules);
 
 app.Run();
 
