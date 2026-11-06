@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="FluentValidation" />
-    <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../../src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />

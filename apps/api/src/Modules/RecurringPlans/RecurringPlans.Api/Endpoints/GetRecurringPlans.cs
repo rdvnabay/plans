@@ -1,3 +1,4 @@
+using PersonalHub.Modules.RecurringPlans.Application.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Queries.GetRecurringPlans;
 
 namespace PersonalHub.Modules.RecurringPlans.Api.Endpoints;
@@ -10,7 +11,7 @@ internal sealed class GetRecurringPlansEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetRecurringPlansQueryHandler handler,
+        IQueryHandler<GetRecurringPlansQuery, IReadOnlyList<RecurringPlanDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

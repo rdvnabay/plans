@@ -14,31 +14,14 @@ namespace PersonalHub.Modules.RecurringPlans.Application.Commands.UpdateRecurrin
 /// Changes a rule from a day on; earlier days keep the old rule. A rule that started earlier ends the day before
 /// and a new rule starts on the change day. No weekdays means the repeat ends there.
 /// </summary>
-public sealed class UpdateRecurringPlanFromCommandHandler : ICommandHandler<UpdateRecurringPlanFromCommand, RecurringPlanChangeDto>
+internal sealed class UpdateRecurringPlanFromCommandHandler(
+    IRecurringPlanRepository recurringPlans,
+    IDailyTimelineRecurringPlanApi dailyTimeline,
+    IUnitOfWork unitOfWork,
+    RecurringPlanClientIds clientIds,
+    RecurringPlanCalendar calendar,
+    RecurringPlanChangeResultBuilder results) : ICommandHandler<UpdateRecurringPlanFromCommand, RecurringPlanChangeDto>
 {
-    private readonly IRecurringPlanRepository _recurringPlans;
-    private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly RecurringPlanClientIds _clientIds;
-    private readonly RecurringPlanCalendar _calendar;
-    private readonly RecurringPlanChangeResultBuilder _results;
-
-    internal UpdateRecurringPlanFromCommandHandler(
-        IRecurringPlanRepository recurringPlans,
-        IDailyTimelineRecurringPlanApi dailyTimeline,
-        IUnitOfWork unitOfWork,
-        RecurringPlanClientIds clientIds,
-        RecurringPlanCalendar calendar,
-        RecurringPlanChangeResultBuilder results)
-    {
-        _recurringPlans = recurringPlans;
-        _dailyTimeline = dailyTimeline;
-        _unitOfWork = unitOfWork;
-        _clientIds = clientIds;
-        _calendar = calendar;
-        _results = results;
-    }
-
     public async Task<RecurringPlanChangeDto> HandleAsync(
         UpdateRecurringPlanFromCommand command,
         CancellationToken cancellationToken = default)
@@ -46,28 +29,28 @@ public sealed class UpdateRecurringPlanFromCommandHandler : ICommandHandler<Upda
         var (userId, request) = (command.UserId, command.Request);
 
         // A split that was already applied (retry) returns the same result.
-        if (await _clientIds.FindAppliedAsync(userId, request.NewPlanId, cancellationToken) is { } applied)
+        if (await clientIds.FindAppliedAsync(userId, request.NewPlanId, cancellationToken) is { } applied)
         {
-            return await _results.BuildAsync(userId, applied, applied.StartDate, cancellationToken);
+            return await results.BuildAsync(userId, applied, applied.StartDate, cancellationToken);
         }
 
-        var rule = await _recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
+        var rule = await recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
             ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
-        var date = await _calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
+        var date = await calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
 
         if (request.Weekdays.Count > 0 && request.EndDate < date)
         {
             throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(command));
         }
 
-        var change = new Change(userId, date, request, RecurringPlanMapper.ToContent(request), _calendar.UtcNow());
+        var change = new Change(userId, date, request, RecurringPlanMapper.ToContent(request), calendar.UtcNow());
         var previousPlanAppliesOnDate = rule.AppliesOn(date);
         var next = await ChangeRuleAsync(rule, change, cancellationToken);
         var nextOccurrence = next?.AppliesOn(date) == true
             ? RecurringPlanOccurrenceMapper.ToDailyTimelineContent(next, date)
             : null;
 
-        await _dailyTimeline.ApplyPlanChangeAsync(
+        await dailyTimeline.ApplyPlanChangeAsync(
             userId,
             date,
             rule.Id,
@@ -79,8 +62,8 @@ public sealed class UpdateRecurringPlanFromCommandHandler : ICommandHandler<Upda
             change.Now,
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return await _results.BuildAsync(userId, next, date, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return await results.BuildAsync(userId, next, date, cancellationToken);
     }
 
     /// <summary>The rule in effect from the change day, or null when the repeat ends there.</summary>
@@ -95,7 +78,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler : ICommandHandler<Upda
         {
             if (date <= rule.StartDate)
             {
-                _recurringPlans.Remove(rule);
+                recurringPlans.Remove(rule);
             }
             else
             {
@@ -127,7 +110,7 @@ public sealed class UpdateRecurringPlanFromCommandHandler : ICommandHandler<Upda
             request.EndDate,
             now);
 
-        _recurringPlans.Add(next);
+        recurringPlans.Add(next);
         return next;
     }
 
