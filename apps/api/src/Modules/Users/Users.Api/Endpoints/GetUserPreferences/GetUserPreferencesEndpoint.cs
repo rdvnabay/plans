@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Web;
+using PersonalHub.Modules.Users.Application.Contracts;
 using PersonalHub.Modules.Users.Application.Queries.GetTimeZone;
 
 namespace PersonalHub.Modules.Users.Api.Endpoints.GetUserPreferences;
@@ -8,7 +10,7 @@ namespace PersonalHub.Modules.Users.Api.Endpoints.GetUserPreferences;
 internal static class GetUserPreferencesEndpoint
 {
     internal static async Task<IResult> HandleAsync(
-        [FromServices] GetUserTimeZoneQueryHandler handler,
+        [FromServices] IQueryHandler<GetUserTimeZoneQuery, UserPreferencesResponse> handler,
         [FromServices] ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
