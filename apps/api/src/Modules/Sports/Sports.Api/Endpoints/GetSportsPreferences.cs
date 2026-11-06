@@ -1,15 +1,17 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Sports.Application.Queries.GetSportsPreferences;
 
-namespace PersonalHub.Modules.Sports.Api.Endpoints.GetSportsPreferences;
+namespace PersonalHub.Modules.Sports.Api.Endpoints;
 
-internal static class GetSportsPreferencesEndpoint
+internal sealed class GetSportsPreferencesEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
-        [FromServices] GetSportsPreferencesQueryHandler handler,
-        [FromServices] ICurrentUser currentUser,
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/preferences", HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(
+        GetSportsPreferencesQueryHandler handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var preferences = await handler.HandleAsync(

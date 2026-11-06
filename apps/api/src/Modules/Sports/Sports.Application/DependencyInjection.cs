@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Sports.Application.Abstractions;
@@ -6,6 +7,7 @@ using PersonalHub.Modules.Sports.Application.Commands.PatchSportSession;
 using PersonalHub.Modules.Sports.Application.Commands.RecordSportSession;
 using PersonalHub.Modules.Sports.Application.Commands.UpdateSportSession;
 using PersonalHub.Modules.Sports.Application.Commands.UpdateSportsPreferences;
+using PersonalHub.Modules.Sports.Application.Contracts;
 using PersonalHub.Modules.Sports.Application.Queries.GetSportsAnalytics;
 using PersonalHub.Modules.Sports.Application.Queries.GetSportsCalendar;
 using PersonalHub.Modules.Sports.Application.Queries.GetSportsPreferences;
@@ -32,28 +34,44 @@ public static class DependencyInjection
             provider.GetRequiredService<ISportRepository>(),
             provider.GetRequiredService<ISportsTimeZoneApi>(),
             provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped(provider => new RecordSportSessionCommandHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<ISportsActivityApi>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped(provider => new PatchSportSessionCommandHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<ISportsActivityApi>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped(provider => new UpdateSportSessionCommandHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<ISportsActivityApi>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped(provider => new DeleteSportSessionCommandHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<ISportsActivityApi>(),
-            provider.GetRequiredService<IUnitOfWork>()));
-        services.AddScoped(provider => new UpdateSportsPreferencesCommandHandler(
-            provider.GetRequiredService<ISportsPreferencesRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
+
+        services.AddScoped<IValidator<RecordSportSessionCommand>, RecordSportSessionCommandValidator>();
+        services.AddScoped<IValidator<UpdateSportSessionCommand>, UpdateSportSessionCommandValidator>();
+        services.AddScoped<IValidator<PatchSportSessionCommand>, PatchSportSessionCommandValidator>();
+        services.AddScoped<IValidator<UpdateSportsPreferencesCommand>, UpdateSportsPreferencesCommandValidator>();
+
+        services.AddCommandHandler<RecordSportSessionCommand, SportSessionDto, RecordSportSessionCommandHandler>(
+            provider => new RecordSportSessionCommandHandler(
+                provider.GetRequiredService<ISportRepository>(),
+                provider.GetRequiredService<ISportsActivityApi>(),
+                provider.GetRequiredService<IUnitOfWork>(),
+                provider.GetRequiredService<TimeProvider>()));
+
+        services.AddCommandHandler<PatchSportSessionCommand, SportSessionDto, PatchSportSessionCommandHandler>(
+            provider => new PatchSportSessionCommandHandler(
+                provider.GetRequiredService<ISportRepository>(),
+                provider.GetRequiredService<ISportsActivityApi>(),
+                provider.GetRequiredService<IUnitOfWork>(),
+                provider.GetRequiredService<TimeProvider>()));
+
+        services.AddCommandHandler<UpdateSportSessionCommand, SportSessionDto, UpdateSportSessionCommandHandler>(
+            provider => new UpdateSportSessionCommandHandler(
+                provider.GetRequiredService<ISportRepository>(),
+                provider.GetRequiredService<ISportsActivityApi>(),
+                provider.GetRequiredService<IUnitOfWork>(),
+                provider.GetRequiredService<TimeProvider>()));
+
+        services.AddCommandHandler<DeleteSportSessionCommand, DeleteSportSessionCommandHandler>(
+            provider => new DeleteSportSessionCommandHandler(
+                provider.GetRequiredService<ISportRepository>(),
+                provider.GetRequiredService<ISportsActivityApi>(),
+                provider.GetRequiredService<IUnitOfWork>()));
+
+        services.AddCommandHandler<UpdateSportsPreferencesCommand, SportsPreferencesResponse?, UpdateSportsPreferencesCommandHandler>(
+            provider => new UpdateSportsPreferencesCommandHandler(
+                provider.GetRequiredService<ISportsPreferencesRepository>(),
+                provider.GetRequiredService<IUnitOfWork>()));
+
         return services;
     }
 }
