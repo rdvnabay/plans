@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
@@ -13,6 +14,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddStudySessionsApplication(this IServiceCollection services)
     {
+        services.AddScoped<IValidator<CreateStudySessionCommand>, CreateStudySessionCommandValidator>();
+        services.AddScoped<IValidator<AdjustStudySessionCommand>, AdjustStudySessionCommandValidator>();
+        services.AddScoped<IValidator<UpdateExamStudySessionCommand>, UpdateExamStudySessionCommandValidator>();
+
         services.AddCommandHandler<CreateStudySessionCommand, StudySessionResponse, CreateStudySessionCommandHandler>();
         services.AddCommandHandler<AdjustStudySessionCommand, AdjustStudySessionCommandHandler>();
         services.AddCommandHandler<UpdateExamStudySessionCommand, UpdateExamStudySessionCommandHandler>();
