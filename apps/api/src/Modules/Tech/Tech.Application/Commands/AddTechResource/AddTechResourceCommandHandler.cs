@@ -19,7 +19,7 @@ internal sealed class AddTechResourceCommandHandler(
             ?? throw new UseCaseException(TechErrors.TopicNotFound);
 
         var resource = TechResource.Create(
-            Guid.CreateVersion7(),
+            TechResourceId.New(),
             command.TopicId,
             command.Title,
             command.Url,

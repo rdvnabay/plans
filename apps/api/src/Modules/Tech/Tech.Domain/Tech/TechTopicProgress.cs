@@ -1,23 +1,26 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechTopicProgress
+internal sealed class TechTopicProgress : AggregateRoot<TechTopicProgressId>
 {
     private TechTopicProgress() { }
 
-    public Guid Id { get; private set; }
+    private TechTopicProgress(TechTopicProgressId id) : base(id) { }
+
     public string UserId { get; private set; } = string.Empty;
     public string TopicId { get; private set; } = string.Empty;
     public TechTopicStatus Status { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
     public static TechTopicProgress Create(
-        Guid id,
+        TechTopicProgressId id,
         string userId,
         string topicId,
         TechTopicStatus status,
         DateTime updatedAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A topic progress record must have an identity.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
@@ -25,9 +28,8 @@ public sealed class TechTopicProgress
         if (!Enum.IsDefined(status))
             throw new ArgumentOutOfRangeException(nameof(status));
 
-        return new TechTopicProgress
+        return new TechTopicProgress(id)
         {
-            Id = id,
             UserId = userId,
             TopicId = topicId,
             Status = status,

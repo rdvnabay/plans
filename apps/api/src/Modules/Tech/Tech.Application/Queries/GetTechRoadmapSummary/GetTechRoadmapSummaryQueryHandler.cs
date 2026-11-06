@@ -38,7 +38,7 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
     private static TechPhaseDto BuildPhase(
         TechPhase phase,
         IReadOnlyDictionary<string, TechTopicProgress> topicProgress,
-        IReadOnlyDictionary<Guid, TechResourceProgress> resourceProgress,
+        IReadOnlyDictionary<TechResourceId, TechResourceProgress> resourceProgress,
         IReadOnlyList<TechSessionSummary> sessions)
     {
         var topics = phase.Topics
@@ -60,7 +60,7 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
     private static TechTopicDto BuildTopic(
         TechTopic topic,
         IReadOnlyDictionary<string, TechTopicProgress> topicProgress,
-        IReadOnlyDictionary<Guid, TechResourceProgress> resourceProgress,
+        IReadOnlyDictionary<TechResourceId, TechResourceProgress> resourceProgress,
         IReadOnlyList<TechSessionSummary> sessions)
     {
         var status = topicProgress.TryGetValue(topic.Id, out var savedTopicProgress)
@@ -69,7 +69,7 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
         var topicSessions = sessions.Where(session => session.TopicId == topic.Id).ToList();
         var resources = topic.Resources
             .Select(resource => new TechResourceDto(
-                resource.Id,
+                resource.Id.Value,
                 resource.TopicId,
                 resource.Title,
                 resource.Url,
@@ -89,7 +89,7 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
     }
 
     private static TechPortfolioProjectDto BuildProject(TechPortfolioProject project) => new(
-        project.Id,
+        project.Id.Value,
         project.Title,
         project.Description,
         project.RepoUrl,

@@ -12,7 +12,8 @@ internal sealed class ToggleTechResourceCommandHandler(
 {
     public async Task HandleAsync(ToggleTechResourceCommand command, CancellationToken cancellationToken = default)
     {
-        var (userId, resourceId) = (command.UserId, command.ResourceId);
+        var userId = command.UserId;
+        var resourceId = new TechResourceId(command.ResourceId);
 
         if (!await techRepository.ResourceExistsAsync(resourceId, cancellationToken))
             throw new UseCaseException(TechErrors.ResourceNotFound);
@@ -23,7 +24,7 @@ internal sealed class ToggleTechResourceCommandHandler(
         if (progress is null)
         {
             progress = TechResourceProgress.Create(
-                Guid.CreateVersion7(),
+                TechResourceProgressId.New(),
                 userId,
                 resourceId,
                 now);
