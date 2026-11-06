@@ -41,7 +41,7 @@ internal sealed class RecordQuranReadingProgressCommandHandler(
             var startPage = previous is null || startsNewKhatm ? 0 : previous.LastPage;
 
             existing = QuranReadingProgressDay.Create(
-                Guid.CreateVersion7(),
+                QuranReadingProgressDayId.New(),
                 command.UserId,
                 khatmNumber,
                 command.Date,
@@ -54,7 +54,7 @@ internal sealed class RecordQuranReadingProgressCommandHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new QuranReadingProgressDayDto(
-            existing.Id,
+            existing.Id.Value,
             existing.Date,
             existing.KhatmNumber,
             existing.StartPage,

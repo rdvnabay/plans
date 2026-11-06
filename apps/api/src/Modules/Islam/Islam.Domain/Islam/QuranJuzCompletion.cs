@@ -1,10 +1,11 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Islam;
 
-public sealed class QuranJuzCompletion
+internal sealed class QuranJuzCompletion : AggregateRoot<QuranJuzCompletionId>
 {
     public const int TotalJuz = 30;
 
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
     public int KhatmNumber { get; private set; }
     public int JuzNumber { get; private set; }
@@ -12,14 +13,16 @@ public sealed class QuranJuzCompletion
 
     private QuranJuzCompletion() { }
 
+    private QuranJuzCompletion(QuranJuzCompletionId id) : base(id) { }
+
     public static QuranJuzCompletion Create(
-        Guid id,
+        QuranJuzCompletionId id,
         string userId,
         int khatmNumber,
         int juzNumber,
         DateOnly completedOn)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A Quran completion must have an identity.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A Quran completion must belong to a user.", nameof(userId));
@@ -30,9 +33,8 @@ public sealed class QuranJuzCompletion
         if (completedOn == default)
             throw new ArgumentOutOfRangeException(nameof(completedOn));
 
-        return new QuranJuzCompletion
+        return new QuranJuzCompletion(id)
         {
-            Id = id,
             UserId = userId,
             KhatmNumber = khatmNumber,
             JuzNumber = juzNumber,

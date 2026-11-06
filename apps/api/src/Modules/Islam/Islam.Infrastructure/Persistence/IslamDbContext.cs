@@ -12,6 +12,15 @@ internal sealed class IslamDbContext(DbContextOptions<IslamDbContext> options) :
     internal DbSet<QuranJuzCompletion> QuranJuzCompletions => Set<QuranJuzCompletion>();
     internal DbSet<QuranReadingProgressDay> QuranReadingProgressDays => Set<QuranReadingProgressDay>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<IslamStudyNoteId>().HaveConversion<IslamStudyNoteIdConverter>();
+        configurationBuilder.Properties<PrayerTrackingDayId>().HaveConversion<PrayerTrackingDayIdConverter>();
+        configurationBuilder.Properties<QuranJuzCompletionId>().HaveConversion<QuranJuzCompletionIdConverter>();
+        configurationBuilder.Properties<QuranReadingProgressDayId>().HaveConversion<QuranReadingProgressDayIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

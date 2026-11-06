@@ -13,7 +13,7 @@ internal sealed class GetTopicNotesQueryHandler(
     {
         var notes = await repository.GetNotesByTopicAsync(query.UserId, query.TopicId, cancellationToken);
         return notes.Select(note => new IslamNoteDto(
-            note.Id,
+            note.Id.Value,
             note.TopicId,
             note.Title,
             note.Content,

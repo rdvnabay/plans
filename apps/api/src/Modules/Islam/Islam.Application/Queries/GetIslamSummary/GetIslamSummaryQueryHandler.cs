@@ -89,7 +89,7 @@ internal sealed class GetIslamSummaryQueryHandler(
     }
 
     private static IslamNoteDto ToDto(IslamStudyNote note) => new(
-        note.Id,
+        note.Id.Value,
         note.TopicId,
         note.Title,
         note.Content,

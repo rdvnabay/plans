@@ -28,7 +28,7 @@ internal sealed class RecordIslamSessionCommandHandler(
         if (!string.IsNullOrWhiteSpace(command.Notes))
         {
             islamRepository.AddNote(IslamStudyNote.Create(
-                Guid.CreateVersion7(),
+                IslamStudyNoteId.New(),
                 command.UserId,
                 command.TopicId,
                 $"{command.TopicTitle} - Çalışma Notu",

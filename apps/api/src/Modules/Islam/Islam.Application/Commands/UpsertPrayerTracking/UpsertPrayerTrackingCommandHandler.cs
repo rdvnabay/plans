@@ -19,7 +19,7 @@ internal sealed class UpsertPrayerTrackingCommandHandler(
 
         if (day is null)
         {
-            day = PrayerTrackingDay.Create(Guid.CreateVersion7(), command.UserId, command.Date, now);
+            day = PrayerTrackingDay.Create(PrayerTrackingDayId.New(), command.UserId, command.Date, now);
             repository.Add(day);
         }
 

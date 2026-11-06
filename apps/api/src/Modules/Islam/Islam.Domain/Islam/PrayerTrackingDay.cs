@@ -1,10 +1,13 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Islam;
 
-public sealed class PrayerTrackingDay
+internal sealed class PrayerTrackingDay : AggregateRoot<PrayerTrackingDayId>
 {
     private PrayerTrackingDay() { }
 
-    public Guid Id { get; private set; }
+    private PrayerTrackingDay(PrayerTrackingDayId id) : base(id) { }
+
     public string UserId { get; private set; } = string.Empty;
     public DateOnly Date { get; private set; }
     public bool FajrSunnahBefore { get; private set; }
@@ -22,18 +25,17 @@ public sealed class PrayerTrackingDay
     public bool IshaFard { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
-    public static PrayerTrackingDay Create(Guid id, string userId, DateOnly date, DateTime updatedAt)
+    public static PrayerTrackingDay Create(PrayerTrackingDayId id, string userId, DateOnly date, DateTime updatedAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A prayer tracking ID is required.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("Prayer tracking must belong to a user.", nameof(userId));
         if (date == default)
             throw new ArgumentOutOfRangeException(nameof(date));
 
-        return new PrayerTrackingDay
+        return new PrayerTrackingDay(id)
         {
-            Id = id,
             UserId = userId.Trim(),
             Date = date,
             UpdatedAt = updatedAt

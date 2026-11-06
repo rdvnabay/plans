@@ -18,7 +18,7 @@ internal sealed class SqlQuranReadingProgressRepository(IslamDbContext context) 
     public Task<QuranReadingProgressDay?> GetByDateAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
         context.QuranReadingProgressDays.FirstOrDefaultAsync(item => item.UserId == userId && item.Date == date, cancellationToken);
 
-    public Task<QuranReadingProgressDay?> GetByIdAsync(string userId, Guid id, CancellationToken cancellationToken = default) =>
+    public Task<QuranReadingProgressDay?> GetByIdAsync(string userId, QuranReadingProgressDayId id, CancellationToken cancellationToken = default) =>
         context.QuranReadingProgressDays.FirstOrDefaultAsync(item => item.UserId == userId && item.Id == id, cancellationToken);
 
     public void Add(QuranReadingProgressDay record) => context.QuranReadingProgressDays.Add(record);
