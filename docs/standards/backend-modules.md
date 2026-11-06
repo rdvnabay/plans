@@ -84,7 +84,7 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 
 ## 5. Infrastructure ve API
 
-- Her `<Module>.Infrastructure` kendi DbContext, `Persistence/Configurations`, migration seti ve repository implementasyonlarına sahiptir. DbContext/repository `internal` olur; tek public giriş modül kaydıdır. Migration başka modülün tablosuna veya snapshot'ına sahip çıkmaz.
+- Her `<Module>.Infrastructure` kendi DbContext, `Persistence/Configurations`, migration seti ve repository implementasyonlarına sahiptir. DbContext/repository `internal` olur; tek public giriş modül kaydıdır. SQL Server'da migration history tablosu modül şemasında (`<module>.__EFMigrationsHistory`) tutulur. Migration başka modülün tablosuna veya snapshot'ına sahip çıkmaz.
 - Her modülün tabloları kendi şemasındadır (`budget.*`, `books.*` gibi). Modüller arası foreign key, navigation, cross-context join ve repository çağrısı yoktur. Başka modülün kimliği yalnız ID olarak taşınır; okuma ihtiyacı Contracts arayüzü veya modülün dışa açık read modeliyle çözülür.
 - Her `<Module>.Api` kendi HTTP endpoint/controller ve request/response tiplerine sahiptir. Endpoint bind/authorize → command/query oluşturma → handler/dispatcher çağrısı → HTTP sonucu akışında kalır; EF, transaction ve iş kuralı taşımaz. Request/response tipleri endpoint ile aynı `Endpoints/<UseCase>/` klasöründedir. Request → command/query alan eşlemesi endpoint metodunun içinde açıkça yapılır; ayrı mapping sınıfı/dosyası veya `ToCommand()` / `ToQuery()` metodu kullanılmaz. Application HTTP request tipini görmez. Request/response Domain entity'si veya Domain enum'u taşımaz.
 - Host route/pipeline/auth composition'ını yürütür; iş modülünün endpoint detayını veya iç handler listesini bilmez.
