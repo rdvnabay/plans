@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Health.Application.Abstractions;
 using PersonalHub.Modules.Health.Application.Contracts;
+using PersonalHub.Modules.Health.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Health.Infrastructure.Repositories;
 
-public sealed class SqlHealthSummaryReader(PersonalHubDbContext context) : IHealthSummaryReader
+internal sealed class SqlHealthSummaryReader(HealthDbContext context) : IHealthSummaryReader
 {
     public async Task<IReadOnlyList<DailyStepCountDto>> GetStepsAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
         await context.DailyStepCounts.AsNoTracking()

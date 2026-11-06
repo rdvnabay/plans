@@ -855,6 +855,7 @@
       "personalhub.modules.health.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Health.Application": "[1.0.0, )",

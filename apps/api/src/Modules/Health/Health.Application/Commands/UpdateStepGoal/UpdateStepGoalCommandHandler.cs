@@ -4,8 +4,9 @@ using PersonalHub.Modules.Health.Application.Abstractions;
 
 namespace PersonalHub.Modules.Health.Application.Commands.UpdateStepGoal;
 
-internal sealed class UpdateStepGoalCommandHandler(IHealthRepository repository, IUnitOfWork unitOfWork)
-    : ICommandHandler<UpdateStepGoalCommand, int>
+internal sealed class UpdateStepGoalCommandHandler(
+    IHealthRepository repository,
+    IHealthUnitOfWork unitOfWork) : ICommandHandler<UpdateStepGoalCommand, int>
 {
     public async Task<int> HandleAsync(UpdateStepGoalCommand command, CancellationToken cancellationToken = default)
     {

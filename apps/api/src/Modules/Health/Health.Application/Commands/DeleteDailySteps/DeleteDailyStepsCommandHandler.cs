@@ -4,8 +4,9 @@ using PersonalHub.Modules.Health.Application.Abstractions;
 
 namespace PersonalHub.Modules.Health.Application.Commands.DeleteDailySteps;
 
-internal sealed class DeleteDailyStepsCommandHandler(IHealthRepository repository, IUnitOfWork unitOfWork)
-    : ICommandHandler<DeleteDailyStepsCommand>
+internal sealed class DeleteDailyStepsCommandHandler(
+    IHealthRepository repository,
+    IHealthUnitOfWork unitOfWork) : ICommandHandler<DeleteDailyStepsCommand>
 {
     public async Task HandleAsync(DeleteDailyStepsCommand command, CancellationToken cancellationToken = default)
     {
