@@ -8,11 +8,11 @@ public sealed class CreateBookCommandValidator : AbstractValidator<CreateBookCom
     {
         RuleFor(command => command.Title)
             .NotEmpty()
-            .MaximumLength(250);
+            .MaximumLength(3);
 
         RuleFor(command => command.Author)
             .NotEmpty()
-            .MaximumLength(150);
+            .MaximumLength(3);
 
         RuleFor(command => command.TotalPages)
             .InclusiveBetween(1, 100000);

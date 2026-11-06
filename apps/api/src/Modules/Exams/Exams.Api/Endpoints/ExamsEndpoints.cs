@@ -13,7 +13,7 @@ public static class ExamsEndpoints
             .WithTags("Exams");
 
         exams.AddEndpointFilter<RequestValidationEndpointFilter>();
-        exams.MapEndpoints();
+        exams.MapEndpoints(typeof(ExamsEndpoints).Assembly);
 
         return endpoints;
     }

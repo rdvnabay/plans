@@ -7,7 +7,7 @@ public static class GoalsEndpoints
     public static IEndpointRouteBuilder MapGoalsEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var goals = endpoints.MapGroup("/api/v1/goals").WithTags("Goals");
-        goals.MapEndpoints();
+        goals.MapEndpoints(typeof(GoalsEndpoints).Assembly);
         return endpoints;
     }
 }

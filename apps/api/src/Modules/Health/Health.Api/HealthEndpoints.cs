@@ -10,7 +10,7 @@ public static class HealthEndpoints
     {
         var health = endpoints.MapGroup(BaseRoute);
         health.AddEndpointFilter<RequestValidationEndpointFilter>();
-        health.MapEndpoints();
+        health.MapEndpoints(typeof(HealthEndpoints).Assembly);
 
         return endpoints;
     }

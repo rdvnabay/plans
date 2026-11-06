@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using PersonalHub.Modules.Auth.Api.Endpoints;
 using PersonalHub.BuildingBlocks.Web;
+using PersonalHub.Modules.Auth.Api.Endpoints;
 using PersonalHub.Modules.Auth.Application;
 using PersonalHub.Modules.Auth.Application.Options;
 
@@ -39,7 +39,7 @@ public static class DependencyInjection
     /// <summary>Maps the Auth module's HTTP endpoints.</summary>
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGroup("/api/v1/auth").WithTags("Auth").MapEndpoints();
+        endpoints.MapGroup("/api/v1/auth").WithTags("Auth").MapEndpoints(typeof(DependencyInjection).Assembly);
         return endpoints;
     }
 
