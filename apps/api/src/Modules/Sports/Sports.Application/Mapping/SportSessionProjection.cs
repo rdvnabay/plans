@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Sports.Application.Mapping;
 internal static class SportSessionProjection
 {
     public static SportSessionDto ToDto(SportSession session) => new(
-        session.Id,
+        session.Id.Value,
         session.Branch,
         session.DurationMinutes,
         session.DistanceKm,

@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Sports;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Contracts;
 using PersonalHub.Modules.Sports.Application.Mapping;
@@ -32,7 +33,7 @@ public sealed class UpdateSportSessionCommandHandler : ICommandHandler<UpdateSpo
         CancellationToken cancellationToken = default)
     {
         var session = await _sportRepository.GetSessionByIdAsync(
-            command.SessionId,
+            new SportSessionId(command.SessionId),
             command.UserId,
             cancellationToken)
             ?? throw new UseCaseException(SportsErrors.SportSessionNotFound);
@@ -47,7 +48,7 @@ public sealed class UpdateSportSessionCommandHandler : ICommandHandler<UpdateSpo
 
         await _activityApi.SyncSportSessionAsync(
             session.UserId,
-            session.Id,
+            session.Id.Value,
             session.Branch,
             session.DurationMinutes,
             session.Notes,

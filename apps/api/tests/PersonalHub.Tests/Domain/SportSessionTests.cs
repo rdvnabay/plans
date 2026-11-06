@@ -9,7 +9,7 @@ public sealed class SportSessionTests
     [Fact]
     public void RecordUsesCallerSuppliedIdentityAndTimestamps()
     {
-        var id = Guid.CreateVersion7();
+        var id = SportSessionId.New();
         var session = SportSession.Record(
             id,
             "user-1",
@@ -33,7 +33,7 @@ public sealed class SportSessionTests
     public void RecordRejectsEmptyIdentity()
     {
         Assert.Throws<ArgumentException>(() => SportSession.Record(
-            Guid.Empty,
+            new SportSessionId(Guid.Empty),
             "user-1",
             "Koşu",
             30,
@@ -53,7 +53,7 @@ public sealed class SportSessionTests
     public void RecordRejectsInvalidWorkout(string? userId, string branch, int duration, double? distance, int? calories)
     {
         Assert.ThrowsAny<ArgumentException>(() => SportSession.Record(
-            Guid.CreateVersion7(),
+            SportSessionId.New(),
             userId!,
             branch,
             duration,
@@ -68,7 +68,7 @@ public sealed class SportSessionTests
     public void UpdateDetailsRejectsNegativeDistanceAndKeepsExistingValues()
     {
         var session = SportSession.Record(
-            Guid.CreateVersion7(),
+            SportSessionId.New(),
             "user-1",
             "Koşu",
             30,

@@ -1,25 +1,34 @@
+using PersonalHub.BuildingBlocks.Domain;
+
 namespace PersonalHub.Domain.Sports;
 
-public sealed class SportSession
+internal sealed class SportSession : AggregateRoot<SportSessionId>
 {
     private SportSession()
     {
     }
 
-    public Guid Id { get; private set; }
     public string UserId { get; private set; } = string.Empty;
+
     public string Branch { get; private set; } = string.Empty;
+
     public int DurationMinutes { get; private set; }
+
     public double? DistanceKm { get; private set; }
+
     public int? CaloriesBurned { get; private set; }
+
     public string? Notes { get; private set; }
+
     public DateTime SessionDate { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
+
     /// <summary>Bu seansın karşıladığı günlük plan bloğu; yoksa plansız kayıttır.</summary>
     public Guid? PlanBlockId { get; private set; }
 
     public static SportSession Record(
-        Guid id,
+        SportSessionId id,
         string userId,
         string branch,
         int durationMinutes,
@@ -30,11 +39,19 @@ public sealed class SportSession
         DateTime createdAt,
         Guid? planBlockId = null)
     {
-        if (id == Guid.Empty)
-            throw new ArgumentException("A sport session ID is required.", nameof(id));
+        if (id.Value == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "A sport session ID is required.",
+                nameof(id));
+        }
 
         if (string.IsNullOrWhiteSpace(userId))
-            throw new ArgumentException("A sport session must belong to a user.", nameof(userId));
+        {
+            throw new ArgumentException(
+                "A sport session must belong to a user.",
+                nameof(userId));
+        }
 
         var session = new SportSession
         {
@@ -44,7 +61,14 @@ public sealed class SportSession
             CreatedAt = createdAt
         };
 
-        session.UpdateDetails(branch, durationMinutes, distanceKm, caloriesBurned, notes, sessionDate);
+        session.UpdateDetails(
+            branch,
+            durationMinutes,
+            distanceKm,
+            caloriesBurned,
+            notes,
+            sessionDate);
+
         return session;
     }
 
@@ -57,13 +81,32 @@ public sealed class SportSession
         DateTime sessionDate)
     {
         if (string.IsNullOrWhiteSpace(branch))
-            throw new ArgumentException("A sport branch is required.", nameof(branch));
+        {
+            throw new ArgumentException(
+                "A sport branch is required.",
+                nameof(branch));
+        }
+
         if (durationMinutes <= 0)
-            throw new ArgumentOutOfRangeException(nameof(durationMinutes), "Duration must be greater than zero.");
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(durationMinutes),
+                "Duration must be greater than zero.");
+        }
+
         if (distanceKm.HasValue && distanceKm.Value < 0)
-            throw new ArgumentOutOfRangeException(nameof(distanceKm), "Distance cannot be negative.");
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(distanceKm),
+                "Distance cannot be negative.");
+        }
+
         if (caloriesBurned.HasValue && caloriesBurned.Value < 0)
-            throw new ArgumentOutOfRangeException(nameof(caloriesBurned), "Calories cannot be negative.");
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(caloriesBurned),
+                "Calories cannot be negative.");
+        }
 
         Branch = branch.Trim();
         DurationMinutes = durationMinutes;

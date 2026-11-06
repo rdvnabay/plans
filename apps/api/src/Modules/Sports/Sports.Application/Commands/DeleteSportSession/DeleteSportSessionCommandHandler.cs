@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Sports;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
 
@@ -26,13 +27,16 @@ public sealed class DeleteSportSessionCommandHandler : ICommandHandler<DeleteSpo
         CancellationToken cancellationToken = default)
     {
         var session = await _sportRepository.GetSessionByIdAsync(
-            command.SessionId,
+            new SportSessionId(command.SessionId),
             command.UserId,
             cancellationToken)
             ?? throw new UseCaseException(SportsErrors.SportSessionNotFound);
 
         _sportRepository.RemoveSession(session);
-        await _activityApi.RemoveSportSessionAsync(command.UserId, session.Id, cancellationToken);
+        await _activityApi.RemoveSportSessionAsync(
+            command.UserId,
+            session.Id.Value,
+            cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

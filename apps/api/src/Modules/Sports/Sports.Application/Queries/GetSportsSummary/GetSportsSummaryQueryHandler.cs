@@ -63,7 +63,7 @@ internal sealed class GetSportsSummaryQueryHandler : IQueryHandler<GetSportsSumm
 
         var recentSessions = sessions.Take(10).Select(SportSessionProjection.ToDto).ToList();
         var personalRecords = records.Select(record => new PersonalRecordDto(
-            record.Id, record.Branch, record.Title, record.Value, record.Unit, record.AchievedAt)).ToList();
+            record.Id.Value, record.Branch, record.Title, record.Value, record.Unit, record.AchievedAt)).ToList();
 
         return new SportsSummaryDto(totalMinutes, sessions.Count, weekMinutes, streak,
             branchBreakdown, personalRecords, heatmap, recentSessions);
