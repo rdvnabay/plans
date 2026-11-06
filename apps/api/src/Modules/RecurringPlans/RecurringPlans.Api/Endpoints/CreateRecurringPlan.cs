@@ -1,18 +1,41 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using PersonalHub.BuildingBlocks.Web;
-using PersonalHub.Modules.RecurringPlans.Api.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Commands.CreateRecurringPlan;
+using PersonalHub.Modules.RecurringPlans.Application.Contracts;
 using PersonalHub.Modules.RecurringPlans.Application.Inputs;
 
-namespace PersonalHub.Modules.RecurringPlans.Api.Endpoints.CreateRecurringPlan;
+namespace PersonalHub.Modules.RecurringPlans.Api.Endpoints;
 
-internal static class CreateRecurringPlanEndpoint
+internal sealed record CreateRecurringPlanRequest(
+    string Title,
+    string Type,
+    IReadOnlyList<int> Weekdays,
+    string? Start = null,
+    string? End = null,
+    string? Note = null,
+    Guid? LinkedBookId = null,
+    string? LinkedBookTitle = null,
+    string? SourceRecordId = null,
+    string? SourceModuleKey = null,
+    string? SourceLabel = null,
+    string? ExamType = null,
+    string? TargetUnit = null,
+    int? TargetValue = null,
+    DateOnly? StartDate = null,
+    DateOnly? EndDate = null,
+    Guid? ReplaceActivityId = null,
+    string? Category = null,
+    Guid? Id = null);
+
+internal sealed class CreateRecurringPlanEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
-        [FromBody] CreateRecurringPlanRequest request,
-        [FromServices] CreateRecurringPlanCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("", HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(
+        CreateRecurringPlanRequest request,
+        ICommandHandler<CreateRecurringPlanCommand, RecurringPlanChangeDto> handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         var input = new CreateRecurringPlanInput(

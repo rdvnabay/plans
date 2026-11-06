@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="FluentValidation" />
     <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Api" />
   </ItemGroup>
   <ItemGroup>

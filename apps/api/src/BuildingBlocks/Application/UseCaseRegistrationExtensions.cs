@@ -34,6 +34,21 @@ public static class UseCaseRegistrationExtensions
         return services;
     }
 
+    public static IServiceCollection AddCommandHandler<TCommand, TResult, THandler>(
+        this IServiceCollection services,
+        Func<IServiceProvider, THandler> handlerFactory)
+        where TCommand : class, ICommand<TResult>
+        where THandler : class, ICommandHandler<TCommand, TResult>
+    {
+        services.AddScoped(handlerFactory);
+        services.AddScoped<ICommandHandler<TCommand, TResult>>(provider =>
+            new ValidationResultCommandHandlerDecorator<TCommand, TResult>(
+                provider.GetRequiredService<THandler>(),
+                provider.GetServices<IValidator<TCommand>>()));
+
+        return services;
+    }
+
     public static IServiceCollection AddQueryHandler<TQuery, TResponse, THandler>(
         this IServiceCollection services)
         where TQuery : class, IQuery<TResponse>

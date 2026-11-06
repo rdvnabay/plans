@@ -14,7 +14,7 @@ namespace PersonalHub.Modules.RecurringPlans.Application.Commands.UpdateRecurrin
 /// Changes a rule from a day on; earlier days keep the old rule. A rule that started earlier ends the day before
 /// and a new rule starts on the change day. No weekdays means the repeat ends there.
 /// </summary>
-public sealed class UpdateRecurringPlanFromCommandHandler
+public sealed class UpdateRecurringPlanFromCommandHandler : ICommandHandler<UpdateRecurringPlanFromCommand, RecurringPlanChangeDto>
 {
     private readonly IRecurringPlanRepository _recurringPlans;
     private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
@@ -39,20 +39,26 @@ public sealed class UpdateRecurringPlanFromCommandHandler
         _results = results;
     }
 
-    public async Task<RecurringPlanChangeDto> HandleAsync(UpdateRecurringPlanFromCommand command, CancellationToken cancellationToken = default)
+    public async Task<RecurringPlanChangeDto> HandleAsync(
+        UpdateRecurringPlanFromCommand command,
+        CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
 
         // A split that was already applied (retry) returns the same result.
         if (await _clientIds.FindAppliedAsync(userId, request.NewPlanId, cancellationToken) is { } applied)
+        {
             return await _results.BuildAsync(userId, applied, applied.StartDate, cancellationToken);
+        }
 
         var rule = await _recurringPlans.GetAsync(userId, command.PlanId, cancellationToken)
             ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await _calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
 
         if (request.Weekdays.Count > 0 && request.EndDate < date)
+        {
             throw new ArgumentException("Bitiş tarihi değişiklik gününden önce olamaz.", nameof(command));
+        }
 
         var change = new Change(userId, date, request, RecurringPlanMapper.ToContent(request), _calendar.UtcNow());
         var previousPlanAppliesOnDate = rule.AppliesOn(date);
@@ -78,16 +84,23 @@ public sealed class UpdateRecurringPlanFromCommandHandler
     }
 
     /// <summary>The rule in effect from the change day, or null when the repeat ends there.</summary>
-    private async Task<RecurringPlan?> ChangeRuleAsync(RecurringPlan rule, Change change, CancellationToken cancellationToken)
+    private async Task<RecurringPlan?> ChangeRuleAsync(
+        RecurringPlan rule,
+        Change change,
+        CancellationToken cancellationToken)
     {
         var (date, request, now) = (change.Date, change.Request, change.Now);
 
         if (request.Weekdays.Count == 0)
         {
             if (date <= rule.StartDate)
+            {
                 _recurringPlans.Remove(rule);
+            }
             else
+            {
                 rule.SetEndDate(date.AddDays(-1), now);
+            }
 
             return null;
         }

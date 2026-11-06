@@ -17,7 +17,7 @@ using PersonalHub.Modules.Islam.Api;
 using PersonalHub.Modules.Languages.Api;
 using PersonalHub.Modules.Sports.Api.Endpoints;
 using PersonalHub.Modules.StudySessions.Api.Endpoints;
-using PersonalHub.Modules.RecurringPlans.Api.Endpoints;
+using PersonalHub.Modules.RecurringPlans.Api;
 using PersonalHub.Modules.Tech.Api.Endpoints;
 using PersonalHub.Modules.Users.Api;
 using PersonalHub.Modules.Users.Api.Endpoints;

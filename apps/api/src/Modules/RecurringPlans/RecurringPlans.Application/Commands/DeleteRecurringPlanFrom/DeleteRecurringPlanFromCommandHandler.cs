@@ -9,7 +9,7 @@ using PersonalHub.Modules.RecurringPlans.Application.Mapping;
 namespace PersonalHub.Modules.RecurringPlans.Application.Commands.DeleteRecurringPlanFrom;
 
 /// <summary>Ends a rule from a day on; earlier days and a completed instance on that day are kept.</summary>
-public sealed class DeleteRecurringPlanFromCommandHandler
+public sealed class DeleteRecurringPlanFromCommandHandler : ICommandHandler<DeleteRecurringPlanFromCommand, RecurringPlanChangeDto>
 {
     private readonly IRecurringPlanRepository _recurringPlans;
     private readonly IDailyTimelineRecurringPlanApi _dailyTimeline;
@@ -30,14 +30,24 @@ public sealed class DeleteRecurringPlanFromCommandHandler
         _calendar = calendar;
         _results = results;
     }
-    public async Task<RecurringPlanChangeDto> HandleAsync(DeleteRecurringPlanFromCommand command, CancellationToken cancellationToken = default)
+
+    public async Task<RecurringPlanChangeDto> HandleAsync(
+        DeleteRecurringPlanFromCommand command,
+        CancellationToken cancellationToken = default)
     {
         var rule = await _recurringPlans.GetAsync(command.UserId, command.PlanId, cancellationToken)
             ?? throw new UseCaseException(RecurringPlansErrors.RecurringPlanNotFound);
         var date = await _calendar.ResolveChangeDateAsync(rule, command.From, cancellationToken);
         var now = _calendar.UtcNow();
-        if (date <= rule.StartDate) _recurringPlans.Remove(rule);
-        else rule.SetEndDate(date.AddDays(-1), now);
+
+        if (date <= rule.StartDate)
+        {
+            _recurringPlans.Remove(rule);
+        }
+        else
+        {
+            rule.SetEndDate(date.AddDays(-1), now);
+        }
 
         await _dailyTimeline.ReleaseInstanceAsync(command.UserId, date, rule.Id, now, cancellationToken);
 
