@@ -1,2 +1,0 @@
-namespace PersonalHub.Modules.Languages.Api.Endpoints.CreateVocabularyCard;
-public sealed record CreateVocabularyCardRequest(string LanguageCode, string Word, string Meaning, string? ExampleSentence, string? Phonetic);
