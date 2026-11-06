@@ -35,4 +35,11 @@ public static class DependencyInjection
         services.AddSingleton<IModuleModelConfiguration, LanguagesModelConfiguration>();
         return services;
     }
+
+    public static async Task MigrateLanguagesDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<LanguagesDbContext>();
+        await context.Database.MigrateAsync();
+    }
 }

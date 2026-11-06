@@ -34,4 +34,11 @@ public static class DependencyInjection
         services.AddSingleton<IModuleModelConfiguration, TechModelConfiguration>();
         return services;
     }
+
+    public static async Task MigrateTechDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<TechDbContext>();
+        await context.Database.MigrateAsync();
+    }
 }

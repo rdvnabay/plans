@@ -31,4 +31,11 @@ public static class DependencyInjection
         services.AddSingleton<IModuleModelConfiguration, BooksModelConfiguration>();
         return services;
     }
+
+    public static async Task MigrateBooksDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<BooksDbContext>();
+        await context.Database.MigrateAsync();
+    }
 }

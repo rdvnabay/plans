@@ -8,7 +8,7 @@ internal sealed class RecurringPlanConfiguration : IEntityTypeConfiguration<Recu
 {
     public void Configure(EntityTypeBuilder<RecurringPlan> entity)
     {
-        entity.ToTable("RecurringPlans", "recurringplans");
+        entity.ToTable("RecurringPlans", "recurring_plans");
         entity.HasKey(plan => plan.Id);
         entity.Property(plan => plan.Id).ValueGeneratedNever();
         entity.Property(plan => plan.UserId).HasMaxLength(100).IsRequired();

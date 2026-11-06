@@ -22,7 +22,7 @@ public static class DependencyInjection
             services.AddDbContext<RecurringPlansDbContext>(options => options
                 .UseSqlServer(
                     connectionString,
-                    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "recurringplans"))
+                    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "recurring_plans"))
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
@@ -31,5 +31,12 @@ public static class DependencyInjection
         services.AddScoped<IRecurringPlansUnitOfWork, RecurringPlansUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, RecurringPlanModelConfiguration>();
         return services;
+    }
+
+    public static async Task MigrateRecurringPlansDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<RecurringPlansDbContext>();
+        await context.Database.MigrateAsync();
     }
 }

@@ -36,4 +36,11 @@ public static class DependencyInjection
         services.AddSingleton<IModuleModelConfiguration, IslamModelConfiguration>();
         return services;
     }
+
+    public static async Task MigrateIslamDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IslamDbContext>();
+        await context.Database.MigrateAsync();
+    }
 }
