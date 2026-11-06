@@ -8,6 +8,7 @@ internal sealed class ExamSubjectConfiguration : IEntityTypeConfiguration<ExamSu
 {
     public void Configure(EntityTypeBuilder<ExamSubject> builder)
     {
+        builder.ToTable("ExamSubjects", "exams");
         builder.Ignore(subject => subject.DomainEvents);
         builder.HasKey(subject => subject.Id);
         builder.Property(subject => subject.Id)

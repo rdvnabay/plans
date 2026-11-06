@@ -8,6 +8,7 @@ internal sealed class ExamTopicConfiguration : IEntityTypeConfiguration<ExamTopi
 {
     public void Configure(EntityTypeBuilder<ExamTopic> builder)
     {
+        builder.ToTable("ExamTopics", "exams");
         builder.HasKey(topic => topic.Id);
         builder.Property(topic => topic.Id)
             .HasMaxLength(100)

@@ -1,6 +1,6 @@
 using PersonalHub.Modules.Exams.Domain;
 
-namespace PersonalHub.Infrastructure.Data.Seeding;
+namespace PersonalHub.Modules.Exams.Infrastructure.Seeding;
 
 /// <summary>
 /// Curated study-topic outline for the 2026-2027 academic year. Official guides define test areas;
