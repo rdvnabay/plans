@@ -4,7 +4,7 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.DeleteTechProject;
 
-public sealed class DeleteTechProjectCommandHandler(ITechRepository techRepository, IUnitOfWork unitOfWork)
+public sealed class DeleteTechProjectCommandHandler : ICommandHandler<DeleteTechProjectCommand>(ITechRepository techRepository, IUnitOfWork unitOfWork)
 {
     public async Task HandleAsync(DeleteTechProjectCommand command, CancellationToken cancellationToken = default)
     {

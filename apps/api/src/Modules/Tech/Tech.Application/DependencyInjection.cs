@@ -1,5 +1,7 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechProject;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 using PersonalHub.Modules.Tech.Application.Commands.AddTechTopic;
@@ -9,8 +11,8 @@ using PersonalHub.Modules.Tech.Application.Commands.RecordTechSession;
 using PersonalHub.Modules.Tech.Application.Commands.ToggleTechResource;
 using PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopic;
 using PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
+using PersonalHub.Modules.Tech.Application.Contracts;
 using PersonalHub.Modules.Tech.Application.Queries.GetTechRoadmapSummary;
-using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application;
 
@@ -18,25 +20,24 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddTechModuleApplication(this IServiceCollection services)
     {
-        services.AddScoped<GetTechRoadmapSummaryQueryHandler>();
-        services.AddScoped<UpdateTechTopicStatusCommandHandler>();
-        services.AddScoped(provider => new AddTechResourceCommandHandler(
-            provider.GetRequiredService<ITechCurriculumRepository>(),
-            provider.GetRequiredService<IUnitOfWork>(),
-            provider.GetRequiredService<TimeProvider>()));
-        services.AddScoped<ToggleTechResourceCommandHandler>();
-        services.AddScoped<AddTechProjectCommandHandler>();
-        services.AddScoped<DeleteTechProjectCommandHandler>();
-        services.AddScoped(provider => new AddTechTopicCommandHandler(
-            provider.GetRequiredService<ITechCurriculumRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
-        services.AddScoped(provider => new UpdateTechTopicCommandHandler(
-            provider.GetRequiredService<ITechCurriculumRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
-        services.AddScoped(provider => new DeleteTechTopicCommandHandler(
-            provider.GetRequiredService<ITechCurriculumRepository>(),
-            provider.GetRequiredService<IUnitOfWork>()));
-        services.AddScoped<RecordTechSessionCommandHandler>();
+        services.AddScoped<IValidator<AddTechProjectCommand>, AddTechProjectCommandValidator>();
+        services.AddScoped<IValidator<AddTechResourceCommand>, AddTechResourceCommandValidator>();
+        services.AddScoped<IValidator<AddTechTopicCommand>, AddTechTopicCommandValidator>();
+        services.AddScoped<IValidator<RecordTechSessionCommand>, RecordTechSessionCommandValidator>();
+        services.AddScoped<IValidator<UpdateTechTopicCommand>, UpdateTechTopicCommandValidator>();
+        services.AddScoped<IValidator<UpdateTechTopicStatusCommand>, UpdateTechTopicStatusCommandValidator>();
+
+        services.AddQueryHandler<GetTechRoadmapSummaryQuery, TechRoadmapSummaryDto, GetTechRoadmapSummaryQueryHandler>();
+        services.AddCommandHandler<AddTechProjectCommand, TechPortfolioProjectDto, AddTechProjectCommandHandler>();
+        services.AddCommandHandler<AddTechResourceCommand, AddTechResourceCommandHandler>();
+        services.AddCommandHandler<AddTechTopicCommand, TechTopic, AddTechTopicCommandHandler>();
+        services.AddCommandHandler<DeleteTechProjectCommand, DeleteTechProjectCommandHandler>();
+        services.AddCommandHandler<DeleteTechTopicCommand, DeleteTechTopicCommandHandler>();
+        services.AddCommandHandler<RecordTechSessionCommand, Guid, RecordTechSessionCommandHandler>();
+        services.AddCommandHandler<ToggleTechResourceCommand, ToggleTechResourceCommandHandler>();
+        services.AddCommandHandler<UpdateTechTopicCommand, TechTopic, UpdateTechTopicCommandHandler>();
+        services.AddCommandHandler<UpdateTechTopicStatusCommand, UpdateTechTopicStatusCommandHandler>();
+
         return services;
     }
 }

@@ -5,7 +5,7 @@ using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
 
-public sealed class UpdateTechTopicStatusCommandHandler(
+public sealed class UpdateTechTopicStatusCommandHandler : ICommandHandler<UpdateTechTopicStatusCommand>(
     ITechRepository techRepository,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider)
