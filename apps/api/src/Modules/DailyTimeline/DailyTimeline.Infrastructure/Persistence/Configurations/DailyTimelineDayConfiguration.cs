@@ -8,7 +8,7 @@ internal sealed class DailyTimelineDayConfiguration : IEntityTypeConfiguration<D
 {
     public void Configure(EntityTypeBuilder<DailyTimelineDay> entity)
     {
-        entity.ToTable("DailyTimelineDays");
+        entity.ToTable("DailyTimelineDays", "daily_timeline");
         entity.HasKey(day => day.Id);
         entity.Ignore(day => day.DomainEvents);
         entity.Property(day => day.UserId).HasMaxLength(100).IsRequired();
