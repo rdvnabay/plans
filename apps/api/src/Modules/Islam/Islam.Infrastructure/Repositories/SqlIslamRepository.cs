@@ -1,15 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Islam;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Islam.Application.Abstractions;
+using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-public sealed class SqlIslamRepository(PersonalHubDbContext context) : IIslamRepository
+internal sealed class SqlIslamRepository(IslamDbContext context) : IIslamRepository
 {
     public async Task<IReadOnlyList<IslamCategory>> GetCurriculumAsync(CancellationToken cancellationToken = default)
     {
         return await context.IslamCategories
+            .AsNoTracking()
             .Include(c => c.Topics.OrderBy(t => t.Order))
             .ToListAsync(cancellationToken);
     }

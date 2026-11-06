@@ -1,12 +1,13 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamTopic;
 
 internal sealed class DeleteIslamTopicCommandHandler(
     IIslamCategoryRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeleteIslamTopicCommand>
+    IIslamUnitOfWork unitOfWork) : ICommandHandler<DeleteIslamTopicCommand>
 {
     public async Task HandleAsync(
         DeleteIslamTopicCommand command,

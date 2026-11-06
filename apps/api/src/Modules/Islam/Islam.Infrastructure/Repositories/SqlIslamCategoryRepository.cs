@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Islam;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-internal sealed class SqlIslamCategoryRepository(PersonalHubDbContext context) : IIslamCategoryRepository
+internal sealed class SqlIslamCategoryRepository(IslamDbContext context) : IIslamCategoryRepository
 {
     public Task<IslamCategory?> GetTrackedWithTopicsAsync(
         string categoryId,

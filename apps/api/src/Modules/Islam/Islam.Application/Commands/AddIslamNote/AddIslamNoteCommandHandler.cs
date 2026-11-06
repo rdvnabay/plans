@@ -7,7 +7,7 @@ namespace PersonalHub.Modules.Islam.Application.Commands.AddIslamNote;
 
 internal sealed class AddIslamNoteCommandHandler(
     IIslamRepository repository,
-    IUnitOfWork unitOfWork,
+    IIslamUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<AddIslamNoteCommand, IslamNoteDto>
 {
     public async Task<IslamNoteDto> HandleAsync(

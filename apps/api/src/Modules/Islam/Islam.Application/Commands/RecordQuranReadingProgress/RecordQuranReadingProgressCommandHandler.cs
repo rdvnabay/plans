@@ -7,7 +7,7 @@ namespace PersonalHub.Modules.Islam.Application.Commands.RecordQuranReadingProgr
 
 internal sealed class RecordQuranReadingProgressCommandHandler(
     IQuranReadingProgressRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<RecordQuranReadingProgressCommand, QuranReadingProgressDayDto>
+    IIslamUnitOfWork unitOfWork) : ICommandHandler<RecordQuranReadingProgressCommand, QuranReadingProgressDayDto>
 {
     public async Task<QuranReadingProgressDayDto> HandleAsync(
         RecordQuranReadingProgressCommand command,
