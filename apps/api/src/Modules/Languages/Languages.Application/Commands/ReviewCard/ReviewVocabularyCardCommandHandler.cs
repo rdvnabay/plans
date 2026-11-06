@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Domain.Language;
 using PersonalHub.Modules.Languages.Application.Abstractions;
 using PersonalHub.Modules.Languages.Application.Contracts;
 using PersonalHub.Modules.Languages.Application.Mapping;
@@ -16,7 +17,10 @@ internal sealed class ReviewVocabularyCardCommandHandler(
         ReviewVocabularyCardCommand command,
         CancellationToken cancellationToken = default)
     {
-        var card = await repository.GetTrackedByIdAsync(command.UserId, command.CardId, cancellationToken)
+        var card = await repository.GetTrackedByIdAsync(
+            command.UserId,
+            new VocabularyCardId(command.CardId),
+            cancellationToken)
             ?? throw new UseCaseException(LanguagesErrors.VocabularyCardNotFound);
 
         var reviewedAt = timeProvider.GetUtcNow().UtcDateTime;

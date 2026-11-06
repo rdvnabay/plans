@@ -9,13 +9,15 @@ internal sealed class SqlVocabularyCardRepository(LanguagesDbContext context) : 
 {
     public Task<VocabularyCard?> GetTrackedByIdAsync(
         string userId,
-        Guid cardId,
+        VocabularyCardId cardId,
         CancellationToken cancellationToken = default) =>
         context.VocabularyCards.FirstOrDefaultAsync(
             card => card.Id == cardId && card.UserId == userId,
             cancellationToken);
 
-    public void Add(VocabularyCard card) => context.VocabularyCards.Add(card);
+    public void Add(
+        VocabularyCard card) => context.VocabularyCards.Add(card);
 
-    public void Remove(VocabularyCard card) => context.VocabularyCards.Remove(card);
+    public void Remove(
+        VocabularyCard card) => context.VocabularyCards.Remove(card);
 }

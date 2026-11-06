@@ -26,7 +26,7 @@ internal sealed class CreateLanguageProfileCommandHandler(
         }
 
         var profile = LanguageProfile.Create(
-            Guid.CreateVersion7(),
+            LanguageProfileId.New(),
             command.UserId,
             command.LanguageCode,
             command.LanguageName,
@@ -38,7 +38,7 @@ internal sealed class CreateLanguageProfileCommandHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new LanguageProfileDto(
-            profile.Id,
+            profile.Id.Value,
             profile.LanguageCode,
             profile.LanguageName,
             profile.Flag,
