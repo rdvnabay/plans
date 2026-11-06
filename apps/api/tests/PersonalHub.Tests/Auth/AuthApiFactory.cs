@@ -7,21 +7,22 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Infrastructure;
+using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
+using PersonalHub.Modules.Budget.Infrastructure.Persistence;
 using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 using PersonalHub.Modules.Goals.Infrastructure.Persistence;
 using PersonalHub.Modules.Health.Infrastructure.Persistence;
-using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
-using PersonalHub.Modules.Sports.Infrastructure.Persistence;
-using PersonalHub.Modules.Tech.Infrastructure.Persistence;
-using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
+using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
-using PersonalHub.Modules.Budget.Infrastructure.Persistence;
+using PersonalHub.Modules.Sports.Infrastructure.Persistence;
+using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
+using PersonalHub.Modules.Tech.Infrastructure.Persistence;
+using PersonalHub.Modules.Users.Infrastructure.Persistence;
 
 namespace PersonalHub.Tests.Auth;
 
@@ -52,9 +53,12 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<DbContextOptions<PersonalHubDbContext>>();
-            services.RemoveAll<IDbContextOptionsConfiguration<PersonalHubDbContext>>();
-            services.AddDbContext<PersonalHubDbContext>(options => options.UseSqlite(connection).ReplaceService<IModelCustomizer, SqliteCompatibleModelCustomizer>());
+            services.RemoveAll<DbContextOptions<AuthDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<AuthDbContext>>();
+            services.AddDbContext<AuthDbContext>(options => options.UseSqlite(connection).ReplaceService<IModelCustomizer, SqliteCompatibleModelCustomizer>());
+            services.RemoveAll<DbContextOptions<UsersDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<UsersDbContext>>();
+            services.AddDbContext<UsersDbContext>(options => options.UseSqlite(connection));
             services.RemoveAll<DbContextOptions<BooksDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<BooksDbContext>>();
             services.AddDbContext<BooksDbContext>(options => options.UseSqlite(connection));
@@ -102,7 +106,8 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
     {
         var host = base.CreateHost(builder);
         using var scope = host.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>().Database.EnsureCreated();
+        scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.EnsureCreated();
+        scope.ServiceProvider.GetRequiredService<UsersDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<BooksDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<DailyTimelineDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<ExamsDbContext>().Database.EnsureCreated();

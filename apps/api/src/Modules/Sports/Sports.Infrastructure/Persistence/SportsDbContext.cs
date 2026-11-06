@@ -7,6 +7,7 @@ internal sealed class SportsDbContext(DbContextOptions<SportsDbContext> options)
 {
     internal DbSet<SportSession> SportSessions => Set<SportSession>();
     internal DbSet<PersonalRecord> PersonalRecords => Set<PersonalRecord>();
+    internal DbSet<SportsUserPreference> Preferences => Set<SportsUserPreference>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

@@ -3,7 +3,6 @@ using ArchUnitNET.Fluent;
 using ArchUnitNET.Loader;
 using Microsoft.AspNetCore.Mvc;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
-using PersonalHub.Infrastructure.Data;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
 
@@ -20,7 +19,7 @@ public sealed class LayerDependencyTests
 
     private static readonly Assembly DomainAssembly = typeof(ModuleType).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(PersonalHub.BuildingBlocks.Application.ICommand).Assembly;
-    private static readonly Assembly InfrastructureAssembly = typeof(PersonalHubDbContext).Assembly;
+    private static readonly Assembly InfrastructureAssembly = typeof(PersonalHub.Infrastructure.DependencyInjection).Assembly;
     private static readonly Assembly ApiAssembly = typeof(Program).Assembly;
 
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()

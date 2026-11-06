@@ -66,6 +66,7 @@
     <ProjectReference Include="..\..\src\Modules\StudySessions\StudySessions.Infrastructure\PersonalHub.Modules.StudySessions.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Auth\Auth.Application\PersonalHub.Modules.Auth.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Auth\Auth.Infrastructure\PersonalHub.Modules.Auth.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Users\Users.Infrastructure\PersonalHub.Modules.Users.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -36,4 +36,35 @@ public static class DependencyInjection
         services.AddSingleton<IModuleModelConfiguration, SportsModelConfiguration>();
         return services;
     }
+
+    public static async Task MigrateSportsDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<SportsDbContext>();
+        await context.Database.ExecuteSqlRawAsync("""
+            IF NOT EXISTS (SELECT 1 FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'sports' AND t.name = 'SportsPreferences')
+            BEGIN
+                CREATE TABLE [sports].[SportsPreferences] (
+                    [UserId] uniqueidentifier NOT NULL,
+                    [PreferencesJson] nvarchar(max) NULL,
+                    CONSTRAINT [PK_SportsPreferences] PRIMARY KEY ([UserId])
+                );
+
+                IF EXISTS (SELECT 1 FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' AND t.name = 'Users')
+                BEGIN
+                    INSERT INTO [sports].[SportsPreferences] ([UserId], [PreferencesJson])
+                    SELECT [Id], [SportsPreferencesJson]
+                    FROM [dbo].[Users]
+                    WHERE [SportsPreferencesJson] IS NOT NULL;
+                END
+                ELSE IF EXISTS (SELECT 1 FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'auth' AND t.name = 'Users')
+                BEGIN
+                    INSERT INTO [sports].[SportsPreferences] ([UserId], [PreferencesJson])
+                    SELECT [Id], [SportsPreferencesJson]
+                    FROM [auth].[Users]
+                    WHERE [SportsPreferencesJson] IS NOT NULL;
+                END
+            END
+            """);
+    }
 }

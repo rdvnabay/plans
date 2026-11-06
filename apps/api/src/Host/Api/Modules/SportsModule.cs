@@ -4,8 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Sports.Api;
-using PersonalHub.Modules.Sports.Application;
 using PersonalHub.Modules.Sports.Api.Endpoints;
+using PersonalHub.Modules.Sports.Application;
 using PersonalHub.Modules.Sports.Infrastructure;
 
 namespace PersonalHub.Api.Modules;

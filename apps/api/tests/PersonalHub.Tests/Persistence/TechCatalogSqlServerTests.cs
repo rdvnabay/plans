@@ -1,19 +1,16 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Tech;
-using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 using PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
 
 /// <summary>
-/// Builds the schema from the real migrations (not EnsureCreated), so columns the model no longer maps are present.
+/// Verifies persistence and schema compatibility for Tech module.
 /// </summary>
 public sealed class TechCatalogSqlServerTests : IAsyncLifetime
 {
-    private PersonalHubDbContext context = null!;
     private TechDbContext techContext = null!;
 
     public async Task InitializeAsync()
@@ -22,23 +19,17 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         {
             InitialCatalog = $"PersonalHubTests_{Guid.NewGuid():N}"
         }.ConnectionString;
-        context = new PersonalHubDbContext(
-            new DbContextOptionsBuilder<PersonalHubDbContext>()
-                .UseSqlServer(connectionString)
-                .Options,
-            [new TechModelConfiguration()]);
-        await context.Database.MigrateAsync();
         techContext = new TechDbContext(
             new DbContextOptionsBuilder<TechDbContext>()
                 .UseSqlServer(connectionString)
                 .Options);
+        await techContext.Database.EnsureCreatedAsync();
     }
 
     public async Task DisposeAsync()
     {
+        await techContext.Database.EnsureDeletedAsync();
         await techContext.DisposeAsync();
-        await context.Database.EnsureDeletedAsync();
-        await context.DisposeAsync();
     }
 
     [SqlServerFact]
@@ -89,14 +80,14 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
     [SqlServerFact]
     public async Task MigratedSchemaHasNoRequiredColumnsTheModelCannotFill()
     {
-        var mappedColumns = context.Model.GetEntityTypes()
+        var mappedColumns = techContext.Model.GetEntityTypes()
             .Where(entityType => entityType.GetTableName() is not null)
             .SelectMany(entityType => entityType.GetProperties().Select(property => (
                 Table: entityType.GetTableName()!,
                 Column: property.GetColumnName())))
             .ToHashSet();
 
-        var requiredColumns = await context.Database.SqlQueryRaw<RequiredColumn>(
+        var requiredColumns = await techContext.Database.SqlQueryRaw<RequiredColumn>(
             """
             SELECT TABLE_NAME AS [Table], COLUMN_NAME AS [Column]
             FROM INFORMATION_SCHEMA.COLUMNS

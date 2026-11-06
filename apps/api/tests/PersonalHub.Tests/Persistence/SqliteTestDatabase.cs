@@ -3,18 +3,20 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
+using PersonalHub.Modules.Budget.Infrastructure.Persistence;
+using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 using PersonalHub.Modules.Goals.Infrastructure.Persistence;
 using PersonalHub.Modules.Health.Infrastructure.Persistence;
-using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
-using PersonalHub.Modules.Sports.Infrastructure.Persistence;
-using PersonalHub.Modules.Tech.Infrastructure.Persistence;
-using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
+using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
-using PersonalHub.Modules.Budget.Infrastructure.Persistence;
+using PersonalHub.Modules.Sports.Infrastructure.Persistence;
+using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
+using PersonalHub.Modules.Tech.Infrastructure.Persistence;
+using PersonalHub.Modules.Users.Infrastructure.Persistence;
 using PersonalHub.Tests.Auth;
 
 namespace PersonalHub.Tests.Persistence;
@@ -36,8 +38,10 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
     {
         var database = new SqliteTestDatabase();
         await database.connection.OpenAsync();
-        await using var context = database.CreateContext();
-        await context.Database.EnsureCreatedAsync();
+        await using var authContext = database.CreateAuthContext();
+        await authContext.Database.EnsureCreatedAsync();
+        await using var usersContext = database.CreateUsersContext();
+        await usersContext.Database.EnsureCreatedAsync();
         await using var booksContext = database.CreateBooksContext();
         await booksContext.Database.EnsureCreatedAsync();
         await using var examsContext = database.CreateExamsContext();
@@ -63,9 +67,14 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         return database;
     }
 
-    public PersonalHubDbContext CreateContext() => new(new DbContextOptionsBuilder<PersonalHubDbContext>()
+    public AuthDbContext CreateAuthContext() => new(new DbContextOptionsBuilder<AuthDbContext>()
         .UseSqlite(connection)
         .ReplaceService<IModelCustomizer, SqliteCompatibleModelCustomizer>()
+        .AddInterceptors(counter)
+        .Options);
+
+    public UsersDbContext CreateUsersContext() => new(new DbContextOptionsBuilder<UsersDbContext>()
+        .UseSqlite(connection)
         .AddInterceptors(counter)
         .Options);
 
@@ -119,25 +128,54 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         .AddInterceptors(counter)
         .Options);
 
+    internal DailyTimelineDbContext CreateDailyTimelineContext() => new(new DbContextOptionsBuilder<DailyTimelineDbContext>()
+        .UseSqlite(connection)
+        .AddInterceptors(counter)
+        .Options);
+
     internal BudgetDbContext CreateBudgetContext() => new(new DbContextOptionsBuilder<BudgetDbContext>()
         .UseSqlite(connection)
         .AddInterceptors(counter)
         .Options);
 
-    public void ResetQueryCount() => counter.Count = 0;
+    public void ResetQueryCount() => counter.Reset();
 
-    public async ValueTask DisposeAsync() => await connection.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await connection.DisposeAsync();
+    }
 
     private sealed class SelectQueryCounter : DbCommandInterceptor
     {
-        public int Count { get; set; }
+        private int count;
 
-        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
-            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        public int Count => Volatile.Read(ref count);
+
+        public void Reset() => Interlocked.Exchange(ref count, 0);
+
+        public override DbDataReader ReaderExecuted(DbCommand command, CommandExecutedEventData eventData, DbDataReader result)
         {
-            if (command.CommandText.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
-                Count++;
-            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+            CountIfSelect(command);
+            return base.ReaderExecuted(command, eventData, result);
+        }
+
+        public override ValueTask<DbDataReader> ReaderExecutedAsync(
+            DbCommand command,
+            CommandExecutedEventData eventData,
+            DbDataReader result,
+            CancellationToken cancellationToken = default)
+        {
+            CountIfSelect(command);
+            return base.ReaderExecutedAsync(command, eventData, result, cancellationToken);
+        }
+
+        private void CountIfSelect(DbCommand command)
+        {
+            var text = command.CommandText?.TrimStart();
+            if (text is not null && text.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+            {
+                Interlocked.Increment(ref count);
+            }
         }
     }
 }

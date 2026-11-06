@@ -4,8 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.DailyTimeline.Api;
-using PersonalHub.Modules.DailyTimeline.Application;
 using PersonalHub.Modules.DailyTimeline.Api.Endpoints;
+using PersonalHub.Modules.DailyTimeline.Application;
 using PersonalHub.Modules.DailyTimeline.Infrastructure;
 
 namespace PersonalHub.Api.Modules;

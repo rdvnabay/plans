@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
 using PersonalHub.Modules.StudySessions.Contracts;
@@ -11,7 +10,7 @@ namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 
 /// <summary>
 /// SQL persistence adapter for internal StudySessions ports and stable external contracts.
-/// All write methods mutate StudySessionsDbContext (or hostContext when present for transitional mirroring).
+/// All write methods mutate StudySessionsDbContext.
 /// </summary>
 public class SqlStudySessionRepository :
     IStudySessionRepository,
@@ -23,24 +22,15 @@ public class SqlStudySessionRepository :
     IStudySessionDashboardReader,
     IStudySessionExportReader
 {
-    private readonly StudySessionsDbContext? _context;
-    private readonly PersonalHubDbContext? _hostContext;
+    private readonly StudySessionsDbContext _context;
 
-    private DbSet<StudySession> ActivitySet => _hostContext?.StudySessions ?? _context!.StudySessions;
-    private DbSet<StudySession> StoreSet => _context?.StudySessions ?? _hostContext!.StudySessions;
+    private DbSet<StudySession> ActivitySet => _context.StudySessions;
+    private DbSet<StudySession> StoreSet => _context.StudySessions;
     private IQueryable<StudySession> ReadSet => StoreSet;
 
-    public SqlStudySessionRepository(
-        StudySessionsDbContext context,
-        PersonalHubDbContext? hostContext = null)
+    public SqlStudySessionRepository(StudySessionsDbContext context)
     {
         _context = context;
-        _hostContext = hostContext;
-    }
-
-    public SqlStudySessionRepository(PersonalHubDbContext hostContext)
-        : this(null!, hostContext)
-    {
     }
 
     public async Task<IEnumerable<StudySession>> GetBetweenAsync(

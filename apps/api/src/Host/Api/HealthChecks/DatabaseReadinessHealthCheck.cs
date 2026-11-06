@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 
 namespace PersonalHub.Api.HealthChecks;
 
@@ -12,7 +12,7 @@ public sealed class DatabaseReadinessHealthCheck(IServiceScopeFactory scopeFacto
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
             var canConnect = await dbContext.Database.CanConnectAsync(cancellationToken);
 
             return canConnect
