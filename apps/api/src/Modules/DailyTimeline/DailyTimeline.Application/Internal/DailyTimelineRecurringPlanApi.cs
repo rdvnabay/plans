@@ -1,14 +1,20 @@
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
 
 namespace PersonalHub.Modules.DailyTimeline.Application.Internal;
 
+// Gün artık modülün kendi DbContext'inde izlendiği için, kural tarafını kaydeden RecurringPlans
+// handler'ı bu değişiklikleri tek başına göremez. Mutasyon metotları modül transaction'ında
+// commit eder; DailyTimelineUnitOfWork ayrıca host context'te bekleyen kural değişikliklerini de
+// kaydettiğinden handler'ın sonraki SaveChanges çağrısı no-op kalır.
 internal sealed class DailyTimelineRecurringPlanApi(
-    IDailyTimelineRepository days) : IDailyTimelineRecurringPlanApi
+    IDailyTimelineRepository days,
+    IDailyTimelineUnitOfWork unitOfWork) : IDailyTimelineRecurringPlanApi
 {
     public async Task<DailyTimelineDayDto?> GetDayAsync(
         string userId,
@@ -44,6 +50,7 @@ internal sealed class DailyTimelineRecurringPlanApi(
             day!.RemoveActivity(activity.Id, now);
 
         day!.IncrementVersion();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task ApplyPlanChangeAsync(
@@ -84,6 +91,8 @@ internal sealed class DailyTimelineRecurringPlanApi(
         {
             day!.ReleaseRecurringInstance(materialized, now);
         }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task ReleaseInstanceAsync(
@@ -97,6 +106,7 @@ internal sealed class DailyTimelineRecurringPlanApi(
         var activity = day?.Activities.FirstOrDefault(item => item.RecurringPlanId == recurringPlanId);
         if (activity is null) return;
         day!.ReleaseRecurringInstance(activity, now);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     private static RecurringPlanOccurrenceDto ToOccurrence(DailyTimelineRecurringPlanContent plan) => new(
