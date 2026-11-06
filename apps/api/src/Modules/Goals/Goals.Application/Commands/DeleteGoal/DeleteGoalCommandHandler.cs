@@ -4,23 +4,18 @@ using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Goals.Application.Commands.DeleteGoal;
 
-public sealed class DeleteGoalCommandHandler
+internal sealed class DeleteGoalCommandHandler(
+    IGoalAggregateRepository goalRepository,
+    IUnitOfWork unitOfWork) : ICommandHandler<DeleteGoalCommand>
 {
-    private readonly IGoalAggregateRepository _goalRepository;
-    private readonly IUnitOfWork _unitOfWork;
-
-    internal DeleteGoalCommandHandler(IGoalAggregateRepository goalRepository, IUnitOfWork unitOfWork)
+    public async Task HandleAsync(
+        DeleteGoalCommand command,
+        CancellationToken cancellationToken = default)
     {
-        _goalRepository = goalRepository;
-        _unitOfWork = unitOfWork;
-    }
-
-    public async Task HandleAsync(DeleteGoalCommand command, CancellationToken cancellationToken = default)
-    {
-        var goal = await _goalRepository.GetTrackedByIdAsync(command.GoalId, command.UserId, cancellationToken)
+        var goal = await goalRepository.GetTrackedByIdAsync(command.GoalId, command.UserId, cancellationToken)
             ?? throw new UseCaseException(GoalsErrors.GoalNotFound);
 
-        _goalRepository.Remove(goal);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        goalRepository.Remove(goal);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
