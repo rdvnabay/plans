@@ -3,6 +3,8 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="FluentValidation" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Health.Api" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Health.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
   <ItemGroup>

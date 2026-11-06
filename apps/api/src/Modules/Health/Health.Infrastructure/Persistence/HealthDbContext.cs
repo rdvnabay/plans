@@ -9,6 +9,14 @@ internal sealed class HealthDbContext(DbContextOptions<HealthDbContext> options)
     internal DbSet<WeightMeasurement> WeightMeasurements => Set<WeightMeasurement>();
     internal DbSet<HealthSettings> HealthSettings => Set<HealthSettings>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<DailyStepCountId>().HaveConversion<DailyStepCountIdConverter>();
+        configurationBuilder.Properties<HealthSettingsId>().HaveConversion<HealthSettingsIdConverter>();
+        configurationBuilder.Properties<WeightMeasurementId>().HaveConversion<WeightMeasurementIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

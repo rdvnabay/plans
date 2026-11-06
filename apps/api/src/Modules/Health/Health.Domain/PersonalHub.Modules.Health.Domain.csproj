@@ -3,5 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/Domain/PersonalHub.BuildingBlocks.Domain.csproj" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Health.Application" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Health.Infrastructure" />
   </ItemGroup>
 </Project>
