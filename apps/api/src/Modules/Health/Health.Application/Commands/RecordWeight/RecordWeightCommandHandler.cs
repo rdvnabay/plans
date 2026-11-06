@@ -5,8 +5,9 @@ using PersonalHub.Modules.Health.Application.Contracts;
 
 namespace PersonalHub.Modules.Health.Application.Commands.RecordWeight;
 
-internal sealed class RecordWeightCommandHandler(IHealthRepository repository, IUnitOfWork unitOfWork)
-    : ICommandHandler<RecordWeightCommand, RecordedWeightDto>
+internal sealed class RecordWeightCommandHandler(
+    IHealthRepository repository,
+    IHealthUnitOfWork unitOfWork) : ICommandHandler<RecordWeightCommand, RecordedWeightDto>
 {
     public async Task<RecordedWeightDto> HandleAsync(
         RecordWeightCommand command,

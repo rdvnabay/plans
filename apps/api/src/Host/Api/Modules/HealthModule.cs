@@ -20,7 +20,7 @@ internal sealed class HealthModule : IModule
     {
         services.AddHealthModuleApi();
         services.AddHealthModuleApplication();
-        services.AddHealthModuleInfrastructure();
+        services.AddHealthModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

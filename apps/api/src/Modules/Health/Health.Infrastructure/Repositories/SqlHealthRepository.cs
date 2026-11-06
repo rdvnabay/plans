@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Health;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Health.Application.Abstractions;
+using PersonalHub.Modules.Health.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Health.Infrastructure.Repositories;
 
-public sealed class SqlHealthRepository(PersonalHubDbContext context) : IHealthRepository
+internal sealed class SqlHealthRepository(HealthDbContext context) : IHealthRepository
 {
     public Task<HealthSettings?> GetSettingsAsync(string userId, CancellationToken cancellationToken = default) =>
         context.HealthSettings.FirstOrDefaultAsync(settings => settings.UserId == userId, cancellationToken);
