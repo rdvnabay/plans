@@ -13,12 +13,18 @@ internal sealed class StudySessionsModule : IModule
 {
     public string Name => "StudySessions";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddStudySessionsModuleApi();
         services.AddStudySessionsModuleApplication();
         services.AddStudySessionsModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapStudySessionsEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapStudySessionsEndpoints();
+    }
 }

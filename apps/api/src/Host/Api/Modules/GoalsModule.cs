@@ -14,12 +14,18 @@ internal sealed class GoalsModule : IModule
 {
     public string Name => "Goals";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddGoalsModuleApi();
         services.AddGoalsModuleApplication();
         services.AddGoalsModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapGoalsEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapGoalsEndpoints();
+    }
 }

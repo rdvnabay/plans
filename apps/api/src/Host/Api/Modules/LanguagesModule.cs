@@ -13,12 +13,18 @@ internal sealed class LanguagesModule : IModule
 {
     public string Name => "Languages";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddLanguagesModuleApi();
         services.AddLanguagesModuleApplication();
         services.AddLanguagesModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapLanguagesEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapLanguagesEndpoints();
+    }
 }

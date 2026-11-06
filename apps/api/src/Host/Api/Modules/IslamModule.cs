@@ -13,12 +13,18 @@ internal sealed class IslamModule : IModule
 {
     public string Name => "Islam";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddIslamModuleApi();
         services.AddIslamModuleApplication();
         services.AddIslamModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapIslamEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapIslamEndpoints();
+    }
 }

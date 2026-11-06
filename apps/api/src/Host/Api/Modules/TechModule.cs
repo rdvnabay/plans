@@ -14,12 +14,18 @@ internal sealed class TechModule : IModule
 {
     public string Name => "Tech";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddTechModuleApi();
         services.AddTechModuleApplication();
         services.AddTechModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapTechEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapTechEndpoints();
+    }
 }

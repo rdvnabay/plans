@@ -14,12 +14,18 @@ internal sealed class SportsModule : IModule
 {
     public string Name => "Sports";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddSportsModuleApi();
         services.AddSportsModuleApplication();
         services.AddSportsModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapSportsEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapSportsEndpoints();
+    }
 }

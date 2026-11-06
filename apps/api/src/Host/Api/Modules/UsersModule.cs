@@ -13,11 +13,17 @@ internal sealed class UsersModule : IModule
 {
     public string Name => "Users";
 
-    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    public void RegisterServices(
+        IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddUsersModuleApi();
         services.AddUsersModuleApplication();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapUsersEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapUsersEndpoints();
+    }
 }
