@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Modules.DailyTimeline.Application;
 using PersonalHub.BuildingBlocks.Web;
+using PersonalHub.Modules.DailyTimeline.Application;
 
 namespace PersonalHub.Modules.DailyTimeline.Api;
 

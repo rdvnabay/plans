@@ -1,4 +1,4 @@
-using PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineActivity;
+using PersonalHub.Modules.DailyTimeline.Application.Commands.DeleteDailyTimelineActivity;
 
 namespace PersonalHub.Modules.DailyTimeline.Api.Endpoints;
 
@@ -12,14 +12,12 @@ internal sealed class DeleteDailyTimelineActivityEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         DateOnly date,
         Guid activityId,
-        DailyTimelineActivityCommandHandler handler,
+        ICommandHandler<DeleteDailyTimelineActivityCommand> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        await handler.DeleteAsync(
-            currentUser.Id,
-            date,
-            activityId,
+        await handler.HandleAsync(
+            new DeleteDailyTimelineActivityCommand(currentUser.Id, date, activityId),
             cancellationToken);
 
         return TypedResults.NoContent();
