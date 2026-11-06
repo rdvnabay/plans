@@ -20,20 +20,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddSportsApplication(this IServiceCollection services)
     {
-        services.AddScoped(provider => new GetSportsSummaryQueryHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<ISportsTimeZoneApi>()));
-        services.AddScoped(provider => new GetSportsPreferencesQueryHandler(
-            provider.GetRequiredService<ISportsPreferencesRepository>()));
-        services.AddScoped(provider => new GetSportsAnalyticsQueryHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<ISportsTimeZoneApi>()));
-        services.AddScoped(provider => new GetSportsCalendarQueryHandler(
-            provider.GetRequiredService<ISportRepository>(),
-            provider.GetRequiredService<ISportsTimeZoneApi>(),
-            provider.GetRequiredService<TimeProvider>()));
+        services.AddQueryHandler<GetSportsSummaryQuery, SportsSummaryDto, GetSportsSummaryQueryHandler>();
+        services.AddQueryHandler<GetSportsPreferencesQuery, SportsPreferencesResponse?, GetSportsPreferencesQueryHandler>();
+        services.AddQueryHandler<GetSportsAnalyticsQuery, SportsAnalyticsResponse, GetSportsAnalyticsQueryHandler>();
+        services.AddQueryHandler<GetSportsCalendarQuery, SportsCalendarResponse, GetSportsCalendarQueryHandler>();
 
         services.AddScoped<IValidator<RecordSportSessionCommand>, RecordSportSessionCommandValidator>();
         services.AddScoped<IValidator<UpdateSportSessionCommand>, UpdateSportSessionCommandValidator>();

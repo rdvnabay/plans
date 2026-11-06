@@ -9,13 +9,13 @@ using PersonalHub.Modules.Sports.Contracts;
 
 namespace PersonalHub.Modules.Sports.Application.Queries.GetSportsAnalytics;
 
-public sealed class GetSportsAnalyticsQueryHandler
+internal sealed class GetSportsAnalyticsQueryHandler : IQueryHandler<GetSportsAnalyticsQuery, SportsAnalyticsResponse>
 {
     private readonly ISportRepository _sportRepository;
     private readonly TimeProvider _timeProvider;
     private readonly ISportsTimeZoneApi _timeZoneProvider;
 
-    internal GetSportsAnalyticsQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
+    public GetSportsAnalyticsQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
     {
         _sportRepository = sportRepository;
         _timeProvider = timeProvider;
