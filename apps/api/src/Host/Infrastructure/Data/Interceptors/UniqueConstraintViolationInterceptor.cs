@@ -7,7 +7,7 @@ namespace PersonalHub.Infrastructure.Data.Interceptors;
 
 // Turns a SQL Server unique index or key violation, e.g. two first saves of the same day racing,
 // into a ConflictException that the API maps to 409 (DATA-12).
-internal sealed class UniqueConstraintViolationInterceptor : SaveChangesInterceptor
+public sealed class UniqueConstraintViolationInterceptor : SaveChangesInterceptor
 {
     private const int DuplicateKeyInUniqueIndex = 2601;
     private const int UniqueConstraintViolation = 2627;

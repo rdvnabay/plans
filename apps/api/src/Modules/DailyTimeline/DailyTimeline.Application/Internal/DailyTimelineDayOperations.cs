@@ -1,6 +1,6 @@
-using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
+using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
@@ -9,7 +9,7 @@ namespace PersonalHub.Modules.DailyTimeline.Application.Internal;
 
 internal sealed class DailyTimelineDayOperations(
     IDailyTimelineRepository repository,
-    IUnitOfWork unitOfWork,
+    IDailyTimelineUnitOfWork unitOfWork,
     IRecurringPlanSchedule recurringPlans,
     TimeProvider timeProvider)
 {

@@ -21,7 +21,7 @@ internal sealed class DailyTimelineModule : IModule
     {
         services.AddDailyTimelineModuleApi();
         services.AddDailyTimelineModuleApplication();
-        services.AddDailyTimelineModuleInfrastructure();
+        services.AddDailyTimelineModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

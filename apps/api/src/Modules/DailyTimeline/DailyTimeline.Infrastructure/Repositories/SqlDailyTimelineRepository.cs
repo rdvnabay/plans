@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
-using PersonalHub.Infrastructure.Data;
+using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.DailyTimeline.Infrastructure.Repositories;
 
-internal sealed class SqlDailyTimelineRepository(PersonalHubDbContext context) : IDailyTimelineRepository
+internal sealed class SqlDailyTimelineRepository(DailyTimelineDbContext context) : IDailyTimelineRepository
 {
     public Task<DailyTimelineDay?> GetAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
         context.DailyTimelineDays
