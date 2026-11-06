@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.Books;
 using PersonalHub.Modules.Books.Application.Abstractions;
@@ -17,7 +18,12 @@ internal sealed class RecordReadingSessionCommandHandler(
         RecordReadingSessionCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
+        var bookId = new BookId(command.BookId);
+        var book = await bookRepository.GetTrackedAsync(
+            bookId,
+            command.UserId,
+            cancellationToken);
+
         if (book is null)
         {
             throw new UseCaseException(BooksErrors.BookNotFound);
@@ -25,22 +31,29 @@ internal sealed class RecordReadingSessionCommandHandler(
 
         var readingSessions = (await activityRepository.GetReadingSessionsAsync(
             command.UserId,
-            book.Id,
+            book.Id.Value,
             book.ReadingCycleNumber,
             cancellationToken)).ToList();
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        await RecordDailyReadingAsync(command, book, readingSessions, now, cancellationToken);
+        await RecordDailyReadingAsync(
+            command,
+            book,
+            readingSessions,
+            now,
+            cancellationToken);
 
         var latestPage = readingSessions
             .OrderBy(session => session.CreatedAt)
             .LastOrDefault()?.EndPage ?? 0;
-        book.RecordProgress(latestPage, now);
+        book.RecordProgress(
+            latestPage,
+            now);
 
         if (!string.IsNullOrWhiteSpace(command.Notes))
         {
-            bookRepository.AddNote(book, BookNote.Create(
-                Guid.CreateVersion7(),
+            book.AddNote(BookNote.Create(
+                BookNoteId.New(),
                 book.Id,
                 command.Notes,
                 book.CurrentPage,
@@ -48,7 +61,7 @@ internal sealed class RecordReadingSessionCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return book.Id;
+        return book.Id.Value;
     }
 
     private async Task RecordDailyReadingAsync(
@@ -61,13 +74,17 @@ internal sealed class RecordReadingSessionCommandHandler(
         var startPage = command.StartPage ?? book.CurrentPage;
         var endPage = command.EndPage ?? command.NewCurrentPage;
         var sessionDate = command.SessionDate?.UtcDateTime ?? now;
-        var timeZoneId = await activityRepository.GetTimeZoneIdAsync(command.UserId, cancellationToken);
-        var sessionDay = BooksTime.LocalDate(sessionDate, timeZoneId);
+        var timeZoneId = await activityRepository.GetTimeZoneIdAsync(
+            command.UserId,
+            cancellationToken);
+        var sessionDay = BooksTime.LocalDate(
+            sessionDate,
+            timeZoneId);
         var dailyRecord = readingSessions.FirstOrDefault(session => BooksTime.LocalDate(session.CreatedAt, timeZoneId) == sessionDay);
         if (dailyRecord is null)
         {
             dailyRecord = new BooksActivitySession(
-                Guid.NewGuid(),
+                IdGenerator.New(),
                 command.UserId,
                 book.Id.ToString(),
                 book.Title,

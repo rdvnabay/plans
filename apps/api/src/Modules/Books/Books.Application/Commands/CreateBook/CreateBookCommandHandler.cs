@@ -15,7 +15,7 @@ internal sealed class CreateBookCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var book = Book.Create(
-            Guid.CreateVersion7(),
+            BookId.New(),
             command.UserId,
             command.Title,
             command.Author,
@@ -25,6 +25,6 @@ internal sealed class CreateBookCommandHandler(
 
         bookRepository.Add(book);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return book.Id;
+        return book.Id.Value;
     }
 }

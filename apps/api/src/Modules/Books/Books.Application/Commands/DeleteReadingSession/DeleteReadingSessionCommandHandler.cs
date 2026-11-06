@@ -6,10 +6,6 @@ using PersonalHub.Modules.Books.Application.Abstractions;
 
 namespace PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
 
-/// <summary>
-/// Kitabın bir günlük okuma kaydını siler. Kayıt kitabın güncel okuma turundaysa kalınan sayfa, kalan en son
-/// kayda (hiç kalmadıysa silinen kaydın başladığı sayfaya) geri çekilir.
-/// </summary>
 internal sealed class DeleteReadingSessionCommandHandler(
     IBookAggregateRepository bookRepository,
     IBooksActivityRepository activityRepository,
@@ -20,7 +16,12 @@ internal sealed class DeleteReadingSessionCommandHandler(
         DeleteReadingSessionCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken);
+        var bookId = new BookId(command.BookId);
+        var book = await bookRepository.GetTrackedAsync(
+            bookId,
+            command.UserId,
+            cancellationToken);
+
         if (book is null)
         {
             throw new UseCaseException(BooksErrors.BookNotFound);
@@ -29,7 +30,7 @@ internal sealed class DeleteReadingSessionCommandHandler(
         var session = await activityRepository.GetReadingSessionAsync(
             command.SessionId,
             command.UserId,
-            book.Id,
+            book.Id.Value,
             cancellationToken);
 
         if (session is null)
@@ -37,17 +38,24 @@ internal sealed class DeleteReadingSessionCommandHandler(
             throw new UseCaseException(BooksErrors.ReadingSessionNotFound);
         }
 
-        await activityRepository.RemoveReadingSessionAsync(command.SessionId, command.UserId, book.Id, cancellationToken);
+        await activityRepository.RemoveReadingSessionAsync(
+            command.SessionId,
+            command.UserId,
+            book.Id.Value,
+            cancellationToken);
+
         if ((session.ReadingCycleNumber ?? 1) == book.ReadingCycleNumber)
         {
             var readings = await activityRepository.GetReadingSessionsAsync(
                 command.UserId,
-                book.Id,
+                book.Id.Value,
                 book.ReadingCycleNumber,
                 cancellationToken);
 
             var latest = readings.LastOrDefault(reading => reading.Id != session.Id);
-            book.RollBackProgress(latest?.EndPage ?? session.StartPage ?? 0, timeProvider.GetUtcNow().UtcDateTime);
+            book.RollBackProgress(
+                latest?.EndPage ?? session.StartPage ?? 0,
+                timeProvider.GetUtcNow().UtcDateTime);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -6,7 +6,7 @@ namespace PersonalHub.Domain.Abstractions;
 internal interface IBookAggregateRepository
 {
     Task<Book?> GetTrackedAsync(
-        Guid id,
+        BookId id,
         string userId,
         CancellationToken cancellationToken = default);
 

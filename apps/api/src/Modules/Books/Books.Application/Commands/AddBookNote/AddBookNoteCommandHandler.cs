@@ -16,7 +16,11 @@ internal sealed class AddBookNoteCommandHandler(
         AddBookNoteCommand command,
         CancellationToken cancellationToken = default)
     {
-        var book = await bookRepository.GetTrackedAsync(command.BookId, command.UserId, cancellationToken)
+        var bookId = new BookId(command.BookId);
+        var book = await bookRepository.GetTrackedAsync(
+            bookId,
+            command.UserId,
+            cancellationToken)
             ?? throw new UseCaseException(BooksErrors.BookNotFound);
 
         if (string.IsNullOrWhiteSpace(command.Content))
@@ -32,7 +36,7 @@ internal sealed class AddBookNoteCommandHandler(
         }
 
         var note = BookNote.Create(
-            Guid.CreateVersion7(),
+            BookNoteId.New(),
             book.Id,
             command.Content,
             command.PageNumber,
@@ -40,6 +44,11 @@ internal sealed class AddBookNoteCommandHandler(
 
         book.AddNote(note);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new BookNoteDto(note.Id, note.BookId, note.Content, note.PageNumber, note.CreatedAt);
+        return new BookNoteDto(
+            note.Id.Value,
+            note.BookId.Value,
+            note.Content,
+            note.PageNumber,
+            note.CreatedAt);
     }
 }
