@@ -11,6 +11,8 @@ internal sealed class HealthDbContext(DbContextOptions<HealthDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("health");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HealthDbContext).Assembly);
     }
 }

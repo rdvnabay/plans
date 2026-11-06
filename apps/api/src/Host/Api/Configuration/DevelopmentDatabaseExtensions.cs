@@ -3,6 +3,7 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Budget.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Infrastructure;
 using PersonalHub.Modules.Exams.Infrastructure;
+using PersonalHub.Modules.Health.Infrastructure;
 
 namespace PersonalHub.Api.Configuration;
 
@@ -27,6 +28,7 @@ public static class DevelopmentDatabaseExtensions
             await scope.ServiceProvider.MigrateBudgetDatabaseAsync();
             await scope.ServiceProvider.MigrateDailyTimelineDatabaseAsync();
             await scope.ServiceProvider.MigrateExamsDatabaseAsync();
+            await scope.ServiceProvider.MigrateHealthDatabaseAsync();
             return;
         }
 
