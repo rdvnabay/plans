@@ -6,7 +6,7 @@ using PersonalHub.Modules.Languages.Application.Mapping;
 
 namespace PersonalHub.Modules.Languages.Application.Commands.UpdateCard;
 
-public sealed class UpdateVocabularyCardCommandHandler : ICommandHandler<UpdateVocabularyCardCommand, VocabularyCardDto>
+internal sealed class UpdateVocabularyCardCommandHandler : ICommandHandler<UpdateVocabularyCardCommand, VocabularyCardDto>
 {
     private readonly IVocabularyCardRepository _repository;
     private readonly IUnitOfWork _unitOfWork;

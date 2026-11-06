@@ -1,7 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.StudySessions;
-using PersonalHub.Modules.Languages.Api.Endpoints.RecordLanguageSession;
 using PersonalHub.Modules.Languages.Application.Commands.RecordSession;
 using PersonalHub.Modules.Languages.Infrastructure.Repositories;
 using PersonalHub.Modules.StudySessions.Application.Commands.DeleteStudySession;
@@ -41,10 +40,10 @@ public sealed class LanguagePracticeTests
     [Fact]
     public void ValidatorRejectsFutureDate()
     {
-        var validator = new RecordLanguageSessionRequestValidator();
-        Assert.False(validator.Validate(new RecordLanguageSessionRequest(10, "speaking", null, DateTimeOffset.UtcNow.AddDays(3))).IsValid);
-        Assert.True(validator.Validate(new RecordLanguageSessionRequest(10, "speaking", null, DateTimeOffset.UtcNow.AddDays(-2))).IsValid);
-        Assert.True(validator.Validate(new RecordLanguageSessionRequest(10, "speaking", null)).IsValid);
+        var validator = new RecordLanguageSessionCommandValidator();
+        Assert.False(validator.Validate(new RecordLanguageSessionCommand(UserId, "en", 10, "speaking", null, DateTimeOffset.UtcNow.AddDays(3))).IsValid);
+        Assert.True(validator.Validate(new RecordLanguageSessionCommand(UserId, "en", 10, "speaking", null, DateTimeOffset.UtcNow.AddDays(-2))).IsValid);
+        Assert.True(validator.Validate(new RecordLanguageSessionCommand(UserId, "en", 10, "speaking", null)).IsValid);
     }
 
     [Fact]
