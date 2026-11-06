@@ -1,19 +1,19 @@
 using FluentValidation;
 
-namespace PersonalHub.Modules.Sports.Api.Endpoints.UpdateSportsPreferences;
+namespace PersonalHub.Modules.Sports.Application.Commands.UpdateSportsPreferences;
 
-public sealed class UpdateSportsPreferencesRequestValidator : AbstractValidator<UpdateSportsPreferencesRequest>
+public sealed class UpdateSportsPreferencesCommandValidator : AbstractValidator<UpdateSportsPreferencesCommand>
 {
-    public UpdateSportsPreferencesRequestValidator()
+    public UpdateSportsPreferencesCommandValidator()
     {
-        RuleFor(request => request.WeeklyMinutesGoal)
+        RuleFor(command => command.WeeklyMinutesGoal)
             .GreaterThan(0)
-            .When(request => request.WeeklyMinutesGoal.HasValue);
+            .When(command => command.WeeklyMinutesGoal.HasValue);
 
-        RuleFor(request => request.Plans)
+        RuleFor(command => command.Plans)
             .NotNull();
 
-        RuleForEach(request => request.Plans).ChildRules(plan =>
+        RuleForEach(command => command.Plans).ChildRules(plan =>
         {
             plan.RuleFor(item => item.Id)
                 .NotEmpty()

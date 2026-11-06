@@ -1,15 +1,18 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Sports.Application.Queries.GetSportsCalendar;
 
-namespace PersonalHub.Modules.Sports.Api.Endpoints.GetSportsCalendar;
+namespace PersonalHub.Modules.Sports.Api.Endpoints;
 
-internal static class GetSportsCalendarEndpoint
+internal sealed class GetSportsCalendarEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
-        [FromServices] GetSportsCalendarQueryHandler handler,
-        [FromServices] ICurrentUser currentUser,
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/calendar", HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(
+        GetSportsCalendarQueryHandler handler,
+        ICurrentUser currentUser,
         [FromQuery] int? year,
         [FromQuery] int? month,
         CancellationToken cancellationToken = default)

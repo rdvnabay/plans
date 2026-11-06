@@ -1,17 +1,25 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Sports.Application.Commands.UpdateSportsPreferences;
+using PersonalHub.Modules.Sports.Application.Contracts;
 
-namespace PersonalHub.Modules.Sports.Api.Endpoints.UpdateSportsPreferences;
+namespace PersonalHub.Modules.Sports.Api.Endpoints;
 
-internal static class UpdateSportsPreferencesEndpoint
+internal sealed record UpdateSportsPreferencesRequest(
+    int? WeeklyMinutesGoal,
+    IReadOnlyList<SportPlanPreferenceResponse>? Plans);
+
+internal sealed class UpdateSportsPreferencesEndpoint : IEndpoint
 {
-    internal static async Task<IResult> HandleAsync(
-        [FromBody] UpdateSportsPreferencesRequest? request,
-        [FromServices] UpdateSportsPreferencesCommandHandler handler,
-        [FromServices] ICurrentUser currentUser,
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPut("/preferences", HandleAsync);
+    }
+
+    private static async Task<IResult> HandleAsync(
+        UpdateSportsPreferencesRequest? request,
+        ICommandHandler<UpdateSportsPreferencesCommand, SportsPreferencesResponse?> handler,
+        ICurrentUser currentUser,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -37,13 +45,15 @@ internal static class UpdateSportsPreferencesEndpoint
                 contentType: "application/problem+json");
         }
 
-        var preferences = await handler.HandleAsync(
-            new UpdateSportsPreferencesCommand(
-                currentUser.Id,
-                request.WeeklyMinutesGoal,
-                request.Plans.Select(plan =>
-                    new SportsPlanPreference(plan.Id, plan.Branch, plan.Weekdays, plan.Minutes)).ToArray()),
-            cancellationToken);
+        var plans = request.Plans?.Select(plan =>
+            new SportsPlanPreference(plan.Id, plan.Branch, plan.Weekdays, plan.Minutes)).ToArray();
+
+        var command = new UpdateSportsPreferencesCommand(
+            currentUser.Id,
+            request.WeeklyMinutesGoal,
+            plans!);
+
+        var preferences = await handler.HandleAsync(command, cancellationToken);
 
         return preferences is null
             ? Results.Unauthorized()
