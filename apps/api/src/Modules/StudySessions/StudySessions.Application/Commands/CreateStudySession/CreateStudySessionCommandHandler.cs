@@ -8,7 +8,7 @@ namespace PersonalHub.Modules.StudySessions.Application.Commands.CreateStudySess
 
 public sealed class CreateStudySessionCommandHandler(
     IStudySessionStore store,
-    IUnitOfWork unitOfWork,
+    IStudySessionsUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateStudySessionCommand, StudySessionResponse>
 {
     public async Task<StudySessionResponse> HandleAsync(

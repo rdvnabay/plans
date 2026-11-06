@@ -5,12 +5,13 @@ using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Application.Contracts;
 using PersonalHub.Modules.StudySessions.Contracts;
+using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 
 /// <summary>
 /// SQL persistence adapter for internal StudySessions ports and stable external contracts.
-/// All write methods only mutate the shared DbContext; IUnitOfWork remains responsible for saving.
+/// All write methods mutate StudySessionsDbContext (or hostContext when present for transitional mirroring).
 /// </summary>
 public class SqlStudySessionRepository :
     IStudySessionRepository,
@@ -22,11 +23,24 @@ public class SqlStudySessionRepository :
     IStudySessionDashboardReader,
     IStudySessionExportReader
 {
-    private readonly PersonalHubDbContext _context;
+    private readonly StudySessionsDbContext? _context;
+    private readonly PersonalHubDbContext? _hostContext;
 
-    public SqlStudySessionRepository(PersonalHubDbContext context)
+    private DbSet<StudySession> ActivitySet => _hostContext?.StudySessions ?? _context!.StudySessions;
+    private DbSet<StudySession> StoreSet => _context?.StudySessions ?? _hostContext!.StudySessions;
+    private IQueryable<StudySession> ReadSet => StoreSet;
+
+    public SqlStudySessionRepository(
+        StudySessionsDbContext context,
+        PersonalHubDbContext? hostContext = null)
     {
         _context = context;
+        _hostContext = hostContext;
+    }
+
+    public SqlStudySessionRepository(PersonalHubDbContext hostContext)
+        : this(null!, hostContext)
+    {
     }
 
     public async Task<IEnumerable<StudySession>> GetBetweenAsync(
@@ -34,7 +48,7 @@ public class SqlStudySessionRepository :
         DateTime fromUtc,
         DateTime toUtc,
         CancellationToken cancellationToken = default) =>
-        await _context.StudySessions
+        await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId
                 && session.CreatedAt >= fromUtc
@@ -45,7 +59,7 @@ public class SqlStudySessionRepository :
     public async Task<IEnumerable<StudySession>> GetAllAsync(
         string userId,
         CancellationToken cancellationToken = default) =>
-        await _context.StudySessions
+        await ReadSet
             .Where(session => session.UserId == userId)
             .OrderByDescending(session => session.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -54,7 +68,7 @@ public class SqlStudySessionRepository :
         string userId,
         ModuleType moduleType,
         CancellationToken cancellationToken = default) =>
-        await _context.StudySessions
+        await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId && session.ModuleType == moduleType)
             .OrderByDescending(session => session.CreatedAt)
@@ -65,7 +79,7 @@ public class SqlStudySessionRepository :
         ModuleType moduleType,
         DateTime sinceUtc,
         CancellationToken cancellationToken = default) =>
-        await _context.StudySessions
+        await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId
                 && session.ModuleType == moduleType
@@ -80,7 +94,7 @@ public class SqlStudySessionRepository :
         DateTime trendEndUtc,
         CancellationToken cancellationToken = default)
     {
-        var userSessions = _context.StudySessions
+        var userSessions = ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId);
 
@@ -118,15 +132,19 @@ public class SqlStudySessionRepository :
             currentWeekMinutes);
     }
 
-    public void Add(StudySession session) => _context.StudySessions.Add(session);
+    void IStudySessionStore.Add(StudySession session) => StoreSet.Add(session);
 
-    public void Remove(StudySession session) => _context.StudySessions.Remove(session);
+    void IStudySessionStore.Remove(StudySession session) => StoreSet.Remove(session);
+
+    public void Add(StudySession session) => ActivitySet.Add(session);
+
+    public void Remove(StudySession session) => ActivitySet.Remove(session);
 
     public Task<StudySession?> GetByIdAsync(
         Guid id,
         string userId,
         CancellationToken cancellationToken = default) =>
-        _context.StudySessions.FirstOrDefaultAsync(
+        StoreSet.FirstOrDefaultAsync(
             session => session.Id == id && session.UserId == userId,
             cancellationToken);
 
@@ -134,7 +152,7 @@ public class SqlStudySessionRepository :
         string userId,
         Guid sourceRecordId,
         CancellationToken cancellationToken = default) =>
-        _context.StudySessions.FirstOrDefaultAsync(
+        ReadSet.FirstOrDefaultAsync(
             session => session.UserId == userId && session.SourceRecordId == sourceRecordId,
             cancellationToken);
 
@@ -143,7 +161,7 @@ public class SqlStudySessionRepository :
         string bookId,
         int readingCycleNumber,
         CancellationToken cancellationToken = default) =>
-        _context.StudySessions
+        ReadSet
             .Where(session => session.UserId == userId
                 && session.ModuleType == ModuleType.Library
                 && session.SubjectId == bookId
@@ -157,7 +175,7 @@ public class SqlStudySessionRepository :
         CancellationToken cancellationToken = default)
     {
         var moduleType = ToDomainModule(module);
-        var sessions = await _context.StudySessions
+        var sessions = await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId && session.ModuleType == moduleType)
             .OrderByDescending(session => session.CreatedAt)
@@ -173,7 +191,7 @@ public class SqlStudySessionRepository :
         CancellationToken cancellationToken = default)
     {
         var moduleType = ToDomainModule(module);
-        var sessions = await _context.StudySessions
+        var sessions = await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId
                 && session.ModuleType == moduleType
@@ -205,7 +223,7 @@ public class SqlStudySessionRepository :
             activity.SourceRecordId,
             activity.PlanBlockId);
 
-        _context.StudySessions.Add(entity);
+        ActivitySet.Add(entity);
     }
 
     public async Task SyncSportActivityAsync(
@@ -218,14 +236,14 @@ public class SqlStudySessionRepository :
         DateTime updatedAt,
         CancellationToken cancellationToken = default)
     {
-        var activity = await _context.StudySessions.FirstOrDefaultAsync(
+        var activity = await ActivitySet.FirstOrDefaultAsync(
             session => session.UserId == userId
                 && session.SourceRecordId == sportSessionId,
             cancellationToken);
 
         if (activity is null)
         {
-            _context.StudySessions.Add(StudySession.ForSport(
+            ActivitySet.Add(StudySession.ForSport(
                 Guid.NewGuid(),
                 userId,
                 sportSessionId,
@@ -245,19 +263,19 @@ public class SqlStudySessionRepository :
         Guid sourceRecordId,
         CancellationToken cancellationToken = default)
     {
-        var activity = await _context.StudySessions.FirstOrDefaultAsync(
+        var activity = await ActivitySet.FirstOrDefaultAsync(
             session => session.UserId == userId && session.SourceRecordId == sourceRecordId,
             cancellationToken);
 
         if (activity is not null)
-            _context.StudySessions.Remove(activity);
+            ActivitySet.Remove(activity);
     }
 
     public async Task<IReadOnlyList<StudySessionRecord>> GetLibrarySessionsAsync(
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var sessions = await _context.StudySessions
+        var sessions = await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId && session.ModuleType == ModuleType.Library)
             .OrderByDescending(session => session.CreatedAt)
@@ -272,7 +290,7 @@ public class SqlStudySessionRepository :
         int readingCycleNumber,
         CancellationToken cancellationToken = default)
     {
-        var sessions = await _context.StudySessions
+        var sessions = await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId
                 && session.ModuleType == ModuleType.Library
@@ -290,7 +308,7 @@ public class SqlStudySessionRepository :
         string bookId,
         CancellationToken cancellationToken = default)
     {
-        var session = await _context.StudySessions
+        var session = await ReadSet
             .AsNoTracking()
             .FirstOrDefaultAsync(item => item.Id == sessionId
                 && item.UserId == userId
@@ -312,7 +330,7 @@ public class SqlStudySessionRepository :
         Guid? planBlockId,
         CancellationToken cancellationToken = default)
     {
-        var entity = await _context.StudySessions.FirstAsync(
+        var entity = await ActivitySet.FirstAsync(
             item => item.Id == sessionId && item.ModuleType == ModuleType.Library,
             cancellationToken);
 
@@ -326,20 +344,20 @@ public class SqlStudySessionRepository :
         string bookId,
         CancellationToken cancellationToken = default)
     {
-        var entity = await _context.StudySessions.FirstAsync(
+        var entity = await ActivitySet.FirstAsync(
             session => session.Id == sessionId
                 && session.UserId == userId
                 && session.ModuleType == ModuleType.Library
                 && session.SubjectId == bookId,
             cancellationToken);
 
-        _context.StudySessions.Remove(entity);
+        ActivitySet.Remove(entity);
     }
 
     public async Task<IReadOnlyList<GoalStudySessionRecord>> GetGoalProgressSessionsAsync(
         string userId,
         CancellationToken cancellationToken = default) =>
-        await _context.StudySessions
+        await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId)
             .Select(session => new GoalStudySessionRecord(
@@ -355,7 +373,7 @@ public class SqlStudySessionRepository :
         DateTime trendEndUtc,
         CancellationToken cancellationToken = default)
     {
-        var userSessions = _context.StudySessions
+        var userSessions = ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId);
 
@@ -397,7 +415,7 @@ public class SqlStudySessionRepository :
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var sessions = await _context.StudySessions
+        var sessions = await ReadSet
             .AsNoTracking()
             .Where(session => session.UserId == userId)
             .OrderByDescending(session => session.CreatedAt)

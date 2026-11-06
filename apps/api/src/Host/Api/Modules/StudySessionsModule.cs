@@ -20,7 +20,7 @@ internal sealed class StudySessionsModule : IModule
     {
         services.AddStudySessionsModuleApi();
         services.AddStudySessionsModuleApplication();
-        services.AddStudySessionsModuleInfrastructure();
+        services.AddStudySessionsModuleInfrastructure(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

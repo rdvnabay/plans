@@ -1212,7 +1212,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasIndex("UserId", "ModuleType", "CreatedAt");
 
-                    b.ToTable("StudySessions");
+                    b.ToTable("StudySessions", "studysessions");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechPhase", b =>
