@@ -11,7 +11,7 @@ internal sealed class GetSportsAnalyticsEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetSportsAnalyticsQueryHandler handler,
+        IQueryHandler<GetSportsAnalyticsQuery, SportsAnalyticsResponse> handler,
         ICurrentUser currentUser,
         [FromQuery] AnalyticsTimeframe timeframe = AnalyticsTimeframe.Daily,
         CancellationToken cancellationToken = default)

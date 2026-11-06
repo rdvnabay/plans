@@ -1,13 +1,14 @@
+using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Application.Contracts;
 
 namespace PersonalHub.Modules.Sports.Application.Queries.GetSportsPreferences;
 
-public sealed class GetSportsPreferencesQueryHandler
+internal sealed class GetSportsPreferencesQueryHandler : IQueryHandler<GetSportsPreferencesQuery, SportsPreferencesResponse?>
 {
     private readonly ISportsPreferencesRepository _repository;
 
-    internal GetSportsPreferencesQueryHandler(ISportsPreferencesRepository repository)
+    public GetSportsPreferencesQueryHandler(ISportsPreferencesRepository repository)
     {
         _repository = repository;
     }

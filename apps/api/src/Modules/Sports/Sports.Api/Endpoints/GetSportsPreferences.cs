@@ -10,7 +10,7 @@ internal sealed class GetSportsPreferencesEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetSportsPreferencesQueryHandler handler,
+        IQueryHandler<GetSportsPreferencesQuery, SportsPreferencesResponse?> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

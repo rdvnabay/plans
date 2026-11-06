@@ -10,7 +10,7 @@ internal sealed class GetSportsSummaryEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetSportsSummaryQueryHandler handler,
+        IQueryHandler<GetSportsSummaryQuery, SportsSummaryDto> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {

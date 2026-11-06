@@ -11,7 +11,7 @@ internal sealed class GetSportsCalendarEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        GetSportsCalendarQueryHandler handler,
+        IQueryHandler<GetSportsCalendarQuery, SportsCalendarResponse> handler,
         ICurrentUser currentUser,
         [FromQuery] int? year,
         [FromQuery] int? month,

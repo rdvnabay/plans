@@ -8,13 +8,13 @@ using PersonalHub.Modules.Sports.Contracts;
 
 namespace PersonalHub.Modules.Sports.Application.Queries.GetSportsSummary;
 
-public sealed class GetSportsSummaryQueryHandler
+internal sealed class GetSportsSummaryQueryHandler : IQueryHandler<GetSportsSummaryQuery, SportsSummaryDto>
 {
     private readonly ISportRepository _sportRepository;
     private readonly TimeProvider _timeProvider;
     private readonly ISportsTimeZoneApi _timeZoneProvider;
 
-    internal GetSportsSummaryQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
+    public GetSportsSummaryQueryHandler(ISportRepository sportRepository, TimeProvider timeProvider, ISportsTimeZoneApi timeZoneProvider)
     {
         _sportRepository = sportRepository;
         _timeProvider = timeProvider;
