@@ -10,26 +10,33 @@ using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 
-public sealed class CreateMockExamCommandHandler
+internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockExamCommand, MockExamDto>
 {
     private readonly IExamRepository _queryRepository;
     private readonly IMockExamRepository _writeRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
-    private readonly IValidator<CreateMockExamInput> _validator;
+
+    public CreateMockExamCommandHandler(
+        IExamRepository queryRepository,
+        IMockExamRepository writeRepository,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
+    {
+        _queryRepository = queryRepository;
+        _writeRepository = writeRepository;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
 
     internal CreateMockExamCommandHandler(
         IExamRepository queryRepository,
         IMockExamRepository writeRepository,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider,
-        IValidator<CreateMockExamInput> validator)
+        IValidator<CreateMockExamInput>? _)
+        : this(queryRepository, writeRepository, unitOfWork, timeProvider)
     {
-        _queryRepository = queryRepository;
-        _writeRepository = writeRepository;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _validator = validator;
     }
 
     public async Task<MockExamDto> HandleAsync(
@@ -37,7 +44,6 @@ public sealed class CreateMockExamCommandHandler
         CancellationToken cancellationToken = default)
     {
         var (userId, request) = (command.UserId, command.Request);
-        await _validator.ValidateAndThrowAsync(request, cancellationToken).ConfigureAwait(false);
         var examType = ExamMappings.ToDomain(request.ExamType);
         var scope = ExamMappings.ToDomain(request.Scope);
         var subjects = await _queryRepository.GetSubjectsByIdsAsync(
@@ -54,7 +60,9 @@ public sealed class CreateMockExamCommandHandler
                 ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
 
             if (subject.ExamType != examType)
+            {
                 throw new DomainRuleViolationException("Deneme dersi seçilen sınav türüne ait değil.");
+            }
 
             var topicName = result.TopicName;
 

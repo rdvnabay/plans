@@ -1,3 +1,4 @@
+using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Application.Queries.GetSummary;
 using PersonalHub.Modules.Exams.Contracts;
 
@@ -12,11 +13,14 @@ internal sealed class GetSummaryEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ExamType type,
-        GetExamSummaryQueryHandler handler,
+        IQueryHandler<GetExamSummaryQuery, ExamSummaryResponse> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(new(currentUser.Id, type), cancellationToken);
+        var result = await handler.HandleAsync(
+            new GetExamSummaryQuery(currentUser.Id, type),
+            cancellationToken);
+
         return TypedResults.Ok(new { data = result });
     }
 }

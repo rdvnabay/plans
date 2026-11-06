@@ -1,5 +1,4 @@
 using PersonalHub.Modules.Exams.Application.Commands.AddTopic;
-using PersonalHub.Modules.Exams.Contracts;
 
 namespace PersonalHub.Modules.Exams.Api.Endpoints;
 
@@ -15,17 +14,17 @@ internal sealed class AddTopicEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         string subjectId,
         AddTopicRequest request,
-        AddExamTopicCommandHandler handler,
+        ICommandHandler<AddExamTopicCommand, AddExamTopicResult> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var (type, topic) = await handler.HandleAsync(
-            new(subjectId, currentUser.Id, request.Name, request.Order),
+        var result = await handler.HandleAsync(
+            new AddExamTopicCommand(subjectId, currentUser.Id, request.Name, request.Order),
             cancellationToken);
 
         return TypedResults.CreatedAtRoute(
-            new { data = topic },
+            new { data = result.Topic },
             ExamsEndpoints.CurriculumRoute,
-            new { type });
+            new { type = result.ExamType });
     }
 }

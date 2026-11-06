@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Application.Queries.GetAnalytics;
 using PersonalHub.Modules.Exams.Contracts;
 
@@ -13,12 +14,15 @@ internal sealed class GetAnalyticsEndpoint : IEndpoint
 
     private static async Task<IResult> HandleAsync(
         ExamType type,
-        GetExamAnalyticsQueryHandler handler,
+        IQueryHandler<GetExamAnalyticsQuery, ExamAnalyticsResponse> handler,
         ICurrentUser currentUser,
         [FromQuery] AnalyticsTimeframe timeframe = AnalyticsTimeframe.Daily,
         CancellationToken cancellationToken = default)
     {
-        var result = await handler.HandleAsync(new(currentUser.Id, type, timeframe), cancellationToken);
+        var result = await handler.HandleAsync(
+            new GetExamAnalyticsQuery(currentUser.Id, type, timeframe),
+            cancellationToken);
+
         return TypedResults.Ok(new { data = result });
     }
 }

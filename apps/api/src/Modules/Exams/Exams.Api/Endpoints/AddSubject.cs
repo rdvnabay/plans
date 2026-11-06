@@ -16,10 +16,12 @@ internal sealed class AddSubjectEndpoint : IEndpoint
     private static async Task<IResult> HandleAsync(
         ExamType type,
         AddSubjectRequest request,
-        AddExamSubjectCommandHandler handler,
+        ICommandHandler<AddExamSubjectCommand, ExamSubjectDto> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(new(type, request.Name, request.Icon), cancellationToken);
+        var result = await handler.HandleAsync(
+            new AddExamSubjectCommand(type, request.Name, request.Icon),
+            cancellationToken);
 
         return TypedResults.CreatedAtRoute(
             new { data = result },

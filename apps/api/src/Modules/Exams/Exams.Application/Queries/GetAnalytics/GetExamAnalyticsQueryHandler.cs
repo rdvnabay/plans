@@ -6,17 +6,17 @@ using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Application.Time;
 using PersonalHub.Modules.Exams.Domain;
 
-
-
 namespace PersonalHub.Modules.Exams.Application.Queries.GetAnalytics;
 
-public sealed class GetExamAnalyticsQueryHandler(
+internal sealed class GetExamAnalyticsQueryHandler(
     IExamRepository exams,
     IExamStudySessionReader sessions,
     TimeProvider timeProvider,
-    IExamTimeZoneProvider timeZoneProvider)
+    IExamTimeZoneProvider timeZoneProvider) : IQueryHandler<GetExamAnalyticsQuery, ExamAnalyticsResponse>
 {
-    public async Task<ExamAnalyticsResponse> HandleAsync(GetExamAnalyticsQuery query, CancellationToken cancellationToken = default)
+    public async Task<ExamAnalyticsResponse> HandleAsync(
+        GetExamAnalyticsQuery query,
+        CancellationToken cancellationToken = default)
     {
         var timeframe = query.Timeframe;
         var examType = ExamMappings.ToDomain(query.ExamType);
@@ -34,7 +34,6 @@ public sealed class GetExamAnalyticsQueryHandler(
         var sinceUtc = ExamsTime.LocalStartOfDayUtc(startDate, timeZoneId);
         var selectedSessions = (await sessions.GetExamSessionsSinceAsync(
                 query.UserId,
-
                 sinceUtc,
                 cancellationToken))
             .Where(session => topicIds.Contains(session.SubjectId))
@@ -53,16 +52,41 @@ public sealed class GetExamAnalyticsQueryHandler(
             var incorrect = subjectSessions.Sum(session => session.IncorrectCount ?? 0);
             var questions = subjectSessions.Sum(QuestionCount);
             var subjectAccuracy = questions > 0 ? Math.Round((double)correct / questions * 100, 1) : 0;
-            return new ExamProgressDto(subject.Id, subject.Name, string.Empty, subject.Name,
-                subjectSessions.Sum(session => session.DurationMinutes), subjectSessions.Count, correct, incorrect,
-                questions, ExamNetRule.Calculate(examType, correct, incorrect), subjectAccuracy, 0, null);
+            return new ExamProgressDto(
+                subject.Id,
+                subject.Name,
+                string.Empty,
+                subject.Name,
+                subjectSessions.Sum(session => session.DurationMinutes),
+                subjectSessions.Count,
+                correct,
+                incorrect,
+                questions,
+                ExamNetRule.Calculate(examType, correct, incorrect),
+                subjectAccuracy,
+                0,
+                null);
         }).ToList();
 
-        return new ExamAnalyticsResponse(query.ExamType, timeframe.ToValue(), totalMinutes, totalQuestions, totalCorrect,
-            totalIncorrect, ExamNetRule.Calculate(examType, totalCorrect, totalIncorrect), accuracy, timeline, subjectBreakdown);
+        return new ExamAnalyticsResponse(
+            query.ExamType,
+            timeframe.ToValue(),
+            totalMinutes,
+            totalQuestions,
+            totalCorrect,
+            totalIncorrect,
+            ExamNetRule.Calculate(examType, totalCorrect, totalIncorrect),
+            accuracy,
+            timeline,
+            subjectBreakdown);
     }
 
-    private static List<TimeframeStatDto> BuildTimeline(AnalyticsTimeframe timeframe, DateTime now, IReadOnlyList<ExamStudySession> sessions, string timeZoneId, ExamType examType)
+    private static List<TimeframeStatDto> BuildTimeline(
+        AnalyticsTimeframe timeframe,
+        DateTime now,
+        IReadOnlyList<ExamStudySession> sessions,
+        string timeZoneId,
+        ExamType examType)
     {
         var periods = new List<(string Label, string Key, DateTime Start, DateTime End)>();
         if (timeframe == AnalyticsTimeframe.Daily)
@@ -101,8 +125,14 @@ public sealed class GetExamAnalyticsQueryHandler(
             }).ToList();
             var correct = bucket.Sum(session => session.CorrectCount ?? 0);
             var incorrect = bucket.Sum(session => session.IncorrectCount ?? 0);
-            return new TimeframeStatDto(period.Label, period.Key, bucket.Sum(session => session.DurationMinutes),
-                bucket.Sum(QuestionCount), correct, incorrect, ExamNetRule.Calculate(examType, correct, incorrect));
+            return new TimeframeStatDto(
+                period.Label,
+                period.Key,
+                bucket.Sum(session => session.DurationMinutes),
+                bucket.Sum(QuestionCount),
+                correct,
+                incorrect,
+                ExamNetRule.Calculate(examType, correct, incorrect));
         }).ToList();
     }
 
