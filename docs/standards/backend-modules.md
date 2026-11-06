@@ -67,7 +67,7 @@ Gerçek proje adları `PersonalHub.Api`, `PersonalHub.BuildingBlocks.Domain` ve 
 
 `<Module>.Domain` içinde aggregate, entity, value object, domain service, domain event ve repository portu sahibinin kavramına göre gruplanır. Aggregate root repository arayüzü `Abstractions/` altındadır; port yalnız modülün kendi Infrastructure'ı implemente eder. Uygulama/read portları ihtiyaç halinde Application'dadır.
 
-`BuildingBlocks.Domain` içinde yalnız ADR 0009'daki `Entity<TId>`, `AggregateRoot<TId>`, record `ValueObject` ve `IDomainEvent` gibi gerçek ortak davranış bulunur. `Guid` ve `string` kimlikler desteklenir; audit/sahiplik alanları ortak tabana zorla eklenmez. EF Core, ASP.NET Core, başka modül entity'si ve repository'si Domain'e giremez.
+`BuildingBlocks.Domain` içinde yalnız ADR 0009'daki `Entity<TId>`, `AggregateRoot<TId>`, record `ValueObject`, `IDomainEvent` ve ADR 0015'teki `IdGenerator` gibi gerçek ortak davranış bulunur. Tipli kimlikler (`<Ad>Id`) modülün Domain'inde `internal` tanımlanır, converter'ları modülün `Infrastructure/Persistence` klasöründedir; BuildingBlocks'a veya Contracts'a konmaz. Audit/sahiplik alanları ortak tabana zorla eklenmez. EF Core, ASP.NET Core, başka modül entity'si ve repository'si Domain'e giremez.
 
 ## 4. Application
 
