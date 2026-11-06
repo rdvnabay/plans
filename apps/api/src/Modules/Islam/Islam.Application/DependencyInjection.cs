@@ -20,7 +20,7 @@ namespace PersonalHub.Modules.Islam.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddIslamApplication(this IServiceCollection services)
+    public static IServiceCollection AddIslamModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<AddIslamNoteCommand>, AddIslamNoteCommandValidator>();
         services.AddScoped<IValidator<AddIslamTopicCommand>, AddIslamTopicCommandValidator>();

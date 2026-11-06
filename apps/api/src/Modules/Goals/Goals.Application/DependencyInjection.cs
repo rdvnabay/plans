@@ -16,7 +16,7 @@ namespace PersonalHub.Modules.Goals.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddGoalsApplication(this IServiceCollection services)
+    public static IServiceCollection AddGoalsModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateGoalCommand>, CreateGoalCommandValidator>();
         services.AddScoped<IValidator<UpdateGoalCommand>, UpdateGoalCommandValidator>();

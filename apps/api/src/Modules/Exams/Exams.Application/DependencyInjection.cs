@@ -23,7 +23,7 @@ namespace PersonalHub.Modules.Exams.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddExamsApplication(this IServiceCollection services)
+    public static IServiceCollection AddExamsModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<AddExamSubjectCommand>, AddExamSubjectCommandValidator>();
         services.AddScoped<IValidator<UpdateExamSubjectCommand>, UpdateExamSubjectCommandValidator>();

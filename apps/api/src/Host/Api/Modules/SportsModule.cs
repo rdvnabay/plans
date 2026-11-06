@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Sports.Api;
+using PersonalHub.Modules.Sports.Application;
 using PersonalHub.Modules.Sports.Api.Endpoints;
 using PersonalHub.Modules.Sports.Infrastructure;
 
@@ -13,17 +14,12 @@ internal sealed class SportsModule : IModule
 {
     public string Name => "Sports";
 
-    public void RegisterServices(
-        IServiceCollection services,
-        IConfiguration configuration,
-        IHostEnvironment environment)
+    public void RegisterServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddSportsModuleApi();
+        services.AddSportsModuleApplication();
         services.AddSportsModuleInfrastructure();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints)
-    {
-        endpoints.MapSportsEndpoints();
-    }
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapSportsEndpoints();
 }

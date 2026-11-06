@@ -11,7 +11,7 @@ namespace PersonalHub.Modules.Health.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddHealthApplication(this IServiceCollection services)
+    public static IServiceCollection AddHealthModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<RecordWeightCommand>, RecordWeightCommandValidator>();
         services.AddScoped<IValidator<RecordDailyStepsCommand>, RecordDailyStepsCommandValidator>();

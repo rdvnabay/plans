@@ -10,7 +10,7 @@ namespace PersonalHub.Modules.Users.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddUsersApplication(this IServiceCollection services)
+    public static IServiceCollection AddUsersModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<GetModulePreferencesQueryHandler>();
         services.AddScoped<UpdateModulePreferencesCommandHandler>();

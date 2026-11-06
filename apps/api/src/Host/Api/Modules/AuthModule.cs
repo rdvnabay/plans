@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Modules.Auth.Api;
+using PersonalHub.Modules.Auth.Application;
 using PersonalHub.Modules.Auth.Infrastructure;
 
 namespace PersonalHub.Api.Modules;
@@ -17,7 +18,8 @@ internal sealed class AuthModule : IModule
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        services.AddAuthModule();
+        services.AddAuthModuleApi();
+        services.AddAuthModuleApplication();
         services.AddAuthModuleInfrastructure(configuration, environment);
     }
 

@@ -18,7 +18,7 @@ namespace PersonalHub.Modules.Languages.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddLanguagesApplication(this IServiceCollection services)
+    public static IServiceCollection AddLanguagesModuleApplication(this IServiceCollection services)
     {
         services.AddScoped<IValidator<CreateLanguageProfileCommand>, CreateLanguageProfileCommandValidator>();
         services.AddScoped<IValidator<CreateVocabularyCardCommand>, CreateVocabularyCardCommandValidator>();
