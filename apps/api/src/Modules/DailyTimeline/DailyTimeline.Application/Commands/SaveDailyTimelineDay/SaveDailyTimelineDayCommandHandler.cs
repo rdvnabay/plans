@@ -1,70 +1,55 @@
-using FluentValidation;
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Domain.DailyTimeline;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
-using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.DailyTimeline.Application.Commands.SaveDailyTimelineDay;
 
-public sealed class SaveDailyTimelineDayCommandHandler
+internal sealed class SaveDailyTimelineDayCommandHandler(
+    IDailyTimelineRepository repository,
+    IUnitOfWork unitOfWork,
+    IRecurringPlanSchedule recurringPlans,
+    TimeProvider timeProvider) : ICommandHandler<SaveDailyTimelineDayCommand, DailyTimelineDayDto>
 {
-    private readonly IDailyTimelineRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IRecurringPlanSchedule _recurringPlans;
-    private readonly TimeProvider _timeProvider;
-    private readonly IValidator<SaveDailyTimelineDayRequest> _validator;
-
-    internal SaveDailyTimelineDayCommandHandler(
-        IDailyTimelineRepository repository,
-        IUnitOfWork unitOfWork,
-        IRecurringPlanSchedule recurringPlans,
-        TimeProvider timeProvider,
-        IValidator<SaveDailyTimelineDayRequest> validator)
-    {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-        _recurringPlans = recurringPlans;
-        _timeProvider = timeProvider;
-        _validator = validator;
-    }
-
     public async Task<DailyTimelineDayDto> HandleAsync(
-        string userId,
-        DateOnly date,
-        SaveDailyTimelineDayRequest request,
+        SaveDailyTimelineDayCommand command,
         CancellationToken cancellationToken = default)
     {
-        await _validator.ValidateAndThrowAsync(request, cancellationToken).ConfigureAwait(false);
-
-        var existing = await _repository.GetAsync(userId, date, cancellationToken);
-        if (request.ExpectedVersion is { } expected && (existing?.Version ?? 0) != expected)
+        var existing = await repository.GetAsync(command.UserId, command.Date, cancellationToken);
+        if (command.ExpectedVersion is { } expected && (existing?.Version ?? 0) != expected)
+        {
             throw new ConflictException("Gün başka bir cihazda değişti.");
+        }
 
-        var activities = request.Activities.Select(ToEntity).ToList();
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var wake = PlanContentMapper.ParseTime(request.WakeTime);
-        var sleep = PlanContentMapper.ParseTime(request.SleepTime);
+        var activities = command.Activities.Select(ToEntity).ToList();
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var wake = PlanContentMapper.ParseTime(command.WakeTime);
+        var sleep = PlanContentMapper.ParseTime(command.SleepTime);
         var isNew = existing is null;
 
         var day = existing ?? DailyTimelineDay.Create(
             Guid.CreateVersion7(),
-            userId,
-            date,
+            command.UserId,
+            command.Date,
             wake,
             sleep,
             activities,
             now);
 
         if (existing is not null)
+        {
             day.Replace(wake, sleep, activities, now);
+        }
 
-        if (request.HandledRecurringPlanIds is { Count: > 0 } handled)
+        if (command.HandledRecurringPlanIds is { Count: > 0 } handled)
+        {
             day.MarkRecurringHandled(handled);
+        }
 
-        if (request.Rituals is { } rituals)
+        if (command.Rituals is { } rituals)
         {
             day.SetRituals(
                 AsUtc(rituals.StartedAt),
@@ -77,13 +62,15 @@ public sealed class SaveDailyTimelineDayCommandHandler
         day.IncrementVersion();
 
         if (isNew)
-            _repository.Add(day);
+        {
+            repository.Add(day);
+        }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var occurrences = await _recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        var occurrences = await recurringPlans.ListActiveOnAsync(command.UserId, command.Date, cancellationToken);
 
-        return DailyTimelineDayContractMapper.ToDto(date, day, occurrences)!;
+        return DailyTimelineDayContractMapper.ToDto(command.Date, day, occurrences)!;
     }
 
     private static DateTime? AsUtc(DateTime? value) => value?.Kind switch

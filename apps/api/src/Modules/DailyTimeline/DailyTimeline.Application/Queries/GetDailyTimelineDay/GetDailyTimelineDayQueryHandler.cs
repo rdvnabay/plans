@@ -1,32 +1,22 @@
+using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Application.Contracts;
 using PersonalHub.Modules.DailyTimeline.Contracts;
 using PersonalHub.Modules.RecurringPlans.Contracts;
-using PersonalHub.Domain.Abstractions;
 
 namespace PersonalHub.Modules.DailyTimeline.Application.Queries.GetDailyTimelineDay;
 
-public sealed class GetDailyTimelineDayQueryHandler
+internal sealed class GetDailyTimelineDayQueryHandler(
+    IDailyTimelineRepository repository,
+    IRecurringPlanSchedule recurringPlans) : IQueryHandler<GetDailyTimelineDayQuery, DailyTimelineDayDto?>
 {
-    private readonly IDailyTimelineRepository _repository;
-    private readonly IRecurringPlanSchedule _recurringPlans;
-
-    internal GetDailyTimelineDayQueryHandler(
-        IDailyTimelineRepository repository,
-        IRecurringPlanSchedule recurringPlans)
-    {
-        _repository = repository;
-        _recurringPlans = recurringPlans;
-    }
-
-    /// <summary>Kayıtlı gün + o gün geçerli tekrar örnekleri. İkisi de yoksa null.</summary>
     public async Task<DailyTimelineDayDto?> HandleAsync(
-        string userId,
-        DateOnly date,
+        GetDailyTimelineDayQuery query,
         CancellationToken cancellationToken = default)
     {
-        var day = await _repository.GetAsync(userId, date, cancellationToken);
-        var occurrences = await _recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        var day = await repository.GetAsync(query.UserId, query.Date, cancellationToken);
+        var occurrences = await recurringPlans.ListActiveOnAsync(query.UserId, query.Date, cancellationToken);
 
-        return DailyTimelineDayContractMapper.ToDto(date, day, occurrences);
+        return DailyTimelineDayContractMapper.ToDto(query.Date, day, occurrences);
     }
 }
