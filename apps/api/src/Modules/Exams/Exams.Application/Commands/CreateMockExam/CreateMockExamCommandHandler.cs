@@ -14,13 +14,13 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
 {
     private readonly IExamRepository _queryRepository;
     private readonly IMockExamRepository _writeRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IExamsUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
     public CreateMockExamCommandHandler(
         IExamRepository queryRepository,
         IMockExamRepository writeRepository,
-        IUnitOfWork unitOfWork,
+        IExamsUnitOfWork unitOfWork,
         TimeProvider timeProvider)
     {
         _queryRepository = queryRepository;
@@ -32,7 +32,7 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
     internal CreateMockExamCommandHandler(
         IExamRepository queryRepository,
         IMockExamRepository writeRepository,
-        IUnitOfWork unitOfWork,
+        IExamsUnitOfWork unitOfWork,
         TimeProvider timeProvider,
         IValidator<CreateMockExamInput>? _)
         : this(queryRepository, writeRepository, unitOfWork, timeProvider)

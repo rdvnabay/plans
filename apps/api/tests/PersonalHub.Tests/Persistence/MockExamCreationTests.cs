@@ -1,10 +1,10 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
 using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Application.Validation;
 using PersonalHub.Modules.Exams.Domain;
+using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 using PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
@@ -21,8 +21,8 @@ public sealed class MockExamCreationTests
         await using var database = await SqliteTestDatabase.CreateAsync();
         await SeedSubjectsAsync(database);
 
-        await using var context = database.CreateContext();
-        var handler = new CreateMockExamCommandHandler(new SqlExamRepository(context), new SqlMockExamRepository(context), new DbContextUnitOfWork(context), new FixedTimeProvider(Now), new InlineValidator<CreateMockExamInput>());
+        await using var context = database.CreateExamsContext();
+        var handler = new CreateMockExamCommandHandler(new SqlExamRepository(context), new SqlMockExamRepository(context), new ExamsUnitOfWork(context), new FixedTimeProvider(Now), new InlineValidator<CreateMockExamInput>());
         var exam = await handler.HandleAsync(new CreateMockExamCommand(UserId, CreateMockExamRequest(("tyt_math", "math_numbers"), ("tyt_turkish", null), ("tyt_math", null))));
 
         Assert.Equal(["Matematik", "Türkçe", "Matematik"], exam.Results.Select(result => result.SubjectName));
@@ -43,8 +43,8 @@ public sealed class MockExamCreationTests
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         await SeedSubjectsAsync(database);
-        await using var context = database.CreateContext();
-        var handler = new CreateMockExamCommandHandler(new SqlExamRepository(context), new SqlMockExamRepository(context), new DbContextUnitOfWork(context), new FixedTimeProvider(Now), new InlineValidator<CreateMockExamInput>());
+        await using var context = database.CreateExamsContext();
+        var handler = new CreateMockExamCommandHandler(new SqlExamRepository(context), new SqlMockExamRepository(context), new ExamsUnitOfWork(context), new FixedTimeProvider(Now), new InlineValidator<CreateMockExamInput>());
         database.ResetQueryCount();
         await handler.HandleAsync(new CreateMockExamCommand(UserId, CreateMockExamRequest(results)));
         return database.QueryCount;
@@ -65,10 +65,4 @@ public sealed class MockExamCreationTests
     internal static CreateMockExamInput CreateMockExamRequest(params (string SubjectId, string? TopicId)[] results) =>
         new(PersonalHub.Modules.Exams.Contracts.ExamType.Tyt, PersonalHub.Modules.Exams.Contracts.MockExamScope.Subject, "TYT Deneme 1", Now, 135, null, null, null,
             results.Select(result => new MockExamResultInput(result.SubjectId, result.SubjectId, result.TopicId, null, 20, 5, 5, 40, null)).ToList());
-
-    private sealed class DbContextUnitOfWork(PersonalHubDbContext context) : IUnitOfWork
-    {
-        public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
-            context.SaveChangesAsync(cancellationToken);
-    }
 }

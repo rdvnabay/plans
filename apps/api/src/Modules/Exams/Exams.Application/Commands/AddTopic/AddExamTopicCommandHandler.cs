@@ -1,5 +1,6 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
@@ -8,7 +9,7 @@ namespace PersonalHub.Modules.Exams.Application.Commands.AddTopic;
 
 internal sealed class AddExamTopicCommandHandler(
     IExamCurriculumRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<AddExamTopicCommand, AddExamTopicResult>
+    IExamsUnitOfWork unitOfWork) : ICommandHandler<AddExamTopicCommand, AddExamTopicResult>
 {
     public async Task<AddExamTopicResult> HandleAsync(
         AddExamTopicCommand command,

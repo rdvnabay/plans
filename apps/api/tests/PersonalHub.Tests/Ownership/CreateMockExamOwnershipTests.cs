@@ -11,7 +11,7 @@ namespace PersonalHub.Tests.Ownership;
 public sealed class CreateMockExamOwnershipTests
 {
     private static readonly DateTime TakenAt = new(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc);
-    private static readonly IUnitOfWork UnitOfWork = new NoOpUnitOfWork();
+    private static readonly IExamsUnitOfWork UnitOfWork = new NoOpUnitOfWork();
 
     [Fact]
     public async Task HandleAsyncRejectsAnotherUsersPersonalTopic()
@@ -69,7 +69,7 @@ public sealed class CreateMockExamOwnershipTests
         public Task<MockExam?> GetMockExamAsync(string userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
-    private sealed class NoOpUnitOfWork : IUnitOfWork
+    private sealed class NoOpUnitOfWork : IExamsUnitOfWork
     {
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }

@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.Exams.Domain;
@@ -8,7 +9,7 @@ namespace PersonalHub.Modules.Exams.Application.Commands.AddSubject;
 
 internal sealed class AddExamSubjectCommandHandler(
     IExamCurriculumRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<AddExamSubjectCommand, ExamSubjectDto>
+    IExamsUnitOfWork unitOfWork) : ICommandHandler<AddExamSubjectCommand, ExamSubjectDto>
 {
     public async Task<ExamSubjectDto> HandleAsync(
         AddExamSubjectCommand command,

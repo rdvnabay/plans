@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Domain;
+using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
-public sealed class SqlExamRepository(PersonalHubDbContext context) : IExamRepository
+internal sealed class SqlExamRepository(ExamsDbContext context) : IExamRepository
 {
     public async Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(
         ExamType examType,

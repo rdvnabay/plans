@@ -12,6 +12,7 @@ using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
 using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
+using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Tests.Auth;
 
@@ -51,6 +52,9 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<DailyTimelineDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<DailyTimelineDbContext>>();
             services.AddDbContext<DailyTimelineDbContext>(options => options.UseSqlite(connection));
+            services.RemoveAll<DbContextOptions<ExamsDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<ExamsDbContext>>();
+            services.AddDbContext<ExamsDbContext>(options => options.UseSqlite(connection));
             services.RemoveAll<IGoogleIdTokenValidator>();
             services.AddSingleton<IGoogleIdTokenValidator, FakeGoogleIdTokenValidator>();
             services.RemoveAll<IEmailTransport>();
@@ -65,6 +69,7 @@ public sealed class AuthApiFactory : WebApplicationFactory<Program>
         scope.ServiceProvider.GetRequiredService<PersonalHubDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<BooksDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<DailyTimelineDbContext>().Database.EnsureCreated();
+        scope.ServiceProvider.GetRequiredService<ExamsDbContext>().Database.EnsureCreated();
         return host;
     }
 
