@@ -20,6 +20,8 @@ internal sealed partial class BudgetDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+        modelBuilder.HasDefaultSchema("budget");
+
         modelBuilder.Entity("PersonalHub.Modules.Budget.Domain.Budget.BudgetEntry", entity =>
         {
             entity.Property<Guid>("Id")
@@ -49,7 +51,7 @@ internal sealed partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("nvarchar(100)");
             entity.HasKey("Id");
             entity.HasIndex("UserId", "Scope", "EntryDate");
-            entity.ToTable("BudgetEntries");
+            entity.ToTable("BudgetEntries", "budget");
         });
 #pragma warning restore 612, 618
     }

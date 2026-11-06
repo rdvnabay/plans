@@ -8,7 +8,7 @@ internal sealed class BudgetEntryConfiguration : IEntityTypeConfiguration<Budget
 {
     public void Configure(EntityTypeBuilder<BudgetEntry> builder)
     {
-        builder.ToTable("BudgetEntries");
+        builder.ToTable("BudgetEntries", "budget");
         builder.HasKey(entry => entry.Id);
         builder.Property(entry => entry.UserId).HasMaxLength(100).IsRequired();
         builder.Property(entry => entry.Amount).HasPrecision(12, 2);

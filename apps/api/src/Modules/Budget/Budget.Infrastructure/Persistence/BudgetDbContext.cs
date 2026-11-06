@@ -10,6 +10,8 @@ internal sealed class BudgetDbContext(DbContextOptions<BudgetDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("budget");
         modelBuilder.ApplyConfiguration(new BudgetEntryConfiguration());
     }
 }
