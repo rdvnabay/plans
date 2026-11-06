@@ -8,6 +8,7 @@ internal sealed class PersonalRecordConfiguration : IEntityTypeConfiguration<Per
 {
     public void Configure(EntityTypeBuilder<PersonalRecord> builder)
     {
+        builder.ToTable("PersonalRecords", "sports");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.Branch).HasMaxLength(100);

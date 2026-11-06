@@ -11,13 +11,13 @@ public sealed class PatchSportSessionCommandHandler : ICommandHandler<PatchSport
 {
     private readonly ISportRepository _sportRepository;
     private readonly ISportsActivityApi _activityApi;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ISportsUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
     internal PatchSportSessionCommandHandler(
         ISportRepository sportRepository,
         ISportsActivityApi activityApi,
-        IUnitOfWork unitOfWork,
+        ISportsUnitOfWork unitOfWork,
         TimeProvider timeProvider)
     {
         _sportRepository = sportRepository;

@@ -7,11 +7,11 @@ namespace PersonalHub.Modules.Sports.Application.Commands.UpdateSportsPreference
 public sealed class UpdateSportsPreferencesCommandHandler : ICommandHandler<UpdateSportsPreferencesCommand, SportsPreferencesResponse?>
 {
     private readonly ISportsPreferencesRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ISportsUnitOfWork _unitOfWork;
 
     internal UpdateSportsPreferencesCommandHandler(
         ISportsPreferencesRepository repository,
-        IUnitOfWork unitOfWork)
+        ISportsUnitOfWork unitOfWork)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;

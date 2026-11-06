@@ -1094,7 +1094,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PersonalRecords");
+                    b.ToTable("PersonalRecords", "sports");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.Sports.SportSession", b =>
@@ -1136,7 +1136,7 @@ namespace PersonalHub.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SportSessions");
+                    b.ToTable("SportSessions", "sports");
                 });
 
             modelBuilder.Entity("PersonalHub.Domain.StudySessions.StudySession", b =>
