@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
+using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 using PersonalHub.Tests.Auth;
 
 namespace PersonalHub.Tests.Persistence;
@@ -30,6 +31,8 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         await context.Database.EnsureCreatedAsync();
         await using var booksContext = database.CreateBooksContext();
         await booksContext.Database.EnsureCreatedAsync();
+        await using var examsContext = database.CreateExamsContext();
+        await examsContext.Database.EnsureCreatedAsync();
         return database;
     }
 
@@ -40,6 +43,11 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         .Options);
 
     internal BooksDbContext CreateBooksContext() => new(new DbContextOptionsBuilder<BooksDbContext>()
+        .UseSqlite(connection)
+        .AddInterceptors(counter)
+        .Options);
+
+    internal ExamsDbContext CreateExamsContext() => new(new DbContextOptionsBuilder<ExamsDbContext>()
         .UseSqlite(connection)
         .AddInterceptors(counter)
         .Options);

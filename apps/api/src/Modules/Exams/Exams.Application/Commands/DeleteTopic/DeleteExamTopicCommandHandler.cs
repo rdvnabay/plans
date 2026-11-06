@@ -1,12 +1,13 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
+using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.DeleteTopic;
 
 internal sealed class DeleteExamTopicCommandHandler(
     IExamCurriculumRepository repository,
-    IUnitOfWork unitOfWork) : ICommandHandler<DeleteExamTopicCommand>
+    IExamsUnitOfWork unitOfWork) : ICommandHandler<DeleteExamTopicCommand>
 {
     public async Task HandleAsync(
         DeleteExamTopicCommand command,

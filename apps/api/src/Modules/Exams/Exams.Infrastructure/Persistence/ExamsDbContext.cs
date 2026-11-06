@@ -1,0 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using PersonalHub.Modules.Exams.Domain;
+
+namespace PersonalHub.Modules.Exams.Infrastructure.Persistence;
+
+internal sealed class ExamsDbContext(DbContextOptions<ExamsDbContext> options) : DbContext(options)
+{
+    internal DbSet<ExamSubject> ExamSubjects => Set<ExamSubject>();
+    internal DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
+    internal DbSet<MockExam> MockExams => Set<MockExam>();
+    internal DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ExamsDbContext).Assembly);
+    }
+}

@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
+using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
-internal sealed class SqlExamCurriculumRepository(PersonalHubDbContext context) : IExamCurriculumRepository
+internal sealed class SqlExamCurriculumRepository(ExamsDbContext context) : IExamCurriculumRepository
 {
     public Task<ExamSubject?> GetTrackedAsync(
         string subjectId,
