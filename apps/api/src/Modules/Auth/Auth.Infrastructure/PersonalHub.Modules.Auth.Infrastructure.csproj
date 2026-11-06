@@ -9,12 +9,13 @@
     <!-- MimeKit pulls System.Security.Cryptography.Pkcs 10.0.0 (known CVEs); pin the patched version. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Infrastructure/PersonalHub.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="../Auth.Application/PersonalHub.Modules.Auth.Application.csproj" />
-    <!-- Transitional: identity persistence (PersonalHubUser, RefreshToken, PersonalHubDbContext) is still
-         owned by the shared infrastructure until Identity is modularized (#341, ADR 0010). -->
     <ProjectReference Include="../../../../src/Host/Infrastructure/PersonalHub.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

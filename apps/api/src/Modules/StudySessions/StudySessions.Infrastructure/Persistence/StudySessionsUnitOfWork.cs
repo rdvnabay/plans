@@ -1,22 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 
 namespace PersonalHub.Modules.StudySessions.Infrastructure.Persistence;
 
-internal sealed class StudySessionsUnitOfWork(
-    StudySessionsDbContext dbContext,
-    PersonalHubDbContext? hostContext = null) : IStudySessionsUnitOfWork
+internal sealed class StudySessionsUnitOfWork(StudySessionsDbContext dbContext) : IStudySessionsUnitOfWork
 {
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var written = await SaveAsync(dbContext, cancellationToken);
-        if (hostContext is not null && hostContext.ChangeTracker.HasChanges())
-        {
-            written += await SaveAsync(hostContext, cancellationToken);
-        }
-        return written;
+        return await SaveAsync(dbContext, cancellationToken);
     }
 
     private static async Task<int> SaveAsync(DbContext context, CancellationToken cancellationToken)

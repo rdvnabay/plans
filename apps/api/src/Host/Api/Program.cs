@@ -98,7 +98,7 @@ builder.Services
 builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddPersonalHubReverseProxy(builder.Configuration);
 builder.Services.AddPersonalHubApplication();
-builder.Services.AddPersonalHubInfrastructure(builder.Configuration);
+builder.Services.AddPersonalHubInfrastructure();
 
 var app = builder.Build();
 

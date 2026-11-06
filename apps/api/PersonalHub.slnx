@@ -99,6 +99,7 @@
     <Project Path="src/Modules/Users/Users.Application/PersonalHub.Modules.Users.Application.csproj" />
     <Project Path="src/Modules/Users/Users.Api/PersonalHub.Modules.Users.Api.csproj" />
     <Project Path="src/Modules/Users/Users.Contracts/PersonalHub.Modules.Users.Contracts.csproj" />
+    <Project Path="src/Modules/Users/Users.Infrastructure/PersonalHub.Modules.Users.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/StudySessions/">
     <Project Path="src/Modules/StudySessions/StudySessions.Domain/PersonalHub.Modules.StudySessions.Domain.csproj" />

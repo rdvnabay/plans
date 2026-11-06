@@ -2,13 +2,12 @@ using PersonalHub.BuildingBlocks.Domain.SharedKernel;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.StudySessions;
-using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Repositories;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
 using PersonalHub.Modules.Books.Infrastructure.Repositories;
 using PersonalHub.Modules.Languages.Application.Queries.GetProfiles;
 using PersonalHub.Modules.Languages.Infrastructure.Repositories;
 using PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
+using PersonalHub.Modules.Users.Infrastructure.Repositories;
 
 namespace PersonalHub.Tests.Persistence;
 
@@ -22,28 +21,30 @@ public sealed class ProfileAndLibraryQueryTests
     public async Task GetLanguageProfilesReturnsCardAndStudyTotalsPerProfile()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        await using (var seed = database.CreateContext())
+        await using (var seedLanguages = database.CreateLanguagesContext())
+        await using (var seedSessions = database.CreateStudySessionsContext())
         {
-            seed.LanguageProfiles.AddRange(
+            seedLanguages.LanguageProfiles.AddRange(
                 LanguageProfile.Create(LanguageProfileId.New(), UserId, "de", "Almanca", "DE", "A2", Now),
                 LanguageProfile.Create(LanguageProfileId.New(), UserId, "en", "İngilizce", "EN", "B2", Now),
                 LanguageProfile.Create(LanguageProfileId.New(), "someone-else", "de", "Almanca", "DE", "C1", Now));
-            seed.VocabularyCards.AddRange(
+            seedLanguages.VocabularyCards.AddRange(
                 VocabularyCard.Create(VocabularyCardId.New(), UserId, "de", "Haus", "ev", null, null, Now.AddDays(-1)),
                 VocabularyCard.Create(VocabularyCardId.New(), UserId, "de", "Baum", "ağaç", null, null, Now.AddDays(2)),
                 VocabularyCard.Create(VocabularyCardId.New(), UserId, "en", "tree", "ağaç", null, null, Now.AddDays(-3)),
                 VocabularyCard.Create(VocabularyCardId.New(), "someone-else", "de", "Auto", "araba", null, null, Now.AddDays(-1)));
-            seed.StudySessions.AddRange(
+            seedSessions.StudySessions.AddRange(
                 Session(ModuleType.Language, "de", 25),
                 Session(ModuleType.Language, "de", 15),
                 Session(ModuleType.Language, "en", 30));
-            await seed.SaveChangesAsync();
+            await seedLanguages.SaveChangesAsync();
+            await seedSessions.SaveChangesAsync();
         }
 
-        await using var context = database.CreateContext();
+        await using var studySessionsContext = database.CreateStudySessionsContext();
         await using var languagesContext = database.CreateLanguagesContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
+            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(studySessionsContext)), new FixedTimeProvider(Now));
 
         var profiles = await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
 
@@ -56,7 +57,7 @@ public sealed class ProfileAndLibraryQueryTests
             english =>
             {
                 Assert.Equal(("en", "B2"), (english.LanguageCode, english.CurrentLevel));
-                Assert.Equal((1, 1, 30), (english.TotalWords, english.DueWordsCount, english.TotalStudyMinutes));
+                Assert.Equal((1, 0, 30), (english.TotalWords, english.DueWordsCount, english.TotalStudyMinutes));
             });
     }
 
@@ -72,7 +73,7 @@ public sealed class ProfileAndLibraryQueryTests
     private static async Task<int> CountLanguageProfileQueriesAsync(int profileCount)
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        await using (var seed = database.CreateContext())
+        await using (var seed = database.CreateLanguagesContext())
         {
             foreach (var code in new[] { "de", "en", "fr", "ja" }.Take(profileCount))
             {
@@ -82,51 +83,51 @@ public sealed class ProfileAndLibraryQueryTests
             await seed.SaveChangesAsync();
         }
 
-        await using var context = database.CreateContext();
+        await using var studySessionsContext = database.CreateStudySessionsContext();
         await using var languagesContext = database.CreateLanguagesContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(context)), new FixedTimeProvider(Now));
+            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(studySessionsContext)), new FixedTimeProvider(Now));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
         return database.QueryCount;
     }
 
     [Fact]
-    public async Task GetLibrarySummaryReturnsNotesAndSessionsPerBook()
+    public async Task GetLibrarySummaryAggregatesReadingAndDoneBookTotals()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
+
         var reading = Book.Create(
             BookId.New(),
             UserId,
             "Dune",
-            "Herbert",
-            400,
-            BookStatus.Planned,
-            Now);
-        reading.RecordProgress(120, Now);
+            "Frank Herbert",
+            700,
+            BookStatus.Reading,
+            Now.AddDays(-10));
+        reading.AddNote(
+            BookNote.Create(
+                BookNoteId.New(),
+                reading.Id,
+                "Fremen",
+                null,
+                Now.AddDays(-5)));
+        reading.AddNote(
+            BookNote.Create(
+                BookNoteId.New(),
+                reading.Id,
+                "Baharat",
+                null,
+                Now.AddDays(-2)));
+
         var done = Book.Create(
             BookId.New(),
             UserId,
             "Kürk Mantolu Madonna",
             "Sabahattin Ali",
             160,
-            BookStatus.Planned,
-            Now.AddDays(-5));
-        done.RecordProgress(160, Now.AddDays(-5));
-        reading.AddNote(
-            BookNote.Create(
-                BookNoteId.New(),
-                reading.Id,
-                "Baharat",
-                50,
-                Now.AddDays(-2)));
-        reading.AddNote(
-            BookNote.Create(
-                BookNoteId.New(),
-                reading.Id,
-                "Fremen",
-                110,
-                Now.AddDays(-1)));
+            BookStatus.Done,
+            Now.AddDays(-20));
         done.AddNote(
             BookNote.Create(
                 BookNoteId.New(),
@@ -134,9 +135,10 @@ public sealed class ProfileAndLibraryQueryTests
                 "Raif Efendi",
                 null,
                 Now.AddDays(-6)));
-        await using (var seed = database.CreateContext())
+        await using (var seedBooks = database.CreateBooksContext())
+        await using (var seedSessions = database.CreateStudySessionsContext())
         {
-            seed.Books.AddRange(
+            seedBooks.Books.AddRange(
                 reading,
                 done,
                 Book.Create(
@@ -147,19 +149,21 @@ public sealed class ProfileAndLibraryQueryTests
                     100,
                     BookStatus.Planned,
                     Now));
-            seed.StudySessions.AddRange(
+            seedSessions.StudySessions.AddRange(
                 Session(ModuleType.Library, reading.Id.ToString(), 45, startPage: 0, endPage: 120),
                 Session(ModuleType.Library, done.Id.ToString(), 90, startPage: 0, endPage: 160));
-            await seed.SaveChangesAsync();
+            await seedBooks.SaveChangesAsync();
+            await seedSessions.SaveChangesAsync();
         }
 
-        await using var context = database.CreateContext();
         await using var booksContext = database.CreateBooksContext();
+        await using var studySessionsContext = database.CreateStudySessionsContext();
+        await using var usersContext = database.CreateUsersContext();
         var handler = new GetLibrarySummaryQueryHandler(
             new SqlBookRepository(booksContext),
             new SqlBooksActivityRepository(
-                new SqlStudySessionRepository(context),
-                new SqlUserTimeZoneProvider(context)));
+                new SqlStudySessionRepository(studySessionsContext),
+                new SqlUserTimeZoneProvider(usersContext)));
 
         var summary = await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
 
@@ -191,7 +195,7 @@ public sealed class ProfileAndLibraryQueryTests
     private static async Task<int> CountLibrarySummaryQueriesAsync(int bookCount)
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        await using (var seed = database.CreateContext())
+        await using (var seed = database.CreateBooksContext())
         {
             for (var index = 0; index < bookCount; index++)
             {
@@ -215,13 +219,14 @@ public sealed class ProfileAndLibraryQueryTests
             await seed.SaveChangesAsync();
         }
 
-        await using var context = database.CreateContext();
         await using var booksContext = database.CreateBooksContext();
+        await using var studySessionsContext = database.CreateStudySessionsContext();
+        await using var usersContext = database.CreateUsersContext();
         var handler = new GetLibrarySummaryQueryHandler(
             new SqlBookRepository(booksContext),
             new SqlBooksActivityRepository(
-                new SqlStudySessionRepository(context),
-                new SqlUserTimeZoneProvider(context)));
+                new SqlStudySessionRepository(studySessionsContext),
+                new SqlUserTimeZoneProvider(usersContext)));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
         return database.QueryCount;

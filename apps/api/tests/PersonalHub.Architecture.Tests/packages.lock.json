@@ -552,6 +552,7 @@
           "PersonalHub.Modules.Tech.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Users.Api": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Infrastructure": "[1.0.0, )",
           "Scalar.AspNetCore": "[2.18.7, )"
         }
       },
@@ -587,23 +588,9 @@
       "personalhub.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
-          "PersonalHub.Modules.Books.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.DailyTimeline.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.Exams.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Goals.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Health.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Islam.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Languages.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Sports.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.StudySessions.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Tech.Domain": "[1.0.0, )",
-          "PersonalHub.Modules.Users.Application": "[1.0.0, )",
           "PersonalHub.Modules.Users.Contracts": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
@@ -626,7 +613,10 @@
         "dependencies": {
           "MailKit": "[4.18.1, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.13, )",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.13, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Auth.Application": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
@@ -931,6 +921,7 @@
       "personalhub.modules.languages.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Languages.Application": "[1.0.0, )",
@@ -971,6 +962,7 @@
       "personalhub.modules.recurringplans.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Application": "[1.0.0, )",
@@ -1007,6 +999,7 @@
       "personalhub.modules.sports.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Sports.Application": "[1.0.0, )",
@@ -1045,6 +1038,7 @@
       "personalhub.modules.studysessions.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
@@ -1081,6 +1075,7 @@
       "personalhub.modules.tech.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.StudySessions.Application": "[1.0.0, )",
@@ -1093,7 +1088,6 @@
       "personalhub.modules.users.api": {
         "type": "Project",
         "dependencies": {
-          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
           "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
           "PersonalHub.Modules.Exams.Contracts": "[1.0.0, )",
@@ -1110,6 +1104,16 @@
       },
       "personalhub.modules.users.contracts": {
         "type": "Project"
+      },
+      "personalhub.modules.users.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
+        }
       },
       "FluentValidation": {
         "type": "CentralTransitive",

@@ -3,15 +3,16 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Data.Identity;
+using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Options;
+using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
 
@@ -44,6 +45,14 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenStore, RefreshTokenService>();
         services.AddScoped<IAuthTokens, TokenFactory>();
 
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+        services.AddDbContext<AuthDbContext>(options => options
+            .UseSqlServer(
+                connectionString,
+                sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "auth"))
+            .AddInterceptors(new UniqueConstraintViolationInterceptor()));
+
         services
             .AddIdentityCore<PersonalHubUser>(identity =>
             {
@@ -62,7 +71,7 @@ public static class DependencyInjection
                 identity.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
             })
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<PersonalHubDbContext>()
+            .AddEntityFrameworkStores<AuthDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders()
             .AddErrorDescriber<TurkishIdentityErrorDescriber>();
@@ -107,5 +116,12 @@ public static class DependencyInjection
         });
 
         return services;
+    }
+
+    public static async Task MigrateAuthDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+        await context.Database.MigrateAsync();
     }
 }

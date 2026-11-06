@@ -1,22 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 
 namespace PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
 
-internal sealed class RecurringPlansUnitOfWork(
-    RecurringPlansDbContext dbContext,
-    PersonalHubDbContext? hostContext = null) : IRecurringPlansUnitOfWork
+internal sealed class RecurringPlansUnitOfWork(RecurringPlansDbContext dbContext) : IRecurringPlansUnitOfWork
 {
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var written = await SaveAsync(dbContext, cancellationToken);
-        if (hostContext is not null && hostContext.ChangeTracker.HasChanges())
-        {
-            written += await SaveAsync(hostContext, cancellationToken);
-        }
-        return written;
+        return await SaveAsync(dbContext, cancellationToken);
     }
 
     private static async Task<int> SaveAsync(DbContext context, CancellationToken cancellationToken)

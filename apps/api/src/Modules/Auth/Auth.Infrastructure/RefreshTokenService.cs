@@ -4,12 +4,10 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Infrastructure.Data;
-using PersonalHub.Infrastructure.Data.Identity;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 using PersonalHub.Modules.Auth.Application.Options;
+using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
 
@@ -18,8 +16,7 @@ namespace PersonalHub.Modules.Auth.Infrastructure;
 /// values returned to the client once; the database stores only their SHA-256 hash.
 /// </summary>
 public sealed class RefreshTokenService(
-    PersonalHubDbContext db,
-    ITransactionRunner transactionRunner,
+    AuthDbContext db,
     IOptions<AuthOptions> options,
     TimeProvider timeProvider) : IRefreshTokenStore
 {
@@ -28,11 +25,6 @@ public sealed class RefreshTokenService(
     public async Task<IssuedRefreshToken> IssueAsync(Guid userId, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        // Opportunistic cleanup keeps the table bounded without a background job.
-        await db.RefreshTokens
-            .Where(token => token.UserId == userId && token.FamilyExpiresAt < now)
-            .ExecuteDeleteAsync(cancellationToken);
-
         return await AddAsync(userId, Guid.NewGuid(), now.AddDays(_lifetimes.AbsoluteDays), now, cancellationToken);
     }
 
@@ -56,14 +48,23 @@ public sealed class RefreshTokenService(
         // Claim and successor commit together: if the insert fails the token stays unconsumed, so the client's
         // retry is not mistaken for reuse and the family is not revoked.
         IssuedRefreshToken? next = null;
-        await transactionRunner.ExecuteAsync(async cancellation =>
+        if (db.Database.CurrentTransaction is not null)
         {
-            // Atomic claim: two concurrent requests with the same token cannot both rotate it.
             var claimed = await db.RefreshTokens
                 .Where(token => token.Id == current.Id && token.ConsumedAt == null && token.RevokedAt == null)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.ConsumedAt, now), cancellation);
-            if (claimed > 0) next = await AddAsync(current.UserId, current.FamilyId, current.FamilyExpiresAt, now, cancellation);
-        }, cancellationToken);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.ConsumedAt, now), cancellationToken);
+            if (claimed > 0) next = await AddAsync(current.UserId, current.FamilyId, current.FamilyExpiresAt, now, cancellationToken);
+        }
+        else
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            var claimed = await db.RefreshTokens
+                .Where(token => token.Id == current.Id && token.ConsumedAt == null && token.RevokedAt == null)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.ConsumedAt, now), cancellationToken);
+            if (claimed > 0) next = await AddAsync(current.UserId, current.FamilyId, current.FamilyExpiresAt, now, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         if (next is null)
         {
             await RevokeFamilyAsync(current.FamilyId, "reuse-detected", cancellationToken);

@@ -1,24 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
-using PersonalHub.Infrastructure.Data;
 using PersonalHub.Modules.Tech.Application.Abstractions;
 
 namespace PersonalHub.Modules.Tech.Infrastructure.Persistence;
 
-internal sealed class TechUnitOfWork(
-    TechDbContext dbContext,
-    PersonalHubDbContext? hostContext = null) : ITechUnitOfWork
+internal sealed class TechUnitOfWork(TechDbContext dbContext) : ITechUnitOfWork
 {
-    // Books ile aynı geçiş deseni: önce modül context'i, sonra host context'te bekleyen değişiklikler
-    // (örn. StudySession kaydı) kaydedilir. İki SaveChanges ayrı transaction'dır; modül kaydı başarılı
-    // olup host kaydı başarısız olursa modül değişikliği geri alınmaz.
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         await SaveAsync(dbContext, cancellationToken);
-        if (hostContext is not null && hostContext.ChangeTracker.HasChanges())
-        {
-            await SaveAsync(hostContext, cancellationToken);
-        }
     }
 
     private static async Task SaveAsync(DbContext context, CancellationToken cancellationToken)

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Infrastructure.Data.Identity;
 using PersonalHub.Modules.Auth.Application.Abstractions;
 using PersonalHub.Modules.Auth.Application.Contracts;
 using PersonalHub.Modules.Auth.Application.Options;
+using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Auth.Infrastructure;
 
