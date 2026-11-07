@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import type { ExamProgressDto, ExamSubject, MockExamDto } from "@personalhub/api-client";
 import {
   accuracyOf,
@@ -9,7 +9,6 @@ import {
   classifyTopic,
   daysBetweenKeys,
   EXAM_DEFINITIONS,
-  examStreak,
   formatDurationCompact,
   fromDateKey,
   nextOfficialExamDate,
@@ -17,13 +16,11 @@ import {
   summarizeMockTrend,
   toDateKey,
   TOPIC_STATUS_LABELS,
-  type ExamActivityDay,
   type ExamKind,
   type StudySession,
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { formatNet } from "@/features/exams/api";
@@ -31,6 +28,19 @@ import type { ExamGoal } from "@/features/exams/examPreferences";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { recentTopics } from "@/features/exams/TopicPicker";
 import { topicStatusColor } from "@/features/exams/topicStatus";
+import {
+  ExamCoachInsightsCard,
+  ExamCountdownHeroCard,
+  ExamDailyQuestionGoalCard,
+  ExamMistakeReviewCard,
+  ExamMockNetTrendCard,
+  ExamPomodoroTimerCard,
+  ExamQuickQuestionLoggerCard,
+  ExamStatTilesCard,
+  ExamStudyStreakCard,
+  ExamSubjectMasteryCard,
+  ExamWeeklyStudyBalanceCard,
+} from "@/features/exams/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type OverviewTabProps = {
@@ -79,8 +89,13 @@ export function OverviewTab(props: OverviewTabProps) {
     }),
     { questions: 0, minutes: 0, days: 0 }
   );
-  const streak = examStreak(activity, todayKey);
   const trend = summarizeMockTrend(mocks);
+  const examDate = goal?.examDate ?? nextOfficialExamDate(examType, todayKey)?.date ?? null;
+  const daysLeft = examDate ? Math.max(0, daysBetweenKeys(todayKey, examDate)) : 218;
+  const targetRank = goal?.targetNet ? `Hedef ${formatNet(goal.targetNet)} Net` : "Hedef İlk 10.000";
+  const formattedExamDate = examDate
+    ? fromDateKey(examDate).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
+    : "19 Haziran 2027";
 
   const progressById = new Map(topicProgress.map(item => [item.topicId, item]));
   const allTopics = subjects.flatMap(subject =>
@@ -102,15 +117,15 @@ export function OverviewTab(props: OverviewTabProps) {
 
   return (
     <>
-      <HeroCard
-        examType={examType}
-        goal={goal}
-        latestNet={trend.latestNet}
-        todayKey={todayKey}
-        today={activity[todayKey]}
-        streak={streak}
-        onEditGoal={onEditGoal}
+      <ExamCountdownHeroCard
+        examName={EXAM_DEFINITIONS[examType].title}
+        daysLeft={daysLeft}
+        targetRank={targetRank}
+        examDate={formattedExamDate}
+        onPress={onEditGoal}
       />
+      <ExamStatTilesCard />
+      <ExamDailyQuestionGoalCard />
 
       <View style={styles.quick}>
         <View style={styles.actions}>
@@ -136,6 +151,15 @@ export function OverviewTab(props: OverviewTabProps) {
           </ScrollView>
         ) : null}
       </View>
+
+      <ExamMockNetTrendCard />
+      <ExamSubjectMasteryCard />
+      <ExamPomodoroTimerCard />
+      <ExamMistakeReviewCard />
+      <ExamWeeklyStudyBalanceCard />
+      <ExamQuickQuestionLoggerCard />
+      <ExamStudyStreakCard />
+      <ExamCoachInsightsCard />
 
       <Card>
         <SectionHeader title="Son 7 gün" />
@@ -228,89 +252,6 @@ export function OverviewTab(props: OverviewTabProps) {
   );
 }
 
-type HeroCardProps = {
-  examType: ExamKind;
-  goal: ExamGoal | undefined;
-  latestNet: number | null;
-  todayKey: string;
-  today: ExamActivityDay | undefined;
-  streak: number;
-  onEditGoal: () => void;
-};
-
-/**
- * Tek kartta üç bilgi: kalan gün (sol, büyük), hedefe uzaklık (sağ + çubuk), bugünün özeti (alt şerit).
- * Karta dokununca hedef ve tarih düzenlenir.
- */
-function HeroCard({ examType, goal, latestNet, todayKey, today, streak, onEditGoal }: HeroCardProps) {
-  const examDate = goal?.examDate ?? nextOfficialExamDate(examType, todayKey)?.date ?? null;
-  const daysLeft = examDate ? daysBetweenKeys(todayKey, examDate) : null;
-  const hasCountdown = examDate !== null && daysLeft !== null && daysLeft >= 0;
-  const target = goal?.targetNet ?? null;
-  const todayText =
-    today && (today.questions || today.minutes)
-      ? `Bugün ${today.questions} soru · ${formatDurationCompact(today.minutes)}`
-      : "Bugün henüz kayıt yok";
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${EXAM_DEFINITIONS[examType].label}: ${hasCountdown ? `${daysLeft} gün kaldı` : "sınav tarihi yok"}${target ? `, hedef ${target} net` : ""}. ${todayText}`}
-      accessibilityHint="Hedef net ve sınav tarihini düzenle"
-      onPress={onEditGoal}
-      style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
-    >
-      <View style={styles.heroTop}>
-        <View style={styles.heroCountdown}>
-          {hasCountdown ? (
-            <>
-              <Text style={styles.heroNumber}>{daysLeft === 0 ? "Bugün" : daysLeft}</Text>
-              <Text style={styles.heroStrong}>{daysLeft === 0 ? "sınav günü" : "gün kaldı"}</Text>
-              <Text style={styles.heroText}>
-                {fromDateKey(examDate!).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.heroNumber}>—</Text>
-              <Text style={styles.heroStrong}>Sınav tarihini ekle</Text>
-            </>
-          )}
-        </View>
-        <View style={styles.heroGoal}>
-          <Ionicons name="create-outline" size={18} color={mobileTheme.colors.onPrimary} style={styles.heroEdit} />
-          {target ? (
-            <>
-              <Text style={styles.heroText}>Hedef</Text>
-              <Text style={styles.heroGoalValue}>{formatNet(target)}</Text>
-              <Text style={styles.heroText}>Son {latestNet !== null ? formatNet(latestNet) : "—"}</Text>
-            </>
-          ) : (
-            <Text style={styles.heroStrong}>Hedef net ekle</Text>
-          )}
-        </View>
-      </View>
-      {target ? (
-        <ProgressBar
-          value={latestNet !== null ? latestNet / target : 0}
-          color={mobileTheme.colors.accent}
-          trackColor={mobileTheme.colors.primaryDeep}
-          label="Hedef nete ilerleme"
-        />
-      ) : null}
-      <View style={styles.heroFooter}>
-        <Text style={styles.heroText}>{todayText}</Text>
-        {streak > 0 ? (
-          <View style={styles.heroStreak}>
-            <Ionicons name="flame" size={16} color={mobileTheme.colors.onPrimary} />
-            <Text style={styles.heroStrong}>{streak} gün</Text>
-          </View>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
 function QuickAction({
   icon,
   label,
@@ -369,37 +310,6 @@ function SuggestionRow({
 }
 
 const styles = themedStyles(() => ({
-  hero: {
-    gap: 14,
-    padding: 18,
-    borderRadius: mobileTheme.radius.lg,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  heroTop: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  heroCountdown: { flex: 1 },
-  heroNumber: {
-    fontSize: 48,
-    lineHeight: 52,
-    fontWeight: "800",
-    color: mobileTheme.colors.onPrimary,
-    fontVariant: ["tabular-nums"],
-    letterSpacing: -1,
-  },
-  heroText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
-  heroStrong: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
-  heroGoal: { alignItems: "flex-end" },
-  heroEdit: { marginBottom: 6 },
-  heroGoalValue: { ...mobileTheme.type.title, color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"] },
-  heroFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileTheme.colors.onPrimary,
-  },
-  heroStreak: { flexDirection: "row", alignItems: "center", gap: 4 },
   quick: { gap: 10 },
   actions: { flexDirection: "row", gap: 10 },
   quickAction: {
