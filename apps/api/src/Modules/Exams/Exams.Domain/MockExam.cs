@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public sealed class MockExam : AggregateRoot<Guid>
+public sealed class MockExam : AggregateRoot<MockExamId>
 {
     private readonly List<MockExamResult> _results = [];
 
@@ -10,7 +10,7 @@ public sealed class MockExam : AggregateRoot<Guid>
     {
     }
 
-    private MockExam(Guid id) : base(id)
+    private MockExam(MockExamId id) : base(id)
     {
     }
 
@@ -28,7 +28,7 @@ public sealed class MockExam : AggregateRoot<Guid>
     public IReadOnlyCollection<MockExamResult> Results => _results.AsReadOnly();
 
     public static MockExam Create(
-        Guid id,
+        MockExamId id,
         string userId,
         ExamType examType,
         MockExamScope scope,
@@ -41,7 +41,7 @@ public sealed class MockExam : AggregateRoot<Guid>
         IEnumerable<MockExamResult> results,
         DateTime createdAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new DomainRuleViolationException("A mock exam must have an identity.");
         if (string.IsNullOrWhiteSpace(userId))
             throw new DomainRuleViolationException("A mock exam must belong to a user.");

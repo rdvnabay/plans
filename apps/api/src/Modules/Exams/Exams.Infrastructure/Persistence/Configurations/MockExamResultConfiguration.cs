@@ -10,6 +10,7 @@ internal sealed class MockExamResultConfiguration : IEntityTypeConfiguration<Moc
     {
         builder.ToTable("MockExamResults", "exams");
         builder.HasKey(result => result.Id);
+        builder.Property(result => result.Id).ValueGeneratedNever();
         builder.Property(result => result.SubjectId).HasMaxLength(100).IsRequired();
         builder.Property(result => result.SubjectName).HasMaxLength(150).IsRequired();
         builder.Property(result => result.TopicId).HasMaxLength(100);

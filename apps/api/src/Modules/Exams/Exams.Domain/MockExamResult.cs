@@ -2,17 +2,17 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public sealed class MockExamResult : Entity<Guid>
+public sealed class MockExamResult : Entity<MockExamResultId>
 {
     private MockExamResult()
     {
     }
 
-    private MockExamResult(Guid id) : base(id)
+    private MockExamResult(MockExamResultId id) : base(id)
     {
     }
 
-    public Guid MockExamId { get; private set; }
+    public MockExamId MockExamId { get; private set; }
     public string SubjectId { get; private set; } = string.Empty;
     public string SubjectName { get; private set; } = string.Empty;
     public string? TopicId { get; private set; }
@@ -26,8 +26,8 @@ public sealed class MockExamResult : Entity<Guid>
     public string? Notes { get; private set; }
 
     public static MockExamResult Create(
-        Guid id,
-        Guid mockExamId,
+        MockExamResultId id,
+        MockExamId mockExamId,
         string subjectId,
         string subjectName,
         string? topicId,
@@ -39,9 +39,9 @@ public sealed class MockExamResult : Entity<Guid>
         string? notes,
         ExamType examType)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new DomainRuleViolationException("A mock exam result must have an identity.");
-        if (mockExamId == Guid.Empty)
+        if (mockExamId.Value == Guid.Empty)
             throw new DomainRuleViolationException("A mock exam result must belong to a mock exam.");
         if (string.IsNullOrWhiteSpace(subjectId) || string.IsNullOrWhiteSpace(subjectName))
             throw new DomainRuleViolationException("A mock exam result must reference a subject.");
