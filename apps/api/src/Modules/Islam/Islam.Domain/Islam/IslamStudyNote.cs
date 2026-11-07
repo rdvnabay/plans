@@ -5,7 +5,7 @@ namespace PersonalHub.Domain.Islam;
 internal sealed class IslamStudyNote : AggregateRoot<IslamStudyNoteId>
 {
     public string UserId { get; private set; } = string.Empty;
-    public string TopicId { get; private set; } = string.Empty;
+    public IslamTopicId TopicId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Content { get; private set; } = string.Empty;
     public string? ReferenceSource { get; private set; }
@@ -22,7 +22,7 @@ internal sealed class IslamStudyNote : AggregateRoot<IslamStudyNoteId>
     public static IslamStudyNote Create(
         IslamStudyNoteId id,
         string userId,
-        string topicId,
+        IslamTopicId topicId,
         string title,
         string content,
         string? referenceSource,
@@ -32,7 +32,7 @@ internal sealed class IslamStudyNote : AggregateRoot<IslamStudyNoteId>
             throw new ArgumentException("A note ID is required.", nameof(id));
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("A note must belong to a user.", nameof(userId));
-        if (string.IsNullOrWhiteSpace(topicId))
+        if (topicId.Value == Guid.Empty)
             throw new ArgumentException("A topic is required for a note.", nameof(topicId));
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("A note title is required.", nameof(title));
@@ -42,7 +42,7 @@ internal sealed class IslamStudyNote : AggregateRoot<IslamStudyNoteId>
         return new IslamStudyNote(id)
         {
             UserId = userId.Trim(),
-            TopicId = topicId.Trim(),
+            TopicId = topicId,
             Title = title.Trim(),
             Content = content.Trim(),
             ReferenceSource = string.IsNullOrWhiteSpace(referenceSource) ? null : referenceSource.Trim(),

@@ -25,9 +25,8 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.IslamCategory", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Color")
                         .IsRequired()
@@ -50,7 +49,6 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Islam.IslamStudyNote", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Content")
@@ -68,9 +66,8 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("TopicId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid>("TopicId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -84,13 +81,11 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PersonalHub.Domain.Islam.IslamTopic", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("CategoryId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -114,7 +109,6 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Islam.PrayerTrackingDay", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("AsrFard")
@@ -178,7 +172,6 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Islam.QuranJuzCompletion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateOnly>("CompletedOn")
@@ -206,7 +199,6 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Islam.QuranReadingProgressDay", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateOnly>("Date")

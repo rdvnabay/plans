@@ -2,7 +2,7 @@ using PersonalHub.Modules.Islam.Application.Commands.RecordIslamSession;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
 
-internal sealed record RecordIslamSessionRequest(string TopicId, string TopicTitle, int DurationMinutes, string? Notes, string? ReferenceSource);
+internal sealed record RecordIslamSessionRequest(Guid TopicId, string TopicTitle, int DurationMinutes, string? Notes, string? ReferenceSource);
 
 internal sealed class RecordIslamSessionEndpoint : IEndpoint
 {

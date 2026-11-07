@@ -15,6 +15,8 @@ internal sealed class IslamDbContext(DbContextOptions<IslamDbContext> options) :
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<IslamCategoryId>().HaveConversion<IslamCategoryIdConverter>();
+        configurationBuilder.Properties<IslamTopicId>().HaveConversion<IslamTopicIdConverter>();
         configurationBuilder.Properties<IslamStudyNoteId>().HaveConversion<IslamStudyNoteIdConverter>();
         configurationBuilder.Properties<PrayerTrackingDayId>().HaveConversion<PrayerTrackingDayIdConverter>();
         configurationBuilder.Properties<QuranJuzCompletionId>().HaveConversion<QuranJuzCompletionIdConverter>();

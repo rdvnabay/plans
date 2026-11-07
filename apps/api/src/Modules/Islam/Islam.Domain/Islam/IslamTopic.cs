@@ -2,29 +2,31 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Islam;
 
-public sealed class IslamTopic : Entity<string>
+public sealed class IslamTopic : Entity<IslamTopicId>
 {
     private IslamTopic()
     {
     }
 
-    private IslamTopic(string id) : base(id)
+    private IslamTopic(IslamTopicId id) : base(id)
     {
     }
 
-    public string CategoryId { get; private set; } = string.Empty;
+    public IslamCategoryId CategoryId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
     public int Order { get; private set; }
 
-    internal static IslamTopic Create(string id, string categoryId, string title, string description, int order)
+    internal static IslamTopic Create(IslamTopicId id, IslamCategoryId categoryId, string title, string description, int order)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        ArgumentException.ThrowIfNullOrWhiteSpace(categoryId);
+        if (id.Value == Guid.Empty)
+            throw new ArgumentException("A topic identity is required.", nameof(id));
+        if (categoryId.Value == Guid.Empty)
+            throw new ArgumentException("A category identity is required.", nameof(categoryId));
 
-        var topic = new IslamTopic(id.Trim())
+        var topic = new IslamTopic(id)
         {
-            CategoryId = categoryId.Trim()
+            CategoryId = categoryId
         };
 
         topic.UpdateDetails(title, description, order);

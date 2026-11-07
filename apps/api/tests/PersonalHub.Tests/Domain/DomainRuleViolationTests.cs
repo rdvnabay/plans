@@ -94,13 +94,13 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void IslamCategoryExposesTopicsAsReadOnlyCollection()
     {
-        var category = IslamCategory.Create("category-1", "Namaz", "mosque", "green");
-        category.AddTopic("prayer-1", "Namaz", "Namaz konusu", 1);
+        var category = IslamCategory.Create(IslamCategoryId.New(), "Namaz", "mosque", "green");
+        category.AddTopic(IslamTopicId.New(), "Namaz", "Namaz konusu", 1);
 
         var topics = Assert.IsAssignableFrom<IList<IslamTopic>>(category.Topics);
 
         Assert.Throws<NotSupportedException>(() => topics.Add(
-            IslamTopic.Create("prayer-2", "category-1", "Oruç", "Oruç konusu", 2)));
+            IslamTopic.Create(IslamTopicId.New(), category.Id, "Oruç", "Oruç konusu", 2)));
         Assert.Single(category.Topics);
     }
 
@@ -110,7 +110,7 @@ public sealed class DomainRuleViolationTests
         Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
             new IslamStudyNoteId(Guid.Empty),
             "user-1",
-            "topic-1",
+            IslamTopicId.New(),
             "Not",
             "İçerik",
             null,

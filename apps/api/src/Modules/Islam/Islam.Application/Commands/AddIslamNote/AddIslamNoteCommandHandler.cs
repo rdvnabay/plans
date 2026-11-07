@@ -17,7 +17,7 @@ internal sealed class AddIslamNoteCommandHandler(
         var note = IslamStudyNote.Create(
             IslamStudyNoteId.New(),
             command.UserId,
-            command.TopicId,
+            new IslamTopicId(command.TopicId),
             command.Title,
             command.Content,
             command.ReferenceSource,
@@ -28,7 +28,7 @@ internal sealed class AddIslamNoteCommandHandler(
 
         return new IslamNoteDto(
             note.Id.Value,
-            note.TopicId,
+            note.TopicId.Value,
             note.Title,
             note.Content,
             note.ReferenceSource,

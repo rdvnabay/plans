@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 
 namespace PersonalHub.Modules.Islam.Application.Commands.DeleteIslamTopic;
@@ -13,15 +14,18 @@ internal sealed class DeleteIslamTopicCommandHandler(
         DeleteIslamTopicCommand command,
         CancellationToken cancellationToken = default)
     {
-        var category = await repository.GetTrackedWithTopicsAsync(command.CategoryId, cancellationToken)
+        var categoryId = new IslamCategoryId(command.CategoryId);
+        var topicId = new IslamTopicId(command.TopicId);
+
+        var category = await repository.GetTrackedWithTopicsAsync(categoryId, cancellationToken)
             ?? throw new UseCaseException(IslamErrors.CategoryNotFound);
 
-        if (category.Topics.All(topic => topic.Id != command.TopicId))
+        if (category.Topics.All(topic => topic.Id != topicId))
         {
             throw new UseCaseException(IslamErrors.TopicNotFound);
         }
 
-        category.RemoveTopic(command.TopicId);
+        category.RemoveTopic(topicId);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }

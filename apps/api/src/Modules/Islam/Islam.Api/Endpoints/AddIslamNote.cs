@@ -3,7 +3,7 @@ using PersonalHub.Modules.Islam.Application.Contracts;
 
 namespace PersonalHub.Modules.Islam.Api.Endpoints;
 
-internal sealed record AddIslamNoteRequest(string TopicId, string Title, string Content, string? ReferenceSource);
+internal sealed record AddIslamNoteRequest(Guid TopicId, string Title, string Content, string? ReferenceSource);
 
 internal sealed class AddIslamNoteEndpoint : IEndpoint
 {
