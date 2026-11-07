@@ -68,7 +68,7 @@ export function OnboardingProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    const wasSignedIn = previousAuthStatus.current === "user" || previousAuthStatus.current === "guest";
+    const wasSignedIn = previousAuthStatus.current === "user";
     if (wasSignedIn && authStatus === "signedOut") {
       setState(initialState);
       void clearOnboardingState();

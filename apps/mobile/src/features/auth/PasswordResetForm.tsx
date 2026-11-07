@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { Pressable, Text, type TextInput, View } from "react-native";
 import { isStrongPassword, isValidCode, isValidEmail, normalizeCode, normalizeEmail } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +29,7 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
   const [password, setPassword] = useState("");
   const [codeRequested, setCodeRequested] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const passwordInput = useRef<TextInput>(null);
+  const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
 
   const requestCode = useMutation({
     mutationFn: () => auth.requestPasswordReset(normalizeEmail(email)),

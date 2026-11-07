@@ -58,7 +58,7 @@ export type UpdateSportSessionPayload = {
   notes: string | null;
   sessionDate?: string | null;
 };
-export type AuthOptionsDto = { guestEnabled: boolean; googleEnabled: boolean; passwordEnabled: boolean };
+export type AuthOptionsDto = { googleEnabled: boolean; passwordEnabled: boolean };
 
 /** Plan içeriği (günlük etkinlik ve tekrarlayan plan ortak alanları); saatsiz planda start/end boş. */
 export type PlanContentPayload = {

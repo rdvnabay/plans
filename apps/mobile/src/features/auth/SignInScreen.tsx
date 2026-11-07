@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Pressable, Text, type TextInput, View } from "react-native";
 import { isStrongPassword, isValidEmail, normalizeEmail } from "@personalhub/shared";
 import { getAuthOptions } from "@/api/client";
@@ -39,7 +39,7 @@ export function SignInScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const passwordInput = useRef<TextInput>(null);
+  const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
 
   const options = useQuery({ queryKey: ["auth-options"], queryFn: getAuthOptions, staleTime: 5 * 60_000, retry: 1 });
   const showGoogle = googleSignInConfigured && options.data?.googleEnabled === true;
@@ -54,9 +54,8 @@ export function SignInScreen() {
       if (idToken) await auth.signInWithGoogle(idToken);
     },
   });
-  const guest = useMutation({ mutationFn: auth.continueAsGuest });
 
-  const busy = credentials.isPending || google.isPending || guest.isPending;
+  const busy = credentials.isPending || google.isPending;
   const emailError = submitted && !isValidEmail(email) ? "Geçerli bir e-posta adresi gir." : undefined;
   const passwordError =
     submitted && (mode === "register" ? !isStrongPassword(password) : password.length === 0)
@@ -65,7 +64,7 @@ export function SignInScreen() {
         : "Şifreni gir."
       : undefined;
 
-  const failure = credentials.error ?? google.error ?? guest.error;
+  const failure = credentials.error ?? google.error;
   const status = failure
     ? { tone: "error" as const, text: errorMessage(failure, "İşlem tamamlanamadı. Tekrar dene.") }
     : auth.notice && !credentials.isSuccess
@@ -172,40 +171,28 @@ export function SignInScreen() {
         </Card>
       )}
 
-      {!resetting && (showGoogle || options.data?.guestEnabled) ? (
+      {!resetting && showGoogle ? (
         <View style={styles.alternatives}>
           <View style={styles.dividerRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={styles.divider} />
             <Text style={styles.dividerText}>veya</Text>
             <View style={styles.divider} />
           </View>
-          {showGoogle ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Google ile devam et"
-              accessibilityState={{ disabled: busy, busy: google.isPending }}
-              disabled={busy}
-              onPress={() => google.mutate()}
-              style={({ pressed }) => [styles.google, pressed && styles.pressed, busy && styles.inactive]}
-            >
-              {google.isPending ? (
-                <ActivityIndicator color={mobileTheme.colors.text} />
-              ) : (
-                <Ionicons name="logo-google" size={20} color={mobileTheme.colors.text} />
-              )}
-              <Text style={styles.googleText}>Google ile devam et</Text>
-            </Pressable>
-          ) : null}
-          {options.data?.guestEnabled ? (
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={() => guest.mutate()}
-              style={({ pressed }) => [styles.guest, pressed && styles.pressed]}
-            >
-              <Text style={styles.guestText}>Misafir olarak dene</Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Google ile devam et"
+            accessibilityState={{ disabled: busy, busy: google.isPending }}
+            disabled={busy}
+            onPress={() => google.mutate()}
+            style={({ pressed }) => [styles.google, pressed && styles.pressed, busy && styles.inactive]}
+          >
+            {google.isPending ? (
+              <ActivityIndicator color={mobileTheme.colors.text} />
+            ) : (
+              <Ionicons name="logo-google" size={20} color={mobileTheme.colors.text} />
+            )}
+            <Text style={styles.googleText}>Google ile devam et</Text>
+          </Pressable>
         </View>
       ) : null}
 
@@ -248,8 +235,6 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surface,
   },
   googleText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  guest: { minHeight: 48, alignItems: "center", justifyContent: "center" },
-  guestText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primaryDeep },
   pressed: { opacity: 0.85 },
   inactive: { opacity: 0.55 },
   footnote: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
