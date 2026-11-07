@@ -13,13 +13,15 @@ internal sealed class GetMockExamsEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        ExamType type,
+        string type,
         IQueryHandler<GetMockExamsQuery, IReadOnlyList<MockExamDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
+        var examType = ExamTypeParser.Parse(type);
+
         var result = await handler.HandleAsync(
-            new GetMockExamsQuery(currentUser.Id, type),
+            new GetMockExamsQuery(currentUser.Id, examType),
             cancellationToken);
 
         return TypedResults.Ok(new { data = result });

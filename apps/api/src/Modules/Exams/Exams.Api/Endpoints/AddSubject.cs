@@ -14,18 +14,20 @@ internal sealed class AddSubjectEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        ExamType type,
+        string type,
         AddSubjectRequest request,
         ICommandHandler<AddExamSubjectCommand, ExamSubjectDto> handler,
         CancellationToken cancellationToken)
     {
+        var examType = ExamTypeParser.Parse(type);
+
         var result = await handler.HandleAsync(
-            new AddExamSubjectCommand(type, request.Name, request.Icon),
+            new AddExamSubjectCommand(examType, request.Name, request.Icon),
             cancellationToken);
 
         return TypedResults.CreatedAtRoute(
             new { data = result },
             ExamsEndpoints.CurriculumRoute,
-            new { type });
+            new { type = examType.ToString().ToLowerInvariant() });
     }
 }

@@ -66,6 +66,6 @@ internal sealed class CreateMockExamEndpoint : IEndpoint
         return TypedResults.CreatedAtRoute(
             new { data = result },
             ExamsEndpoints.MockExamsRoute,
-            new { type = result.ExamType });
+            new { type = result.ExamType.ToString().ToLowerInvariant() });
     }
 }

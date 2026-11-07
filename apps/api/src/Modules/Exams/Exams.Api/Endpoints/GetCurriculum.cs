@@ -12,13 +12,15 @@ internal sealed class GetCurriculumEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        ExamType type,
+        string type,
         IQueryHandler<GetExamCurriculumQuery, IReadOnlyList<ExamSubjectDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
+        var examType = ExamTypeParser.Parse(type);
+
         var result = await handler.HandleAsync(
-            new GetExamCurriculumQuery(type, currentUser.Id),
+            new GetExamCurriculumQuery(examType, currentUser.Id),
             cancellationToken);
 
         return TypedResults.Ok(new { data = result });
