@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using PersonalHub.BuildingBlocks.Web;
 using PersonalHub.Modules.Auth.Application.Options;
@@ -15,11 +15,8 @@ internal sealed class GetAuthOptionsEndpoint : IEndpoint
             .WithName("Auth_GetOptions");
     }
 
-    private static IResult HandleAsync(IHostEnvironment environment, IOptions<AuthOptions> options) =>
-        TypedResults.Ok(new
-        {
-            guestEnabled = environment.IsDevelopment(),
-            googleEnabled = options.Value.Google.Enabled,
-            passwordEnabled = true,
-        });
+    private static Ok<Response> HandleAsync(IOptions<AuthOptions> options) =>
+        TypedResults.Ok(new Response(options.Value.Google.Enabled, true));
+
+    internal sealed record Response(bool GoogleEnabled, bool PasswordEnabled);
 }

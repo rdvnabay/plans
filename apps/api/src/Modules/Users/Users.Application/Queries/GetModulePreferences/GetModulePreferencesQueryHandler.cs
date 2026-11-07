@@ -11,7 +11,7 @@ internal sealed class GetModulePreferencesQueryHandler(
         GetModulePreferencesQuery query,
         CancellationToken cancellationToken = default)
     {
-        // Callers without a user account (the development guest) get the default selection.
+        // Callers without a valid user account get the default selection.
         if (!Guid.TryParse(query.UserId, out var userId))
         {
             return new(ModuleCatalog.All, ModuleCatalog.Defaults);

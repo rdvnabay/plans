@@ -12,7 +12,7 @@ Kimlik doğrulama kodu `apps/api/src/Modules/Auth` altındadır ([ADR 0010](../a
 | --- | --- |
 | `Auth.Api` | `/api/v1/auth` altındaki 12 Minimal API endpoint'i (`Endpoints/` altında her endpoint için ayrı klasör/dosya; `AuthEndpoints.cs` yalnızca route eşlemesini yapar), HTTP request kayıtları ve hız sınırı politikaları; hatalar `UseCaseException` ile `GlobalExceptionHandler`'a gider ([ADR 0012](../adr/0012-use-case-error-channel-and-messages.md)). Host `AddAuthModule()`, `MapAuthEndpoints()` ve `AddAuthModuleInfrastructure(configuration, environment)` çağırır |
 | `Auth.Application` | On bir use case (Register, Login, GoogleSignIn, RefreshSession, Logout, LogoutAll, ForgotPassword, ResetPassword, ConfirmEmail, ResendConfirmation, GetCurrentUser), portlar (`IAccountStore`, `IAccountSignIn`, `IAccountSecurity`, `IAccountCodes`, `IAccountEmails`, `IAuthTokens`, `IRefreshTokenStore`, `IGoogleIdTokenValidator`), Identity'den bağımsız sözleşmeler, `AuthOptions` ve e-posta yapılandırması |
-| `Auth.Infrastructure` | Portların Identity/EF uygulamaları (`IdentityAccountStore`, `IdentityAccountSignIn`, `IdentityAccountSecurity`, `IdentityAccountCodes`, `AccountEmails`, `TokenFactory`, `RefreshTokenService`), `AccessTokenIssuer`, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, Identity kaydı, JWT bearer, development guest şeması |
+| `Auth.Infrastructure` | Portların Identity/EF uygulamaları (`IdentityAccountStore`, `IdentityAccountSignIn`, `IdentityAccountSecurity`, `IdentityAccountCodes`, `AccountEmails`, `TokenFactory`, `RefreshTokenService`), `AccessTokenIssuer`, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, Identity kaydı, JWT bearer |
 | `Auth.Contracts` | Şimdilik boş; başka modülün tükettiği bir sözleşme doğduğunda kullanılır |
 
 Kimlik kuralları Application'da use case olarak yaşar; `Auth.Api` yalnız isteği bağlar ve sonucu HTTP'ye çevirir, `Auth.Infrastructure` portları Identity ve EF üzerinde uygular. Host, `AddAuthModule()` ile use case ve hız sınırlarını, `MapAuthEndpoints()` ile Minimal API HTTP yüzeyini, `AddAuthModuleInfrastructure(configuration, environment)` ile Identity/token/e-posta altyapısını ayrı çağırır.
@@ -32,7 +32,7 @@ Mobil ──(e-posta+şifre | Google ID token)──▶ POST /api/v1/auth/{login
 
 | Uç nokta | Yetki | Not |
 | --- | --- | --- |
-| `GET /api/v1/auth/options` | Anonim | `guestEnabled` (yalnız Development), `googleEnabled` |
+| `GET /api/v1/auth/options` | Anonim | `googleEnabled`, `passwordEnabled` |
 | `POST /register`, `/login`, `/google` | Anonim, `auth` hız sınırı | Token çifti döner |
 | `POST /refresh`, `/logout` | Anonim, `auth-token` hız sınırı | Gövdede refresh token |
 | `POST /logout-all` | Oturum | Tüm cihazlar + security stamp yenilenir |
@@ -82,7 +82,6 @@ Yetkilendirme: varsayılan (fallback) politika her uç noktada doğrulanmış ku
 - **E-posta gönderimi ücretsiz:** MailKit ile herhangi bir SMTP sunucusu (Gmail uygulama şifresi, Brevo ücretsiz katman vb.).
   Port 465 doğrudan TLS, diğerleri STARTTLS; şifresiz SMTP kullanılmaz. Development'ta e-postalar `.eml` dosyası olarak
   `%TEMP%/personalhub-mail` klasörüne yazılır; kodlar loglara düşmez. Loglarda alıcı adresi ve kod yer almaz.
-- **Misafir modu** (`X-PersonalHub-Guest`) yalnız Development ortamında çalışır; başka ortamda başlık yok sayılır.
 
 ## Tehdit modeli (özet)
 

@@ -47,7 +47,7 @@ public sealed class AuthFlowTests : IDisposable
         using var forged = await GetAsync("/api/v1/auth/me", tampered);
         Assert.Equal(HttpStatusCode.Unauthorized, forged.StatusCode);
 
-        // Guest access exists only in Development.
+        // Guest access is not supported and guest headers are rejected.
         using var guestRequest = new HttpRequestMessage(HttpMethod.Get, "/api/v1/user-preferences");
         guestRequest.Headers.Add("X-PersonalHub-Guest", "true");
         using var guest = await client.SendAsync(guestRequest);
