@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.DailyTimeline;
 
-public sealed class DailyTimelineDay : AggregateRoot<Guid>
+public sealed class DailyTimelineDay : AggregateRoot<DailyTimelineDayId>
 {
     public static readonly TimeOnly DefaultWakeTime = new(7, 0);
     public static readonly TimeOnly DefaultSleepTime = new(23, 0);
@@ -12,7 +12,7 @@ public sealed class DailyTimelineDay : AggregateRoot<Guid>
     private List<Guid> _handledRecurringPlanIds = [];
 
     private DailyTimelineDay() { }
-    private DailyTimelineDay(Guid id) : base(id) { }
+    private DailyTimelineDay(DailyTimelineDayId id) : base(id) { }
     public string UserId { get; private set; } = string.Empty;
     public DateOnly Date { get; private set; }
     public TimeOnly WakeTime { get; private set; }
@@ -35,7 +35,7 @@ public sealed class DailyTimelineDay : AggregateRoot<Guid>
     public string? Note { get; private set; }
 
     public static DailyTimelineDay Create(
-        Guid id,
+        DailyTimelineDayId id,
         string userId,
         DateOnly date,
         TimeOnly wakeTime,
@@ -43,7 +43,7 @@ public sealed class DailyTimelineDay : AggregateRoot<Guid>
         IEnumerable<DailyTimelineActivity> activities,
         DateTime updatedAt)
     {
-        if (id == Guid.Empty)
+        if (id.Value == Guid.Empty)
             throw new ArgumentException("A daily timeline day must have an identity.", nameof(id));
 
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
@@ -58,7 +58,7 @@ public sealed class DailyTimelineDay : AggregateRoot<Guid>
         return day;
     }
 
-    public static DailyTimelineDay CreateEmpty(Guid id, string userId, DateOnly date, DateTime updatedAt) =>
+    public static DailyTimelineDay CreateEmpty(DailyTimelineDayId id, string userId, DateOnly date, DateTime updatedAt) =>
         Create(id, userId, date, DefaultWakeTime, DefaultSleepTime, [], updatedAt);
 
     public void Replace(
@@ -98,7 +98,7 @@ public sealed class DailyTimelineDay : AggregateRoot<Guid>
         UpdatedAt = updatedAt;
     }
 
-    public bool RemoveActivity(Guid activityId, DateTime updatedAt)
+    public bool RemoveActivity(DailyTimelineActivityId activityId, DateTime updatedAt)
     {
         var activity = Activities.FirstOrDefault(existing => existing.Id == activityId);
         if (activity is null) return false;

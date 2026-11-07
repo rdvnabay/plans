@@ -36,7 +36,8 @@ internal sealed class DailyTimelineRecurringPlanApi(
         CancellationToken cancellationToken = default)
     {
         var day = await days.GetAsync(userId, date, cancellationToken);
-        var activity = day?.Activities.FirstOrDefault(item => item.Id == activityId)
+        var targetActivityId = new DailyTimelineActivityId(activityId);
+        var activity = day?.Activities.FirstOrDefault(item => item.Id == targetActivityId)
             ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
         var content = ToContent(plan);
         if (!appliesOnDate)
@@ -75,9 +76,10 @@ internal sealed class DailyTimelineRecurringPlanApi(
             }
             else if (previousPlanAppliesOnDate && day?.IsRecurringHandled(previousPlanId) != true)
             {
-                day ??= DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now);
+                day ??= DailyTimelineDay.CreateEmpty(DailyTimelineDayId.New(), userId, date, now);
+                var actId = singleActivityId is { } id && id != Guid.Empty ? new DailyTimelineActivityId(id) : DailyTimelineActivityId.New();
                 day.AddActivity(DailyTimelineActivity.Create(
-                    singleActivityId is { } id && id != Guid.Empty ? id : Guid.CreateVersion7(),
+                    actId,
                     ToContent(replacementContent)), now);
                 days.Add(day);
             }
