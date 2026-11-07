@@ -26,7 +26,7 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IUserPreferencesRepository, SqlUserPreferencesRepository>();
+        services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
         services.AddScoped<IUserTimeZoneProvider, SqlUserTimeZoneProvider>();
         return services;
     }

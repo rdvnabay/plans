@@ -6,7 +6,7 @@ using PersonalHub.Modules.Sports.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
-internal sealed class SqlSportsPreferencesRepository(SportsDbContext dbContext) : ISportsPreferencesRepository
+internal sealed class SportsPreferencesRepository(SportsDbContext dbContext) : ISportsPreferencesRepository
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 

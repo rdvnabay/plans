@@ -27,11 +27,11 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IIslamRepository, SqlIslamRepository>();
-        services.AddScoped<IIslamCategoryRepository, SqlIslamCategoryRepository>();
+        services.AddScoped<IIslamRepository, IslamRepository>();
+        services.AddScoped<IIslamCategoryRepository, IslamCategoryRepository>();
         services.AddScoped<IIslamActivityRepository, SqlIslamActivityApi>();
-        services.AddScoped<IPrayerTrackingRepository, SqlPrayerTrackingRepository>();
-        services.AddScoped<IQuranReadingProgressRepository, SqlQuranReadingProgressRepository>();
+        services.AddScoped<IPrayerTrackingRepository, PrayerTrackingRepository>();
+        services.AddScoped<IQuranReadingProgressRepository, QuranReadingProgressRepository>();
         services.AddScoped<IIslamUnitOfWork, IslamUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, IslamModelConfiguration>();
         return services;

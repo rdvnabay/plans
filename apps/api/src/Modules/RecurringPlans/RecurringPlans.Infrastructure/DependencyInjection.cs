@@ -26,7 +26,7 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IRecurringPlanRepository, SqlRecurringPlanRepository>();
+        services.AddScoped<IRecurringPlanRepository, RecurringPlanRepository>();
         services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();
         services.AddScoped<IRecurringPlansUnitOfWork, RecurringPlansUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, RecurringPlanModelConfiguration>();

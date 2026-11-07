@@ -5,7 +5,7 @@ using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-internal sealed class SqlQuranReadingProgressRepository(IslamDbContext context) : IQuranReadingProgressRepository
+internal sealed class QuranReadingProgressRepository(IslamDbContext context) : IQuranReadingProgressRepository
 {
     public async Task<IReadOnlyList<QuranReadingProgressDay>> GetRangeAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
         await context.QuranReadingProgressDays.AsNoTracking().Where(item => item.UserId == userId && item.Date >= from && item.Date <= to)

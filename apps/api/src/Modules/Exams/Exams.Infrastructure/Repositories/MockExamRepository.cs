@@ -4,7 +4,7 @@ using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
-internal sealed class SqlMockExamRepository(ExamsDbContext context) : IMockExamRepository
+internal sealed class MockExamRepository(ExamsDbContext context) : IMockExamRepository
 {
     public void Add(MockExam mockExam) =>
         context.MockExams.Add(mockExam);

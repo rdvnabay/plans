@@ -6,7 +6,7 @@ using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
-internal sealed class SqlLanguageRepository(LanguagesDbContext context) : ILanguageRepository
+internal sealed class LanguageRepository(LanguagesDbContext context) : ILanguageRepository
 {
     public async Task<IReadOnlyList<LanguageProfile>> GetProfilesAsync(
         string userId,

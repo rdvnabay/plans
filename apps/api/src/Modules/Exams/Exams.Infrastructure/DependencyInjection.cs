@@ -27,9 +27,9 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IExamRepository, SqlExamRepository>();
-        services.AddScoped<IMockExamRepository, SqlMockExamRepository>();
-        services.AddScoped<IExamCurriculumRepository, SqlExamCurriculumRepository>();
+        services.AddScoped<IExamRepository, ExamRepository>();
+        services.AddScoped<IMockExamRepository, MockExamRepository>();
+        services.AddScoped<IExamCurriculumRepository, ExamCurriculumRepository>();
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();
         services.AddScoped<IExamTimeZoneProvider, ExamTimeZoneProvider>();
         services.AddScoped<IExamsUnitOfWork, ExamsUnitOfWork>();

@@ -5,7 +5,7 @@ using PersonalHub.Modules.Books.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
-internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepository
+internal sealed class BookRepository(BooksDbContext context) : IBookRepository
 {
     public async Task<IEnumerable<Book>> GetAllAsync(
         string userId,

@@ -27,11 +27,11 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<ISportRepository, SqlSportRepository>();
+        services.AddScoped<ISportRepository, SportRepository>();
         services.AddScoped<ISportsGoalProgressApi, SqlSportsGoalProgressApi>();
         services.AddScoped<ISportsActivityApi, SqlSportsActivityApi>();
         services.AddScoped<ISportsTimeZoneApi, SqlSportsTimeZoneApi>();
-        services.AddScoped<ISportsPreferencesRepository, SqlSportsPreferencesRepository>();
+        services.AddScoped<ISportsPreferencesRepository, SportsPreferencesRepository>();
         services.AddScoped<ISportsUnitOfWork, SportsUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, SportsModelConfiguration>();
         return services;

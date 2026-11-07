@@ -27,8 +27,8 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IGoalRepository, SqlGoalRepository>();
-        services.AddScoped<IGoalAggregateRepository, SqlGoalRepository>();
+        services.AddScoped<IGoalRepository, GoalRepository>();
+        services.AddScoped<IGoalAggregateRepository, GoalRepository>();
         services.AddScoped<IGoalsUnitOfWork, GoalsUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, GoalModelConfiguration>();
         return services;

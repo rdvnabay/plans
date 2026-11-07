@@ -5,7 +5,7 @@ using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
-internal sealed class SqlExamRepository(ExamsDbContext context) : IExamRepository
+internal sealed class ExamRepository(ExamsDbContext context) : IExamRepository
 {
     public async Task<IReadOnlyList<ExamSubject>> GetCurriculumAsync(
         ExamType examType,

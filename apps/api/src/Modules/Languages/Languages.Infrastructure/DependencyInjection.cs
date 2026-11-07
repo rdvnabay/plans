@@ -27,9 +27,9 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<ILanguageRepository, SqlLanguageRepository>();
-        services.AddScoped<ILanguageProfileRepository, SqlLanguageProfileRepository>();
-        services.AddScoped<IVocabularyCardRepository, SqlVocabularyCardRepository>();
+        services.AddScoped<ILanguageRepository, LanguageRepository>();
+        services.AddScoped<ILanguageProfileRepository, LanguageProfileRepository>();
+        services.AddScoped<IVocabularyCardRepository, VocabularyCardRepository>();
         services.AddScoped<ILanguagesActivityRepository, SqlLanguagesActivityApi>();
         services.AddScoped<ILanguagesUnitOfWork, LanguagesUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, LanguagesModelConfiguration>();

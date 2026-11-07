@@ -9,7 +9,7 @@ using PersonalHub.Modules.Budget.Domain.Budget;
 namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
 internal sealed class UpdateBudgetEntryCommandHandler(
-    IBudgetRepository repository,
+    IBudgetEntryRepository repository,
     IBudgetUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto>
 {

@@ -7,7 +7,7 @@ using PersonalHub.Modules.Users.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Users.Infrastructure.Repositories;
 
-public sealed class SqlUserPreferencesRepository(UsersDbContext dbContext) : IUserPreferencesRepository
+public sealed class UserPreferencesRepository(UsersDbContext dbContext) : IUserPreferencesRepository
 {
     public async Task<IReadOnlyCollection<string>?> GetEnabledModuleKeysAsync(Guid userId, CancellationToken cancellationToken = default)
     {

@@ -5,7 +5,7 @@ using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
-internal sealed class SqlTechCurriculumRepository(TechDbContext context) : ITechCurriculumRepository
+internal sealed class TechCurriculumRepository(TechDbContext context) : ITechCurriculumRepository
 {
     public Task<TechPhase?> GetByIdAsync(TechPhaseId phaseId, CancellationToken cancellationToken = default) =>
         QueryAggregate()

@@ -45,7 +45,7 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         techContext.TechPhases.Add(phase);
         await techContext.SaveChangesAsync();
 
-        var repository = new SqlTechCurriculumRepository(techContext);
+        var repository = new TechCurriculumRepository(techContext);
         var loadedPhase = await repository.GetByIdAsync(phaseId);
 
         Assert.NotNull(loadedPhase);

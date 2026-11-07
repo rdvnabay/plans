@@ -27,15 +27,15 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<SqlStudySessionRepository>();
-        services.AddScoped<IStudySessionRepository>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IStudySessionStore>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IStudySessionActivityReader>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IStudySessionActivityWriter>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IBookReadingSessionStore>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IStudySessionGoalProgressReader>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IStudySessionDashboardReader>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
-        services.AddScoped<IStudySessionExportReader>(provider => provider.GetRequiredService<SqlStudySessionRepository>());
+        services.AddScoped<StudySessionRepository>();
+        services.AddScoped<IStudySessionRepository>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IStudySessionStore>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IStudySessionActivityReader>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IStudySessionActivityWriter>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IBookReadingSessionStore>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IStudySessionGoalProgressReader>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IStudySessionDashboardReader>(provider => provider.GetRequiredService<StudySessionRepository>());
+        services.AddScoped<IStudySessionExportReader>(provider => provider.GetRequiredService<StudySessionRepository>());
         services.AddScoped<IStudySessionTimeZoneProvider, StudySessionTimeZoneProvider>();
         services.AddScoped<IStudySessionsUnitOfWork, StudySessionsUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, StudySessionModelConfiguration>();

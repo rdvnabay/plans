@@ -5,7 +5,7 @@ using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
-internal sealed class SqlLanguageProfileRepository(LanguagesDbContext context) : ILanguageProfileRepository
+internal sealed class LanguageProfileRepository(LanguagesDbContext context) : ILanguageProfileRepository
 {
     public Task<LanguageProfile?> GetTrackedByOwnerAsync(
         string userId,

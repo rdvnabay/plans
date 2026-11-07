@@ -5,7 +5,7 @@ using PersonalHub.Modules.Books.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
-internal sealed class SqlBookAggregateRepository(BooksDbContext context) : IBookAggregateRepository
+internal sealed class BookAggregateRepository(BooksDbContext context) : IBookAggregateRepository
 {
     public Task<Book?> GetTrackedAsync(
         BookId id,

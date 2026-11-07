@@ -45,7 +45,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 ## 3. İsimlendirme
 
 - Tip ve public üyeler PascalCase; parametre ve yereller camelCase; private alanlar `_camelCase`; sabitler PascalCase.
-- Arayüz `I` + rol (`IBookRepository`). Asenkron metot `Async` ile biter ve son parametresi `CancellationToken`'dır.
+- Arayüz `I` + rol (`IBookRepository`); somut repository implementasyonları `Sql` ön eki almaz (`BookRepository`, `BudgetEntryRepository`). Asenkron metot `Async` ile biter ve son parametresi `CancellationToken`'dır.
 - Command emir kipinde (`CreateBookCommand`, `RecordReadingCommand`); query `Get…`/`List…` (`GetBookByIdQuery`); handler istek adı + `Handler`; domain event geçmiş zaman iş olgusu (`ReadingSessionRecorded`).
 - HTTP sınırındaki DTO ve query yanıtı `…Request`/`…Response`; anlamsız adlar (`Manager`, `Helper`, `Processor`, `Data`, `Info`, `Common`) ve açıklanmamış kısaltmalar yok.
 - Son kullanımı kalkan uç, DTO, metot ve yorum satırına alınmış kod silinir; public route silmeden önce mobil istemci de aranır.

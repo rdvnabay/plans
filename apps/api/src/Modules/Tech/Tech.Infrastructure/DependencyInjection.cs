@@ -27,8 +27,8 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<ITechRepository, SqlTechRepository>();
-        services.AddScoped<ITechCurriculumRepository, SqlTechCurriculumRepository>();
+        services.AddScoped<ITechRepository, TechRepository>();
+        services.AddScoped<ITechCurriculumRepository, TechCurriculumRepository>();
         services.AddScoped<ITechActivityRepository, SqlTechActivityApi>();
         services.AddScoped<ITechUnitOfWork, TechUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, TechModelConfiguration>();

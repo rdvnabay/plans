@@ -26,7 +26,7 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IHealthRepository, SqlHealthRepository>();
+        services.AddScoped<IHealthRepository, HealthRepository>();
         services.AddScoped<IHealthSummaryReader, SqlHealthSummaryReader>();
         services.AddScoped<IHealthTimeZoneApi, SqlHealthTimeZoneApi>();
         services.AddScoped<IHealthUnitOfWork, HealthUnitOfWork>();

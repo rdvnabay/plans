@@ -5,7 +5,7 @@ using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-internal sealed class SqlPrayerTrackingRepository(IslamDbContext context) : IPrayerTrackingRepository
+internal sealed class PrayerTrackingRepository(IslamDbContext context) : IPrayerTrackingRepository
 {
     public async Task<IReadOnlyList<PrayerTrackingDay>> GetRangeAsync(
         string userId,

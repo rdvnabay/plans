@@ -6,7 +6,7 @@ using PersonalHub.Modules.Goals.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Goals.Infrastructure.Repositories;
 
-internal sealed class SqlGoalRepository(GoalsDbContext context) : IGoalRepository, IGoalAggregateRepository
+internal sealed class GoalRepository(GoalsDbContext context) : IGoalRepository, IGoalAggregateRepository
 {
     public async Task<List<Goal>> GetByUserIdAsync(
         string userId,

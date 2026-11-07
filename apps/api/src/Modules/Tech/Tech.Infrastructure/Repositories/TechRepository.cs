@@ -5,7 +5,7 @@ using PersonalHub.Modules.Tech.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
-internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
+internal sealed class TechRepository(TechDbContext context) : ITechRepository
 {
     public async Task<IReadOnlyList<TechTopicProgress>> GetTopicProgressAsync(string userId, CancellationToken cancellationToken = default) =>
         await context.TechTopicProgress.AsNoTracking()

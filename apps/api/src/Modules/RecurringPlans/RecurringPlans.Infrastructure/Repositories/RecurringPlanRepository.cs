@@ -5,7 +5,7 @@ using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.RecurringPlans.Infrastructure.Repositories;
 
-internal sealed class SqlRecurringPlanRepository(RecurringPlansDbContext context) : IRecurringPlanRepository
+internal sealed class RecurringPlanRepository(RecurringPlansDbContext context) : IRecurringPlanRepository
 {
     public async Task<IReadOnlyList<RecurringPlan>> ListAsync(
         string userId,

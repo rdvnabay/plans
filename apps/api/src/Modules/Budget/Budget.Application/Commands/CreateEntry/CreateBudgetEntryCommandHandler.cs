@@ -8,7 +8,7 @@ using PersonalHub.Modules.Budget.Domain.Budget;
 namespace PersonalHub.Modules.Budget.Application.Commands.CreateEntry;
 
 internal sealed class CreateBudgetEntryCommandHandler(
-    IBudgetRepository repository,
+    IBudgetEntryRepository repository,
     IBudgetUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateBudgetEntryCommand, BudgetEntryDto>
 {
