@@ -25,6 +25,6 @@ internal sealed class AddTopicEndpoint : IEndpoint
         return TypedResults.CreatedAtRoute(
             new { data = result.Topic },
             ExamsEndpoints.CurriculumRoute,
-            new { type = result.ExamType });
+            new { type = result.ExamType.ToString().ToLowerInvariant() });
     }
 }

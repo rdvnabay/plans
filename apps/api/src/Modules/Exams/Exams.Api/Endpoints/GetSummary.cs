@@ -12,13 +12,15 @@ internal sealed class GetSummaryEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        ExamType type,
+        string type,
         IQueryHandler<GetExamSummaryQuery, ExamSummaryResponse> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
+        var examType = ExamTypeParser.Parse(type);
+
         var result = await handler.HandleAsync(
-            new GetExamSummaryQuery(currentUser.Id, type),
+            new GetExamSummaryQuery(currentUser.Id, examType),
             cancellationToken);
 
         return TypedResults.Ok(new { data = result });
