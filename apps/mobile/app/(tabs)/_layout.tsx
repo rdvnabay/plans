@@ -15,6 +15,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   plan: ["calendar", "calendar-outline"],
   activity: ["list", "list-outline"],
   areas: ["grid", "grid-outline"],
+  test: ["flask", "flask-outline"],
 };
 
 /** Alt gezinme: Bugün · Plan · (+) · Günlük · Alanlar. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
@@ -54,6 +55,7 @@ export default function TabLayout() {
         />
         <Tabs.Screen name="activity" options={{ title: "Günlük" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
+        <Tabs.Screen name="test" options={{ title: "Test" }} />
       </Tabs>
     </TabBarScreenProvider>
   );
