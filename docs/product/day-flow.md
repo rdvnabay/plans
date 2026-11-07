@@ -134,10 +134,10 @@ Bildirim (gün kapatma hatırlatması) yalnızca kullanıcı açarsa; ilk açıl
 
 ### 4.5 Sekme yapısı
 
-`Bugün · Plan · (+) · Günlük · Alanlar`
+`Bugün · Plan · (+) · Alanlar`
 
-- **Aktiviteler → Günlük**: geçmiş günlerin arşivi. Aynı birleşik akış bileşeni (salt okunur ağırlıklı) + kapalı günün özeti (ruh hali, not, plan oranı). Gün oku yerine üstte hafta şeridi (`WeekStrip` yeniden kullanılır).
-- **Plan**: gelecek ve haftalık planlama; değişmez.
+- **Bugün**: Odak kartı, sayaçlar ve birleşik gün akışı.
+- **Plan**: gelecek ve haftalık planlama.
 
 ## 5. Veri modeli değişiklikleri
 
