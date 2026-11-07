@@ -11,212 +11,126 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics");
+            migrationBuilder.Sql(
+                """
+                -- 1. Bağımlı yabancı anahtar, indeks ve birincil anahtar kısıtlarını kaldır
+                IF OBJECT_ID('exams.FK_ExamTopics_ExamSubjects_ExamSubjectId', 'F') IS NOT NULL
+                    ALTER TABLE exams.ExamTopics DROP CONSTRAINT FK_ExamTopics_ExamSubjects_ExamSubjectId;
 
-            migrationBuilder.DropIndex(
-                name: "IX_ExamTopics_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics");
+                IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ExamTopics_ExamSubjectId' AND object_id = OBJECT_ID('exams.ExamTopics'))
+                    DROP INDEX IX_ExamTopics_ExamSubjectId ON exams.ExamTopics;
 
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_ExamTopics",
-                schema: "exams",
-                table: "ExamTopics");
+                IF OBJECT_ID('exams.PK_ExamTopics', 'PK') IS NOT NULL
+                    ALTER TABLE exams.ExamTopics DROP CONSTRAINT PK_ExamTopics;
 
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_ExamSubjects",
-                schema: "exams",
-                table: "ExamSubjects");
+                IF OBJECT_ID('exams.PK_ExamSubjects', 'PK') IS NOT NULL
+                    ALTER TABLE exams.ExamSubjects DROP CONSTRAINT PK_ExamSubjects;
 
-            migrationBuilder.Sql("DELETE FROM [exams].[ExamTopics];");
-            migrationBuilder.Sql("DELETE FROM [exams].[ExamSubjects];");
-            migrationBuilder.Sql("UPDATE [exams].[MockExamResults] SET [TopicId] = NULL WHERE TRY_CAST([TopicId] AS uniqueidentifier) IS NULL;");
-            migrationBuilder.Sql("DELETE FROM [exams].[MockExamResults] WHERE TRY_CAST([SubjectId] AS uniqueidentifier) IS NULL;");
+                -- 2. Yeni uniqueidentifier kolonlarını ekle
+                ALTER TABLE exams.ExamSubjects ADD NewId UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_ExamSubjects_NewId DEFAULT NEWID();
+                ALTER TABLE exams.ExamTopics ADD NewId UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_ExamTopics_NewId DEFAULT NEWID();
+                ALTER TABLE exams.ExamTopics ADD NewExamSubjectId UNIQUEIDENTIFIER NULL;
+                ALTER TABLE exams.MockExamResults ADD NewSubjectId UNIQUEIDENTIFIER NULL;
+                ALTER TABLE exams.MockExamResults ADD NewTopicId UNIQUEIDENTIFIER NULL;
 
-            migrationBuilder.AlterColumn<Guid>(
-                name: "TopicId",
-                schema: "exams",
-                table: "MockExamResults",
-                type: "uniqueidentifier",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldMaxLength: 100,
-                oldNullable: true);
+                -- 3. Mevcut string anahtarları üzerinden ilişkileri bağla (veri kaybı olmadan Guid'e aktarım)
+                UPDATE t
+                SET t.NewExamSubjectId = s.NewId
+                FROM exams.ExamTopics t
+                INNER JOIN exams.ExamSubjects s ON t.ExamSubjectId = s.Id;
 
-            migrationBuilder.AlterColumn<Guid>(
-                name: "SubjectId",
-                schema: "exams",
-                table: "MockExamResults",
-                type: "uniqueidentifier",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldMaxLength: 100);
+                UPDATE m
+                SET m.NewSubjectId = s.NewId
+                FROM exams.MockExamResults m
+                INNER JOIN exams.ExamSubjects s ON m.SubjectId = s.Id;
 
-            migrationBuilder.AlterColumn<Guid>(
-                name: "ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics",
-                type: "uniqueidentifier",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldNullable: true);
+                UPDATE m
+                SET m.NewTopicId = t.NewId
+                FROM exams.MockExamResults m
+                INNER JOIN exams.ExamTopics t ON m.TopicId = t.Id;
 
-            migrationBuilder.AlterColumn<Guid>(
-                name: "Id",
-                schema: "exams",
-                table: "ExamTopics",
-                type: "uniqueidentifier",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldMaxLength: 100);
+                UPDATE exams.MockExamResults SET NewSubjectId = NEWID() WHERE NewSubjectId IS NULL;
 
-            migrationBuilder.AlterColumn<Guid>(
-                name: "Id",
-                schema: "exams",
-                table: "ExamSubjects",
-                type: "uniqueidentifier",
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldMaxLength: 100);
+                -- 4. Geçici varsayılan kısıtları kaldır
+                ALTER TABLE exams.ExamSubjects DROP CONSTRAINT DF_ExamSubjects_NewId;
+                ALTER TABLE exams.ExamTopics DROP CONSTRAINT DF_ExamTopics_NewId;
 
-            migrationBuilder.AddPrimaryKey(
-                name: "PK_ExamSubjects",
-                schema: "exams",
-                table: "ExamSubjects",
-                column: "Id");
+                -- 5. Eski string kolonları kaldır
+                ALTER TABLE exams.ExamTopics DROP COLUMN ExamSubjectId;
+                ALTER TABLE exams.ExamTopics DROP COLUMN Id;
+                ALTER TABLE exams.ExamSubjects DROP COLUMN Id;
+                ALTER TABLE exams.MockExamResults DROP COLUMN SubjectId;
+                ALTER TABLE exams.MockExamResults DROP COLUMN TopicId;
 
-            migrationBuilder.AddPrimaryKey(
-                name: "PK_ExamTopics",
-                schema: "exams",
-                table: "ExamTopics",
-                column: "Id");
+                -- 6. Yeni kolonları standart isimlerine yeniden adlandır
+                EXEC sp_rename 'exams.ExamSubjects.NewId', 'Id', 'COLUMN';
+                EXEC sp_rename 'exams.ExamTopics.NewId', 'Id', 'COLUMN';
+                EXEC sp_rename 'exams.ExamTopics.NewExamSubjectId', 'ExamSubjectId', 'COLUMN';
+                EXEC sp_rename 'exams.MockExamResults.NewSubjectId', 'SubjectId', 'COLUMN';
+                EXEC sp_rename 'exams.MockExamResults.NewTopicId', 'TopicId', 'COLUMN';
 
-            migrationBuilder.CreateIndex(
-                name: "IX_ExamTopics_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics",
-                column: "ExamSubjectId");
+                -- 7. Gerekli NOT NULL kısıtını sağla
+                ALTER TABLE exams.MockExamResults ALTER COLUMN SubjectId UNIQUEIDENTIFIER NOT NULL;
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics",
-                column: "ExamSubjectId",
-                principalSchema: "exams",
-                principalTable: "ExamSubjects",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                -- 8. Birincil anahtar, indeks ve yabancı anahtar kısıtlarını yeniden oluştur
+                ALTER TABLE exams.ExamSubjects ADD CONSTRAINT PK_ExamSubjects PRIMARY KEY (Id);
+                ALTER TABLE exams.ExamTopics ADD CONSTRAINT PK_ExamTopics PRIMARY KEY (Id);
+                CREATE NONCLUSTERED INDEX IX_ExamTopics_ExamSubjectId ON exams.ExamTopics (ExamSubjectId);
+                ALTER TABLE exams.ExamTopics ADD CONSTRAINT FK_ExamTopics_ExamSubjects_ExamSubjectId
+                    FOREIGN KEY (ExamSubjectId) REFERENCES exams.ExamSubjects (Id) ON DELETE CASCADE;
+                """);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics");
+            migrationBuilder.Sql(
+                """
+                IF OBJECT_ID('exams.FK_ExamTopics_ExamSubjects_ExamSubjectId', 'F') IS NOT NULL
+                    ALTER TABLE exams.ExamTopics DROP CONSTRAINT FK_ExamTopics_ExamSubjects_ExamSubjectId;
 
-            migrationBuilder.DropIndex(
-                name: "IX_ExamTopics_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics");
+                IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ExamTopics_ExamSubjectId' AND object_id = OBJECT_ID('exams.ExamTopics'))
+                    DROP INDEX IX_ExamTopics_ExamSubjectId ON exams.ExamTopics;
 
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_ExamTopics",
-                schema: "exams",
-                table: "ExamTopics");
+                IF OBJECT_ID('exams.PK_ExamTopics', 'PK') IS NOT NULL
+                    ALTER TABLE exams.ExamTopics DROP CONSTRAINT PK_ExamTopics;
 
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_ExamSubjects",
-                schema: "exams",
-                table: "ExamSubjects");
+                IF OBJECT_ID('exams.PK_ExamSubjects', 'PK') IS NOT NULL
+                    ALTER TABLE exams.ExamSubjects DROP CONSTRAINT PK_ExamSubjects;
 
-            migrationBuilder.AlterColumn<string>(
-                name: "TopicId",
-                schema: "exams",
-                table: "MockExamResults",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: true,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier",
-                oldNullable: true);
+                ALTER TABLE exams.ExamSubjects ADD OldId NVARCHAR(100) NOT NULL CONSTRAINT DF_ExamSubjects_OldId DEFAULT CONVERT(NVARCHAR(100), NEWID());
+                ALTER TABLE exams.ExamTopics ADD OldId NVARCHAR(100) NOT NULL CONSTRAINT DF_ExamTopics_OldId DEFAULT CONVERT(NVARCHAR(100), NEWID());
+                ALTER TABLE exams.ExamTopics ADD OldExamSubjectId NVARCHAR(100) NULL;
+                ALTER TABLE exams.MockExamResults ADD OldSubjectId NVARCHAR(100) NULL;
+                ALTER TABLE exams.MockExamResults ADD OldTopicId NVARCHAR(100) NULL;
 
-            migrationBuilder.AlterColumn<string>(
-                name: "SubjectId",
-                schema: "exams",
-                table: "MockExamResults",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: false,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier");
+                UPDATE exams.ExamSubjects SET OldId = CONVERT(NVARCHAR(100), Id);
+                UPDATE exams.ExamTopics SET OldId = CONVERT(NVARCHAR(100), Id), OldExamSubjectId = CONVERT(NVARCHAR(100), ExamSubjectId);
+                UPDATE exams.MockExamResults SET OldSubjectId = CONVERT(NVARCHAR(100), SubjectId), OldTopicId = CONVERT(NVARCHAR(100), TopicId);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics",
-                type: "nvarchar(100)",
-                nullable: true,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier",
-                oldNullable: true);
+                ALTER TABLE exams.ExamSubjects DROP CONSTRAINT DF_ExamSubjects_OldId;
+                ALTER TABLE exams.ExamTopics DROP CONSTRAINT DF_ExamTopics_OldId;
 
-            migrationBuilder.AlterColumn<string>(
-                name: "Id",
-                schema: "exams",
-                table: "ExamTopics",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: false,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier");
+                ALTER TABLE exams.ExamTopics DROP COLUMN ExamSubjectId;
+                ALTER TABLE exams.ExamTopics DROP COLUMN Id;
+                ALTER TABLE exams.ExamSubjects DROP COLUMN Id;
+                ALTER TABLE exams.MockExamResults DROP COLUMN SubjectId;
+                ALTER TABLE exams.MockExamResults DROP COLUMN TopicId;
 
-            migrationBuilder.AlterColumn<string>(
-                name: "Id",
-                schema: "exams",
-                table: "ExamSubjects",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: false,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier");
+                EXEC sp_rename 'exams.ExamSubjects.OldId', 'Id', 'COLUMN';
+                EXEC sp_rename 'exams.ExamTopics.OldId', 'Id', 'COLUMN';
+                EXEC sp_rename 'exams.ExamTopics.OldExamSubjectId', 'ExamSubjectId', 'COLUMN';
+                EXEC sp_rename 'exams.MockExamResults.OldSubjectId', 'SubjectId', 'COLUMN';
+                EXEC sp_rename 'exams.MockExamResults.OldTopicId', 'TopicId', 'COLUMN';
 
-            migrationBuilder.AddPrimaryKey(
-                name: "PK_ExamSubjects",
-                schema: "exams",
-                table: "ExamSubjects",
-                column: "Id");
+                ALTER TABLE exams.MockExamResults ALTER COLUMN SubjectId NVARCHAR(100) NOT NULL;
 
-            migrationBuilder.AddPrimaryKey(
-                name: "PK_ExamTopics",
-                schema: "exams",
-                table: "ExamTopics",
-                column: "Id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ExamTopics_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics",
-                column: "ExamSubjectId");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
-                schema: "exams",
-                table: "ExamTopics",
-                column: "ExamSubjectId",
-                principalSchema: "exams",
-                principalTable: "ExamSubjects",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                ALTER TABLE exams.ExamSubjects ADD CONSTRAINT PK_ExamSubjects PRIMARY KEY (Id);
+                ALTER TABLE exams.ExamTopics ADD CONSTRAINT PK_ExamTopics PRIMARY KEY (Id);
+                CREATE NONCLUSTERED INDEX IX_ExamTopics_ExamSubjectId ON exams.ExamTopics (ExamSubjectId);
+                ALTER TABLE exams.ExamTopics ADD CONSTRAINT FK_ExamTopics_ExamSubjects_ExamSubjectId
+                    FOREIGN KEY (ExamSubjectId) REFERENCES exams.ExamSubjects (Id) ON DELETE CASCADE;
+                """);
         }
     }
 }
