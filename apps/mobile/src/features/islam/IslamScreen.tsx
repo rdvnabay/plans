@@ -25,12 +25,27 @@ import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/feature
 import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
 import { PrayerDayZenSection } from "@/features/islam/PrayerDayZenSection";
+import {
+  IslamDailyAyahCard,
+  IslamDailyPrayersRingCard,
+  IslamDailyQuranGoalCard,
+  IslamEsmaDuaCard,
+  IslamHijriCalendarCard,
+  IslamPrayerCountdownCard,
+  IslamPrayerStreakCard,
+  IslamQadaTrackerCard,
+  IslamQuranJuzProgressCard,
+  IslamStatTilesCard,
+  IslamTasbihCounterCard,
+} from "@/features/islam/widgets";
 import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [
   { value: "prayer", label: "Namaz" },
   { value: "quran", label: "Kur’an" },
+  { value: "dhikr", label: "Zikir" },
+  { value: "spiritual", label: "Maneviyat" },
 ] as const;
 
 type Tab = (typeof tabs)[number]["value"];
@@ -65,9 +80,37 @@ export function IslamScreen() {
           İslami gelişim
         </Text>
       </View>
+      <IslamPrayerCountdownCard />
       <TodayCard onOpenQuran={() => setTab("quran")} />
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
-      {tab === "prayer" ? <PrayerWeekSection /> : <QuranSection />}
+      {tab === "prayer" && (
+        <>
+          <IslamStatTilesCard />
+          <IslamDailyPrayersRingCard />
+          <IslamPrayerStreakCard />
+          <PrayerWeekSection />
+        </>
+      )}
+      {tab === "quran" && (
+        <>
+          <IslamDailyQuranGoalCard />
+          <IslamQuranJuzProgressCard />
+          <QuranSection />
+        </>
+      )}
+      {tab === "dhikr" && (
+        <>
+          <IslamTasbihCounterCard />
+          <IslamQadaTrackerCard />
+        </>
+      )}
+      {tab === "spiritual" && (
+        <>
+          <IslamDailyAyahCard />
+          <IslamEsmaDuaCard />
+          <IslamHijriCalendarCard />
+        </>
+      )}
     </Screen>
   );
 }
