@@ -1,38 +1,22 @@
-import { Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { mobileTheme, themedStyles } from "@/theme";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 
+/**
+ * Test Ekranı: Tasarım ve prototip denemeleri için ayrılmış sandbox alanı.
+ */
 export function TestScreen() {
   return (
     <Screen>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Test
-        </Text>
-      </View>
-      <View style={styles.content}>
-        <EmptyState
-          icon="flask-outline"
-          title="Tasarım Laboratuvarı"
-          message="Farklı arayüz prototipleri ve yeni tasarım denemeleri burada yer alacak."
-        />
-      </View>
+      <ScreenHeader
+        title="Test Alanı"
+        subtitle="Yeni prototip ve tasarım denemeleri için sandbox alanı."
+      />
+      <EmptyState
+        icon="flask-outline"
+        title="Test alanı boş"
+        message="Yeni tasarım prototipleri veya deneysel arayüzler burada geliştirilip test edilebilir."
+      />
     </Screen>
   );
 }
-
-const styles = themedStyles(() => ({
-  header: {
-    paddingVertical: 8,
-  },
-  title: {
-    ...mobileTheme.type.heading,
-    color: mobileTheme.colors.text,
-  },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    paddingTop: 40,
-  },
-}));
