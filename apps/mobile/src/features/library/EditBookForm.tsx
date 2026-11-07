@@ -6,18 +6,21 @@ import { NumberStepper } from "@/components/ui/NumberStepper";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
+import { UNKNOWN_AUTHOR } from "@/features/library/AddBookForm";
 import { useUpdateBook } from "@/features/library/api";
+import { BookCover } from "@/features/library/BookCover";
 import { themedStyles } from "@/theme";
 
 type EditBookFormProps = {
   book: BookDetailDto;
   onSaved: (book: BookDetailDto) => void;
+  onCancel?: () => void;
 };
 
-export function EditBookForm({ book, onSaved }: EditBookFormProps) {
+export function EditBookForm({ book, onSaved, onCancel }: EditBookFormProps) {
   const update = useUpdateBook();
   const [title, setTitle] = useState(book.title);
-  const [author, setAuthor] = useState(book.author);
+  const [author, setAuthor] = useState(book.author === UNKNOWN_AUTHOR ? "" : book.author);
   const [totalPages, setTotalPages] = useState(book.totalPages);
   const [message, setMessage] = useState<Status>(null);
 
@@ -25,10 +28,6 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
     setMessage(null);
     if (!title.trim()) {
       setMessage({ tone: "error", text: "Kitabın adını yaz." });
-      return;
-    }
-    if (!author.trim()) {
-      setMessage({ tone: "error", text: "Yazar adını yaz." });
       return;
     }
     if (totalPages < book.currentPage) {
@@ -40,7 +39,7 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
         bookId: book.id,
         payload: {
           title: title.trim(),
-          author: author.trim(),
+          author: author.trim() || UNKNOWN_AUTHOR,
           totalPages,
           currentPage: book.currentPage,
           status: book.status,
@@ -56,8 +55,19 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
 
   return (
     <View style={styles.form}>
-      <TextField label="Kitabın adı" value={title} onChangeText={setTitle} maxLength={250} autoFocus />
-      <TextField label="Yazar" value={author} onChangeText={setAuthor} maxLength={150} />
+      <View style={styles.top}>
+        <BookCover title={title.trim() || "Kitap adı"} author={author.trim()} size="md" />
+        <View style={styles.fields}>
+          <TextField label="Kitabın adı" value={title} onChangeText={setTitle} maxLength={250} autoFocus />
+          <TextField
+            label="Yazar (isteğe bağlı)"
+            value={author}
+            onChangeText={setAuthor}
+            placeholder="ör. Sabahattin Ali"
+            maxLength={150}
+          />
+        </View>
+      </View>
       <NumberStepper
         label="Sayfa sayısı"
         unit="sayfa"
@@ -70,8 +80,13 @@ export function EditBookForm({ book, onSaved }: EditBookFormProps) {
       />
       <StatusMessage status={message} />
       <Button label="Değişiklikleri kaydet" loading={update.isPending} onPress={save} />
+      {onCancel ? <Button label="Vazgeç" variant="secondary" disabled={update.isPending} onPress={onCancel} /> : null}
     </View>
   );
 }
 
-const styles = themedStyles(() => ({ form: { gap: 16 } }));
+const styles = themedStyles(() => ({
+  form: { gap: 16 },
+  top: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
+  fields: { flex: 1, gap: 10 },
+}));

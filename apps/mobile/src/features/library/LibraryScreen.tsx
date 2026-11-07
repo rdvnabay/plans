@@ -15,8 +15,8 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
-import { EditBookForm } from "@/features/library/EditBookForm";
-import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useDeleteBook, useLibrarySummary } from "@/features/library/api";
+import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
+import { BookActionsSheet } from "@/features/library/BookActionsSheet";
 import { BookCover } from "@/features/library/BookCover";
 import { BookActionsButton, BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
@@ -41,11 +41,10 @@ import { mobileTheme, themedStyles } from "@/theme";
  */
 export function LibraryScreen() {
   const summary = useLibrarySummary();
-  const deleteBook = useDeleteBook();
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
-  const [editBook, setEditBook] = useState<BookDetailDto | null>(null);
+  const [actionBook, setActionBook] = useState<BookDetailDto | null>(null);
   const [adding, setAdding] = useState(false);
 
   return (
@@ -74,12 +73,7 @@ export function LibraryScreen() {
             <Library
               data={data}
               onUpdate={setProgressBook}
-              onEdit={setEditBook}
-              onDelete={book =>
-                deleteBook.mutate(book.id, {
-                  onSuccess: () => setToast({ id: `delete-${book.id}`, message: `“${book.title}” silindi.` }),
-                })
-              }
+              onMore={setActionBook}
               onAdd={() => setAdding(true)}
               showToast={setToast}
             />
@@ -109,18 +103,12 @@ export function LibraryScreen() {
           />
         ) : null}
       </Sheet>
-      <Sheet visible={editBook !== null} title="Kitabı düzenle" onClose={() => setEditBook(null)}>
-        {editBook ? (
-          <EditBookForm
-            key={editBook.id}
-            book={editBook}
-            onSaved={book => {
-              setEditBook(null);
-              setToast({ id: `edit-${book.id}`, message: `“${book.title}” bilgileri güncellendi.` });
-            }}
-          />
-        ) : null}
-      </Sheet>
+      <BookActionsSheet
+        book={actionBook}
+        onClose={() => setActionBook(null)}
+        onUpdateProgress={setProgressBook}
+        showToast={setToast}
+      />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
@@ -129,13 +117,12 @@ export function LibraryScreen() {
 type LibraryProps = {
   data: LibrarySummaryDto;
   onUpdate: (book: BookDetailDto) => void;
-  onEdit: (book: BookDetailDto) => void;
-  onDelete: (book: BookDetailDto) => void;
+  onMore: (book: BookDetailDto) => void;
   onAdd: () => void;
   showToast: (toast: NonNullable<UndoToastState>) => void;
 };
 
-function Library({ data, onUpdate, onEdit, onDelete, onAdd, showToast }: LibraryProps) {
+function Library({ data, onUpdate, onMore, onAdd, showToast }: LibraryProps) {
   const todayKey = toDateKey(new Date());
   const [selectedDay, setSelectedDay] = useState(todayKey);
   const preferences = useLibraryPreferences();
@@ -171,7 +158,7 @@ function Library({ data, onUpdate, onEdit, onDelete, onAdd, showToast }: Library
         goals={goals}
         onShowToday={() => setSelectedDay(todayKey)}
       />
-      <BooksSection books={data.books} onUpdate={onUpdate} onEdit={onEdit} onDelete={onDelete} showToast={showToast} />
+      <BooksSection books={data.books} onUpdate={onUpdate} onMore={onMore} showToast={showToast} />
       <WeekChart
         books={data.books}
         todayKey={todayKey}
@@ -214,14 +201,12 @@ function sortBooks(books: readonly BookDetailDto[], filter: BookFilter): BookDet
 function BooksSection({
   books,
   onUpdate,
-  onEdit,
-  onDelete,
+  onMore,
   showToast,
 }: {
   books: BookDetailDto[];
   onUpdate: LibraryProps["onUpdate"];
-  onEdit: LibraryProps["onEdit"];
-  onDelete: LibraryProps["onDelete"];
+  onMore: LibraryProps["onMore"];
   showToast: LibraryProps["showToast"];
 }) {
   const changeStatus = useChangeBookStatus();
@@ -249,30 +234,6 @@ function BooksSection({
       { book, status: BOOK_STATUS.reading },
       { onSuccess: () => showToast({ id: `start-${book.id}`, message: `“${book.title}” okunuyor; iyi okumalar.` }) }
     );
-  const finish = (book: BookDetailDto) =>
-    changeStatus.mutate(
-      { book, status: BOOK_STATUS.done },
-      {
-        onSuccess: () =>
-          showToast({
-            id: `finish-${book.id}`,
-            message: `“${book.title}” tamamlandı olarak işaretlendi.`,
-            onUndo: () => changeStatus.mutate({ book, status: book.status, currentPage: book.currentPage }),
-          }),
-      }
-    );
-  const abandon = (book: BookDetailDto) =>
-    changeStatus.mutate(
-      { book, status: BOOK_STATUS.paused },
-      {
-        onSuccess: () =>
-          showToast({
-            id: `abandon-${book.id}`,
-            message: `“${book.title}” ara verildi; istediğinde devam edebilirsin.`,
-            onUndo: () => changeStatus.mutate({ book, status: book.status }),
-          }),
-      }
-    );
 
   return (
     <View style={styles.section}>
@@ -293,15 +254,7 @@ function BooksSection({
       {isReading ? (
         <View style={styles.readingList}>
           {visible.map(book => (
-            <ReadingCard
-              key={book.id}
-              book={book}
-              onUpdate={onUpdate}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onFinish={finish}
-              onAbandon={abandon}
-            />
+            <ReadingCard key={book.id} book={book} onUpdate={onUpdate} onMore={onMore} />
           ))}
         </View>
       ) : (
@@ -312,10 +265,7 @@ function BooksSection({
               book={book}
               onStart={start}
               onUpdate={onUpdate}
-              onEdit={onEdit}
-              onFinish={finish}
-              onAbandon={abandon}
-              onDelete={onDelete}
+              onMore={onMore}
               busy={changeStatus.isPending}
               showStatus={filter === "all"}
             />
@@ -351,17 +301,11 @@ function BooksSection({
 function ReadingCard({
   book,
   onUpdate,
-  onEdit,
-  onFinish,
-  onAbandon,
-  onDelete,
+  onMore,
 }: {
   book: BookDetailDto;
   onUpdate: (book: BookDetailDto) => void;
-  onEdit: (book: BookDetailDto) => void;
-  onDelete: (book: BookDetailDto) => void;
-  onFinish: (book: BookDetailDto) => void;
-  onAbandon: (book: BookDetailDto) => void;
+  onMore: (book: BookDetailDto) => void;
 }) {
   const estimate = estimateFinish(book);
   const percent = Math.round(book.progressPercentage);
@@ -400,7 +344,7 @@ function ReadingCard({
           <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
         </View>
       </Pressable>
-      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} onDelete={onDelete} />
+      <BookActionsButton book={book} onPress={onMore} />
     </View>
   );
 }

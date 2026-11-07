@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { BOOK_STATUS, statusLabel } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
@@ -14,10 +14,8 @@ type BookRowProps = {
   onStart: (book: BookDetailDto) => void;
   /** Okunan kitap için kaldığın sayfa girişi. */
   onUpdate: (book: BookDetailDto) => void;
-  onEdit: (book: BookDetailDto) => void;
-  onFinish: (book: BookDetailDto) => void;
-  onAbandon: (book: BookDetailDto) => void;
-  onDelete: (book: BookDetailDto) => void;
+  /** Kitap işlemleri alt panelini açar. */
+  onMore: (book: BookDetailDto) => void;
   busy?: boolean;
   /** Durum etiketini göster (karışık listelerde). */
   showStatus?: boolean;
@@ -25,17 +23,7 @@ type BookRowProps = {
 
 /** Kitap satırı: küçük kapak, ad, yazar ve duruma göre tek eylem. */
 // memo yok: tema değişince satırların da yeniden çizilmesi gerekir; liste zaten sanallaştırılmış.
-export function BookRow({
-  book,
-  onStart,
-  onUpdate,
-  onEdit,
-  onFinish,
-  onAbandon,
-  onDelete,
-  busy = false,
-  showStatus = false,
-}: BookRowProps) {
+export function BookRow({ book, onStart, onUpdate, onMore, busy = false, showStatus = false }: BookRowProps) {
   const isReading = book.status === BOOK_STATUS.reading;
   const isDone = book.status === BOOK_STATUS.done;
   const meta = [
@@ -81,48 +69,21 @@ export function BookRow({
           <Text style={styles.startText}>{book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}</Text>
         </Pressable>
       )}
-      <BookActionsButton book={book} onEdit={onEdit} onFinish={onFinish} onAbandon={onAbandon} onDelete={onDelete} />
+      <BookActionsButton book={book} onPress={onMore} />
     </View>
   );
 }
 
-export function BookActionsButton({
-  book,
-  onEdit,
-  onFinish,
-  onAbandon,
-  onDelete,
-}: Pick<BookRowProps, "book" | "onEdit" | "onFinish" | "onAbandon" | "onDelete">) {
-  const isDone = book.status === BOOK_STATUS.done;
+export function BookActionsButton({ book, onPress }: { book: BookDetailDto; onPress: (book: BookDetailDto) => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${book.title}: kitap işlemleri`}
-      accessibilityHint="Düzenleme, bitirme, bırakma veya silme seçeneklerini açar"
-      onPress={() =>
-        Alert.alert(book.title, "Kitap işlemleri", [
-          { text: "Düzenle", onPress: () => onEdit(book) },
-          ...(isDone ? [] : [{ text: "Bitir", onPress: () => onFinish(book) }]),
-          ...(book.status === BOOK_STATUS.paused || isDone ? [] : [{ text: "Bırak", onPress: () => onAbandon(book) }]),
-          {
-            text: "Sil",
-            style: "destructive",
-            onPress: () =>
-              Alert.alert(
-                "Kitabı sil",
-                `“${book.title}” ve bu kitaba ait okuma kayıtları silinecek. Bu işlem geri alınamaz.`,
-                [
-                  { text: "Vazgeç", style: "cancel" },
-                  { text: "Sil", style: "destructive", onPress: () => onDelete(book) },
-                ]
-              ),
-          },
-          { text: "Vazgeç", style: "cancel" },
-        ])
-      }
+      accessibilityHint="Düzenleme, durum değiştirme veya silme seçeneklerini açar"
+      onPress={() => onPress(book)}
       style={({ pressed }) => [styles.more, pressed && styles.pressed]}
     >
-      <Ionicons name="ellipsis-vertical" size={20} color={mobileTheme.colors.textSecondary} />
+      <Ionicons name="ellipsis-vertical" size={20} style={styles.moreIcon} />
     </Pressable>
   );
 }
@@ -147,6 +108,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
     borderRadius: mobileTheme.touchTarget.min / 2,
   },
+  moreIcon: { color: mobileTheme.colors.textSecondary },
   startAction: { backgroundColor: mobileTheme.colors.primarySoft },
   startText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
   progressAction: { backgroundColor: mobileTheme.colors.primaryDeep },
