@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "@/components/ui/IconButton";
@@ -6,12 +6,13 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type SheetProps = PropsWithChildren<{
   visible: boolean;
-  title: string;
+  title?: string;
   onClose: () => void;
+  header?: ReactNode;
 }>;
 
 /** Alttan açılan panel: başparmak bölgesinde düzenleme ve hızlı formlar için. */
-export function Sheet({ visible, title, onClose, children }: SheetProps) {
+export function Sheet({ visible, title = "", onClose, header, children }: SheetProps) {
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -32,12 +33,16 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.avoider}>
           <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             <View style={styles.handle} />
-            <View style={styles.header}>
-              <Text accessibilityRole="header" style={styles.title}>
-                {title}
-              </Text>
-              <IconButton icon="close" label="Kapat" variant="plain" onPress={onClose} />
-            </View>
+            {header !== undefined ? (
+              header
+            ) : (
+              <View style={styles.header}>
+                <Text accessibilityRole="header" style={styles.title}>
+                  {title}
+                </Text>
+                <IconButton icon="close" label="Kapat" variant="plain" onPress={onClose} />
+              </View>
+            )}
             <ScrollView
               style={styles.scroll}
               keyboardShouldPersistTaps="handled"
