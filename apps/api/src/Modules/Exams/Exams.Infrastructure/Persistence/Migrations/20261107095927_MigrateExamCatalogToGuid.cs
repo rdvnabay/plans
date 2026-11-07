@@ -32,7 +32,10 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                 ALTER TABLE exams.ExamTopics ADD NewExamSubjectId UNIQUEIDENTIFIER NULL;
                 ALTER TABLE exams.MockExamResults ADD NewSubjectId UNIQUEIDENTIFIER NULL;
                 ALTER TABLE exams.MockExamResults ADD NewTopicId UNIQUEIDENTIFIER NULL;
+                """);
 
+            migrationBuilder.Sql(
+                """
                 -- 3. Mevcut string anahtarları üzerinden ilişkileri bağla (veri kaybı olmadan Guid'e aktarım)
                 UPDATE t
                 SET t.NewExamSubjectId = s.NewId
@@ -50,29 +53,32 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                 INNER JOIN exams.ExamTopics t ON m.TopicId = t.Id;
 
                 UPDATE exams.MockExamResults SET NewSubjectId = NEWID() WHERE NewSubjectId IS NULL;
+                """);
 
-                -- 4. Geçici varsayılan kısıtları kaldır
+            migrationBuilder.Sql(
+                """
+                -- 4. Geçici varsayılan kısıtları ve eski string kolonları kaldır, yeni kolonları yeniden adlandır
                 ALTER TABLE exams.ExamSubjects DROP CONSTRAINT DF_ExamSubjects_NewId;
                 ALTER TABLE exams.ExamTopics DROP CONSTRAINT DF_ExamTopics_NewId;
 
-                -- 5. Eski string kolonları kaldır
                 ALTER TABLE exams.ExamTopics DROP COLUMN ExamSubjectId;
                 ALTER TABLE exams.ExamTopics DROP COLUMN Id;
                 ALTER TABLE exams.ExamSubjects DROP COLUMN Id;
                 ALTER TABLE exams.MockExamResults DROP COLUMN SubjectId;
                 ALTER TABLE exams.MockExamResults DROP COLUMN TopicId;
 
-                -- 6. Yeni kolonları standart isimlerine yeniden adlandır
                 EXEC sp_rename 'exams.ExamSubjects.NewId', 'Id', 'COLUMN';
                 EXEC sp_rename 'exams.ExamTopics.NewId', 'Id', 'COLUMN';
                 EXEC sp_rename 'exams.ExamTopics.NewExamSubjectId', 'ExamSubjectId', 'COLUMN';
                 EXEC sp_rename 'exams.MockExamResults.NewSubjectId', 'SubjectId', 'COLUMN';
                 EXEC sp_rename 'exams.MockExamResults.NewTopicId', 'TopicId', 'COLUMN';
+                """);
 
-                -- 7. Gerekli NOT NULL kısıtını sağla
+            migrationBuilder.Sql(
+                """
+                -- 5. Gerekli NOT NULL kısıtını sağla ve anahtar/indeks kısıtlarını yeniden oluştur
                 ALTER TABLE exams.MockExamResults ALTER COLUMN SubjectId UNIQUEIDENTIFIER NOT NULL;
 
-                -- 8. Birincil anahtar, indeks ve yabancı anahtar kısıtlarını yeniden oluştur
                 ALTER TABLE exams.ExamSubjects ADD CONSTRAINT PK_ExamSubjects PRIMARY KEY (Id);
                 ALTER TABLE exams.ExamTopics ADD CONSTRAINT PK_ExamTopics PRIMARY KEY (Id);
                 CREATE NONCLUSTERED INDEX IX_ExamTopics_ExamSubjectId ON exams.ExamTopics (ExamSubjectId);
@@ -103,11 +109,17 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                 ALTER TABLE exams.ExamTopics ADD OldExamSubjectId NVARCHAR(100) NULL;
                 ALTER TABLE exams.MockExamResults ADD OldSubjectId NVARCHAR(100) NULL;
                 ALTER TABLE exams.MockExamResults ADD OldTopicId NVARCHAR(100) NULL;
+                """);
 
+            migrationBuilder.Sql(
+                """
                 UPDATE exams.ExamSubjects SET OldId = CONVERT(NVARCHAR(100), Id);
                 UPDATE exams.ExamTopics SET OldId = CONVERT(NVARCHAR(100), Id), OldExamSubjectId = CONVERT(NVARCHAR(100), ExamSubjectId);
                 UPDATE exams.MockExamResults SET OldSubjectId = CONVERT(NVARCHAR(100), SubjectId), OldTopicId = CONVERT(NVARCHAR(100), TopicId);
+                """);
 
+            migrationBuilder.Sql(
+                """
                 ALTER TABLE exams.ExamSubjects DROP CONSTRAINT DF_ExamSubjects_OldId;
                 ALTER TABLE exams.ExamTopics DROP CONSTRAINT DF_ExamTopics_OldId;
 
@@ -122,7 +134,10 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                 EXEC sp_rename 'exams.ExamTopics.OldExamSubjectId', 'ExamSubjectId', 'COLUMN';
                 EXEC sp_rename 'exams.MockExamResults.OldSubjectId', 'SubjectId', 'COLUMN';
                 EXEC sp_rename 'exams.MockExamResults.OldTopicId', 'TopicId', 'COLUMN';
+                """);
 
+            migrationBuilder.Sql(
+                """
                 ALTER TABLE exams.MockExamResults ALTER COLUMN SubjectId NVARCHAR(100) NOT NULL;
 
                 ALTER TABLE exams.ExamSubjects ADD CONSTRAINT PK_ExamSubjects PRIMARY KEY (Id);
