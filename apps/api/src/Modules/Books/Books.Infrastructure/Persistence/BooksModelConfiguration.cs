@@ -16,9 +16,5 @@ public sealed class BooksModelConfiguration : IModuleModelConfiguration
         configurationBuilder
             .Properties<BookId>()
             .HaveConversion<BookIdConverter>();
-
-        configurationBuilder
-            .Properties<BookNoteId>()
-            .HaveConversion<BookNoteIdConverter>();
     }
 }

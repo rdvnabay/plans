@@ -14,10 +14,6 @@ internal sealed class BooksDbContext(DbContextOptions<BooksDbContext> options) :
         configurationBuilder
             .Properties<BookId>()
             .HaveConversion<BookIdConverter>();
-
-        configurationBuilder
-            .Properties<BookNoteId>()
-            .HaveConversion<BookNoteIdConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -14,13 +14,6 @@ internal sealed class BookConfiguration : IEntityTypeConfiguration<Book>
             .Property(e => e.Id)
             .ValueGeneratedNever();
         builder.ToTable("Books", "books");
-        builder.HasMany(book => book.Notes)
-            .WithOne()
-            .HasForeignKey(note => note.BookId)
-            .IsRequired()
-            .OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation(book => book.Notes)
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Property(e => e.UserId).HasMaxLength(100).IsRequired();
         builder.Property(e => e.Title).HasMaxLength(250).IsRequired();
         builder.Property(e => e.Author).HasMaxLength(150);

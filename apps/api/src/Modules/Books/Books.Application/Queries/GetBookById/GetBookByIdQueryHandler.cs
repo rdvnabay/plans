@@ -29,12 +29,8 @@ internal sealed class GetBookByIdQueryHandler(
         var sessions = await activityRepository.GetLibrarySessionsAsync(
             query.UserId,
             cancellationToken);
-        var notes = await bookRepository.GetNotesByBookIdAsync(
-            book.Id,
-            cancellationToken);
         return BookDetailProjection.Create(
             book,
-            sessions,
-            notes);
+            sessions);
     }
 }

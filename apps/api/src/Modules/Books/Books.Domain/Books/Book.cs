@@ -4,8 +4,6 @@ namespace PersonalHub.Domain.Books;
 
 internal sealed class Book : AggregateRoot<BookId>
 {
-    private readonly List<BookNote> _notes = [];
-
     private Book()
     {
     }
@@ -36,8 +34,6 @@ internal sealed class Book : AggregateRoot<BookId>
     public DateTime CreatedAt { get; private set; }
 
     public DateTime UpdatedAt { get; private set; }
-
-    public IReadOnlyCollection<BookNote> Notes => _notes.AsReadOnly();
 
     public static Book Create(
         BookId id,
@@ -73,17 +69,6 @@ internal sealed class Book : AggregateRoot<BookId>
             status,
             createdAt);
         return book;
-    }
-
-    public void AddNote(BookNote note)
-    {
-        ArgumentNullException.ThrowIfNull(note);
-        if (note.BookId != Id)
-        {
-            throw new BookDomainRuleViolationException("A note must belong to this book.");
-        }
-
-        _notes.Add(note);
     }
 
     public void RecordProgress(

@@ -105,20 +105,6 @@ public sealed class ProfileAndLibraryQueryTests
             700,
             BookStatus.Reading,
             Now.AddDays(-10));
-        reading.AddNote(
-            BookNote.Create(
-                BookNoteId.New(),
-                reading.Id,
-                "Fremen",
-                null,
-                Now.AddDays(-5)));
-        reading.AddNote(
-            BookNote.Create(
-                BookNoteId.New(),
-                reading.Id,
-                "Baharat",
-                null,
-                Now.AddDays(-2)));
 
         var done = Book.Create(
             BookId.New(),
@@ -128,13 +114,6 @@ public sealed class ProfileAndLibraryQueryTests
             160,
             BookStatus.Done,
             Now.AddDays(-20));
-        done.AddNote(
-            BookNote.Create(
-                BookNoteId.New(),
-                done.Id,
-                "Raif Efendi",
-                null,
-                Now.AddDays(-6)));
         await using (var seedBooks = database.CreateBooksContext())
         await using (var seedSessions = database.CreateStudySessionsContext())
         {
@@ -172,13 +151,11 @@ public sealed class ProfileAndLibraryQueryTests
             dune =>
             {
                 Assert.Equal("Dune", dune.Title);
-                Assert.Equal(["Fremen", "Baharat"], dune.Notes.Select(note => note.Content));
                 Assert.Equal((45, 1), (dune.TotalMinutesRead, dune.SessionCount));
             },
             madonna =>
             {
                 Assert.Equal("Kürk Mantolu Madonna", madonna.Title);
-                Assert.Equal(["Raif Efendi"], madonna.Notes.Select(note => note.Content));
                 Assert.Equal((90, 1), (madonna.TotalMinutesRead, madonna.SessionCount));
             });
     }
@@ -207,13 +184,6 @@ public sealed class ProfileAndLibraryQueryTests
                     100,
                     BookStatus.Planned,
                     Now);
-                book.AddNote(
-                    BookNote.Create(
-                        BookNoteId.New(),
-                        book.Id,
-                        "Not",
-                        null,
-                        Now));
                 seed.Books.Add(book);
             }
             await seed.SaveChangesAsync();

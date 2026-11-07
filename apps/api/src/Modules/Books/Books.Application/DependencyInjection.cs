@@ -1,7 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Application;
-using PersonalHub.Modules.Books.Application.Commands.AddBookNote;
 using PersonalHub.Modules.Books.Application.Commands.CreateBook;
 using PersonalHub.Modules.Books.Application.Commands.DeleteBook;
 using PersonalHub.Modules.Books.Application.Commands.DeleteReadingSession;
@@ -21,7 +20,6 @@ public static class DependencyInjection
         services.AddScoped<IValidator<CreateBookCommand>, CreateBookCommandValidator>();
         services.AddScoped<IValidator<UpdateBookCommand>, UpdateBookCommandValidator>();
         services.AddScoped<IValidator<RecordReadingSessionCommand>, RecordReadingSessionCommandValidator>();
-        services.AddScoped<IValidator<AddBookNoteCommand>, AddBookNoteCommandValidator>();
 
         services.AddQueryHandler<GetLibrarySummaryQuery, LibrarySummaryDto, GetLibrarySummaryQueryHandler>();
         services.AddQueryHandler<GetBookByIdQuery, BookDetailDto, GetBookByIdQueryHandler>();
@@ -32,7 +30,6 @@ public static class DependencyInjection
         services.AddCommandHandler<UpdateBookCommand, Guid, UpdateBookCommandHandler>();
         services.AddCommandHandler<DeleteBookCommand, DeleteBookCommandHandler>();
         services.AddCommandHandler<DeleteReadingSessionCommand, DeleteReadingSessionCommandHandler>();
-        services.AddCommandHandler<AddBookNoteCommand, BookNoteDto, AddBookNoteCommandHandler>();
 
         return services;
     }

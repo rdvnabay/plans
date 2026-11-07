@@ -50,16 +50,6 @@ internal sealed class RecordReadingSessionCommandHandler(
             latestPage,
             now);
 
-        if (!string.IsNullOrWhiteSpace(command.Notes))
-        {
-            book.AddNote(BookNote.Create(
-                BookNoteId.New(),
-                book.Id,
-                command.Notes,
-                book.CurrentPage,
-                now));
-        }
-
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return book.Id.Value;
     }
