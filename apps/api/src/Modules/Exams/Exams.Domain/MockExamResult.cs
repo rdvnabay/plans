@@ -13,9 +13,9 @@ public sealed class MockExamResult : Entity<MockExamResultId>
     }
 
     public MockExamId MockExamId { get; private set; }
-    public string SubjectId { get; private set; } = string.Empty;
+    public ExamSubjectId SubjectId { get; private set; }
     public string SubjectName { get; private set; } = string.Empty;
-    public string? TopicId { get; private set; }
+    public ExamTopicId? TopicId { get; private set; }
     public string? TopicName { get; private set; }
     public int CorrectCount { get; private set; }
     public int IncorrectCount { get; private set; }
@@ -28,9 +28,9 @@ public sealed class MockExamResult : Entity<MockExamResultId>
     public static MockExamResult Create(
         MockExamResultId id,
         MockExamId mockExamId,
-        string subjectId,
+        ExamSubjectId subjectId,
         string subjectName,
-        string? topicId,
+        ExamTopicId? topicId,
         string? topicName,
         int correct,
         int incorrect,
@@ -43,7 +43,7 @@ public sealed class MockExamResult : Entity<MockExamResultId>
             throw new DomainRuleViolationException("A mock exam result must have an identity.");
         if (mockExamId.Value == Guid.Empty)
             throw new DomainRuleViolationException("A mock exam result must belong to a mock exam.");
-        if (string.IsNullOrWhiteSpace(subjectId) || string.IsNullOrWhiteSpace(subjectName))
+        if (subjectId.Value == Guid.Empty || string.IsNullOrWhiteSpace(subjectName))
             throw new DomainRuleViolationException("A mock exam result must reference a subject.");
         if (correct < 0 || incorrect < 0 || empty < 0 || durationMinutes < 0)
             throw new DomainRuleViolationException("Mock exam answer counts and duration cannot be negative.");
@@ -51,9 +51,9 @@ public sealed class MockExamResult : Entity<MockExamResultId>
         return new MockExamResult(id)
         {
             MockExamId = mockExamId,
-            SubjectId = subjectId.Trim(),
+            SubjectId = subjectId,
             SubjectName = subjectName.Trim(),
-            TopicId = string.IsNullOrWhiteSpace(topicId) ? null : topicId.Trim(),
+            TopicId = topicId is null || topicId.Value.Value == Guid.Empty ? null : topicId,
             TopicName = string.IsNullOrWhiteSpace(topicName) ? null : topicName.Trim(),
             CorrectCount = correct,
             IncorrectCount = incorrect,

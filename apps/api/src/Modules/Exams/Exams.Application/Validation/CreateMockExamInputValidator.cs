@@ -26,9 +26,8 @@ public sealed class CreateMockExamInputValidator : AbstractValidator<CreateMockE
 
         RuleForEach(request => request.Results).ChildRules(result =>
         {
-            result.RuleFor(item => item.SubjectId).NotEmpty().MaximumLength(100);
+            result.RuleFor(item => item.SubjectId).NotEmpty();
             result.RuleFor(item => item.SubjectName).NotEmpty().MaximumLength(150);
-            result.RuleFor(item => item.TopicId).MaximumLength(100);
             result.RuleFor(item => item.TopicName).MaximumLength(150);
             result.RuleFor(item => item.CorrectCount).GreaterThanOrEqualTo(0);
             result.RuleFor(item => item.IncorrectCount).GreaterThanOrEqualTo(0);
@@ -49,10 +48,10 @@ public sealed class CreateMockExamInputValidator : AbstractValidator<CreateMockE
         return request.Scope switch
         {
             MockExamScope.Subject => request.Results.Count == 1
-                && request.Results.All(result => string.IsNullOrWhiteSpace(result.TopicId)),
+                && request.Results.All(result => result.TopicId is null || result.TopicId.Value == Guid.Empty),
             MockExamScope.Topic => request.Results.Count == 1
-                && !string.IsNullOrWhiteSpace(request.Results[0].TopicId),
-            MockExamScope.FullExam => request.Results.All(result => string.IsNullOrWhiteSpace(result.TopicId))
+                && request.Results[0].TopicId.HasValue && request.Results[0].TopicId.Value != Guid.Empty,
+            MockExamScope.FullExam => request.Results.All(result => result.TopicId is null || result.TopicId.Value == Guid.Empty)
                 && request.Results.Select(result => result.SubjectId).Distinct().Count() == request.Results.Count,
             _ => false
         };

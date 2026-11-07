@@ -12,7 +12,7 @@ internal sealed class AddTopicEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        string subjectId,
+        Guid subjectId,
         AddTopicRequest request,
         ICommandHandler<AddExamTopicCommand, AddExamTopicResult> handler,
         ICurrentUser currentUser,

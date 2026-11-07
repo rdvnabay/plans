@@ -6,7 +6,7 @@ namespace PersonalHub.Modules.Exams.Domain.Abstractions;
 internal interface IExamCurriculumRepository
 {
     Task<ExamSubject?> GetTrackedAsync(
-        string subjectId,
+        ExamSubjectId subjectId,
         string? userId,
         CancellationToken cancellationToken = default);
 

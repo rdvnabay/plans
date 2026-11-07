@@ -2,13 +2,13 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public sealed class ExamTopic : Entity<string>
+public sealed class ExamTopic : Entity<ExamTopicId>
 {
     private ExamTopic()
     {
     }
 
-    private ExamTopic(string id) : base(id)
+    private ExamTopic(ExamTopicId id) : base(id)
     {
     }
 
@@ -20,9 +20,10 @@ public sealed class ExamTopic : Entity<string>
 
     public bool IsPersonal => OwnerUserId is not null;
 
-    public static ExamTopic Create(string id, string name, int order, string? ownerUserId = null)
+    public static ExamTopic Create(ExamTopicId id, string name, int order, string? ownerUserId = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        if (id.Value == Guid.Empty)
+            throw new ArgumentException("Topic identity is required.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         if (order < 1)

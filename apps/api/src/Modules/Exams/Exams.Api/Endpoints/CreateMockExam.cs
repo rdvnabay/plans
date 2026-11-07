@@ -16,9 +16,9 @@ internal sealed record CreateMockExamRequest(
     List<CreateMockExamResultRequest> Results);
 
 internal sealed record CreateMockExamResultRequest(
-    string SubjectId,
+    Guid SubjectId,
     string SubjectName,
-    string? TopicId,
+    Guid? TopicId,
     string? TopicName,
     int CorrectCount,
     int IncorrectCount,

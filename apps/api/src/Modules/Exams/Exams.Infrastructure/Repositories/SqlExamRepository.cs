@@ -19,8 +19,8 @@ internal sealed class SqlExamRepository(ExamsDbContext context) : IExamRepositor
             .Where(subject => subject.ExamType == examType)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(
-        IReadOnlyCollection<string> subjectIds,
+    public async Task<IReadOnlyDictionary<ExamSubjectId, ExamSubject>> GetSubjectsByIdsAsync(
+        IReadOnlyCollection<ExamSubjectId> subjectIds,
         string userId,
         CancellationToken cancellationToken = default) =>
         await context.ExamSubjects
@@ -29,15 +29,15 @@ internal sealed class SqlExamRepository(ExamsDbContext context) : IExamRepositor
                 .Where(topic => topic.OwnerUserId == null || topic.OwnerUserId == userId)
                 .OrderBy(topic => topic.Order))
             .Where(subject => subjectIds.Contains(subject.Id))
-            .ToDictionaryAsync(subject => subject.Id, StringComparer.Ordinal, cancellationToken);
+            .ToDictionaryAsync(subject => subject.Id, cancellationToken);
 
-    public async Task<IReadOnlyDictionary<string, ExamType>> GetExamTypesAsync(
-        IReadOnlyCollection<string> topicIds,
+    public async Task<IReadOnlyDictionary<ExamTopicId, ExamType>> GetExamTypesAsync(
+        IReadOnlyCollection<ExamTopicId> topicIds,
         string userId,
         CancellationToken cancellationToken = default)
     {
         if (topicIds.Count == 0)
-            return new Dictionary<string, ExamType>(StringComparer.Ordinal);
+            return new Dictionary<ExamTopicId, ExamType>();
 
         var examTypes =
             from subject in context.ExamSubjects.AsNoTracking()
@@ -49,7 +49,6 @@ internal sealed class SqlExamRepository(ExamsDbContext context) : IExamRepositor
         return await examTypes.ToDictionaryAsync(
             item => item.Id,
             item => item.ExamType,
-            StringComparer.Ordinal,
             cancellationToken);
     }
 

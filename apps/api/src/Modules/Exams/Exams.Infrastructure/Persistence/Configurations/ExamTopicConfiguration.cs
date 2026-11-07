@@ -11,7 +11,6 @@ internal sealed class ExamTopicConfiguration : IEntityTypeConfiguration<ExamTopi
         builder.ToTable("ExamTopics", "exams");
         builder.HasKey(topic => topic.Id);
         builder.Property(topic => topic.Id)
-            .HasMaxLength(100)
             .ValueGeneratedNever();
         builder.Property(topic => topic.Name).HasMaxLength(200).IsRequired();
         builder.Property(topic => topic.OwnerUserId).HasMaxLength(100);

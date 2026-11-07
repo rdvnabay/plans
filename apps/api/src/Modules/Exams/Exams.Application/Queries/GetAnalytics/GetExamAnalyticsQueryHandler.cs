@@ -21,7 +21,7 @@ internal sealed class GetExamAnalyticsQueryHandler(
         var timeframe = query.Timeframe;
         var examType = ExamMappings.ToDomain(query.ExamType);
         var subjects = await exams.GetCurriculumAsync(examType, query.UserId, cancellationToken);
-        var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
+        var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id.ToString()).ToHashSet(StringComparer.Ordinal);
         var timeZoneId = await timeZoneProvider.GetTimeZoneIdAsync(query.UserId, cancellationToken);
         var now = ExamsTime.LocalNow(timeProvider, timeZoneId);
         var startDate = timeframe switch
@@ -46,16 +46,16 @@ internal sealed class GetExamAnalyticsQueryHandler(
         var accuracy = totalQuestions > 0 ? Math.Round((double)totalCorrect / totalQuestions * 100, 1) : 0;
         var subjectBreakdown = subjects.Select(subject =>
         {
-            var subjectTopicIds = subject.Topics.Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
+            var subjectTopicIds = subject.Topics.Select(topic => topic.Id.ToString()).ToHashSet(StringComparer.Ordinal);
             var subjectSessions = selectedSessions.Where(session => subjectTopicIds.Contains(session.SubjectId)).ToList();
             var correct = subjectSessions.Sum(session => session.CorrectCount ?? 0);
             var incorrect = subjectSessions.Sum(session => session.IncorrectCount ?? 0);
             var questions = subjectSessions.Sum(QuestionCount);
             var subjectAccuracy = questions > 0 ? Math.Round((double)correct / questions * 100, 1) : 0;
             return new ExamProgressDto(
-                subject.Id,
+                subject.Id.Value,
                 subject.Name,
-                string.Empty,
+                Guid.Empty,
                 subject.Name,
                 subjectSessions.Sum(session => session.DurationMinutes),
                 subjectSessions.Count,

@@ -56,8 +56,14 @@ internal sealed class ExamStudyInsightsApi(IExamRepository repository) : IExamSt
         string userId,
         CancellationToken cancellationToken = default)
     {
-        var types = await repository.GetExamTypesAsync(topicIds, userId, cancellationToken);
-        return types.ToDictionary(pair => pair.Key, pair => pair.Value.ToString().ToLowerInvariant(), StringComparer.Ordinal);
+        var parsedTopicIds = topicIds
+            .Select(id => Guid.TryParse(id, out var guid) ? new ExamTopicId(guid) : (ExamTopicId?)null)
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .ToList();
+
+        var types = await repository.GetExamTypesAsync(parsedTopicIds, userId, cancellationToken);
+        return types.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value.ToString().ToLowerInvariant(), StringComparer.Ordinal);
     }
 
     public double? CalculateSessionNet(bool isExam, int? correct, int? incorrect, string? examTypeKey)

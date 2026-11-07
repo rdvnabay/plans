@@ -8,7 +8,7 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 internal sealed class SqlExamCurriculumRepository(ExamsDbContext context) : IExamCurriculumRepository
 {
     public Task<ExamSubject?> GetTrackedAsync(
-        string subjectId,
+        ExamSubjectId subjectId,
         string? userId,
         CancellationToken cancellationToken = default) =>
         context.ExamSubjects

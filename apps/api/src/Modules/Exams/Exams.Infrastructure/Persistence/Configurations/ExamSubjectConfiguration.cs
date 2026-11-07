@@ -12,7 +12,6 @@ internal sealed class ExamSubjectConfiguration : IEntityTypeConfiguration<ExamSu
         builder.Ignore(subject => subject.DomainEvents);
         builder.HasKey(subject => subject.Id);
         builder.Property(subject => subject.Id)
-            .HasMaxLength(100)
             .ValueGeneratedNever();
         builder.Property(subject => subject.Name).HasMaxLength(150).IsRequired();
 

@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
+using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.DeleteSubject;
@@ -14,7 +15,7 @@ internal sealed class DeleteExamSubjectCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var subject = await repository.GetTrackedAsync(
-            command.SubjectId,
+            new ExamSubjectId(command.SubjectId),
             userId: null,
             cancellationToken)
             ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);

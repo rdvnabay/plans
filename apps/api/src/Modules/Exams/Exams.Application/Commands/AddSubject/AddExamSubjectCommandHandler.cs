@@ -16,8 +16,7 @@ internal sealed class AddExamSubjectCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var examType = ExamMappings.ToDomain(command.ExamType);
-        var subjectId = $"{command.ExamType.ToString().ToLowerInvariant()}_{Guid.CreateVersion7():N}"
-            [..(command.ExamType.ToString().Length + 7)];
+        var subjectId = ExamSubjectId.New();
 
         var subject = ExamSubject.Create(
             subjectId,
