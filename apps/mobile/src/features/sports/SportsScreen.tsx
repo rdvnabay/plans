@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import type { SportSessionDto, SportsSummaryDto } from "@personalhub/api-client";
-import { formatDuration, formatDurationCompact, fromDateKey, toDateKey } from "@personalhub/shared";
+import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { MiniBarChart } from "@/components/MiniBarChart";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
@@ -37,6 +37,14 @@ import {
 } from "@/features/sports/sportsStats";
 import { SportsProgram } from "@/features/sports/SportsProgram";
 import { SportsWeek } from "@/features/sports/SportsWeek";
+import {
+  SportsGoalRingCard,
+  SportsInsightCard,
+  SportsPersonalRecordsCard,
+  SportsQuickStartCard,
+  SportsRecoveryHeatmapCard,
+  SportsVolumeBreakdownCard,
+} from "@/features/sports/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [
@@ -84,28 +92,45 @@ export function SportsScreen() {
           </Text>
         </View>
         <QueryState query={summary} loadingText="Antrenmanların yükleniyor…">
-          {data => (
-            <>
-              <WeekHero summary={data} onEditGoal={() => setGoalOpen(true)} />
-              <QuickActions
-                sessions={data.recentSessions}
-                onLog={() => setLogPanel({})}
-                onRepeat={session => setLogPanel({ repeat: session })}
-              />
-              <SegmentedControl options={tabs} value={tab} onChange={setTab} />
-              {tab === "week" ? (
-                <SportsWeek
-                  weeklyGoal={weeklyGoal}
-                  plans={preferences.data?.plans ?? []}
-                  onAdd={() => setLogPanel({})}
-                  onLogPlanned={(template, dateKey) => setLogPanel({ template, dateKey })}
-                  onEditProgram={() => setProgramOpen(true)}
+          {data => {
+            const todayKey = toDateKey(new Date());
+            const days = currentWeek(data.recentActivityHeatmap, todayKey);
+            const activeDays = days.filter(day => day.minutes > 0).length;
+            return (
+              <>
+                <SportsGoalRingCard
+                  currentMinutes={data.currentWeekMinutes}
+                  goalMinutes={weeklyGoal}
+                  completedDays={activeDays}
+                  totalDays={7}
+                  onEditGoal={() => setGoalOpen(true)}
                 />
-              ) : (
-                <StatsSection summary={data} />
-              )}
-            </>
-          )}
+                <QuickActions
+                  sessions={data.recentSessions}
+                  onLog={() => setLogPanel({})}
+                  onRepeat={session => setLogPanel({ repeat: session })}
+                />
+                <SportsQuickStartCard
+                  onSelectTemplate={(branch, durationMinutes) =>
+                    setLogPanel({ template: { branch, durationMinutes, distanceKm: null } })
+                  }
+                />
+                <SportsInsightCard />
+                <SegmentedControl options={tabs} value={tab} onChange={setTab} />
+                {tab === "week" ? (
+                  <SportsWeek
+                    weeklyGoal={weeklyGoal}
+                    plans={preferences.data?.plans ?? []}
+                    onAdd={() => setLogPanel({})}
+                    onLogPlanned={(template, dateKey) => setLogPanel({ template, dateKey })}
+                    onEditProgram={() => setProgramOpen(true)}
+                  />
+                ) : (
+                  <StatsSection summary={data} />
+                )}
+              </>
+            );
+          }}
         </QueryState>
       </Screen>
 
@@ -168,57 +193,6 @@ export function SportsScreen() {
       </Sheet>
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
-  );
-}
-
-/** Bu hafta (Pzt–Paz): hedefe göre dakika, gün gün sütunlar, seri. Dokununca hedef düzenlenir. */
-function WeekHero({ summary, onEditGoal }: { summary: SportsSummaryDto; onEditGoal: () => void }) {
-  const preferences = useSportsPreferences();
-  const goal = preferences.data?.weeklyMinutesGoal ?? DEFAULT_WEEKLY_MINUTES;
-  const todayKey = toDateKey(new Date());
-  const days = currentWeek(summary.recentActivityHeatmap, todayKey);
-  const minutes = summary.currentWeekMinutes;
-  const activeDays = days.filter(day => day.minutes > 0).length;
-  const remaining = Math.max(0, goal - minutes);
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Bu hafta ${minutes} dakika, hedef ${goal} dakika. ${remaining ? `${remaining} dakika kaldı` : "Hedefe ulaştın"}. ${activeDays} aktif gün.`}
-      accessibilityHint="Haftalık hedefi düzenle"
-      onPress={onEditGoal}
-      style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
-    >
-      {/* Gün gün ayrıntı aşağıdaki haftalık görünümde; burada yalnız haftanın hedefe göre özeti. */}
-      <View style={styles.heroTop}>
-        <View style={styles.heroCopy}>
-          <Text style={styles.heroEyebrow}>Bu hafta</Text>
-          <Text style={styles.heroValue}>
-            {minutes}
-            <Text style={styles.heroGoal}> / {goal} dk</Text>
-          </Text>
-        </View>
-        <Text style={styles.heroText}>
-          {remaining ? `Hedefe ${formatDuration(remaining)} kaldı` : "Haftalık hedefine ulaştın"}
-        </Text>
-      </View>
-      <ProgressBar
-        value={minutes / goal}
-        color={mobileTheme.colors.accent}
-        trackColor={mobileTheme.colors.textSecondary}
-        label={`Haftalık hedefe ilerleme yüzde ${Math.round((minutes / goal) * 100)}`}
-      />
-      <View style={styles.heroFooter}>
-        <Text style={styles.heroText}>{activeDays} aktif gün</Text>
-        {summary.streakDays > 0 ? (
-          <View style={styles.streak}>
-            <Ionicons name="flame" size={16} color={mobileTheme.colors.accent} />
-            <Text style={styles.heroStrong}>{summary.streakDays} gün seri</Text>
-          </View>
-        ) : null}
-        <Ionicons name="create-outline" size={16} color={mobileTheme.colors.accentSoft} />
-      </View>
-    </Pressable>
   );
 }
 
@@ -333,32 +307,9 @@ function StatsSection({ summary }: { summary: SportsSummaryDto }) {
           </>
         )}
       </QueryState>
-      {summary.personalRecords.length ? (
-        <Card>
-          <SectionHeader title="Kişisel rekorlar" />
-          {summary.personalRecords.map(item => (
-            <View key={item.id} style={styles.recordRow}>
-              <View style={styles.iconTile}>
-                <Ionicons name="trophy-outline" size={20} color={mobileTheme.colors.primaryDeep} />
-              </View>
-              <View style={styles.sessionCopy}>
-                <Text style={styles.sessionTitle}>{item.title}</Text>
-                <Text style={styles.muted}>
-                  {item.branch} ·{" "}
-                  {fromDateKey(item.achievedAt.slice(0, 10)).toLocaleDateString("tr-TR", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </Text>
-              </View>
-              <Text style={styles.sessionValue}>
-                {item.value.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} {item.unit}
-              </Text>
-            </View>
-          ))}
-        </Card>
-      ) : null}
+      <SportsVolumeBreakdownCard />
+      <SportsRecoveryHeatmapCard />
+      <SportsPersonalRecordsCard records={summary.personalRecords} />
     </>
   );
 }
