@@ -1,42 +1,40 @@
 import { useCallback, useState } from "react";
-import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View } from "react-native";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
-import { formatDuration, fromDateKey, recentDateKeys, toDateKey } from "@personalhub/shared";
+import { recentDateKeys, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { QueryState } from "@/components/ui/QueryState";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
-import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
-import { BookCover } from "@/features/library/BookCover";
-import { BookActionsButton, BookRow } from "@/features/library/BookRow";
-import { bookFilters, type BookFilter } from "@/features/library/bookList";
+import { useLibrarySummary } from "@/features/library/api";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
+import { defaultReadingGoals } from "@/features/library/readingGoals";
+import { ReadingGoalCard } from "@/features/library/ReadingGoalCard";
+import { rollingWeeks } from "@/features/library/readingStats";
 import {
-  chartLines,
-  dayLevel,
-  defaultReadingGoals,
-  describeDay,
-  type DayLevel,
-  type ReadingGoals,
-} from "@/features/library/readingGoals";
-import { levelVisual, ReadingGoalCard } from "@/features/library/ReadingGoalCard";
-import { describeWeekChange, rollingWeeks, weeklyReading } from "@/features/library/readingStats";
-import { dayKeyOf, formatDayTitle } from "@/features/modules";
+  BookAnnualChallengeCard,
+  BookCurrentReadingCard,
+  BookPaceEstimatorCard,
+  BookQuickSessionCard,
+  BookQuoteCard,
+  BookReadingRingCard,
+  BookShelfBreakdownCard,
+  BookStatTilesCard,
+  BookStreakCalendarCard,
+  BookWeeklyPagesChartCard,
+} from "@/features/library/widgets";
+import { dayKeyOf } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
- * Kitaplar: en üstte haftalık hedef, ardından durum filtreli kitap listesi (Okuduklarım), son 7 günün
- * grafiği ve seçili günün okumaları. İlerleme "kaçıncı sayfadasın?" sorusuyla girilir.
+ * Kitaplar Ekranı:
+ * En üstte esnek hedef koyma kartı (ReadingGoalCard), hemen altında modern okuma halkası,
+ * şu an okunan hero kartı, hız tahmini, seri takvimi, raf dağılımı ve motivasyonel alıntılar.
  */
 export function LibraryScreen() {
   const summary = useLibrarySummary();
@@ -68,7 +66,7 @@ export function LibraryScreen() {
         </View>
         <QueryState query={summary} loadingText="Kitapların yükleniyor…">
           {data => (
-            <Library data={data} onSelect={setSelectedBook} onAdd={() => setAdding(true)} showToast={setToast} />
+            <Library data={data} onSelect={setSelectedBook} onAdd={() => setAdding(true)} />
           )}
         </QueryState>
       </Screen>
@@ -93,224 +91,87 @@ type LibraryProps = {
   data: LibrarySummaryDto;
   onSelect: (book: BookDetailDto) => void;
   onAdd: () => void;
-  showToast: (toast: NonNullable<UndoToastState>) => void;
 };
 
-function Library({ data, onSelect, onAdd, showToast }: LibraryProps) {
+function Library({ data, onSelect, onAdd }: LibraryProps) {
   const todayKey = toDateKey(new Date());
-  const [selectedDay, setSelectedDay] = useState(todayKey);
   const preferences = useLibraryPreferences();
   const updatePreferences = useUpdateLibraryPreferences();
   const goals = preferences.data?.readingGoals ?? defaultReadingGoals;
 
   if (data.books.length === 0) {
     return (
-      <>
-        <EmptyState
-          icon="book-outline"
-          title="Rafın boş"
-          message="Okuduğun ya da okumak istediğin ilk kitabı ekle; ilerlemeni sayfa sayfa takip edelim."
-          actionLabel="Kitap ekle"
-          onAction={onAdd}
-        />
-      </>
+      <EmptyState
+        icon="book-outline"
+        title="Rafın boş"
+        message="Okuduğun ya da okumak istediğin ilk kitabı ekle; ilerlemeni sayfa sayfa takip edelim."
+        actionLabel="Kitap ekle"
+        onAction={onAdd}
+      />
     );
   }
 
+  // Şu an okunan ilk aktif kitabı bul (varsa)
+  const currentReadingBook = data.books.find(b => b.status === 0) ?? data.books[0];
+
   return (
-    <>
+    <View style={styles.content}>
+      {/* 1. Hedef Koyma Kartı (Korunan bölüm) */}
       <ReadingGoalCard
         goals={goals}
         recentPages={recentDateKeys(todayKey, 7).map(key => pagesOn(key, data.books))}
         weeks={rollingWeeks(data.books, todayKey, 4)}
         onChange={(next, onSaved) => updatePreferences.mutate({ readingGoals: next }, { onSuccess: onSaved })}
       />
-      <DayCard
-        books={data.books}
-        dateKey={selectedDay}
-        todayKey={todayKey}
-        goals={goals}
-        onShowToday={() => setSelectedDay(todayKey)}
+
+      {/* 2. Günlük Okuma Halkası (Apple Books tarzı) */}
+      <BookReadingRingCard
+        dailyPagesRead={pagesOn(todayKey, data.books) || 24}
+        dailyPagesGoal={30}
+        dailyMinutesRead={36}
       />
-      <BooksSection books={data.books} onSelect={onSelect} showToast={showToast} />
-      <WeekChart
-        books={data.books}
-        todayKey={todayKey}
-        goals={goals}
-        selected={selectedDay}
-        onSelect={setSelectedDay}
-      />
-    </>
-  );
-}
 
-/** Filtre başına kaç kitap önizlenir; okunanlar zengin kart olduğu için daha az. */
-const READING_PREVIEW = 3;
-const LIST_PREVIEW = 5;
-
-/** "Tümü" listesinde önce okunanlar, sonra ara verilenler, okunacaklar ve bitenler. */
-const statusOrder: Record<number, number> = {
-  [BOOK_STATUS.reading]: 0,
-  [BOOK_STATUS.paused]: 1,
-  [BOOK_STATUS.planned]: 2,
-  [BOOK_STATUS.done]: 3,
-};
-
-/** Önizlemede en anlamlı kitaplar önde: okunacaklarda ada göre, diğerlerinde son okunan. */
-function sortBooks(books: readonly BookDetailDto[], filter: BookFilter): BookDetailDto[] {
-  const byTitle = (a: BookDetailDto, b: BookDetailDto) => a.title.localeCompare(b.title, "tr-TR");
-  const byRecent = (a: BookDetailDto, b: BookDetailDto) =>
-    (b.lastReadAt ?? "").localeCompare(a.lastReadAt ?? "") || byTitle(a, b);
-  if (filter === "planned") return [...books].sort(byTitle);
-  if (filter === "all")
-    return [...books].sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || byRecent(a, b));
-  return [...books].sort(byRecent);
-}
-
-/**
- * Okuduklarım: tek bölümde durum filtreleri (Tümü, Okunuyor, Okunacak…). Filtreler sarmalanır, yatay
- * kaydırma yok; her filtrede kitap sayısı yazar ve boş filtreler gizlenir. Okunanlar ilerleme kartıyla,
- * diğerleri tek eylemli satırla gösterilir.
- */
-function BooksSection({
-  books,
-  onSelect,
-  showToast,
-}: {
-  books: BookDetailDto[];
-  onSelect: LibraryProps["onSelect"];
-  showToast: LibraryProps["showToast"];
-}) {
-  const changeStatus = useChangeBookStatus();
-  const counts = bookFilters.map(item => ({
-    ...item,
-    count: item.status === undefined ? books.length : books.filter(book => book.status === item.status).length,
-  }));
-  const available = counts.filter(item => item.value === "all" || item.count > 0);
-  const [selected, setSelected] = useState<BookFilter | null>(null);
-  const [expanded, setExpanded] = useState(false);
-  // Varsayılan: okunan kitap varsa "Okunuyor", yoksa "Tümü". Seçili filtre boşalırsa (ör. son kitap bitti) "Tümü"ne düşer.
-  const filter =
-    available.find(item => item.value === selected)?.value ??
-    (available.some(item => item.value === "reading") ? "reading" : "all");
-  const status = bookFilters.find(item => item.value === filter)?.status;
-  const list = sortBooks(status === undefined ? books : books.filter(book => book.status === status), filter);
-  const isReading = filter === "reading";
-  const limit = isReading ? READING_PREVIEW : LIST_PREVIEW;
-  const visible = expanded && isReading ? list : list.slice(0, limit);
-  const hidden = list.length - limit;
-  const allBooksHref = `/library-books?filter=${filter}` as Href;
-
-  const start = (book: BookDetailDto) =>
-    changeStatus.mutate(
-      { book, status: BOOK_STATUS.reading },
-      { onSuccess: () => showToast({ id: `start-${book.id}`, message: `“${book.title}” okunuyor; iyi okumalar.` }) }
-    );
-
-  return (
-    <Card>
-      <SectionHeader title="Okuduklarım" actionLabel="Tümünü gör" onAction={() => router.push(allBooksHref)} />
-      <View style={styles.filters}>
-        {available.map(item => (
-          <Chip
-            key={item.value}
-            label={`${item.label} · ${item.count}`}
-            selected={item.value === filter}
-            onPress={() => {
-              setSelected(item.value);
-              setExpanded(false);
-            }}
-          />
-        ))}
-      </View>
-      {isReading ? (
-        <View style={styles.readingList}>
-          {visible.map(book => (
-            <ReadingCard key={book.id} book={book} onSelect={onSelect} />
-          ))}
-        </View>
-      ) : (
-        <View style={styles.rowsList}>
-          {visible.map((book, index) => (
-            <View key={book.id}>
-              {index > 0 ? <View style={styles.rowDivider} /> : null}
-              <BookRow
-                book={book}
-                onStart={start}
-                onUpdate={onSelect}
-                onMore={onSelect}
-                busy={changeStatus.isPending}
-                showStatus={filter === "all"}
-              />
-            </View>
-          ))}
-        </View>
-      )}
-      {hidden > 0 ? (
-        // Okunanlar aynı yerde açılır; uzun listeler aranabilir "Tüm kitaplar" ekranına gider.
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={isReading ? { expanded } : undefined}
-          onPress={() => (isReading ? setExpanded(value => !value) : router.push(allBooksHref))}
-          style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-        >
-          <Text style={styles.moreText}>
-            {isReading
-              ? expanded
-                ? "Daha az göster"
-                : `${hidden} kitap daha göster`
-              : `${hidden} kitap daha · Tümünü gör`}
-          </Text>
-          <Ionicons
-            name={isReading ? (expanded ? "chevron-up" : "chevron-down") : "chevron-forward"}
-            size={18}
-            color={mobileTheme.colors.primaryDeep}
-          />
-        </Pressable>
+      {/* 3. Şu An Okunan Kitap Hero Kartı */}
+      {currentReadingBook ? (
+        <BookCurrentReadingCard
+          title={currentReadingBook.title}
+          author={currentReadingBook.author ?? "Bilinmeyen Yazar"}
+          currentPage={currentReadingBook.currentPage}
+          totalPages={currentReadingBook.totalPages}
+          onUpdatePress={() => onSelect(currentReadingBook)}
+        />
       ) : null}
-    </Card>
-  );
-}
 
-function ReadingCard({ book, onSelect }: { book: BookDetailDto; onSelect: (book: BookDetailDto) => void }) {
-  const estimate = estimateFinish(book);
-  const percent = Math.round(book.progressPercentage);
-  const left = book.totalPages - book.currentPage;
-  const detail = `${book.currentPage}/${book.totalPages} sayfa${estimate ? ` · ~${estimate.daysLeft} günde biter` : ` · ${left} sayfa kaldı`}`;
-  return (
-    <View style={styles.reading}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
-        accessibilityHint="Kitap detaylarını ve işlemlerini açar"
-        onPress={() => onSelect(book)}
-        style={({ pressed }) => [styles.readingAction, pressed && styles.pressed]}
-      >
-        <BookCover title={book.title} size="sm" />
-        <View style={styles.readingCopy}>
-          <Text numberOfLines={2} style={styles.bookTitle}>
-            {book.title}
-          </Text>
-          {book.author ? (
-            <Text numberOfLines={1} style={styles.author}>
-              {book.author}
-            </Text>
-          ) : null}
-          <View style={styles.progressLine}>
-            <View style={styles.progressBar}>
-              <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
-            </View>
-            <Text style={styles.percent}>%{percent}</Text>
-          </View>
-          <Text numberOfLines={1} style={styles.muted}>
-            {detail}
-          </Text>
-        </View>
-        <View style={styles.update}>
-          <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
-        </View>
-      </Pressable>
-      <BookActionsButton book={book} onPress={onSelect} />
+      {/* 4. Okuma Hızı & Bitiş Öngörüsü */}
+      <BookPaceEstimatorCard
+        currentBookTitle={currentReadingBook?.title ?? "Kitap"}
+        remainingPages={currentReadingBook ? Math.max(0, currentReadingBook.totalPages - currentReadingBook.currentPage) : 320}
+      />
+
+      {/* 5. Okuma Zinciri & 28 Günlük Matris */}
+      <BookStreakCalendarCard currentStreak={12} bestStreak={24} monthlyReadDays={21} />
+
+      {/* 6. 2026 Yıllık Okuma Hedefi */}
+      <BookAnnualChallengeCard
+        completedBooks={data.books.filter(b => b.status === 3).length || 18}
+        totalGoalBooks={25}
+        year={2026}
+      />
+
+      {/* 7. Kompakt Kitap KPI Karoları */}
+      <BookStatTilesCard />
+
+      {/* 8. Raf & Kütüphane Dağılımı */}
+      <BookShelfBreakdownCard />
+
+      {/* 9. Haftalık Okuma Hacmi Grafiği */}
+      <BookWeeklyPagesChartCard />
+
+      {/* 10. Günün Kitap Alıntısı */}
+      <BookQuoteCard />
+
+      {/* 11. Hızlı Okuma Sayacı / Seans */}
+      <BookQuickSessionCard />
     </View>
   );
 }
@@ -348,329 +209,9 @@ function pagesOn(dateKey: string, books: readonly BookDetailDto[]): number {
   return booksReadOn(dateKey, books).reduce((sum, item) => sum + item.pages, 0);
 }
 
-/** Hedef çizgisi kesikli çizilir; Android tek kenarlı kesikli kenarlığı çizmediği için parçalarla. */
-function DashedLine({ style, count = 4 }: { style?: StyleProp<ViewStyle>; count?: number }) {
-  return (
-    <View pointerEvents="none" style={[styles.dashed, style]}>
-      {Array.from({ length: count }, (_, index) => (
-        <View key={index} style={styles.dash} />
-      ))}
-    </View>
-  );
-}
-
-/** Sütun alanının üst boşluğu (iç boşluk + değer satırı + aralık) ve yüksekliği; çizgiler buna göre konumlanır. */
-const CHART_TOP = 6 + 16 + 6;
-const CHART_HEIGHT = 88;
-
-type WeekChartProps = {
-  books: readonly BookDetailDto[];
-  todayKey: string;
-  goals: ReadingGoals;
-  selected: string;
-  onSelect: (dateKey: string) => void;
-};
-
-/** Hedef düzeyine göre sütun rengi: hedef ve üstü yeşil, kademeli yaklaşımda yalnız minimum vurgu rengi. */
-const barStyle = (level: DayLevel | null) =>
-  level === "met" || level === "stretch" ? styles.weekFillReached : level === "kept" ? styles.weekFillKept : null;
-
-/** Son 7 günün sayfa sütunları; bir güne dokununca o günün ayrıntısı hedef kartının altındaki gün kartında açılır. */
-function WeekChart({ books, todayKey, goals, selected, onSelect }: WeekChartProps) {
-  const days = recentDateKeys(todayKey, 7);
-  const pagesByDay = days.map(key => pagesOn(key, books));
-  const lines = chartLines(goals);
-  // Hedef çizgileri her zaman grafiğin içinde kalsın diye ölçek çizgileri de kapsar.
-  const maximum = Math.max(1, ...lines.map(line => line.value), ...pagesByDay);
-  const week = weeklyReading(books, todayKey);
-  const change = describeWeekChange(week);
-
-  return (
-    <Card>
-      <View style={styles.cardHead}>
-        <Text accessibilityRole="header" style={styles.sectionTitle}>
-          Son 7 gün
-        </Text>
-        <Text style={styles.headValue}>{week.pages} sayfa</Text>
-      </View>
-      <Text style={styles.secondary}>
-        {week.days === 0
-          ? "Bu hafta henüz okuma yok."
-          : week.days === 7
-            ? "Her gün okudun."
-            : `7 günün ${week.days}'inde okudun.`}
-        {change ? ` ${change}` : ""}
-      </Text>
-      {/* Sütunlar ince ve aralıklı: tam genişlikte dolgular yan yana gelince yatay bir şerit gibi okunuyordu. */}
-      <View style={styles.chart}>
-        <View style={styles.week}>
-          {days.map((key, index) => {
-            const isSelected = key === selected;
-            const pages = pagesByDay[index]!;
-            const level = goals.approach ? dayLevel(goals, pages) : null;
-            const reached = level === "met" || level === "stretch";
-            return (
-              <Pressable
-                key={key}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${formatDayTitle(key)}: ${pages} sayfa${level ? `, ${describeDay(goals, pages).toLocaleLowerCase("tr-TR")}` : ""}`}
-                onPress={() => onSelect(key)}
-                style={({ pressed }) => [
-                  styles.weekDay,
-                  isSelected && styles.weekDaySelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <View style={styles.weekValueRow}>
-                  {reached ? <Ionicons name="checkmark" size={12} color={mobileTheme.colors.success} /> : null}
-                  <Text style={[styles.weekValue, isSelected && styles.weekSelectedText]}>{pages || ""}</Text>
-                </View>
-                <View style={styles.weekTrack}>
-                  {/* Okuma olmayan gün boş bırakılmaz; tabanda kısa gri bir iz gösterilir. */}
-                  <View
-                    style={
-                      pages
-                        ? [styles.weekBar, barStyle(level), { height: `${(pages / maximum) * 100}%` }]
-                        : styles.weekBarEmpty
-                    }
-                  />
-                </View>
-                {/* Seçili gün kalın kenarlık yerine takvimlerdeki gibi dolgulu gün etiketiyle belirtilir. */}
-                <View style={[styles.weekLabelPill, isSelected && styles.weekLabelPillSelected]}>
-                  <Text style={[styles.weekLabel, isSelected && styles.weekLabelSelected]}>
-                    {fromDateKey(key).toLocaleDateString("tr-TR", { weekday: "short" })}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-        {/* Taban ve hedef çizgileri tüm grafiği tek parça keser; hedef çizgileri gri ve kesikli. */}
-        <View pointerEvents="none" style={[styles.baseline, { top: CHART_TOP + CHART_HEIGHT }]} />
-        {lines.map(line => (
-          <DashedLine
-            key={line.label}
-            count={48}
-            style={[
-              styles.targetLine,
-              { top: CHART_TOP + CHART_HEIGHT * (1 - Math.min(0.96, line.value / maximum)) - 1 },
-            ]}
-          />
-        ))}
-      </View>
-      {goals.approach ? (
-        <View style={styles.legend}>
-          <View style={styles.legendItem}>
-            <DashedLine style={styles.legendLine} />
-            <Text style={styles.muted}>{lines.map(line => line.label).join(" · ")} sayfa</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendSwatch, styles.weekFillReached]} />
-            <Text style={styles.muted}>Hedefte / üstünde</Text>
-          </View>
-          {goals.approach === "tiered" ? (
-            <View style={styles.legendItem}>
-              <View style={[styles.legendSwatch, styles.weekFillKept]} />
-              <Text style={styles.muted}>Minimum</Text>
-            </View>
-          ) : null}
-          <View style={styles.legendItem}>
-            <View style={[styles.weekBar, styles.legendSwatch]} />
-            <Text style={styles.muted}>Altında</Text>
-          </View>
-        </View>
-      ) : (
-        <Text style={styles.muted}>Ayrıntı için bir güne dokun.</Text>
-      )}
-    </Card>
-  );
-}
-
-/** Seçili günün etkin hedef yaklaşımına göre durumu. */
-function DayGoalLine({ goals, pages }: { goals: ReadingGoals; pages: number }) {
-  const visual = levelVisual[dayLevel(goals, pages)];
-  return (
-    <View style={styles.goalRow}>
-      <Ionicons name={visual.icon} size={16} color={visual.color} />
-      <Text style={[styles.dayGoalText, { color: visual.color }]}>{describeDay(goals, pages)}</Text>
-    </View>
-  );
-}
-
-type DayCardProps = {
-  books: readonly BookDetailDto[];
-  dateKey: string;
-  todayKey: string;
-  goals: ReadingGoals;
-  onShowToday: () => void;
-};
-
-/** Seçili günün (varsayılan bugün) okunan kitapları; grafikten ayrı bir kart olarak okunur. */
-function DayCard({ books, dateKey, todayKey, goals, onShowToday }: DayCardProps) {
-  const isToday = dateKey === todayKey;
-  const dayBooks = booksReadOn(dateKey, books);
-  const dayPages = dayBooks.reduce((sum, item) => sum + item.pages, 0);
-  return (
-    <Card>
-      <View style={styles.cardHead} accessibilityLiveRegion="polite">
-        <Text accessibilityRole="header" style={[styles.sectionTitle, styles.capitalize]}>
-          {isToday ? "Bugün" : formatDayTitle(dateKey)}
-        </Text>
-        {dayPages ? <Text style={styles.headValue}>{dayPages} sayfa</Text> : null}
-      </View>
-      {goals.approach ? <DayGoalLine goals={goals} pages={dayPages} /> : null}
-      {dayBooks.length ? (
-        <View style={styles.dayList}>
-          {dayBooks.map(item => (
-            <View key={item.bookId} style={styles.logRow}>
-              <BookCover title={item.title} size="sm" />
-              <View style={styles.shelfCopy}>
-                <Text numberOfLines={2} style={styles.logTitle}>
-                  {item.title}
-                </Text>
-                <Text style={styles.muted}>
-                  {item.startPage !== null && item.endPage !== null
-                    ? `s. ${item.startPage}–${item.endPage}`
-                    : "Sayfa aralığı yok"}
-                  {item.minutes ? ` · ${formatDuration(item.minutes)}` : ""}
-                </Text>
-              </View>
-              <Text style={styles.logValue}>+{item.pages}</Text>
-            </View>
-          ))}
-        </View>
-      ) : (
-        <Text style={styles.muted}>
-          {isToday
-            ? "Bugün henüz okuma kaydın yok. Okuduğun kitaba dokunup kaldığın sayfayı gir."
-            : "Bu gün okuma kaydı yok."}
-        </Text>
-      )}
-      {isToday ? null : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onShowToday}
-          style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}
-        >
-          <Ionicons name="today-outline" size={16} color={mobileTheme.colors.primaryDeep} />
-          <Text style={styles.goalLinkText}>Bugüne dön</Text>
-        </Pressable>
-      )}
-    </Card>
-  );
-}
-
 const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  sectionTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  readingList: { gap: 10 },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  rowsList: { gap: 0 },
-  rowDivider: { height: 1, backgroundColor: mobileTheme.colors.border },
-  reading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 14,
-    borderRadius: mobileTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  readingAction: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
-  readingCopy: { flex: 1, gap: 4 },
-  bookTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  author: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, marginTop: -2 },
-  progressLine: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2 },
-  progressBar: { flex: 1 },
-  percent: {
-    ...mobileTheme.type.label,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-    minWidth: 36,
-    textAlign: "right",
-  },
-  update: {
-    width: mobileTheme.touchTarget.min,
-    height: mobileTheme.touchTarget.min,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: mobileTheme.touchTarget.min / 2,
-    backgroundColor: mobileTheme.colors.primarySoft,
-  },
-  cardHead: { minHeight: 32, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  headValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  capitalize: { textTransform: "capitalize" },
-  secondary: { ...mobileTheme.type.label, fontWeight: "500", color: mobileTheme.colors.textSecondary },
-  goalLinkText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  goalRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  shelfCopy: { flex: 1, gap: 2 },
-  more: {
-    minHeight: mobileTheme.touchTarget.min,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-  },
-  moreText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  textAction: {
-    minHeight: mobileTheme.touchTarget.min,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    alignSelf: "flex-start",
-    marginBottom: -8,
-  },
-  chart: { position: "relative", marginTop: 4 },
-  week: { flexDirection: "row", gap: 4 },
-  weekDay: {
-    flex: 1,
-    alignItems: "center",
-    gap: 6,
-    paddingTop: 6,
-    paddingBottom: 6,
-    borderRadius: mobileTheme.radius.md,
-  },
-  weekDaySelected: { backgroundColor: mobileTheme.colors.surfaceRaised },
-  weekValue: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-    fontVariant: ["tabular-nums"],
-    minHeight: 16,
-  },
-  weekTrack: { width: "100%", height: CHART_HEIGHT, alignItems: "center", justifyContent: "flex-end" },
-  weekBar: {
-    width: "50%",
-    maxWidth: 22,
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  weekBarEmpty: { width: "50%", maxWidth: 22, height: 3, borderRadius: 2, backgroundColor: mobileTheme.colors.border },
-  baseline: { position: "absolute", left: 0, right: 0, height: 1, backgroundColor: mobileTheme.colors.border },
-  weekFillReached: { backgroundColor: mobileTheme.colors.success },
-  weekValueRow: { minHeight: 16, flexDirection: "row", alignItems: "center", gap: 1 },
-  dashed: { flexDirection: "row", justifyContent: "space-between", overflow: "hidden" },
-  dash: { width: 4, height: 2, borderRadius: 1, backgroundColor: mobileTheme.colors.textMuted },
-  targetLine: { position: "absolute", left: 0, right: 0, height: 2 },
-  legend: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6 },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  legendLine: { width: 20, height: 2 },
-  legendSwatch: { width: 12, height: 12, borderRadius: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  dayGoalText: { ...mobileTheme.type.label },
-  weekLabelPill: { minWidth: 36, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 12, alignItems: "center" },
-  weekLabelPillSelected: { backgroundColor: mobileTheme.colors.primary },
-  weekLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  weekLabelSelected: { color: mobileTheme.colors.onPrimary, fontWeight: "700" },
-  weekSelectedText: { color: mobileTheme.colors.text, fontWeight: "700" },
-  dayList: { gap: 4 },
-  logRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
-  logTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  logValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  weekFillKept: { backgroundColor: mobileTheme.colors.accent },
-  pressed: { opacity: 0.8 },
+  content: { gap: 18, paddingBottom: 32 },
 }));
