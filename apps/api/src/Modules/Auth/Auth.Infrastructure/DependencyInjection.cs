@@ -91,7 +91,7 @@ public static class DependencyInjection
         services.AddSingleton<AccountEmailQueue>();
         services.AddHostedService<AccountEmailDispatcher>();
 
-        var authentication = services
+        services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
@@ -100,19 +100,12 @@ public static class DependencyInjection
                 jwt.MapInboundClaims = false;
                 jwt.TokenValidationParameters = AccessTokenIssuer.CreateValidationParameters(auth.Value.Jwt);
             });
-        if (environment.IsDevelopment())
-        {
-            authentication.AddScheme<AuthenticationSchemeOptions, DevelopmentGuestAuthenticationHandler>(
-                DevelopmentGuestAuthenticationHandler.SchemeName,
-                _ => { });
-        }
 
         services.AddAuthorization(authorization =>
         {
-            var fallback = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme);
-            if (environment.IsDevelopment())
-                fallback.AddAuthenticationSchemes(DevelopmentGuestAuthenticationHandler.SchemeName);
-            authorization.FallbackPolicy = fallback.RequireAuthenticatedUser().Build();
+            authorization.FallbackPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+                .RequireAuthenticatedUser()
+                .Build();
         });
 
         return services;

@@ -27,7 +27,7 @@ using PersonalHub.Modules.Users.Infrastructure.Persistence;
 namespace PersonalHub.Tests.Auth;
 
 /// <summary>
-/// Hosts the real API pipeline (non-Development, so no guest access) over an in-memory SQLite database
+/// Hosts the real API pipeline over an in-memory SQLite database
 /// with a fake Google validator. Each factory instance is an isolated database.
 /// </summary>
 public sealed class AuthApiFactory : WebApplicationFactory<Program>
