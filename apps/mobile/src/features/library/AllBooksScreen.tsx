@@ -10,8 +10,8 @@ import { QueryState } from "@/components/ui/QueryState";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
-import { EditBookForm } from "@/features/library/EditBookForm";
-import { BOOK_STATUS, useChangeBookStatus, useDeleteBook, useLibrarySummary } from "@/features/library/api";
+import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
+import { BookActionsSheet } from "@/features/library/BookActionsSheet";
 import { BOOK_ROW_HEIGHT, BookRow } from "@/features/library/BookRow";
 import {
   bookFilters,
@@ -35,13 +35,12 @@ export function AllBooksScreen() {
   const params = useLocalSearchParams<{ focus?: string; filter?: string }>();
   const summary = useLibrarySummary();
   const changeStatus = useChangeBookStatus();
-  const deleteBook = useDeleteBook();
   const initialFilter = bookFilters.some(item => item.value === params.filter) ? (params.filter as BookFilter) : "all";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<BookFilter>(initialFilter);
   const [sort, setSort] = useState<BookSort>("recent");
   const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
-  const [editBook, setEditBook] = useState<BookDetailDto | null>(null);
+  const [actionBook, setActionBook] = useState<BookDetailDto | null>(null);
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
@@ -59,36 +58,6 @@ export function AllBooksScreen() {
       changeStatus.mutate(
         { book, status: BOOK_STATUS.reading },
         { onSuccess: () => setToast({ id: `start-${book.id}`, message: `“${book.title}” okunuyor; iyi okumalar.` }) }
-      ),
-    [changeStatus]
-  );
-  const finish = useCallback(
-    (book: BookDetailDto) =>
-      changeStatus.mutate(
-        { book, status: BOOK_STATUS.done },
-        {
-          onSuccess: () =>
-            setToast({
-              id: `finish-${book.id}`,
-              message: `“${book.title}” tamamlandı olarak işaretlendi.`,
-              onUndo: () => changeStatus.mutate({ book, status: book.status, currentPage: book.currentPage }),
-            }),
-        }
-      ),
-    [changeStatus]
-  );
-  const abandon = useCallback(
-    (book: BookDetailDto) =>
-      changeStatus.mutate(
-        { book, status: BOOK_STATUS.paused },
-        {
-          onSuccess: () =>
-            setToast({
-              id: `abandon-${book.id}`,
-              message: `“${book.title}” ara verildi; istediğinde devam edebilirsin.`,
-              onUndo: () => changeStatus.mutate({ book, status: book.status }),
-            }),
-        }
       ),
     [changeStatus]
   );
@@ -180,15 +149,8 @@ export function AllBooksScreen() {
                   book={item}
                   onStart={start}
                   onUpdate={setProgressBook}
-                  onEdit={setEditBook}
-                  onFinish={finish}
-                  onAbandon={abandon}
-                  onDelete={book =>
-                    deleteBook.mutate(book.id, {
-                      onSuccess: () => setToast({ id: `delete-${book.id}`, message: `“${book.title}” silindi.` }),
-                    })
-                  }
-                  busy={changeStatus.isPending || deleteBook.isPending}
+                  onMore={setActionBook}
+                  busy={changeStatus.isPending}
                   showStatus={filter === "all"}
                 />
               )}
@@ -233,18 +195,12 @@ export function AllBooksScreen() {
           />
         ) : null}
       </Sheet>
-      <Sheet visible={editBook !== null} title="Kitabı düzenle" onClose={() => setEditBook(null)}>
-        {editBook ? (
-          <EditBookForm
-            key={editBook.id}
-            book={editBook}
-            onSaved={book => {
-              setEditBook(null);
-              setToast({ id: `edit-${book.id}`, message: `“${book.title}” bilgileri güncellendi.` });
-            }}
-          />
-        ) : null}
-      </Sheet>
+      <BookActionsSheet
+        book={actionBook}
+        onClose={() => setActionBook(null)}
+        onUpdateProgress={setProgressBook}
+        showToast={setToast}
+      />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
