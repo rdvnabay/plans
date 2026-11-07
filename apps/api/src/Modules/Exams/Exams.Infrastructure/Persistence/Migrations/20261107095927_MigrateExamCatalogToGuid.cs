@@ -11,6 +11,31 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics");
+
+            migrationBuilder.DropIndex(
+                name: "IX_ExamTopics_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics");
+
+            migrationBuilder.DropPrimaryKey(
+                name: "PK_ExamTopics",
+                schema: "exams",
+                table: "ExamTopics");
+
+            migrationBuilder.DropPrimaryKey(
+                name: "PK_ExamSubjects",
+                schema: "exams",
+                table: "ExamSubjects");
+
+            migrationBuilder.Sql("DELETE FROM [exams].[ExamTopics];");
+            migrationBuilder.Sql("DELETE FROM [exams].[ExamSubjects];");
+            migrationBuilder.Sql("UPDATE [exams].[MockExamResults] SET [TopicId] = NULL WHERE TRY_CAST([TopicId] AS uniqueidentifier) IS NULL;");
+            migrationBuilder.Sql("DELETE FROM [exams].[MockExamResults] WHERE TRY_CAST([SubjectId] AS uniqueidentifier) IS NULL;");
+
             migrationBuilder.AlterColumn<Guid>(
                 name: "TopicId",
                 schema: "exams",
@@ -61,11 +86,59 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                 oldClrType: typeof(string),
                 oldType: "nvarchar(100)",
                 oldMaxLength: 100);
+
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_ExamSubjects",
+                schema: "exams",
+                table: "ExamSubjects",
+                column: "Id");
+
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_ExamTopics",
+                schema: "exams",
+                table: "ExamTopics",
+                column: "Id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ExamTopics_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics",
+                column: "ExamSubjectId");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics",
+                column: "ExamSubjectId",
+                principalSchema: "exams",
+                principalTable: "ExamSubjects",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics");
+
+            migrationBuilder.DropIndex(
+                name: "IX_ExamTopics_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics");
+
+            migrationBuilder.DropPrimaryKey(
+                name: "PK_ExamTopics",
+                schema: "exams",
+                table: "ExamTopics");
+
+            migrationBuilder.DropPrimaryKey(
+                name: "PK_ExamSubjects",
+                schema: "exams",
+                table: "ExamSubjects");
+
             migrationBuilder.AlterColumn<string>(
                 name: "TopicId",
                 schema: "exams",
@@ -116,6 +189,34 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                 nullable: false,
                 oldClrType: typeof(Guid),
                 oldType: "uniqueidentifier");
+
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_ExamSubjects",
+                schema: "exams",
+                table: "ExamSubjects",
+                column: "Id");
+
+            migrationBuilder.AddPrimaryKey(
+                name: "PK_ExamTopics",
+                schema: "exams",
+                table: "ExamTopics",
+                column: "Id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ExamTopics_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics",
+                column: "ExamSubjectId");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_ExamTopics_ExamSubjects_ExamSubjectId",
+                schema: "exams",
+                table: "ExamTopics",
+                column: "ExamSubjectId",
+                principalSchema: "exams",
+                principalTable: "ExamSubjects",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
         }
     }
 }
