@@ -32,7 +32,7 @@ internal sealed class SaveDailyTimelineDayCommandHandler(
         var isNew = existing is null;
 
         var day = existing ?? DailyTimelineDay.Create(
-            Guid.CreateVersion7(),
+            DailyTimelineDayId.New(),
             command.UserId,
             command.Date,
             wake,
@@ -84,7 +84,7 @@ internal sealed class SaveDailyTimelineDayCommandHandler(
 
     private static DailyTimelineActivity ToEntity(DailyTimelineActivityRequest request) =>
         DailyTimelineActivity.Create(
-            request.Id,
+            new DailyTimelineActivityId(request.Id),
             PlanContentMapper.ToContent(request),
             ParseStatus(request.Status),
             request.PagesRead,

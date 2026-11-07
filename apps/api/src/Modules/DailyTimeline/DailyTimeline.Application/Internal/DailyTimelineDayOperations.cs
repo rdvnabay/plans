@@ -22,7 +22,7 @@ internal sealed class DailyTimelineDayOperations(
         var existing = await repository.GetAsync(userId, date, cancellationToken);
 
         return (
-            existing ?? DailyTimelineDay.CreateEmpty(Guid.CreateVersion7(), userId, date, now),
+            existing ?? DailyTimelineDay.CreateEmpty(DailyTimelineDayId.New(), userId, date, now),
             existing is null,
             now);
     }
@@ -35,9 +35,10 @@ internal sealed class DailyTimelineDayOperations(
         CancellationToken cancellationToken)
     {
         var occurrences = await recurringPlans.ListActiveOnAsync(userId, date, cancellationToken);
+        var typedActivityId = new DailyTimelineActivityId(activityId);
 
         return DailyTimelineDayContractMapper.PendingInstances(date, day, occurrences)
-            .FirstOrDefault(activity => activity.Id == activityId);
+            .FirstOrDefault(activity => activity.Id == typedActivityId);
     }
 
     public async Task<DailyTimelineDayDto> SaveAsync(

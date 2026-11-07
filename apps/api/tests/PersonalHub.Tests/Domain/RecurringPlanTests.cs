@@ -109,7 +109,7 @@ public sealed class RecurringPlanTests
     {
         var ruleId = Guid.NewGuid();
         var day = DailyTimelineDay.CreateEmpty(
-            Guid.CreateVersion7(),
+            DailyTimelineDayId.New(),
             "user",
             new DateOnly(2026, 10, 19),
             Now);
@@ -121,7 +121,7 @@ public sealed class RecurringPlanTests
             new TimeOnly(7, 45));
         day.AddActivity(
             DailyTimelineActivity.Create(
-                Guid.NewGuid(),
+                DailyTimelineActivityId.New(),
                 content,
                 recurringPlanId: ruleId),
             Now);
@@ -136,7 +136,7 @@ public sealed class RecurringPlanTests
     public void DailyTimelineDayRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => DailyTimelineDay.CreateEmpty(
-            Guid.Empty,
+            default,
             "user",
             new DateOnly(2026, 10, 19),
             Now));

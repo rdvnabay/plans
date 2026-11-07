@@ -18,7 +18,8 @@ internal sealed class UpdateDailyTimelineActivityCommandHandler(
         var (day, isNew, now) = await operations.LoadAsync(command.UserId, command.Date, cancellationToken);
         var content = PlanContentMapper.ToContent(command);
         var status = SaveDailyTimelineDayCommandHandler.ParseStatus(command.Status);
-        var stored = day.Activities.FirstOrDefault(activity => activity.Id == command.ActivityId);
+        var typedActivityId = new DailyTimelineActivityId(command.ActivityId);
+        var stored = day.Activities.FirstOrDefault(activity => activity.Id == typedActivityId);
 
         if (stored is not null)
         {
@@ -30,7 +31,7 @@ internal sealed class UpdateDailyTimelineActivityCommandHandler(
                 ?? throw new UseCaseException(DailyTimelineErrors.ActivityNotFound);
 
             day.AddActivity(
-                DailyTimelineActivity.Create(command.ActivityId, content, status, command.PagesRead, instance.RecurringPlanId),
+                DailyTimelineActivity.Create(typedActivityId, content, status, command.PagesRead, instance.RecurringPlanId),
                 now);
         }
 

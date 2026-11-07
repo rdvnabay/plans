@@ -50,7 +50,7 @@ internal static class DailyTimelineDayContractMapper
     private static DateTime? AsUtc(DateTime? value) => value is { } instant ? DateTime.SpecifyKind(instant, DateTimeKind.Utc) : null;
 
     private static DailyTimelineActivityDto ToDto(DailyTimelineActivity activity, bool isRecurringInstance) => new(
-        activity.Id,
+        activity.Id.Value,
         activity.Title,
         JsonNamingPolicy.CamelCase.ConvertName(activity.Type.ToString()),
         PlanContentMapper.FormatTime(activity.Start),
@@ -72,7 +72,7 @@ internal static class DailyTimelineDayContractMapper
 
     private static DailyTimelineActivity ToActivity(RecurringPlanOccurrenceDto occurrence) =>
         DailyTimelineActivity.Create(
-            occurrence.ActivityId,
+            new DailyTimelineActivityId(occurrence.ActivityId),
             PlanContentMapper.ToContent(new SaveDailyTimelineActivityRequest(
                 occurrence.Title,
                 occurrence.Type,

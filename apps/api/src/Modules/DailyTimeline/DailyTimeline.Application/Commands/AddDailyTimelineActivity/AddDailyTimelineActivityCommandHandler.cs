@@ -15,7 +15,7 @@ internal sealed class AddDailyTimelineActivityCommandHandler(
     {
         var (day, isNew, now) = await operations.LoadAsync(command.UserId, command.Date, cancellationToken);
         var activity = DailyTimelineActivity.Create(
-            Guid.CreateVersion7(),
+            DailyTimelineActivityId.New(),
             PlanContentMapper.ToContent(command),
             SaveDailyTimelineDayCommandHandler.ParseStatus(command.Status),
             command.PagesRead);
@@ -23,6 +23,6 @@ internal sealed class AddDailyTimelineActivityCommandHandler(
         day.AddActivity(activity, now);
 
         var savedDay = await operations.SaveAsync(command.UserId, command.Date, day, isNew, cancellationToken);
-        return new AddDailyTimelineActivityResult(activity.Id, savedDay);
+        return new AddDailyTimelineActivityResult(activity.Id.Value, savedDay);
     }
 }
