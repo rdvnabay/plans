@@ -16,12 +16,10 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
 import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
-import { BookActionsSheet } from "@/features/library/BookActionsSheet";
 import { BookCover } from "@/features/library/BookCover";
-import { BookRow } from "@/features/library/BookRow";
+import { BookActionsButton, BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
-import { ProgressForm } from "@/features/library/ProgressForm";
 import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
 import {
   chartLines,
@@ -44,8 +42,7 @@ export function LibraryScreen() {
   const summary = useLibrarySummary();
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
-  const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
-  const [actionBook, setActionBook] = useState<BookDetailDto | null>(null);
+  const [selectedBook, setSelectedBook] = useState<BookDetailDto | null>(null);
   const [adding, setAdding] = useState(false);
 
   return (
@@ -71,18 +68,12 @@ export function LibraryScreen() {
         </View>
         <QueryState query={summary} loadingText="Kitapların yükleniyor…">
           {data => (
-            <Library
-              data={data}
-              onUpdate={setProgressBook}
-              onMore={setActionBook}
-              onAdd={() => setAdding(true)}
-              showToast={setToast}
-            />
+            <Library data={data} onSelect={setSelectedBook} onAdd={() => setAdding(true)} showToast={setToast} />
           )}
         </QueryState>
       </Screen>
 
-      <ReadingBookSheet book={progressBook} onClose={() => setProgressBook(null)} showToast={setToast} />
+      <ReadingBookSheet book={selectedBook} onClose={() => setSelectedBook(null)} showToast={setToast} />
       <Sheet visible={adding} title="Kitap ekle" onClose={() => setAdding(false)}>
         {adding ? (
           <AddBookForm
@@ -93,12 +84,6 @@ export function LibraryScreen() {
           />
         ) : null}
       </Sheet>
-      <BookActionsSheet
-        book={actionBook}
-        onClose={() => setActionBook(null)}
-        onUpdateProgress={setProgressBook}
-        showToast={setToast}
-      />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
@@ -106,13 +91,12 @@ export function LibraryScreen() {
 
 type LibraryProps = {
   data: LibrarySummaryDto;
-  onUpdate: (book: BookDetailDto) => void;
-  onMore: (book: BookDetailDto) => void;
+  onSelect: (book: BookDetailDto) => void;
   onAdd: () => void;
   showToast: (toast: NonNullable<UndoToastState>) => void;
 };
 
-function Library({ data, onUpdate, onMore, onAdd, showToast }: LibraryProps) {
+function Library({ data, onSelect, onAdd, showToast }: LibraryProps) {
   const todayKey = toDateKey(new Date());
   const [selectedDay, setSelectedDay] = useState(todayKey);
   const preferences = useLibraryPreferences();
@@ -148,7 +132,7 @@ function Library({ data, onUpdate, onMore, onAdd, showToast }: LibraryProps) {
         goals={goals}
         onShowToday={() => setSelectedDay(todayKey)}
       />
-      <BooksSection books={data.books} onUpdate={onUpdate} onMore={onMore} showToast={showToast} />
+      <BooksSection books={data.books} onSelect={onSelect} showToast={showToast} />
       <WeekChart
         books={data.books}
         todayKey={todayKey}
@@ -190,13 +174,11 @@ function sortBooks(books: readonly BookDetailDto[], filter: BookFilter): BookDet
  */
 function BooksSection({
   books,
-  onUpdate,
-  onMore,
+  onSelect,
   showToast,
 }: {
   books: BookDetailDto[];
-  onUpdate: LibraryProps["onUpdate"];
-  onMore: LibraryProps["onMore"];
+  onSelect: LibraryProps["onSelect"];
   showToast: LibraryProps["showToast"];
 }) {
   const changeStatus = useChangeBookStatus();
@@ -244,7 +226,7 @@ function BooksSection({
       {isReading ? (
         <View style={styles.readingList}>
           {visible.map(book => (
-            <ReadingCard key={book.id} book={book} onUpdate={onUpdate} />
+            <ReadingCard key={book.id} book={book} onSelect={onSelect} />
           ))}
         </View>
       ) : (
@@ -254,8 +236,8 @@ function BooksSection({
               key={book.id}
               book={book}
               onStart={start}
-              onUpdate={onUpdate}
-              onMore={onMore}
+              onUpdate={onSelect}
+              onMore={onSelect}
               busy={changeStatus.isPending}
               showStatus={filter === "all"}
             />
@@ -288,43 +270,46 @@ function BooksSection({
   );
 }
 
-function ReadingCard({ book, onUpdate }: { book: BookDetailDto; onUpdate: (book: BookDetailDto) => void }) {
+function ReadingCard({ book, onSelect }: { book: BookDetailDto; onSelect: (book: BookDetailDto) => void }) {
   const estimate = estimateFinish(book);
   const percent = Math.round(book.progressPercentage);
   const left = book.totalPages - book.currentPage;
   const detail = `${book.currentPage}/${book.totalPages} sayfa${estimate ? ` · ~${estimate.daysLeft} günde biter` : ` · ${left} sayfa kaldı`}`;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
-      accessibilityHint="Kitap detaylarını ve işlemlerini açar"
-      onPress={() => onUpdate(book)}
-      style={({ pressed }) => [styles.reading, pressed && styles.pressed]}
-    >
-      <BookCover title={book.title} size="sm" />
-      <View style={styles.readingCopy}>
-        <Text numberOfLines={2} style={styles.bookTitle}>
-          {book.title}
-        </Text>
-        {book.author ? (
-          <Text numberOfLines={1} style={styles.author}>
-            {book.author}
+    <View style={styles.reading}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
+        accessibilityHint="Kitap detaylarını ve işlemlerini açar"
+        onPress={() => onSelect(book)}
+        style={({ pressed }) => [styles.readingAction, pressed && styles.pressed]}
+      >
+        <BookCover title={book.title} size="sm" />
+        <View style={styles.readingCopy}>
+          <Text numberOfLines={2} style={styles.bookTitle}>
+            {book.title}
           </Text>
-        ) : null}
-        <View style={styles.progressLine}>
-          <View style={styles.progressBar}>
-            <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
+          {book.author ? (
+            <Text numberOfLines={1} style={styles.author}>
+              {book.author}
+            </Text>
+          ) : null}
+          <View style={styles.progressLine}>
+            <View style={styles.progressBar}>
+              <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
+            </View>
+            <Text style={styles.percent}>%{percent}</Text>
           </View>
-          <Text style={styles.percent}>%{percent}</Text>
+          <Text numberOfLines={1} style={styles.muted}>
+            {detail}
+          </Text>
         </View>
-        <Text numberOfLines={1} style={styles.muted}>
-          {detail}
-        </Text>
-      </View>
-      <View style={styles.update}>
-        <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
-      </View>
-    </Pressable>
+        <View style={styles.update}>
+          <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
+        </View>
+      </Pressable>
+      <BookActionsButton book={book} onPress={onSelect} />
+    </View>
   );
 }
 
@@ -593,6 +578,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
+  readingAction: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
   readingCopy: { flex: 1, gap: 4 },
   bookTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   author: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, marginTop: -2 },

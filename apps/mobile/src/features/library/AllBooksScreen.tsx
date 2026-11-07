@@ -11,7 +11,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
 import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
-import { BookActionsSheet } from "@/features/library/BookActionsSheet";
+import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
 import { BOOK_ROW_HEIGHT, BookRow } from "@/features/library/BookRow";
 import {
   bookFilters,
@@ -22,7 +22,6 @@ import {
   type BookFilter,
   type BookSort,
 } from "@/features/library/bookList";
-import { ProgressForm } from "@/features/library/ProgressForm";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const ROW_GAP = 1;
@@ -39,8 +38,7 @@ export function AllBooksScreen() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<BookFilter>(initialFilter);
   const [sort, setSort] = useState<BookSort>("recent");
-  const [progressBook, setProgressBook] = useState<BookDetailDto | null>(null);
-  const [actionBook, setActionBook] = useState<BookDetailDto | null>(null);
+  const [selectedBook, setSelectedBook] = useState<BookDetailDto | null>(null);
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
@@ -148,8 +146,8 @@ export function AllBooksScreen() {
                 <BookRow
                   book={item}
                   onStart={start}
-                  onUpdate={setProgressBook}
-                  onMore={setActionBook}
+                  onUpdate={setSelectedBook}
+                  onMore={setSelectedBook}
                   busy={changeStatus.isPending}
                   showStatus={filter === "all"}
                 />
@@ -173,18 +171,7 @@ export function AllBooksScreen() {
         </QueryState>
       </Screen>
 
-      <Sheet visible={progressBook !== null} title={progressBook?.title ?? ""} onClose={() => setProgressBook(null)}>
-        {progressBook ? (
-          <ProgressForm
-            key={`${progressBook.id}-${progressBook.currentPage}`}
-            book={progressBook}
-            onSaved={message => {
-              setProgressBook(null);
-              setToast({ id: `read-${Date.now()}`, message });
-            }}
-          />
-        ) : null}
-      </Sheet>
+      <ReadingBookSheet book={selectedBook} onClose={() => setSelectedBook(null)} showToast={setToast} />
       <Sheet visible={adding} title="Kitap ekle" onClose={() => setAdding(false)}>
         {adding ? (
           <AddBookForm
@@ -195,12 +182,6 @@ export function AllBooksScreen() {
           />
         ) : null}
       </Sheet>
-      <BookActionsSheet
-        book={actionBook}
-        onClose={() => setActionBook(null)}
-        onUpdateProgress={setProgressBook}
-        showToast={setToast}
-      />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
