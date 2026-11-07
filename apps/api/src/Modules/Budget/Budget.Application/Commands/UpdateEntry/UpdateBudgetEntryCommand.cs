@@ -12,4 +12,5 @@ public sealed record UpdateBudgetEntryCommand(
     string Category,
     string? Description,
     DateOnly EntryDate,
-    string? MemberName) : ICommand<BudgetEntryDto>;
+    string? MemberName
+) : ICommand<BudgetEntryDto>;

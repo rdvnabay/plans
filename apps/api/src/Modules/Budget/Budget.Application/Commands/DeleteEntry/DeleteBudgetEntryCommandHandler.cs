@@ -8,16 +8,19 @@ namespace PersonalHub.Modules.Budget.Application.Commands.DeleteEntry;
 
 internal sealed class DeleteBudgetEntryCommandHandler(
     IBudgetRepository repository,
-    IBudgetUnitOfWork unitOfWork) : ICommandHandler<DeleteBudgetEntryCommand>
+    IBudgetUnitOfWork unitOfWork
+) : ICommandHandler<DeleteBudgetEntryCommand>
 {
     public async Task HandleAsync(
         DeleteBudgetEntryCommand command,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var entry = await repository.GetOwnedAsync(
             new BudgetEntryId(command.EntryId),
             command.UserId,
-            cancellationToken);
+            cancellationToken
+        );
 
         if (entry is null)
         {

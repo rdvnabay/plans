@@ -10,11 +10,13 @@ namespace PersonalHub.Modules.Budget.Application.Commands.CreateEntry;
 internal sealed class CreateBudgetEntryCommandHandler(
     IBudgetRepository repository,
     IBudgetUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : ICommandHandler<CreateBudgetEntryCommand, BudgetEntryDto>
+    TimeProvider timeProvider
+) : ICommandHandler<CreateBudgetEntryCommand, BudgetEntryDto>
 {
     public async Task<BudgetEntryDto> HandleAsync(
         CreateBudgetEntryCommand command,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var scope = BudgetEnumMapping.ToDomainScope(command.Scope);
         var type = BudgetEnumMapping.ToDomainEntryType(command.Type);
@@ -29,7 +31,8 @@ internal sealed class CreateBudgetEntryCommandHandler(
             command.Description,
             command.EntryDate,
             command.MemberName,
-            timeProvider.GetUtcNow().UtcDateTime);
+            timeProvider.GetUtcNow().UtcDateTime
+        );
 
         repository.Add(entry);
         await unitOfWork.SaveChangesAsync(cancellationToken);

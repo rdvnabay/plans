@@ -11,4 +11,5 @@ public sealed record CreateBudgetEntryCommand(
     string Category,
     string? Description,
     DateOnly EntryDate,
-    string? MemberName) : ICommand<BudgetEntryDto>;
+    string? MemberName
+) : ICommand<BudgetEntryDto>;

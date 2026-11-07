@@ -9,11 +9,15 @@ public sealed class GetBudgetEntriesQueryValidator : AbstractValidator<GetBudget
 
     public GetBudgetEntriesQueryValidator()
     {
-        RuleFor(query => query.Scope)
-            .Must(scope => Enum.IsDefined(typeof(BudgetScope), scope));
+        RuleFor(query => query.Scope).Must(scope => Enum.IsDefined(typeof(BudgetScope), scope));
 
         RuleFor(query => query.To)
-            .Must((query, to) => to >= query.From && to.DayNumber - query.From.DayNumber <= MaxRangeDays)
-            .WithMessage("Tarih aralığı geçerli değil. Bitiş başlangıçtan önce olamaz ve aralık 12 ayı geçemez.");
+            .Must(
+                (query, to) =>
+                    to >= query.From && to.DayNumber - query.From.DayNumber <= MaxRangeDays
+            )
+            .WithMessage(
+                "Tarih aralığı geçerli değil. Bitiş başlangıçtan önce olamaz ve aralık 12 ayı geçemez."
+            );
     }
 }

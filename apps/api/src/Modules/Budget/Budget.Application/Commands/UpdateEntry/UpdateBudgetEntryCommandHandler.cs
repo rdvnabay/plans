@@ -11,16 +11,19 @@ namespace PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 internal sealed class UpdateBudgetEntryCommandHandler(
     IBudgetRepository repository,
     IBudgetUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : ICommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto>
+    TimeProvider timeProvider
+) : ICommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto>
 {
     public async Task<BudgetEntryDto> HandleAsync(
         UpdateBudgetEntryCommand command,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var entry = await repository.GetOwnedAsync(
             new BudgetEntryId(command.EntryId),
             command.UserId,
-            cancellationToken);
+            cancellationToken
+        );
 
         if (entry is null)
         {
@@ -38,7 +41,8 @@ internal sealed class UpdateBudgetEntryCommandHandler(
             command.Description,
             command.EntryDate,
             command.MemberName,
-            timeProvider.GetUtcNow().UtcDateTime);
+            timeProvider.GetUtcNow().UtcDateTime
+        );
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

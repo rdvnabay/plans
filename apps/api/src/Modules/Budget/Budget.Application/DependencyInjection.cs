@@ -13,14 +13,32 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBudgetModuleApplication(this IServiceCollection services)
     {
-        services.AddScoped<IValidator<CreateBudgetEntryCommand>, CreateBudgetEntryCommandValidator>();
-        services.AddScoped<IValidator<UpdateBudgetEntryCommand>, UpdateBudgetEntryCommandValidator>();
+        services.AddScoped<
+            IValidator<CreateBudgetEntryCommand>,
+            CreateBudgetEntryCommandValidator
+        >();
+        services.AddScoped<
+            IValidator<UpdateBudgetEntryCommand>,
+            UpdateBudgetEntryCommandValidator
+        >();
         services.AddScoped<IValidator<GetBudgetEntriesQuery>, GetBudgetEntriesQueryValidator>();
 
-        services.AddCommandHandler<CreateBudgetEntryCommand, BudgetEntryDto, CreateBudgetEntryCommandHandler>();
-        services.AddCommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto, UpdateBudgetEntryCommandHandler>();
+        services.AddCommandHandler<
+            CreateBudgetEntryCommand,
+            BudgetEntryDto,
+            CreateBudgetEntryCommandHandler
+        >();
+        services.AddCommandHandler<
+            UpdateBudgetEntryCommand,
+            BudgetEntryDto,
+            UpdateBudgetEntryCommandHandler
+        >();
         services.AddCommandHandler<DeleteBudgetEntryCommand, DeleteBudgetEntryCommandHandler>();
-        services.AddQueryHandler<GetBudgetEntriesQuery, IReadOnlyList<BudgetEntryDto>, GetBudgetEntriesQueryHandler>();
+        services.AddQueryHandler<
+            GetBudgetEntriesQuery,
+            IReadOnlyList<BudgetEntryDto>,
+            GetBudgetEntriesQueryHandler
+        >();
 
         return services;
     }

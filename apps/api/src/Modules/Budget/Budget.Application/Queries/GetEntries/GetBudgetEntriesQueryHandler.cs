@@ -5,12 +5,13 @@ using PersonalHub.Modules.Budget.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Budget.Application.Queries.GetEntries;
 
-internal sealed class GetBudgetEntriesQueryHandler(
-    IBudgetRepository repository) : IQueryHandler<GetBudgetEntriesQuery, IReadOnlyList<BudgetEntryDto>>
+internal sealed class GetBudgetEntriesQueryHandler(IBudgetRepository repository)
+    : IQueryHandler<GetBudgetEntriesQuery, IReadOnlyList<BudgetEntryDto>>
 {
     public async Task<IReadOnlyList<BudgetEntryDto>> HandleAsync(
         GetBudgetEntriesQuery query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var scope = BudgetEnumMapping.ToDomainScope(query.Scope);
         var entries = await repository.GetMonthAsync(
@@ -18,7 +19,8 @@ internal sealed class GetBudgetEntriesQueryHandler(
             scope,
             query.From,
             query.To,
-            cancellationToken);
+            cancellationToken
+        );
 
         return entries.Select(BudgetEntryMapper.ToDto).ToArray();
     }
