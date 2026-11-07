@@ -1,4 +1,3 @@
-
 using PersonalHub.Modules.Exams.Application.Contracts;
 using PersonalHub.Modules.Exams.Contracts;
 using PersonalHub.Modules.Exams.Domain;
@@ -13,11 +12,11 @@ internal static class ExamMappings
     public static PersonalHub.Modules.Exams.Contracts.MockExamScope ToContract(PersonalHub.Modules.Exams.Domain.MockExamScope scope) => (PersonalHub.Modules.Exams.Contracts.MockExamScope)(int)scope;
 
     public static ExamSubjectDto ToDto(ExamSubject subject) => new(
-        subject.Id,
+        subject.Id.Value,
         ToContract(subject.ExamType),
         subject.Name,
         subject.Icon,
         subject.Topics.Select(ToDto).ToList());
 
-    public static ExamTopicResponse ToDto(ExamTopic topic) => new(topic.Id, topic.Name, topic.Order, topic.IsPersonal);
+    public static ExamTopicResponse ToDto(ExamTopic topic) => new(topic.Id.Value, topic.Name, topic.Order, topic.IsPersonal);
 }

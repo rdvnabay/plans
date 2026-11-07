@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Exams.Infrastructure.Seeding;
@@ -10,23 +11,39 @@ internal static class ExamsDataSeeder
         CancellationToken cancellationToken = default)
     {
         var seededSubjects = ExamCurriculumCatalog.Create();
-        var subjectIds = seededSubjects.Select(subject => subject.Id).ToHashSet(StringComparer.Ordinal);
         var existingSubjects = await context.ExamSubjects
             .Include(subject => subject.Topics)
-            .Where(subject => subjectIds.Contains(subject.Id))
-            .ToDictionaryAsync(subject => subject.Id, StringComparer.Ordinal, cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        var existingMap = existingSubjects
+            .GroupBy(subject => (subject.ExamType, subject.Name))
+            .ToDictionary(group => group.Key, group => group.First());
 
         foreach (var seed in seededSubjects)
         {
-            if (!existingSubjects.TryGetValue(seed.Id, out var existing))
+            if (!existingMap.TryGetValue((seed.ExamType, seed.Name), out var existing))
             {
                 await context.ExamSubjects.AddAsync(seed, cancellationToken);
                 continue;
             }
 
             existing.ApplyCatalogDetails(seed.ExamType, seed.Name, seed.Icon);
+
+            var existingTopicMap = existing.Topics
+                .GroupBy(topic => topic.Name, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+
             foreach (var topicSeed in seed.Topics)
-                existing.ApplyCatalogTopic(topicSeed.Id, topicSeed.Name, topicSeed.Order);
+            {
+                if (existingTopicMap.TryGetValue(topicSeed.Name, out var existingTopic))
+                {
+                    existingTopic.Revise(topicSeed.Name, topicSeed.Order);
+                }
+                else
+                {
+                    existing.AddTopic(topicSeed.Id, topicSeed.Name, topicSeed.Order);
+                }
+            }
         }
 
         await context.SaveChangesAsync(cancellationToken);

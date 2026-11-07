@@ -11,7 +11,7 @@ public static class MockExamDtoFactory
         exam.Results.Sum(result => result.CorrectCount), exam.Results.Sum(result => result.IncorrectCount),
         exam.Results.Sum(result => result.EmptyCount), ExamNetRule.Round(exam.TotalNet), exam.Notes, exam.StudyNotes,
         exam.ReviewTopics,
-        exam.Results.Select(result => new MockExamResultDto(result.Id.Value, result.SubjectId, result.SubjectName,
-            result.TopicId, result.TopicName, result.CorrectCount, result.IncorrectCount, result.EmptyCount,
+        exam.Results.Select(result => new MockExamResultDto(result.Id.Value, result.SubjectId.Value, result.SubjectName,
+            result.TopicId?.Value, result.TopicName, result.CorrectCount, result.IncorrectCount, result.EmptyCount,
             result.TotalCount, result.NetScore, result.DurationMinutes, result.Notes)).ToList());
 }

@@ -16,13 +16,13 @@ internal sealed class GetExamSummaryQueryHandler(
     {
         var examType = ExamMappings.ToDomain(query.ExamType);
         var subjects = await exams.GetCurriculumAsync(examType, query.UserId, cancellationToken);
-        var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id).ToHashSet(StringComparer.Ordinal);
+        var topicIds = subjects.SelectMany(subject => subject.Topics).Select(topic => topic.Id.ToString()).ToHashSet(StringComparer.Ordinal);
         var examSessions = (await sessions.GetAllExamSessionsAsync(query.UserId, cancellationToken))
             .Where(session => topicIds.Contains(session.SubjectId))
             .ToList();
         var progresses = subjects.SelectMany(subject => subject.Topics.Select(topic =>
         {
-            var topicSessions = examSessions.Where(session => session.SubjectId == topic.Id).ToList();
+            var topicSessions = examSessions.Where(session => session.SubjectId == topic.Id.ToString()).ToList();
             var minutes = topicSessions.Sum(session => session.DurationMinutes);
             var correct = topicSessions.Sum(session => session.CorrectCount ?? 0);
             var incorrect = topicSessions.Sum(session => session.IncorrectCount ?? 0);
@@ -33,9 +33,9 @@ internal sealed class GetExamSummaryQueryHandler(
                 + Math.Min(20, topicSessions.Count * 4);
 
             return new ExamProgressDto(
-                subject.Id,
+                subject.Id.Value,
                 subject.Name,
-                topic.Id,
+                topic.Id.Value,
                 topic.Name,
                 minutes,
                 topicSessions.Count,

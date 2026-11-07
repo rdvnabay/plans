@@ -3,6 +3,7 @@ using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Mapping;
 using PersonalHub.Modules.Exams.Contracts;
+using PersonalHub.Modules.Exams.Domain;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
 
 namespace PersonalHub.Modules.Exams.Application.Commands.UpdateSubject;
@@ -16,7 +17,7 @@ internal sealed class UpdateExamSubjectCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var subject = await repository.GetTrackedAsync(
-            command.SubjectId,
+            new ExamSubjectId(command.SubjectId),
             command.UserId,
             cancellationToken)
             ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);

@@ -11,8 +11,8 @@ internal sealed class DeleteTopicEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        string subjectId,
-        string topicId,
+        Guid subjectId,
+        Guid topicId,
         ICommandHandler<DeleteExamTopicCommand> handler,
         ICurrentUser currentUser,
         ClaimsPrincipal user,

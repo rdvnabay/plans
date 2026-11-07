@@ -15,4 +15,4 @@ public enum MockExamScope
     FullExam = 3
 }
 
-public sealed record ExamSubjectDto(string Id, ExamType ExamType, string Name, string Icon, List<ExamTopicResponse> Topics);
+public sealed record ExamSubjectDto(Guid Id, ExamType ExamType, string Name, string Icon, List<ExamTopicResponse> Topics);

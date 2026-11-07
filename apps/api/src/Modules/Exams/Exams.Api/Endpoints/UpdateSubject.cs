@@ -14,7 +14,7 @@ internal sealed class UpdateSubjectEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        string subjectId,
+        Guid subjectId,
         UpdateSubjectRequest request,
         ICommandHandler<UpdateExamSubjectCommand, ExamSubjectDto> handler,
         ICurrentUser currentUser,

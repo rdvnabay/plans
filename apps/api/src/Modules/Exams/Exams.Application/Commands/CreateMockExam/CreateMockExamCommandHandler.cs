@@ -47,7 +47,7 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
         var examType = ExamMappings.ToDomain(request.ExamType);
         var scope = ExamMappings.ToDomain(request.Scope);
         var subjects = await _queryRepository.GetSubjectsByIdsAsync(
-            request.Results.Select(result => result.SubjectId).Distinct(StringComparer.Ordinal).ToList(),
+            request.Results.Select(result => new ExamSubjectId(result.SubjectId)).Distinct().ToList(),
             userId,
             cancellationToken);
 
@@ -56,7 +56,8 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
 
         foreach (var result in request.Results)
         {
-            var subject = subjects.GetValueOrDefault(result.SubjectId)
+            var subjectId = new ExamSubjectId(result.SubjectId);
+            var subject = subjects.GetValueOrDefault(subjectId)
                 ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
 
             if (subject.ExamType != examType)
@@ -65,11 +66,13 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
             }
 
             var topicName = result.TopicName;
+            ExamTopicId? topicId = null;
 
-            if (!string.IsNullOrWhiteSpace(result.TopicId))
+            if (result.TopicId.HasValue && result.TopicId.Value != Guid.Empty)
             {
+                topicId = new ExamTopicId(result.TopicId.Value);
                 var topic = subject.Topics.FirstOrDefault(item =>
-                        item.Id == result.TopicId
+                        item.Id == topicId.Value
                         && (item.OwnerUserId is null || item.OwnerUserId == userId))
                     ?? throw new UseCaseException(ExamsErrors.TopicNotFound);
 
@@ -81,7 +84,7 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
                 mockExamId,
                 subject.Id,
                 subject.Name,
-                result.TopicId,
+                topicId,
                 topicName,
                 result.CorrectCount,
                 result.IncorrectCount,

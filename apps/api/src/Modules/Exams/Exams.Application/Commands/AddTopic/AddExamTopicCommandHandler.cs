@@ -16,12 +16,12 @@ internal sealed class AddExamTopicCommandHandler(
         CancellationToken cancellationToken = default)
     {
         var subject = await repository.GetTrackedAsync(
-            command.SubjectId,
+            new ExamSubjectId(command.SubjectId),
             command.UserId,
             cancellationToken)
             ?? throw new UseCaseException(ExamsErrors.SubjectNotFound);
 
-        var topicId = $"usr_{Guid.CreateVersion7():N}"[..16];
+        var topicId = ExamTopicId.New();
         var topic = subject.AddTopic(topicId, command.Name, command.Order, command.UserId);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

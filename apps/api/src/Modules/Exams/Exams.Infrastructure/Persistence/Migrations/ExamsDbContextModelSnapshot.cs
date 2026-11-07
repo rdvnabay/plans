@@ -25,9 +25,8 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.ExamSubject", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("ExamType")
                         .HasColumnType("int");
@@ -48,12 +47,11 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.ExamTopic", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ExamSubjectId")
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid?>("ExamSubjectId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -135,7 +133,6 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Modules.Exams.Domain.MockExamResult", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("CorrectCount")
@@ -161,19 +158,16 @@ namespace PersonalHub.Modules.Exams.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("SubjectId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("SubjectName")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("TopicId")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid?>("TopicId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TopicName")
                         .HasMaxLength(150)

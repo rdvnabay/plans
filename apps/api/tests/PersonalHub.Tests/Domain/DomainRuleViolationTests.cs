@@ -33,10 +33,12 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void ExamSubjectRejectsDuplicateTopicId()
     {
-        var subject = ExamSubject.Create("tyt_math", ExamType.Tyt, "Matematik", "calc");
-        subject.AddTopic("math_numbers", "Sayılar", 1);
+        var subjectId = ExamSubjectId.New();
+        var topicId = ExamTopicId.New();
+        var subject = ExamSubject.Create(subjectId, ExamType.Tyt, "Matematik", "calc");
+        subject.AddTopic(topicId, "Sayılar", 1);
 
-        Assert.Throws<DuplicateEntityException>(() => subject.AddTopic("math_numbers", "Sayılar 2", 2));
+        Assert.Throws<DuplicateExamTopicException>(() => subject.AddTopic(topicId, "Sayılar 2", 2));
     }
 
     [Fact]
@@ -270,7 +272,7 @@ public sealed class DomainRuleViolationTests
         var result = MockExamResult.Create(
             MockExamResultId.New(),
             mockExamId,
-            "subject-1",
+            ExamSubjectId.New(),
             "Matematik",
             null,
             null,
@@ -302,7 +304,7 @@ public sealed class DomainRuleViolationTests
         Assert.Throws<DomainRuleViolationException>(() => MockExamResult.Create(
             new MockExamResultId(Guid.Empty),
             MockExamId.New(),
-            "subject-1",
+            ExamSubjectId.New(),
             "Matematik",
             null,
             null,

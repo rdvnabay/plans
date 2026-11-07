@@ -13,6 +13,8 @@ internal sealed class ExamsDbContext(DbContextOptions<ExamsDbContext> options) :
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<ExamSubjectId>().HaveConversion<ExamSubjectIdConverter>();
+        configurationBuilder.Properties<ExamTopicId>().HaveConversion<ExamTopicIdConverter>();
         configurationBuilder.Properties<MockExamId>().HaveConversion<MockExamIdConverter>();
         configurationBuilder.Properties<MockExamResultId>().HaveConversion<MockExamResultIdConverter>();
     }

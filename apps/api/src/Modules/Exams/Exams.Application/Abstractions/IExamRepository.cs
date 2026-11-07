@@ -10,13 +10,13 @@ public interface IExamRepository
         string userId,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<string, ExamSubject>> GetSubjectsByIdsAsync(
-        IReadOnlyCollection<string> subjectIds,
+    Task<IReadOnlyDictionary<ExamSubjectId, ExamSubject>> GetSubjectsByIdsAsync(
+        IReadOnlyCollection<ExamSubjectId> subjectIds,
         string userId,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<string, ExamType>> GetExamTypesAsync(
-        IReadOnlyCollection<string> topicIds,
+    Task<IReadOnlyDictionary<ExamTopicId, ExamType>> GetExamTypesAsync(
+        IReadOnlyCollection<ExamTopicId> topicIds,
         string userId,
         CancellationToken cancellationToken = default);
 

@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Modules.Exams.Domain;
 
-public sealed class ExamSubject : AggregateRoot<string>
+public sealed class ExamSubject : AggregateRoot<ExamSubjectId>
 {
     private readonly List<ExamTopic> _topics = [];
 
@@ -10,7 +10,7 @@ public sealed class ExamSubject : AggregateRoot<string>
     {
     }
 
-    private ExamSubject(string id) : base(id)
+    private ExamSubject(ExamSubjectId id) : base(id)
     {
     }
 
@@ -19,9 +19,10 @@ public sealed class ExamSubject : AggregateRoot<string>
     public string Icon { get; private set; } = string.Empty;
     public IReadOnlyCollection<ExamTopic> Topics => _topics.AsReadOnly();
 
-    public static ExamSubject Create(string id, ExamType examType, string name, string icon)
+    public static ExamSubject Create(ExamSubjectId id, ExamType examType, string name, string icon)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        if (id.Value == Guid.Empty)
+            throw new ArgumentException("Subject identity is required.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         return new ExamSubject(id)
@@ -42,7 +43,7 @@ public sealed class ExamSubject : AggregateRoot<string>
             Icon = icon.Trim();
     }
 
-    public ExamTopic AddTopic(string id, string name, int order, string? ownerUserId = null)
+    public ExamTopic AddTopic(ExamTopicId id, string name, int order, string? ownerUserId = null)
     {
         if (_topics.Any(topic => topic.Id == id))
             throw new DuplicateExamTopicException($"Topic already exists: {id}");
@@ -53,7 +54,7 @@ public sealed class ExamSubject : AggregateRoot<string>
         return topic;
     }
 
-    public ExamTopic ReviseTopic(string topicId, string name, int order)
+    public ExamTopic ReviseTopic(ExamTopicId topicId, string name, int order)
     {
         var topic = FindTopic(topicId);
         topic.Revise(name, order);
@@ -61,7 +62,7 @@ public sealed class ExamSubject : AggregateRoot<string>
         return topic;
     }
 
-    public void RemoveTopic(string topicId)
+    public void RemoveTopic(ExamTopicId topicId)
     {
         _topics.Remove(FindTopic(topicId));
     }
@@ -72,7 +73,7 @@ public sealed class ExamSubject : AggregateRoot<string>
         Revise(name, icon);
     }
 
-    public void ApplyCatalogTopic(string id, string name, int order)
+    public void ApplyCatalogTopic(ExamTopicId id, string name, int order)
     {
         var existing = _topics.FirstOrDefault(topic => topic.Id == id);
 
@@ -82,7 +83,7 @@ public sealed class ExamSubject : AggregateRoot<string>
             existing.Revise(name, order);
     }
 
-    private ExamTopic FindTopic(string topicId) =>
+    private ExamTopic FindTopic(ExamTopicId topicId) =>
         _topics.FirstOrDefault(topic => topic.Id == topicId)
         ?? throw new KeyNotFoundException($"Topic not found in subject: {topicId}");
 }
