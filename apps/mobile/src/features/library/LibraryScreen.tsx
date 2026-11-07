@@ -208,7 +208,7 @@ function BooksSection({
     );
 
   return (
-    <View style={styles.section}>
+    <Card>
       <SectionHeader title="Okuduklarım" actionLabel="Tümünü gör" onAction={() => router.push(allBooksHref)} />
       <View style={styles.filters}>
         {available.map(item => (
@@ -230,19 +230,21 @@ function BooksSection({
           ))}
         </View>
       ) : (
-        <Card style={styles.listCard}>
-          {visible.map(book => (
-            <BookRow
-              key={book.id}
-              book={book}
-              onStart={start}
-              onUpdate={onSelect}
-              onMore={onSelect}
-              busy={changeStatus.isPending}
-              showStatus={filter === "all"}
-            />
+        <View style={styles.rowsList}>
+          {visible.map((book, index) => (
+            <View key={book.id}>
+              {index > 0 ? <View style={styles.rowDivider} /> : null}
+              <BookRow
+                book={book}
+                onStart={start}
+                onUpdate={onSelect}
+                onMore={onSelect}
+                busy={changeStatus.isPending}
+                showStatus={filter === "all"}
+              />
+            </View>
           ))}
-        </Card>
+        </View>
       )}
       {hidden > 0 ? (
         // Okunanlar aynı yerde açılır; uzun listeler aranabilir "Tüm kitaplar" ekranına gider.
@@ -266,7 +268,7 @@ function BooksSection({
           />
         </Pressable>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -563,11 +565,11 @@ const styles = themedStyles(() => ({
   root: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  section: { gap: 10 },
   sectionTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   readingList: { gap: 10 },
   filters: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  listCard: { gap: 0, paddingVertical: 4 },
+  rowsList: { gap: 0 },
+  rowDivider: { height: 1, backgroundColor: mobileTheme.colors.border },
   reading: {
     flexDirection: "row",
     alignItems: "center",
@@ -576,7 +578,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.lg,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   readingAction: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
   readingCopy: { flex: 1, gap: 4 },
