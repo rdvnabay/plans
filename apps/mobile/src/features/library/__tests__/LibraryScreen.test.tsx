@@ -32,7 +32,6 @@ const mockBook: BookDetailDto = {
   rating: null,
   summary: null,
   lastReadAt: null,
-  notes: [],
   currentReadingCycle: 1,
   readingCycles: [],
   readingSessions: [at(0, 30), at(-1, 10)],

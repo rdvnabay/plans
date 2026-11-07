@@ -29,35 +29,4 @@ internal sealed class SqlBookRepository(BooksDbContext context) : IBookRepositor
                 book => book.Id == id && book.UserId == userId,
                 cancellationToken);
     }
-
-    public async Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(
-        BookId bookId,
-        CancellationToken cancellationToken = default)
-    {
-        return await context.Set<BookNote>()
-            .AsNoTracking()
-            .Where(note => note.BookId == bookId)
-            .OrderByDescending(note => note.CreatedAt)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(
-        IReadOnlyCollection<Guid> bookIds,
-        CancellationToken cancellationToken = default)
-    {
-        if (bookIds.Count == 0)
-        {
-            return Array.Empty<BookNote>().ToLookup(note => note.BookId.Value);
-        }
-
-        var typedIds = bookIds.Select(id => new BookId(id)).ToList();
-
-        var notes = await context.Set<BookNote>()
-            .AsNoTracking()
-            .Where(note => typedIds.Contains(note.BookId))
-            .OrderByDescending(note => note.CreatedAt)
-            .ToListAsync(cancellationToken);
-
-        return notes.ToLookup(note => note.BookId.Value);
-    }
 }

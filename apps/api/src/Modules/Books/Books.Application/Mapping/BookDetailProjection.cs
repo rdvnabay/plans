@@ -8,19 +8,11 @@ internal static class BookDetailProjection
 {
     public static BookDetailDto Create(
         Book book,
-        IReadOnlyCollection<BooksActivitySession> sessions,
-        IEnumerable<BookNote> notes)
+        IReadOnlyCollection<BooksActivitySession> sessions)
     {
         var readingSessions = sessions
             .Where(session => session.SubjectId == book.Id.ToString())
             .ToList();
-
-        var noteDtos = notes.Select(note => new BookNoteDto(
-            note.Id.Value,
-            note.BookId.Value,
-            note.Content,
-            note.PageNumber,
-            note.CreatedAt)).ToList();
 
         var readingSessionDtos = readingSessions
             .OrderBy(session => session.CreatedAt)
@@ -77,7 +69,6 @@ internal static class BookDetailProjection
             book.Rating,
             book.Summary,
             readingSessions.Count > 0 ? readingSessions.Max(session => session.CreatedAt) : null,
-            noteDtos,
             book.ReadingCycleNumber,
             readingCycles,
             readingSessionDtos);

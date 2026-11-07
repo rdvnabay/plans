@@ -31,7 +31,6 @@ const book = (
   rating: null,
   summary: null,
   lastReadAt: null,
-  notes: [],
   currentReadingCycle: 1,
   readingCycles: completedAt
     ? [

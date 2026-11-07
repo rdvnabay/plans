@@ -15,7 +15,6 @@ public record BookDetailDto(
     int? Rating,
     string? Summary,
     DateTime? LastReadAt,
-    List<BookNoteDto> Notes,
     int CurrentReadingCycle,
     List<ReadingCycleDto> ReadingCycles,
     List<ReadingSessionDto> ReadingSessions

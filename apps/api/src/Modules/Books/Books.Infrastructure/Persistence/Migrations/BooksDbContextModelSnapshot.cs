@@ -73,45 +73,6 @@ namespace PersonalHub.Modules.Books.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Books", "books");
                 });
-
-            modelBuilder.Entity("PersonalHub.Domain.Books.BookNote", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("BookId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("PageNumber")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BookId");
-
-                    b.ToTable("BookNotes", "books");
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Books.BookNote", b =>
-                {
-                    b.HasOne("PersonalHub.Domain.Books.Book", null)
-                        .WithMany("Notes")
-                        .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("PersonalHub.Domain.Books.Book", b =>
-                {
-                    b.Navigation("Notes");
-                });
 #pragma warning restore 612, 618
         }
     }

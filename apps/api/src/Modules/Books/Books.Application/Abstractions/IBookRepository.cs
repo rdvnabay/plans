@@ -13,12 +13,4 @@ internal interface IBookRepository
         BookId id,
         string userId,
         CancellationToken cancellationToken = default);
-
-    Task<IEnumerable<BookNote>> GetNotesByBookIdAsync(
-        BookId bookId,
-        CancellationToken cancellationToken = default);
-
-    Task<ILookup<Guid, BookNote>> GetNotesByBookIdsAsync(
-        IReadOnlyCollection<Guid> bookIds,
-        CancellationToken cancellationToken = default);
 }

@@ -12,7 +12,7 @@ Ayrıca mevcut uygulamada birçok modül aynı Host `PersonalHubDbContext`'ini k
 
 Kodda görülen somut akışlar:
 
-- **Books / RecordReadingSession:** `Book` root'u güncellenir; `Books.Infrastructure` adaptörü aynı Host context'i üzerinden `StudySession` kaydı ekler veya günceller; isteğe bağlı `BookNote` eklenir.
+- **Books / RecordReadingSession:** `Book` root'u güncellenir; `Books.Infrastructure` adaptörü aynı Host context'i üzerinden `StudySession` kaydı ekler veya günceller.
 - **Sports / RecordSportSession:** `SportSession` eklenir; `PersonalRecord` eklenebilir/güncellenebilir; `StudySessions` modülündeki `StudySession.ForSport` kaydı kaynak spor seansının yansıması olarak eklenir.
 - **Islam / RecordIslamSession:** `StudySession` aktivite kaydı ve isteğe bağlı `IslamStudyNote` aynı use case'te yazılır.
 - **DailyTimeline ↔ RecurringPlans:** ortak gün/tekrar yazımları için atomiklik ve sahiplik kararı #305 kapsamında ayrıca korunmalıdır.
