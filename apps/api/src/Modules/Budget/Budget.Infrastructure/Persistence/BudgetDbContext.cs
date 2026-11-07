@@ -4,7 +4,8 @@ using PersonalHub.Modules.Budget.Infrastructure.Persistence.Configurations;
 
 namespace PersonalHub.Modules.Budget.Infrastructure.Persistence;
 
-internal sealed class BudgetDbContext(DbContextOptions<BudgetDbContext> options) : DbContext(options)
+internal sealed class BudgetDbContext(DbContextOptions<BudgetDbContext> options)
+    : DbContext(options)
 {
     internal DbSet<BudgetEntry> BudgetEntries => Set<BudgetEntry>();
 

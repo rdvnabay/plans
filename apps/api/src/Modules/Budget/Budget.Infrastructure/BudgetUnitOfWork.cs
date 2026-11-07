@@ -5,5 +5,6 @@ namespace PersonalHub.Modules.Budget.Infrastructure;
 
 internal sealed class BudgetUnitOfWork(BudgetDbContext dbContext) : IBudgetUnitOfWork
 {
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        dbContext.SaveChangesAsync(cancellationToken);
 }
