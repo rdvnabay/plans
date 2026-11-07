@@ -12,8 +12,8 @@ internal sealed class DeleteIslamTopicEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        string categoryId,
-        string topicId,
+        Guid categoryId,
+        Guid topicId,
         ICommandHandler<DeleteIslamTopicCommand> handler,
         CancellationToken cancellationToken)
     {

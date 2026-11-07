@@ -5,4 +5,4 @@ namespace PersonalHub.Modules.Islam.Application.Queries.GetTopicNotes;
 
 public sealed record GetTopicNotesQuery(
     string UserId,
-    string TopicId) : IQuery<IReadOnlyList<IslamNoteDto>>;
+    Guid TopicId) : IQuery<IReadOnlyList<IslamNoteDto>>;

@@ -1,4 +1,5 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
@@ -11,10 +12,10 @@ internal sealed class GetTopicNotesQueryHandler(
         GetTopicNotesQuery query,
         CancellationToken cancellationToken = default)
     {
-        var notes = await repository.GetNotesByTopicAsync(query.UserId, query.TopicId, cancellationToken);
+        var notes = await repository.GetNotesByTopicAsync(query.UserId, new IslamTopicId(query.TopicId), cancellationToken);
         return notes.Select(note => new IslamNoteDto(
             note.Id.Value,
-            note.TopicId,
+            note.TopicId.Value,
             note.Title,
             note.Content,
             note.ReferenceSource,

@@ -1,7 +1,7 @@
 namespace PersonalHub.Modules.Islam.Application.Contracts;
 
 public sealed record IslamCategoryProgressDto(
-    string CategoryId,
+    Guid CategoryId,
     string CategoryName,
     string Icon,
     string Color,

@@ -8,7 +8,7 @@ namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 internal sealed class SqlIslamCategoryRepository(IslamDbContext context) : IIslamCategoryRepository
 {
     public Task<IslamCategory?> GetTrackedWithTopicsAsync(
-        string categoryId,
+        IslamCategoryId categoryId,
         CancellationToken cancellationToken = default) =>
         context.IslamCategories
             .Include(category => category.Topics)

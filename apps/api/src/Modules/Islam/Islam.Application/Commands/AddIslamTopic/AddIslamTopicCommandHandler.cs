@@ -1,6 +1,7 @@
 using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 using PersonalHub.Domain.Abstractions;
+using PersonalHub.Domain.Islam;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Application.Contracts;
 
@@ -14,10 +15,10 @@ internal sealed class AddIslamTopicCommandHandler(
         AddIslamTopicCommand command,
         CancellationToken cancellationToken = default)
     {
-        var category = await repository.GetTrackedWithTopicsAsync(command.CategoryId, cancellationToken)
+        var category = await repository.GetTrackedWithTopicsAsync(new IslamCategoryId(command.CategoryId), cancellationToken)
             ?? throw new UseCaseException(IslamErrors.CategoryNotFound);
 
-        var topicId = $"{category.Id}_{Guid.CreateVersion7():N}"[..(category.Id.Length + 9)];
+        var topicId = IslamTopicId.New();
         var topic = category.AddTopic(
             topicId,
             command.Title,
@@ -27,8 +28,8 @@ internal sealed class AddIslamTopicCommandHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new IslamTopicDto(
-            topic.Id,
-            topic.CategoryId,
+            topic.Id.Value,
+            topic.CategoryId.Value,
             topic.Title,
             topic.Description,
             topic.Order);

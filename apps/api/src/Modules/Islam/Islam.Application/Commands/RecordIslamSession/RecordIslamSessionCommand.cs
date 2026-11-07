@@ -4,7 +4,7 @@ namespace PersonalHub.Modules.Islam.Application.Commands.RecordIslamSession;
 
 public sealed record RecordIslamSessionCommand(
     string UserId,
-    string TopicId,
+    Guid TopicId,
     string TopicTitle,
     int DurationMinutes,
     string? Notes,

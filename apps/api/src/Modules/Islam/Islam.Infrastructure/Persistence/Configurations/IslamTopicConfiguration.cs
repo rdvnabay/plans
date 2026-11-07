@@ -10,7 +10,7 @@ internal sealed class IslamTopicConfiguration : IEntityTypeConfiguration<IslamTo
     {
         builder.ToTable("IslamTopics", "islam");
         builder.HasKey(e => e.Id);
-        builder.Property(e => e.Id).HasMaxLength(100);
+        builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Property(e => e.Title).HasMaxLength(200).IsRequired();
     }
 }

@@ -82,7 +82,7 @@ public sealed class IslamApiTests : IDisposable
             "/api/v1/islam/sessions",
             new
             {
-                topicId = "",
+                topicId = Guid.Empty,
                 topicTitle = "",
                 durationMinutes = 0,
                 notes = new string('x', 2001),
@@ -102,7 +102,7 @@ public sealed class IslamApiTests : IDisposable
         using var create = await SendAsync(
             token,
             HttpMethod.Post,
-            "/api/v1/islam/categories/faith/topics",
+            $"/api/v1/islam/categories/{Guid.NewGuid()}/topics",
             new { title = "Test", description = "Test topic", order = 1 });
 
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);

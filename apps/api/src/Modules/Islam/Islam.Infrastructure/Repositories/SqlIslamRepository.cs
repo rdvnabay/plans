@@ -23,7 +23,7 @@ internal sealed class SqlIslamRepository(IslamDbContext context) : IIslamReposit
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<IslamStudyNote>> GetNotesByTopicAsync(string userId, string topicId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IslamStudyNote>> GetNotesByTopicAsync(string userId, IslamTopicId topicId, CancellationToken cancellationToken = default)
     {
         return await context.IslamStudyNotes.AsNoTracking()
             .Where(note => note.UserId == userId && note.TopicId == topicId)

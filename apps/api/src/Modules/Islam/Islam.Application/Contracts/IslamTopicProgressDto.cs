@@ -1,8 +1,8 @@
 namespace PersonalHub.Modules.Islam.Application.Contracts;
 
 public sealed record IslamTopicProgressDto(
-    string TopicId,
-    string CategoryId,
+    Guid TopicId,
+    Guid CategoryId,
     string Title,
     int TotalMinutes,
     int SessionCount,

@@ -11,7 +11,7 @@ internal sealed class GetTopicNotesEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        string topicId,
+        Guid topicId,
         IQueryHandler<GetTopicNotesQuery, IReadOnlyList<IslamNoteDto>> handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)

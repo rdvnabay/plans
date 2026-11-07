@@ -32,7 +32,8 @@ internal sealed class GetIslamSummaryQueryHandler(
 
             foreach (var topic in category.Topics)
             {
-                var topicSessions = sessions.Where(session => session.SubjectId == topic.Id).ToArray();
+                var topicIdStr = topic.Id.ToString();
+                var topicSessions = sessions.Where(session => session.SubjectId == topicIdStr).ToArray();
                 var topicNotes = notes.Where(note => note.TopicId == topic.Id).ToArray();
                 var minutes = topicSessions.Sum(session => session.DurationMinutes);
                 categoryMinutes += minutes;
@@ -48,8 +49,8 @@ internal sealed class GetIslamSummaryQueryHandler(
                     completedTopics++;
 
                 var progress = new IslamTopicProgressDto(
-                    topic.Id,
-                    category.Id,
+                    topic.Id.Value,
+                    category.Id.Value,
                     topic.Title,
                     minutes,
                     topicSessions.Length,
@@ -66,7 +67,7 @@ internal sealed class GetIslamSummaryQueryHandler(
                 ? 0
                 : Math.Round((double)completedTopics / category.Topics.Count * 100, 1);
             categoriesResult.Add(new IslamCategoryProgressDto(
-                category.Id,
+                category.Id.Value,
                 category.Name,
                 category.Icon,
                 category.Color,
@@ -90,7 +91,7 @@ internal sealed class GetIslamSummaryQueryHandler(
 
     private static IslamNoteDto ToDto(IslamStudyNote note) => new(
         note.Id.Value,
-        note.TopicId,
+        note.TopicId.Value,
         note.Title,
         note.Content,
         note.ReferenceSource,

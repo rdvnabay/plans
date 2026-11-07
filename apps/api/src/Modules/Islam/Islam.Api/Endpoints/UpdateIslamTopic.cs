@@ -15,8 +15,8 @@ internal sealed class UpdateIslamTopicEndpoint : IEndpoint
     }
 
     private static async Task<IResult> HandleAsync(
-        string categoryId,
-        string topicId,
+        Guid categoryId,
+        Guid topicId,
         UpdateIslamTopicRequest request,
         ICommandHandler<UpdateIslamTopicCommand, IslamTopicDto> handler,
         CancellationToken cancellationToken)

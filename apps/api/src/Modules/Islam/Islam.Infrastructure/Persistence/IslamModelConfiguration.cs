@@ -13,6 +13,8 @@ public sealed class IslamModelConfiguration : IModuleModelConfiguration
 
     public void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
+        configurationBuilder.Properties<IslamCategoryId>().HaveConversion<IslamCategoryIdConverter>();
+        configurationBuilder.Properties<IslamTopicId>().HaveConversion<IslamTopicIdConverter>();
         configurationBuilder.Properties<IslamStudyNoteId>().HaveConversion<IslamStudyNoteIdConverter>();
         configurationBuilder.Properties<PrayerTrackingDayId>().HaveConversion<PrayerTrackingDayIdConverter>();
         configurationBuilder.Properties<QuranJuzCompletionId>().HaveConversion<QuranJuzCompletionIdConverter>();

@@ -18,7 +18,7 @@ internal sealed class RecordIslamSessionCommandHandler(
         var session = new IslamActivitySession(
             Guid.NewGuid(),
             command.UserId,
-            command.TopicId,
+            command.TopicId.ToString(),
             command.TopicTitle,
             command.DurationMinutes,
             command.Notes,
@@ -30,7 +30,7 @@ internal sealed class RecordIslamSessionCommandHandler(
             islamRepository.AddNote(IslamStudyNote.Create(
                 IslamStudyNoteId.New(),
                 command.UserId,
-                command.TopicId,
+                new IslamTopicId(command.TopicId),
                 $"{command.TopicTitle} - Çalışma Notu",
                 command.Notes,
                 command.ReferenceSource,

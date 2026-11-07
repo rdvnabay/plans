@@ -2,7 +2,7 @@ namespace PersonalHub.Modules.Islam.Application.Contracts;
 
 public sealed record IslamNoteDto(
     Guid Id,
-    string TopicId,
+    Guid TopicId,
     string Title,
     string Content,
     string? ReferenceSource,
