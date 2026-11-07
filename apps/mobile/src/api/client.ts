@@ -292,7 +292,8 @@ export const mobileApi = {
     return request(`/api/v1/sports/calendar?year=${year}&month=${month}`);
   },
   getSportsAnalytics(timeframe: "daily" | "weekly" | "monthly" | "yearly"): Promise<{ data: SportsAnalyticsResponse }> {
-    return request(`/api/v1/sports/analytics?timeframe=${timeframe}`);
+    const pascalTimeframe = timeframe.charAt(0).toUpperCase() + timeframe.slice(1);
+    return request(`/api/v1/sports/analytics?timeframe=${pascalTimeframe}`);
   },
   recordSportSession(payload: CreateSportSessionPayload): Promise<{ data: SportSessionDto }> {
     return request("/api/v1/sports/sessions", { method: "POST", body: JSON.stringify(payload) });
