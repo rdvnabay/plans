@@ -11,11 +11,10 @@ const mockAuth = {
   signInWithGoogle: jest.fn(async () => undefined),
   requestPasswordReset: jest.fn(async () => undefined),
   resetPassword: jest.fn(async () => undefined),
-  continueAsGuest: jest.fn(async () => undefined),
   signOut: jest.fn(),
   signOutEverywhere: jest.fn(),
 };
-let mockOptions = { guestEnabled: false, googleEnabled: true, passwordEnabled: true };
+let mockOptions = { googleEnabled: true, passwordEnabled: true };
 
 jest.mock("@/state/AuthSession", () => ({ useAuth: () => mockAuth }));
 jest.mock("@/api/client", () => ({ getAuthOptions: jest.fn(async () => mockOptions) }));
@@ -38,7 +37,7 @@ function Providers({ children }: PropsWithChildren) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAuth.notice = undefined;
-  mockOptions = { guestEnabled: false, googleEnabled: true, passwordEnabled: true };
+  mockOptions = { googleEnabled: true, passwordEnabled: true };
 });
 
 describe("SignInScreen", () => {
@@ -79,21 +78,18 @@ describe("SignInScreen", () => {
     await waitFor(() => expect(mockAuth.register).toHaveBeenCalledWith("ayse@example.com", "Guclu-Sifre-2026"));
   });
 
-  it("Google düğmesi ID token'ı oturuma iletir; misafir yalnız sunucu izin verirse görünür", async () => {
+  it("Google düğmesi ID token'ı oturuma iletir", async () => {
     await render(<SignInScreen />, { wrapper: Providers });
 
     await fireEvent.press(await screen.findByRole("button", { name: "Google ile devam et" }));
     await waitFor(() => expect(mockAuth.signInWithGoogle).toHaveBeenCalledWith("google-id-token"));
-    expect(screen.queryByRole("button", { name: "Misafir olarak dene" })).toBeNull();
   });
 
-  it("sunucu misafire izin verirse misafir girişini sunar", async () => {
-    mockOptions = { guestEnabled: true, googleEnabled: false, passwordEnabled: true };
+  it("Google yapılandırması kapalıysa Google butonu görünmez", async () => {
+    mockOptions = { googleEnabled: false, passwordEnabled: true };
     await render(<SignInScreen />, { wrapper: Providers });
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Misafir olarak dene" }));
     expect(screen.queryByRole("button", { name: "Google ile devam et" })).toBeNull();
-    await waitFor(() => expect(mockAuth.continueAsGuest).toHaveBeenCalled());
   });
 
   it("süresi dolan oturumun bildirimini gösterir", async () => {

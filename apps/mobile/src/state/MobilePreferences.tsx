@@ -66,7 +66,6 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
   const [localTimeZone, setLocalTimeZone] = useState(defaultTimeZone);
   const [hapticsEnabled, setHapticsEnabledState] = useState(true);
   const [localReady, setLocalReady] = useState(false);
-  const [guestPreferencesReady, setGuestPreferencesReady] = useState(false);
   const localEnabledRef = useRef<ReadonlySet<string>>(defaultEnabled);
   const localTimeZoneRef = useRef(defaultTimeZone);
   const hapticsEnabledRef = useRef(true);
@@ -83,8 +82,7 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
   }, [status, localEnabledModules, userPreferences.data]);
   const timeZone = status === "user" ? (userPreferences.data?.timeZone ?? defaultTimeZone) : localTimeZone;
   const ready = localReady;
-  const accountPreferencesReady =
-    status === "user" ? userPreferences.data !== undefined : status === "guest" ? guestPreferencesReady : true;
+  const accountPreferencesReady = status === "user" ? userPreferences.data !== undefined : true;
   const serverPreferencesError = status === "user" && userPreferences.isError && userPreferences.data === undefined;
   const retryServerPreferences = useCallback(async () => {
     await refetchUserPreferences();
@@ -92,13 +90,12 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     const previousStatus = previousAuthStatus.current;
-    if ((previousStatus === "user" || previousStatus === "guest") && status !== previousStatus) {
+    if (previousStatus === "user" && status !== previousStatus) {
       localEnabledRef.current = defaultEnabled;
       localTimeZoneRef.current = defaultTimeZone;
       setLocalEnabledModules(defaultEnabled);
       setLocalTimeZone(defaultTimeZone);
     }
-    if (status === "guest" && previousStatus !== "guest") setGuestPreferencesReady(false);
     previousAuthStatus.current = status;
   }, [status]);
 
@@ -124,35 +121,6 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  useEffect(() => {
-    if (status !== "guest" || !localReady) return;
-    let active = true;
-    void loadLocalMobilePreferences()
-      .then(record => {
-        if (!active || !record) return;
-        if (Array.isArray(record.enabledModules)) {
-          const validKeys = new Set<string>(mobileModules.map(module => module.key));
-          const next = new Set(
-            record.enabledModules.filter((key): key is string => typeof key === "string" && validKeys.has(key))
-          );
-          localEnabledRef.current = next;
-          setLocalEnabledModules(next);
-        }
-        if (typeof record.timeZone === "string" && ["Europe/Istanbul", "UTC"].includes(record.timeZone)) {
-          localTimeZoneRef.current = record.timeZone;
-          setLocalTimeZone(record.timeZone);
-        }
-      })
-      .catch(() => {
-        // Keep defaults when guest preferences are missing or unreadable.
-      })
-      .finally(() => {
-        if (active) setGuestPreferencesReady(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [localReady, status]);
 
   const persistLocalModules = useCallback((modules: ReadonlySet<string>, zone: string) => {
     localWriteQueue.current = localWriteQueue.current

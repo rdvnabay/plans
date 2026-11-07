@@ -123,14 +123,9 @@ describe("authSession", () => {
     expect(await authSession.authorizationHeaders()).toEqual({});
   });
 
-  it("misafir başlığını yalnız misafir oturumunda gönderir; sunucu reddederse çıkışa düşer", async () => {
-    await authSession.continueAsGuest();
-    expect(await authSession.authorizationHeaders()).toEqual({ "X-PersonalHub-Guest": "true" });
-
-    routes["/api/v1/user-preferences"] = [() => json(401)];
-    await expect(mobileApi.getUserPreferences()).rejects.toThrow();
+  it("oturum açılmamışken yetki başlığı göndermez", async () => {
     expect(authSession.getSnapshot().status).toBe("signedOut");
-    expect(authSession.getSnapshot().notice).toMatch(/Misafir modu/);
+    expect(await authSession.authorizationHeaders()).toEqual({});
   });
 });
 

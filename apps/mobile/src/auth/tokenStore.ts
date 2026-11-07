@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 
 const REFRESH_TOKEN_KEY = "personalhub.auth.refresh-token.v1";
-const GUEST_KEY = "personalhub.auth.guest.v1";
 /** Kayıtlı oturumun art arda kaç açılışta çözülemediği; sır değildir, AsyncStorage'da durur. */
 const UNREADABLE_OPENS_KEY = "personalhub.auth.unreadable-opens.v1";
 /** Çıkış başladı ama cihazdaki temizlik henüz bitmedi; sır değildir, AsyncStorage'da durur. */
@@ -37,17 +36,9 @@ function runInOrder<T>(operation: () => Promise<T>): Promise<T> {
 export const tokenStore = {
   getRefreshToken: () => runInOrder(() => SecureStore.getItemAsync(REFRESH_TOKEN_KEY, options)),
   setRefreshToken: (token: string) => runInOrder(() => SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, options)),
-  isGuest: () => runInOrder(async () => (await SecureStore.getItemAsync(GUEST_KEY, options)) === "true"),
-  setGuest: (guest: boolean) =>
-    runInOrder(() =>
-      guest ? SecureStore.setItemAsync(GUEST_KEY, "true", options) : SecureStore.deleteItemAsync(GUEST_KEY, options)
-    ),
   clear: () =>
     runInOrder(async () => {
-      await Promise.all([
-        SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options),
-        SecureStore.deleteItemAsync(GUEST_KEY, options),
-      ]);
+      await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options);
       await AsyncStorage.removeItem(UNREADABLE_OPENS_KEY).catch(() => undefined);
     }),
 

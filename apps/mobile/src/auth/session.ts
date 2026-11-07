@@ -2,7 +2,7 @@ import { MobileApiError, readProblemMessage } from "@/api/errors";
 import { fetchApi, type ApiResponse } from "@/api/fetchApi";
 import { isUnreadableRecordError, tokenStore } from "./tokenStore";
 
-export type AuthStatus = "loading" | "signedOut" | "user" | "guest";
+export type AuthStatus = "loading" | "signedOut" | "user";
 export type AuthSnapshot = { status: AuthStatus; notice?: string };
 
 type TokenResponse = { accessToken: string; expiresIn: number; refreshToken: string };
@@ -10,7 +10,6 @@ type TokenResponse = { accessToken: string; expiresIn: number; refreshToken: str
 export const SESSION_EXPIRED_MESSAGE = "Oturumun süresi doldu. Lütfen yeniden giriş yap.";
 const PENDING_SIGN_OUT_MESSAGE =
   "Önceki oturumun verisi bu cihazdan silinemedi. Uygulamayı kapatıp yeniden aç; sorun sürerse cihazda yer açıp tekrar dene.";
-const GUEST_HEADER = "X-PersonalHub-Guest";
 /** Erişim token'ı bitmeden bu kadar önce yenilenir; saat kayması ve yavaş ağ payı. */
 const REFRESH_LEEWAY_MS = 60_000;
 
@@ -100,7 +99,6 @@ async function exchange(path: string, body: unknown, fallback: string) {
   if (!response.ok) throw new MobileApiError(readProblemMessage(response.text, fallback), response.status);
   generation += 1;
   await applyTokens(JSON.parse(response.text) as TokenResponse);
-  await tokenStore.setGuest(false);
   setSnapshot({ status: "user" });
 }
 
@@ -154,10 +152,10 @@ export const authSession = {
         return;
       }
       try {
-        const [storedRefreshToken, guest] = await Promise.all([tokenStore.getRefreshToken(), tokenStore.isGuest()]);
+        const storedRefreshToken = await tokenStore.getRefreshToken();
         refreshToken = storedRefreshToken;
         void tokenStore.markReadable();
-        setSnapshot({ status: storedRefreshToken ? "user" : guest ? "guest" : "signedOut" });
+        setSnapshot({ status: storedRefreshToken ? "user" : "signedOut" });
       } catch (error) {
         // Art arda açılışlarda çözülemeyen kayıt silinir, yoksa aynı hata her açılışta tekrarlanırdı. Tek açılışa
         // bakılmaz: Android Keystore'un geçici hataları da aynı kodla gelir. Geçici hatada kayıt kalır ve oturum
@@ -190,13 +188,6 @@ export const authSession = {
   resetPassword: (email: string, code: string, newPassword: string) =>
     exchange("/api/v1/auth/reset-password", { email, code, newPassword }, "Şifre sıfırlanamadı."),
 
-  async continueAsGuest() {
-    await clearLocal();
-    if (await tokenStore.isSignOutPending()) throw new Error(PENDING_SIGN_OUT_MESSAGE);
-    await tokenStore.setGuest(true);
-    setSnapshot({ status: "guest" });
-  },
-
   /** Bu cihazdaki oturumu kapatır; sunucudaki yenileme token'ı da iptal edilir (ağ yoksa yine yerelde kapanır). */
   async signOut() {
     const token = refreshToken;
@@ -215,9 +206,8 @@ export const authSession = {
     setSnapshot({ status: "signedOut" });
   },
 
-  /** İstek başlıkları: kullanıcı için geçerli erişim token'ı (gerekirse önce yeniler), misafir için başlık. */
+  /** İstek başlıkları: kullanıcı için geçerli erişim token'ı (gerekirse önce yeniler). */
   async authorizationHeaders(): Promise<Record<string, string>> {
-    if (snapshot.status === "guest") return { [GUEST_HEADER]: "true" };
     if (snapshot.status !== "user") return {};
     const startedIn = generation;
     if (!accessToken || Date.now() >= accessExpiresAt - REFRESH_LEEWAY_MS) await refresh();
@@ -241,7 +231,6 @@ export const authSession = {
       accessToken = null;
       return refresh();
     }
-    if (snapshot.status === "guest") await expire("Misafir modu bu sunucuda kapalı. Devam etmek için giriş yap.");
     return false;
   },
 };

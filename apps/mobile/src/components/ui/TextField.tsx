@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ComponentRef, Ref } from "react";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -8,7 +8,7 @@ type TextFieldProps = Omit<TextInputProps, "style"> & {
   /** Büyük ve ortalanmış değer (ör. tutar girişi). */
   emphasized?: boolean;
   /** İçteki `TextInput`'a iletilir; "ileri" tuşuyla sonraki alana odak geçişi için. */
-  ref?: Ref<TextInput>;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 export function TextField({ label, error, emphasized = false, ref, ...inputProps }: TextFieldProps) {

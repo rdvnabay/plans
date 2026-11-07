@@ -28,14 +28,13 @@ type AuthContextValue = AuthSnapshot & {
   signInWithGoogle: (idToken: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   resetPassword: (email: string, code: string, newPassword: string) => Promise<void>;
-  continueAsGuest: () => Promise<void>;
   signOut: () => Promise<void>;
   signOutEverywhere: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const isSignedIn = (status: AuthStatus) => status === "user" || status === "guest";
+const isSignedIn = (status: AuthStatus) => status === "user";
 
 /**
  * Alanların cihazda tuttuğu, hesaba ait kayıtları siler (MSEC-05): son kayıtlar, sınav ve kitap tercihleri, deneme
@@ -113,10 +112,6 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
       signInWithGoogle: authSession.signInWithGoogle,
       requestPasswordReset: authSession.requestPasswordReset,
       resetPassword: authSession.resetPassword,
-      async continueAsGuest() {
-        await clearQueryCache(queryClient);
-        await authSession.continueAsGuest();
-      },
       async signOut() {
         await authSession.signOut();
         await signOutOfGoogle();
@@ -126,7 +121,7 @@ export function AuthSessionProvider({ children }: PropsWithChildren) {
         await signOutOfGoogle();
       },
     }),
-    [snapshot, cacheReady, queryClient]
+    [snapshot, cacheReady]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
