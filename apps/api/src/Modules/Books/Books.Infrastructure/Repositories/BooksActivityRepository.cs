@@ -4,7 +4,7 @@ using PersonalHub.Modules.Users.Contracts;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Repositories;
 
-internal sealed class SqlBooksActivityRepository(
+internal sealed class BooksActivityRepository(
     IBookReadingSessionStore readingSessionStore,
     IUserTimeZoneProvider timeZoneProvider) : IBooksActivityRepository
 {

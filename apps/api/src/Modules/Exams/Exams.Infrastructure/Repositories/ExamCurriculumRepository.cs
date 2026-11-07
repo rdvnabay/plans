@@ -5,7 +5,7 @@ using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Exams.Infrastructure.Repositories;
 
-internal sealed class SqlExamCurriculumRepository(ExamsDbContext context) : IExamCurriculumRepository
+internal sealed class ExamCurriculumRepository(ExamsDbContext context) : IExamCurriculumRepository
 {
     public Task<ExamSubject?> GetTrackedAsync(
         ExamSubjectId subjectId,

@@ -6,7 +6,7 @@ using PersonalHub.Modules.Budget.Domain.Abstractions;
 namespace PersonalHub.Modules.Budget.Application.Queries.GetEntries;
 
 internal sealed class GetBudgetEntriesQueryHandler(
-    IBudgetRepository repository) : IQueryHandler<GetBudgetEntriesQuery, IReadOnlyList<BudgetEntryDto>>
+    IBudgetEntryRepository repository) : IQueryHandler<GetBudgetEntriesQuery, IReadOnlyList<BudgetEntryDto>>
 {
     public async Task<IReadOnlyList<BudgetEntryDto>> HandleAsync(
         GetBudgetEntriesQuery query,

@@ -7,7 +7,7 @@ using PersonalHub.Modules.Budget.Domain.Budget;
 namespace PersonalHub.Modules.Budget.Application.Commands.DeleteEntry;
 
 internal sealed class DeleteBudgetEntryCommandHandler(
-    IBudgetRepository repository,
+    IBudgetEntryRepository repository,
     IBudgetUnitOfWork unitOfWork) : ICommandHandler<DeleteBudgetEntryCommand>
 {
     public async Task HandleAsync(

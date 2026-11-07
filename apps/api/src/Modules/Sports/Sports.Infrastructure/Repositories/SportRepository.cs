@@ -5,7 +5,7 @@ using PersonalHub.Modules.Sports.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Sports.Infrastructure.Repositories;
 
-internal sealed class SqlSportRepository(SportsDbContext context) : ISportRepository
+internal sealed class SportRepository(SportsDbContext context) : ISportRepository
 {
     public async Task<IEnumerable<SportSession>> GetAllSessionsAsync(
         string userId,

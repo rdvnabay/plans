@@ -5,7 +5,7 @@ using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-internal sealed class SqlIslamCategoryRepository(IslamDbContext context) : IIslamCategoryRepository
+internal sealed class IslamCategoryRepository(IslamDbContext context) : IIslamCategoryRepository
 {
     public Task<IslamCategory?> GetTrackedWithTopicsAsync(
         IslamCategoryId categoryId,

@@ -5,7 +5,7 @@ using PersonalHub.Modules.Health.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Health.Infrastructure.Repositories;
 
-internal sealed class SqlHealthRepository(HealthDbContext context) : IHealthRepository
+internal sealed class HealthRepository(HealthDbContext context) : IHealthRepository
 {
     public Task<HealthSettings?> GetSettingsAsync(
         string userId,

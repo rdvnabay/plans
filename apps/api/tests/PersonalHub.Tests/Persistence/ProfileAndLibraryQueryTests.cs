@@ -44,7 +44,7 @@ public sealed class ProfileAndLibraryQueryTests
         await using var studySessionsContext = database.CreateStudySessionsContext();
         await using var languagesContext = database.CreateLanguagesContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(studySessionsContext)), new FixedTimeProvider(Now));
+            new LanguageRepository(languagesContext), new SqlLanguagesActivityApi(new StudySessionRepository(studySessionsContext)), new FixedTimeProvider(Now));
 
         var profiles = await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
 
@@ -86,7 +86,7 @@ public sealed class ProfileAndLibraryQueryTests
         await using var studySessionsContext = database.CreateStudySessionsContext();
         await using var languagesContext = database.CreateLanguagesContext();
         var handler = new GetLanguageProfilesQueryHandler(
-            new SqlLanguageRepository(languagesContext), new SqlLanguagesActivityApi(new SqlStudySessionRepository(studySessionsContext)), new FixedTimeProvider(Now));
+            new LanguageRepository(languagesContext), new SqlLanguagesActivityApi(new StudySessionRepository(studySessionsContext)), new FixedTimeProvider(Now));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLanguageProfilesQuery(UserId));
         return database.QueryCount;
@@ -139,9 +139,9 @@ public sealed class ProfileAndLibraryQueryTests
         await using var studySessionsContext = database.CreateStudySessionsContext();
         await using var usersContext = database.CreateUsersContext();
         var handler = new GetLibrarySummaryQueryHandler(
-            new SqlBookRepository(booksContext),
-            new SqlBooksActivityRepository(
-                new SqlStudySessionRepository(studySessionsContext),
+            new BookRepository(booksContext),
+            new BooksActivityRepository(
+                new StudySessionRepository(studySessionsContext),
                 new SqlUserTimeZoneProvider(usersContext)));
 
         var summary = await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));
@@ -193,9 +193,9 @@ public sealed class ProfileAndLibraryQueryTests
         await using var studySessionsContext = database.CreateStudySessionsContext();
         await using var usersContext = database.CreateUsersContext();
         var handler = new GetLibrarySummaryQueryHandler(
-            new SqlBookRepository(booksContext),
-            new SqlBooksActivityRepository(
-                new SqlStudySessionRepository(studySessionsContext),
+            new BookRepository(booksContext),
+            new BooksActivityRepository(
+                new StudySessionRepository(studySessionsContext),
                 new SqlUserTimeZoneProvider(usersContext)));
         database.ResetQueryCount();
         await handler.HandleAsync(new GetLibrarySummaryQuery(UserId));

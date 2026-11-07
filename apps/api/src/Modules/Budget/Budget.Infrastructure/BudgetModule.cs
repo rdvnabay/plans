@@ -23,7 +23,7 @@ public static class BudgetModule
         services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(
             connectionString,
             sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "budget")));
-        services.AddScoped<IBudgetRepository, SqlBudgetRepository>();
+        services.AddScoped<IBudgetEntryRepository, BudgetEntryRepository>();
         services.AddScoped<IBudgetUnitOfWork, BudgetUnitOfWork>();
         return services;
     }

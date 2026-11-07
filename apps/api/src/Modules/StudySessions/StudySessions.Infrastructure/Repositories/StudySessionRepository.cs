@@ -12,7 +12,7 @@ namespace PersonalHub.Modules.StudySessions.Infrastructure.Repositories;
 /// SQL persistence adapter for internal StudySessions ports and stable external contracts.
 /// All write methods mutate StudySessionsDbContext.
 /// </summary>
-public class SqlStudySessionRepository :
+public class StudySessionRepository :
     IStudySessionRepository,
     IStudySessionStore,
     IStudySessionActivityReader,
@@ -28,7 +28,7 @@ public class SqlStudySessionRepository :
     private DbSet<StudySession> StoreSet => _context.StudySessions;
     private IQueryable<StudySession> ReadSet => StoreSet;
 
-    public SqlStudySessionRepository(StudySessionsDbContext context)
+    public StudySessionRepository(StudySessionsDbContext context)
     {
         _context = context;
     }

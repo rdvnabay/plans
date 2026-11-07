@@ -5,7 +5,7 @@ using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Languages.Infrastructure.Repositories;
 
-internal sealed class SqlVocabularyCardRepository(LanguagesDbContext context) : IVocabularyCardRepository
+internal sealed class VocabularyCardRepository(LanguagesDbContext context) : IVocabularyCardRepository
 {
     public Task<VocabularyCard?> GetTrackedByIdAsync(
         string userId,

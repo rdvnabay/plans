@@ -5,7 +5,7 @@ using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Islam.Infrastructure.Repositories;
 
-internal sealed class SqlIslamRepository(IslamDbContext context) : IIslamRepository
+internal sealed class IslamRepository(IslamDbContext context) : IIslamRepository
 {
     public async Task<IReadOnlyList<IslamCategory>> GetCurriculumAsync(CancellationToken cancellationToken = default)
     {

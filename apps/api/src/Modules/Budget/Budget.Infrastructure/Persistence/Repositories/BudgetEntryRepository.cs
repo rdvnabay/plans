@@ -5,7 +5,7 @@ using PersonalHub.Modules.Budget.Infrastructure.Persistence;
 
 namespace PersonalHub.Modules.Budget.Infrastructure.Persistence.Repositories;
 
-internal sealed class SqlBudgetRepository(BudgetDbContext context) : IBudgetRepository
+internal sealed class BudgetEntryRepository(BudgetDbContext context) : IBudgetEntryRepository
 {
     public async Task<IReadOnlyList<BudgetEntry>> GetMonthAsync(string userId, BudgetScope scope, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
         await context.BudgetEntries.AsNoTracking().Where(entry => entry.UserId == userId && entry.Scope == scope && entry.EntryDate >= from && entry.EntryDate <= to)

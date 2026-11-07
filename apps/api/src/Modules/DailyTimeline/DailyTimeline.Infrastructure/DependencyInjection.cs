@@ -30,7 +30,7 @@ public static class DependencyInjection
                 .AddInterceptors(new UniqueConstraintViolationInterceptor()));
         }
 
-        services.AddScoped<IDailyTimelineRepository, SqlDailyTimelineRepository>();
+        services.AddScoped<IDailyTimelineRepository, DailyTimelineRepository>();
         services.AddScoped<IDailyTimelineUnitOfWork, DailyTimelineUnitOfWork>();
         return services;
     }

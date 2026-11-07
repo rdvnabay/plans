@@ -24,9 +24,9 @@ public static class DependencyInjection
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "books")));
         }
 
-        services.AddScoped<IBookRepository, SqlBookRepository>();
-        services.AddScoped<IBookAggregateRepository, SqlBookAggregateRepository>();
-        services.AddScoped<IBooksActivityRepository, SqlBooksActivityRepository>();
+        services.AddScoped<IBookRepository, BookRepository>();
+        services.AddScoped<IBookAggregateRepository, BookAggregateRepository>();
+        services.AddScoped<IBooksActivityRepository, BooksActivityRepository>();
         services.AddScoped<IBooksUnitOfWork, BooksUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, BooksModelConfiguration>();
         return services;
