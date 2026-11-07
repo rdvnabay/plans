@@ -95,7 +95,9 @@ export function MockExamsTab({ examType, targetNet, onAddMock }: MockExamsTabPro
                   <Card>
                     <SectionHeader title="Ders ortalamaları" />
                     {averages.map(item => {
-                      const questions = findExamSection(examType, item.subjectId)?.questions ?? null;
+                      const questions =
+                        (findExamSection(examType, item.subjectName) ?? findExamSection(examType, item.subjectId))
+                          ?.questions ?? null;
                       return (
                         <View key={item.subjectId} style={styles.average}>
                           <View style={styles.averageHeader}>
@@ -166,7 +168,10 @@ function MockExamDetail({ mock, examType }: { mock: MockExamDto; examType: ExamK
         <StatTile label="Boş" value={String(mock.emptyCount)} />
       </StatRow>
       {mock.results.map(result => {
-        const questions = result.totalCount || findExamSection(examType, result.subjectId)?.questions || 0;
+        const questions =
+          result.totalCount ||
+          (findExamSection(examType, result.subjectName) ?? findExamSection(examType, result.subjectId))?.questions ||
+          0;
         return (
           <View key={result.id} style={styles.average}>
             <View style={styles.averageHeader}>

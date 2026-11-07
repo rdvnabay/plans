@@ -12,6 +12,7 @@ import {
   fromDateKey,
   isExamKind,
   mockInsights,
+  resolvePresetSubjectIds,
   toDateKey,
   type ExamKind,
   type MockScope,
@@ -82,12 +83,13 @@ function MockExamLoader({ examType }: { examType: ExamKind }) {
 
 function freshDraft(examType: ExamKind, subjects: ExamSubject[]): MockDraft {
   const definition = EXAM_DEFINITIONS[examType];
+  const initialPresetIds = definition.presets?.[0]?.subjectIds ?? definition.sections.map(item => item.subjectId);
   return {
     version: 1,
     examType,
     step: 1,
     scope: "fullExam",
-    included: (definition.presets?.[0]?.subjectIds ?? definition.sections.map(item => item.subjectId)).slice(),
+    included: resolvePresetSubjectIds(examType, initialPresetIds, subjects),
     subjectId: subjects[0]?.id ?? "",
     topicId: null,
     dateKey: toDateKey(new Date()),
@@ -111,7 +113,7 @@ export function resolveRows(draft: MockDraft, subjects: ExamSubject[]): Resolved
   const base: { key: string; subject: ExamSubject; name: string; questions: number }[] =
     draft.scope === "fullExam"
       ? subjects.flatMap(item => {
-          const section = findExamSection(draft.examType, item.id);
+          const section = findExamSection(draft.examType, item.name) ?? findExamSection(draft.examType, item.id);
           return section && draft.included.includes(item.id)
             ? [{ key: item.id, subject: item, name: item.name, questions: section.questions }]
             : [];
@@ -127,7 +129,8 @@ export function resolveRows(draft: MockDraft, subjects: ExamSubject[]): Resolved
                   : subject.name,
               questions:
                 draft.scope === "subject"
-                  ? (findExamSection(draft.examType, subject.id)?.questions ?? 20)
+                  ? ((findExamSection(draft.examType, subject.name) ?? findExamSection(draft.examType, subject.id))
+                      ?.questions ?? 20)
                   : TOPIC_TEST_QUESTIONS,
             },
           ]
@@ -320,22 +323,25 @@ function MockExamWizard({ examType, subjects, savedDraft }: WizardProps) {
               <Text style={styles.label}>Dersler</Text>
               {definition.presets ? (
                 <View style={styles.wrap}>
-                  {definition.presets.map(preset => (
-                    <Chip
-                      key={preset.label}
-                      label={preset.label}
-                      selected={
-                        preset.subjectIds.length === draft.included.length &&
-                        preset.subjectIds.every(id => draft.included.includes(id))
-                      }
-                      onPress={() => update({ included: preset.subjectIds.slice() })}
-                    />
-                  ))}
+                  {definition.presets.map(preset => {
+                    const resolvedPresetIds = resolvePresetSubjectIds(examType, preset.subjectIds, subjects);
+                    return (
+                      <Chip
+                        key={preset.label}
+                        label={preset.label}
+                        selected={
+                          resolvedPresetIds.length === draft.included.length &&
+                          resolvedPresetIds.every(id => draft.included.includes(id))
+                        }
+                        onPress={() => update({ included: resolvedPresetIds })}
+                      />
+                    );
+                  })}
                 </View>
               ) : null}
               <View style={styles.wrap}>
                 {subjects
-                  .filter(item => findExamSection(examType, item.id))
+                  .filter(item => findExamSection(examType, item.name) ?? findExamSection(examType, item.id))
                   .map(item => {
                     const included = draft.included.includes(item.id);
                     return (

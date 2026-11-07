@@ -129,8 +129,24 @@ export function calculateExamNet(kind: ExamKind, correct: number, incorrect: num
   return Math.max(0, Math.round(net * 100) / 100);
 }
 
-export function findExamSection(kind: ExamKind, subjectId: string): ExamSection | undefined {
-  return EXAM_DEFINITIONS[kind].sections.find(item => item.subjectId === subjectId);
+export function findExamSection(kind: ExamKind, subjectIdOrName: string): ExamSection | undefined {
+  return EXAM_DEFINITIONS[kind].sections.find(
+    item => item.subjectId === subjectIdOrName || item.name === subjectIdOrName
+  );
+}
+
+/** Puan türü gibi hazır ders grubunun (`preset.subjectIds`) API'den gelen derslerdeki gerçek `id` karşılıklarını çözer. */
+export function resolvePresetSubjectIds(
+  kind: ExamKind,
+  presetSubjectIds: readonly string[],
+  subjects: readonly { id: string; name: string }[]
+): string[] {
+  const sectionNames = new Set(
+    presetSubjectIds.map(id => findExamSection(kind, id)?.name).filter((name): name is string => Boolean(name))
+  );
+  return subjects
+    .filter(subject => presetSubjectIds.includes(subject.id) || sectionNames.has(subject.name))
+    .map(subject => subject.id);
 }
 
 /** Soru sayısı bilinen bölümde boşu türetir; doğru + yanlış soru sayısını aşarsa `null`. */
