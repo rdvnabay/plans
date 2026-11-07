@@ -11,7 +11,7 @@ internal sealed class TechTopicProgressConfiguration : IEntityTypeConfiguration<
         builder.ToTable("TechTopicProgress", "tech");
         builder.HasKey(progress => progress.Id);
         builder.Property(progress => progress.UserId).HasMaxLength(100).IsRequired();
-        builder.Property(progress => progress.TopicId).HasMaxLength(100).IsRequired();
+        builder.Property(progress => progress.TopicId).IsRequired();
         builder.HasIndex(progress => new { progress.UserId, progress.TopicId }).IsUnique();
         builder.HasOne<TechTopic>()
             .WithMany()

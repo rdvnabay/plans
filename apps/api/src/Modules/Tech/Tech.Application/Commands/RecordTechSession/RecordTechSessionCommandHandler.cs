@@ -11,7 +11,7 @@ internal sealed class RecordTechSessionCommandHandler(
     {
         var sessionId = activityRepository.AddSession(new TechActivitySession(
             command.UserId,
-            command.TopicId,
+            command.TopicId.ToString(),
             command.TopicTitle,
             command.DurationMinutes,
             command.Notes));

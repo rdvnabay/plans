@@ -37,7 +37,7 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
 
     private static TechPhaseDto BuildPhase(
         TechPhase phase,
-        IReadOnlyDictionary<string, TechTopicProgress> topicProgress,
+        IReadOnlyDictionary<TechTopicId, TechTopicProgress> topicProgress,
         IReadOnlyDictionary<TechResourceId, TechResourceProgress> resourceProgress,
         IReadOnlyList<TechSessionSummary> sessions)
     {
@@ -47,7 +47,7 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
         var completedTopics = topics.Count(topic => topic.Status == TechTopicStatus.Completed);
 
         return new TechPhaseDto(
-            phase.Id,
+            phase.Id.Value,
             phase.PhaseNumber,
             phase.Title,
             phase.Subtitle,
@@ -59,18 +59,18 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
 
     private static TechTopicDto BuildTopic(
         TechTopic topic,
-        IReadOnlyDictionary<string, TechTopicProgress> topicProgress,
+        IReadOnlyDictionary<TechTopicId, TechTopicProgress> topicProgress,
         IReadOnlyDictionary<TechResourceId, TechResourceProgress> resourceProgress,
         IReadOnlyList<TechSessionSummary> sessions)
     {
         var status = topicProgress.TryGetValue(topic.Id, out var savedTopicProgress)
             ? savedTopicProgress.Status
             : TechTopicStatus.Planned;
-        var topicSessions = sessions.Where(session => session.TopicId == topic.Id).ToList();
+        var topicSessions = sessions.Where(session => session.TopicId == topic.Id.ToString()).ToList();
         var resources = topic.Resources
             .Select(resource => new TechResourceDto(
                 resource.Id.Value,
-                resource.TopicId,
+                resource.TopicId.Value,
                 resource.Title,
                 resource.Url,
                 resource.Type,
@@ -78,8 +78,8 @@ internal sealed class GetTechRoadmapSummaryQueryHandler(
             .ToList();
 
         return new TechTopicDto(
-            topic.Id,
-            topic.PhaseId,
+            topic.Id.Value,
+            topic.PhaseId.Value,
             topic.Title,
             topic.Tag,
             status,

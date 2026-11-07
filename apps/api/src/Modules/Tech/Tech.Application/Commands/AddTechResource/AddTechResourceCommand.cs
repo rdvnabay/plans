@@ -5,7 +5,7 @@ namespace PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 
 public sealed record AddTechResourceCommand(
     string UserId,
-    string TopicId,
+    TechTopicId TopicId,
     string Title,
     string Url,
     ResourceType Type) : ICommand;

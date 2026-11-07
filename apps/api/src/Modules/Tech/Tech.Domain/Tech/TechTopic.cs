@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechTopic : Entity<string>
+public sealed class TechTopic : Entity<TechTopicId>
 {
     private readonly List<TechResource> _resources = [];
 
@@ -10,33 +10,34 @@ public sealed class TechTopic : Entity<string>
     {
     }
 
-    private TechTopic(string id) : base(id)
+    private TechTopic(TechTopicId id) : base(id)
     {
     }
 
-    public string PhaseId { get; private set; } = string.Empty;
+    public TechPhaseId PhaseId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Tag { get; private set; } = "dev";
     public int Order { get; private set; }
     public IReadOnlyCollection<TechResource> Resources => _resources.AsReadOnly();
 
     public static TechTopic Create(
-        string id,
-        string phaseId,
+        TechTopicId id,
+        TechPhaseId phaseId,
         string title,
         string tag,
         int order)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        ArgumentException.ThrowIfNullOrWhiteSpace(phaseId);
+        if (id.Value == Guid.Empty)
+            throw new ArgumentException("Topic ID is required.", nameof(id));
+        if (phaseId.Value == Guid.Empty)
+            throw new ArgumentException("Phase ID is required.", nameof(phaseId));
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
-        if (order < 1)
-            throw new ArgumentOutOfRangeException(nameof(order));
+        ArgumentOutOfRangeException.ThrowIfLessThan(order, 1);
 
-        return new TechTopic(id.Trim())
+        return new TechTopic(id)
         {
-            PhaseId = phaseId.Trim(),
+            PhaseId = phaseId,
             Title = title.Trim(),
             Tag = NormalizeTag(tag),
             Order = order
@@ -47,8 +48,7 @@ public sealed class TechTopic : Entity<string>
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
-        if (order < 1)
-            throw new ArgumentOutOfRangeException(nameof(order));
+        ArgumentOutOfRangeException.ThrowIfLessThan(order, 1);
 
         Title = title.Trim();
         Tag = NormalizeTag(tag);

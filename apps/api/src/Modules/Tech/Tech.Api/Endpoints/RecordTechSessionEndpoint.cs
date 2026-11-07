@@ -1,9 +1,10 @@
+using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Tech.Application.Commands.RecordTechSession;
 
 namespace PersonalHub.Modules.Tech.Api.Endpoints;
 
 internal sealed record RecordTechSessionRequest(
-    string TopicId,
+    Guid TopicId,
     string TopicTitle,
     int DurationMinutes,
     string? Notes);
@@ -20,7 +21,7 @@ internal sealed class RecordTechSessionEndpoint : IEndpoint
         CancellationToken cancellationToken)
     {
         var sessionId = await handler.HandleAsync(
-            new RecordTechSessionCommand(currentUser.Id, request.TopicId, request.TopicTitle, request.DurationMinutes, request.Notes),
+            new RecordTechSessionCommand(currentUser.Id, new TechTopicId(request.TopicId), request.TopicTitle, request.DurationMinutes, request.Notes),
             cancellationToken);
 
         return Results.Created(

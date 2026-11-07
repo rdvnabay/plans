@@ -35,8 +35,9 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
     [SqlServerFact]
     public async Task AddTopicAndResourcePersistAfterAllMigrations()
     {
+        var phaseId = TechPhaseId.New();
         var phase = TechPhase.Create(
-            "phase_test",
+            phaseId,
             "01",
             "Temeller",
             "Başlangıç",
@@ -45,13 +46,14 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
         await techContext.SaveChangesAsync();
 
         var repository = new SqlTechCurriculumRepository(techContext);
-        var loadedPhase = await repository.GetByIdAsync("phase_test");
+        var loadedPhase = await repository.GetByIdAsync(phaseId);
 
         Assert.NotNull(loadedPhase);
 
+        var topicId = TechTopicId.New();
         var topic = TechTopic.Create(
-            "topic_test",
-            "phase_test",
+            topicId,
+            phaseId,
             "Git",
             "dev",
             1);
@@ -59,7 +61,7 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
 
         var resource = TechResource.Create(
             TechResourceId.New(),
-            "topic_test",
+            topicId,
             "Pro Git",
             "https://git-scm.com/book",
             ResourceType.Book,
@@ -72,7 +74,7 @@ public sealed class TechCatalogSqlServerTests : IAsyncLifetime
 
         var persistedTopic = await techContext.TechTopics
             .Include(item => item.Resources)
-            .SingleAsync(item => item.Id == "topic_test");
+            .SingleAsync(item => item.Id == topicId);
 
         Assert.Equal("Pro Git", Assert.Single(persistedTopic.Resources).Title);
     }

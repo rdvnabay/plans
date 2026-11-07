@@ -5,5 +5,5 @@ namespace PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
 
 public sealed record UpdateTechTopicStatusCommand(
     string UserId,
-    string TopicId,
+    TechTopicId TopicId,
     TechTopicStatus Status) : ICommand;

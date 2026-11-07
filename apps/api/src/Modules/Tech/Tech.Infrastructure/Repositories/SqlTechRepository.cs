@@ -12,7 +12,7 @@ internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
             .Where(progress => progress.UserId == userId)
             .ToListAsync(cancellationToken);
 
-    public Task<TechTopicProgress?> GetTopicProgressAsync(string userId, string topicId, CancellationToken cancellationToken = default) =>
+    public Task<TechTopicProgress?> GetTopicProgressAsync(string userId, TechTopicId topicId, CancellationToken cancellationToken = default) =>
         context.TechTopicProgress
             .FirstOrDefaultAsync(item => item.UserId == userId && item.TopicId == topicId, cancellationToken);
 
@@ -39,13 +39,13 @@ internal sealed class SqlTechRepository(TechDbContext context) : ITechRepository
             .OrderBy(phase => phase.Order)
             .ToListAsync(cancellationToken);
 
-    public Task<TechTopic?> GetTopicByIdAsync(string userId, string topicId, CancellationToken cancellationToken = default) =>
+    public Task<TechTopic?> GetTopicByIdAsync(string userId, TechTopicId topicId, CancellationToken cancellationToken = default) =>
         context.TechTopics
             .AsNoTracking()
             .Include(topic => topic.Resources)
             .FirstOrDefaultAsync(topic => topic.Id == topicId, cancellationToken);
 
-    public Task<bool> TopicExistsAsync(string topicId, CancellationToken cancellationToken = default) =>
+    public Task<bool> TopicExistsAsync(TechTopicId topicId, CancellationToken cancellationToken = default) =>
         context.TechTopics.AnyAsync(topic => topic.Id == topicId, cancellationToken);
 
     public Task<bool> ResourceExistsAsync(TechResourceId resourceId, CancellationToken cancellationToken = default) =>

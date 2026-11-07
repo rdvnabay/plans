@@ -44,9 +44,10 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void TechPhaseRejectsDuplicateTopicId()
     {
-        var phase = TechPhase.Create("phase_1", "01", "Temeller", "Başlangıç", 1);
-        var firstTopic = TechTopic.Create("git", phase.Id, "Git", "dev", 1);
-        var duplicateTopic = TechTopic.Create("git", phase.Id, "Git tekrar", "dev", 2);
+        var phase = TechPhase.Create(TechPhaseId.New(), "01", "Temeller", "Başlangıç", 1);
+        var topicId = TechTopicId.New();
+        var firstTopic = TechTopic.Create(topicId, phase.Id, "Git", "dev", 1);
+        var duplicateTopic = TechTopic.Create(topicId, phase.Id, "Git tekrar", "dev", 2);
 
         phase.AddTopic(firstTopic);
 
@@ -56,20 +57,20 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void TechPhaseExposesTopicsAsReadOnlyCollection()
     {
-        var phase = TechPhase.Create("phase_1", "01", "Temeller", "Başlangıç", 1);
-        phase.AddTopic(TechTopic.Create("git", phase.Id, "Git", "dev", 1));
+        var phase = TechPhase.Create(TechPhaseId.New(), "01", "Temeller", "Başlangıç", 1);
+        phase.AddTopic(TechTopic.Create(TechTopicId.New(), phase.Id, "Git", "dev", 1));
 
         var topics = Assert.IsAssignableFrom<IList<TechTopic>>(phase.Topics);
 
         Assert.Throws<NotSupportedException>(() => topics.Add(
-            TechTopic.Create("dotnet", phase.Id, ".NET", "dev", 2)));
+            TechTopic.Create(TechTopicId.New(), phase.Id, ".NET", "dev", 2)));
         Assert.Single(phase.Topics);
     }
 
     [Fact]
     public void TechTopicExposesResourcesAsReadOnlyCollection()
     {
-        var topic = TechTopic.Create("git", "phase_1", "Git", "dev", 1);
+        var topic = TechTopic.Create(TechTopicId.New(), TechPhaseId.New(), "Git", "dev", 1);
         topic.AddResource(TechResource.Create(
             TechResourceId.New(),
             topic.Id,
@@ -189,7 +190,7 @@ public sealed class DomainRuleViolationTests
         Assert.Throws<ArgumentException>(() => TechTopicProgress.Create(
             new TechTopicProgressId(Guid.Empty),
             "user-1",
-            "topic-1",
+            TechTopicId.New(),
             TechTopicStatus.Learning,
             Now));
     }
@@ -228,7 +229,7 @@ public sealed class DomainRuleViolationTests
     {
         Assert.Throws<ArgumentException>(() => TechResource.Create(
             new TechResourceId(Guid.Empty),
-            "topic-1",
+            TechTopicId.New(),
             "Resource",
             "https://example.com/resource",
             ResourceType.Article,

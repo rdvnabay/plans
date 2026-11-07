@@ -6,9 +6,8 @@ public sealed class RecordTechSessionCommandValidator : AbstractValidator<Record
 {
     public RecordTechSessionCommandValidator()
     {
-        RuleFor(command => command.TopicId)
-            .NotEmpty()
-            .MaximumLength(100);
+        RuleFor(command => command.TopicId.Value)
+            .NotEmpty();
 
         RuleFor(command => command.TopicTitle)
             .NotEmpty()

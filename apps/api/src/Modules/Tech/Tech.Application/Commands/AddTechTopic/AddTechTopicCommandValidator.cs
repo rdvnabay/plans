@@ -6,6 +6,9 @@ public sealed class AddTechTopicCommandValidator : AbstractValidator<AddTechTopi
 {
     public AddTechTopicCommandValidator()
     {
+        RuleFor(command => command.PhaseId.Value)
+            .NotEmpty();
+
         RuleFor(command => command.Title)
             .NotEmpty()
             .MaximumLength(200);

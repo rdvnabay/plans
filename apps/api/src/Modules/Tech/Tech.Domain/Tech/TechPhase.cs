@@ -2,7 +2,7 @@ using PersonalHub.BuildingBlocks.Domain;
 
 namespace PersonalHub.Domain.Tech;
 
-public sealed class TechPhase : AggregateRoot<string>
+public sealed class TechPhase : AggregateRoot<TechPhaseId>
 {
     private readonly List<TechTopic> _topics = [];
 
@@ -10,7 +10,7 @@ public sealed class TechPhase : AggregateRoot<string>
     {
     }
 
-    private TechPhase(string id) : base(id)
+    private TechPhase(TechPhaseId id) : base(id)
     {
     }
 
@@ -21,21 +21,22 @@ public sealed class TechPhase : AggregateRoot<string>
     public IReadOnlyCollection<TechTopic> Topics => _topics.AsReadOnly();
 
     public static TechPhase Create(
-        string id,
+        TechPhaseId id,
         string phaseNumber,
         string title,
         string subtitle,
         int order)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        if (id.Value == Guid.Empty)
+            throw new ArgumentException("Phase ID is required.", nameof(id));
+
         ArgumentException.ThrowIfNullOrWhiteSpace(phaseNumber);
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(subtitle);
 
-        if (order < 1)
-            throw new ArgumentOutOfRangeException(nameof(order));
+        ArgumentOutOfRangeException.ThrowIfLessThan(order, 1);
 
-        return new TechPhase(id.Trim())
+        return new TechPhase(id)
         {
             PhaseNumber = phaseNumber.Trim(),
             Title = title.Trim(),
@@ -47,7 +48,9 @@ public sealed class TechPhase : AggregateRoot<string>
     public void AddTopic(TechTopic topic)
     {
         ArgumentNullException.ThrowIfNull(topic);
-        ArgumentException.ThrowIfNullOrWhiteSpace(topic.Id);
+
+        if (topic.Id.Value == Guid.Empty)
+            throw new ArgumentException("Topic ID is required.", nameof(topic));
 
         if (topic.PhaseId != Id)
             throw new TechDomainRuleViolationException("Topic must belong to this phase.");
@@ -58,22 +61,22 @@ public sealed class TechPhase : AggregateRoot<string>
         _topics.Add(topic);
     }
 
-    public TechTopic ReviseTopic(string topicId, string title, string tag, int order)
+    public TechTopic ReviseTopic(TechTopicId topicId, string title, string tag, int order)
     {
         var topic = FindTopic(topicId);
         topic.Revise(title, tag, order);
         return topic;
     }
 
-    public void AddResource(string topicId, TechResource resource)
+    public void AddResource(TechTopicId topicId, TechResource resource)
     {
         var topic = FindTopic(topicId);
         topic.AddResource(resource);
     }
 
-    public void RemoveTopic(string topicId) => _topics.Remove(FindTopic(topicId));
+    public void RemoveTopic(TechTopicId topicId) => _topics.Remove(FindTopic(topicId));
 
-    private TechTopic FindTopic(string topicId) =>
+    private TechTopic FindTopic(TechTopicId topicId) =>
         _topics.FirstOrDefault(topic => topic.Id == topicId)
         ?? throw new KeyNotFoundException($"Topic not found in phase: {topicId}");
 }

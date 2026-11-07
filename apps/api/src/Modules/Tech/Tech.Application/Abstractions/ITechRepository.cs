@@ -7,13 +7,13 @@ internal interface ITechRepository
 {
     Task<IEnumerable<TechPhase>> GetPhasesAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<TechTopic?> GetTopicByIdAsync(string userId, string topicId, CancellationToken cancellationToken = default);
-    Task<bool> TopicExistsAsync(string topicId, CancellationToken cancellationToken = default);
+    Task<TechTopic?> GetTopicByIdAsync(string userId, TechTopicId topicId, CancellationToken cancellationToken = default);
+    Task<bool> TopicExistsAsync(TechTopicId topicId, CancellationToken cancellationToken = default);
     Task<bool> ResourceExistsAsync(TechResourceId resourceId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<TechTopicProgress>> GetTopicProgressAsync(string userId, CancellationToken cancellationToken = default);
     /// <summary>Kullanıcının konu ilerlemesini izlenen halde yükler.</summary>
-    Task<TechTopicProgress?> GetTopicProgressAsync(string userId, string topicId, CancellationToken cancellationToken = default);
+    Task<TechTopicProgress?> GetTopicProgressAsync(string userId, TechTopicId topicId, CancellationToken cancellationToken = default);
     void AddTopicProgress(TechTopicProgress progress);
 
     Task<IReadOnlyList<TechResourceProgress>> GetResourceProgressAsync(string userId, CancellationToken cancellationToken = default);

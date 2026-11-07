@@ -3,8 +3,8 @@ using PersonalHub.Domain.Tech;
 namespace PersonalHub.Modules.Tech.Application.Contracts;
 
 public record TechTopicDto(
-    string Id,
-    string PhaseId,
+    Guid Id,
+    Guid PhaseId,
     string Title,
     string Tag,
     TechTopicStatus Status,

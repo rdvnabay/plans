@@ -13,6 +13,8 @@ public sealed class TechModelConfiguration : IModuleModelConfiguration
 
     public void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
+        configurationBuilder.Properties<TechPhaseId>().HaveConversion<TechPhaseIdConverter>();
+        configurationBuilder.Properties<TechTopicId>().HaveConversion<TechTopicIdConverter>();
         configurationBuilder.Properties<TechPortfolioProjectId>().HaveConversion<TechPortfolioProjectIdConverter>();
         configurationBuilder.Properties<TechResourceProgressId>().HaveConversion<TechResourceProgressIdConverter>();
         configurationBuilder.Properties<TechTopicProgressId>().HaveConversion<TechTopicProgressIdConverter>();
