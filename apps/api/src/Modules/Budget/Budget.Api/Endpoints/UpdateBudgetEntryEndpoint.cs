@@ -1,17 +1,7 @@
 using PersonalHub.BuildingBlocks.Web;
-using PersonalHub.Modules.Budget.Api.Contracts;
 using PersonalHub.Modules.Budget.Application.Commands.UpdateEntry;
 
 namespace PersonalHub.Modules.Budget.Api.Endpoints;
-
-internal sealed record UpdateBudgetEntryRequest(
-    BudgetScope Scope,
-    BudgetEntryType Type,
-    decimal Amount,
-    string Category,
-    string? Description,
-    DateOnly EntryDate,
-    string? MemberName);
 
 internal sealed class UpdateBudgetEntryEndpoint : IEndpoint
 {
@@ -25,7 +15,8 @@ internal sealed class UpdateBudgetEntryEndpoint : IEndpoint
         UpdateBudgetEntryRequest request,
         ICommandHandler<UpdateBudgetEntryCommand, BudgetEntryDto> handler,
         ICurrentUser currentUser,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var command = new UpdateBudgetEntryCommand(
             currentUser.Id,
@@ -36,7 +27,8 @@ internal sealed class UpdateBudgetEntryEndpoint : IEndpoint
             request.Category,
             request.Description,
             request.EntryDate,
-            request.MemberName);
+            request.MemberName
+        );
 
         var entry = await handler.HandleAsync(command, cancellationToken);
         return TypedResults.Ok(new { data = entry });

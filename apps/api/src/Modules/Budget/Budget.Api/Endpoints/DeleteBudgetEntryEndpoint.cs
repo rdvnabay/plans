@@ -14,9 +14,13 @@ internal sealed class DeleteBudgetEntryEndpoint : IEndpoint
         Guid id,
         ICommandHandler<DeleteBudgetEntryCommand> handler,
         ICurrentUser currentUser,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
-        await handler.HandleAsync(new DeleteBudgetEntryCommand(currentUser.Id, id), cancellationToken);
+        await handler.HandleAsync(
+            new DeleteBudgetEntryCommand(currentUser.Id, id),
+            cancellationToken
+        );
         return TypedResults.NoContent();
     }
 }

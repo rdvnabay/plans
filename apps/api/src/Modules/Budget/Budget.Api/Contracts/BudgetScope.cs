@@ -4,5 +4,5 @@ namespace PersonalHub.Modules.Budget.Api.Contracts;
 public enum BudgetScope
 {
     Personal = 1,
-    Household = 2
+    Household = 2,
 }
