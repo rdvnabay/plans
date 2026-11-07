@@ -18,10 +18,11 @@ import { AddBookForm } from "@/features/library/AddBookForm";
 import { BOOK_STATUS, estimateFinish, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
 import { BookActionsSheet } from "@/features/library/BookActionsSheet";
 import { BookCover } from "@/features/library/BookCover";
-import { BookActionsButton, BookRow } from "@/features/library/BookRow";
+import { BookRow } from "@/features/library/BookRow";
 import { bookFilters, type BookFilter } from "@/features/library/bookList";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ProgressForm } from "@/features/library/ProgressForm";
+import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
 import {
   chartLines,
   dayLevel,
@@ -81,18 +82,7 @@ export function LibraryScreen() {
         </QueryState>
       </Screen>
 
-      <Sheet visible={progressBook !== null} title={progressBook?.title ?? ""} onClose={() => setProgressBook(null)}>
-        {progressBook ? (
-          <ProgressForm
-            key={`${progressBook.id}-${progressBook.currentPage}`}
-            book={progressBook}
-            onSaved={message => {
-              setProgressBook(null);
-              setToast({ id: `read-${Date.now()}`, message });
-            }}
-          />
-        ) : null}
-      </Sheet>
+      <ReadingBookSheet book={progressBook} onClose={() => setProgressBook(null)} showToast={setToast} />
       <Sheet visible={adding} title="Kitap ekle" onClose={() => setAdding(false)}>
         {adding ? (
           <AddBookForm
@@ -254,7 +244,7 @@ function BooksSection({
       {isReading ? (
         <View style={styles.readingList}>
           {visible.map(book => (
-            <ReadingCard key={book.id} book={book} onUpdate={onUpdate} onMore={onMore} />
+            <ReadingCard key={book.id} book={book} onUpdate={onUpdate} />
           ))}
         </View>
       ) : (
@@ -298,54 +288,43 @@ function BooksSection({
   );
 }
 
-function ReadingCard({
-  book,
-  onUpdate,
-  onMore,
-}: {
-  book: BookDetailDto;
-  onUpdate: (book: BookDetailDto) => void;
-  onMore: (book: BookDetailDto) => void;
-}) {
+function ReadingCard({ book, onUpdate }: { book: BookDetailDto; onUpdate: (book: BookDetailDto) => void }) {
   const estimate = estimateFinish(book);
   const percent = Math.round(book.progressPercentage);
   const left = book.totalPages - book.currentPage;
   const detail = `${book.currentPage}/${book.totalPages} sayfa${estimate ? ` · ~${estimate.daysLeft} günde biter` : ` · ${left} sayfa kaldı`}`;
   return (
-    <View style={styles.reading}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
-        accessibilityHint="Kaldığın sayfayı gir"
-        onPress={() => onUpdate(book)}
-        style={({ pressed }) => [styles.readingAction, pressed && styles.pressed]}
-      >
-        <BookCover title={book.title} size="sm" />
-        <View style={styles.readingCopy}>
-          <Text numberOfLines={2} style={styles.bookTitle}>
-            {book.title}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${book.title}, yüzde ${percent}, ${detail}`}
+      accessibilityHint="Kitap detaylarını ve işlemlerini açar"
+      onPress={() => onUpdate(book)}
+      style={({ pressed }) => [styles.reading, pressed && styles.pressed]}
+    >
+      <BookCover title={book.title} size="sm" />
+      <View style={styles.readingCopy}>
+        <Text numberOfLines={2} style={styles.bookTitle}>
+          {book.title}
+        </Text>
+        {book.author ? (
+          <Text numberOfLines={1} style={styles.author}>
+            {book.author}
           </Text>
-          {book.author ? (
-            <Text numberOfLines={1} style={styles.author}>
-              {book.author}
-            </Text>
-          ) : null}
-          <View style={styles.progressLine}>
-            <View style={styles.progressBar}>
-              <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
-            </View>
-            <Text style={styles.percent}>%{percent}</Text>
+        ) : null}
+        <View style={styles.progressLine}>
+          <View style={styles.progressBar}>
+            <ProgressBar value={book.progressPercentage / 100} label={`${book.title} ilerlemesi yüzde ${percent}`} />
           </View>
-          <Text numberOfLines={1} style={styles.muted}>
-            {detail}
-          </Text>
+          <Text style={styles.percent}>%{percent}</Text>
         </View>
-        <View style={styles.update}>
-          <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
-        </View>
-      </Pressable>
-      <BookActionsButton book={book} onPress={onMore} />
-    </View>
+        <Text numberOfLines={1} style={styles.muted}>
+          {detail}
+        </Text>
+      </View>
+      <View style={styles.update}>
+        <Ionicons name="bookmark" size={20} color={mobileTheme.colors.primaryDeep} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -614,7 +593,6 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
-  readingAction: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14 },
   readingCopy: { flex: 1, gap: 4 },
   bookTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   author: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, marginTop: -2 },

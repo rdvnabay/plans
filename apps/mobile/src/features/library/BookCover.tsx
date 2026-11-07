@@ -22,6 +22,8 @@ function hash(text: string): number {
 const sizes = {
   // Küçük kapak (44×64) 12sp başlığa yer bırakmaz; adın baş harfi büyük gösterilir, ad yanındaki satırda yazar.
   sm: { width: 44, height: 64, title: 20, radius: 6 },
+  // Alt panel kapağı (64×88) Kitap.dc arayüzündeki büyük harfli kapak ölçüsü.
+  sheet: { width: 64, height: 88, title: 26, radius: 6 },
   md: { width: 72, height: 106, title: 12, radius: 8 },
   lg: { width: 96, height: 142, title: 14, radius: 10 },
 } as const;
@@ -36,6 +38,7 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
   const options = palettes();
   const palette = options[hash(title) % options.length]!;
   const dimension = sizes[size];
+  const isCompact = size === "sm" || size === "sheet";
   return (
     <View
       accessibilityElementsHidden
@@ -52,14 +55,14 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
     >
       <View style={[styles.spine, { backgroundColor: palette.text }]} />
       <Text
-        numberOfLines={size === "sm" ? 1 : 4}
+        numberOfLines={isCompact ? 1 : 4}
         // Kapak sabit boyutlu bir süs olduğu için yazı ölçeği sınırlıdır; metin yine de 12sp altına inmez.
         maxFontSizeMultiplier={1.2}
         style={[styles.title, { color: palette.text, fontSize: dimension.title, lineHeight: dimension.title * 1.2 }]}
       >
-        {size === "sm" ? initialOf(title) : title}
+        {isCompact ? initialOf(title) : title}
       </Text>
-      {author && size !== "sm" ? (
+      {author && !isCompact ? (
         <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.author, { color: palette.text }]}>
           {author}
         </Text>
