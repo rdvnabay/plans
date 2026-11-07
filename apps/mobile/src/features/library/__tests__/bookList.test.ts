@@ -20,7 +20,6 @@ const book = (
   rating: null,
   summary: null,
   lastReadAt,
-  notes: [],
   currentReadingCycle: 1,
   readingCycles: [],
   readingSessions: [],

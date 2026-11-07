@@ -18,7 +18,6 @@ const book = (index: number, title: string, author: string, status: number): Boo
   rating: null,
   summary: null,
   lastReadAt: null,
-  notes: [],
   currentReadingCycle: 1,
   readingCycles: [],
   readingSessions: [],

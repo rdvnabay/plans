@@ -33,7 +33,6 @@ const book = (overrides: Partial<BookDetailDto> = {}): BookDetailDto => ({
   rating: null,
   summary: null,
   lastReadAt: null,
-  notes: [],
   currentReadingCycle: 1,
   readingCycles: [],
   readingSessions: [],
