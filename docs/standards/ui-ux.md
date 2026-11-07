@@ -14,12 +14,11 @@ Bu kurallar PR incelemesinde denetlenir; istisna PR açıklamasında gerekçelen
 
 ## 2. Bilgi mimarisi ve navigasyon
 
-- Alt gezinme: **Bugün · Plan · (+) · Günlük · Alanlar** — ikon + her zaman görünen etiket (12sp).
+- Alt gezinme: **Bugün · Plan · (+) · Alanlar** — ikon + her zaman görünen etiket (12sp).
   - **Bugün:** "Şimdi ne yapmalıyım?" — odak kartı (süren veya sıradaki plan, tek dokunuşla tamamla), günün 3 sayacı, Gün akışı (plan + kayıtlar). Gün akışı başlığının sağındaki ikonlu görünüm seçici **Akış** (saat sırası) ile **Alanlara göre** (kayıtlar alan alan, spor branşa göre) arasında geçiş yapar.
   - **Plan:** haftalık gün şeridi, seçili günün planları ve aralarındaki boş zamanlar ("Ekle" ile doğrudan doldurulur), gün aralığı (uyanış–yatış).
   - **(+) Ekle:** her sekmeden erişilen alt panel; üstte **Yaptım | Planla** segmenti (son kullanılan seçili gelir, ilk açılışta *Yaptım*). *Yaptım*: "Son kayıtlar" çipleri (tek dokunuşla aynı alanın formu dolu açılır) ve alan ızgarası (Sınav · Kitap · Spor · Dil · Genel) → alanın kısa formu; *Genel* bugüne tamamlanmış plan olarak eklenir. *Planla*: bugüne plan ekler (aşağıdaki akış). Kayıt sonrası panel kapanır, kısa bildirim gösterilir.
   - **Plan ekleme akışı:** *Ne planlıyorsun?* (Genel · Kitap okuma · Sınav çalışması · Spor · Dil) → alandaki kayıtlı öğe (kitap, ders, branş, dil) → *Ne zaman, ne kadar?* iki **özellik hapı**: **Saat** ("09:00–09:45" / "Gün içinde") ve **Hedef** ("20 sayfa" / "Hedef ekle"; yalnız kitap, sınav, dil). Hap değeri özetler; dokununca tek satırlık düzenleyici açılır (Başlangıç ± ve Süre ± yan yana; hedefte ± ve hazır değerler). Varsayılan: miktarı olan türlerde hedef + gün içinde, diğerlerinde saat. Ayrı özet satırı yoktur. Saatsiz planlar Bugün ve Plan'da **"Gün içinde"** grubunda görünür. Arayüzde "blok" yerine her yerde **"plan"** denir.
-  - **Günlük:** seçili günün ritüel özeti (uyanış/yatış, ruh hali, not) ve yapılanlar — alan kayıtları (sınav, kitap, spor, dil, İslami…) saat sırasıyla, alan bazında süre özeti ve o gün tamamlanan planlar; gün okla değiştirilir (geleceğe gidilmez).
   - **Alanlar:** açık modüller iki sütunlu kartlar halinde; alan ekranları geri düğmeli yığın sayfalarıdır.
   - **Profil ve ayarlar:** Bugün ekranının sağ üstündeki profil düğmesinden (sekme değil; seyrek kullanılır).
 - Hedefler ve alışkanlıklar eklendiğinde Alanlar sekmesi korunur, hedefler Bugün'e bağlanır; sekme sayısı 5'i geçmez. Deneme sekmeleri ürün build'lerinde görünmez.
