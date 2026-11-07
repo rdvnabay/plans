@@ -50,6 +50,25 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 - HTTP sınırındaki DTO ve query yanıtı `…Request`/`…Response`; anlamsız adlar (`Manager`, `Helper`, `Processor`, `Data`, `Info`, `Common`) ve açıklanmamış kısaltmalar yok.
 - Son kullanımı kalkan uç, DTO, metot ve yorum satırına alınmış kod silinir; public route silmeden önce mobil istemci de aranır.
 
+### 3.1 Okunabilirlik ve biçim (OKU)
+
+Biçim tartışılmaz, araçla uygulanır: CSharpier (`apps/api/.csharpierrc.yaml`, `printWidth: 100`) ve `apps/api/.editorconfig`. Kurallar modül modül uygulanır (#656); uyumlu hale gelen kod geri bozulmaz. Uygulama sırasında katman başına tek `refactor` commit'i atılır; biçim ve küçük refactor aynı commit'tedir, davranış değişmez.
+
+| ID | Önem | Kural |
+|---|---|---|
+| OKU-01 | Y | **Biçimi CSharpier belirler.** Satır en fazla 100 karakter; parametre, argüman, initializer ve fluent zincirin satırlara bölünmesi CSharpier çıktısıdır ve elle değiştirilmez. Uyumlu dosyada `dotnet csharpier check` temiz kalır. Migration dosyaları hariçtir (`.csharpierignore`). |
+| OKU-02 | Y | **Her `if`/`else`/`for`/`foreach`/`while` gövdesi süslü parantezlidir** (IDE0011), tek satırlık olsa bile. |
+| OKU-03 | O | **Null kontrolü `is null` / `is not null`** ile yapılır; `== null` yok (IDE0041). |
+| OKU-04 | O | **2'den fazla `else if` zinciri** yerine `switch` expression veya pattern matching; iç içe ternary yok. |
+| OKU-05 | Y | **String karşılaştırması açık kültürle** yapılır: `string.Equals(a, b, StringComparison.Ordinal)` veya `StringComparer.Ordinal` (MA0006, MA0002, CA1305). |
+| OKU-06 | O | **Sabit diziler** metot içinde her çağrıda yeniden oluşturulmaz; `static readonly` alan veya collection expression (CA1861). |
+| OKU-07 | O | **Public ve internal dönüşlerde koleksiyon soyutlaması** (`IReadOnlyList<T>`, `IReadOnlyCollection<T>`); somut `List<T>` dönülmez (MA0016). EF entity'sinin backing field'ı bu kuralın dışındadır. |
+| OKU-08 | O | **Guard için yerleşik throw helper'ları** (`ArgumentOutOfRangeException.ThrowIfNegative`, `ArgumentNullException.ThrowIfNull`) kullanılır (CA1512). |
+| OKU-09 | O | **`bool` üye** `Is`/`Has`/`Can`/`Should` ile başlar; koleksiyon adları çoğuldur. Yeni ve dokunulan kodda uygulanır; public sözleşmede (JSON alanı) yeniden adlandırma yapılmaz. |
+| OKU-10 | O | **`TODO` yalnız issue numarasıyla:** `// TODO(#123): açıklama`. |
+
+Kapsam dışı: beklenen hatalar `Result<T>` ile değil `UseCaseException` ile taşınır (§2, ADR 0012); metot, sınıf ve bağımlılık eşikleri §7'dedir; test kuralları §11'dedir. SonarAnalyzer.CSharp izinli lisans listesinde olmadığı (SSAL) için kullanılmaz; analyzer seti .NET, Meziantou ve Roslynator'dır.
+
 ## 4. Domain (DDD)
 
 | ID | Önem | Kural |
@@ -163,7 +182,7 @@ BuildingBlocks.Infrastructure ─▶ BuildingBlocks.Application, BuildingBlocks.
 | CFG-02 | Y | Yaşam süresi hataları yok (singleton içinde scoped bağımlılık); Development'ta `ValidateScopes` ve `ValidateOnBuild`. |
 | CFG-03 | O | Service locator ve static servis erişimi yok; birden çok implementasyon için keyed services. |
 | CFG-04 | O | Ortam farkı yalnız konfigürasyonla; `#if DEBUG` ile iş mantığı değişmez. |
-| QLT-01 | Y | `Nullable` açık, .NET analyzer'ları ve Meziantou etkin; uyarı kusurdur: yeni uyarı eklenmez (mevcut uyarılar baseline). Hedef `TreatWarningsAsErrors`. |
+| QLT-01 | Y | `Nullable` açık, .NET analyzer'ları, Meziantou ve Roslynator etkin; uyarı kusurdur: yeni uyarı eklenmez (mevcut uyarılar baseline). Hedef `TreatWarningsAsErrors`. |
 | QLT-02 | O | Analyzer önem dereceleri `apps/api/.editorconfig`'te; yerel kalite kapısında `dotnet format --verify-no-changes` çalıştırılır. |
 | QLT-03 | O | Modern C#: file-scoped namespace, primary constructor, `record`, `required`/`init`, collection expression, pattern matching, `sealed`. |
 | QLT-04 | O | Async metotlar `Async` ile biter; `Helper/Utils/Manager/Common/Base` adları yeniden adlandırılır. |
@@ -180,6 +199,7 @@ Yeni test yazılmaz ve testler yerelde veya otomatik iş akışlarında çalış
   - `dotnet build PersonalHub.slnx -c Release` (yeni uyarı yok)
   - `dotnet format whitespace PersonalHub.slnx --verify-no-changes`
   - `dotnet format style PersonalHub.slnx --verify-no-changes`
+  - Standarda geçirilmiş modül, Host veya BuildingBlocks yolunda: `dotnet csharpier check <yol>` (OKU-01)
 - **Release ile derlenir:** çalışan Debug API'nin `bin/Debug` dosyalarını kilitlemesi derlemeyi bozmaz.
 - **Otomasyon:** GitHub Actions kapalıdır; PR’larda otomatik restore, paket denetimi, format, derleme veya test yapılmaz.
 - **İnceleme:** staged diff `backend-reviewer` ajanına incelettirilir; K ve Y bulgular commit'ten önce düzeltilir ya da kullanıcı açıkça kabul eder.

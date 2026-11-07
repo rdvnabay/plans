@@ -17,7 +17,8 @@ csharp_style_var_for_built_in_types = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_elsewhere = false:suggestion
 csharp_style_expression_bodied_methods = false:suggestion
-csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
 # Namespace = proje adı + klasör yolu (docs/standards/backend-modules.md, YER-01).
 dotnet_style_namespace_match_folder = true
 dotnet_diagnostic.IDE0130.severity = error
@@ -27,3 +28,38 @@ dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.CA2100.severity = warning
 dotnet_diagnostic.CA2254.severity = warning
 dotnet_diagnostic.EF1002.severity = warning
+
+# Kod okunabilirliği (docs/standards/backend.md §3.1). Biçimi CSharpier belirler
+# (apps/api/.csharpierrc.yaml); kurallar modüller uyumlu hale geldikçe warning'e yükseltilir.
+max_line_length = 100
+csharp_prefer_braces = true:suggestion
+dotnet_diagnostic.IDE0011.severity = suggestion
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:suggestion
+dotnet_diagnostic.IDE0041.severity = suggestion
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+dotnet_style_prefer_collection_expression = true:suggestion
+
+# İsimlendirme: private alan _camelCase, arayüz I öneki.
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = suggestion
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+dotnet_naming_rule.interfaces_prefix_i.symbols = interfaces
+dotnet_naming_rule.interfaces_prefix_i.style = prefix_i
+dotnet_naming_rule.interfaces_prefix_i.severity = suggestion
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.required_prefix = I
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+
+# Use case exception'ları bilerek yalnız Error alan ctor'lar sunar; standart exception ctor seti istenmez.
+dotnet_diagnostic.RCS1194.severity = none
+
+# EF Core migration'ları üretilmiş koddur (OKU-01); stil kuralları uygulanmaz.
+[**/Migrations/*.cs]
+generated_code = true
