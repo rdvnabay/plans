@@ -327,14 +327,6 @@ export interface ExamSummaryResponse {
   weakestTopics: ExamProgressDto[];
 }
 
-export interface BookNoteDto {
-  id: string;
-  bookId: string;
-  content: string;
-  pageNumber: number | null;
-  createdAt: string;
-}
-
 export interface BookDetailDto {
   id: string;
   title: string;
@@ -348,7 +340,6 @@ export interface BookDetailDto {
   rating: number | null;
   summary: string | null;
   lastReadAt: string | null;
-  notes: BookNoteDto[];
   currentReadingCycle: number;
   readingCycles: ReadingCycleDto[];
   readingSessions: ReadingSessionDto[];
