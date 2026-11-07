@@ -55,7 +55,7 @@ Yetkilendirme: varsayılan (fallback) politika her uç noktada doğrulanmış ku
   ile yapılır; iki eşzamanlı istek aynı token'ı iki kez kullanamaz.
 - **Google ile giriş:** cihaz Google'dan ID token alır; API bunu Google'ın JWKS anahtarlarıyla yerelde doğrular
   (imza, `iss`, `aud` = bizim istemci kimliklerimiz, süre, `email_verified`). Sunucuda Google istemci sırrı yoktur.
-  Hesap `AspNetUserLogins` üzerinden Google `sub` değerine bağlanır (e-posta değişse de aynı hesap).
+  Hesap `UserLogins` üzerinden Google `sub` değerine bağlanır (e-posta değişse de aynı hesap).
 - **Hesap ele geçirme önlemi:** e-posta doğrulaması olmadan şifreyle açılmış bir hesap, aynı adrese Google ile girildiğinde
   Google sahipliği kanıtladığı için bağlanır; ancak doğrulanmamış şifre silinir ve tüm oturumlar kapatılır. Böylece
   başkasının adresini önceden kaydeden kişi erişimini kaybeder.

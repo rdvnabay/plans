@@ -19,12 +19,12 @@ public class AuthDbContext(DbContextOptions<AuthDbContext> options)
             entity.ToTable("Users", "auth");
         });
 
-        modelBuilder.Entity<IdentityRole<Guid>>(entity => entity.ToTable("AspNetRoles", "auth"));
-        modelBuilder.Entity<IdentityUserRole<Guid>>(entity => entity.ToTable("AspNetUserRoles", "auth"));
-        modelBuilder.Entity<IdentityUserClaim<Guid>>(entity => entity.ToTable("AspNetUserClaims", "auth"));
-        modelBuilder.Entity<IdentityUserLogin<Guid>>(entity => entity.ToTable("AspNetUserLogins", "auth"));
-        modelBuilder.Entity<IdentityRoleClaim<Guid>>(entity => entity.ToTable("AspNetRoleClaims", "auth"));
-        modelBuilder.Entity<IdentityUserToken<Guid>>(entity => entity.ToTable("AspNetUserTokens", "auth"));
+        modelBuilder.Entity<IdentityRole<Guid>>(entity => entity.ToTable("Roles", "auth"));
+        modelBuilder.Entity<IdentityUserRole<Guid>>(entity => entity.ToTable("UserRoles", "auth"));
+        modelBuilder.Entity<IdentityUserClaim<Guid>>(entity => entity.ToTable("UserClaims", "auth"));
+        modelBuilder.Entity<IdentityUserLogin<Guid>>(entity => entity.ToTable("UserLogins", "auth"));
+        modelBuilder.Entity<IdentityRoleClaim<Guid>>(entity => entity.ToTable("RoleClaims", "auth"));
+        modelBuilder.Entity<IdentityUserToken<Guid>>(entity => entity.ToTable("UserTokens", "auth"));
 
         modelBuilder.Entity<RefreshToken>(entity =>
         {
