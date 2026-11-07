@@ -16,9 +16,11 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   dashboard: ["layers", "layers-outline"],
   areas: ["grid", "grid-outline"],
   test: ["flask", "flask-outline"],
+  test2: ["analytics", "analytics-outline"],
+  test3: ["time", "time-outline"],
 };
 
-/** Alt gezinme: Bugün · Plan · (+) · Pano · Alanlar · Test. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
+/** Alt gezinme: Bugün · Plan · (+) · Pano · Alanlar · Test · Test 2. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -56,6 +58,8 @@ export default function TabLayout() {
         <Tabs.Screen name="dashboard" options={{ title: "Pano" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
         <Tabs.Screen name="test" options={{ title: "Test" }} />
+        <Tabs.Screen name="test2" options={{ title: "Test 2" }} />
+        <Tabs.Screen name="test3" options={{ title: "Test 3" }} />
       </Tabs>
     </TabBarScreenProvider>
   );
