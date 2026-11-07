@@ -25,9 +25,8 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechPhase", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Order")
                         .HasColumnType("int");
@@ -53,7 +52,6 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechPortfolioProject", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -92,7 +90,6 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechResource", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -103,9 +100,8 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<string>("TopicId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("TopicId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
@@ -124,7 +120,6 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechResourceProgress", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsCompleted")
@@ -153,16 +148,14 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechTopic", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Order")
                         .HasColumnType("int");
 
-                    b.Property<string>("PhaseId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("PhaseId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Tag")
                         .IsRequired()
@@ -183,16 +176,13 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PersonalHub.Domain.Tech.TechTopicProgress", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("TopicId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("TopicId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");

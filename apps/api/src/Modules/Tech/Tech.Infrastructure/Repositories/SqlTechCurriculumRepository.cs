@@ -7,11 +7,11 @@ namespace PersonalHub.Modules.Tech.Infrastructure.Repositories;
 
 internal sealed class SqlTechCurriculumRepository(TechDbContext context) : ITechCurriculumRepository
 {
-    public Task<TechPhase?> GetByIdAsync(string phaseId, CancellationToken cancellationToken = default) =>
+    public Task<TechPhase?> GetByIdAsync(TechPhaseId phaseId, CancellationToken cancellationToken = default) =>
         QueryAggregate()
             .FirstOrDefaultAsync(phase => phase.Id == phaseId, cancellationToken);
 
-    public Task<TechPhase?> GetByTopicIdAsync(string topicId, CancellationToken cancellationToken = default) =>
+    public Task<TechPhase?> GetByTopicIdAsync(TechTopicId topicId, CancellationToken cancellationToken = default) =>
         QueryAggregate()
             .FirstOrDefaultAsync(phase => phase.Topics.Any(topic => topic.Id == topicId), cancellationToken);
 

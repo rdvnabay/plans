@@ -4,7 +4,7 @@ namespace PersonalHub.Modules.Tech.Application.Contracts;
 
 public record TechResourceDto(
     Guid Id,
-    string TopicId,
+    Guid TopicId,
     string Title,
     string Url,
     ResourceType Type,

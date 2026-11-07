@@ -6,9 +6,8 @@ public sealed class AddTechResourceCommandValidator : AbstractValidator<AddTechR
 {
     public AddTechResourceCommandValidator()
     {
-        RuleFor(command => command.TopicId)
-            .NotEmpty()
-            .MaximumLength(100);
+        RuleFor(command => command.TopicId.Value)
+            .NotEmpty();
 
         RuleFor(command => command.Title)
             .NotEmpty()

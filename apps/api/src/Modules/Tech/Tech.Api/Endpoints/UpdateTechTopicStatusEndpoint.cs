@@ -3,7 +3,7 @@ using PersonalHub.Modules.Tech.Application.Commands.UpdateTechTopicStatus;
 
 namespace PersonalHub.Modules.Tech.Api.Endpoints;
 
-internal sealed record UpdateTechTopicStatusRequest(string TopicId, TechTopicStatus Status);
+internal sealed record UpdateTechTopicStatusRequest(Guid TopicId, TechTopicStatus Status);
 
 internal sealed class UpdateTechTopicStatusEndpoint : IEndpoint
 {
@@ -17,7 +17,7 @@ internal sealed class UpdateTechTopicStatusEndpoint : IEndpoint
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            new UpdateTechTopicStatusCommand(currentUser.Id, request.TopicId, request.Status),
+            new UpdateTechTopicStatusCommand(currentUser.Id, new TechTopicId(request.TopicId), request.Status),
             cancellationToken);
 
         return Results.Ok(new { message = "Topic status updated successfully" });

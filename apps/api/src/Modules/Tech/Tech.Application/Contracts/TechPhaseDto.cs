@@ -1,7 +1,7 @@
 namespace PersonalHub.Modules.Tech.Application.Contracts;
 
 public record TechPhaseDto(
-    string Id,
+    Guid Id,
     string PhaseNumber,
     string Title,
     string Subtitle,

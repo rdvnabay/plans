@@ -12,7 +12,7 @@ public sealed class TechResource : Entity<TechResourceId>
     {
     }
 
-    public string TopicId { get; private set; } = string.Empty;
+    public TechTopicId TopicId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Url { get; private set; } = string.Empty;
     public ResourceType Type { get; private set; } = ResourceType.Article;
@@ -20,7 +20,7 @@ public sealed class TechResource : Entity<TechResourceId>
 
     public static TechResource Create(
         TechResourceId id,
-        string topicId,
+        TechTopicId topicId,
         string title,
         string url,
         ResourceType type,
@@ -29,7 +29,9 @@ public sealed class TechResource : Entity<TechResourceId>
         if (id.Value == Guid.Empty)
             throw new ArgumentException("Resource ID is required.", nameof(id));
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(topicId);
+        if (topicId.Value == Guid.Empty)
+            throw new ArgumentException("Topic ID is required.", nameof(topicId));
+
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
 
@@ -38,7 +40,7 @@ public sealed class TechResource : Entity<TechResourceId>
 
         return new TechResource(id)
         {
-            TopicId = topicId.Trim(),
+            TopicId = topicId,
             Title = title.Trim(),
             Url = url.Trim(),
             Type = type,

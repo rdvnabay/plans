@@ -30,12 +30,12 @@ public static class DependencyInjection
         services.AddQueryHandler<GetTechRoadmapSummaryQuery, TechRoadmapSummaryDto, GetTechRoadmapSummaryQueryHandler>();
         services.AddCommandHandler<AddTechProjectCommand, TechPortfolioProjectDto, AddTechProjectCommandHandler>();
         services.AddCommandHandler<AddTechResourceCommand, AddTechResourceCommandHandler>();
-        services.AddCommandHandler<AddTechTopicCommand, TechTopic, AddTechTopicCommandHandler>();
+        services.AddCommandHandler<AddTechTopicCommand, TechTopicDto, AddTechTopicCommandHandler>();
         services.AddCommandHandler<DeleteTechProjectCommand, DeleteTechProjectCommandHandler>();
         services.AddCommandHandler<DeleteTechTopicCommand, DeleteTechTopicCommandHandler>();
         services.AddCommandHandler<RecordTechSessionCommand, Guid, RecordTechSessionCommandHandler>();
         services.AddCommandHandler<ToggleTechResourceCommand, ToggleTechResourceCommandHandler>();
-        services.AddCommandHandler<UpdateTechTopicCommand, TechTopic, UpdateTechTopicCommandHandler>();
+        services.AddCommandHandler<UpdateTechTopicCommand, TechTopicDto, UpdateTechTopicCommandHandler>();
         services.AddCommandHandler<UpdateTechTopicStatusCommand, UpdateTechTopicStatusCommandHandler>();
 
         return services;

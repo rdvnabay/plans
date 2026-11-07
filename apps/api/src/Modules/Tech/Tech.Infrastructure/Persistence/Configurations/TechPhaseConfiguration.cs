@@ -12,7 +12,6 @@ internal sealed class TechPhaseConfiguration : IEntityTypeConfiguration<TechPhas
         builder.Ignore(phase => phase.DomainEvents);
         builder.HasKey(phase => phase.Id);
         builder.Property(phase => phase.Id)
-            .HasMaxLength(100)
             .ValueGeneratedNever();
         builder.Property(phase => phase.Title).HasMaxLength(200).IsRequired();
 

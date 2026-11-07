@@ -1,8 +1,9 @@
 using PersonalHub.BuildingBlocks.Application;
+using PersonalHub.Domain.Tech;
 
 namespace PersonalHub.Modules.Tech.Application.Commands.DeleteTechTopic;
 
 public sealed record DeleteTechTopicCommand(
     string UserId,
-    string PhaseId,
-    string TopicId) : ICommand;
+    TechPhaseId PhaseId,
+    TechTopicId TopicId) : ICommand;

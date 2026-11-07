@@ -11,7 +11,6 @@ internal sealed class TechTopicConfiguration : IEntityTypeConfiguration<TechTopi
         builder.ToTable("TechTopics", "tech");
         builder.HasKey(topic => topic.Id);
         builder.Property(topic => topic.Id)
-            .HasMaxLength(100)
             .ValueGeneratedNever();
         builder.Property(topic => topic.Title).HasMaxLength(200).IsRequired();
 

@@ -5,7 +5,7 @@ using PersonalHub.Modules.Tech.Application.Commands.AddTechResource;
 namespace PersonalHub.Modules.Tech.Api.Endpoints;
 
 internal sealed record AddTechResourceRequest(
-    string TopicId,
+    Guid TopicId,
     string Title,
     string Url,
     ResourceType Type);
@@ -23,7 +23,7 @@ internal sealed class AddTechResourceEndpoint : IEndpoint
         CancellationToken cancellationToken)
     {
         await handler.HandleAsync(
-            new AddTechResourceCommand(currentUser.Id, request.TopicId, request.Title, request.Url, request.Type),
+            new AddTechResourceCommand(currentUser.Id, new TechTopicId(request.TopicId), request.Title, request.Url, request.Type),
             cancellationToken);
 
         return Results.Created("/api/v1/tech/roadmap", new { data = new { message = "Resource added successfully" } });

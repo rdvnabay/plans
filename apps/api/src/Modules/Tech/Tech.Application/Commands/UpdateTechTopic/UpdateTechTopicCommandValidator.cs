@@ -6,6 +6,12 @@ public sealed class UpdateTechTopicCommandValidator : AbstractValidator<UpdateTe
 {
     public UpdateTechTopicCommandValidator()
     {
+        RuleFor(command => command.PhaseId.Value)
+            .NotEmpty();
+
+        RuleFor(command => command.TopicId.Value)
+            .NotEmpty();
+
         RuleFor(command => command.Title)
             .NotEmpty()
             .MaximumLength(200);

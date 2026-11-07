@@ -15,6 +15,8 @@ internal sealed class TechDbContext(DbContextOptions<TechDbContext> options) : D
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<TechPhaseId>().HaveConversion<TechPhaseIdConverter>();
+        configurationBuilder.Properties<TechTopicId>().HaveConversion<TechTopicIdConverter>();
         configurationBuilder.Properties<TechPortfolioProjectId>().HaveConversion<TechPortfolioProjectIdConverter>();
         configurationBuilder.Properties<TechResourceProgressId>().HaveConversion<TechResourceProgressIdConverter>();
         configurationBuilder.Properties<TechTopicProgressId>().HaveConversion<TechTopicProgressIdConverter>();
