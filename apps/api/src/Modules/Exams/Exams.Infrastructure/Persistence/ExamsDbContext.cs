@@ -10,6 +10,13 @@ internal sealed class ExamsDbContext(DbContextOptions<ExamsDbContext> options) :
     internal DbSet<MockExam> MockExams => Set<MockExam>();
     internal DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<MockExamId>().HaveConversion<MockExamIdConverter>();
+        configurationBuilder.Properties<MockExamResultId>().HaveConversion<MockExamResultIdConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

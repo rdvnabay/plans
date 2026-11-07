@@ -51,7 +51,7 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
             userId,
             cancellationToken);
 
-        var mockExamId = Guid.CreateVersion7();
+        var mockExamId = MockExamId.New();
         var results = new List<MockExamResult>();
 
         foreach (var result in request.Results)
@@ -77,7 +77,7 @@ internal sealed class CreateMockExamCommandHandler : ICommandHandler<CreateMockE
             }
 
             results.Add(MockExamResult.Create(
-                Guid.CreateVersion7(),
+                MockExamResultId.New(),
                 mockExamId,
                 subject.Id,
                 subject.Name,

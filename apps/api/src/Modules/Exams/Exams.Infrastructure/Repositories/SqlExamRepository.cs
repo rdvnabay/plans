@@ -67,8 +67,11 @@ internal sealed class SqlExamRepository(ExamsDbContext context) : IExamRepositor
     public Task<MockExam?> GetMockExamAsync(
         string userId,
         Guid id,
-        CancellationToken cancellationToken = default) =>
-        context.MockExams
+        CancellationToken cancellationToken = default)
+    {
+        var mockExamId = new MockExamId(id);
+        return context.MockExams
             .Include(exam => exam.Results)
-            .FirstOrDefaultAsync(exam => exam.UserId == userId && exam.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(exam => exam.UserId == userId && exam.Id == mockExamId, cancellationToken);
+    }
 }

@@ -266,9 +266,10 @@ public sealed class DomainRuleViolationTests
     [Fact]
     public void MockExamRequiresCallerSuppliedIdentity()
     {
+        var mockExamId = MockExamId.New();
         var result = MockExamResult.Create(
-            Guid.CreateVersion7(),
-            Guid.CreateVersion7(),
+            MockExamResultId.New(),
+            mockExamId,
             "subject-1",
             "Matematik",
             null,
@@ -281,7 +282,7 @@ public sealed class DomainRuleViolationTests
             ExamType.Tyt);
 
         Assert.Throws<DomainRuleViolationException>(() => MockExam.Create(
-            Guid.Empty,
+            new MockExamId(Guid.Empty),
             "user-1",
             ExamType.Tyt,
             MockExamScope.FullExam,
@@ -299,8 +300,8 @@ public sealed class DomainRuleViolationTests
     public void MockExamResultRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<DomainRuleViolationException>(() => MockExamResult.Create(
-            Guid.Empty,
-            Guid.CreateVersion7(),
+            new MockExamResultId(Guid.Empty),
+            MockExamId.New(),
             "subject-1",
             "Matematik",
             null,
