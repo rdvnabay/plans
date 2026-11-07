@@ -6,7 +6,7 @@ import type { LanguageProfileDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
+import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
@@ -15,6 +15,19 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddLanguageForm } from "@/features/language/AddLanguageForm";
 import { ManageLanguageForm } from "@/features/language/ManageLanguageForm";
+import {
+  LangCefrLevelProgressCard,
+  LangDailyGoalCard,
+  LangDailyPhraseCard,
+  LangFlashcardPreviewCard,
+  LangGrammarBiteCard,
+  LangQuickQuizCard,
+  LangSpeakingPronunciationCard,
+  LangSrsReviewQueueCard,
+  LangStatTilesCard,
+  LangVocabularyVaultCard,
+  LangWeeklyStudyHoursCard,
+} from "@/features/language/widgets";
 import { useDeletePractice, useLanguagePractices, useLanguageProfiles } from "@/features/language/api";
 import {
   leastPracticed,
@@ -89,6 +102,14 @@ function StartLanguage() {
   );
 }
 
+const contentTabs = [
+  { value: "overview", label: "Genel" },
+  { value: "vocab", label: "Kelime & SRS" },
+  { value: "practice", label: "Alıştırma" },
+] as const;
+
+type ContentTab = (typeof contentTabs)[number]["value"];
+
 function LanguageContent({
   profiles,
   onSaved,
@@ -97,6 +118,7 @@ function LanguageContent({
   onSaved: (message: string, sessionId: string | null) => void;
 }) {
   const [selectedCode, setSelectedCode] = useState(profiles[0]?.languageCode ?? "en");
+  const [contentTab, setContentTab] = useState<ContentTab>("overview");
   const [logSkill, setLogSkill] = useState<Skill | null>(null);
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -123,6 +145,45 @@ function LanguageContent({
         <Chip icon="add" label="Dil ekle" onPress={() => setAdding(true)} />
         <Chip icon="options-outline" label="Düzenle" onPress={() => setManaging(true)} />
       </ScrollView>
+
+      {/* Hero İlerleme & KPI Kartları */}
+      <LangDailyGoalCard />
+      <LangStatTilesCard />
+
+      {/* Bölüm Seçici */}
+      <SegmentedControl options={contentTabs} value={contentTab} onChange={setContentTab} />
+
+      {/* Seçili Bölüm İçeriği */}
+      {contentTab === "overview" && (
+        <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
+          {data => (
+            <>
+              <WeekBalance profile={profile} practices={data} />
+              <SkillTiles practices={data} onPick={setLogSkill} />
+              <LangWeeklyStudyHoursCard />
+              <LangCefrLevelProgressCard />
+              <RecentPractices practices={data} onAdd={() => setLogSkill("reading")} />
+            </>
+          )}
+        </QueryState>
+      )}
+
+      {contentTab === "vocab" && (
+        <>
+          <LangSrsReviewQueueCard />
+          <LangFlashcardPreviewCard />
+          <LangVocabularyVaultCard />
+        </>
+      )}
+
+      {contentTab === "practice" && (
+        <>
+          <LangQuickQuizCard />
+          <LangSpeakingPronunciationCard />
+          <LangDailyPhraseCard />
+          <LangGrammarBiteCard />
+        </>
+      )}
 
       <Sheet
         visible={managing}
@@ -158,16 +219,6 @@ function LanguageContent({
           />
         ) : null}
       </Sheet>
-
-      <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
-        {data => (
-          <>
-            <WeekBalance profile={profile} practices={data} />
-            <SkillTiles practices={data} onPick={setLogSkill} />
-            <RecentPractices practices={data} onAdd={() => setLogSkill("reading")} />
-          </>
-        )}
-      </QueryState>
 
       <Sheet visible={logSkill !== null} title={`${profile.languageName} pratiği`} onClose={() => setLogSkill(null)}>
         {logSkill ? (
