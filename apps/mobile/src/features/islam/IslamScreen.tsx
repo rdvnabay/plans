@@ -7,7 +7,7 @@ import { addDaysToKey, fromDateKey, QURAN_TOTAL_PAGES, toDateKey } from "@person
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Chip, SegmentedControl } from "@/components/ui/Chip";
+import { SegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage } from "@/components/ui/StatusMessage";
@@ -24,6 +24,7 @@ import {
 import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/features/islam/prayerStats";
 import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
+import { PrayerDayZenSection } from "@/features/islam/PrayerDayZenSection";
 import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -198,23 +199,7 @@ function PrayerWeekSection() {
         <Text style={styles.dayTitle}>{selected === todayKey ? "Bugün" : formatDayTitle(selected)}</Text>
         <Text style={styles.muted}>{countDone(day, fardKeys)}/5 farz</Text>
       </View>
-      {prayers.map((prayer, index) => (
-        <View key={prayer.title} style={[styles.prayerRow, index > 0 && styles.prayerDivider]}>
-          <Text style={styles.prayerName}>{prayer.title}</Text>
-          <View style={styles.parts}>
-            {prayer.parts.map(part => (
-              <Chip
-                key={part.key}
-                label={part.label}
-                icon={day[part.key] ? "checkmark" : undefined}
-                selected={day[part.key]}
-                disabled={!canEdit}
-                onPress={() => toggle(part.key)}
-              />
-            ))}
-          </View>
-        </View>
-      ))}
+      <PrayerDayZenSection day={day} canEdit={canEdit} onToggle={toggle} />
       {save.isError ? (
         <StatusMessage
           status={{ tone: "error", text: getMutationError(save.error, "Kayıt kaydedilemedi; işaret geri alındı.") }}
@@ -282,9 +267,5 @@ const styles = themedStyles(() => ({
   navTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   dayHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingTop: 4 },
   dayTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textTransform: "capitalize" },
-  prayerRow: { gap: 8, paddingVertical: 8 },
-  prayerDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: mobileTheme.colors.border },
-  prayerName: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  parts: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
 }));
