@@ -4,14 +4,12 @@ import { Pressable, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import {
-  TodayActiveFocusCard,
   TodayDailyQuoteCard,
   TodayEnergyMoodCard,
   TodayEveningReflectionCard,
   TodayHabitStreakCard,
   TodayProgressHeroCard,
   TodaySmartAssistantCard,
-  TodayStatTilesCard,
   TodayWaterTrackerCard,
 } from "@/features/test/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -19,7 +17,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 type FilterCategory = "all" | "focus" | "habits" | "insights";
 
 /**
- * Test Ekranı: Ana Sayfa (Bugün) Sekmesi için 9 modern widget vitrini.
+ * Test Ekranı: Ana Sayfa (Bugün) Sekmesi için 7 modern widget vitrini.
  */
 export function TestScreen() {
   const [filter, setFilter] = useState<FilterCategory>("all");
@@ -38,14 +36,14 @@ export function TestScreen() {
     <Screen>
       <ScreenHeader
         title="Bugün Sekmesi Vitrini"
-        subtitle="Ana sayfa Bugün deneyimi için 9 yeni modern widget prototipi."
+        subtitle="Ana sayfa Bugün deneyimi için 7 yeni modern widget prototipi."
       />
 
       {/* Bilgilendirme ve Favori Sayacı */}
       <View style={styles.infoBanner}>
         <View style={styles.infoLeft}>
           <Ionicons name="sparkles" size={16} color={mobileTheme.colors.primary} />
-          <Text style={styles.infoText}>9 Prototip Vitrinde</Text>
+          <Text style={styles.infoText}>7 Prototip Vitrinde</Text>
         </View>
         <View style={styles.favoriteBadge}>
           <Ionicons name={favoriteCount > 0 ? "heart" : "heart-outline"} size={14} color={mobileTheme.colors.primary} />
@@ -61,7 +59,7 @@ export function TestScreen() {
           onPress={() => setFilter("all")}
           style={[styles.filterChip, filter === "all" && styles.filterChipActive]}
         >
-          <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (9)</Text>
+          <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (7)</Text>
         </Pressable>
 
         <Pressable
@@ -71,7 +69,7 @@ export function TestScreen() {
           style={[styles.filterChip, filter === "focus" && styles.filterChipActive]}
         >
           <Text style={[styles.filterChipText, filter === "focus" && styles.filterChipTextActive]}>
-            İlerleme & Odak (3)
+            İlerleme & Odak (1)
           </Text>
         </Pressable>
 
@@ -109,30 +107,6 @@ export function TestScreen() {
             onToggle={() => toggleFavorite("progressHero")}
           >
             <TodayProgressHeroCard />
-          </WidgetWrapper>
-        )}
-
-        {/* 2. Günün Nabzı 3'lü KPI Karoları */}
-        {(filter === "all" || filter === "focus") && (
-          <WidgetWrapper
-            tag="KPI #2"
-            title="Günün Nabzı (Plan, Odak, Seri)"
-            isFav={!!favorites.statTiles}
-            onToggle={() => toggleFavorite("statTiles")}
-          >
-            <TodayStatTilesCard />
-          </WidgetWrapper>
-        )}
-
-        {/* 3. Aktif Odaklanma Kartı */}
-        {(filter === "all" || filter === "focus") && (
-          <WidgetWrapper
-            tag="ODAK #3"
-            title="Aktif Derin Çalışma Seansı"
-            isFav={!!favorites.activeFocus}
-            onToggle={() => toggleFavorite("activeFocus")}
-          >
-            <TodayActiveFocusCard />
           </WidgetWrapper>
         )}
 
