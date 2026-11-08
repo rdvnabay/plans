@@ -35,7 +35,7 @@ type SportsWeekProps = {
   weeklyGoal: number;
   /** Haftalık program (branş → günler). */
   plans: readonly SportPlan[];
-  onAdd: () => void;
+  onAdd?: () => void;
   /** Planlı antrenmanı o güne kaydet (branş ve hedef süre dolu gelir). */
   onLogPlanned: (template: QuickTemplate, dateKey: string) => void;
   onEditProgram: () => void;
@@ -61,7 +61,7 @@ function dayMarker(items: readonly PlannedItem[]): "done" | "missed" | "pending"
  * açılışta bugün seçili, güne dokununca o günün antrenmanları altta. Bugünün yapılanları ekranın üstündeki
  * "Bugün yaptıkların" listesinde olduğundan bugün seçiliyken altta yalnız bekleyen planlar görünür. Haftalar ‹ › ile gezilir.
  */
-export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgram }: SportsWeekProps) {
+export function SportsWeek({ weeklyGoal, plans, onLogPlanned, onEditProgram }: SportsWeekProps) {
   const todayKey = toDateKey(new Date());
   const thisWeek = weekStartOf(todayKey);
   const [weekStart, setWeekStart] = useState(thisWeek);
@@ -279,14 +279,9 @@ export function SportsWeek({ weeklyGoal, plans, onAdd, onLogPlanned, onEditProgr
             />
           ))}
       {!showsToday && selectedDay.sessions.length === 0 && selectedPlanned.length === 0 && !selectedDay.isFuture ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAdd}
-          style={({ pressed }) => [styles.emptyDay, pressed && styles.pressed]}
-        >
-          <Ionicons name="add-circle-outline" size={20} color={mobileTheme.colors.primaryDeep} />
-          <Text style={styles.emptyText}>Bu gün antrenman yok · ekle</Text>
-        </Pressable>
+        <View style={styles.emptyDay}>
+          <Text style={styles.emptyText}>Bu gün antrenman yok</Text>
+        </View>
       ) : null}
     </Card>
   );
