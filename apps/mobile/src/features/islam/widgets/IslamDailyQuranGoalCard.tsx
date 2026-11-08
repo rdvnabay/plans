@@ -118,7 +118,7 @@ const styles = themedStyles(() => ({
   },
   badgeText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: mobileTheme.colors.textSecondary,
   },

@@ -93,13 +93,13 @@ const styles = themedStyles(() => ({
   },
   labelText: {
     ...mobileTheme.type.label,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },
   subText: {
     ...mobileTheme.type.caption,
-    fontSize: 9,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },

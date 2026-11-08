@@ -1,31 +1,73 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { toDateKey } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { emptyPrayerDay, usePrayerMonth, useSavePrayerDay, type PrayerKey } from "@/features/islam/api";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type PrayerStatus = {
+type PrayerConfig = {
+  key: PrayerKey;
   name: string;
   time: string;
-  fardDone: boolean;
 };
 
-export function IslamDailyPrayersRingCard() {
-  const [prayersList, setPrayersList] = useState<PrayerStatus[]>([
-    { name: "Sabah", time: "06:12", fardDone: true },
-    { name: "Öğle", time: "12:54", fardDone: true },
-    { name: "İkindi", time: "15:42", fardDone: true },
-    { name: "Akşam", time: "18:14", fardDone: true },
-    { name: "Yatsı", time: "19:38", fardDone: false },
-  ]);
+const PRAYERS: PrayerConfig[] = [
+  { key: "fajrFard", name: "Sabah", time: "06:12" },
+  { key: "dhuhrFard", name: "Öğle", time: "12:54" },
+  { key: "asrFard", name: "İkindi", time: "15:42" },
+  { key: "maghribFard", name: "Akşam", time: "18:14" },
+  { key: "ishaFard", name: "Yatsı", time: "19:38" },
+];
 
-  const togglePrayer = (index: number) => {
-    setPrayersList(prev => prev.map((item, idx) => (idx === index ? { ...item, fardDone: !item.fardDone } : item)));
+export function IslamDailyPrayersRingCard() {
+  const todayDate = new Date();
+  const todayKey = toDateKey(todayDate);
+  const prayerMonth = usePrayerMonth(todayDate);
+  const savePrayer = useSavePrayerDay(todayDate);
+
+  const todayRecord = prayerMonth.data?.find(item => item.date.slice(0, 10) === todayKey);
+
+  // Yerel önbellek: sunucu yanıtı beklenirken veya test ortamında hızlı yanıt için
+  const [localFard, setLocalFard] = useState<Record<PrayerKey, boolean>>({
+    fajrFard: true,
+    dhuhrFard: true,
+    asrFard: true,
+    maghribFard: true,
+    ishaFard: false,
+    fajrSunnahBefore: false,
+    dhuhrSunnahBefore: false,
+    dhuhrSunnahAfter: false,
+    asrSunnahBefore: false,
+    maghribSunnahAfter: false,
+    ishaSunnahBefore: false,
+    ishaSunnahAfter: false,
+    ishaWitr: false,
+  });
+
+  const getIsDone = (key: PrayerKey) => {
+    if (todayRecord) {
+      return Boolean(todayRecord[key]);
+    }
+    return Boolean(localFard[key]);
   };
 
-  const completedCount = prayersList.filter(p => p.fardDone).length;
-  const percent = Math.round((completedCount / 5) * 100);
-  const allCompleted = completedCount === 5;
+  const togglePrayer = (key: PrayerKey) => {
+    const current = getIsDone(key);
+    const nextVal = !current;
+    setLocalFard(prev => ({ ...prev, [key]: nextVal }));
+
+    const payload = {
+      ...(todayRecord ?? emptyPrayerDay(todayKey)),
+      date: todayKey,
+      [key]: nextVal,
+    };
+    savePrayer.mutate(payload);
+  };
+
+  const completedCount = PRAYERS.filter(p => getIsDone(p.key)).length;
+  const percent = Math.round((completedCount / PRAYERS.length) * 100);
+  const allCompleted = completedCount === PRAYERS.length;
 
   return (
     <Card style={styles.card}>
@@ -44,35 +86,40 @@ export function IslamDailyPrayersRingCard() {
         <View style={[styles.badge, allCompleted ? styles.badgeSuccess : styles.badgeNormal]}>
           <Ionicons
             name={allCompleted ? "checkmark-circle" : "checkmark-circle-outline"}
-            size={13}
+            size={14}
             color={allCompleted ? mobileTheme.colors.success : mobileTheme.colors.primary}
           />
-          <Text style={[styles.badgeText, allCompleted && styles.badgeTextSuccess]}>{completedCount}/5 Farz</Text>
+          <Text style={[styles.badgeText, allCompleted && styles.badgeTextSuccess]}>
+            {completedCount}/{PRAYERS.length} Farz
+          </Text>
         </View>
       </View>
 
       {/* 5 Vakit Dairesel Butonlar */}
       <View style={styles.prayersRow}>
-        {prayersList.map((p, idx) => (
-          <Pressable
-            key={p.name}
-            style={[styles.prayerCol, p.fardDone && styles.prayerColDone]}
-            onPress={() => togglePrayer(idx)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: p.fardDone }}
-            accessibilityLabel={`${p.name} namazı farzını işaretle`}
-          >
-            <View style={[styles.checkCircle, p.fardDone && styles.checkCircleDone]}>
-              <Ionicons
-                name={p.fardDone ? "checkmark" : "ellipse-outline"}
-                size={16}
-                color={p.fardDone ? mobileTheme.colors.onPrimary : mobileTheme.colors.textMuted}
-              />
-            </View>
-            <Text style={[styles.prayerName, p.fardDone && styles.prayerNameDone]}>{p.name}</Text>
-            <Text style={styles.prayerTime}>{p.time}</Text>
-          </Pressable>
-        ))}
+        {PRAYERS.map(p => {
+          const isDone = getIsDone(p.key);
+          return (
+            <Pressable
+              key={p.key}
+              style={[styles.prayerCol, isDone && styles.prayerColDone]}
+              onPress={() => togglePrayer(p.key)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isDone }}
+              accessibilityLabel={`${p.name} namazı farzını işaretle`}
+            >
+              <View style={[styles.checkCircle, isDone && styles.checkCircleDone]}>
+                <Ionicons
+                  name={isDone ? "checkmark" : "ellipse-outline"}
+                  size={16}
+                  color={isDone ? mobileTheme.colors.onPrimary : mobileTheme.colors.textMuted}
+                />
+              </View>
+              <Text style={[styles.prayerName, isDone && styles.prayerNameDone]}>{p.name}</Text>
+              <Text style={styles.prayerTime}>{p.time}</Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {/* İlerleme Çubuğu */}
@@ -84,11 +131,11 @@ export function IslamDailyPrayersRingCard() {
 
       {/* Alt Bilgi */}
       <View style={styles.footerRow}>
-        <Ionicons name="heart-outline" size={15} color={mobileTheme.colors.textMuted} />
+        <Ionicons name="heart-outline" size={16} color={mobileTheme.colors.textMuted} />
         <Text style={styles.footerText}>
           {allCompleted
             ? "Günün tüm farz namazları eda edildi. Rabbim kabul eylesin! 🤲"
-            : `Günü tamamlamak için son ${5 - completedCount} vakit kaldı.`}
+            : `Günü tamamlamak için son ${PRAYERS.length - completedCount} vakit kaldı.`}
         </Text>
       </View>
     </Card>
@@ -131,6 +178,7 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     marginTop: 1,
   },
@@ -150,9 +198,10 @@ const styles = themedStyles(() => ({
   },
   badgeText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: mobileTheme.colors.primary,
+    fontVariant: ["tabular-nums"],
   },
   badgeTextSuccess: {
     color: mobileTheme.colors.success,
@@ -164,7 +213,10 @@ const styles = themedStyles(() => ({
   },
   prayerCol: {
     flex: 1,
+    minHeight: 74,
+    minWidth: 48,
     alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 10,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -192,7 +244,7 @@ const styles = themedStyles(() => ({
   },
   prayerName: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "600",
     color: mobileTheme.colors.text,
   },
@@ -202,8 +254,9 @@ const styles = themedStyles(() => ({
   },
   prayerTime: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   progressContainer: {
     gap: 4,
@@ -230,7 +283,7 @@ const styles = themedStyles(() => ({
   footerText: {
     ...mobileTheme.type.caption,
     flex: 1,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
     lineHeight: 16,
   },

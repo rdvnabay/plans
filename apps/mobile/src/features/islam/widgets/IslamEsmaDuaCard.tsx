@@ -17,7 +17,9 @@ export function IslamEsmaDuaCard() {
       {/* Sekme Seçici */}
       <View style={styles.segmentContainer}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Esmaü'l Hüsna sekmesi"
+          accessibilityState={{ selected: activeTab === "esma" }}
           style={[styles.segmentBtn, activeTab === "esma" && styles.segmentBtnActive]}
           onPress={() => setActiveTab("esma")}
         >
@@ -30,7 +32,9 @@ export function IslamEsmaDuaCard() {
         </Pressable>
 
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Günün Duası sekmesi"
+          accessibilityState={{ selected: activeTab === "dua" }}
           style={[styles.segmentBtn, activeTab === "dua" && styles.segmentBtnActive]}
           onPress={() => setActiveTab("dua")}
         >
@@ -113,6 +117,7 @@ const styles = themedStyles(() => ({
   },
   segmentBtn: {
     flex: 1,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -177,7 +182,7 @@ const styles = themedStyles(() => ({
   },
   metaLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   metaBold: {
@@ -196,7 +201,7 @@ const styles = themedStyles(() => ({
   },
   duaSource: {
     ...mobileTheme.type.label,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.primary,
   },
   duaArabicContainer: {
