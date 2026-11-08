@@ -128,16 +128,6 @@ export function IslamDailyPrayersRingCard() {
           <View style={[styles.fill, { width: `${percent}%` }]} />
         </View>
       </View>
-
-      {/* Alt Bilgi */}
-      <View style={styles.footerRow}>
-        <Ionicons name="heart-outline" size={16} color={mobileTheme.colors.textMuted} />
-        <Text style={styles.footerText}>
-          {allCompleted
-            ? "Günün tüm farz namazları eda edildi. Rabbim kabul eylesin! 🤲"
-            : `Günü tamamlamak için son ${PRAYERS.length - completedCount} vakit kaldı.`}
-        </Text>
-      </View>
     </Card>
   );
 }
@@ -271,20 +261,5 @@ const styles = themedStyles(() => ({
     height: "100%",
     borderRadius: 3,
     backgroundColor: mobileTheme.colors.primary,
-  },
-  footerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileTheme.colors.border,
-  },
-  footerText: {
-    ...mobileTheme.type.caption,
-    flex: 1,
-    fontSize: 12,
-    color: mobileTheme.colors.textSecondary,
-    lineHeight: 16,
   },
 }));
