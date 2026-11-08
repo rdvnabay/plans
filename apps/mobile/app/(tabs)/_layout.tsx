@@ -15,10 +15,10 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   plan: ["time", "time-outline"],
   calendar: ["calendar", "calendar-outline"],
   dashboard: ["layers", "layers-outline"],
-  test: ["flask", "flask-outline"],
+  profile: ["person", "person-outline"],
 };
 
-/** Alt gezinme: Bugün · Plan · Takvim · (+) · Pano · Test. Ortadaki düğme Ekle panelini açar. */
+/** Alt gezinme: Bugün · Plan · Takvim · (+) · Pano · Profil. Ortadaki düğme Ekle panelini açar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -55,7 +55,7 @@ export default function TabLayout() {
           listeners={{ tabPress: event => event.preventDefault() }}
         />
         <Tabs.Screen name="dashboard" options={{ title: "Pano" }} />
-        <Tabs.Screen name="test" options={{ title: "Test" }} />
+        <Tabs.Screen name="profile" options={{ title: "Profil" }} />
       </Tabs>
     </TabBarScreenProvider>
   );
