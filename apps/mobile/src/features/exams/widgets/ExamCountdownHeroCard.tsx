@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type CountdownHeroProps = {
   examName?: string;
-  daysLeft?: number;
+  daysLeft?: number | null;
   targetRank?: string;
-  examDate?: string;
+  examDate?: string | null;
   totalDays?: number;
   onPress?: () => void;
 };
@@ -16,15 +16,16 @@ type CountdownHeroProps = {
  * Sınava kalan gün geri sayımı, hedef sıralama ve motivasyon hero kartı.
  */
 export function ExamCountdownHeroCard({
-  examName = "YKS 2027 (TYT & AYT)",
-  daysLeft = 218,
+  examName = "YKS (TYT & AYT)",
+  daysLeft = null,
   targetRank = "İlk 10.000",
-  examDate = "19 Haziran 2027",
+  examDate = null,
   totalDays = 365,
   onPress,
 }: CountdownHeroProps) {
-  const passedDays = totalDays - daysLeft;
-  const progressPercent = Math.min(Math.round((passedDays / totalDays) * 100), 100);
+  const hasDate = examDate !== null && daysLeft !== null;
+  const passedDays = hasDate ? Math.max(0, totalDays - daysLeft) : 0;
+  const progressPercent = hasDate ? Math.min(Math.round((passedDays / totalDays) * 100), 100) : 0;
 
   const cardContent = (
     <Card style={styles.card}>
@@ -34,9 +35,13 @@ export function ExamCountdownHeroCard({
           <View style={styles.iconBadge}>
             <Ionicons name="school-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
-            <Text style={styles.cardTitle}>{examName}</Text>
-            <Text style={styles.cardSubtitle}>Sınav Tarihi: {examDate}</Text>
+          <View style={styles.titleCopy}>
+            <Text style={styles.cardTitle} numberOfLines={1}>
+              {examName}
+            </Text>
+            <Text style={styles.cardSubtitle} numberOfLines={1}>
+              {hasDate ? `Sınav Tarihi: ${examDate}` : "Sınav Tarihi: Henüz açıklanmadı"}
+            </Text>
           </View>
         </View>
 
@@ -46,39 +51,38 @@ export function ExamCountdownHeroCard({
         </View>
       </View>
 
-      {/* Büyük Geri Sayım Rakamı */}
-      <View style={styles.countdownSection}>
-        <View style={styles.daysRow}>
-          <Text style={styles.daysNumber}>{daysLeft}</Text>
-          <Text style={styles.daysLabel}>GÜN KALDI</Text>
-        </View>
-        <Text style={styles.studyNote}>
-          Hazırlık sürecinin <Text style={styles.studyNoteBold}>%{progressPercent}</Text>&apos;lik kısmı geride kaldı.
-        </Text>
-      </View>
+      {hasDate ? (
+        <>
+          {/* Büyük Geri Sayım Rakamı */}
+          <View style={styles.countdownSection}>
+            <View style={styles.daysRow}>
+              <Text style={styles.daysNumber}>{daysLeft}</Text>
+              <Text style={styles.daysLabel}>GÜN KALDI</Text>
+            </View>
+            {progressPercent > 0 ? (
+              <Text style={styles.studyNote}>
+                Hazırlık sürecinin <Text style={styles.studyNoteBold}>%{progressPercent}</Text>&apos;lik kısmı geride kaldı.
+              </Text>
+            ) : null}
+          </View>
 
-      {/* Süreç Çubuğu */}
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${progressPercent}%` }]} />
-      </View>
-
-      {/* Alt Zaman Çizelgesi Özeti */}
-      <View style={styles.footerRow}>
-        <View style={styles.footerItem}>
-          <Text style={styles.footerLabel}>Geçen Gün</Text>
-          <Text style={styles.footerValue}>{passedDays} gün</Text>
+          {/* Süreç Çubuğu */}
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${progressPercent}%` }]} />
+          </View>
+        </>
+      ) : (
+        /* Sınav Tarihi Henüz Belirlenmediğinde Durum Alanı */
+        <View style={styles.pendingSection}>
+          <View style={styles.pendingRow}>
+            <Ionicons name="calendar-outline" size={22} color={mobileTheme.colors.primary} />
+            <Text style={styles.pendingTitle}>Tarih Bekleniyor</Text>
+          </View>
+          <Text style={styles.pendingNote}>
+            Resmî takvim açıklandığında geri sayım başlayacak. Tahmini bir tarih girmek için dokunabilirsin.
+          </Text>
         </View>
-        <View style={styles.divider} />
-        <View style={styles.footerItem}>
-          <Text style={styles.footerLabel}>Kalan Gün</Text>
-          <Text style={styles.footerValue}>{daysLeft} gün</Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.footerItem}>
-          <Text style={styles.footerLabel}>Hedef Net</Text>
-          <Text style={[styles.footerValue, { color: mobileTheme.colors.primary }]}>95+ Net</Text>
-        </View>
-      </View>
+      )}
     </Card>
   );
 
@@ -86,7 +90,11 @@ export function ExamCountdownHeroCard({
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${examName}: ${daysLeft} gün kaldı. Hedef: ${targetRank}`}
+        accessibilityLabel={
+          hasDate
+            ? `${examName}: ${daysLeft} gün kaldı. Hedef: ${targetRank}`
+            : `${examName}: Sınav tarihi henüz açıklanmadı. Hedef: ${targetRank}`
+        }
         accessibilityHint="Hedef ve sınav tarihini düzenle"
         onPress={onPress}
       >
@@ -107,11 +115,18 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 12,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleCopy: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -131,6 +146,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
   },
   targetBadge: {
+    flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -185,32 +201,25 @@ const styles = themedStyles(() => ({
     borderRadius: 4,
     backgroundColor: mobileTheme.colors.primary,
   },
-  footerRow: {
+  pendingSection: {
+    gap: 6,
+    paddingVertical: 4,
+  },
+  pendingRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileTheme.colors.border,
+    gap: 8,
   },
-  footerItem: {
-    alignItems: "center",
-    gap: 2,
-  },
-  footerLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
-  },
-  footerValue: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+  pendingTitle: {
+    ...mobileTheme.type.heading,
+    fontSize: 20,
+    lineHeight: 26,
     color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
   },
-  divider: {
-    width: 1,
-    height: 20,
-    backgroundColor: mobileTheme.colors.border,
+  pendingNote: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+    lineHeight: 18,
   },
 }));

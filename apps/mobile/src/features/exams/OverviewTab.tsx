@@ -69,11 +69,11 @@ export function OverviewTab(props: OverviewTabProps) {
   const todayKey = toDateKey(new Date());
   const trend = summarizeMockTrend(mocks);
   const examDate = goal?.examDate ?? nextOfficialExamDate(examType, todayKey)?.date ?? null;
-  const daysLeft = examDate ? Math.max(0, daysBetweenKeys(todayKey, examDate)) : 218;
-  const targetRank = goal?.targetNet ? `Hedef ${formatNet(goal.targetNet)} Net` : "Hedef İlk 10.000";
+  const daysLeft = examDate ? Math.max(0, daysBetweenKeys(todayKey, examDate)) : null;
+  const targetRank = goal?.targetNet ? `${formatNet(goal.targetNet)} Net` : "İlk 10.000";
   const formattedExamDate = examDate
     ? fromDateKey(examDate).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
-    : "19 Haziran 2027";
+    : null;
 
   const progressById = new Map(topicProgress.map(item => [item.topicId, item]));
   const allTopics = subjects.flatMap(subject =>
