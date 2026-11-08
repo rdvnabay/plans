@@ -11,7 +11,6 @@ import {
   IslamEsmaDuaCard,
   IslamHijriCalendarCard,
   IslamPrayerCountdownCard,
-  IslamQadaTrackerCard,
   IslamTasbihCounterCard,
 } from "@/features/islam/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -26,10 +25,8 @@ const tabs = [
 type Tab = (typeof tabs)[number]["value"];
 
 /**
- * İslami gelişim: üstte vakit geri sayımı;
- * altta Namaz (farz eda halkası ve kaza takibi),
- * Kur'an (bütünleşik hatim ve okuma takibi),
- * Zikir (dijital tesbih) ve Maneviyat sekmeleri.
+ * İslami gelişim: en üstte Namaz, Kur'an, Zikir ve Maneviyat sekmeleri;
+ * Namaz sekmesinde vakit geri sayımı ve 5 vakit farz eda durumu.
  */
 export function IslamScreen() {
   const [tab, setTab] = useState<Tab>("prayer");
@@ -46,12 +43,11 @@ export function IslamScreen() {
           İslami gelişim
         </Text>
       </View>
-      <IslamPrayerCountdownCard />
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
       {tab === "prayer" && (
         <>
+          <IslamPrayerCountdownCard />
           <IslamDailyPrayersRingCard />
-          <IslamQadaTrackerCard />
         </>
       )}
       {tab === "quran" && <QuranSection />}
