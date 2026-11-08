@@ -25,8 +25,6 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { Sheet } from "@/components/ui/Sheet";
-import { TimeStepper } from "@/components/ui/TimeStepper";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { ReminderPrompt } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan/BlockEditorSheet";
@@ -70,7 +68,6 @@ export function PlanScreen() {
     if (params.date) router.setParams({ date: undefined });
   }, [params.date]);
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
-  const [rangeOpen, setRangeOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -138,20 +135,7 @@ export function PlanScreen() {
         {!isToday ? <Chip label="Bugün" icon="today-outline" onPress={() => setSelectedKey(todayKey)} /> : null}
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Gün aralığı ${plan.wake} ile ${plan.sleep} arası. Değiştir`}
-        onPress={() => setRangeOpen(true)}
-        style={styles.rangeRow}
-      >
-        <Ionicons name="sunny-outline" size={18} color={mobileTheme.colors.textSecondary} />
-        <Text style={styles.rangeText}>
-          Gün aralığı {plan.wake} – {plan.sleep}
-        </Text>
-        <Text style={styles.rangeAction}>Değiştir</Text>
-      </Pressable>
-
-      {/* Uyarı dayandığı gün aralığının hemen altında. */}
+      {/* Plan yükü uyarısı */}
       <PlanLoadAdvice
         dateKey={selectedKey}
         isPast={selectedKey < todayKey}
@@ -215,17 +199,6 @@ export function PlanScreen() {
       )}
 
       <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
-      <DayRangeSheet
-        key={`${selectedKey}-${rangeOpen}`}
-        visible={rangeOpen}
-        wake={plan.wake}
-        sleep={plan.sleep}
-        onClose={() => setRangeOpen(false)}
-        onSave={(wake, sleep) => {
-          void planActions.setDayRange(selectedKey, wake, sleep);
-          setRangeOpen(false);
-        }}
-      />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>
   );
@@ -254,52 +227,11 @@ function GapRow({ gap, onAdd }: { gap: PlanGap; onAdd: () => void }) {
   );
 }
 
-type DayRangeSheetProps = {
-  visible: boolean;
-  wake: string;
-  sleep: string;
-  onClose: () => void;
-  onSave: (wake: string, sleep: string) => void;
-};
-
-function DayRangeSheet({ visible, wake, sleep, onClose, onSave }: DayRangeSheetProps) {
-  const [wakeMinutes, setWakeMinutes] = useState(parseClock(wake) ?? 7 * 60);
-  const [sleepMinutes, setSleepMinutes] = useState(parseClock(sleep) ?? 23 * 60);
-  return (
-    <Sheet visible={visible} title="Gün aralığı" onClose={onClose}>
-      <Text style={styles.sheetHint}>Boş zamanlar bu aralığa göre hesaplanır.</Text>
-      <View style={styles.rangeSteppers}>
-        <TimeStepper label="Uyanış" value={wakeMinutes} max={sleepMinutes - 60} onChange={setWakeMinutes} />
-        <TimeStepper label="Yatış" value={sleepMinutes} min={wakeMinutes + 60} onChange={setSleepMinutes} />
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => onSave(formatClock(wakeMinutes), formatClock(sleepMinutes))}
-        style={({ pressed }) => [styles.primary, pressed && styles.pressed]}
-      >
-        <Text style={styles.primaryText}>Kaydet</Text>
-      </Pressable>
-    </Sheet>
-  );
-}
-
 const styles = themedStyles(() => ({
   summaryRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   summaryCopy: { flex: 1, gap: 2 },
   dayTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, textTransform: "capitalize" },
   summaryText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  rangeRow: {
-    minHeight: mobileTheme.touchTarget.min,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: -8,
-    paddingHorizontal: 12,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  rangeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  rangeAction: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   timeline: { gap: 8 },
   groupTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, marginTop: 4 },
   gap: {
@@ -317,14 +249,4 @@ const styles = themedStyles(() => ({
   gapAction: { flexDirection: "row", alignItems: "center", gap: 2 },
   gapActionText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   pressed: { opacity: 0.7 },
-  sheetHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  rangeSteppers: { flexDirection: "row", gap: 12 },
-  primary: {
-    minHeight: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  primaryText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.onPrimary },
 }));

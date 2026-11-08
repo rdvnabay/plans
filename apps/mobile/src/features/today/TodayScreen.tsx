@@ -32,10 +32,6 @@ import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTarget } from "@/features/plan";
 import { planActions, refreshPlansFromServer, useDayPlan, usePlanCompletionFeedback } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
-import { CloseDaySheet, type CloseDayTarget } from "@/features/today/CloseDaySheet";
-import { DayRitualCard } from "@/features/today/DayRitualCard";
-import { useDayStartSkip } from "@/features/today/dayRituals";
-import { StartDaySheet } from "@/features/today/StartDaySheet";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
 import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
@@ -92,9 +88,6 @@ export function TodayScreen() {
     setToast(next);
   };
   const [view, setView] = useState<DayView>("feed");
-  const [startDay, setStartDay] = useState<string | null>(null);
-  const [closeDay, setCloseDay] = useState<CloseDayTarget | null>(null);
-  const [startSkipped, skipStart] = useDayStartSkip(todayKey);
 
   const blocks = plan?.activities ?? [];
   const nowMinutes = logicalMinutesOfDay(now);
@@ -215,17 +208,6 @@ export function TodayScreen() {
         }
       />
 
-      <DayRitualCard
-        rituals={plan?.rituals}
-        sleep={plan?.sleep ?? "23:00"}
-        nowMinutes={nowMinutes}
-        hasProgress={feed.summary.completedPlans > 0 || (activities.data?.length ?? 0) > 0}
-        startSkipped={startSkipped}
-        onStart={() => setStartDay(todayKey)}
-        onSkipStart={skipStart}
-        onCloseDay={() => setCloseDay({ dateKey: todayKey, feed, activities: activities.data ?? [] })}
-      />
-
       {now.getDay() === 0 &&
       notificationPreferences.isSuccess &&
       notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
@@ -311,23 +293,6 @@ export function TodayScreen() {
         }}
       />
       <ActivityDetailSheet target={detail} onClose={() => setDetail(null)} onSave={saveActivity} />
-      <StartDaySheet
-        dateKey={startDay}
-        onClose={() => setStartDay(null)}
-        onDone={message => {
-          setStartDay(null);
-          showToast({ id: `start-${Date.now()}`, message });
-        }}
-      />
-      <CloseDaySheet
-        target={closeDay}
-        onClose={() => setCloseDay(null)}
-        onPlanTomorrow={openPlanTomorrow}
-        onDone={message => {
-          setCloseDay(null);
-          showToast({ id: `close-${Date.now()}`, message });
-        }}
-      />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </Screen>
   );
