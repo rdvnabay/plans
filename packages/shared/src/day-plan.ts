@@ -253,9 +253,14 @@ export function suggestBlockStart(plan: DayPlanData, nowMinutes: number, duratio
   return candidate + durationMinutes <= MINUTES_PER_DAY ? candidate : null;
 }
 
-/** Yerel tarih → "YYYY-AA-GG". */
-export function toDateKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+/** Yerel tarih veya ISO tarih dizesi → "YYYY-AA-GG". */
+export function toDateKey(date: Date | string): string {
+  if (typeof date === "string") {
+    const directMatch = date.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (directMatch) return directMatch[1]!;
+  }
+  const d = typeof date === "string" ? new Date(date) : date;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /** "YYYY-AA-GG" → öğlen saatli yerel Date (yaz saati kaymalarına dayanıklı). */
