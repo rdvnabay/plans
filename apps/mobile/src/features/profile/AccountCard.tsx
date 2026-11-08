@@ -11,14 +11,15 @@ import { EmailVerification } from "./EmailVerification";
 import { useAuth } from "@/state/AuthSession";
 import { mobileTheme, themedStyles } from "@/theme";
 
-function providerLabel(providers: string[]) {
+function providerLabel(providers?: string[]) {
+  if (!providers || providers.length === 0) return "İvme Hesabı";
   const names = providers.map(provider =>
-    provider === "google" ? "Google" : provider === "password" ? "E-posta ve şifre" : provider
+    provider === "google" ? "Google" : provider === "password" ? "E-posta" : provider
   );
-  return names.length > 0 ? names.join(" · ") : "—";
+  return names.join(" · ");
 }
 
-/** Profil → Hesap: kim olarak girildiği ve oturumu kapatma seçenekleri. */
+/** Profil → Hesap: kim olarak girildiği ve durum rozeti. */
 export function AccountCard() {
   const auth = useAuth();
   const isUser = auth.status === "user";
@@ -28,44 +29,78 @@ export function AccountCard() {
     enabled: isUser,
     staleTime: 5 * 60_000,
   });
-  const signOut = useMutation({ mutationFn: auth.signOut });
-  const signOutEverywhere = useMutation({ mutationFn: auth.signOutEverywhere });
-  const busy = signOut.isPending || signOutEverywhere.isPending;
   const user = me.data?.data;
   // Hesap bilgisi hiç gelmediyse "yükleniyor" yazısında takılı kalmasın: çevrimdışılık ve hata ayrı gösterilir.
   const meOffline = isUser && !user && me.fetchStatus === "paused";
   const meFailed = isUser && !user && !meOffline && me.isError;
   const pendingName = meOffline ? "Çevrimdışısın" : meFailed ? "Hesap bilgilerin alınamadı" : "Hesabın yükleniyor…";
   const pendingCaption = meOffline
-    ? "Bağlantı gelince hesap bilgilerin yüklenecek."
+    ? "Bağlantı gelince hesap bilgilerin eşitlenecek."
     : meFailed
       ? getMutationError(me.error, "Bağlantını kontrol edip yeniden dene.")
       : "";
 
+  const initial = user?.email ? user.email.charAt(0).toUpperCase() : null;
+
   return (
     <Card>
-      <SectionHeader title="Hesap" />
-      <View style={styles.identity}>
+      <View style={styles.heroRow}>
         <View style={styles.avatar}>
-          <Ionicons name={isUser ? "person" : "person-outline"} size={22} color={mobileTheme.colors.primaryDeep} />
+          {initial ? (
+            <Text style={styles.avatarText}>{initial}</Text>
+          ) : (
+            <Ionicons name={isUser ? "person" : "person-outline"} size={26} color={mobileTheme.colors.primary} />
+          )}
         </View>
-        <View style={styles.copy}>
+        <View style={styles.identityCopy}>
           <Text style={styles.name} numberOfLines={1}>
-            {isUser ? (user?.email ?? pendingName) : "Misafir"}
+            {isUser ? (user?.email ?? pendingName) : "Giriş yapılmadı"}
           </Text>
-          <Text style={styles.caption}>
-            {isUser
-              ? user
-                ? `Giriş yöntemi: ${providerLabel(user.providers)}`
-                : pendingCaption
-              : "Kayıtların geliştirme sunucusundaki ortak deneme hesabına gider."}
-          </Text>
+          {isUser && user ? (
+            <View style={styles.badgeRow}>
+              <View style={styles.badge}>
+                <Ionicons
+                  name={user.providers.includes("google") ? "logo-google" : "mail-outline"}
+                  size={12}
+                  color={mobileTheme.colors.primary}
+                />
+                <Text style={styles.badgeText}>{providerLabel(user.providers)}</Text>
+              </View>
+              {user.emailConfirmed ? (
+                <View style={[styles.badge, styles.badgeSuccess]}>
+                  <Ionicons name="checkmark-circle" size={12} color={mobileTheme.colors.success} />
+                  <Text style={[styles.badgeText, styles.badgeSuccessText]}>Doğrulandı</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : (
+            <Text style={styles.caption}>
+              {isUser ? pendingCaption : "Kişisel planlarını ve ayarlarını eşitlemek için oturum aç."}
+            </Text>
+          )}
         </View>
       </View>
+
       {meFailed ? (
         <Button label="Yeniden dene" variant="secondary" onPress={() => void me.refetch()} loading={me.isFetching} />
       ) : null}
+
       {isUser && user && !user.emailConfirmed ? <EmailVerification email={user.email} /> : null}
+    </Card>
+  );
+}
+
+/** Profil → Oturum: oturumu kapatma ve tüm cihazlardan çıkış yapma seçenekleri. */
+export function SessionCard() {
+  const auth = useAuth();
+  const isUser = auth.status === "user";
+  const signOut = useMutation({ mutationFn: auth.signOut });
+  const signOutEverywhere = useMutation({ mutationFn: auth.signOutEverywhere });
+  const busy = signOut.isPending || signOutEverywhere.isPending;
+
+  return (
+    <Card>
+      <SectionHeader title="Oturum" />
       <StatusMessage
         status={
           signOutEverywhere.error
@@ -73,37 +108,67 @@ export function AccountCard() {
             : null
         }
       />
-      <Button
-        label={isUser ? "Çıkış yap" : "Giriş yap veya hesap oluştur"}
-        variant="secondary"
-        onPress={() => signOut.mutate()}
-        loading={signOut.isPending}
-        disabled={busy}
-      />
-      {isUser ? (
+      <View style={styles.sessionActions}>
         <Button
-          label="Tüm cihazlardan çıkış yap"
-          variant="danger"
-          onPress={() => signOutEverywhere.mutate()}
-          loading={signOutEverywhere.isPending}
+          label={isUser ? "Çıkış yap" : "Giriş yap veya hesap oluştur"}
+          variant="secondary"
+          onPress={() => signOut.mutate()}
+          loading={signOut.isPending}
           disabled={busy}
         />
-      ) : null}
+        {isUser ? (
+          <Button
+            label="Tüm cihazlardan çıkış yap"
+            variant="danger"
+            onPress={() => signOutEverywhere.mutate()}
+            loading={signOutEverywhere.isPending}
+            disabled={busy}
+          />
+        ) : null}
+      </View>
     </Card>
   );
 }
 
 const styles = themedStyles(() => ({
-  identity: { flexDirection: "row", alignItems: "center", gap: 12 },
+  heroRow: { flexDirection: "row", alignItems: "center", gap: 16 },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.primarySoft,
+    borderWidth: 1.5,
+    borderColor: mobileTheme.colors.primary,
   },
-  copy: { flex: 1, gap: 2 },
-  name: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  avatarText: {
+    ...mobileTheme.type.title,
+    color: mobileTheme.colors.primary,
+    fontWeight: "700",
+  },
+  identityCopy: { flex: 1, gap: 4 },
+  name: { ...mobileTheme.type.bodyStrong, fontSize: 16, color: mobileTheme.colors.text },
   caption: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  badgeRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 },
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  badgeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontWeight: "500" },
+  badgeSuccess: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderColor: mobileTheme.colors.success,
+  },
+  badgeSuccessText: {
+    color: mobileTheme.colors.success,
+  },
+  sessionActions: { gap: 10 },
 }));

@@ -13,6 +13,8 @@ type ListRowProps = {
   trailing?: ReactNode;
   onPress?: () => void;
   accessibilityHint?: string;
+  /** Satır altına ince ayırıcı çizgi çizer. */
+  showDivider?: boolean;
 };
 
 export function ListRow({
@@ -24,6 +26,7 @@ export function ListRow({
   trailing,
   onPress,
   accessibilityHint,
+  showDivider = false,
 }: ListRowProps) {
   const content = (
     <>
@@ -44,6 +47,7 @@ export function ListRow({
       </View>
       {trailing ??
         (onPress ? <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} /> : null)}
+      {showDivider ? <View style={[styles.divider, !icon && styles.dividerNoIcon]} /> : null}
     </>
   );
 
@@ -67,4 +71,16 @@ const styles = themedStyles(() => ({
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   pressed: { opacity: 0.7 },
+  divider: {
+    position: "absolute",
+    left: 54,
+    right: 0,
+    bottom: 0,
+    height: 1,
+    backgroundColor: mobileTheme.colors.border,
+    opacity: 0.6,
+  },
+  dividerNoIcon: {
+    left: 0,
+  },
 }));
