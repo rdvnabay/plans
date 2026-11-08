@@ -25,7 +25,9 @@ type TopicsTabProps = {
   onStudy: (topic: TopicTarget) => void;
 };
 
-/** Ders → konu haritası: her konunun durumu, sorusu ve neti tek bakışta; konuya dokununca kayıt açılır. */
+type ProgressMap = ReadonlyMap<string, ExamProgressDto>;
+
+/** Ders → konu haritası: her konunun durumu, soru doğruluğu ve D/Y/B dağılımı odak kartları ile gösterilir. */
 export function TopicsTab({ examType, onStudy }: TopicsTabProps) {
   const curriculum = useExamCurriculum(examType);
   const summary = useExamSummary(examType);
@@ -93,8 +95,6 @@ export function TopicsTab({ examType, onStudy }: TopicsTabProps) {
   );
 }
 
-type ProgressMap = ReadonlyMap<string, ExamProgressDto>;
-
 function subjectStats(subject: ExamSubject, progress: ProgressMap) {
   let studied = 0;
   let questions = 0;
@@ -161,16 +161,24 @@ function SubjectTopics({ subject, progress, onStudy }: SubjectTopicsProps) {
   }
 
   return (
-    <Card>
-      <View style={styles.subjectHeader}>
-        <Text accessibilityRole="header" style={styles.heading}>
-          {subject.name}
-        </Text>
-        <Text style={styles.muted}>
-          {stats.studied}/{stats.total} konu çalışıldı
-          {stats.accuracy !== null ? ` · %${Math.round(stats.accuracy * 100)} doğruluk` : ""}
-        </Text>
-      </View>
+    <View style={styles.subjectTopicsWrapper}>
+      <Card style={styles.subjectSummaryCard}>
+        <View style={styles.subjectHeader}>
+          <Text accessibilityRole="header" style={styles.heading}>
+            {subject.name}
+          </Text>
+          <Text style={styles.muted}>
+            {stats.studied}/{stats.total} konu çalışıldı
+            {stats.accuracy !== null ? ` · %${Math.round(stats.accuracy * 100)} doğruluk` : ""}
+            {stats.questions > 0 ? ` · ${stats.questions} soru` : ""}
+          </Text>
+        </View>
+        <ProgressBar
+          value={stats.total > 0 ? stats.studied / stats.total : 0}
+          label={`${subject.name} ilerleme oranı`}
+        />
+      </Card>
+
       {topics.length === 0 ? (
         <Text style={styles.muted}>Bu derste konu yok.</Text>
       ) : (
@@ -178,7 +186,7 @@ function SubjectTopics({ subject, progress, onStudy }: SubjectTopicsProps) {
           <View key={group || "default"} style={styles.group}>
             {group ? <Text style={styles.groupTitle}>{group}</Text> : null}
             {items.map(({ topic, status }) => (
-              <TopicRow
+              <TopicFocusCard
                 key={topic.id}
                 name={group ? getDisplayTopicName(topic.name) : topic.name}
                 status={status}
@@ -189,7 +197,7 @@ function SubjectTopics({ subject, progress, onStudy }: SubjectTopicsProps) {
           </View>
         ))
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -210,10 +218,10 @@ function SearchResults({
       .map(topic => ({ subject, topic }))
   );
   return (
-    <Card>
+    <View style={styles.subjectTopicsWrapper}>
       <Text style={styles.muted}>{matches.length} konu bulundu</Text>
       {matches.slice(0, 40).map(({ subject, topic }) => (
-        <TopicRow
+        <TopicFocusCard
           key={topic.id}
           name={topic.name}
           caption={subject.name}
@@ -222,40 +230,103 @@ function SearchResults({
           onPress={() => onStudy({ id: topic.id, name: topic.name, subjectName: subject.name })}
         />
       ))}
-    </Card>
+    </View>
   );
 }
 
-type TopicRowProps = {
+/**
+ * 5. Odak Kartı: Konu başlığı, durum rozeti, konu doğruluğu,
+ * doğru/yanlış/boş alt bilgilendirmesi ve hızlı kayıt eylemi.
+ */
+function TopicFocusCard({
+  name,
+  caption,
+  status,
+  progress,
+  onPress,
+}: {
   name: string;
   caption?: string;
   status: TopicStatus;
   progress?: ExamProgressDto;
   onPress: () => void;
-};
+}) {
+  const hasQuestions = progress && progress.totalCount > 0;
+  const correct = progress?.correctCount ?? 0;
+  const incorrect = progress?.incorrectCount ?? 0;
+  const empty = hasQuestions ? Math.max(0, progress.totalCount - (correct + incorrect)) : 0;
+  const accuracyStr = hasQuestions ? formatAccuracy(correct, incorrect) : null;
+  const netStr = hasQuestions ? `${progress.netScore.toFixed(1)} net` : null;
 
-function TopicRow({ name, caption, status, progress, onPress }: TopicRowProps) {
-  const detail =
-    progress && progress.totalCount > 0
-      ? `${progress.totalCount} soru · ${formatAccuracy(progress.correctCount, progress.incorrectCount)} · ${progress.netScore.toFixed(1)} net`
-      : progress && progress.sessionCount > 0
-        ? `${progress.sessionCount} çalışma · ${progress.totalMinutes} dk`
-        : null;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}, ${TOPIC_STATUS_LABELS[status]}${detail ? `, ${detail}` : ""}`}
-      accessibilityHint="Bu konu için çalışma kaydı aç"
-      onPress={onPress}
-      style={({ pressed }) => [styles.topicRow, pressed && styles.pressed]}
-    >
-      <View style={[styles.statusDot, { backgroundColor: topicStatusColor[status] }]} />
-      <View style={styles.topicCopy}>
-        <Text style={styles.topicName}>{name}</Text>
-        <Text style={styles.muted}>{[caption, TOPIC_STATUS_LABELS[status], detail].filter(Boolean).join(" · ")}</Text>
+    <Card style={styles.focusCard}>
+      {/* Üst Satır: Konu Adı & Durum Rozeti */}
+      <View style={styles.focusCardHeader}>
+        <View style={styles.flex1}>
+          <Text style={styles.topicName}>{name}</Text>
+          {caption ? <Text style={styles.muted}>{caption}</Text> : null}
+        </View>
+        <View style={[styles.statusBadge, { backgroundColor: `${topicStatusColor[status]}20` }]}>
+          <View style={[styles.statusDot, { backgroundColor: topicStatusColor[status] }]} />
+          <Text style={[styles.statusBadgeText, { color: topicStatusColor[status] }]}>
+            {TOPIC_STATUS_LABELS[status]}
+          </Text>
+        </View>
       </View>
-      <Ionicons name="add-circle" size={28} color={mobileTheme.colors.primary} />
-    </Pressable>
+
+      {/* Alt Bilgilendirme: Doğruluk & Doğru / Yanlış / Boş / Net */}
+      <View style={styles.focusCardFooter}>
+        {hasQuestions ? (
+          <View style={styles.statsGroup}>
+            {/* Doğruluk Metriği */}
+            <View style={styles.accuracyWrap}>
+              <Text style={styles.accuracyLabel}>Doğruluk</Text>
+              <Text style={styles.accuracyValue}>%{accuracyStr}</Text>
+            </View>
+
+            <View style={styles.dividerVertical} />
+
+            {/* D / Y / B Sayaçları */}
+            <View style={styles.dybRow}>
+              <View style={styles.dybItem}>
+                <Ionicons name="checkmark-circle" size={13} color={mobileTheme.colors.success} />
+                <Text style={styles.dybCorrect}>{correct} D</Text>
+              </View>
+              <View style={styles.dybItem}>
+                <Ionicons name="close-circle" size={13} color={mobileTheme.colors.danger} />
+                <Text style={styles.dybIncorrect}>{incorrect} Y</Text>
+              </View>
+              {empty > 0 ? (
+                <View style={styles.dybItem}>
+                  <Ionicons name="remove-circle-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.dybEmpty}>{empty} B</Text>
+                </View>
+              ) : null}
+              {netStr ? <Text style={styles.dybNet}>({netStr})</Text> : null}
+            </View>
+          </View>
+        ) : progress && progress.sessionCount > 0 ? (
+          <View style={styles.statsGroup}>
+            <Text style={styles.muted}>
+              {progress.sessionCount} çalışma · {progress.totalMinutes} dk odaklanma
+            </Text>
+          </View>
+        ) : (
+          <Text style={styles.muted}>Henüz çalışma kaydı yok</Text>
+        )}
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${name} için kayıt ekle`}
+          accessibilityHint="Bu konu için çalışma kaydı açar"
+          onPress={onPress}
+          style={({ pressed }) => [styles.focusActionBtn, pressed && styles.pressed]}
+        >
+          <Ionicons name="add" size={16} color={mobileTheme.colors.primary} />
+          <Text style={styles.focusActionText}>Kayıt Ekle</Text>
+        </Pressable>
+      </View>
+    </Card>
   );
 }
 
@@ -286,20 +357,138 @@ const styles = themedStyles(() => ({
   },
   subjectCardSelected: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primarySoft },
   subjectName: { flexGrow: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  subjectTopicsWrapper: { gap: 10 },
+  subjectSummaryCard: { padding: 14, gap: 10 },
   subjectHeader: { gap: 2 },
   heading: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  group: { gap: 2 },
+  group: { gap: 8 },
   groupTitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     textTransform: "uppercase",
     letterSpacing: 0.6,
     paddingTop: 8,
+    paddingBottom: 2,
   },
-  topicRow: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  statusDot: { width: 10, height: 10, borderRadius: 5 },
-  topicCopy: { flex: 1, gap: 2 },
-  topicName: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  pressed: { opacity: 0.7 },
+  flex1: { flex: 1 },
+  pressed: { opacity: 0.75 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+
+  // Odak Kartı Stilleri
+  focusCard: {
+    padding: 14,
+    gap: 10,
+  },
+  focusCardHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  topicName: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 15,
+    color: mobileTheme.colors.text,
+  },
+  statusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: mobileTheme.radius.full,
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  statusBadgeText: {
+    ...mobileTheme.type.label,
+    fontSize: 11,
+  },
+  focusCardFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  statsGroup: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    flexWrap: "wrap",
+  },
+  accuracyWrap: {
+    alignItems: "flex-start",
+  },
+  accuracyLabel: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
+  },
+  accuracyValue: {
+    ...mobileTheme.type.label,
+    fontSize: 13,
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+  },
+  dividerVertical: {
+    width: 1,
+    height: 20,
+    backgroundColor: mobileTheme.colors.border,
+  },
+  dybRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  dybItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  dybCorrect: {
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    color: mobileTheme.colors.success,
+    fontVariant: ["tabular-nums"],
+  },
+  dybIncorrect: {
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    color: mobileTheme.colors.danger,
+    fontVariant: ["tabular-nums"],
+  },
+  dybEmpty: {
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
+  dybNet: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
+  focusActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: mobileTheme.radius.sm,
+  },
+  focusActionText: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 12,
+    color: mobileTheme.colors.primary,
+  },
 }));
