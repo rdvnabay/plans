@@ -14,11 +14,9 @@ import {
   isFeedPlanComplete,
   logicalDayKey,
   logicalMinutesOfDay,
-  parseClock,
   summarizeDayActivities,
   toDateKey,
   type DayActivity,
-  type FocusMode,
   type PlanBlock,
 } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
@@ -36,13 +34,11 @@ import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTar
 import { planActions, refreshPlansFromServer, useDayPlan, usePlanCompletionFeedback } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
 import { CloseDaySheet, type CloseDayTarget } from "@/features/today/CloseDaySheet";
-import { DayFeed } from "@/features/today/DayFeed";
 import { DayRitualCard } from "@/features/today/DayRitualCard";
 import { useDayStartSkip } from "@/features/today/dayRituals";
 import { StartDaySheet } from "@/features/today/StartDaySheet";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
-import { FocusCard } from "@/features/today/FocusCard";
-import { FocusModeSheet } from "@/features/today/FocusModeSheet";
+import { TodayDynamicIslandNowNextCard, TodayHourlyTimelineChartCard } from "@/features/test3/widgets";
 import { createEndedPlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
@@ -98,7 +94,6 @@ export function TodayScreen() {
   const [view, setView] = useState<DayView>("feed");
   const [startDay, setStartDay] = useState<string | null>(null);
   const [closeDay, setCloseDay] = useState<CloseDayTarget | null>(null);
-  const [focusModeTarget, setFocusModeTarget] = useState<{ block: PlanBlock; focusedSeconds: number } | null>(null);
   const [startSkipped, skipStart] = useDayStartSkip(todayKey);
 
   const blocks = plan?.activities ?? [];
@@ -237,7 +232,7 @@ export function TodayScreen() {
         <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
       ) : null}
 
-      <FocusCard
+      <TodayDynamicIslandNowNextCard
         current={focus}
         next={next}
         anytime={anytime}
@@ -248,13 +243,7 @@ export function TodayScreen() {
         onPause={block => focusTimerActions.pause(todayKey, block.id)}
         onResume={focusTimerActions.resume}
         onFinish={finish}
-        onChooseMode={(block, focusedSeconds) => setFocusModeTarget({ block, focusedSeconds })}
-        onStartBreak={() => focusTimerActions.startBreak()}
-        onContinue={(block, mode, focusedSeconds) =>
-          focusTimerActions.startSession(todayKey, block.id, mode, focusedSeconds)
-        }
         onExtend={endedPlan.extend}
-        onMoveToTomorrow={endedPlan.moveToTomorrow}
         onComplete={complete}
         onPlan={() => openQuickAdd("plan")}
         onOpenPlan={() => router.push("/plan")}
@@ -297,39 +286,18 @@ export function TodayScreen() {
             onAction={() => openQuickAdd("plan")}
           />
         ) : (
-          <DayFeed
-            feed={feed}
+          <TodayHourlyTimelineChartCard
+            blocks={blocks}
             nowMinutes={nowMinutes}
-            latestFirst
             currentId={runningFocus?.id}
-            handlers={{
-              onToggleDone: complete,
-              onDelete: block => void planActions.removeBlock(todayKey, block.id),
-              onPress: block => setEditor({ mode: "edit", dateKey: todayKey, block }),
-            }}
-            onActivityPress={setDetail}
-            onActivityDelete={deleteActivity}
+            onToggleDone={complete}
+            onPressBlock={block => setEditor({ mode: "edit", dateKey: todayKey, block })}
+            onPlan={() => openQuickAdd("plan")}
           />
         )}
       </View>
 
-      {next && !runningFocus ? (
-        <Text style={styles.footnote}>
-          Sıradaki plana {formatDuration((parseClock(next.start) ?? nowMinutes) - nowMinutes)} var.
-        </Text>
-      ) : null}
-
       <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
-      <FocusModeSheet
-        visible={focusModeTarget !== null}
-        onClose={() => setFocusModeTarget(null)}
-        onSelect={(mode: FocusMode) => {
-          if (focusModeTarget) {
-            focusTimerActions.startSession(todayKey, focusModeTarget.block.id, mode, focusModeTarget.focusedSeconds);
-          }
-          setFocusModeTarget(null);
-        }}
-      />
       <PlanLogSheet
         target={logTarget}
         onClose={() => setLogTarget(null)}
