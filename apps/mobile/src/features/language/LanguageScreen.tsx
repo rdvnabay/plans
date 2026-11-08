@@ -4,9 +4,9 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { LanguageProfileDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
-import { Screen } from "@/components/Screen";
+import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
-import { Chip, SegmentedControl } from "@/components/ui/Chip";
+import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
@@ -14,7 +14,11 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddLanguageForm } from "@/features/language/AddLanguageForm";
+import { useDeletePractice, useLanguagePractices, useLanguageProfiles } from "@/features/language/api";
+import { LanguageBottomNav, type LanguageTab } from "@/features/language/LanguageBottomNav";
+import { LanguageRecordHub } from "@/features/language/LanguageRecordHub";
 import { ManageLanguageForm } from "@/features/language/ManageLanguageForm";
+import { leastPracticed, recentDays, SKILLS, skillMeta, weekSkills, type Practice } from "@/features/language/practice";
 import {
   LangCefrLevelProgressCard,
   LangDailyGoalCard,
@@ -28,62 +32,58 @@ import {
   LangVocabularyVaultCard,
   LangWeeklyStudyHoursCard,
 } from "@/features/language/widgets";
-import { useDeletePractice, useLanguagePractices, useLanguageProfiles } from "@/features/language/api";
-import {
-  leastPracticed,
-  recentDays,
-  SKILLS,
-  skillMeta,
-  weekSkills,
-  type Practice,
-  type Skill,
-} from "@/features/language/practice";
-import { PracticeLogForm } from "@/features/language/PracticeLogForm";
 import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
- * Dil öğrenme: dört becerinin (okuma, yazma, dinleme, konuşma) pratik kaydı ve haftalık dengesi.
- * Beceri döşemesine dokununca o beceriyle kayıt açılır; altta son pratikler gün gün.
+ * Dil Öğrenme Ekranı (Dil Atölyesi / Hub):
+ *
+ * 4 Sekmeli Bağlamsal Alt Gezinme & Tek Merkezli Kayıt Hub'ı:
+ * 1. Genel (overview): Günlük Hedef, Beceri Dengesi, Çalışma Saati Dağılımı ve Son Pratikler
+ * 2. Kelime & SRS (vocab): SRS Tekrar Sırası, Flaş Kartlar ve Kelime Deposu
+ * 3. (+) Butonu: LanguageRecordHub (Pratik Kaydet & Yeni Dil Ekle)
+ * 4. Alıştırma (practice): Hızlı Quiz, Telaffuz & Konuşma, Günün Cümlesi, Gramer İpucu
+ * 5. Analiz (analytics): KPI Karoları, CEFR Seviye Detayı ve Çalışma Saatleri Grafiği
  */
 export function LanguageScreen() {
   const profiles = useLanguageProfiles();
   const removePractice = useDeletePractice();
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
+
   return (
     <View style={styles.root}>
-      <Screen>
-        <View style={styles.header}>
-          <IconButton
-            icon="arrow-back"
-            label="Geri"
-            variant="plain"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-          />
-          <Text accessibilityRole="header" style={styles.title}>
-            Dil öğrenme
-          </Text>
-        </View>
-        <QueryState query={profiles} loadingText="Diller yükleniyor…">
-          {data =>
-            data.length ? (
-              <LanguageContent
-                profiles={data}
-                onSaved={(message, sessionId) =>
-                  setToast({
-                    id: sessionId ?? `practice-${Date.now()}`,
-                    message,
-                    ...(sessionId ? { onUndo: () => removePractice.mutate(sessionId) } : {}),
-                  })
-                }
-              />
-            ) : (
+      <QueryState query={profiles} loadingText="Diller yükleniyor…">
+        {data =>
+          data.length ? (
+            <LanguageContent
+              profiles={data}
+              onSaved={(message, sessionId) =>
+                setToast({
+                  id: sessionId ?? `practice-${Date.now()}`,
+                  message,
+                  ...(sessionId ? { onUndo: () => removePractice.mutate(sessionId) } : {}),
+                })
+              }
+            />
+          ) : (
+            <Screen>
+              <View style={styles.header}>
+                <IconButton
+                  icon="arrow-back"
+                  label="Geri"
+                  variant="plain"
+                  onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+                />
+                <Text accessibilityRole="header" style={styles.title}>
+                  Dil öğrenme
+                </Text>
+              </View>
               <StartLanguage />
-            )
-          }
-        </QueryState>
-      </Screen>
+            </Screen>
+          )
+        }
+      </QueryState>
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
@@ -102,14 +102,6 @@ function StartLanguage() {
   );
 }
 
-const contentTabs = [
-  { value: "overview", label: "Genel" },
-  { value: "vocab", label: "Kelime & SRS" },
-  { value: "practice", label: "Alıştırma" },
-] as const;
-
-type ContentTab = (typeof contentTabs)[number]["value"];
-
 function LanguageContent({
   profiles,
   onSaved,
@@ -118,123 +110,134 @@ function LanguageContent({
   onSaved: (message: string, sessionId: string | null) => void;
 }) {
   const [selectedCode, setSelectedCode] = useState(profiles[0]?.languageCode ?? "en");
-  const [contentTab, setContentTab] = useState<ContentTab>("overview");
-  const [logSkill, setLogSkill] = useState<Skill | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [tab, setTab] = useState<LanguageTab>("overview");
+  const [recordHubOpen, setRecordHubOpen] = useState(false);
   const [managing, setManaging] = useState(false);
+
   const profile = profiles.find(item => item.languageCode === selectedCode) ?? profiles[0]!;
   const practices = useLanguagePractices(profile.languageCode);
 
   return (
-    <>
-      {/* Dil değiştirici: her dil bir çip, sonda "Dil ekle". Tek dil olsa da ekleme yolu görünür. */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.switcher}
-        contentContainerStyle={styles.chips}
-      >
-        {profiles.map(item => (
-          <Chip
-            key={item.id}
-            label={`${item.flag || "🌐"} ${item.languageName} · ${item.currentLevel || "A1"}`}
-            selected={item.languageCode === profile.languageCode}
-            onPress={() => setSelectedCode(item.languageCode)}
-          />
-        ))}
-        <Chip icon="add" label="Dil ekle" onPress={() => setAdding(true)} />
-        <Chip icon="options-outline" label="Düzenle" onPress={() => setManaging(true)} />
-      </ScrollView>
+    <TabBarScreenProvider value>
+      <View style={styles.workspace}>
+        <Screen>
+          <View style={styles.header}>
+            <IconButton
+              icon="arrow-back"
+              label="Geri"
+              variant="plain"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            />
+            <Text accessibilityRole="header" style={styles.title}>
+              Dil öğrenme
+            </Text>
+          </View>
 
-      {/* Hero İlerleme & KPI Kartları */}
-      <LangDailyGoalCard />
-      <LangStatTilesCard />
+          {/* Dil değiştirici: her dil bir çip, sonda "Düzenle" */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.switcher}
+            contentContainerStyle={styles.chips}
+          >
+            {profiles.map(item => (
+              <Chip
+                key={item.id}
+                label={`${item.flag || "🌐"} ${item.languageName} · ${item.currentLevel || "A1"}`}
+                selected={item.languageCode === profile.languageCode}
+                onPress={() => setSelectedCode(item.languageCode)}
+              />
+            ))}
+            <Chip icon="options-outline" label="Düzenle" onPress={() => setManaging(true)} />
+          </ScrollView>
 
-      {/* Bölüm Seçici */}
-      <SegmentedControl options={contentTabs} value={contentTab} onChange={setContentTab} />
+          {/* Sekme İçerikleri */}
+          {tab === "overview" && (
+            <View style={styles.tabContent}>
+              <LangDailyGoalCard />
+              <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
+                {data => (
+                  <>
+                    <WeekBalance profile={profile} practices={data} />
+                    <SkillTiles onPick={() => setRecordHubOpen(true)} />
+                    <RecentPractices practices={data} onAdd={() => setRecordHubOpen(true)} />
+                  </>
+                )}
+              </QueryState>
+            </View>
+          )}
 
-      {/* Seçili Bölüm İçeriği */}
-      {contentTab === "overview" && (
-        <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
-          {data => (
-            <>
-              <WeekBalance profile={profile} practices={data} />
-              <SkillTiles practices={data} onPick={setLogSkill} />
+          {tab === "vocab" && (
+            <View style={styles.tabContent}>
+              <LangSrsReviewQueueCard />
+              <LangFlashcardPreviewCard />
+              <LangVocabularyVaultCard />
+            </View>
+          )}
+
+          {tab === "practice" && (
+            <View style={styles.tabContent}>
+              <LangQuickQuizCard />
+              <LangSpeakingPronunciationCard />
+              <LangDailyPhraseCard />
+              <LangGrammarBiteCard />
+            </View>
+          )}
+
+          {tab === "analytics" && (
+            <View style={styles.tabContent}>
+              <LangStatTilesCard />
               <LangWeeklyStudyHoursCard />
               <LangCefrLevelProgressCard />
-              <RecentPractices practices={data} onAdd={() => setLogSkill("reading")} />
-            </>
+            </View>
           )}
-        </QueryState>
-      )}
+        </Screen>
 
-      {contentTab === "vocab" && (
-        <>
-          <LangSrsReviewQueueCard />
-          <LangFlashcardPreviewCard />
-          <LangVocabularyVaultCard />
-        </>
-      )}
+        {/* Bağlamsal Alt Gezinme Barı */}
+        <LanguageBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={() => setRecordHubOpen(true)} />
 
-      {contentTab === "practice" && (
-        <>
-          <LangQuickQuizCard />
-          <LangSpeakingPronunciationCard />
-          <LangDailyPhraseCard />
-          <LangGrammarBiteCard />
-        </>
-      )}
-
-      <Sheet
-        visible={managing}
-        title={`${profile.flag || "🌐"} ${profile.languageName}`}
-        onClose={() => setManaging(false)}
-      >
-        {managing ? (
-          <ManageLanguageForm
-            key={profile.languageCode}
-            profile={profile}
-            onUpdated={message => {
-              setManaging(false);
-              onSaved(message, null);
+        {/* Tek Merkezli Hızlı Kayıt Merkezi */}
+        <Sheet visible={recordHubOpen} title="Pratik & Dil Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>
+          <LanguageRecordHub
+            profiles={profiles}
+            activeCode={profile.languageCode}
+            onSelectCode={setSelectedCode}
+            onDone={(message, sessionId) => {
+              setRecordHubOpen(false);
+              onSaved(message, sessionId);
             }}
-            onRemoved={message => {
-              setManaging(false);
-              setSelectedCode(profiles.find(item => item.languageCode !== profile.languageCode)?.languageCode ?? "");
-              onSaved(message, null);
-            }}
-          />
-        ) : null}
-      </Sheet>
-
-      <Sheet visible={adding} title="Dil ekle" onClose={() => setAdding(false)}>
-        {adding ? (
-          <AddLanguageForm
-            existing={profiles}
-            onAdded={(code, name) => {
-              setAdding(false);
+            onLanguageAdded={(code, name) => {
+              setRecordHubOpen(false);
               setSelectedCode(code);
               onSaved(`${name} eklendi; ilk pratiğini kaydedebilirsin.`, null);
             }}
           />
-        ) : null}
-      </Sheet>
+        </Sheet>
 
-      <Sheet visible={logSkill !== null} title={`${profile.languageName} pratiği`} onClose={() => setLogSkill(null)}>
-        {logSkill ? (
-          <PracticeLogForm
-            key={logSkill}
-            languageCode={profile.languageCode}
-            languageName={profile.languageName}
-            initialSkill={logSkill}
-            onSaved={(message, sessionId) => {
-              setLogSkill(null);
-              onSaved(message, sessionId);
-            }}
-          />
-        ) : null}
-      </Sheet>
-    </>
+        {/* Dil Yönetimi Paneli */}
+        <Sheet
+          visible={managing}
+          title={`${profile.flag || "🌐"} ${profile.languageName}`}
+          onClose={() => setManaging(false)}
+        >
+          {managing ? (
+            <ManageLanguageForm
+              key={profile.languageCode}
+              profile={profile}
+              onUpdated={message => {
+                setManaging(false);
+                onSaved(message, null);
+              }}
+              onRemoved={message => {
+                setManaging(false);
+                setSelectedCode(profiles.find(item => item.languageCode !== profile.languageCode)?.languageCode ?? "");
+                onSaved(message, null);
+              }}
+            />
+          ) : null}
+        </Sheet>
+      </View>
+    </TabBarScreenProvider>
   );
 }
 
@@ -282,9 +285,8 @@ function WeekBalance({ profile, practices }: { profile: LanguageProfileDto; prac
   );
 }
 
-/** Dört büyük döşeme: dokununca o beceriyle kayıt açılır; altında bu haftanın süresi. */
-function SkillTiles({ practices, onPick }: { practices: Practice[]; onPick: (skill: Skill) => void }) {
-  const week = weekSkills(practices, toDateKey(new Date()));
+/** Dört büyük döşeme: dokununca hızlı kayıt açılır; altında bu haftanın süresi. */
+function SkillTiles({ onPick }: { onPick: () => void }) {
   return (
     <View style={styles.tiles}>
       {SKILLS.map(item => (
@@ -292,16 +294,14 @@ function SkillTiles({ practices, onPick }: { practices: Practice[]; onPick: (ski
           key={item.key}
           accessibilityRole="button"
           accessibilityLabel={`${item.label} pratiği kaydet`}
-          onPress={() => onPick(item.key)}
+          onPress={onPick}
           style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
         >
           <View style={styles.tileIcon}>
             <Ionicons name={item.icon} size={22} color={mobileTheme.colors.onPrimary} />
           </View>
           <Text style={styles.tileLabel}>{item.label}</Text>
-          <Text style={styles.muted}>
-            {week.minutes[item.key] ? `Bu hafta ${formatDurationCompact(week.minutes[item.key])}` : "Kaydet"}
-          </Text>
+          <Text style={styles.muted}>Hızlı Kayıt</Text>
         </Pressable>
       ))}
     </View>
@@ -360,12 +360,14 @@ function RecentPractices({ practices, onAdd }: { practices: Practice[]; onAdd: (
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
+  workspace: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   switcher: { flexGrow: 0, marginHorizontal: -20 },
   chips: { alignItems: "center", gap: 8, paddingHorizontal: 20 },
   intro: { gap: 4 },
   introTitle: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
+  tabContent: { gap: 16, paddingBottom: 32 },
   weekHeader: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
   weekCopy: { flex: 1, gap: 2 },
   eyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
