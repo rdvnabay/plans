@@ -7,7 +7,6 @@ import {
   PanoAiWeeklyAdvisorCard,
   PanoExecutiveCockpitCard,
   PanoGoalPaceTrackerCard,
-  PanoHabitConsistencyMatrixCard,
   PanoLifeBalanceRadarCard,
   PanoMultiDomainKpiCard,
   PanoSmartPrioritiesCard,
@@ -92,7 +91,7 @@ export function Test2Screen() {
           <View style={styles.infoBanner}>
             <View style={styles.infoLeft}>
               <Ionicons name="sparkles" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.infoText}>7 Profesyonel Widget</Text>
+              <Text style={styles.infoText}>6 Profesyonel Widget</Text>
             </View>
             <View style={styles.favoriteBadge}>
               <Ionicons
@@ -112,7 +111,7 @@ export function Test2Screen() {
               onPress={() => setFilter("all")}
               style={[styles.filterChip, filter === "all" && styles.filterChipActive]}
             >
-              <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (7)</Text>
+              <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (6)</Text>
             </Pressable>
 
             <Pressable
@@ -144,7 +143,7 @@ export function Test2Screen() {
               style={[styles.filterChip, filter === "metrics" && styles.filterChipActive]}
             >
               <Text style={[styles.filterChipText, filter === "metrics" && styles.filterChipTextActive]}>
-                Metrik & AI (3)
+                Metrik & AI (2)
               </Text>
             </Pressable>
           </View>
@@ -216,17 +215,6 @@ export function Test2Screen() {
                 <PanoAiWeeklyAdvisorCard />
               </WidgetWrapper>
             )}
-
-            {(filter === "all" || filter === "metrics") && (
-              <WidgetWrapper
-                tag="İSTİKRAR #10"
-                title="Çapraz Alışkanlık Tutarlılık Skoru"
-                isFav={!!favorites.habitMatrix}
-                onToggle={() => toggleFavorite("habitMatrix")}
-              >
-                <PanoHabitConsistencyMatrixCard />
-              </WidgetWrapper>
-            )}
           </View>
         </>
       )}
@@ -262,7 +250,6 @@ export function Test2Screen() {
           <PanoExecutiveCockpitCard />
           <PanoLifeBalanceRadarCard />
           <PanoGoalPaceTrackerCard />
-          <PanoHabitConsistencyMatrixCard />
         </View>
       )}
     </Screen>
