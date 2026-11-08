@@ -23,7 +23,6 @@ import {
   BookAnnualChallengeCard,
   BookCurrentReadingCard,
   BookPaceEstimatorCard,
-  BookQuoteCard,
   BookReadingRingCard,
   BookShelfBreakdownCard,
   BookStatTilesCard,
@@ -71,12 +70,6 @@ export function LibraryScreen() {
           <Text accessibilityRole="header" style={styles.title}>
             Kitaplar
           </Text>
-          <IconButton
-            icon="stats-chart-outline"
-            label="Okuma İstatistikleri"
-            variant="plain"
-            onPress={() => setAnalyticsVisible(true)}
-          />
           <IconButton
             icon="search"
             label="Kitaplarda ara"
@@ -170,10 +163,7 @@ function LibraryMainView({ data, onSelect, onAdd, onOpenAnalytics }: LibraryMain
 
   return (
     <View style={styles.mainContent}>
-      {/* 1. Karşılayıcı & Edebi Dokunuş */}
-      <BookQuoteCard />
-
-      {/* 2. ANA EYLEM ALANI (Şu An Okunan Kitap) */}
+      {/* 1. ANA EYLEM ALANI (Şu An Okunan Kitap) */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Şu An Okunan</Text>
