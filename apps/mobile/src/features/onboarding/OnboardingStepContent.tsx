@@ -1,10 +1,8 @@
 import { Pressable, Text, View } from "react-native";
-import { parseClock, type DayPlanData } from "@personalhub/shared";
 import type { ModuleKey } from "@/features/modules";
 import { moduleCatalog } from "@/features/modules";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { TextField } from "@/components/ui/TextField";
-import { TimeStepper } from "@/components/ui/TimeStepper";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export function FocusStep({ moduleKey, onSelect }: { moduleKey: ModuleKey; onSelect: (key: ModuleKey) => void }) {
@@ -29,37 +27,6 @@ export function FocusStep({ moduleKey, onSelect }: { moduleKey: ModuleKey; onSel
           );
         })}
       </View>
-    </View>
-  );
-}
-
-export function DayRangeStep({
-  wake,
-  sleep,
-  onWakeChange,
-  onSleepChange,
-  plan,
-}: {
-  wake: number;
-  sleep: number;
-  onWakeChange: (value: number) => void;
-  onSleepChange: (value: number) => void;
-  plan: DayPlanData | null;
-}) {
-  return (
-    <View style={styles.content}>
-      <Text style={styles.body}>
-        Bu saatler yalnızca bugün için gün aralığını ayarlar. İstersen Plan ekranında daha sonra değiştirebilirsin.
-      </Text>
-      <View style={styles.timeRow}>
-        <TimeStepper label="Uyanma" value={wake} onChange={onWakeChange} />
-        <TimeStepper label="Yatma" value={sleep} onChange={onSleepChange} />
-      </View>
-      {plan && (parseClock(plan.wake) !== wake || parseClock(plan.sleep) !== sleep) ? (
-        <Text style={styles.body}>
-          Bugünkü mevcut aralık: {plan.wake} – {plan.sleep}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -116,5 +83,4 @@ const styles = themedStyles(() => ({
   moduleTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   moduleDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   selectedText: { color: mobileTheme.colors.primaryDeep },
-  timeRow: { flexDirection: "column", gap: 12 },
 }));
