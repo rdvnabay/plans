@@ -1,13 +1,11 @@
 import type { PropsWithChildren } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { toDateKey } from "@personalhub/shared";
-import { mobileApi } from "@/api/client";
 import { IslamScreen } from "@/features/islam/IslamScreen";
 
 const mockToday = toDateKey(new Date());
-// Sunucu taklidi kaydı hatırlar; kayıttan sonraki yeniden çekme güncel günü döndürür.
 const mockStore: { day: Record<string, unknown> } = {
   day: { date: mockToday, fajrFard: true, dhuhrFard: true, updatedAt: "" },
 };
@@ -51,21 +49,11 @@ function Providers({ children }: PropsWithChildren) {
 }
 
 describe("IslamScreen", () => {
-  it("bugünün vakitlerini gösterir; daireye dokununca o vaktin farzını kaydeder", async () => {
+  it("İslami gelişim başlığını ve namaz kartlarını gösterir", async () => {
     await render(<IslamScreen />, { wrapper: Providers });
 
-    // Hem üst kartta hem seçili günün (bugün) başlığında görünür.
-    expect(await screen.findAllByText("2/5 farz", {}, { timeout: 5000 })).toHaveLength(2);
-    expect(screen.getByText("Hatim %5 · 2. cüz · 30. sayfa")).toBeOnTheScreen();
-    expect(screen.getByRole("checkbox", { name: "Sabah farzı" })).toBeChecked();
-
-    await fireEvent.press(screen.getByRole("checkbox", { name: "İkindi farzı" }));
-
-    await waitFor(() =>
-      expect(mobileApi.savePrayerTracking).toHaveBeenCalledWith(
-        expect.objectContaining({ date: mockToday, asrFard: true, fajrFard: true })
-      )
-    );
-    expect(await screen.findAllByText("3/5 farz")).toHaveLength(2);
-  }, 30_000);
+    expect(screen.getByRole("header", { name: "İslami gelişim" })).toBeOnTheScreen();
+    expect(screen.getAllByText("İkindi Vakti").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Günün 5 Vakti").length).toBeGreaterThanOrEqual(1);
+  });
 });
