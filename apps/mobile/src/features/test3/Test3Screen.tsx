@@ -8,10 +8,8 @@ import {
   TodayCircularClockDialCard,
   TodayContextualRoutineCard,
   TodayDeepVsShallowRatioCard,
-  TodayDynamicIslandNowNextCard,
   TodayEnergyBiorhythmCurveCard,
   TodayGanttBlockFlowCard,
-  TodayHourlyTimelineChartCard,
   TodayMicroBreaksRegenCard,
   TodayQuickVoiceThoughtCard,
   TodaySmartRescheduleCard,
@@ -32,13 +30,13 @@ const MODES: ModeOption[] = [
     key: "all",
     label: "Tüm Vitrin",
     icon: "grid-outline",
-    desc: "10 Gün Akışı & Çizelge Widgetı",
+    desc: "8 Gün Akışı & Çizelge Widgetı",
   },
   {
     key: "timeline",
     label: "Saatlik Akış",
     icon: "time-outline",
-    desc: "Zaman Çizelgesi & Gantt Blokları",
+    desc: "Gantt Blokları & Telafi",
   },
   {
     key: "rhythm",
@@ -102,7 +100,6 @@ export function Test3Screen() {
           <View style={styles.sectionDivider}>
             <Text style={styles.sectionHeading}>1. ZAMAN AKIŞI & GÜN ÇİZELGELERİ</Text>
           </View>
-          <TodayHourlyTimelineChartCard />
           <TodayGanttBlockFlowCard />
           <TodayCircularClockDialCard />
 
@@ -110,7 +107,6 @@ export function Test3Screen() {
           <View style={styles.sectionDivider}>
             <Text style={styles.sectionHeading}>2. CANLI KOKPİT & AKILLI YÖNETİM</Text>
           </View>
-          <TodayDynamicIslandNowNextCard />
           <TodaySmartRescheduleCard />
 
           {/* Ritim, Bilişsel Yük & Rutinler Bölümü */}
@@ -128,8 +124,6 @@ export function Test3Screen() {
       {/* --- GÖRÜNÜM 2: SAATLİK AKIŞ --- */}
       {selectedMode === "timeline" && (
         <View style={styles.sectionStack}>
-          <TodayDynamicIslandNowNextCard />
-          <TodayHourlyTimelineChartCard />
           <TodayGanttBlockFlowCard />
           <TodaySmartRescheduleCard />
         </View>
