@@ -30,7 +30,7 @@ import { GoalForm } from "@/features/exams/GoalForm";
 import { MockExamsTab } from "@/features/exams/MockExamsTab";
 import { OverviewTab } from "@/features/exams/OverviewTab";
 import { TopicLogForm, type LogCarryOver, type TopicTarget } from "@/features/exams/TopicLogForm";
-import { TopicPicker } from "@/features/exams/TopicPicker";
+import { ExamRecordHub } from "@/features/exams/ExamRecordHub";
 import { TopicsTab } from "@/features/exams/TopicsTab";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -129,7 +129,6 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
 
   const openLog = (topic: TopicTarget) => setLogPanel({ mode: "form", topic });
   const openPicker = () => setLogPanel({ mode: "pick" });
-  const openMockWizard = () => router.push(`/exam-mock?type=${examType}` as Href);
 
   return (
     <TabBarScreenProvider value>
@@ -172,16 +171,14 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
                   mocks={mocks.data ?? []}
                   onEditGoal={() => setGoalOpen(true)}
                   onStudy={openLog}
-                  onPickTopic={openPicker}
-                  onAddMock={openMockWizard}
                   onOpenTopics={() => setTab("topics")}
                 />
               )}
             </QueryState>
           ) : tab === "topics" ? (
-            <TopicsTab examType={examType} onStudy={openLog} />
+            <TopicsTab examType={examType} />
           ) : tab === "mocks" ? (
-            <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} onAddMock={openMockWizard} />
+            <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} />
           ) : (
             <AnalysisTab
               examType={examType}
@@ -196,14 +193,19 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
 
         <Sheet
           visible={logPanel !== null}
-          title={logPanel?.mode === "form" ? logPanel.topic.name : "Hangi konuyu çalıştın?"}
+          title={logPanel?.mode === "form" ? logPanel.topic.name : "Hızlı Kayıt"}
           onClose={() => setLogPanel(null)}
         >
           {logPanel?.mode === "pick" && curriculum.data ? (
-            <TopicPicker
+            <ExamRecordHub
+              examType={examType}
               subjects={curriculum.data}
               sessions={examSessions}
-              onPick={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
+              onPickTopic={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
+              onOpenMock={scope => {
+                setLogPanel(null);
+                router.push(`/exam-mock?type=${examType}&scope=${scope}` as Href);
+              }}
             />
           ) : null}
           {logPanel?.mode === "form" ? (
