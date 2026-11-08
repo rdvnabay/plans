@@ -20,7 +20,7 @@ const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
  * Kalıcı bir sorgunun verisinin biçimi (API DTO'su veya `queryFn` dönüşümü) değişince artırılır; eski kopya geri
  * yüklenmez. Uygulama sürümü de buster'dadır, ama OTA güncellemesi onu değiştirmez; bu yüzden artırmak şarttır.
  */
-const CACHE_SCHEMA_VERSION = 1;
+const CACHE_SCHEMA_VERSION = 2;
 
 const persister = createAsyncStoragePersister({
   storage: AsyncStorage,
