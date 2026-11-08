@@ -1,4 +1,5 @@
 export { getVisibleModules, moduleCatalog, type ModuleEntry, type ModuleKey } from "./moduleCatalog";
+export { quickModules, type QuickModule } from "./quickModules";
 export {
   activityQueryKey,
   dayKeyOf,
