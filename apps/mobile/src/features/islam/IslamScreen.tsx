@@ -12,8 +12,6 @@ import {
   IslamEsmaDuaCard,
   IslamHijriCalendarCard,
   IslamPrayerCountdownCard,
-  IslamPrayerOverviewCard,
-  IslamPrayerStreakCard,
   IslamQadaTrackerCard,
   IslamQuranJuzProgressCard,
   IslamStatTilesCard,
@@ -32,7 +30,7 @@ type Tab = (typeof tabs)[number]["value"];
 
 /**
  * İslami gelişim: üstte vakit geri sayımı;
- * altta Namaz (birleşik vakit ve eda kartı, istatistikler, seri),
+ * altta Namaz (istatistikler, eda halkası),
  * Kur'an, Zikir ve Maneviyat sekmeleri.
  */
 export function IslamScreen() {
@@ -54,10 +52,8 @@ export function IslamScreen() {
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
       {tab === "prayer" && (
         <>
-          <IslamPrayerOverviewCard />
           <IslamStatTilesCard />
           <IslamDailyPrayersRingCard />
-          <IslamPrayerStreakCard />
         </>
       )}
       {tab === "quran" && (

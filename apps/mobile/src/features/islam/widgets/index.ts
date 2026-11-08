@@ -1,7 +1,5 @@
 export { IslamPrayerCountdownCard } from "./IslamPrayerCountdownCard";
 export { IslamDailyPrayersRingCard } from "./IslamDailyPrayersRingCard";
-export { IslamPrayerOverviewCard } from "./IslamPrayerOverviewCard";
-export { IslamPrayerStreakCard } from "./IslamPrayerStreakCard";
 export { IslamQuranJuzProgressCard } from "./IslamQuranJuzProgressCard";
 export { IslamDailyQuranGoalCard } from "./IslamDailyQuranGoalCard";
 export { IslamTasbihCounterCard } from "./IslamTasbihCounterCard";
