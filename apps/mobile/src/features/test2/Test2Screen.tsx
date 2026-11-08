@@ -6,19 +6,16 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import {
   PanoAiWeeklyAdvisorCard,
   PanoExecutiveCockpitCard,
-  PanoFocusDomainDistributionCard,
   PanoGoalPaceTrackerCard,
   PanoHabitConsistencyMatrixCard,
   PanoLifeBalanceRadarCard,
   PanoMultiDomainKpiCard,
-  PanoQuickActionDockCard,
   PanoSmartPrioritiesCard,
-  PanoWeeklyActivityHeatmapCard,
 } from "@/features/test2/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type PanoMode = "showroom" | "bentoPro" | "cockpit";
-type FilterCategory = "all" | "balance" | "activity" | "goals" | "metrics";
+type FilterCategory = "all" | "balance" | "goals" | "metrics";
 
 /**
  * Test 2 Ekranı: Pano (Dashboard) için profesyonel widget vitrini ve alternatif sayfa düzenleri.
@@ -95,7 +92,7 @@ export function Test2Screen() {
           <View style={styles.infoBanner}>
             <View style={styles.infoLeft}>
               <Ionicons name="sparkles" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.infoText}>10 Profesyonel Widget</Text>
+              <Text style={styles.infoText}>7 Profesyonel Widget</Text>
             </View>
             <View style={styles.favoriteBadge}>
               <Ionicons
@@ -115,7 +112,7 @@ export function Test2Screen() {
               onPress={() => setFilter("all")}
               style={[styles.filterChip, filter === "all" && styles.filterChipActive]}
             >
-              <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (10)</Text>
+              <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (7)</Text>
             </Pressable>
 
             <Pressable
@@ -131,23 +128,12 @@ export function Test2Screen() {
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Aktivite ve odak widget'ları"
-              onPress={() => setFilter("activity")}
-              style={[styles.filterChip, filter === "activity" && styles.filterChipActive]}
-            >
-              <Text style={[styles.filterChipText, filter === "activity" && styles.filterChipTextActive]}>
-                Aktivite & Odak (2)
-              </Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="button"
               accessibilityLabel="Hedef ve eylem widget'ları"
               onPress={() => setFilter("goals")}
               style={[styles.filterChip, filter === "goals" && styles.filterChipActive]}
             >
               <Text style={[styles.filterChipText, filter === "goals" && styles.filterChipTextActive]}>
-                Hedef & Eylem (3)
+                Hedef & Eylem (2)
               </Text>
             </Pressable>
 
@@ -187,28 +173,6 @@ export function Test2Screen() {
               </WidgetWrapper>
             )}
 
-            {(filter === "all" || filter === "activity") && (
-              <WidgetWrapper
-                tag="MATRİS #3"
-                title="7 Günlük Çoklu Alan Aktivite Haritası"
-                isFav={!!favorites.activityHeatmap}
-                onToggle={() => toggleFavorite("activityHeatmap")}
-              >
-                <PanoWeeklyActivityHeatmapCard />
-              </WidgetWrapper>
-            )}
-
-            {(filter === "all" || filter === "activity") && (
-              <WidgetWrapper
-                tag="DAĞILIM #4"
-                title="Alan Bazlı Odaklanma Süre Dağılımı"
-                isFav={!!favorites.focusDist}
-                onToggle={() => toggleFavorite("focusDist")}
-              >
-                <PanoFocusDomainDistributionCard />
-              </WidgetWrapper>
-            )}
-
             {(filter === "all" || filter === "goals") && (
               <WidgetWrapper
                 tag="TEMPO #5"
@@ -217,17 +181,6 @@ export function Test2Screen() {
                 onToggle={() => toggleFavorite("goalPace")}
               >
                 <PanoGoalPaceTrackerCard />
-              </WidgetWrapper>
-            )}
-
-            {(filter === "all" || filter === "goals") && (
-              <WidgetWrapper
-                tag="DOCK #6"
-                title="Sıfır Gezinmeyle Hızlı Eylem Rıhtımı"
-                isFav={!!favorites.actionDock}
-                onToggle={() => toggleFavorite("actionDock")}
-              >
-                <PanoQuickActionDockCard />
               </WidgetWrapper>
             )}
 
@@ -289,7 +242,6 @@ export function Test2Screen() {
           </View>
 
           <PanoExecutiveCockpitCard />
-          <PanoQuickActionDockCard />
           <PanoMultiDomainKpiCard />
           <PanoLifeBalanceRadarCard />
           <PanoSmartPrioritiesCard />
@@ -309,8 +261,6 @@ export function Test2Screen() {
 
           <PanoExecutiveCockpitCard />
           <PanoLifeBalanceRadarCard />
-          <PanoWeeklyActivityHeatmapCard />
-          <PanoFocusDomainDistributionCard />
           <PanoGoalPaceTrackerCard />
           <PanoHabitConsistencyMatrixCard />
         </View>
