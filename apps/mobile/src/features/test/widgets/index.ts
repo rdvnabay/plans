@@ -1,6 +1,4 @@
 export * from "./TodayProgressHeroCard";
-export * from "./TodayStatTilesCard";
-export * from "./TodayActiveFocusCard";
 export * from "./TodayHabitStreakCard";
 export * from "./TodayEnergyMoodCard";
 export * from "./TodayWaterTrackerCard";
