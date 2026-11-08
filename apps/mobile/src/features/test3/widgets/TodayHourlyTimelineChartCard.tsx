@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { formatTarget, getBlockMinutes, parseClock, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { metaFor } from "@/features/activity/ActivityRow";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type HourlyBlock = {
@@ -68,22 +70,168 @@ const INITIAL_HOURLY: HourlyBlock[] = [
   },
 ];
 
+function getBlockMeta(block: PlanBlock): { icon: keyof typeof Ionicons.glyphMap; area: string } {
+  if (block.link?.module) {
+    const meta = metaFor(block.link.module);
+    return { icon: meta.icon as keyof typeof Ionicons.glyphMap, area: meta.name };
+  }
+  const cat = (block.category || "").toLowerCase();
+  if (cat.includes("sağlık") || cat.includes("spor") || cat.includes("fitness")) {
+    return { icon: "walk-outline", area: block.category || "Spor" };
+  }
+  if (cat.includes("sınav") || cat.includes("çalışma") || cat.includes("ders")) {
+    return { icon: "school-outline", area: block.category || "Sınav" };
+  }
+  if (cat.includes("dil") || cat.includes("ingilizce")) {
+    return { icon: "chatbubble-ellipses-outline", area: block.category || "Dil" };
+  }
+  if (cat.includes("kitap") || cat.includes("oku")) {
+    return { icon: "book-outline", area: block.category || "Kitap" };
+  }
+  if (cat.includes("kod") || cat.includes("yazılım") || cat.includes("tech")) {
+    return { icon: "code-slash-outline", area: block.category || "Yazılım" };
+  }
+  if (cat.includes("namaz") || cat.includes("islam") || cat.includes("kuran") || cat.includes("dua")) {
+    return { icon: "moon-outline", area: block.category || "İbadet" };
+  }
+  return { icon: "sunny-outline", area: block.category || "Rutin" };
+}
+
+export interface TodayHourlyTimelineChartCardProps {
+  blocks?: PlanBlock[];
+  nowMinutes?: number;
+  currentId?: string;
+  onToggleDone?: (block: PlanBlock) => void;
+  onPressBlock?: (block: PlanBlock) => void;
+  onPlan?: () => void;
+}
+
 /**
  * Saatlik Dikey Zaman Blokları Çizelgesi:
  * Canlı zaman çizgisi, geçmiş/şimdiki/gelecek bloklar ve hızlı tamamlama.
  */
-export function TodayHourlyTimelineChartCard() {
-  const [blocks, setBlocks] = useState<HourlyBlock[]>(INITIAL_HOURLY);
+export function TodayHourlyTimelineChartCard({
+  blocks: controlledBlocks,
+  nowMinutes,
+  currentId,
+  onToggleDone,
+  onPressBlock,
+  onPlan,
+}: TodayHourlyTimelineChartCardProps = {}) {
+  const [mockBlocks, setMockBlocks] = useState<HourlyBlock[]>(INITIAL_HOURLY);
 
-  const toggleDone = (id: string) => {
-    setBlocks(prev => prev.map(b => (b.id === id ? { ...b, isDone: !b.isDone } : b)));
-  };
+  const isControlled = controlledBlocks !== undefined;
 
-  const doneCount = blocks.filter(b => b.isDone).length;
+  // Prototip mod (Test 3)
+  if (!isControlled) {
+    const toggleDone = (id: string) => {
+      setMockBlocks(prev => prev.map(b => (b.id === id ? { ...b, isDone: !b.isDone } : b)));
+    };
+
+    const doneCount = mockBlocks.filter(b => b.isDone).length;
+
+    return (
+      <Card style={styles.card}>
+        <View style={styles.headerRow}>
+          <View style={styles.titleGroup}>
+            <View style={styles.iconBadge}>
+              <Ionicons name="time" size={18} color={mobileTheme.colors.primary} />
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Saatlik Akış Çizelgesi</Text>
+              <Text style={styles.cardSubtitle}>Canlı zaman çizgisi ve bloklar</Text>
+            </View>
+          </View>
+
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>
+              {doneCount}/{mockBlocks.length} Blok Bitti
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.timelineContainer}>
+          {mockBlocks.map(block => {
+            const isCurrent = block.status === "current";
+
+            return (
+              <View key={block.id} style={styles.itemWrapper}>
+                <View style={styles.timeAxisCol}>
+                  <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>
+                    {block.timeRange.split(" - ")[0]}
+                  </Text>
+                  <View style={styles.verticalLine} />
+                </View>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${block.title}, ${block.timeRange}, ${block.isDone ? "tamamlandı" : "bekliyor"}`}
+                  onPress={() => toggleDone(block.id)}
+                  style={[styles.blockCard, isCurrent && styles.blockCardCurrent, block.isDone && styles.blockCardDone]}
+                >
+                  <View style={styles.blockHeader}>
+                    <View style={styles.areaBadge}>
+                      <Ionicons name={block.icon} size={12} color={mobileTheme.colors.primary} />
+                      <Text style={styles.areaBadgeText}>{block.area}</Text>
+                    </View>
+                    <Text style={styles.durationText}>{block.durationMinutes} dk</Text>
+
+                    {isCurrent && (
+                      <View style={styles.liveIndicator}>
+                        <View style={styles.liveDot} />
+                        <Text style={styles.liveText}>ŞU AN</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={styles.blockBody}>
+                    <Text
+                      style={[
+                        styles.blockTitle,
+                        block.isDone && styles.blockTitleDone,
+                        isCurrent && styles.blockTitleCurrent,
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {block.title}
+                    </Text>
+
+                    <View style={styles.checkWrap}>
+                      <Ionicons
+                        name={block.isDone ? "checkmark-circle" : "ellipse-outline"}
+                        size={20}
+                        color={
+                          block.isDone
+                            ? mobileTheme.colors.success
+                            : isCurrent
+                              ? mobileTheme.colors.primary
+                              : mobileTheme.colors.textMuted
+                        }
+                      />
+                    </View>
+                  </View>
+
+                  <Text style={styles.timeRangeSub}>{block.timeRange}</Text>
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      </Card>
+    );
+  }
+
+  // Kontrollü mod (Gerçek Today verileri)
+  const sortedBlocks = [...controlledBlocks].sort((a, b) => {
+    const aStart = parseClock(a.start) ?? 9999;
+    const bStart = parseClock(b.start) ?? 9999;
+    return aStart - bStart;
+  });
+
+  const doneCount = sortedBlocks.filter(b => b.done).length;
 
   return (
     <Card style={styles.card}>
-      {/* Üst Başlık & İlerleme */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
@@ -97,81 +245,119 @@ export function TodayHourlyTimelineChartCard() {
 
         <View style={styles.badge}>
           <Text style={styles.badgeText}>
-            {doneCount}/{blocks.length} Blok Bitti
+            {doneCount}/{sortedBlocks.length} Blok Bitti
           </Text>
         </View>
       </View>
 
-      {/* Dikey Zaman Çizgisi */}
-      <View style={styles.timelineContainer}>
-        {blocks.map(block => {
-          const isCurrent = block.status === "current";
+      {sortedBlocks.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="calendar-clear-outline" size={26} color={mobileTheme.colors.textMuted} />
+          <Text style={styles.emptyText}>Bugün için henüz saatlik bir plan eklenmedi.</Text>
+          {onPlan ? (
+            <Pressable
+              style={styles.emptyPlanBtn}
+              onPress={onPlan}
+              accessibilityRole="button"
+              accessibilityLabel="Plan ekle"
+            >
+              <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.primary} />
+              <Text style={styles.emptyPlanBtnText}>Plan Ekle</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : (
+        <View style={styles.timelineContainer}>
+          {sortedBlocks.map(block => {
+            const isCurrent =
+              currentId === block.id ||
+              (parseClock(block.start) !== null &&
+                parseClock(block.end) !== null &&
+                nowMinutes !== undefined &&
+                nowMinutes >= parseClock(block.start)! &&
+                nowMinutes < parseClock(block.end)! &&
+                !block.done);
 
-          return (
-            <View key={block.id} style={styles.itemWrapper}>
-              {/* Sol Zaman ve Çizgi */}
-              <View style={styles.timeAxisCol}>
-                <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>
-                  {block.timeRange.split(" - ")[0]}
-                </Text>
-                <View style={styles.verticalLine} />
-              </View>
+            const durationMinutes = getBlockMinutes(block) || 30;
 
-              {/* Sağ Blok Kartı */}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${block.title}, ${block.timeRange}, ${block.isDone ? "tamamlandı" : "bekliyor"}`}
-                onPress={() => toggleDone(block.id)}
-                style={[styles.blockCard, isCurrent && styles.blockCardCurrent, block.isDone && styles.blockCardDone]}
-              >
-                <View style={styles.blockHeader}>
-                  <View style={styles.areaBadge}>
-                    <Ionicons name={block.icon} size={12} color={mobileTheme.colors.primary} />
-                    <Text style={styles.areaBadgeText}>{block.area}</Text>
-                  </View>
-                  <Text style={styles.durationText}>{block.durationMinutes} dk</Text>
+            const timeLabel = block.start ?? "—";
+            const timeRangeText =
+              block.start && block.end
+                ? `${block.start} - ${block.end}`
+                : `Gün içinde${block.target ? ` · ${formatTarget(block.target)}` : ""}`;
 
-                  {isCurrent && (
-                    <View style={styles.liveIndicator}>
-                      <View style={styles.liveDot} />
-                      <Text style={styles.liveText}>ŞU AN</Text>
+            const meta = getBlockMeta(block);
+
+            return (
+              <View key={block.id} style={styles.itemWrapper}>
+                {/* Sol Zaman ve Çizgi */}
+                <View style={styles.timeAxisCol}>
+                  <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>{timeLabel}</Text>
+                  <View style={styles.verticalLine} />
+                </View>
+
+                {/* Sağ Blok Kartı */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${block.title}, ${timeRangeText}, ${block.done ? "tamamlandı" : "bekliyor"}`}
+                  onPress={() => onPressBlock?.(block)}
+                  style={[styles.blockCard, isCurrent && styles.blockCardCurrent, block.done && styles.blockCardDone]}
+                >
+                  <View style={styles.blockHeader}>
+                    <View style={styles.areaBadge}>
+                      <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
+                      <Text style={styles.areaBadgeText}>{meta.area}</Text>
                     </View>
-                  )}
-                </View>
+                    <Text style={styles.durationText}>{durationMinutes} dk</Text>
 
-                <View style={styles.blockBody}>
-                  <Text
-                    style={[
-                      styles.blockTitle,
-                      block.isDone && styles.blockTitleDone,
-                      isCurrent && styles.blockTitleCurrent,
-                    ]}
-                    numberOfLines={2}
-                  >
-                    {block.title}
-                  </Text>
-
-                  <View style={styles.checkWrap}>
-                    <Ionicons
-                      name={block.isDone ? "checkmark-circle" : "ellipse-outline"}
-                      size={20}
-                      color={
-                        block.isDone
-                          ? mobileTheme.colors.success
-                          : isCurrent
-                            ? mobileTheme.colors.primary
-                            : mobileTheme.colors.textMuted
-                      }
-                    />
+                    {isCurrent && (
+                      <View style={styles.liveIndicator}>
+                        <View style={styles.liveDot} />
+                        <Text style={styles.liveText}>ŞU AN</Text>
+                      </View>
+                    )}
                   </View>
-                </View>
 
-                <Text style={styles.timeRangeSub}>{block.timeRange}</Text>
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
+                  <View style={styles.blockBody}>
+                    <Text
+                      style={[
+                        styles.blockTitle,
+                        block.done && styles.blockTitleDone,
+                        isCurrent && styles.blockTitleCurrent,
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {block.title}
+                    </Text>
+
+                    <Pressable
+                      style={styles.checkWrap}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={block.done ? "Tamamlandı" : "Tamamla"}
+                      onPress={() => onToggleDone?.(block)}
+                    >
+                      <Ionicons
+                        name={block.done ? "checkmark-circle" : "ellipse-outline"}
+                        size={22}
+                        color={
+                          block.done
+                            ? mobileTheme.colors.success
+                            : isCurrent
+                              ? mobileTheme.colors.primary
+                              : mobileTheme.colors.textMuted
+                        }
+                      />
+                    </Pressable>
+                  </View>
+
+                  <Text style={styles.timeRangeSub}>{timeRangeText}</Text>
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      )}
     </Card>
   );
 }
@@ -337,6 +523,8 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.primary,
   },
   checkWrap: {
+    minWidth: 44,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -344,5 +532,32 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 20,
+    gap: 8,
+  },
+  emptyText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    textAlign: "center",
+  },
+  emptyPlanBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  emptyPlanBtnText: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 12,
+    color: mobileTheme.colors.primary,
   },
 }));
