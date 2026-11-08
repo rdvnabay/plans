@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
 import {
   addDaysToKey,
@@ -12,7 +13,6 @@ import {
 } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { CountRow } from "@/components/ui/CountRow";
 import { InlineStepper } from "@/components/ui/InlineStepper";
 import { PropertyPill } from "@/components/ui/PropertyPill";
 import { getMutationError } from "@/components/ui/QueryState";
@@ -99,10 +99,13 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
 
   return (
     <View style={styles.form}>
-      <Text style={styles.subject}>
-        {topic.subjectName}
-        {plan?.target ? ` · Plan hedefi ${formatTarget(plan.target)}` : ""}
-      </Text>
+      <View style={styles.topicHeaderWrap}>
+        <View style={styles.subjectBadge}>
+          <Ionicons name="book-outline" size={13} color={mobileTheme.colors.primary} />
+          <Text style={styles.subjectBadgeText}>{topic.subjectName}</Text>
+        </View>
+        {plan?.target ? <Text style={styles.planTargetText}>Plan hedefi: {formatTarget(plan.target)}</Text> : null}
+      </View>
 
       <View style={styles.field}>
         <View style={styles.pills}>
@@ -187,39 +190,163 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
         ) : null}
 
         {expanded === "questions" ? (
-          <View style={styles.editor}>
-            <Text style={styles.hint}>Sayıya dokunup doğrudan yazabilirsin.</Text>
-            <CountRow
-              label="Doğru"
-              value={correct}
-              onChange={setCorrect}
-              accent={mobileTheme.colors.success}
-              max={QUESTION_MAX}
-            />
-            <CountRow
-              label="Yanlış"
-              value={incorrect}
-              onChange={setIncorrect}
-              accent={mobileTheme.colors.danger}
-              max={QUESTION_MAX}
-            />
-            <CountRow label="Boş" value={empty} onChange={setEmpty} max={QUESTION_MAX} />
-            {total ? (
-              <View style={styles.summary} accessible accessibilityLiveRegion="polite">
-                <Summary label="Soru" value={String(total)} />
-                <Summary label="Net" value={formatNet(calculateNet(examType, correct, incorrect))} />
-                <Summary label="Doğruluk" value={formatAccuracy(correct, incorrect)} />
+          <View style={styles.zenCard}>
+            <View style={styles.zenGrid}>
+              {/* Doğru Kolonu */}
+              <View style={styles.zenCol}>
+                <Text style={[styles.zenColTitle, { color: mobileTheme.colors.success }]}>DOĞRU</Text>
+                <TextInput
+                  accessibilityLabel="Doğru sayısı"
+                  value={String(correct)}
+                  onChangeText={text => {
+                    const digits = text.replace(/[^0-9]/g, "");
+                    setCorrect(Math.min(QUESTION_MAX, digits ? Number(digits) : 0));
+                  }}
+                  keyboardType="number-pad"
+                  selectTextOnFocus
+                  maxLength={String(QUESTION_MAX).length}
+                  style={[styles.zenInput, { color: mobileTheme.colors.success }]}
+                />
+                <View style={styles.zenStepper}>
+                  <Pressable
+                    accessibilityLabel="Doğruyu azalt"
+                    disabled={correct <= 0}
+                    onPress={() => setCorrect(c => Math.max(0, c - 1))}
+                    style={styles.zenBtn}
+                  >
+                    <Ionicons
+                      name="remove"
+                      size={14}
+                      color={correct <= 0 ? mobileTheme.colors.textMuted : mobileTheme.colors.text}
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Doğruyu artır"
+                    disabled={correct >= QUESTION_MAX}
+                    onPress={() => setCorrect(c => Math.min(QUESTION_MAX, c + 1))}
+                    style={styles.zenBtn}
+                  >
+                    <Ionicons name="add" size={14} color={mobileTheme.colors.text} />
+                  </Pressable>
+                </View>
               </View>
-            ) : null}
+
+              <View style={styles.zenDivider} />
+
+              {/* Yanlış Kolonu */}
+              <View style={styles.zenCol}>
+                <Text style={[styles.zenColTitle, { color: mobileTheme.colors.danger }]}>YANLIŞ</Text>
+                <TextInput
+                  accessibilityLabel="Yanlış sayısı"
+                  value={String(incorrect)}
+                  onChangeText={text => {
+                    const digits = text.replace(/[^0-9]/g, "");
+                    setIncorrect(Math.min(QUESTION_MAX, digits ? Number(digits) : 0));
+                  }}
+                  keyboardType="number-pad"
+                  selectTextOnFocus
+                  maxLength={String(QUESTION_MAX).length}
+                  style={[styles.zenInput, { color: mobileTheme.colors.danger }]}
+                />
+                <View style={styles.zenStepper}>
+                  <Pressable
+                    accessibilityLabel="Yanlışı azalt"
+                    disabled={incorrect <= 0}
+                    onPress={() => setIncorrect(c => Math.max(0, c - 1))}
+                    style={styles.zenBtn}
+                  >
+                    <Ionicons
+                      name="remove"
+                      size={14}
+                      color={incorrect <= 0 ? mobileTheme.colors.textMuted : mobileTheme.colors.text}
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Yanlışı artır"
+                    disabled={incorrect >= QUESTION_MAX}
+                    onPress={() => setIncorrect(c => Math.min(QUESTION_MAX, c + 1))}
+                    style={styles.zenBtn}
+                  >
+                    <Ionicons name="add" size={14} color={mobileTheme.colors.text} />
+                  </Pressable>
+                </View>
+              </View>
+
+              <View style={styles.zenDivider} />
+
+              {/* Boş Kolonu */}
+              <View style={styles.zenCol}>
+                <Text style={styles.zenColTitle}>BOŞ</Text>
+                <TextInput
+                  accessibilityLabel="Boş sayısı"
+                  value={String(empty)}
+                  onChangeText={text => {
+                    const digits = text.replace(/[^0-9]/g, "");
+                    setEmpty(Math.min(QUESTION_MAX, digits ? Number(digits) : 0));
+                  }}
+                  keyboardType="number-pad"
+                  selectTextOnFocus
+                  maxLength={String(QUESTION_MAX).length}
+                  style={styles.zenInput}
+                />
+                <View style={styles.zenStepper}>
+                  <Pressable
+                    accessibilityLabel="Boşu azalt"
+                    disabled={empty <= 0}
+                    onPress={() => setEmpty(c => Math.max(0, c - 1))}
+                    style={styles.zenBtn}
+                  >
+                    <Ionicons
+                      name="remove"
+                      size={14}
+                      color={empty <= 0 ? mobileTheme.colors.textMuted : mobileTheme.colors.text}
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Boşu artır"
+                    disabled={empty >= QUESTION_MAX}
+                    onPress={() => setEmpty(c => Math.min(QUESTION_MAX, c + 1))}
+                    style={styles.zenBtn}
+                  >
+                    <Ionicons name="add" size={14} color={mobileTheme.colors.text} />
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+
+            {/* Alt Entegre Net & Özet Şeridi */}
+            <View style={styles.zenFooter}>
+              <View style={styles.zenFooterLeft}>
+                {total > 0 ? (
+                  <>
+                    <Text style={styles.zenFooterMeta}>
+                      {total} Soru · %{formatAccuracy(correct, incorrect)} Doğruluk
+                    </Text>
+                    {incorrect > 0 ? (
+                      <Text style={styles.zenFooterFormula}>
+                        {correct} D - ({incorrect} Y / 4)
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </View>
+              <View style={styles.zenFooterRight}>
+                <Text style={styles.zenFooterNetLabel}>NET</Text>
+                <Text style={styles.zenFooterNetValue}>{formatNet(calculateNet(examType, correct, incorrect))}</Text>
+              </View>
+            </View>
+
             {total ? (
-              <TextAction
-                label="Soruları sıfırla (yalnız konu çalıştım)"
-                onPress={() => {
-                  setCorrect(0);
-                  setIncorrect(0);
-                  setEmpty(0);
-                }}
-              />
+              <View style={styles.zenResetWrap}>
+                <TextAction
+                  label="Soruları sıfırla (yalnız konu çalıştım)"
+                  onPress={() => {
+                    setCorrect(0);
+                    setIncorrect(0);
+                    setEmpty(0);
+                  }}
+                />
+              </View>
             ) : null}
           </View>
         ) : null}
@@ -257,23 +384,7 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
           disabled={create.isPending}
           onPress={() => save(false)}
         />
-        <Button
-          label="Kaydet ve yeni ekle"
-          variant="secondary"
-          loading={create.isPending && savingAgain}
-          disabled={create.isPending}
-          onPress={() => save(true)}
-        />
       </View>
-    </View>
-  );
-}
-
-function Summary({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.summaryItem}>
-      <Text style={styles.summaryValue}>{value}</Text>
-      <Text style={styles.hint}>{label}</Text>
     </View>
   );
 }
@@ -288,7 +399,31 @@ function TextAction({ label, onPress }: { label: string; onPress: () => void }) 
 
 const styles = themedStyles(() => ({
   form: { gap: 18 },
-  subject: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, marginTop: -8 },
+  topicHeaderWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 2,
+    marginBottom: 4,
+  },
+  subjectBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.sm,
+  },
+  subjectBadgeText: {
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    color: mobileTheme.colors.primary,
+  },
+  planTargetText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+  },
   field: { gap: 8 },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   counter: { alignSelf: "flex-end" },
@@ -301,14 +436,104 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   editorRow: { flexDirection: "row", gap: 8 },
-  summary: {
-    flexDirection: "row",
-    paddingVertical: 10,
+  zenCard: {
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    overflow: "hidden",
   },
-  summaryItem: { flex: 1, alignItems: "center", gap: 2 },
-  summaryValue: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  zenGrid: {
+    flexDirection: "row",
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+  },
+  zenCol: {
+    flex: 1,
+    alignItems: "center",
+    gap: 3,
+  },
+  zenColTitle: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    letterSpacing: 0.6,
+    fontWeight: "700",
+    color: mobileTheme.colors.textMuted,
+  },
+  zenInput: {
+    ...mobileTheme.type.display,
+    fontSize: 20,
+    lineHeight: 24,
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+    textAlign: "center",
+    minWidth: 44,
+    paddingVertical: 0,
+  },
+  zenStepper: {
+    flexDirection: "row",
+    gap: 4,
+  },
+  zenBtn: {
+    width: 28,
+    height: 26,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  zenDivider: {
+    width: 1,
+    height: "75%",
+    backgroundColor: mobileTheme.colors.border,
+    alignSelf: "center",
+  },
+  zenFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  zenFooterLeft: {
+    gap: 1,
+  },
+  zenFooterMeta: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    fontWeight: "600",
+    color: mobileTheme.colors.textSecondary,
+  },
+  zenFooterFormula: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
+  },
+  zenFooterRight: {
+    alignItems: "flex-end",
+  },
+  zenFooterNetLabel: {
+    ...mobileTheme.type.caption,
+    fontSize: 9,
+    letterSpacing: 0.8,
+    color: mobileTheme.colors.textMuted,
+  },
+  zenFooterNetValue: {
+    ...mobileTheme.type.heading,
+    fontSize: 17,
+    color: mobileTheme.colors.primary,
+    fontVariant: ["tabular-nums"],
+  },
+  zenResetWrap: {
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
   noteInput: {
     minHeight: 72,
     padding: 12,
