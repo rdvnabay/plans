@@ -4,7 +4,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { BookDetailDto } from "@personalhub/api-client";
 import { Screen } from "@/components/Screen";
-import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
@@ -30,8 +29,7 @@ const CARD_GAP = 10;
 
 /**
  * Tüm kitaplar ekranı:
- * Kütüphane raf istatistikleri, modern arama çubuğu, raf filtreleri,
- * sıralama eylemi ve kart tabanlı liste.
+ * Bütünleşik raf dağılımı ve durum filtreleme konsolu, minimal arama ve kart tabanlı liste.
  */
 export function AllBooksScreen() {
   const params = useLocalSearchParams<{ focus?: string; filter?: string }>();
@@ -83,6 +81,8 @@ export function AllBooksScreen() {
   const nextSort = () =>
     setSort(bookSorts[(bookSorts.findIndex(item => item.value === sort) + 1) % bookSorts.length]!.value);
 
+  const total = allBooks.length;
+
   return (
     <View style={styles.root}>
       <Screen scrollable={false}>
@@ -100,57 +100,151 @@ export function AllBooksScreen() {
           <IconButton icon="add" label="Kitap ekle" variant="filled" onPress={() => setAdding(true)} />
         </View>
 
-        {/* Kütüphane Raf Özet Sayaçları */}
-        {summary.data && allBooks.length > 0 ? (
-          <View style={styles.statsStrip}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Tüm kitaplar: ${counts.all}`}
-              onPress={() => setFilter("all")}
-              style={[styles.statItem, filter === "all" && styles.statItemSelected]}
-            >
-              <Text style={[styles.statValue, filter === "all" && styles.statValueActive]}>{counts.all}</Text>
-              <Text style={styles.statLabel}>Toplam</Text>
-            </Pressable>
+        {/* Bütünleşik Raf Dağılım Çubuğu ve Entegre Filtre Segmentleri */}
+        {summary.data && total > 0 ? (
+          <View style={styles.integratedShelvesBar}>
+            {/* Çok Renkli İnce Dağılım Çizgisi */}
+            <View style={styles.multiBar}>
+              {counts.reading > 0 ? (
+                <View
+                  style={[
+                    styles.barSegment,
+                    {
+                      flex: Math.max((counts.reading / total) * 100, 4),
+                      backgroundColor: mobileTheme.colors.primary,
+                    },
+                  ]}
+                />
+              ) : null}
+              {counts.planned > 0 ? (
+                <View
+                  style={[
+                    styles.barSegment,
+                    {
+                      flex: Math.max((counts.planned / total) * 100, 4),
+                      backgroundColor: mobileTheme.colors.accent,
+                    },
+                  ]}
+                />
+              ) : null}
+              {counts.done > 0 ? (
+                <View
+                  style={[
+                    styles.barSegment,
+                    {
+                      flex: Math.max((counts.done / total) * 100, 4),
+                      backgroundColor: mobileTheme.colors.success,
+                    },
+                  ]}
+                />
+              ) : null}
+              {counts.paused > 0 ? (
+                <View
+                  style={[
+                    styles.barSegment,
+                    {
+                      flex: Math.max((counts.paused / total) * 100, 4),
+                      backgroundColor: mobileTheme.colors.textSecondary,
+                    },
+                  ]}
+                />
+              ) : null}
+            </View>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Okunuyor: ${counts.reading}`}
-              onPress={() => setFilter("reading")}
-              style={[styles.statItem, filter === "reading" && styles.statItemSelected]}
+            {/* Minimal Raf Segmentleri */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.shelvesScrollRow}
             >
-              <Text style={[styles.statValue, styles.readingValue]}>{counts.reading}</Text>
-              <Text style={styles.statLabel}>Okunuyor</Text>
-            </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Tümü"
+                onPress={() => setFilter("all")}
+                style={({ pressed }) => [
+                  styles.shelfPill,
+                  filter === "all" && styles.shelfPillActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.shelfPillText, filter === "all" && styles.shelfPillTextActive]}>
+                  Tümü ({counts.all})
+                </Text>
+              </Pressable>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Okunacak: ${counts.planned}`}
-              onPress={() => setFilter("planned")}
-              style={[styles.statItem, filter === "planned" && styles.statItemSelected]}
-            >
-              <Text style={[styles.statValue, filter === "planned" && styles.statValueActive]}>{counts.planned}</Text>
-              <Text style={styles.statLabel}>Okunacak</Text>
-            </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Okunuyor"
+                onPress={() => setFilter("reading")}
+                style={({ pressed }) => [
+                  styles.shelfPill,
+                  filter === "reading" && styles.shelfPillActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={[styles.shelfDot, { backgroundColor: mobileTheme.colors.primary }]} />
+                <Text style={[styles.shelfPillText, filter === "reading" && styles.shelfPillTextActive]}>
+                  Okunuyor ({counts.reading})
+                </Text>
+              </Pressable>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Bitti: ${counts.done}`}
-              onPress={() => setFilter("done")}
-              style={[styles.statItem, filter === "done" && styles.statItemSelected]}
-            >
-              <Text style={[styles.statValue, styles.doneValue]}>{counts.done}</Text>
-              <Text style={styles.statLabel}>Bitti</Text>
-            </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Okunacak"
+                onPress={() => setFilter("planned")}
+                style={({ pressed }) => [
+                  styles.shelfPill,
+                  filter === "planned" && styles.shelfPillActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={[styles.shelfDot, { backgroundColor: mobileTheme.colors.accent }]} />
+                <Text style={[styles.shelfPillText, filter === "planned" && styles.shelfPillTextActive]}>
+                  Okunacak ({counts.planned})
+                </Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Bitti"
+                onPress={() => setFilter("done")}
+                style={({ pressed }) => [
+                  styles.shelfPill,
+                  filter === "done" && styles.shelfPillActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={[styles.shelfDot, { backgroundColor: mobileTheme.colors.success }]} />
+                <Text style={[styles.shelfPillText, filter === "done" && styles.shelfPillTextActive]}>
+                  Bitti ({counts.done})
+                </Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ara verildi"
+                onPress={() => setFilter("paused")}
+                style={({ pressed }) => [
+                  styles.shelfPill,
+                  filter === "paused" && styles.shelfPillActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={[styles.shelfDot, { backgroundColor: mobileTheme.colors.textSecondary }]} />
+                <Text style={[styles.shelfPillText, filter === "paused" && styles.shelfPillTextActive]}>
+                  Ara verildi ({counts.paused})
+                </Text>
+              </Pressable>
+            </ScrollView>
           </View>
         ) : null}
 
-        {/* Arama Alanı */}
+        {/* Minimal Arama Alanı */}
         <View style={styles.search}>
-          <Ionicons name="search" size={20} color={mobileTheme.colors.textMuted} />
+          <Ionicons name="search" size={18} color={mobileTheme.colors.textMuted} />
           <TextInput
             accessibilityLabel="Kitap ara"
-            placeholder="Kitap adı veya yazar ara…"
+            placeholder="Kitap veya yazar ara…"
             placeholderTextColor={mobileTheme.colors.textMuted}
             value={query}
             onChangeText={setQuery}
@@ -166,28 +260,10 @@ export function AllBooksScreen() {
               hitSlop={12}
               onPress={() => setQuery("")}
             >
-              <Ionicons name="close-circle" size={20} color={mobileTheme.colors.textMuted} />
+              <Ionicons name="close-circle" size={18} color={mobileTheme.colors.textMuted} />
             </Pressable>
           ) : null}
         </View>
-
-        {/* Raf Filtreleri */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          style={styles.filterScroll}
-          contentContainerStyle={styles.filterRow}
-        >
-          {bookFilters.map(item => (
-            <Chip
-              key={item.value}
-              label={item.label}
-              selected={item.value === filter}
-              onPress={() => setFilter(item.value)}
-            />
-          ))}
-        </ScrollView>
 
         {/* Sonuç ve Sıralama Çubuğu */}
         <View style={styles.resultBar}>
@@ -201,7 +277,7 @@ export function AllBooksScreen() {
             hitSlop={8}
             style={styles.sort}
           >
-            <Ionicons name="swap-vertical" size={16} color={mobileTheme.colors.primaryDeep} />
+            <Ionicons name="swap-vertical" size={15} color={mobileTheme.colors.primaryDeep} />
             <Text style={styles.sortText}>{sortLabel}</Text>
           </Pressable>
         </View>
@@ -306,50 +382,60 @@ const styles = themedStyles(() => ({
     fontWeight: "700",
     color: mobileTheme.colors.text,
   },
-  statsStrip: {
+  integratedShelvesBar: {
+    gap: 10,
+    marginVertical: 4,
+  },
+  multiBar: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     flexDirection: "row",
-    backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radius.xl,
-    padding: 6,
+    overflow: "hidden",
+    gap: 2,
+  },
+  barSegment: {
+    height: "100%",
+    borderRadius: 2,
+  },
+  shelvesScrollRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  shelfPill: {
+    minHeight: 32,
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
-    ...mobileTheme.shadow.card,
   },
-  statItem: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.lg,
+  shelfPillActive: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+    borderColor: mobileTheme.colors.primary,
   },
-  statItemSelected: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  statValue: {
-    fontSize: 16,
-    lineHeight: 20,
-    fontWeight: "800",
-    color: mobileTheme.colors.text,
+  shelfPillText: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    fontWeight: "600",
+    color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
-  statValueActive: {
-    color: mobileTheme.colors.text,
+  shelfPillTextActive: {
+    color: mobileTheme.colors.primaryDeep,
+    fontWeight: "700",
   },
-  readingValue: {
-    color: mobileTheme.colors.primary,
-  },
-  doneValue: {
-    color: mobileTheme.colors.success,
-  },
-  statLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    color: mobileTheme.colors.textMuted,
-    marginTop: 2,
+  shelfDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   search: {
-    minHeight: 48,
+    minHeight: 46,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
@@ -358,30 +444,21 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surfaceRaised,
+    marginVertical: 2,
   },
   searchInput: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 42,
     ...mobileTheme.type.body,
     fontSize: 14,
     color: mobileTheme.colors.text,
-  },
-  filterScroll: {
-    flexGrow: 0,
-    marginHorizontal: -20,
-    marginTop: -4,
-  },
-  filterRow: {
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 20,
   },
   resultBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    marginVertical: -4,
+    marginVertical: 2,
   },
   sort: {
     minHeight: mobileTheme.touchTarget.min,
@@ -411,5 +488,8 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     fontSize: 12,
     color: mobileTheme.colors.textMuted,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 }));
