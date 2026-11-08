@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { formatTarget, getBlockMinutes, parseClock, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
-import { metaFor } from "@/features/activity/ActivityRow";
+import { metaFor } from "@/features/activity";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type HourlyBlock = {

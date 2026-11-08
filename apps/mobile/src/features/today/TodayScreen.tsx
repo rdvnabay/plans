@@ -6,7 +6,6 @@ import {
   addDaysToKey,
   buildDayFeed,
   formatDuration,
-  formatDurationCompact,
   getWeekDateKeys,
   getCurrentAndNextBlock,
   getFocusTimerView,
@@ -38,7 +37,8 @@ import { DayRitualCard } from "@/features/today/DayRitualCard";
 import { useDayStartSkip } from "@/features/today/dayRituals";
 import { StartDaySheet } from "@/features/today/StartDaySheet";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
-import { TodayDynamicIslandNowNextCard, TodayHourlyTimelineChartCard } from "@/features/test3/widgets";
+import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
+import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
 import { createEndedPlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
@@ -250,11 +250,6 @@ export function TodayScreen() {
         onPlanTomorrow={() => openPlanTomorrow(todayKey)}
       />
 
-      <View style={styles.stats}>
-        <StatTile label="Plan" value={blocks.length ? `${feed.summary.completedPlans}/${blocks.length}` : "—"} />
-        <StatTile label="Ekstra" value={activities.data ? String(feed.summary.extras) : "—"} />
-        <StatTile label="Çalışma" value={summary.data ? formatDurationCompact(summary.data.todayMinutes) : "—"} />
-      </View>
       {summary.isError || activities.isError ? (
         <Pressable
           accessibilityRole="button"
@@ -342,40 +337,12 @@ function openPlanTomorrow(dateKey: string) {
   router.push({ pathname: "/plan", params: { date: addDaysToKey(dateKey, 1) } });
 }
 
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.statTile} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text numberOfLines={2} style={styles.statValue}>
-        {value}
-      </Text>
-      <Text numberOfLines={1} style={styles.statLabel}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 const styles = themedStyles(() => ({
-  stats: { flexDirection: "row", gap: 8 },
-  statTile: {
-    flex: 1,
-    minHeight: 72,
-    justifyContent: "center",
-    gap: 2,
-    paddingHorizontal: 12,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
-  },
-  statValue: { ...mobileTheme.type.heading, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  statLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: -8,
     paddingHorizontal: 12,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -383,5 +350,4 @@ const styles = themedStyles(() => ({
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   section: { gap: 8 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  footnote: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, textAlign: "center" },
 }));
