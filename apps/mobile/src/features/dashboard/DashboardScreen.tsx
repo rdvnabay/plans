@@ -1,73 +1,95 @@
+import { useCallback, useState } from "react";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { BentoGrid } from "@/features/dashboard/BentoGrid";
+import {
+  DashboardBooksCard,
+  DashboardLanguageCard,
+  DashboardSpiritCard,
+  DashboardVitalityCard,
+  DashboardZenHeroHeader,
+  DashboardZenQuoteCard,
+} from "@/features/dashboard/widgets";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
+import { useQuickAdd } from "@/features/quick-add";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
- * Pano Ekranı (Bento Dashboard)
- * Kullanıcının takip ettiği hayat alanlarına doğrudan erişim ve tek dokunuşla mikro aksiyon almasını sağlar.
+ * Pano Ekranı (Dashboard)
+ * Kullanıcının 6 temel hayat alanını zarif, minimal ve yaşayan bir merkezde toplar.
  */
 export function DashboardScreen() {
-  const { data: summary } = useDashboardSummary();
+  const { refetch, isRefetching } = useDashboardSummary();
+  const { openQuickAdd } = useQuickAdd();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetch]);
 
   return (
-    <Screen>
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing || isRefetching}
+          onRefresh={onRefresh}
+          tintColor={mobileTheme.colors.primary}
+          colors={[mobileTheme.colors.primary]}
+        />
+      }
+    >
       <ScreenHeader
         title="Pano"
-        subtitle="Gelişim alanların tek bakışta, anında aksiyon al."
+        subtitle="Kişisel Gelişim ve Yaşam Merkezi"
         trailing={
-          <IconButton
-            icon="options-outline"
-            label="Alanları düzenle"
-            onPress={() => router.push("/profile")}
-          />
+          <View style={styles.headerActions}>
+            <IconButton icon="add" label="Hızlı kayıt ekle" variant="filled" onPress={() => openQuickAdd("log")} />
+            <IconButton
+              icon="options-outline"
+              label="Alanları düzenle"
+              variant="plain"
+              onPress={() => router.push("/profile")}
+            />
+          </View>
         }
       />
 
-      <BentoGrid
-        activeStreakDays={summary?.activeStreakDays ?? 7}
-        todayMinutes={summary?.todayMinutes ?? 65}
-      />
+      {/* 1. Zen Karşılama & 6 Alan Canlı Matrisi */}
+      <DashboardZenHeroHeader />
 
-      {/* Alanları Düzenleme / Yönetme Çubuğu */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Alanları yönet veya yeni alan ekle"
-        onPress={() => router.push("/profile")}
-        style={({ pressed }) => [styles.manageButton, pressed && styles.pressed]}
-      >
-        <Ionicons name="settings-outline" size={18} color={mobileTheme.colors.primary} />
-        <Text style={styles.manageButtonText}>Gelişim Alanlarını Düzenle</Text>
-      </Pressable>
+      {/* 2. Hero Bento: İslami Gelişim (Namaz Vakitleri & Hatim) */}
+      <DashboardSpiritCard />
+
+      {/* 3. İkiz Bento Kartları: Kitaplar & Günün Kelimesi */}
+      <View style={styles.twinRow}>
+        <DashboardBooksCard />
+        <DashboardLanguageCard />
+      </View>
+
+      {/* 4. Trio Bento: Beden, Zihin & Bereket (Spor, Sınav, Bütçe) */}
+      <DashboardVitalityCard />
+
+      {/* 5. Günün Farkındalığı & Minimalist Kapanış */}
+      <DashboardZenQuoteCard />
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
-  manageButton: {
+  headerActions: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    marginTop: 8,
-    minHeight: mobileTheme.touchTarget.min,
+    gap: 4,
   },
-  manageButtonText: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
-    color: mobileTheme.colors.primary,
-  },
-  pressed: {
-    opacity: 0.75,
+  twinRow: {
+    flexDirection: "row",
+    gap: 10,
   },
 }));
