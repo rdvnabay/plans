@@ -215,13 +215,6 @@ export function TodayHourlyTimelineChartCard({
                       />
                     </View>
                   </View>
-
-                  <View style={styles.blockFooter}>
-                    <View style={styles.footerTimeWrap}>
-                      <Ionicons name="time-outline" size={12} color={mobileTheme.colors.textMuted} />
-                      <Text style={styles.timeRangeSub}>{block.timeRange}</Text>
-                    </View>
-                  </View>
                 </Pressable>
               </View>
             );
@@ -366,19 +359,13 @@ export function TodayHourlyTimelineChartCard({
                     </Pressable>
                   </View>
 
-                  <View style={styles.blockFooter}>
-                    <View style={styles.footerTimeWrap}>
-                      <Ionicons name="time-outline" size={12} color={mobileTheme.colors.textMuted} />
-                      <Text style={styles.timeRangeSub}>
-                        {block.start && block.end ? `${block.start} - ${block.end}` : "Gün içinde"}
-                      </Text>
-                    </View>
-                    {block.target ? (
+                  {block.target ? (
+                    <View style={styles.blockFooter}>
                       <View style={styles.targetBadge}>
                         <Text style={styles.targetText}>{formatTarget(block.target)}</Text>
                       </View>
-                    ) : null}
-                  </View>
+                    </View>
+                  ) : null}
                 </Pressable>
               </View>
             );
@@ -574,20 +561,8 @@ const styles = themedStyles(() => ({
   blockFooter: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 6,
     marginTop: 2,
-  },
-  footerTimeWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  timeRangeSub: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
-    fontVariant: ["tabular-nums"],
   },
   targetBadge: {
     backgroundColor: mobileTheme.colors.surface,
