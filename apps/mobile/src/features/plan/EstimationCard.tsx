@@ -64,20 +64,20 @@ export function EstimationCard({ todayKey }: Props) {
           })
         ),
       ]);
-      const byDay = new Map(dateKeys.map(key => [key, [] as DayActivity[]]));
+      const byDay: Record<string, DayActivity[]> = Object.fromEntries(dateKeys.map(key => [key, []]));
       for (const response of sessionResponses) {
         for (const session of response.data) {
           const activity = activityFromStudySession(session);
           if (!activity) continue;
           const key = toDateKey(new Date(activity.occurredAt));
-          byDay.get(key)?.push(activity);
+          byDay[key]?.push(activity);
         }
       }
       for (const response of sportResponses) {
         for (const day of response.data.days) {
           for (const session of day.sessions) {
             const activity = activityFromSportSession(session);
-            byDay.get(day.date)?.push(activity);
+            byDay[day.date]?.push(activity);
           }
         }
       }
@@ -88,7 +88,10 @@ export function EstimationCard({ todayKey }: Props) {
   const result = useMemo(() => {
     if (!activities.data) return null;
     return calculateEstimationVariance(
-      dateKeys.map(dateKey => ({ plan: plans[dateKey]!, activities: activities.data!.get(dateKey) ?? [] }))
+      dateKeys.map(dateKey => ({
+        plan: plans[dateKey]!,
+        activities: activities.data instanceof Map ? activities.data.get(dateKey) ?? [] : activities.data[dateKey] ?? [],
+      }))
     );
   }, [activities.data, dateKeys, plans]);
 
