@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
 import {
@@ -53,6 +53,22 @@ const DELETE_TOAST_PREFIX = "activity-delete-";
 const views: readonly { value: DayView; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: "feed", label: "Akış görünümü", icon: "time-outline" },
   { value: "modules", label: "Alanlara göre görünüm", icon: "grid-outline" },
+];
+
+type QuickModule = {
+  id: string;
+  name: string;
+  route: Href;
+  icon: keyof typeof Ionicons.glyphMap;
+};
+
+const quickModules: readonly QuickModule[] = [
+  { id: "exams", name: "Sınav Hazırlığı", route: "/exams" as Href, icon: "school-outline" },
+  { id: "library", name: "Kitaplar", route: "/library" as Href, icon: "book-outline" },
+  { id: "sports", name: "Spor", route: "/sports" as Href, icon: "barbell-outline" },
+  { id: "islam", name: "İslami Gelişim", route: "/islam" as Href, icon: "moon-outline" },
+  { id: "language", name: "Yabancı Dil", route: "/language" as Href, icon: "language-outline" },
+  { id: "budget", name: "Bütçe", route: "/budget" as Href, icon: "wallet-outline" },
 ];
 
 function greetingFor(hour: number): string {
@@ -208,6 +224,21 @@ export function TodayScreen() {
         }
       />
 
+      <View style={styles.moduleDockBar}>
+        {quickModules.map(m => (
+          <Pressable
+            key={m.id}
+            accessibilityRole="button"
+            accessibilityLabel={m.name}
+            accessibilityHint={`${m.name} modülünü açar`}
+            onPress={() => router.push(m.route)}
+            style={({ pressed }) => [styles.moduleDockBtn, pressed && styles.pressed]}
+          >
+            <Ionicons name={m.icon} size={22} color={mobileTheme.colors.text} />
+          </Pressable>
+        ))}
+      </View>
+
       {now.getDay() === 0 &&
       notificationPreferences.isSuccess &&
       notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
@@ -313,6 +344,23 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  moduleDockBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginVertical: 4,
+  },
+  moduleDockBtn: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  pressed: { opacity: 0.75 },
   section: { gap: 8 },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
 }));
