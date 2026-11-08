@@ -219,9 +219,7 @@ export function TodayScreen() {
       <ScreenHeader
         eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
         title={greetingFor(now.getHours())}
-        trailing={
-          <IconButton icon="person-outline" label="Profil ve ayarlar" onPress={() => router.push("/profile")} />
-        }
+        trailing={<IconButton icon="flask-outline" label="Tasarım laboratuvarı" onPress={() => router.push("/test")} />}
       />
 
       <View style={styles.moduleDockBar}>

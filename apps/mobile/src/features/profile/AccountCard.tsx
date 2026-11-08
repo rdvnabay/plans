@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { mobileApi } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -19,8 +19,20 @@ function providerLabel(providers?: string[]) {
   return names.join(" · ");
 }
 
-/** Profil → Hesap: kim olarak girildiği ve durum rozeti. */
-export function AccountCard() {
+type AccountCardProps = {
+  activeModuleCount?: number;
+  themeName?: string;
+  notificationsOn?: boolean;
+  onSelectTab?: (tab: "appearance" | "notifications" | "modules") => void;
+};
+
+/** Instagram/GitHub tarzı profil hero kartı: Avatar, rozetler ve 3 hızlı durum sayacı. */
+export function AccountCard({
+  activeModuleCount = 0,
+  themeName = "Kil",
+  notificationsOn = false,
+  onSelectTab,
+}: AccountCardProps) {
   const auth = useAuth();
   const isUser = auth.status === "user";
   const me = useQuery({
@@ -30,7 +42,6 @@ export function AccountCard() {
     staleTime: 5 * 60_000,
   });
   const user = me.data?.data;
-  // Hesap bilgisi hiç gelmediyse "yükleniyor" yazısında takılı kalmasın: çevrimdışılık ve hata ayrı gösterilir.
   const meOffline = isUser && !user && me.fetchStatus === "paused";
   const meFailed = isUser && !user && !meOffline && me.isError;
   const pendingName = meOffline ? "Çevrimdışısın" : meFailed ? "Hesap bilgilerin alınamadı" : "Hesabın yükleniyor…";
@@ -49,7 +60,7 @@ export function AccountCard() {
           {initial ? (
             <Text style={styles.avatarText}>{initial}</Text>
           ) : (
-            <Ionicons name={isUser ? "person" : "person-outline"} size={26} color={mobileTheme.colors.primary} />
+            <Ionicons name={isUser ? "person" : "person-outline"} size={28} color={mobileTheme.colors.primary} />
           )}
         </View>
         <View style={styles.identityCopy}>
@@ -81,6 +92,45 @@ export function AccountCard() {
         </View>
       </View>
 
+      {/* Instagram/GitHub tarzı 3 hızlı özet sayacı */}
+      <View style={styles.statsRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${activeModuleCount} aktif alan, alanlar sekmesini aç`}
+          onPress={() => onSelectTab?.("modules")}
+          style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
+        >
+          <Text style={styles.statValue}>{activeModuleCount}</Text>
+          <Text style={styles.statLabel}>Alanlar</Text>
+        </Pressable>
+
+        <View style={styles.statDivider} />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${themeName} teması, görünüm sekmesini aç`}
+          onPress={() => onSelectTab?.("appearance")}
+          style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
+        >
+          <Text numberOfLines={1} style={styles.statValue}>
+            {themeName}
+          </Text>
+          <Text style={styles.statLabel}>Görünüm</Text>
+        </Pressable>
+
+        <View style={styles.statDivider} />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Bildirimler ${notificationsOn ? "açık" : "kapalı"}, bildirimler sekmesini aç`}
+          onPress={() => onSelectTab?.("notifications")}
+          style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
+        >
+          <Text style={styles.statValue}>{notificationsOn ? "Açık" : "Kapalı"}</Text>
+          <Text style={styles.statLabel}>Bildirim</Text>
+        </Pressable>
+      </View>
+
       {meFailed ? (
         <Button label="Yeniden dene" variant="secondary" onPress={() => void me.refetch()} loading={me.isFetching} />
       ) : null}
@@ -100,7 +150,7 @@ export function SessionCard() {
 
   return (
     <Card>
-      <SectionHeader title="Oturum" />
+      <SectionHeader title="Hesap ve Güvenlik" />
       <StatusMessage
         status={
           signOutEverywhere.error
@@ -133,13 +183,13 @@ export function SessionCard() {
 const styles = themedStyles(() => ({
   heroRow: { flexDirection: "row", alignItems: "center", gap: 16 },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.primarySoft,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: mobileTheme.colors.primary,
   },
   avatarText: {
@@ -170,5 +220,38 @@ const styles = themedStyles(() => ({
   badgeSuccessText: {
     color: mobileTheme.colors.success,
   },
+  statsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    paddingTop: 12,
+    marginTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  statTile: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    minHeight: 44,
+  },
+  statValue: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+    fontSize: 15,
+  },
+  statLabel: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    fontSize: 12,
+  },
+  statDivider: {
+    width: 1,
+    height: 22,
+    backgroundColor: mobileTheme.colors.border,
+    opacity: 0.7,
+  },
+  pressed: { opacity: 0.7 },
   sessionActions: { gap: 10 },
 }));

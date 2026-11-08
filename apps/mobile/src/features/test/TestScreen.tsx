@@ -71,6 +71,7 @@ export function TestScreen() {
   return (
     <Screen>
       <ScreenHeader
+        showBack
         title="Tasarım Laboratuvarı"
         subtitle="Bugün, Pano ve Rutin widget prototipleri tek çatı altında."
       />
