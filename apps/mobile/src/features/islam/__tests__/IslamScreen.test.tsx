@@ -51,21 +51,19 @@ function Providers({ children }: PropsWithChildren) {
 }
 
 describe("IslamScreen", () => {
-  it("bugünün vakitlerini gösterir; daireye dokununca o vaktin farzını kaydeder", async () => {
+  it("seçili günün vakitlerini gösterir; namaza dokununca o vaktin farzını kaydeder", async () => {
     await render(<IslamScreen />, { wrapper: Providers });
 
-    // Hem üst kartta hem seçili günün (bugün) başlığında görünür.
-    expect(await screen.findAllByText("2/5 farz", {}, { timeout: 5000 })).toHaveLength(2);
-    expect(screen.getByText("Hatim %5 · 2. cüz · 30. sayfa")).toBeOnTheScreen();
-    expect(screen.getByRole("checkbox", { name: "Sabah farzı" })).toBeChecked();
+    expect(await screen.findByText("2/5 farz", {}, { timeout: 5000 })).toBeOnTheScreen();
+    expect(screen.getByRole("checkbox", { name: "Sabah Farz" })).toBeChecked();
 
-    await fireEvent.press(screen.getByRole("checkbox", { name: "İkindi farzı" }));
+    await fireEvent.press(screen.getByRole("checkbox", { name: "İkindi Farz" }));
 
     await waitFor(() =>
       expect(mobileApi.savePrayerTracking).toHaveBeenCalledWith(
         expect.objectContaining({ date: mockToday, asrFard: true, fajrFard: true })
       )
     );
-    expect(await screen.findAllByText("3/5 farz")).toHaveLength(2);
+    expect(await screen.findByText("3/5 farz")).toBeOnTheScreen();
   }, 30_000);
 });

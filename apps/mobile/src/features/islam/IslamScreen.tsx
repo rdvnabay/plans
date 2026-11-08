@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { PrayerTrackingDayDto } from "@personalhub/api-client";
-import { addDaysToKey, fromDateKey, QURAN_TOTAL_PAGES, toDateKey } from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -16,13 +15,11 @@ import {
   countDone,
   emptyPrayerDay,
   fardKeys,
-  prayers,
   usePrayerMonth,
   useSavePrayerDay,
   type PrayerKey,
 } from "@/features/islam/api";
 import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/features/islam/prayerStats";
-import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
 import { PrayerDayZenSection } from "@/features/islam/PrayerDayZenSection";
 import {
@@ -32,7 +29,6 @@ import {
   IslamEsmaDuaCard,
   IslamHijriCalendarCard,
   IslamPrayerCountdownCard,
-  IslamPrayerOverviewCard,
   IslamPrayerStreakCard,
   IslamQadaTrackerCard,
   IslamQuranJuzProgressCard,
@@ -63,8 +59,8 @@ function dayRecord(days: readonly PrayerTrackingDayDto[] | undefined, dateKey: s
 }
 
 /**
- * İslami gelişim: üstte bugünün beş vakti (tek dokunuşla farz işareti) ve hatim özeti;
- * altta Namaz (haftalık takip + gün ayrıntısı) ve Kur'an (hatim) sekmeleri.
+ * İslami gelişim: üstte vakit geri sayımı ve günün 5 vakti eda kartı;
+ * altta Namaz (haftalık takip + gün ayrıntısı) ve Kur'an sekmeleri.
  */
 export function IslamScreen() {
   const [tab, setTab] = useState<Tab>("prayer");
@@ -82,13 +78,11 @@ export function IslamScreen() {
         </Text>
       </View>
       <IslamPrayerCountdownCard />
-      <TodayCard onOpenQuran={() => setTab("quran")} />
+      <IslamDailyPrayersRingCard />
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
       {tab === "prayer" && (
         <>
-          <IslamPrayerOverviewCard />
           <IslamStatTilesCard />
-          <IslamDailyPrayersRingCard />
           <IslamPrayerStreakCard />
           <PrayerWeekSection />
         </>
@@ -114,68 +108,6 @@ export function IslamScreen() {
         </>
       )}
     </Screen>
-  );
-}
-
-/** Bugünün beş vakti: daireye dokununca o vaktin farzı işaretlenir/kaldırılır. Altında hatim özeti. */
-function TodayCard({ onOpenQuran }: { onOpenQuran: () => void }) {
-  const todayKey = toDateKey(new Date());
-  const month = monthOf(todayKey);
-  const days = usePrayerMonth(month);
-  const save = useSavePrayerDay(month);
-  const quran = useQuranProgress();
-  const today = dayRecord(days.data, todayKey);
-  const fard = countDone(today, fardKeys);
-  const percent = quran.data ? Math.round((quran.data.lastPage / QURAN_TOTAL_PAGES) * 100) : null;
-
-  return (
-    <View style={styles.hero}>
-      <View style={styles.heroTop}>
-        <Text style={styles.heroEyebrow}>Bugün</Text>
-        <Text style={styles.heroCount}>{days.data ? `${fard}/5 farz` : "…"}</Text>
-      </View>
-      <View style={styles.vakits}>
-        {prayers.map((prayer, index) => {
-          const key = fardKeys[index]!;
-          const done = today[key];
-          return (
-            <Pressable
-              key={prayer.title}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: done, disabled: !days.data }}
-              accessibilityLabel={`${prayer.title} farzı`}
-              disabled={!days.data}
-              onPress={() => save.mutate({ ...today, [key]: !done })}
-              style={styles.vakit}
-            >
-              <View style={[styles.vakitCircle, done && styles.vakitDone]}>
-                {done ? <Ionicons name="checkmark" size={24} color={mobileTheme.colors.onAccent} /> : null}
-              </View>
-              <Text style={[styles.vakitLabel, done && styles.vakitLabelDone]}>{prayer.title}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint="Kur’an sekmesini aç"
-        onPress={onOpenQuran}
-        style={styles.heroFooter}
-      >
-        <Ionicons name="book-outline" size={18} color={mobileTheme.colors.accentSoft} />
-        <Text style={styles.heroText}>
-          {quran.data
-            ? quran.data.currentJuzNumber > 0
-              ? `Hatim %${percent} · ${quran.data.currentJuzNumber}. cüz · ${quran.data.lastPage}. sayfa`
-              : "Kur’an hatmine başla"
-            : "Hatim bilgisi yükleniyor…"}
-        </Text>
-        <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.accentSoft} />
-      </Pressable>
-      {save.isError ? (
-        <Text style={styles.heroText}>{getMutationError(save.error, "Kaydedilemedi; işaret geri alındı.")}</Text>
-      ) : null}
-    </View>
   );
 }
 
@@ -279,34 +211,6 @@ function PrayerWeekSection() {
 const styles = themedStyles(() => ({
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
   title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  hero: { gap: 14, padding: 16, borderRadius: mobileTheme.radius.lg, backgroundColor: mobileTheme.colors.primaryDeep },
-  heroTop: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
-  heroEyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
-  heroCount: { ...mobileTheme.type.heading, color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"] },
-  vakits: { flexDirection: "row", justifyContent: "space-between" },
-  vakit: { flex: 1, alignItems: "center", gap: 6, minHeight: mobileTheme.touchTarget.min },
-  vakitCircle: {
-    width: 48,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: mobileTheme.colors.accentSoft,
-  },
-  vakitDone: { borderColor: mobileTheme.colors.accent, backgroundColor: mobileTheme.colors.accent },
-  vakitLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.accentSoft },
-  vakitLabelDone: { color: mobileTheme.colors.onPrimary, fontWeight: "700" },
-  heroFooter: {
-    minHeight: mobileTheme.touchTarget.min,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileTheme.colors.accentSoft,
-  },
-  heroText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
   nav: { flexDirection: "row", alignItems: "center", marginHorizontal: -8, marginTop: -4 },
   navCopy: { flex: 1, alignItems: "center", gap: 2 },
   navTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
