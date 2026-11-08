@@ -29,7 +29,6 @@ export function IslamPrayerCountdownCard({
           </View>
           <View>
             <Text style={styles.cardTitle}>{currentPrayer} Vakti</Text>
-            <Text style={styles.cardSubtitle}>Sonraki vakit: {nextPrayer}</Text>
           </View>
         </View>
 
@@ -43,9 +42,6 @@ export function IslamPrayerCountdownCard({
       <View style={styles.progressSection}>
         <View style={styles.timelineRow}>
           <Text style={styles.prayerLabel}>{currentPrayer}</Text>
-          <View style={styles.midPill}>
-            <Text style={styles.midPillText}>%{passedPercent} geçti</Text>
-          </View>
           <Text style={styles.prayerLabel}>{nextPrayer}</Text>
         </View>
 
@@ -108,11 +104,6 @@ const styles = themedStyles(() => ({
     fontWeight: "700",
     color: mobileTheme.colors.text,
   },
-  cardSubtitle: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-    marginTop: 1,
-  },
   countdownPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -144,19 +135,6 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     fontWeight: "600",
     color: mobileTheme.colors.textSecondary,
-  },
-  midPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  midPillText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
   },
   track: {
     height: 8,
