@@ -3,9 +3,8 @@ import { router, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
-import { Screen } from "@/components/Screen";
+import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -19,6 +18,7 @@ import {
   useExamSummary,
   useMockExams,
 } from "@/features/exams/api";
+import { ExamBottomNav, type ExamTab } from "@/features/exams/ExamBottomNav";
 import { ExamPicker } from "@/features/exams/ExamPicker";
 import {
   useExamPreferences,
@@ -34,14 +34,7 @@ import { TopicPicker } from "@/features/exams/TopicPicker";
 import { TopicsTab } from "@/features/exams/TopicsTab";
 import { mobileTheme, themedStyles } from "@/theme";
 
-const tabs = [
-  { value: "overview", label: "Özet" },
-  { value: "topics", label: "Konular" },
-  { value: "mocks", label: "Deneme" },
-  { value: "analysis", label: "Analiz" },
-] as const;
-
-type Tab = (typeof tabs)[number]["value"];
+type Tab = ExamTab;
 
 /** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
 type LogPanel =
@@ -53,19 +46,34 @@ export function ExamsScreen() {
   const preferences = useExamPreferences();
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
+
+  if (preferences.data === undefined) {
+    return (
+      <View style={styles.root}>
+        <Screen>
+          <QueryState query={preferences} loadingText="Sınavların yükleniyor…">
+            {() => null}
+          </QueryState>
+        </Screen>
+        <UndoToast toast={toast} onDismiss={dismissToast} />
+      </View>
+    );
+  }
+
+  if (preferences.data.exams.length === 0 || !preferences.data.active) {
+    return (
+      <View style={styles.root}>
+        <Screen>
+          <ExamOnboarding preferences={preferences.data} />
+        </Screen>
+        <UndoToast toast={toast} onDismiss={dismissToast} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
-      <Screen>
-        <QueryState query={preferences} loadingText="Sınavların yükleniyor…">
-          {data =>
-            data.exams.length === 0 || !data.active ? (
-              <ExamOnboarding preferences={data} />
-            ) : (
-              <ExamWorkspace preferences={data} examType={data.active} showToast={setToast} />
-            )
-          }
-        </QueryState>
-      </Screen>
+      <ExamWorkspace preferences={preferences.data} examType={preferences.data.active} showToast={setToast} />
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
@@ -124,129 +132,134 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const openMockWizard = () => router.push(`/exam-mock?type=${examType}` as Href);
 
   return (
-    <>
-      <View style={styles.header}>
-        <IconButton
-          icon="arrow-back"
-          label="Geri"
-          variant="plain"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Sınav: ${definition.label}, ${definition.title}`}
-          accessibilityHint="Sınav değiştir veya ekle"
-          onPress={() => setManageOpen(true)}
-          hitSlop={4}
-          style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}
-        >
-          <Text accessibilityRole="header" style={styles.switcherTitle}>
-            {definition.label}
-          </Text>
-          <Ionicons name="chevron-down" size={20} color={mobileTheme.colors.text} />
-        </Pressable>
-        <Text numberOfLines={1} style={styles.headerCaption}>
-          Sınav hazırlığı
-        </Text>
-      </View>
-      <SegmentedControl options={tabs} value={tab} onChange={setTab} />
+    <TabBarScreenProvider value>
+      <View style={styles.workspace}>
+        <Screen>
+          <View style={styles.header}>
+            <IconButton
+              icon="arrow-back"
+              label="Geri"
+              variant="plain"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Sınav: ${definition.label}, ${definition.title}`}
+              accessibilityHint="Sınav değiştir veya ekle"
+              onPress={() => setManageOpen(true)}
+              hitSlop={4}
+              style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}
+            >
+              <Text accessibilityRole="header" style={styles.switcherTitle}>
+                {definition.label}
+              </Text>
+              <Ionicons name="chevron-down" size={20} color={mobileTheme.colors.text} />
+            </Pressable>
+            <Text numberOfLines={1} style={styles.headerCaption}>
+              Sınav hazırlığı
+            </Text>
+          </View>
 
-      {tab === "overview" ? (
-        <QueryState query={curriculum} loadingText="Özet hazırlanıyor…">
-          {subjects => (
-            <OverviewTab
+          {tab === "overview" ? (
+            <QueryState query={curriculum} loadingText="Özet hazırlanıyor…">
+              {subjects => (
+                <OverviewTab
+                  examType={examType}
+                  goal={goal}
+                  subjects={subjects}
+                  topicProgress={summary.data?.topicProgresses ?? []}
+                  sessions={examSessions}
+                  mocks={mocks.data ?? []}
+                  onEditGoal={() => setGoalOpen(true)}
+                  onStudy={openLog}
+                  onPickTopic={openPicker}
+                  onAddMock={openMockWizard}
+                  onOpenTopics={() => setTab("topics")}
+                />
+              )}
+            </QueryState>
+          ) : tab === "topics" ? (
+            <TopicsTab examType={examType} onStudy={openLog} />
+          ) : tab === "mocks" ? (
+            <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} onAddMock={openMockWizard} />
+          ) : (
+            <AnalysisTab
               examType={examType}
-              goal={goal}
-              subjects={subjects}
-              topicProgress={summary.data?.topicProgresses ?? []}
+              subjects={curriculum.data ?? []}
               sessions={examSessions}
               mocks={mocks.data ?? []}
-              onEditGoal={() => setGoalOpen(true)}
-              onStudy={openLog}
-              onPickTopic={openPicker}
-              onAddMock={openMockWizard}
-              onOpenTopics={() => setTab("topics")}
             />
           )}
-        </QueryState>
-      ) : tab === "topics" ? (
-        <TopicsTab examType={examType} onStudy={openLog} />
-      ) : tab === "mocks" ? (
-        <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} onAddMock={openMockWizard} />
-      ) : (
-        <AnalysisTab
-          examType={examType}
-          subjects={curriculum.data ?? []}
-          sessions={examSessions}
-          mocks={mocks.data ?? []}
-        />
-      )}
+        </Screen>
 
-      <Sheet
-        visible={logPanel !== null}
-        title={logPanel?.mode === "form" ? logPanel.topic.name : "Hangi konuyu çalıştın?"}
-        onClose={() => setLogPanel(null)}
-      >
-        {logPanel?.mode === "pick" && curriculum.data ? (
-          <TopicPicker
-            subjects={curriculum.data}
-            sessions={examSessions}
-            onPick={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
-          />
-        ) : null}
-        {logPanel?.mode === "form" ? (
-          <TopicLogForm
-            key={logPanel.topic.id}
-            examType={examType}
-            topic={logPanel.topic}
-            carryOver={logPanel.carryOver}
-            onSaved={(session, again, carryOver) => {
-              showToast({
-                id: session.id,
-                message: `“${logPanel.topic.name}” kaydedildi.`,
-                onUndo: () => removeSession.mutate(session.id),
-              });
-              setLogPanel(again ? { mode: "pick", carryOver } : null);
-            }}
-          />
-        ) : null}
-      </Sheet>
+        <ExamBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={openPicker} />
 
-      <Sheet visible={goalOpen} title={`${definition.label} hedefi`} onClose={() => setGoalOpen(false)}>
-        {goalOpen ? (
-          <GoalForm
-            examType={examType}
-            goal={goal}
-            saving={update.isPending}
-            onSave={next =>
-              update.mutate(
-                { ...preferences, goals: { ...preferences.goals, [examType]: next } },
-                {
-                  onSuccess: () => {
-                    setGoalOpen(false);
-                    showToast({ id: `goal-${Date.now()}`, message: "Hedefin kaydedildi." });
-                  },
-                }
-              )
-            }
-          />
-        ) : null}
-      </Sheet>
+        <Sheet
+          visible={logPanel !== null}
+          title={logPanel?.mode === "form" ? logPanel.topic.name : "Hangi konuyu çalıştın?"}
+          onClose={() => setLogPanel(null)}
+        >
+          {logPanel?.mode === "pick" && curriculum.data ? (
+            <TopicPicker
+              subjects={curriculum.data}
+              sessions={examSessions}
+              onPick={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
+            />
+          ) : null}
+          {logPanel?.mode === "form" ? (
+            <TopicLogForm
+              key={logPanel.topic.id}
+              examType={examType}
+              topic={logPanel.topic}
+              carryOver={logPanel.carryOver}
+              onSaved={(session, again, carryOver) => {
+                showToast({
+                  id: session.id,
+                  message: `“${logPanel.topic.name}” kaydedildi.`,
+                  onUndo: () => removeSession.mutate(session.id),
+                });
+                setLogPanel(again ? { mode: "pick", carryOver } : null);
+              }}
+            />
+          ) : null}
+        </Sheet>
 
-      <Sheet visible={manageOpen} title="Sınavlarım" onClose={() => setManageOpen(false)}>
-        {manageOpen ? (
-          <ExamSwitcher
-            preferences={preferences}
-            active={examType}
-            onSwitch={kind => {
-              if (kind !== examType) update.mutate({ ...preferences, active: kind });
-              setManageOpen(false);
-            }}
-            onDone={() => setManageOpen(false)}
-          />
-        ) : null}
-      </Sheet>
-    </>
+        <Sheet visible={goalOpen} title={`${definition.label} hedefi`} onClose={() => setGoalOpen(false)}>
+          {goalOpen ? (
+            <GoalForm
+              examType={examType}
+              goal={goal}
+              saving={update.isPending}
+              onSave={next =>
+                update.mutate(
+                  { ...preferences, goals: { ...preferences.goals, [examType]: next } },
+                  {
+                    onSuccess: () => {
+                      setGoalOpen(false);
+                      showToast({ id: `goal-${Date.now()}`, message: "Hedefin kaydedildi." });
+                    },
+                  }
+                )
+              }
+            />
+          ) : null}
+        </Sheet>
+
+        <Sheet visible={manageOpen} title="Sınavlarım" onClose={() => setManageOpen(false)}>
+          {manageOpen ? (
+            <ExamSwitcher
+              preferences={preferences}
+              active={examType}
+              onSwitch={kind => {
+                if (kind !== examType) update.mutate({ ...preferences, active: kind });
+                setManageOpen(false);
+              }}
+              onDone={() => setManageOpen(false)}
+            />
+          ) : null}
+        </Sheet>
+      </View>
+    </TabBarScreenProvider>
   );
 }
 
@@ -325,7 +338,8 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
   header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
   switcher: {
     minHeight: mobileTheme.touchTarget.min,
