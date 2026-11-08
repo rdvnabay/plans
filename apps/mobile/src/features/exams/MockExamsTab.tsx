@@ -22,10 +22,9 @@ export const scopeLabels: Record<MockScope, string> = {
 type MockExamsTabProps = {
   examType: ExamKind;
   targetNet: number | null;
-  onAddMock: () => void;
 };
 
-export function MockExamsTab({ examType, targetNet, onAddMock }: MockExamsTabProps) {
+export function MockExamsTab({ examType, targetNet }: MockExamsTabProps) {
   const mocks = useMockExams(examType);
   const [selectedScope, setSelectedScope] = useState<MockScope | "all">("all");
   const [detail, setDetail] = useState<MockExamDto | null>(null);
@@ -38,9 +37,7 @@ export function MockExamsTab({ examType, targetNet, onAddMock }: MockExamsTabPro
             <EmptyState
               icon="document-text-outline"
               title="Henüz deneme yok"
-              message="Deneme sonuçlarını girdikçe net gelişimin, ders ortalamaların ve tekrar listen burada oluşur."
-              actionLabel="İlk denemeni ekle"
-              onAction={onAddMock}
+              message="Deneme sonuçlarını eklemek için alttaki (+) butonunu kullanabilirsin. Net gelişimin ve ders ortalamaların burada oluşur."
             />
           );
         }
@@ -134,18 +131,8 @@ export function MockExamsTab({ examType, targetNet, onAddMock }: MockExamsTabPro
               </View>
             </Card>
 
-            {/* 2. Hızlı Eylem & Kapsam Barı */}
+            {/* 2. Kapsam Filtre Barı */}
             <View style={styles.quickActionBar}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Yeni deneme sonucu ekle"
-                onPress={onAddMock}
-                style={({ pressed }) => [styles.primaryAddBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name="add" size={18} color={mobileTheme.colors.surface} />
-                <Text style={styles.primaryAddBtnText}>Deneme Ekle</Text>
-              </Pressable>
-
               <View style={styles.scopePillsContainer}>
                 {(["all", "fullExam", "subject", "topic"] as const).map(sc => {
                   const isSelected = selectedScope === sc;
@@ -451,27 +438,11 @@ const styles = themedStyles(() => ({
   quickActionBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-  },
-  primaryAddBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: mobileTheme.colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: mobileTheme.radius.md,
-  },
-  primaryAddBtnText: {
-    ...mobileTheme.type.label,
-    fontSize: 13,
-    color: mobileTheme.colors.surface,
   },
   scopePillsContainer: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "flex-end",
     gap: 5,
   },
   scopePill: {

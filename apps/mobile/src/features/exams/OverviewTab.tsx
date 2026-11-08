@@ -38,9 +38,6 @@ type OverviewTabProps = {
   mocks: MockExamDto[];
   onEditGoal: () => void;
   onStudy: (topic: TopicTarget) => void;
-  /** Konu seçiciyi açar ("Başka konu"). */
-  onPickTopic: () => void;
-  onAddMock: () => void;
   onOpenTopics: () => void;
 };
 
@@ -49,19 +46,7 @@ const topicAccuracy = (progress?: ExamProgressDto) =>
 
 /** Sınavın tek bakışlık özeti: kalan gün, hedefe uzaklık, günlük tempo ve sıradaki adım. */
 export function OverviewTab(props: OverviewTabProps) {
-  const {
-    examType,
-    goal,
-    subjects,
-    topicProgress,
-    sessions,
-    mocks,
-    onEditGoal,
-    onStudy,
-    onPickTopic,
-    onAddMock,
-    onOpenTopics,
-  } = props;
+  const { examType, goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onOpenTopics } = props;
 
   const todayKey = toDateKey(new Date());
   const trend = useMemo(() => summarizeMockTrend(mocks), [mocks]);
@@ -176,18 +161,9 @@ export function OverviewTab(props: OverviewTabProps) {
         </View>
       </View>
 
-      {/* 3. Hızlı Aksiyon & Son Çalışılanlar */}
-      <View style={styles.quick}>
-        <View style={styles.actions}>
-          <QuickAction
-            icon="add"
-            label={recent.length ? "Kayıt ekle" : "İlk kaydını gir"}
-            primary
-            onPress={onPickTopic}
-          />
-          <QuickAction icon="document-text-outline" label="Deneme" onPress={onAddMock} />
-        </View>
-        {recent.length ? (
+      {/* 3. Son Çalışılanlar */}
+      {recent.length ? (
+        <View style={styles.quick}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -198,8 +174,8 @@ export function OverviewTab(props: OverviewTabProps) {
               <Chip key={topic.id} icon="time-outline" label={topic.name} onPress={() => onStudy(topic)} />
             ))}
           </ScrollView>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
 
       {/* 4. Ders Bazında Gerçek Müfredat İlerlemesi */}
       <Card style={styles.subjectMasteryCard}>
@@ -251,34 +227,6 @@ export function OverviewTab(props: OverviewTabProps) {
         ))}
       </Card>
     </View>
-  );
-}
-
-function QuickAction({
-  icon,
-  label,
-  primary = false,
-  onPress,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  primary?: boolean;
-  onPress: () => void;
-}) {
-  const color = primary ? mobileTheme.colors.onPrimary : mobileTheme.colors.text;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.quickAction,
-        primary ? styles.quickPrimary : styles.quickSecondary,
-        pressed && styles.pressed,
-      ]}
-    >
-      <Ionicons name={icon} size={22} color={color} />
-      <Text style={[styles.quickLabel, { color }]}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -349,24 +297,6 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
   },
   quick: { gap: 10 },
-  actions: { flexDirection: "row", gap: 10 },
-  quickAction: {
-    minHeight: 52,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 16,
-    borderRadius: mobileTheme.radius.md,
-  },
-  quickPrimary: { flex: 1.6, backgroundColor: mobileTheme.colors.primaryDeep },
-  quickSecondary: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
-  },
-  quickLabel: { ...mobileTheme.type.bodyStrong },
   recentScroll: { flexGrow: 0 },
   recentRow: { alignItems: "center", gap: 8, paddingRight: 4 },
   subjectMasteryCard: {

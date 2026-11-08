@@ -16,19 +16,17 @@ import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { QueryState } from "@/components/ui/QueryState";
 import { useExamCurriculum, useExamSummary } from "@/features/exams/api";
-import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { topicStatusColor } from "@/features/exams/topicStatus";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type TopicsTabProps = {
   examType: ExamKind;
-  onStudy: (topic: TopicTarget) => void;
 };
 
 type ProgressMap = ReadonlyMap<string, ExamProgressDto>;
 
 /** Ders → konu haritası: her konunun durumu, soru doğruluğu ve D/Y/B dağılımı odak kartları ile gösterilir. */
-export function TopicsTab({ examType, onStudy }: TopicsTabProps) {
+export function TopicsTab({ examType }: TopicsTabProps) {
   const curriculum = useExamCurriculum(examType);
   const summary = useExamSummary(examType);
   const [subjectId, setSubjectId] = useState<string | null>(null);
@@ -71,7 +69,7 @@ export function TopicsTab({ examType, onStudy }: TopicsTabProps) {
             </View>
 
             {search ? (
-              <SearchResults subjects={subjects} search={search} progress={progress} onStudy={onStudy} />
+              <SearchResults subjects={subjects} search={search} progress={progress} />
             ) : (
               <>
                 <View style={styles.subjectGrid}>
@@ -85,7 +83,7 @@ export function TopicsTab({ examType, onStudy }: TopicsTabProps) {
                     />
                   ))}
                 </View>
-                <SubjectTopics subject={subject} progress={progress} onStudy={onStudy} />
+                <SubjectTopics subject={subject} progress={progress} />
               </>
             )}
           </>
@@ -148,10 +146,9 @@ function SubjectCard({
 type SubjectTopicsProps = {
   subject: ExamSubject;
   progress: ProgressMap;
-  onStudy: (topic: TopicTarget) => void;
 };
 
-function SubjectTopics({ subject, progress, onStudy }: SubjectTopicsProps) {
+function SubjectTopics({ subject, progress }: SubjectTopicsProps) {
   const stats = subjectStats(subject, progress);
   const topics = subject.topics.map(topic => ({ topic, status: classifyTopic(progress.get(topic.id)) }));
   const groups = new Map<string, typeof topics>();
@@ -191,7 +188,6 @@ function SubjectTopics({ subject, progress, onStudy }: SubjectTopicsProps) {
                 name={group ? getDisplayTopicName(topic.name) : topic.name}
                 status={status}
                 progress={progress.get(topic.id)}
-                onPress={() => onStudy({ id: topic.id, name: topic.name, subjectName: subject.name })}
               />
             ))}
           </View>
@@ -205,12 +201,10 @@ function SearchResults({
   subjects,
   search,
   progress,
-  onStudy,
 }: {
   subjects: ExamSubject[];
   search: string;
   progress: ProgressMap;
-  onStudy: (topic: TopicTarget) => void;
 }) {
   const matches = subjects.flatMap(subject =>
     subject.topics
@@ -227,7 +221,6 @@ function SearchResults({
           caption={subject.name}
           status={classifyTopic(progress.get(topic.id))}
           progress={progress.get(topic.id)}
-          onPress={() => onStudy({ id: topic.id, name: topic.name, subjectName: subject.name })}
         />
       ))}
     </View>
@@ -243,13 +236,11 @@ function TopicFocusCard({
   caption,
   status,
   progress,
-  onPress,
 }: {
   name: string;
   caption?: string;
   status: TopicStatus;
   progress?: ExamProgressDto;
-  onPress: () => void;
 }) {
   const hasQuestions = progress && progress.totalCount > 0;
   const correct = progress?.correctCount ?? 0;
@@ -314,17 +305,6 @@ function TopicFocusCard({
         ) : (
           <Text style={styles.muted}>Henüz çalışma kaydı yok</Text>
         )}
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${name} için kayıt ekle`}
-          accessibilityHint="Bu konu için çalışma kaydı açar"
-          onPress={onPress}
-          style={({ pressed }) => [styles.focusActionBtn, pressed && styles.pressed]}
-        >
-          <Ionicons name="add" size={16} color={mobileTheme.colors.primary} />
-          <Text style={styles.focusActionText}>Kayıt Ekle</Text>
-        </Pressable>
       </View>
     </Card>
   );
@@ -476,19 +456,5 @@ const styles = themedStyles(() => ({
     fontSize: 11,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
-  },
-  focusActionBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: mobileTheme.radius.sm,
-  },
-  focusActionText: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 12,
-    color: mobileTheme.colors.primary,
   },
 }));
