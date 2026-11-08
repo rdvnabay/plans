@@ -67,7 +67,7 @@ const BANDS: TimeBand[] = [
  * Günün Enerji Eğrisi & İdeal Zamanlama (Biorhythm):
  * Sirkadiyen ritim dalgalanması ve saatlere göre en verimli aktivite önerisi.
  */
-export function TodayEnergyBiorhythmCurveCard() {
+export function PlanEnergyBiorhythmCurveCard() {
   return (
     <Card style={styles.card}>
       {/* Üst Başlık & Durum */}

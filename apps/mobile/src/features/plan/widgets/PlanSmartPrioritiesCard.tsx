@@ -34,7 +34,7 @@ const INITIAL_TASKS: PriorityTask[] = [
  * Günün 3 Stratejik Önceliği (Smart Priorities):
  * Yüksek etki / yüksek getiri matrisine göre belirlenen 3 odak görevi.
  */
-export function PanoSmartPrioritiesCard() {
+export function PlanSmartPrioritiesCard() {
   const [tasks, setTasks] = useState<PriorityTask[]>(INITIAL_TASKS);
 
   const toggleDone = (id: string) => {

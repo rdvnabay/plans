@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
 
-export function TodayDeepVsShallowRatioCard() {
+export function PlanDeepVsShallowRatioCard() {
   const deepWorkMinutes = 210; // 3.5 saat
   const shallowWorkMinutes = 90; // 1.5 saat
   const meetingMinutes = 60; // 1 saat
