@@ -32,6 +32,7 @@ import {
   IslamEsmaDuaCard,
   IslamHijriCalendarCard,
   IslamPrayerCountdownCard,
+  IslamPrayerOverviewCard,
   IslamPrayerStreakCard,
   IslamQadaTrackerCard,
   IslamQuranJuzProgressCard,
@@ -85,6 +86,7 @@ export function IslamScreen() {
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
       {tab === "prayer" && (
         <>
+          <IslamPrayerOverviewCard />
           <IslamStatTilesCard />
           <IslamDailyPrayersRingCard />
           <IslamPrayerStreakCard />
