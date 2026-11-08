@@ -6,7 +6,7 @@ import { BookCover } from "@/features/library/BookCover";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /** Sabit satır yüksekliği: uzun listede `getItemLayout` ile ölçümsüz kaydırma. */
-export const BOOK_ROW_HEIGHT = 76;
+export const BOOK_ROW_HEIGHT = 90;
 
 type BookRowProps = {
   book: BookDetailDto;
@@ -21,55 +21,77 @@ type BookRowProps = {
   showStatus?: boolean;
 };
 
-/** Kitap satırı: küçük kapak, ad, yazar ve duruma göre tek eylem. */
-// memo yok: tema değişince satırların da yeniden çizilmesi gerekir; liste zaten sanallaştırılmış.
+/**
+ * Modern kitap kartı satırı: Kapak, kitap bilgileri, okuma ilerleme çubuğu,
+ * duruma özel eylem hapı ve üç nokta menüsü.
+ */
 export function BookRow({ book, onStart, onUpdate, onMore, busy = false, showStatus = false }: BookRowProps) {
   const isReading = book.status === BOOK_STATUS.reading;
   const isDone = book.status === BOOK_STATUS.done;
-  const meta = [
-    book.author || "Yazar belirtilmemiş",
-    showStatus ? statusLabel(book.status) : `${book.totalPages} sayfa`,
-  ].join(" · ");
+  const percent = Math.min(100, Math.max(0, Math.round(book.progressPercentage)));
+
   return (
-    <View style={styles.row}>
+    <View style={styles.card}>
+      {/* Kitap Kapağı */}
       <BookCover title={book.title} size="sm" />
+
+      {/* Bilgi ve İlerleme Alanı */}
       <View style={styles.copy}>
         <Text numberOfLines={1} style={styles.title}>
           {book.title}
         </Text>
-        <Text numberOfLines={1} style={styles.muted}>
-          {meta}
+        <Text numberOfLines={1} style={styles.author}>
+          {book.author || "Yazar belirtilmemiş"}
         </Text>
+
+        {isReading ? (
+          <View style={styles.progressRow}>
+            <View style={styles.miniTrack}>
+              <View style={[styles.miniFill, { width: `${percent}%` }]} />
+            </View>
+            <Text style={styles.progressText}>
+              {book.currentPage} / {book.totalPages} sf
+            </Text>
+          </View>
+        ) : (
+          <Text numberOfLines={1} style={styles.meta}>
+            {book.totalPages} sayfa {showStatus ? `· ${statusLabel(book.status)}` : ""}
+          </Text>
+        )}
       </View>
-      {isDone ? (
-        <Ionicons
-          name="checkmark-circle"
-          size={24}
-          color={mobileTheme.colors.success}
-          accessibilityLabel="Tamamlandı"
-        />
-      ) : isReading ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${book.title}: yüzde ${Math.round(book.progressPercentage)}, kaldığın sayfayı gir`}
-          onPress={() => onUpdate(book)}
-          style={({ pressed }) => [styles.action, styles.progressAction, pressed && styles.pressed]}
-        >
-          <Ionicons name="bookmark" size={14} color={mobileTheme.colors.onPrimary} />
-          <Text style={styles.progressText}>%{Math.round(book.progressPercentage)}</Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${book.title}: ${book.status === BOOK_STATUS.paused ? "Devam et" : "Okumaya başla"}`}
-          disabled={busy}
-          onPress={() => onStart(book)}
-          style={({ pressed }) => [styles.action, styles.startAction, pressed && styles.pressed]}
-        >
-          <Text style={styles.startText}>{book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}</Text>
-        </Pressable>
-      )}
-      <BookActionsButton book={book} onPress={onMore} />
+
+      {/* Aksiyon Alanı */}
+      <View style={styles.actionsGroup}>
+        {isDone ? (
+          <View style={styles.doneBadge}>
+            <Ionicons name="checkmark-circle" size={20} color={mobileTheme.colors.success} />
+          </View>
+        ) : isReading ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${book.title}: yüzde ${percent}, kaldığın sayfayı güncelle`}
+            onPress={() => onUpdate(book)}
+            style={({ pressed }) => [styles.actionBtn, styles.readingAction, pressed && styles.pressed]}
+          >
+            <Ionicons name="bookmark" size={12} color={mobileTheme.colors.primaryDeep} />
+            <Text style={styles.readingActionText}>%{percent}</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${book.title}: ${book.status === BOOK_STATUS.paused ? "Devam et" : "Okumaya başla"}`}
+            disabled={busy}
+            onPress={() => onStart(book)}
+            style={({ pressed }) => [styles.actionBtn, styles.startAction, pressed && styles.pressed]}
+          >
+            <Text style={styles.startActionText}>
+              {book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}
+            </Text>
+          </Pressable>
+        )}
+
+        <BookActionsButton book={book} onPress={onMore} />
+      </View>
     </View>
   );
 }
@@ -79,39 +101,122 @@ export function BookActionsButton({ book, onPress }: { book: BookDetailDto; onPr
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${book.title}: kitap işlemleri`}
-      accessibilityHint="Düzenleme, durum değiştirme veya silme seçeneklerini açar"
+      accessibilityHint="Düzenleme veya silme seçeneklerini açar"
       onPress={() => onPress(book)}
-      style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+      hitSlop={8}
+      style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]}
     >
-      <Ionicons name="ellipsis-vertical" size={20} style={styles.moreIcon} />
+      <Ionicons name="ellipsis-vertical" size={18} color={mobileTheme.colors.textMuted} />
     </Pressable>
   );
 }
 
 const styles = themedStyles(() => ({
-  row: { height: BOOK_ROW_HEIGHT, flexDirection: "row", alignItems: "center", gap: 12 },
-  copy: { flex: 1, gap: 2 },
-  title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  action: {
-    minHeight: mobileTheme.touchTarget.min,
+  card: {
+    height: BOOK_ROW_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    ...mobileTheme.shadow.card,
+  },
+  copy: {
+    flex: 1,
+    gap: 3,
+    justifyContent: "center",
+  },
+  title: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 15,
+    color: mobileTheme.colors.text,
+  },
+  author: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+  },
+  meta: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    color: mobileTheme.colors.textSecondary,
+    marginTop: 2,
+  },
+  progressRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 3,
+  },
+  miniTrack: {
+    width: 60,
+    height: 5,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    overflow: "hidden",
+  },
+  miniFill: {
+    height: "100%",
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  progressText: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
+  actionsGroup: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 14,
-    borderRadius: mobileTheme.touchTarget.min / 2,
   },
-  more: {
-    width: mobileTheme.touchTarget.min,
-    height: mobileTheme.touchTarget.min,
+  actionBtn: {
+    minHeight: 34,
+    paddingHorizontal: 10,
+    borderRadius: mobileTheme.radius.full,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: mobileTheme.touchTarget.min / 2,
+    gap: 4,
   },
-  moreIcon: { color: mobileTheme.colors.textSecondary },
-  startAction: { backgroundColor: mobileTheme.colors.primarySoft },
-  startText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  progressAction: { backgroundColor: mobileTheme.colors.primaryDeep },
-  progressText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary, fontVariant: ["tabular-nums"] },
-  pressed: { opacity: 0.8 },
+  readingAction: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  readingActionText: {
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    fontWeight: "700",
+    color: mobileTheme.colors.primaryDeep,
+    fontVariant: ["tabular-nums"],
+  },
+  startAction: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  startActionText: {
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    fontWeight: "600",
+    color: mobileTheme.colors.primaryDeep,
+  },
+  doneBadge: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moreBtn: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: mobileTheme.radius.md,
+  },
+  pressed: {
+    opacity: 0.75,
+  },
 }));
