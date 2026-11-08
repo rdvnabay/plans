@@ -80,7 +80,7 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
   const activity = buildExamActivity(sessions, mocks);
 
   return (
-    <>
+    <View style={styles.container}>
       <SegmentedControl
         options={STATS_RANGES.map(item => ({ value: item.value, label: item.label }))}
         value={range}
@@ -168,7 +168,7 @@ export function AnalysisTab({ subjects, sessions, mocks }: AnalysisTabProps) {
           <Text style={styles.muted}>Bu dönemde konu kaydı yok.</Text>
         )}
       </Card>
-    </>
+    </View>
   );
 }
 
@@ -178,6 +178,8 @@ function accuracyDiff(current: LogTotals, previous: LogTotals | null): number | 
 }
 
 function Kpi({ label, value, diff, unit }: { label: string; value: string; diff: number | null; unit?: string }) {
+  const isPositive = diff !== null && diff > 0;
+  const isNegative = diff !== null && diff < 0;
   const diffText = diff === null || diff === 0 ? null : `${diff > 0 ? "+" : ""}${diff}${unit ? ` ${unit}` : ""}`;
   return (
     <View
@@ -185,16 +187,34 @@ function Kpi({ label, value, diff, unit }: { label: string; value: string; diff:
       accessible
       accessibilityLabel={`${label}: ${value}${diffText ? `, önceki döneme göre ${diffText}` : ""}`}
     >
-      <Text numberOfLines={2} style={styles.kpiValue}>
+      <Text numberOfLines={1} style={styles.kpiValue}>
         {value}
       </Text>
-      <Text numberOfLines={1} style={styles.muted}>
+      <Text numberOfLines={1} style={styles.kpiLabel}>
         {label}
       </Text>
       {diffText ? (
-        <View style={styles.diff}>
-          <Ionicons name={diff! > 0 ? "arrow-up" : "arrow-down"} size={12} color={mobileTheme.colors.textSecondary} />
-          <Text style={styles.diffText}>{diffText}</Text>
+        <View style={[styles.diff, isPositive && styles.diffPositive, isNegative && styles.diffNegative]}>
+          <Ionicons
+            name={isPositive ? "arrow-up" : "arrow-down"}
+            size={11}
+            color={
+              isPositive
+                ? mobileTheme.colors.success
+                : isNegative
+                  ? mobileTheme.colors.danger
+                  : mobileTheme.colors.textSecondary
+            }
+          />
+          <Text
+            style={[
+              styles.diffText,
+              isPositive && { color: mobileTheme.colors.success },
+              isNegative && { color: mobileTheme.colors.danger },
+            ]}
+          >
+            {diffText}
+          </Text>
         </View>
       ) : null}
     </View>
@@ -320,13 +340,14 @@ function StackedBar({
 }
 
 const styles = themedStyles(() => ({
+  container: { paddingBottom: 32, gap: 16 },
   kpis: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   kpi: {
     flexBasis: "47%",
     flexGrow: 1,
     minHeight: 84,
     justifyContent: "center",
-    gap: 2,
+    gap: 3,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: mobileTheme.radius.md,
@@ -334,9 +355,26 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
-  kpiValue: { ...mobileTheme.type.title, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  diff: { flexDirection: "row", alignItems: "center", gap: 2 },
-  diffText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  kpiValue: {
+    ...mobileTheme.type.heading,
+    fontSize: 18,
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+  },
+  kpiLabel: { ...mobileTheme.type.caption, fontSize: 11, color: mobileTheme.colors.textMuted },
+  diff: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    alignSelf: "flex-start",
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  diffPositive: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  diffNegative: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  diffText: { ...mobileTheme.type.caption, fontSize: 10, fontWeight: "700", fontVariant: ["tabular-nums"] },
   chartBox: { gap: 8 },
   chart: { height: 120, flexDirection: "row", alignItems: "flex-end", gap: 4 },
   column: { flex: 1, height: "100%", justifyContent: "flex-end" },
