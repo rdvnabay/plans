@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import type { SportSessionDto, SportsSummaryDto } from "@personalhub/api-client";
+import type { SportSessionDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { MiniBarChart } from "@/components/MiniBarChart";
 import { Screen } from "@/components/Screen";
@@ -20,14 +20,15 @@ import { statsPeriods, type StatsPeriod } from "@/features/modules";
 import {
   useDeleteSportSession,
   useSportsAnalytics,
-  useUpdateSportSession,
   useSportsPreferences,
   useSportsSummary,
   useUpdateSportsPreferences,
+  useUpdateSportSession,
 } from "@/features/sports/api";
 import { iconFor } from "@/features/sports/branches";
 import { SportLogForm } from "@/features/sports/SportLogForm";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
+import { SportsProgram } from "@/features/sports/SportsProgram";
 import {
   currentWeek,
   dayTotalsByBranch,
@@ -35,7 +36,6 @@ import {
   formatKm,
   type QuickTemplate,
 } from "@/features/sports/sportsStats";
-import { SportsProgram } from "@/features/sports/SportsProgram";
 import { SportsWeek } from "@/features/sports/SportsWeek";
 import {
   SportsGoalRingCard,
@@ -47,13 +47,6 @@ import {
 } from "@/features/sports/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
-const tabs = [
-  { value: "week", label: "Haftalık" },
-  { value: "stats", label: "İstatistik" },
-] as const;
-
-type Tab = (typeof tabs)[number]["value"];
-
 /**
  * Kayıt paneli: boş form, programdan gelen şablonla dolu form ya da bugünkü kaydı güncelleyen "Süre ekle"
  * (`repeat`: o branşın bugünkü son kaydı).
@@ -61,8 +54,20 @@ type Tab = (typeof tabs)[number]["value"];
 type LogPanel = { template?: QuickTemplate; dateKey?: string; repeat?: SportSessionDto } | null;
 
 /**
- * Spor: önce bu haftanın hedefe göre durumu (tek kart), sonra tek dokunuşla kayıt / tekrar,
- * altında haftalık takip (güne dokununca o günün antrenmanları) ve istatistik.
+ * Spor Ekranı (Spor Merkezi & Performans):
+ *
+ * Kademeli Hiyerarşi (Progressive Disclosure):
+ * 1. BİRİNCİL ÖNCELİK (Ana Akış / Günlük Odak):
+ *    - Haftalık hareket hedefi halkası (Apple Fitness tarzı)
+ *    - Hızlı Başlat şablonları (tek tıkla antrenman başlat)
+ *    - Bugün yaptıkların & hızlı kayıt
+ *    - Haftalık program akışı
+ *    - Spor koçu / motivasyon içgörüsü
+ *
+ * 2. İKİNCİL ÖNCELİK (Detaylı Analitik & İstatistikler):
+ *    - Ana ekranı yormadan arka planda (Analytics Sheet) toplanır.
+ *    - Dönem bazlı süre grafiği, branş dağılımı, hacim dağılımı,
+ *      toparlanma ısı haritası ve kişisel rekorlar.
  */
 export function SportsScreen() {
   const summary = useSportsSummary();
@@ -70,16 +75,18 @@ export function SportsScreen() {
   const updateSession = useUpdateSportSession();
   const preferences = useSportsPreferences();
   const weeklyGoal = preferences.data?.weeklyMinutesGoal ?? DEFAULT_WEEKLY_MINUTES;
-  const [tab, setTab] = useState<Tab>("week");
+
   const [logPanel, setLogPanel] = useState<LogPanel>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const [programOpen, setProgramOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
   return (
     <View style={styles.root}>
       <Screen>
+        {/* Header Bar */}
         <View style={styles.header}>
           <IconButton
             icon="arrow-back"
@@ -90,14 +97,23 @@ export function SportsScreen() {
           <Text accessibilityRole="header" style={styles.title}>
             Spor
           </Text>
+          <IconButton
+            icon="stats-chart-outline"
+            label="Performans & İstatistikler"
+            variant="plain"
+            onPress={() => setAnalyticsOpen(true)}
+          />
         </View>
+
         <QueryState query={summary} loadingText="Antrenmanların yükleniyor…">
           {data => {
             const todayKey = toDateKey(new Date());
             const days = currentWeek(data.recentActivityHeatmap, todayKey);
             const activeDays = days.filter(day => day.minutes > 0).length;
+
             return (
-              <>
+              <View style={styles.mainContent}>
+                {/* 1. Günün / Haftanın Ritmi: Hedef Halkası */}
                 <SportsGoalRingCard
                   currentMinutes={data.currentWeekMinutes}
                   goalMinutes={weeklyGoal}
@@ -105,19 +121,40 @@ export function SportsScreen() {
                   totalDays={7}
                   onEditGoal={() => setGoalOpen(true)}
                 />
+
+                {/* 2. Hızlı Başlat Şablonları */}
+                <View style={styles.sectionGroup}>
+                  <View style={styles.sectionHeaderRow}>
+                    <Text style={styles.sectionTitle}>Hızlı Başlat</Text>
+                    <Text style={styles.sectionHint}>Tek dokunuşla başla</Text>
+                  </View>
+                  <SportsQuickStartCard
+                    onSelectTemplate={(branch, durationMinutes) =>
+                      setLogPanel({ template: { branch, durationMinutes, distanceKm: null } })
+                    }
+                  />
+                </View>
+
+                {/* 3. Bugünün Antrenmanları & Kayıt Eylemi */}
                 <QuickActions
                   sessions={data.recentSessions}
                   onLog={() => setLogPanel({})}
                   onRepeat={session => setLogPanel({ repeat: session })}
                 />
-                <SportsQuickStartCard
-                  onSelectTemplate={(branch, durationMinutes) =>
-                    setLogPanel({ template: { branch, durationMinutes, distanceKm: null } })
-                  }
-                />
-                <SportsInsightCard />
-                <SegmentedControl options={tabs} value={tab} onChange={setTab} />
-                {tab === "week" ? (
+
+                {/* 4. Haftalık Program & Günlük Akış */}
+                <View style={styles.sectionGroup}>
+                  <View style={styles.sectionHeaderRow}>
+                    <Text style={styles.sectionTitle}>Haftalık Program</Text>
+                    <Pressable
+                      hitSlop={8}
+                      onPress={() => setProgramOpen(true)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Programı düzenle"
+                    >
+                      <Text style={styles.sectionActionText}>Programı Düzenle →</Text>
+                    </Pressable>
+                  </View>
                   <SportsWeek
                     weeklyGoal={weeklyGoal}
                     plans={preferences.data?.plans ?? []}
@@ -125,15 +162,57 @@ export function SportsScreen() {
                     onLogPlanned={(template, dateKey) => setLogPanel({ template, dateKey })}
                     onEditProgram={() => setProgramOpen(true)}
                   />
-                ) : (
-                  <StatsSection summary={data} />
-                )}
-              </>
+                </View>
+
+                {/* 5. Spor Koçu / Akıllı İçgörü */}
+                <SportsInsightCard />
+
+                {/* 6. İkincil Alan Köprüsü (Performans & Analitik Teaser Kartı) */}
+                <Card style={styles.analyticsBridgeCard}>
+                  <View style={styles.bridgeHeader}>
+                    <View style={styles.bridgeIconBadge}>
+                      <Ionicons name="bar-chart" size={18} color={mobileTheme.colors.primary} />
+                    </View>
+                    <View style={styles.bridgeTitleGroup}>
+                      <Text style={styles.bridgeTitle}>Performans & Analitik Raporu</Text>
+                      <Text style={styles.bridgeSubtitle}>Dönem grafikleri, hacim dağılımı ve rekorlar</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.bridgeMetricsRow}>
+                    <View style={styles.bridgeMetricItem}>
+                      <Text style={styles.bridgeMetricValue}>{formatDurationCompact(data.currentWeekMinutes)}</Text>
+                      <Text style={styles.bridgeMetricLabel}>Bu Hafta</Text>
+                    </View>
+                    <View style={styles.bridgeMetricDivider} />
+                    <View style={styles.bridgeMetricItem}>
+                      <Text style={styles.bridgeMetricValue}>{activeDays} Gün</Text>
+                      <Text style={styles.bridgeMetricLabel}>Aktif Gün</Text>
+                    </View>
+                    <View style={styles.bridgeMetricDivider} />
+                    <View style={styles.bridgeMetricItem}>
+                      <Text style={styles.bridgeMetricValue}>{data.personalRecords.length}</Text>
+                      <Text style={styles.bridgeMetricLabel}>Kişisel Rekor</Text>
+                    </View>
+                  </View>
+
+                  <Pressable
+                    style={styles.bridgeButton}
+                    onPress={() => setAnalyticsOpen(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Tüm performans ve analitik raporunu görüntüle"
+                  >
+                    <Text style={styles.bridgeButtonText}>Tüm Performans & Analizi İncele</Text>
+                    <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
+                  </Pressable>
+                </Card>
+              </View>
             );
           }}
         </QueryState>
       </Screen>
 
+      {/* Kayıt / Güncelleme Paneli */}
       <Sheet
         visible={logPanel !== null}
         title={
@@ -185,21 +264,36 @@ export function SportsScreen() {
           />
         ) : null}
       </Sheet>
+
+      {/* Haftalık Program Paneli */}
       <Sheet visible={programOpen} title="Haftalık program" onClose={() => setProgramOpen(false)}>
         {programOpen ? <SportsProgram onDone={() => setProgramOpen(false)} /> : null}
       </Sheet>
+
+      {/* Haftalık Hedef Belirleme Paneli */}
       <Sheet visible={goalOpen} title="Haftalık hareket hedefi" onClose={() => setGoalOpen(false)}>
         {goalOpen ? <WeeklyGoalForm onDone={() => setGoalOpen(false)} /> : null}
       </Sheet>
+
+      {/* İkincil Alan: Detaylı Performans & Analitik Paneli */}
+      <Sheet visible={analyticsOpen} title="Performans & İstatistikler" onClose={() => setAnalyticsOpen(false)}>
+        {summary.data ? (
+          <View style={styles.analyticsSheetContent}>
+            <StatsSection />
+            <SportsVolumeBreakdownCard />
+            <SportsRecoveryHeatmapCard />
+            <SportsPersonalRecordsCard records={summary.data.personalRecords} />
+          </View>
+        ) : null}
+      </Sheet>
+
       <UndoToast toast={toast} onDismiss={dismissToast} />
     </View>
   );
 }
 
 /**
- * "Antrenman ekle" ve altında yalnız bugün yapılanlar (branş başına toplam). Bölüm gün dönünce kaybolmasın diye
- * bugün kayıt yokken de boş haliyle görünür; hiç kaydı olmayan yeni kullanıcıda gizlidir.
- * "Süre ekle" yalnız o branşı açar ve yeni kayıt yerine o branşın bugünkü son kaydını günceller.
+ * "Antrenman ekle" ve altında yalnız bugün yapılanlar (branş başına toplam).
  */
 function QuickActions({
   sessions,
@@ -255,12 +349,12 @@ function QuickActions({
   );
 }
 
-/** Dönem (hafta/ay/yıl) özeti, hareket süresi grafiği, branş dağılımı ve kişisel rekorlar. */
-function StatsSection({ summary }: { summary: SportsSummaryDto }) {
+/** Dönem (hafta/ay/yıl) özeti, hareket süresi grafiği ve branş dağılımı. */
+function StatsSection() {
   const [period, setPeriod] = useState<StatsPeriod>("weekly");
   const analytics = useSportsAnalytics(period, true);
   return (
-    <>
+    <View style={styles.statsContainer}>
       <SegmentedControl options={statsPeriods} value={period} onChange={setPeriod} />
       <QueryState query={analytics} loadingText="İstatistikler hesaplanıyor…">
         {data => (
@@ -307,10 +401,7 @@ function StatsSection({ summary }: { summary: SportsSummaryDto }) {
           </>
         )}
       </QueryState>
-      <SportsVolumeBreakdownCard />
-      <SportsRecoveryHeatmapCard />
-      <SportsPersonalRecordsCard records={summary.personalRecords} />
-    </>
+    </View>
   );
 }
 
@@ -359,26 +450,47 @@ function WeeklyGoalForm({ onDone }: { onDone: () => void }) {
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
-  title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  pressed: { opacity: 0.85 },
-  hero: { gap: 12, padding: 16, borderRadius: mobileTheme.radius.lg, backgroundColor: mobileTheme.colors.primaryDeep },
-  heroTop: { flexDirection: "row", alignItems: "flex-end", gap: 16 },
-  heroCopy: { flex: 1, gap: 2 },
-  heroEyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
-  heroValue: {
-    fontSize: 40,
-    lineHeight: 46,
-    fontWeight: "800",
-    color: mobileTheme.colors.onPrimary,
-    fontVariant: ["tabular-nums"],
-    letterSpacing: -1,
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginLeft: -12,
+    marginBottom: 4,
   },
-  heroGoal: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.accentSoft },
-  heroText: { ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
-  heroStrong: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
-  heroFooter: { flexDirection: "row", alignItems: "center", gap: 12 },
-  streak: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
+  title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
+
+  mainContent: {
+    gap: 20,
+    paddingBottom: 40,
+  },
+
+  // Bölüm Grupları & Başlıkları
+  sectionGroup: {
+    gap: 10,
+  },
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    paddingHorizontal: 2,
+  },
+  sectionTitle: {
+    ...mobileTheme.type.title,
+    fontSize: 18,
+    lineHeight: 22,
+    color: mobileTheme.colors.text,
+  },
+  sectionHint: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+  },
+  sectionActionText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
+  },
+
+  pressed: { opacity: 0.85 },
   quick: { gap: 10 },
   addButton: {
     minHeight: 56,
@@ -422,17 +534,76 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   templateText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  iconTile: {
-    width: 42,
-    height: 42,
+
+  // İkincil Alan Teaser Köprü Kartı
+  analyticsBridgeCard: {
+    padding: 16,
+    backgroundColor: mobileTheme.colors.surface,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    gap: 14,
+  },
+  bridgeHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  bridgeIconBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 14,
-    backgroundColor: mobileTheme.colors.primarySoft,
   },
-  sessionCopy: { flex: 1, gap: 2 },
-  sessionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  sessionValue: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  bridgeTitleGroup: { flex: 1 },
+  bridgeTitle: { ...mobileTheme.type.body, fontWeight: "700", color: mobileTheme.colors.text },
+  bridgeSubtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, marginTop: 1 },
+
+  bridgeMetricsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+  },
+  bridgeMetricItem: { alignItems: "center", flex: 1 },
+  bridgeMetricValue: { ...mobileTheme.type.body, fontWeight: "800", color: mobileTheme.colors.text },
+  bridgeMetricLabel: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  bridgeMetricDivider: { width: 1, height: 24, backgroundColor: mobileTheme.colors.border },
+
+  bridgeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 12,
+  },
+  bridgeButtonText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
+  },
+
+  // Detay Sheet İçeriği
+  analyticsSheetContent: {
+    gap: 16,
+    paddingBottom: 32,
+  },
+  statsContainer: {
+    gap: 16,
+  },
+
   kpis: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   kpi: {
     flexBasis: "47%",
@@ -448,7 +619,6 @@ const styles = themedStyles(() => ({
   breakdown: { gap: 6 },
   breakdownHeading: { flexDirection: "row", alignItems: "center", gap: 8 },
   breakdownName: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  recordRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
   value: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   goalForm: { gap: 14 },
