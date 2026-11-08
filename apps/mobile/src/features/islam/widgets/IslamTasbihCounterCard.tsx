@@ -60,6 +60,7 @@ export function IslamTasbihCounterCard() {
         <Pressable
           style={styles.resetBtn}
           onPress={handleReset}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           accessibilityRole="button"
           accessibilityLabel="Sayacı sıfırla"
         >
@@ -162,7 +163,7 @@ const styles = themedStyles(() => ({
   },
   resetText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   dhikrPillsRow: {
@@ -171,8 +172,10 @@ const styles = themedStyles(() => ({
   },
   dhikrPill: {
     flex: 1,
+    minHeight: 40,
     alignItems: "center",
-    paddingVertical: 6,
+    justifyContent: "center",
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: StyleSheet.hairlineWidth,
@@ -184,7 +187,7 @@ const styles = themedStyles(() => ({
   },
   dhikrPillText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: mobileTheme.colors.textSecondary,
   },
@@ -194,22 +197,22 @@ const styles = themedStyles(() => ({
   },
   counterBox: {
     alignItems: "center",
-    paddingVertical: 18,
+    paddingVertical: 20,
     borderRadius: mobileTheme.radius.lg,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: mobileTheme.colors.border,
-    gap: 6,
+    gap: 8,
   },
   arabicText: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "700",
     color: mobileTheme.colors.text,
     letterSpacing: 1,
   },
   meaningText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
     paddingHorizontal: 16,
@@ -225,15 +228,17 @@ const styles = themedStyles(() => ({
     fontWeight: "800",
     color: mobileTheme.colors.primary,
     letterSpacing: -1,
+    fontVariant: ["tabular-nums"],
   },
   targetNumber: {
     fontSize: 18,
     fontWeight: "600",
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   tapHintText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textTransform: "uppercase",
     letterSpacing: 0.5,

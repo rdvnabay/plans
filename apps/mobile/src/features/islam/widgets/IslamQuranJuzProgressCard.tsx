@@ -189,7 +189,7 @@ const styles = themedStyles(() => ({
   },
   percentLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textTransform: "uppercase",
   },
@@ -222,7 +222,7 @@ const styles = themedStyles(() => ({
   },
   footerText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {

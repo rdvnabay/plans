@@ -44,7 +44,9 @@ export function IslamDailyAyahCard({
 
         <View style={styles.actions}>
           <Pressable
+            accessibilityRole="button"
             accessibilityLabel="Âyeti favorilere ekle"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={({ pressed }) => [styles.actionBtn, pressed && styles.btnPressed]}
             onPress={() => setIsSaved(!isSaved)}
           >
@@ -55,7 +57,9 @@ export function IslamDailyAyahCard({
             />
           </Pressable>
           <Pressable
+            accessibilityRole="button"
             accessibilityLabel="Âyeti kopyala"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={({ pressed }) => [styles.actionBtn, pressed && styles.btnPressed]}
             onPress={handleCopy}
           >
@@ -115,7 +119,7 @@ const styles = themedStyles(() => ({
   },
   cardTag: {
     ...mobileTheme.type.label,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: mobileTheme.colors.primary,
   },
@@ -184,7 +188,7 @@ const styles = themedStyles(() => ({
   },
   reflectionTitle: {
     ...mobileTheme.type.label,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.accent,
     textTransform: "uppercase",
     letterSpacing: 0.5,

@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -64,18 +64,22 @@ export function IslamQadaTrackerCard() {
             <Text style={styles.itemCount}>{item.count}</Text>
             <View style={styles.buttonRow}>
               <Pressable
+                accessibilityRole="button"
                 accessibilityLabel={`${item.name} kazasını bir artır`}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 style={({ pressed }) => [styles.adjBtn, pressed && styles.btnPressed]}
                 onPress={() => handleIncrement(item.id)}
               >
                 <Ionicons name="add" size={14} color={mobileTheme.colors.textMuted} />
               </Pressable>
               <Pressable
-                accessibilityLabel={`${item.name} kazasını bir eksilt`}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.name} kazasını kıldım, bir eksilt`}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 style={({ pressed }) => [styles.adjBtnPrimary, pressed && styles.btnPressed]}
                 onPress={() => handleDecrement(item.id)}
               >
-                <Ionicons name="checkmark" size={14} color={mobileTheme.colors.surface} />
+                <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onPrimary} />
               </Pressable>
             </View>
           </View>
@@ -85,7 +89,7 @@ export function IslamQadaTrackerCard() {
       {/* Alt Bilgi & İlerleme Notu */}
       <View style={styles.footerRow}>
         <View style={styles.motivationalRow}>
-          <Ionicons name="sparkles" size={14} color={mobileTheme.colors.accent} />
+          <Ionicons name="sparkles" size={15} color={mobileTheme.colors.accent} />
           <Text style={styles.motivationalText}>Bu hafta 6 kaza namazı kılındı. Maşallah!</Text>
         </View>
       </View>
@@ -97,6 +101,11 @@ const styles = themedStyles(() => ({
   card: {
     padding: 16,
     gap: 14,
+    borderRadius: mobileTheme.radius.xl,
+    backgroundColor: mobileTheme.colors.surface,
+    borderColor: mobileTheme.colors.border,
+    borderWidth: 1,
+    ...mobileTheme.shadow.card,
   },
   headerRow: {
     flexDirection: "row",
@@ -118,12 +127,13 @@ const styles = themedStyles(() => ({
   },
   cardTitle: {
     ...mobileTheme.type.bodyStrong,
+    fontSize: 16,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 11,
+    fontSize: 12,
   },
   badgePill: {
     alignItems: "flex-end",
@@ -136,11 +146,13 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.label,
     fontSize: 13,
     color: mobileTheme.colors.primary,
+    fontVariant: ["tabular-nums"],
   },
   badgeSub: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   grid: {
     flexDirection: "row",
@@ -158,7 +170,7 @@ const styles = themedStyles(() => ({
   },
   itemName: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     fontWeight: "600",
   },
@@ -167,17 +179,18 @@ const styles = themedStyles(() => ({
     fontSize: 18,
     color: mobileTheme.colors.text,
     fontWeight: "700",
+    fontVariant: ["tabular-nums"],
   },
   buttonRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
     marginTop: 4,
   },
   adjBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: mobileTheme.colors.surface,
     alignItems: "center",
     justifyContent: "center",
@@ -185,9 +198,9 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   adjBtnPrimary: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: mobileTheme.colors.primary,
     alignItems: "center",
     justifyContent: "center",
@@ -207,7 +220,7 @@ const styles = themedStyles(() => ({
   },
   motivationalText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
 }));

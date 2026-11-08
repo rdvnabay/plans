@@ -105,7 +105,7 @@ const styles = themedStyles(() => ({
   },
   gregorianDateText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   phaseBadge: {
@@ -119,7 +119,7 @@ const styles = themedStyles(() => ({
   },
   phaseText: {
     ...mobileTheme.type.label,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.text,
   },
   sunnahBanner: {
@@ -149,7 +149,7 @@ const styles = themedStyles(() => ({
   },
   bannerSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 16,
     color: mobileTheme.colors.textMuted,
   },
@@ -168,7 +168,7 @@ const styles = themedStyles(() => ({
   },
   eventLabel: {
     ...mobileTheme.type.label,
-    fontSize: 9,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: mobileTheme.colors.textMuted,
   },
@@ -179,7 +179,7 @@ const styles = themedStyles(() => ({
   },
   eventDesc: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   daysLeftPill: {
@@ -195,10 +195,11 @@ const styles = themedStyles(() => ({
     fontSize: 16,
     color: mobileTheme.colors.primary,
     lineHeight: 20,
+    fontVariant: ["tabular-nums"],
   },
   daysLeftUnit: {
     ...mobileTheme.type.label,
-    fontSize: 9,
+    fontSize: 12,
     color: mobileTheme.colors.primary,
     letterSpacing: 0.5,
   },

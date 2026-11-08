@@ -129,6 +129,7 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     fontWeight: "800",
     color: mobileTheme.colors.primary,
+    fontVariant: ["tabular-nums"],
   },
   progressSection: {
     gap: 8,
@@ -152,9 +153,10 @@ const styles = themedStyles(() => ({
   },
   midPillText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     fontWeight: "600",
+    fontVariant: ["tabular-nums"],
   },
   track: {
     height: 8,
@@ -182,7 +184,7 @@ const styles = themedStyles(() => ({
   },
   footerText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
