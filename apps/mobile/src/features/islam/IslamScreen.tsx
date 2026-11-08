@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { PrayerTrackingDayDto } from "@personalhub/api-client";
-import { addDaysToKey, fromDateKey, QURAN_TOTAL_PAGES, toDateKey } from "@personalhub/shared";
+import { fromDateKey, QURAN_TOTAL_PAGES, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,7 +11,6 @@ import { SegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { getMutationError } from "@/components/ui/QueryState";
 import { StatusMessage } from "@/components/ui/StatusMessage";
-import { WeekBars } from "@/components/WeekBars";
 import {
   countDone,
   emptyPrayerDay,
@@ -21,7 +20,6 @@ import {
   useSavePrayerDay,
   type PrayerKey,
 } from "@/features/islam/api";
-import { prayerWeek, prayerWeekSummary, weekStartOf, weekTitle } from "@/features/islam/prayerStats";
 import { useQuranProgress } from "@/features/islam/quranApi";
 import { QuranSection } from "@/features/islam/QuranSection";
 import { PrayerDayZenSection } from "@/features/islam/PrayerDayZenSection";
@@ -39,7 +37,6 @@ import {
   IslamStatTilesCard,
   IslamTasbihCounterCard,
 } from "@/features/islam/widgets";
-import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const tabs = [
@@ -90,7 +87,7 @@ export function IslamScreen() {
           <IslamStatTilesCard />
           <IslamDailyPrayersRingCard />
           <IslamPrayerStreakCard />
-          <PrayerWeekSection />
+          <PrayerTodaySection />
         </>
       )}
       {tab === "quran" && (
@@ -179,69 +176,20 @@ function TodayCard({ onOpenQuran }: { onOpenQuran: () => void }) {
   );
 }
 
-/** Haftalık namaz takibi: sütunlar kılınan farzı (0–5) gösterir; güne dokununca altında o günün tüm namazları. */
-function PrayerWeekSection() {
+/** Günün namaz ve sünnet takibi: beş vakit parçalarının zen detayları. */
+function PrayerTodaySection() {
   const todayKey = toDateKey(new Date());
-  const thisWeek = weekStartOf(todayKey);
-  const [weekStart, setWeekStart] = useState(thisWeek);
-  const [selected, setSelected] = useState(todayKey);
-  const startMonth = usePrayerMonth(monthOf(weekStart));
-  const endMonth = usePrayerMonth(monthOf(addDaysToKey(weekStart, 6)));
-  const save = useSavePrayerDay(monthOf(selected));
-  const records = [...(startMonth.data ?? []), ...(startMonth.data === endMonth.data ? [] : (endMonth.data ?? []))];
-  const week = prayerWeek(weekStart, records, todayKey);
-  const summary = prayerWeekSummary(week);
-  const day = dayRecord(records, selected);
+  const month = monthOf(todayKey);
+  const prayerMonth = usePrayerMonth(month);
+  const save = useSavePrayerDay(month);
+  const day = dayRecord(prayerMonth.data, todayKey);
   const toggle = (key: PrayerKey) => save.mutate({ ...day, [key]: !day[key] });
-  // Haftanın kayıtları gelmeden işaretlenirse gün boş kayıtla ezilir; gelecek güne de namaz işaretlenmez.
-  const canEdit = startMonth.data !== undefined && endMonth.data !== undefined && selected <= todayKey;
-  const failedMonth = [startMonth, endMonth].find(month => month.isError && !month.data);
-
-  const goToWeek = (offset: number) => {
-    const next = addDaysToKey(weekStart, offset * 7);
-    setWeekStart(next);
-    setSelected(next === thisWeek ? todayKey : next);
-  };
+  const canEdit = prayerMonth.data !== undefined;
 
   return (
     <Card>
-      <View style={styles.nav}>
-        <IconButton icon="chevron-back" label="Önceki hafta" variant="plain" onPress={() => goToWeek(-1)} />
-        <View style={styles.navCopy}>
-          <Text style={styles.navTitle}>{weekTitle(weekStart, todayKey)}</Text>
-          <Text style={styles.muted}>
-            {failedMonth
-              ? "Namaz kayıtları alınamadı"
-              : !canEdit && selected <= todayKey
-                ? "Yükleniyor…"
-                : `${summary.fard}/${summary.possible} farz · ${summary.fullDays} gün beş vakit tam`}
-          </Text>
-        </View>
-        <IconButton
-          icon="chevron-forward"
-          label="Sonraki hafta"
-          variant="plain"
-          disabled={weekStart >= thisWeek}
-          onPress={() => goToWeek(1)}
-        />
-      </View>
-
-      <WeekBars
-        days={week.map(item => ({
-          key: item.key,
-          label: item.label,
-          value: item.fard,
-          reached: item.fard === fardKeys.length,
-          isFuture: item.isFuture,
-          accessibilityLabel: `${item.name}: beş vakitten ${item.fard} farz${item.total > item.fard ? `, ${item.total - item.fard} sünnet` : ""}`,
-        }))}
-        maximum={fardKeys.length}
-        selected={selected}
-        onSelect={setSelected}
-      />
-
       <View style={styles.dayHeader}>
-        <Text style={styles.dayTitle}>{selected === todayKey ? "Bugün" : formatDayTitle(selected)}</Text>
+        <Text style={styles.dayTitle}>Günün Namazları</Text>
         <Text style={styles.muted}>{countDone(day, fardKeys)}/5 farz</Text>
       </View>
       <PrayerDayZenSection day={day} canEdit={canEdit} onToggle={toggle} />
@@ -250,13 +198,13 @@ function PrayerWeekSection() {
           status={{ tone: "error", text: getMutationError(save.error, "Kayıt kaydedilemedi; işaret geri alındı.") }}
         />
       ) : null}
-      {failedMonth ? (
+      {prayerMonth.isError && !prayerMonth.data ? (
         <>
           <StatusMessage
             status={{
               tone: "error",
               text: getMutationError(
-                failedMonth.error,
+                prayerMonth.error,
                 "Namaz kayıtları alınamadı; bağlantını kontrol edip yeniden dene."
               ),
             }}
@@ -264,10 +212,9 @@ function PrayerWeekSection() {
           <Button
             label="Yeniden dene"
             variant="secondary"
-            loading={startMonth.isFetching || endMonth.isFetching}
+            loading={prayerMonth.isFetching}
             onPress={() => {
-              void startMonth.refetch();
-              void endMonth.refetch();
+              void prayerMonth.refetch();
             }}
           />
         </>
@@ -307,9 +254,6 @@ const styles = themedStyles(() => ({
     borderTopColor: mobileTheme.colors.accentSoft,
   },
   heroText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.accentSoft },
-  nav: { flexDirection: "row", alignItems: "center", marginHorizontal: -8, marginTop: -4 },
-  navCopy: { flex: 1, alignItems: "center", gap: 2 },
-  navTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   dayHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingTop: 4 },
   dayTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textTransform: "capitalize" },
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
