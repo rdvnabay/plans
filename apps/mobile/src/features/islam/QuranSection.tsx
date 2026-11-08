@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, Text, View } from "react-native";
 import {
   addDaysToKey,
   estimateDaysToFinish,
@@ -30,7 +31,7 @@ import { weekStartOf, weekTitle } from "@/features/islam/prayerStats";
 import { formatDayTitle } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
 
-/** Kur'an hatim takibi: genel durum, şu anki cüz, günlük sayfa kaydı, cüz haritası ve okuma takvimi. */
+/** Kur'an hatim takibi: Hatim & cüz seyri, günlük sayfa kaydı ve haftalık okuma ritmi. */
 export function QuranSection() {
   const todayKey = toDateKey(new Date());
   const [selectedDate, setSelectedDate] = useState(todayKey);
@@ -67,45 +68,83 @@ export function QuranSection() {
         const percent = Math.round((lastPage / QURAN_TOTAL_PAGES) * 100);
 
         return (
-          <>
-            {/* Tek özet kartı: hatim yüzdesi + şu anki cüz (Kitaplar'daki okuma kartı gibi). */}
-            <Card>
-              <View style={styles.overview}>
-                <Text style={styles.bigNumber}>%{percent}</Text>
-                <View style={styles.overviewCopy}>
-                  <Text style={styles.overviewTitle}>
-                    {currentJuz > 0 && currentRange
-                      ? `${currentJuz}. cüz · s. ${currentRange.start}–${currentRange.end}`
-                      : "Okumaya başla"}
-                  </Text>
-                  <Text style={styles.muted}>
-                    {data.currentKhatmNumber}. hatim · {completedJuz.size}/30 cüz · {lastPage}/{QURAN_TOTAL_PAGES} sayfa
-                    {estimate !== null ? ` · ~${estimate} günde biter` : ""}
-                    {data.completedKhatms ? ` · ${data.completedKhatms} hatim tamam` : ""}
-                  </Text>
+          <View style={styles.container}>
+            {/* 1. KART: Hatim Seyri & Canlı Durum Kartı */}
+            <Card style={styles.card}>
+              <View style={styles.headerRow}>
+                <View style={styles.titleGroup}>
+                  <View style={styles.iconBadge}>
+                    <Ionicons name="book-outline" size={18} color={mobileTheme.colors.primary} />
+                  </View>
+                  <View>
+                    <Text style={styles.cardTitle}>Hatim Seyri</Text>
+                    <Text style={styles.cardSubtitle}>Kur&apos;an-ı Kerîm okuma takibi</Text>
+                  </View>
+                </View>
+
+                <View style={styles.percentPill}>
+                  <Text style={styles.percentValue}>%{percent}</Text>
+                  <Text style={styles.percentLabel}>tamamlandı</Text>
                 </View>
               </View>
-              <ProgressBar value={lastPage / QURAN_TOTAL_PAGES} label={`Hatmin yüzde ${percent}'i tamamlandı`} />
-              {currentJuz > 0 && currentRange ? (
-                <ProgressBar
-                  value={getJuzProgress(currentJuz, lastPage)}
-                  color={mobileTheme.colors.accent}
-                  label={`${currentJuz}. cüz ilerlemesi yüzde ${Math.round(getJuzProgress(currentJuz, lastPage) * 100)}`}
-                />
-              ) : null}
+
+              <View style={styles.overviewBody}>
+                <Text style={styles.juzMainTitle}>
+                  {currentJuz > 0 && currentRange
+                    ? `${currentJuz}. cüz · s. ${currentRange.start}–${currentRange.end}`
+                    : "Okumaya başla"}
+                </Text>
+                <Text style={styles.overviewMeta}>
+                  {data.currentKhatmNumber}. hatim · {completedJuz.size}/30 cüz · {lastPage}/{QURAN_TOTAL_PAGES} sayfa
+                  {estimate !== null ? ` · ~${estimate} günde biter` : ""}
+                  {data.completedKhatms ? ` · ${data.completedKhatms} hatim tamam` : ""}
+                </Text>
+              </View>
+
+              <View style={styles.progressStack}>
+                <ProgressBar value={lastPage / QURAN_TOTAL_PAGES} label={`Hatmin yüzde ${percent}'i tamamlandı`} />
+                {currentJuz > 0 && currentRange ? (
+                  <View style={styles.juzProgressBlock}>
+                    <View style={styles.juzProgressHeader}>
+                      <Text style={styles.juzProgressLabel}>Cüz İlerlemesi</Text>
+                      <Text style={styles.juzProgressPercent}>
+                        %{Math.round(getJuzProgress(currentJuz, lastPage) * 100)}
+                      </Text>
+                    </View>
+                    <ProgressBar
+                      value={getJuzProgress(currentJuz, lastPage)}
+                      color={mobileTheme.colors.accent}
+                      label={`${currentJuz}. cüz ilerlemesi yüzde ${Math.round(getJuzProgress(currentJuz, lastPage) * 100)}`}
+                    />
+                  </View>
+                ) : null}
+              </View>
             </Card>
 
-            <Card>
-              <View style={styles.dayNav}>
+            {/* 2. KART: Bugünkü Okuma & Hızlı Kayıt (ReadingForm) */}
+            <ReadingForm
+              key={`${selectedDate}-${selectedEntry?.lastPage ?? "new"}`}
+              date={selectedDate}
+              todayKey={todayKey}
+              onChangeDate={setSelectedDate}
+              entry={selectedEntry}
+              currentJuzEnd={currentRange && currentRange.end > lastPage ? currentRange.end : undefined}
+            />
+
+            {/* 3. KART: Haftalık Okuma Ritmi */}
+            <Card style={styles.card}>
+              <View style={styles.weekHeader}>
                 <IconButton
                   icon="chevron-back"
                   label="Önceki hafta"
                   variant="plain"
                   onPress={() => setSelectedDate(addDaysToKey(weekStart, -7))}
                 />
-                <View style={styles.dayTitleBox}>
-                  <Text style={styles.dayTitle}>{weekTitle(weekStart, todayKey)}</Text>
-                  <Text style={styles.muted}>{weekPages ? `${weekPages} sayfa okundu` : "Bu hafta okuma yok"}</Text>
+                <View style={styles.weekTitleBox}>
+                  <Text style={styles.weekTitleText}>{weekTitle(weekStart, todayKey)}</Text>
+                  <Text style={styles.weekSubtitleText}>
+                    {weekPages ? `${weekPages} sayfa okundu` : "Bu hafta okuma yok"}
+                  </Text>
                 </View>
                 <IconButton
                   icon="chevron-forward"
@@ -125,16 +164,7 @@ export function QuranSection() {
                 onSelect={setSelectedDate}
               />
             </Card>
-
-            <ReadingForm
-              key={`${selectedDate}-${selectedEntry?.lastPage ?? "new"}`}
-              date={selectedDate}
-              todayKey={todayKey}
-              onChangeDate={setSelectedDate}
-              entry={selectedEntry}
-              currentJuzEnd={currentRange && currentRange.end > lastPage ? currentRange.end : undefined}
-            />
-          </>
+          </View>
         );
       }}
     </QueryState>
@@ -181,12 +211,22 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
   };
 
   return (
-    <Card>
-      {/* Gün, üstteki haftalık sütunlardan seçilir; burada yalnız başlık ve bugüne dönüş. */}
-      <View style={styles.formHeader}>
-        <Text style={[styles.dayTitle, !isToday && styles.capitalize]}>
-          {isToday ? "Bugünkü okuma" : formatDayTitle(date)}
-        </Text>
+    <Card style={styles.card}>
+      <View style={styles.headerRow}>
+        <View style={styles.titleGroup}>
+          <View style={styles.iconBadge}>
+            <Ionicons name="bookmark-outline" size={18} color={mobileTheme.colors.primary} />
+          </View>
+          <View style={styles.flexOne}>
+            <Text style={[styles.cardTitle, !isToday && styles.capitalize]}>
+              {isToday ? "Bugünkü okuma" : formatDayTitle(date)}
+            </Text>
+            <Text style={styles.cardSubtitle}>
+              {startPage === 0 ? "Okumaya 1. sayfadan başlanır." : `Okumaya ${startPage + 1}. sayfadan devam edilir.`}
+            </Text>
+          </View>
+        </View>
+
         {!isToday ? <Chip label="Bugüne dön" onPress={() => onChangeDate(todayKey)} /> : null}
       </View>
 
@@ -200,62 +240,69 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
         <Text style={styles.muted}>Bu hatim tamamlandı. Bir sonraki günden yeni hatme başlanır.</Text>
       ) : (
         <>
-          <Text style={styles.muted}>
-            {startPage === 0 ? "Okumaya 1. sayfadan başlanır." : `Okumaya ${startPage + 1}. sayfadan devam edilir.`}
-          </Text>
-          <NumberStepper
-            label="Son okunan sayfa"
-            value={page}
-            onChange={setLastPage}
-            min={minPage}
-            max={QURAN_TOTAL_PAGES}
-            presets={presets}
-            format={value => `${value}`}
-          />
-          <Text style={styles.summary} accessibilityLiveRegion="polite">
-            Bu kayıtta {Math.max(0, page - startPage)} sayfa
-          </Text>
-          <StatusMessage status={status} />
-          <Button
-            label={entry ? "Kaydı güncelle" : "İlerlemeyi kaydet"}
-            loading={record.isPending}
-            onPress={() => save()}
-          />
-          {currentJuzEnd && isToday ? (
-            <Button
-              label={`Cüzü bitirdim (${currentJuzEnd}. sayfa)`}
-              variant="secondary"
-              disabled={record.isPending}
-              onPress={() => {
-                setLastPage(currentJuzEnd);
-                save(currentJuzEnd);
-              }}
+          <View style={styles.stepperBox}>
+            <NumberStepper
+              label="Son okunan sayfa"
+              value={page}
+              onChange={setLastPage}
+              min={minPage}
+              max={QURAN_TOTAL_PAGES}
+              presets={presets}
+              format={value => `${value}`}
             />
-          ) : null}
-          {entry ? (
-            confirmDelete ? (
-              <View style={styles.confirmRow}>
-                <Text style={styles.confirmText}>Bu günün kaydı silinsin mi?</Text>
-                <Button label="Vazgeç" variant="secondary" block={false} onPress={() => setConfirmDelete(false)} />
-                <Button
-                  label="Sil"
-                  variant="danger"
-                  block={false}
-                  loading={remove.isPending}
-                  onPress={() =>
-                    remove.mutate(entry.id, {
-                      onSuccess: () => setStatus({ tone: "success", text: "Günün kaydı silindi." }),
-                      onError: error =>
-                        setStatus({ tone: "error", text: getMutationError(error, "Kayıt silinemedi.") }),
-                      onSettled: () => setConfirmDelete(false),
-                    })
-                  }
-                />
-              </View>
-            ) : (
-              <Button label="Günün kaydını sil" variant="danger" onPress={() => setConfirmDelete(true)} />
-            )
-          ) : null}
+          </View>
+
+          <View style={styles.summaryBox}>
+            <Ionicons name="sparkles" size={15} color={mobileTheme.colors.accent} />
+            <Text style={styles.summary} accessibilityLiveRegion="polite">
+              Bu kayıtta {Math.max(0, page - startPage)} sayfa
+            </Text>
+          </View>
+
+          <StatusMessage status={status} />
+
+          <View style={styles.actionColumn}>
+            <Button
+              label={entry ? "Kaydı güncelle" : "İlerlemeyi kaydet"}
+              loading={record.isPending}
+              onPress={() => save()}
+            />
+            {currentJuzEnd && isToday ? (
+              <Button
+                label={`Cüzü bitirdim (${currentJuzEnd}. sayfa)`}
+                variant="secondary"
+                disabled={record.isPending}
+                onPress={() => {
+                  setLastPage(currentJuzEnd);
+                  save(currentJuzEnd);
+                }}
+              />
+            ) : null}
+            {entry ? (
+              confirmDelete ? (
+                <View style={styles.confirmRow}>
+                  <Text style={styles.confirmText}>Bu günün kaydı silinsin mi?</Text>
+                  <Button label="Vazgeç" variant="secondary" block={false} onPress={() => setConfirmDelete(false)} />
+                  <Button
+                    label="Sil"
+                    variant="danger"
+                    block={false}
+                    loading={remove.isPending}
+                    onPress={() =>
+                      remove.mutate(entry.id, {
+                        onSuccess: () => setStatus({ tone: "success", text: "Günün kaydı silindi." }),
+                        onError: error =>
+                          setStatus({ tone: "error", text: getMutationError(error, "Kayıt silinemedi.") }),
+                        onSettled: () => setConfirmDelete(false),
+                      })
+                    }
+                  />
+                </View>
+              ) : (
+                <Button label="Günün kaydını sil" variant="danger" onPress={() => setConfirmDelete(true)} />
+              )
+            ) : null}
+          </View>
         </>
       )}
     </Card>
@@ -263,21 +310,176 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
 }
 
 const styles = themedStyles(() => ({
-  overview: { flexDirection: "row", alignItems: "center", gap: 16 },
-  bigNumber: { ...mobileTheme.type.display, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
-  overviewCopy: { flex: 1, gap: 2 },
-  overviewTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  dayNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginHorizontal: -8 },
-  dayTitleBox: { flex: 1, alignItems: "center", gap: 6 },
-  dayTitle: {
-    ...mobileTheme.type.heading,
+  container: {
+    gap: 16,
+  },
+  card: {
+    gap: 16,
+    padding: 18,
+    borderRadius: mobileTheme.radius.xl,
+    backgroundColor: mobileTheme.colors.surface,
+    borderColor: mobileTheme.colors.border,
+    borderWidth: 1,
+    ...mobileTheme.shadow.card,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  titleGroup: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  flexOne: {
+    flex: 1,
+  },
+  iconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardTitle: {
+    ...mobileTheme.type.title,
+    fontSize: 16,
+    fontWeight: "700",
+    color: mobileTheme.colors.text,
+  },
+  cardSubtitle: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+    marginTop: 1,
+  },
+  percentPill: {
+    alignItems: "flex-end",
+    backgroundColor: `${mobileTheme.colors.primary}12`,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: mobileTheme.radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: `${mobileTheme.colors.primary}26`,
+  },
+  percentValue: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 14,
+    color: mobileTheme.colors.primary,
+    fontVariant: ["tabular-nums"],
+  },
+  percentLabel: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+    textTransform: "uppercase",
+  },
+  overviewBody: {
+    gap: 4,
+  },
+  juzMainTitle: {
+    ...mobileTheme.type.title,
+    fontSize: 18,
+    fontWeight: "800",
+    color: mobileTheme.colors.text,
+  },
+  overviewMeta: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textSecondary,
+    lineHeight: 18,
+  },
+  progressStack: {
+    gap: 12,
+  },
+  juzProgressBlock: {
+    gap: 6,
+    paddingTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  juzProgressHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  juzProgressLabel: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+    fontWeight: "600",
+  },
+  juzProgressPercent: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.accent,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  stepperBox: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: mobileTheme.radius.lg,
+    padding: 12,
+  },
+  summaryBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 4,
+  },
+  summary: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 14,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
-  capitalize: { textTransform: "capitalize" },
-  formHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  summary: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "center" },
-  confirmRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  confirmText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  actionColumn: {
+    gap: 10,
+  },
+  weekHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginHorizontal: -8,
+  },
+  weekTitleBox: {
+    flex: 1,
+    alignItems: "center",
+    gap: 4,
+  },
+  weekTitleText: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 15,
+    color: mobileTheme.colors.text,
+    textAlign: "center",
+  },
+  weekSubtitleText: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+    textAlign: "center",
+  },
+  capitalize: {
+    textTransform: "capitalize",
+  },
+  muted: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
+  },
+  confirmRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  confirmText: {
+    flex: 1,
+    ...mobileTheme.type.label,
+    fontSize: 12,
+    color: mobileTheme.colors.text,
+  },
 }));
