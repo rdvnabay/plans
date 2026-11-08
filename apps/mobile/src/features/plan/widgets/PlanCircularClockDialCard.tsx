@@ -57,7 +57,7 @@ const PHASES: DayPhase[] = [
  * 24 Saatlik Gün Kadranı & Fazları:
  * Günün 4 ana zaman dilimi, ilerleme halkaları ve aktif faz odağı.
  */
-export function TodayCircularClockDialCard() {
+export function PlanCircularClockDialCard() {
   const [selectedPhaseId, setSelectedPhaseId] = useState<string>("afternoon");
 
   const selectedPhase = PHASES.find(p => p.id === selectedPhaseId) ?? PHASES[1];

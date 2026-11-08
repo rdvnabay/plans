@@ -36,7 +36,7 @@ const INITIAL_DELAYED_TASKS: DelayedTask[] = [
   },
 ];
 
-export function TodaySmartRescheduleCard() {
+export function PlanSmartRescheduleCard() {
   const [isOptimized, setIsOptimized] = useState(false);
 
   const handleOptimize = () => {

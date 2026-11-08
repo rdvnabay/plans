@@ -12,15 +12,14 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 const tabIcons: Record<string, [IconName, IconName]> = {
   index: ["sunny", "sunny-outline"],
-  plan: ["calendar", "calendar-outline"],
+  plan: ["time", "time-outline"],
+  calendar: ["calendar", "calendar-outline"],
   dashboard: ["layers", "layers-outline"],
   areas: ["grid", "grid-outline"],
   test: ["flask", "flask-outline"],
-  test2: ["analytics", "analytics-outline"],
-  test3: ["time", "time-outline"],
 };
 
-/** Alt gezinme: Bugün · Plan · (+) · Pano · Alanlar · Test · Test 2. Ortadaki düğme Ekle panelini (Yaptım / Planla) açar. */
+/** Alt gezinme: Bugün · Plan · Takvim · (+) · Pano · Alanlar · Test. Ortadaki düğme Ekle panelini açar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -47,6 +46,7 @@ export default function TabLayout() {
       >
         <Tabs.Screen name="index" options={{ title: "Bugün" }} />
         <Tabs.Screen name="plan" options={{ title: "Plan" }} />
+        <Tabs.Screen name="calendar" options={{ title: "Takvim" }} />
         <Tabs.Screen
           name="add"
           options={{
@@ -58,8 +58,6 @@ export default function TabLayout() {
         <Tabs.Screen name="dashboard" options={{ title: "Pano" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
         <Tabs.Screen name="test" options={{ title: "Test" }} />
-        <Tabs.Screen name="test2" options={{ title: "Test 2" }} />
-        <Tabs.Screen name="test3" options={{ title: "Test 3" }} />
       </Tabs>
     </TabBarScreenProvider>
   );
