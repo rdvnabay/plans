@@ -174,14 +174,19 @@ export function TodayHourlyTimelineChartCard({
                       <Ionicons name={block.icon} size={12} color={mobileTheme.colors.primary} />
                       <Text style={styles.areaBadgeText}>{block.area}</Text>
                     </View>
-                    <Text style={styles.durationText}>{block.durationMinutes} dk</Text>
 
-                    {isCurrent && (
-                      <View style={styles.liveIndicator}>
-                        <View style={styles.liveDot} />
-                        <Text style={styles.liveText}>ŞU AN</Text>
+                    <View style={styles.headerRight}>
+                      {isCurrent && (
+                        <View style={styles.liveIndicator}>
+                          <View style={styles.liveDot} />
+                          <Text style={styles.liveText}>ŞU AN</Text>
+                        </View>
+                      )}
+                      <View style={styles.durationBadge}>
+                        <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+                        <Text style={styles.durationText}>{block.durationMinutes} dk</Text>
                       </View>
-                    )}
+                    </View>
                   </View>
 
                   <View style={styles.blockBody}>
@@ -211,7 +216,12 @@ export function TodayHourlyTimelineChartCard({
                     </View>
                   </View>
 
-                  <Text style={styles.timeRangeSub}>{block.timeRange}</Text>
+                  <View style={styles.blockFooter}>
+                    <View style={styles.footerTimeWrap}>
+                      <Ionicons name="time-outline" size={12} color={mobileTheme.colors.textMuted} />
+                      <Text style={styles.timeRangeSub}>{block.timeRange}</Text>
+                    </View>
+                  </View>
                 </Pressable>
               </View>
             );
@@ -308,14 +318,19 @@ export function TodayHourlyTimelineChartCard({
                       <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
                       <Text style={styles.areaBadgeText}>{meta.area}</Text>
                     </View>
-                    <Text style={styles.durationText}>{durationMinutes} dk</Text>
 
-                    {isCurrent && (
-                      <View style={styles.liveIndicator}>
-                        <View style={styles.liveDot} />
-                        <Text style={styles.liveText}>ŞU AN</Text>
+                    <View style={styles.headerRight}>
+                      {isCurrent && (
+                        <View style={styles.liveIndicator}>
+                          <View style={styles.liveDot} />
+                          <Text style={styles.liveText}>ŞU AN</Text>
+                        </View>
+                      )}
+                      <View style={styles.durationBadge}>
+                        <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+                        <Text style={styles.durationText}>{durationMinutes} dk</Text>
                       </View>
-                    )}
+                    </View>
                   </View>
 
                   <View style={styles.blockBody}>
@@ -351,7 +366,19 @@ export function TodayHourlyTimelineChartCard({
                     </Pressable>
                   </View>
 
-                  <Text style={styles.timeRangeSub}>{timeRangeText}</Text>
+                  <View style={styles.blockFooter}>
+                    <View style={styles.footerTimeWrap}>
+                      <Ionicons name="time-outline" size={12} color={mobileTheme.colors.textMuted} />
+                      <Text style={styles.timeRangeSub}>
+                        {block.start && block.end ? `${block.start} - ${block.end}` : "Gün içinde"}
+                      </Text>
+                    </View>
+                    {block.target ? (
+                      <View style={styles.targetBadge}>
+                        <Text style={styles.targetText}>{formatTarget(block.target)}</Text>
+                      </View>
+                    ) : null}
+                  </View>
                 </Pressable>
               </View>
             );
@@ -477,10 +504,26 @@ const styles = themedStyles(() => ({
     fontWeight: "700",
     color: mobileTheme.colors.textSecondary,
   },
+  headerRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  durationBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: mobileTheme.colors.surface,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.sm,
+  },
   durationText: {
     ...mobileTheme.type.caption,
     fontSize: 10,
+    fontWeight: "600",
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   liveIndicator: {
     flexDirection: "row",
@@ -528,10 +571,35 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
   },
+  blockFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+    marginTop: 2,
+  },
+  footerTimeWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
   timeRangeSub: {
     ...mobileTheme.type.caption,
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
+  targetBadge: {
+    backgroundColor: mobileTheme.colors.surface,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: mobileTheme.radius.sm,
+  },
+  targetText: {
+    ...mobileTheme.type.caption,
+    fontSize: 9,
+    fontWeight: "700",
+    color: mobileTheme.colors.textSecondary,
   },
   emptyContainer: {
     alignItems: "center",
