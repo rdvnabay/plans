@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { router, type Href } from "expo-router";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
 import {
@@ -32,6 +32,7 @@ import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTarget } from "@/features/plan";
 import { planActions, refreshPlansFromServer, useDayPlan, usePlanCompletionFeedback } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
+import { quickModules } from "@/features/modules";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
 import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
@@ -53,22 +54,6 @@ const DELETE_TOAST_PREFIX = "activity-delete-";
 const views: readonly { value: DayView; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: "feed", label: "Akış görünümü", icon: "time-outline" },
   { value: "modules", label: "Alanlara göre görünüm", icon: "grid-outline" },
-];
-
-type QuickModule = {
-  id: string;
-  name: string;
-  route: Href;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-const quickModules: readonly QuickModule[] = [
-  { id: "exams", name: "Sınav Hazırlığı", route: "/exams" as Href, icon: "school-outline" },
-  { id: "library", name: "Kitaplar", route: "/library" as Href, icon: "book-outline" },
-  { id: "sports", name: "Spor", route: "/sports" as Href, icon: "barbell-outline" },
-  { id: "islam", name: "İslami Gelişim", route: "/islam" as Href, icon: "moon-outline" },
-  { id: "language", name: "Yabancı Dil", route: "/language" as Href, icon: "language-outline" },
-  { id: "budget", name: "Bütçe", route: "/budget" as Href, icon: "wallet-outline" },
 ];
 
 function greetingFor(hour: number): string {

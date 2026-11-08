@@ -1,58 +1,33 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AccessibilityInfo, Text, View } from "react-native";
+import { createContext, useCallback, useContext, useMemo, useState, type PropsWithChildren } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import { createEmptyDayPlan, logicalDayKey, logicalMinutesOfDay, suggestBlockStart } from "@personalhub/shared";
-import { SegmentedControl } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
+import { quickModules } from "@/features/modules";
 import { PlanForm, planActions, useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
-import { LogQuickAdd } from "./LogQuickAdd";
 
 type QuickAddMode = "log" | "plan";
 
 type QuickAddContextValue = {
-  /** Ortadaki + panelini açar: "Yaptım" (kayıt) ya da "Planla" (bugüne plan); son kullanılan mod seçili gelir. */
+  /** Ortadaki + panelini açar: bugüne plan ekleme ve modüllere hızlı geçiş konsolunu gösterir. */
   openQuickAdd: (mode?: QuickAddMode) => void;
 };
-
-const MODE_OPTIONS: { value: QuickAddMode; label: string }[] = [
-  { value: "log", label: "Yaptım" },
-  { value: "plan", label: "Planla" },
-];
-
-const modeStorageKey = "personalhub.mobile.quick-add-mode.v1";
 
 const QuickAddContext = createContext<QuickAddContextValue | null>(null);
 
 export function QuickAddProvider({ children }: PropsWithChildren) {
   const [visible, setVisible] = useState(false);
   const [session, setSession] = useState(0);
-  const [mode, setMode] = useState<QuickAddMode>("log");
   const [toast, setToast] = useState<UndoToastState>(null);
 
-  useEffect(() => {
-    // İlk açılışta "Yaptım"; sonrasında son kullanılan mod.
-    AsyncStorage.getItem(modeStorageKey)
-      .then(saved => {
-        if (saved === "log" || saved === "plan") setMode(saved);
-      })
-      .catch(() => undefined);
+  const openQuickAdd = useCallback((_requested?: QuickAddMode) => {
+    setSession(value => value + 1);
+    setVisible(true);
   }, []);
 
-  const changeMode = useCallback((next: QuickAddMode) => {
-    setMode(next);
-    void AsyncStorage.setItem(modeStorageKey, next).catch(() => undefined);
-  }, []);
-
-  const openQuickAdd = useCallback(
-    (requested?: QuickAddMode) => {
-      if (requested) changeMode(requested);
-      setSession(value => value + 1);
-      setVisible(true);
-    },
-    [changeMode]
-  );
   const close = useCallback(() => setVisible(false), []);
   const finish = useCallback((message: string) => {
     setVisible(false);
@@ -64,14 +39,28 @@ export function QuickAddProvider({ children }: PropsWithChildren) {
   return (
     <QuickAddContext.Provider value={value}>
       {children}
-      <Sheet visible={visible} title={mode === "log" ? "Kayıt ekle" : "Plan ekle"} onClose={close}>
+      <Sheet visible={visible} title="Plan ekle" onClose={close}>
         <View style={styles.section}>
-          <SegmentedControl options={MODE_OPTIONS} value={mode} onChange={changeMode} />
-          {mode === "log" ? (
-            <LogQuickAdd key={`log-${session}`} onDone={finish} />
-          ) : (
-            <PlanQuickAdd key={`plan-${session}`} onDone={finish} />
-          )}
+          {/* Bugün sayfasındaki 6'lı modül hızlı geçiş dock'u */}
+          <View style={styles.moduleDockBar}>
+            {quickModules.map(m => (
+              <Pressable
+                key={m.id}
+                accessibilityRole="button"
+                accessibilityLabel={m.name}
+                accessibilityHint={`${m.name} modülünü açar`}
+                onPress={() => {
+                  close();
+                  router.push(m.route);
+                }}
+                style={({ pressed }) => [styles.moduleDockBtn, pressed && styles.pressed]}
+              >
+                <Ionicons name={m.icon} size={22} color={mobileTheme.colors.text} />
+              </Pressable>
+            ))}
+          </View>
+
+          <PlanQuickAdd key={`plan-${session}`} onDone={finish} />
         </View>
       </Sheet>
       <UndoToast toast={toast} onDismiss={() => setToast(null)} />
@@ -93,7 +82,7 @@ function PlanQuickAdd({ onDone }: { onDone: (message: string) => void }) {
   const initialStart = suggestBlockStart(plan, logicalMinutesOfDay(now));
 
   return (
-    <View style={styles.section}>
+    <View style={styles.planContainer}>
       <Text style={styles.hint}>Bugünün planına eklenir. Başka bir gün için Plan sekmesini kullan.</Text>
       <PlanForm
         defaultStart={initialStart}
@@ -110,5 +99,23 @@ function PlanQuickAdd({ onDone }: { onDone: (message: string) => void }) {
 
 const styles = themedStyles(() => ({
   section: { gap: 16 },
-  hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, marginBottom: 4 },
+  moduleDockBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginVertical: 4,
+  },
+  moduleDockBtn: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  pressed: { opacity: 0.75 },
+  planContainer: { gap: 12 },
+  hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
 }));
