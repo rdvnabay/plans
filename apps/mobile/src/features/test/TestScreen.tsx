@@ -10,18 +10,16 @@ import {
   TodayEveningReflectionCard,
   TodayHabitStreakCard,
   TodayProgressHeroCard,
-  TodayQuickLoggerCard,
   TodaySmartAssistantCard,
   TodayStatTilesCard,
-  TodayTimelineGlanceCard,
   TodayWaterTrackerCard,
 } from "@/features/test/widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type FilterCategory = "all" | "focus" | "timeline" | "habits" | "insights";
+type FilterCategory = "all" | "focus" | "habits" | "insights";
 
 /**
- * Test Ekranı: Ana Sayfa (Bugün) Sekmesi için 11 modern widget vitrini.
+ * Test Ekranı: Ana Sayfa (Bugün) Sekmesi için 9 modern widget vitrini.
  */
 export function TestScreen() {
   const [filter, setFilter] = useState<FilterCategory>("all");
@@ -40,14 +38,14 @@ export function TestScreen() {
     <Screen>
       <ScreenHeader
         title="Bugün Sekmesi Vitrini"
-        subtitle="Ana sayfa Bugün deneyimi için 11 yeni modern widget prototipi."
+        subtitle="Ana sayfa Bugün deneyimi için 9 yeni modern widget prototipi."
       />
 
       {/* Bilgilendirme ve Favori Sayacı */}
       <View style={styles.infoBanner}>
         <View style={styles.infoLeft}>
           <Ionicons name="sparkles" size={16} color={mobileTheme.colors.primary} />
-          <Text style={styles.infoText}>11 Prototip Vitrinde</Text>
+          <Text style={styles.infoText}>9 Prototip Vitrinde</Text>
         </View>
         <View style={styles.favoriteBadge}>
           <Ionicons name={favoriteCount > 0 ? "heart" : "heart-outline"} size={14} color={mobileTheme.colors.primary} />
@@ -63,7 +61,7 @@ export function TestScreen() {
           onPress={() => setFilter("all")}
           style={[styles.filterChip, filter === "all" && styles.filterChipActive]}
         >
-          <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (11)</Text>
+          <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>Tümü (9)</Text>
         </Pressable>
 
         <Pressable
@@ -74,17 +72,6 @@ export function TestScreen() {
         >
           <Text style={[styles.filterChipText, filter === "focus" && styles.filterChipTextActive]}>
             İlerleme & Odak (3)
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Zaman çizelgesi ve hızlı kayıt"
-          onPress={() => setFilter("timeline")}
-          style={[styles.filterChip, filter === "timeline" && styles.filterChipActive]}
-        >
-          <Text style={[styles.filterChipText, filter === "timeline" && styles.filterChipTextActive]}>
-            Zaman & Eylem (2)
           </Text>
         </Pressable>
 
@@ -146,30 +133,6 @@ export function TestScreen() {
             onToggle={() => toggleFavorite("activeFocus")}
           >
             <TodayActiveFocusCard />
-          </WidgetWrapper>
-        )}
-
-        {/* 4. Saatlik Zaman Çizelgesi */}
-        {(filter === "all" || filter === "timeline") && (
-          <WidgetWrapper
-            tag="ZAMAN #4"
-            title="Günün Saatlik Zaman Çizelgesi"
-            isFav={!!favorites.timeline}
-            onToggle={() => toggleFavorite("timeline")}
-          >
-            <TodayTimelineGlanceCard />
-          </WidgetWrapper>
-        )}
-
-        {/* 5. Hızlı Kayıt Barı */}
-        {(filter === "all" || filter === "timeline") && (
-          <WidgetWrapper
-            tag="EYLEM #5"
-            title="Tek Dokunuşla Mikro Kayıt"
-            isFav={!!favorites.quickLogger}
-            onToggle={() => toggleFavorite("quickLogger")}
-          >
-            <TodayQuickLoggerCard />
           </WidgetWrapper>
         )}
 
