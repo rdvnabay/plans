@@ -1,7 +1,11 @@
-import { useState } from "react";
-import { Screen } from "@/components/Screen";
-import { SegmentedControl } from "@/components/ui/Chip";
+import { useCallback, useState } from "react";
+import { View } from "react-native";
+import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { Sheet } from "@/components/ui/Sheet";
+import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
+import { BudgetBottomNav, type BudgetTab } from "./BudgetBottomNav";
+import { BudgetRecordHub } from "./BudgetRecordHub";
 import {
   BudgetCategoryLimitsCard,
   BudgetDailySafeSpendCard,
@@ -15,57 +19,86 @@ import {
   BudgetUpcomingBillsCard,
   BudgetWeeklySpendingChartCard,
 } from "./widgets";
-
-const budgetTabs = [
-  { value: "overview", label: "Genel" },
-  { value: "limits", label: "Limit & Fatura" },
-  { value: "wealth", label: "Varlık & Hedef" },
-] as const;
-
-type BudgetTab = (typeof budgetTabs)[number]["value"];
+import { themedStyles } from "@/theme";
 
 /**
  * Modern Bütçe ve Kişisel Finans Ekranı.
- * Copilot Money ve YNAB esintili glanceable finans gösterge panosu.
+ *
+ * 4 Sekmeli Bağlamsal Alt Gezinme & Tek Merkezli Kayıt Hub'ı:
+ * 1. Özet (overview): Harcama Temposu, Günlük Güvenli Harcama, Haftalık Harcama Grafiği
+ * 2. Limitler (limits): Kategori Limitleri, Yaklaşan Faturalar
+ * 3. (+) Butonu: BudgetRecordHub (Gider Ekle & Gelir Ekle)
+ * 4. Varlık (wealth): Birikim Hedefleri, Net Varlık Dağılımı, Finansal Sağlık Skoru
+ * 5. Analiz (analytics): Finansal KPI Karoları, Akıllı İçgörüler & Tasarruf Önerileri
  */
 export function BudgetScreen() {
   const [activeTab, setActiveTab] = useState<BudgetTab>("overview");
+  const [recordHubOpen, setRecordHubOpen] = useState(false);
+  const [toast, setToast] = useState<UndoToastState>(null);
+  const dismissToast = useCallback(() => setToast(null), []);
 
   return (
-    <Screen>
-      <ScreenHeader showBack title="Bütçe" subtitle="Aylık gelir, gider, harcama temposu ve birikim hedeflerin." />
+    <TabBarScreenProvider value>
+      <View style={styles.root}>
+        <Screen>
+          <ScreenHeader showBack title="Bütçe" subtitle="Aylık gelir, gider, harcama temposu ve birikim hedeflerin." />
 
-      {/* Hero Temposu & KPI Karoları */}
-      <BudgetPaceCard />
-      <BudgetStatTilesCard />
+          {/* Sekme İçerikleri */}
+          {activeTab === "overview" && (
+            <View style={styles.tabContent}>
+              <BudgetPaceCard />
+              <BudgetDailySafeSpendCard />
+              <BudgetWeeklySpendingChartCard />
+              <BudgetQuickEntryCard />
+            </View>
+          )}
 
-      {/* Bölüm Seçici */}
-      <SegmentedControl options={budgetTabs} value={activeTab} onChange={setActiveTab} />
+          {activeTab === "limits" && (
+            <View style={styles.tabContent}>
+              <BudgetCategoryLimitsCard />
+              <BudgetUpcomingBillsCard />
+            </View>
+          )}
 
-      {/* Seçili Bölüm İçerikleri */}
-      {activeTab === "overview" && (
-        <>
-          <BudgetDailySafeSpendCard />
-          <BudgetWeeklySpendingChartCard />
-          <BudgetQuickEntryCard />
-        </>
-      )}
+          {activeTab === "wealth" && (
+            <View style={styles.tabContent}>
+              <BudgetSavingsGoalsCard />
+              <BudgetNetWorthCard />
+              <BudgetFinancialHealthCard />
+            </View>
+          )}
 
-      {activeTab === "limits" && (
-        <>
-          <BudgetCategoryLimitsCard />
-          <BudgetUpcomingBillsCard />
-        </>
-      )}
+          {activeTab === "analytics" && (
+            <View style={styles.tabContent}>
+              <BudgetStatTilesCard />
+              <BudgetSmartInsightsCard />
+            </View>
+          )}
+        </Screen>
 
-      {activeTab === "wealth" && (
-        <>
-          <BudgetSavingsGoalsCard />
-          <BudgetNetWorthCard />
-          <BudgetFinancialHealthCard />
-          <BudgetSmartInsightsCard />
-        </>
-      )}
-    </Screen>
+        {/* Bağlamsal Alt Gezinme Barı */}
+        <BudgetBottomNav activeTab={activeTab} onSelectTab={setActiveTab} onQuickAdd={() => setRecordHubOpen(true)} />
+
+        {/* Tek Merkezli Hızlı Kayıt Merkezi */}
+        <Sheet visible={recordHubOpen} title="Hızlı İşlem & Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>
+          <BudgetRecordHub
+            onDone={message => {
+              setRecordHubOpen(false);
+              setToast({ id: `budget-${Date.now()}`, message });
+            }}
+          />
+        </Sheet>
+
+        <UndoToast toast={toast} onDismiss={dismissToast} />
+      </View>
+    </TabBarScreenProvider>
   );
 }
+
+const styles = themedStyles(() => ({
+  root: { flex: 1 },
+  tabContent: {
+    gap: 16,
+    paddingBottom: 32,
+  },
+}));
