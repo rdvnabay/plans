@@ -3,16 +3,12 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import type { ExamProgressDto, ExamSubject, MockExamDto } from "@personalhub/api-client";
 import {
   accuracyOf,
-  activityLevel,
-  buildExamActivity,
   formatAccuracy,
   classifyTopic,
   daysBetweenKeys,
   EXAM_DEFINITIONS,
-  formatDurationCompact,
   fromDateKey,
   nextOfficialExamDate,
-  recentDateKeys,
   summarizeMockTrend,
   toDateKey,
   TOPIC_STATUS_LABELS,
@@ -22,22 +18,16 @@ import {
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { formatNet } from "@/features/exams/api";
 import type { ExamGoal } from "@/features/exams/examPreferences";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { recentTopics } from "@/features/exams/TopicPicker";
 import { topicStatusColor } from "@/features/exams/topicStatus";
 import {
-  ExamCoachInsightsCard,
   ExamCountdownHeroCard,
   ExamDailyQuestionGoalCard,
-  ExamMistakeReviewCard,
   ExamMockNetTrendCard,
-  ExamPomodoroTimerCard,
-  ExamQuickQuestionLoggerCard,
   ExamStatTilesCard,
-  ExamStudyStreakCard,
   ExamSubjectMasteryCard,
   ExamWeeklyStudyBalanceCard,
 } from "@/features/exams/widgets";
@@ -61,8 +51,6 @@ type OverviewTabProps = {
 const topicAccuracy = (progress?: ExamProgressDto) =>
   accuracyOf(progress?.correctCount ?? 0, progress?.incorrectCount ?? 0) ?? 0;
 
-const weekdayShort = (dateKey: string) => fromDateKey(dateKey).toLocaleDateString("tr-TR", { weekday: "narrow" });
-
 /** Sınavın tek bakışlık özeti: kalan gün, hedefe uzaklık, bu haftaki tempo ve sıradaki adım. */
 export function OverviewTab(props: OverviewTabProps) {
   const {
@@ -79,16 +67,6 @@ export function OverviewTab(props: OverviewTabProps) {
     onOpenTopics,
   } = props;
   const todayKey = toDateKey(new Date());
-  const activity = buildExamActivity(sessions, mocks);
-  const week = recentDateKeys(todayKey, 7);
-  const weekTotals = week.reduce(
-    (sum, key) => ({
-      questions: sum.questions + (activity[key]?.questions ?? 0),
-      minutes: sum.minutes + (activity[key]?.minutes ?? 0),
-      days: sum.days + (activityLevel(activity[key]) > 0 ? 1 : 0),
-    }),
-    { questions: 0, minutes: 0, days: 0 }
-  );
   const trend = summarizeMockTrend(mocks);
   const examDate = goal?.examDate ?? nextOfficialExamDate(examType, todayKey)?.date ?? null;
   const daysLeft = examDate ? Math.max(0, daysBetweenKeys(todayKey, examDate)) : 218;
@@ -154,40 +132,7 @@ export function OverviewTab(props: OverviewTabProps) {
 
       <ExamMockNetTrendCard />
       <ExamSubjectMasteryCard />
-      <ExamPomodoroTimerCard />
-      <ExamMistakeReviewCard />
       <ExamWeeklyStudyBalanceCard />
-      <ExamQuickQuestionLoggerCard />
-      <ExamStudyStreakCard />
-      <ExamCoachInsightsCard />
-
-      <Card>
-        <SectionHeader title="Son 7 gün" />
-        <View style={styles.week}>
-          {week.map(key => {
-            const level = activityLevel(activity[key]);
-            const day = activity[key];
-            return (
-              <View
-                key={key}
-                style={styles.weekDay}
-                accessible
-                accessibilityLabel={`${fromDateKey(key).toLocaleDateString("tr-TR", { weekday: "long" })}: ${day ? `${day.questions} soru, ${day.minutes} dakika` : "çalışma yok"}`}
-              >
-                <View style={styles.weekTrack}>
-                  <View style={[styles.weekFill, { height: `${[0, 34, 67, 100][level]}%` }]} />
-                </View>
-                <Text style={[styles.weekLabel, key === todayKey && styles.weekToday]}>{weekdayShort(key)}</Text>
-              </View>
-            );
-          })}
-        </View>
-        <StatRow>
-          <StatTile label="Soru" value={String(weekTotals.questions)} />
-          <StatTile label="Süre" value={formatDurationCompact(weekTotals.minutes)} />
-          <StatTile label="Aktif gün" value={`${weekTotals.days}/7`} />
-        </StatRow>
-      </Card>
 
       <Card>
         <SectionHeader title="Sıradaki adım" actionLabel="Tüm konular" onAction={onOpenTopics} />
@@ -331,19 +276,6 @@ const styles = themedStyles(() => ({
   quickLabel: { ...mobileTheme.type.bodyStrong },
   recentScroll: { flexGrow: 0 },
   recentRow: { alignItems: "center", gap: 8, paddingRight: 4 },
-  week: { flexDirection: "row", gap: 8 },
-  weekDay: { flex: 1, alignItems: "center", gap: 6 },
-  weekTrack: {
-    width: "100%",
-    height: 56,
-    justifyContent: "flex-end",
-    overflow: "hidden",
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  weekFill: { width: "100%", backgroundColor: mobileTheme.colors.primary },
-  weekLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  weekToday: { color: mobileTheme.colors.text, fontWeight: "700" },
   suggestion: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
   suggestionCopy: { flex: 1, gap: 2 },
   suggestionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
