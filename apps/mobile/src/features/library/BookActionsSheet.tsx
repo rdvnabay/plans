@@ -21,8 +21,8 @@ type BookActionsSheetProps = {
 type Mode = "actions" | "edit" | "confirmDelete";
 
 /**
- * Kitap satırındaki 3 nokta düğmesinden açılan işlem paneli: dışarı dokununca, kapat düğmesiyle veya
- * Android geri hareketiyle hiçbir işlem yapmaya zorlamadan kapanır; düzenleme ve silme onayı aynı panel içinde açılır.
+ * Kitap satırındaki 3 nokta düğmesinden açılan minimalist işlem paneli:
+ * Sade eylem listesi, hızlı durum geçişleri ve doğrudan yönetim.
  */
 export function BookActionsSheet({ book, onClose, onUpdateProgress, showToast }: BookActionsSheetProps) {
   const [mode, setMode] = useState<Mode>("actions");
@@ -30,7 +30,8 @@ export function BookActionsSheet({ book, onClose, onUpdateProgress, showToast }:
     setMode("actions");
     onClose();
   };
-  const title = mode === "edit" ? "Kitabı düzenle" : mode === "confirmDelete" ? "Kitabı sil" : (book?.title ?? "");
+  const title =
+    mode === "edit" ? "Kitap Bilgilerini Düzenle" : mode === "confirmDelete" ? "Kitabı Sil" : "Kitap İşlemleri";
 
   return (
     <Sheet visible={book !== null} title={title} onClose={close}>
@@ -84,34 +85,34 @@ function BookActionsBody({
 
   if (mode === "confirmDelete") {
     return (
-      <View style={styles.body}>
+      <View style={styles.confirmContainer}>
         <BookSummaryHeader book={book} />
-        <Text style={styles.warning}>
-          “{book.title}” ve bu kitaba ait okuma kayıtları silinecek. Bu işlem geri alınamaz.
-        </Text>
+        <Text style={styles.warningText}>“{book.title}” ve tüm okuma kayıtları kalıcı olarak silinecek.</Text>
         {error ? (
           <StatusMessage status={{ tone: "error", text: getMutationError(error, "Kitap silinemedi.") }} />
         ) : null}
-        <Button
-          label="Kitabı sil"
-          variant="danger"
-          loading={deleteBook.isPending}
-          onPress={() =>
-            deleteBook.mutate(book.id, {
-              onSuccess: () => {
-                AccessibilityInfo.announceForAccessibility(`${book.title} silindi`);
-                onClose();
-                showToast({ id: `delete-${book.id}`, message: `“${book.title}” silindi.` });
-              },
-            })
-          }
-        />
-        <Button
-          label="Vazgeç"
-          variant="secondary"
-          disabled={deleteBook.isPending}
-          onPress={() => onChangeMode("actions")}
-        />
+        <View style={styles.confirmButtons}>
+          <Button
+            label="Kitabı Kalıcı Olarak Sil"
+            variant="danger"
+            loading={deleteBook.isPending}
+            onPress={() =>
+              deleteBook.mutate(book.id, {
+                onSuccess: () => {
+                  AccessibilityInfo.announceForAccessibility(`${book.title} silindi`);
+                  onClose();
+                  showToast({ id: `delete-${book.id}`, message: `“${book.title}” silindi.` });
+                },
+              })
+            }
+          />
+          <Button
+            label="Vazgeç"
+            variant="secondary"
+            disabled={deleteBook.isPending}
+            onPress={() => onChangeMode("actions")}
+          />
+        </View>
       </View>
     );
   }
@@ -141,13 +142,15 @@ function BookActionsBody({
 
   return (
     <View style={styles.body}>
+      {/* Kitap Özet Başlığı */}
       <BookSummaryHeader book={book} />
-      <View style={styles.group}>
+
+      {/* Minimal Tek Satırlık Eylemler Listesi */}
+      <View style={styles.actionList}>
         {isReading ? (
           <BookActionRow
             icon="bookmark-outline"
-            title="Kaldığın sayfayı gir"
-            subtitle={`Şu an ${book.currentPage}. sayfadasın · %${Math.round(book.progressPercentage)}`}
+            title="Kaldığın Sayfayı Güncelle"
             disabled={busy}
             onPress={() => {
               onClose();
@@ -155,61 +158,59 @@ function BookActionsBody({
             }}
           />
         ) : null}
+
         {isPlanned || isPaused ? (
           <BookActionRow
             icon="play-outline"
-            title={isPaused ? "Okumaya devam et" : "Okumaya başla"}
-            subtitle="Kitabı okunanlar rafına alır"
+            title={isPaused ? "Okumaya Devam Et" : "Okumaya Başla"}
             disabled={busy}
             onPress={() => moveStatus(BOOK_STATUS.reading, `“${book.title}” okunuyor; iyi okumalar.`)}
           />
         ) : null}
+
         {isDone ? (
           <BookActionRow
             icon="refresh-outline"
-            title="Yeniden okumaya başla"
-            subtitle="Sayfayı başa alır ve okunanlara taşır"
+            title="Yeniden Okumaya Başla"
             disabled={busy}
             onPress={() => moveStatus(BOOK_STATUS.reading, `“${book.title}” yeniden okunuyor; iyi okumalar.`, 0)}
           />
         ) : null}
+
         <BookActionRow
           icon="create-outline"
-          title="Kitap bilgilerini düzenle"
-          subtitle="Ad, yazar ve sayfa sayısını değiştir"
+          title="Kitap Bilgilerini Düzenle"
           disabled={busy}
           onPress={() => {
             onChangeMode("edit");
             AccessibilityInfo.announceForAccessibility("Kitap bilgileri düzenleniyor");
           }}
         />
-      </View>
-      <View style={styles.group}>
+
         {!isDone ? (
           <BookActionRow
             icon="checkmark-circle-outline"
-            title="Tamamlandı olarak işaretle"
-            subtitle={`${book.totalPages}. sayfaya ulaşıldı olarak kaydeder`}
+            title="Tamamlandı Olarak İşaretle"
             disabled={busy}
             onPress={() => moveStatus(BOOK_STATUS.done, `“${book.title}” tamamlandı olarak işaretlendi.`)}
           />
         ) : null}
+
         {isReading ? (
           <BookActionRow
             icon="pause-circle-outline"
-            title="Okumaya ara ver"
-            subtitle="İlerleme korunur, istediğin zaman devam edebilirsin"
+            title="Okumaya Ara Ver"
             disabled={busy}
             onPress={() =>
               moveStatus(BOOK_STATUS.paused, `“${book.title}” ara verildi; istediğinde devam edebilirsin.`)
             }
           />
         ) : null}
+
         {!isPlanned ? (
           <BookActionRow
             icon="time-outline"
-            title="Okunacaklara taşı"
-            subtitle="Sonra okumak üzere okunacaklar rafına alır"
+            title="Okunacaklara Taşı"
             disabled={busy}
             onPress={() =>
               moveStatus(
@@ -220,12 +221,10 @@ function BookActionsBody({
             }
           />
         ) : null}
-      </View>
-      <View style={styles.group}>
+
         <BookActionRow
           icon="trash-outline"
-          title="Kitabı sil"
-          subtitle="Kitabı ve okuma kayıtlarını kaldırır"
+          title="Kitabı Kütüphaneden Sil"
           danger
           disabled={busy}
           onPress={() => {
@@ -234,6 +233,7 @@ function BookActionsBody({
           }}
         />
       </View>
+
       {error ? (
         <StatusMessage status={{ tone: "error", text: getMutationError(error, "İşlem tamamlanamadı.") }} />
       ) : null}
@@ -242,13 +242,24 @@ function BookActionsBody({
 }
 
 const styles = themedStyles(() => ({
-  body: { gap: 12 },
-  group: {
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
-    overflow: "hidden",
+  body: {
+    gap: 16,
+    paddingTop: 4,
   },
-  warning: { ...mobileTheme.type.body, color: mobileTheme.colors.text },
+  actionList: {
+    gap: 2,
+  },
+  confirmContainer: {
+    gap: 16,
+  },
+  warningText: {
+    ...mobileTheme.type.body,
+    fontSize: 14,
+    lineHeight: 20,
+    color: mobileTheme.colors.textSecondary,
+  },
+  confirmButtons: {
+    gap: 10,
+    marginTop: 8,
+  },
 }));

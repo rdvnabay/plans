@@ -24,7 +24,6 @@ import {
   BookCurrentReadingCard,
   BookPaceEstimatorCard,
   BookReadingRingCard,
-  BookShelfBreakdownCard,
   BookStatTilesCard,
   BookStreakCalendarCard,
   BookWeeklyPagesChartCard,
@@ -163,7 +162,40 @@ function LibraryMainView({ data, onSelect, onAdd, onOpenAnalytics }: LibraryMain
 
   return (
     <View style={styles.mainContent}>
-      {/* 1. ANA EYLEM ALANI (Şu An Okunan Kitap) */}
+      {/* 1. KÜTÜPHANEDEKİ TÜM ESERLER (En Üst Kütüphane Kartı) */}
+      <View style={styles.sectionGroup}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Kitaplığım</Text>
+          <Pressable
+            hitSlop={8}
+            onPress={() => router.push("/library-books" as Href)}
+            accessibilityRole="button"
+            accessibilityLabel="Tüm kitapları aç"
+          >
+            <Text style={styles.sectionActionText}>Tümünü Gör →</Text>
+          </Pressable>
+        </View>
+
+        <Card style={styles.libraryExploreCard}>
+          <View style={styles.exploreTextGroup}>
+            <Text style={styles.exploreTitle}>Kütüphanedeki Tüm Eserler</Text>
+            <Text style={styles.exploreSubtitle}>
+              Toplam {data.books.length} kitabını listele, yazar ve rafa göre incele.
+            </Text>
+          </View>
+          <Pressable
+            style={styles.exploreButton}
+            onPress={() => router.push("/library-books" as Href)}
+            accessibilityRole="button"
+            accessibilityLabel="Kitapları keşfet"
+          >
+            <Text style={styles.exploreButtonText}>Listele</Text>
+            <Ionicons name="arrow-forward" size={16} color={mobileTheme.colors.onPrimary} />
+          </Pressable>
+        </Card>
+      </View>
+
+      {/* 2. ŞU AN OKUNAN (Hero Kitap Kartı) */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Şu An Okunan</Text>
@@ -195,43 +227,7 @@ function LibraryMainView({ data, onSelect, onAdd, onOpenAnalytics }: LibraryMain
         />
       </View>
 
-      {/* 4. KÜTÜPHANEM & RAFLAR */}
-      <View style={styles.sectionGroup}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Kitaplığım</Text>
-          <Pressable
-            hitSlop={8}
-            onPress={() => router.push("/library-books" as Href)}
-            accessibilityRole="button"
-            accessibilityLabel="Tüm kitapları aç"
-          >
-            <Text style={styles.sectionActionText}>Tümünü Gör →</Text>
-          </Pressable>
-        </View>
-
-        <BookShelfBreakdownCard />
-
-        {/* Kütüphaneye Hızlı Erişim Kartı */}
-        <Card style={styles.libraryExploreCard}>
-          <View style={styles.exploreTextGroup}>
-            <Text style={styles.exploreTitle}>Kütüphanedeki Tüm Eserler</Text>
-            <Text style={styles.exploreSubtitle}>
-              Toplam {data.books.length} kitabını listele, yazar ve ada göre ara.
-            </Text>
-          </View>
-          <Pressable
-            style={styles.exploreButton}
-            onPress={() => router.push("/library-books" as Href)}
-            accessibilityRole="button"
-            accessibilityLabel="Kitapları keşfet"
-          >
-            <Text style={styles.exploreButtonText}>Listele</Text>
-            <Ionicons name="arrow-forward" size={16} color={mobileTheme.colors.onPrimary} />
-          </Pressable>
-        </Card>
-      </View>
-
-      {/* 5. İKİNCİL ALAN KÖPRÜSÜ: DETAYLI İSTATİSTİKLER & HEDEFLER TEASER */}
+      {/* 4. İKİNCİL ALAN: DETAYLI İSTATİSTİKLER & HEDEFLER */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>İstatistikler & Hedefler</Text>
