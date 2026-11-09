@@ -4,14 +4,7 @@ import { RefreshControl, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import {
-  DashboardBooksCard,
-  DashboardLanguageCard,
-  DashboardSpiritCard,
-  DashboardVitalityCard,
-  DashboardZenHeroHeader,
-  DashboardZenQuoteCard,
-} from "@/features/dashboard/widgets";
+import { DashboardBooksCard, DashboardLanguageCard, DashboardVitalityCard } from "@/features/dashboard/widgets";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
 import { useQuickAdd } from "@/features/quick-add";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -61,23 +54,14 @@ export function DashboardScreen() {
         }
       />
 
-      {/* 1. Zen Karşılama & 6 Alan Canlı Matrisi */}
-      <DashboardZenHeroHeader />
-
-      {/* 2. Hero Bento: İslami Gelişim (Namaz Vakitleri & Hatim) */}
-      <DashboardSpiritCard />
-
-      {/* 3. İkiz Bento Kartları: Kitaplar & Günün Kelimesi */}
+      {/* 1. İkiz Bento Kartları: Kitaplar & Günün Kelimesi */}
       <View style={styles.twinRow}>
         <DashboardBooksCard />
         <DashboardLanguageCard />
       </View>
 
-      {/* 4. Trio Bento: Beden, Zihin & Bereket (Spor, Sınav, Bütçe) */}
+      {/* 2. Trio Bento: Beden, Zihin & Bereket (Spor, Sınav, Bütçe) */}
       <DashboardVitalityCard />
-
-      {/* 5. Günün Farkındalığı & Minimalist Kapanış */}
-      <DashboardZenQuoteCard />
     </Screen>
   );
 }
