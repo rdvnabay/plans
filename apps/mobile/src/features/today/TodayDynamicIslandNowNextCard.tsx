@@ -96,8 +96,8 @@ export function TodayDynamicIslandNowNextCard({
                 <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
               </View>
               <View>
-                <Text style={styles.cardTitle}>Canlı Ada (Now & Next)</Text>
-                <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki geçiş</Text>
+                <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
+                <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki plan</Text>
               </View>
             </View>
           </View>
@@ -120,7 +120,7 @@ export function TodayDynamicIslandNowNextCard({
                   { color: isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success },
                 ]}
               >
-                {isPaused ? "DURAKLATILDI" : isFinished ? "SÜRE DOLDU" : "CANLI ODAK (NOW)"}
+                {isPaused ? "DURAKLATILDI" : isFinished ? "SÜRE DOLDU" : "AKTİF ODAK"}
               </Text>
               <View style={styles.spacer} />
               <Text style={styles.timerCountdown}>
@@ -129,11 +129,30 @@ export function TodayDynamicIslandNowNextCard({
             </View>
 
             <Text style={styles.nowTaskTitle}>{current.title}</Text>
-            <Text style={styles.nowTaskMeta}>
-              {current.start && current.end ? `Blok: ${current.start} - ${current.end}` : "Gün içinde"} · Kategori:{" "}
-              {current.category}
-              {current.target ? ` · Hedef: ${formatTarget(current.target)}` : ""}
-            </Text>
+            <View style={styles.nowMetaRow}>
+              <View style={styles.metaItem}>
+                <Ionicons
+                  name={current.start && current.end ? "time-outline" : "calendar-outline"}
+                  size={13}
+                  color={mobileTheme.colors.textMuted}
+                />
+                <Text style={styles.metaItemText}>
+                  {current.start && current.end ? `${current.start} - ${current.end}` : "Gün içinde"}
+                </Text>
+              </View>
+              {current.category ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{current.category}</Text>
+                </View>
+              ) : null}
+              {current.target ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{formatTarget(current.target)}</Text>
+                </View>
+              ) : null}
+            </View>
 
             <View style={styles.progressContainer}>
               <View style={styles.progressBarTrack}>
@@ -259,8 +278,8 @@ export function TodayDynamicIslandNowNextCard({
                 <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
               </View>
               <View>
-                <Text style={styles.cardTitle}>Canlı Ada (Now & Next)</Text>
-                <Text style={styles.cardSubtitle}>Sıradaki odak ve hazırlık</Text>
+                <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
+                <Text style={styles.cardSubtitle}>Sıradaki plan ve hazırlık</Text>
               </View>
             </View>
           </View>
@@ -274,9 +293,26 @@ export function TodayDynamicIslandNowNextCard({
             </View>
 
             <Text style={styles.nowTaskTitle}>{next.title}</Text>
-            <Text style={styles.nowTaskMeta}>
-              Blok: {next.start} - {next.end} · {next.target ? formatTarget(next.target) : next.category}
-            </Text>
+            <View style={styles.nowMetaRow}>
+              <View style={styles.metaItem}>
+                <Ionicons name="time-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>
+                  {next.start} - {next.end}
+                </Text>
+              </View>
+              {next.category ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{next.category}</Text>
+                </View>
+              ) : null}
+              {next.target ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{formatTarget(next.target)}</Text>
+                </View>
+              ) : null}
+            </View>
 
             <View style={styles.actionRow}>
               <Pressable
@@ -331,7 +367,7 @@ export function TodayDynamicIslandNowNextCard({
                 <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
               </View>
               <View>
-                <Text style={styles.cardTitle}>Canlı Ada (Now & Next)</Text>
+                <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
                 <Text style={styles.cardSubtitle}>Gün içinde yapılacaklar</Text>
               </View>
             </View>
@@ -346,9 +382,24 @@ export function TodayDynamicIslandNowNextCard({
             </View>
 
             <Text style={styles.nowTaskTitle}>{anytime.title}</Text>
-            <Text style={styles.nowTaskMeta}>
-              {anytime.target ? `Hedef: ${formatTarget(anytime.target)}` : anytime.category}
-            </Text>
+            <View style={styles.nowMetaRow}>
+              <View style={styles.metaItem}>
+                <Ionicons name="calendar-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>Gün içinde</Text>
+              </View>
+              {anytime.category ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{anytime.category}</Text>
+                </View>
+              ) : null}
+              {anytime.target ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{formatTarget(anytime.target)}</Text>
+                </View>
+              ) : null}
+            </View>
 
             <View style={styles.actionRow}>
               <Pressable
@@ -385,7 +436,7 @@ export function TodayDynamicIslandNowNextCard({
               <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
             </View>
             <View>
-              <Text style={styles.cardTitle}>Canlı Ada (Now & Next)</Text>
+              <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
               <Text style={styles.cardSubtitle}>
                 {hasBlocks ? "Günün tüm planları tamamlandı" : "Günün henüz planlanmadı"}
               </Text>
@@ -460,8 +511,8 @@ export function TodayDynamicIslandNowNextCard({
             <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View>
-            <Text style={styles.cardTitle}>Canlı Ada (Now & Next)</Text>
-            <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki geçiş</Text>
+            <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
+            <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki plan</Text>
           </View>
         </View>
       </View>
@@ -481,7 +532,7 @@ export function TodayDynamicIslandNowNextCard({
               { color: mockIsPaused ? mobileTheme.colors.warning : mobileTheme.colors.success },
             ]}
           >
-            {mockIsPaused ? "DURAKLATILDI" : "CANLI ODAK (NOW)"}
+            {mockIsPaused ? "DURAKLATILDI" : "AKTİF ODAK"}
           </Text>
           <View style={styles.spacer} />
           <Text style={styles.timerCountdown}>
@@ -490,7 +541,16 @@ export function TodayDynamicIslandNowNextCard({
         </View>
 
         <Text style={styles.nowTaskTitle}>API Mimarisi & Endpoint Dokümantasyonu</Text>
-        <Text style={styles.nowTaskMeta}>Blok: 14:00 - 14:50 · Kategori: Derin Çalışma (Deep Work)</Text>
+        <View style={styles.nowMetaRow}>
+          <View style={styles.metaItem}>
+            <Ionicons name="time-outline" size={13} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.metaItemText}>14:00 - 14:50</Text>
+          </View>
+          <View style={styles.metaItem}>
+            <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.metaItemText}>Derin Çalışma (Deep Work)</Text>
+          </View>
+        </View>
 
         <View style={styles.progressContainer}>
           <View style={styles.progressBarTrack}>
@@ -628,6 +688,22 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     color: mobileTheme.colors.textMuted,
     marginBottom: 10,
+  },
+  nowMetaRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 10,
+  },
+  metaItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  metaItemText: {
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
   },
   progressContainer: {
     marginBottom: 12,
