@@ -41,7 +41,7 @@ import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
 import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
 import { TodayModulePickerSheet } from "./TodayModulePickerSheet";
-import { createEndedPlanActions } from "@/features/today/endedPlanActions";
+import { createEndedPlanActions, createTimelinePlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -152,6 +152,7 @@ export function TodayScreen() {
     });
   };
   const endedPlan = createEndedPlanActions(todayKey, focus, timer, showToast);
+  const timelineActions = createTimelinePlanActions(todayKey, showToast);
   // Düzeltme kaydedilince "Geri al" eski değerleri yeniden gönderir.
   const saveActivity = async (item: DayActivity, change: ActivityChange) => {
     await activityActions.adjust.mutateAsync({ item, change });
@@ -283,6 +284,9 @@ export function TodayScreen() {
               onToggleDone={complete}
               onPressBlock={block => setEditor({ mode: "edit", dateKey: todayKey, block })}
               onPlan={() => openQuickAdd("plan")}
+              onShiftBlock={(block, minutes) => timelineActions.shift(block, minutes)}
+              onSnapBlockToNow={block => nowMinutes !== undefined && timelineActions.snapToNow(block, nowMinutes)}
+              onMoveBlockToTomorrow={block => timelineActions.moveToTomorrow(block)}
             />
           )}
         </View>
