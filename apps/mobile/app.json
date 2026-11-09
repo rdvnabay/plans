@@ -6,6 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#19171C",
     "icon": "./assets/icon.png",
     "plugins": [
       "expo-router",
@@ -30,6 +31,7 @@
     },
     "android": {
       "package": "com.personalhub.app",
+      "backgroundColor": "#19171C",
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
