@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { router } from "expo-router";
 import { View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { IconButton } from "@/components/ui/IconButton";
@@ -57,7 +56,7 @@ export function CalendarScreen() {
           <CalendarAgendaStreamCard
             dateLabel={formattedDateLabel}
             filterDomain={selectedDomain}
-            onAddPlan={() => router.push(`/plan?date=${selectedDateKey}`)}
+            onAddPlan={() => openQuickAdd("plan")}
           />
 
           {/* 4. Kritik Tarihler & Geri Sayımlar */}
