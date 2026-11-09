@@ -32,10 +32,10 @@ import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTarget } from "@/features/plan";
 import { planActions, refreshPlansFromServer, useDayPlan, usePlanCompletionFeedback } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
-import { quickModules } from "@/features/modules";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
 import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
+import { TodayModulePickerSheet } from "./TodayModulePickerSheet";
 import { createEndedPlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
@@ -79,6 +79,7 @@ export function TodayScreen() {
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
   const [detail, setDetail] = useState<DayActivity | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
+  const [modulePickerOpen, setModulePickerOpen] = useState(false);
   // Silme hatası bekleyen silmeyi göndermez (hook ile döngü olurdu); hata bildirimi kapanınca `dismissToast` gönderir.
   const activityActions = useActivityActions(message => setToast({ id: `activity-error-${Date.now()}`, message }));
   const { commitRemoval } = activityActions;
@@ -188,127 +189,135 @@ export function TodayScreen() {
   }, [showsDeleteToast, commitRemoval]);
 
   return (
-    <Screen
-      refreshControl={
-        <RefreshControl
-          refreshing={summary.isRefetching || activities.isRefetching}
-          onRefresh={() => {
-            // Plan da sunucudan tazelenir; gönderilmemiş değişikliği olan gün ezilmez.
-            refreshPlansFromServer();
-            void Promise.all([summary.refetch(), activities.refetch()]);
-          }}
-          tintColor={mobileTheme.colors.primary}
+    <View style={styles.container}>
+      <Screen
+        refreshControl={
+          <RefreshControl
+            refreshing={summary.isRefetching || activities.isRefetching}
+            onRefresh={() => {
+              // Plan da sunucudan tazelenir; gönderilmemiş değişikliği olan gün ezilmez.
+              refreshPlansFromServer();
+              void Promise.all([summary.refetch(), activities.refetch()]);
+            }}
+            tintColor={mobileTheme.colors.primary}
+          />
+        }
+      >
+        <ScreenHeader
+          eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
+          title={greetingFor(now.getHours())}
+          trailing={
+            <View style={styles.headerTrailing}>
+              <IconButton icon="apps-outline" label="Alanlar" onPress={() => setModulePickerOpen(true)} />
+              <IconButton icon="flask-outline" label="Tasarım laboratuvarı" onPress={() => router.push("/test")} />
+            </View>
+          }
         />
-      }
-    >
-      <ScreenHeader
-        eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
-        title={greetingFor(now.getHours())}
-        trailing={<IconButton icon="flask-outline" label="Tasarım laboratuvarı" onPress={() => router.push("/test")} />}
-      />
 
-      <View style={styles.moduleDockBar}>
-        {quickModules.map(m => (
+        {now.getDay() === 0 &&
+        notificationPreferences.isSuccess &&
+        notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
+          <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
+        ) : null}
+
+        <TodayDynamicIslandNowNextCard
+          current={focus}
+          next={next}
+          anytime={anytime}
+          nowMinutes={nowMinutes}
+          hasBlocks={blocks.length > 0}
+          dateKey={todayKey}
+          timer={timer}
+          onPause={block => focusTimerActions.pause(todayKey, block.id)}
+          onResume={focusTimerActions.resume}
+          onFinish={finish}
+          onExtend={endedPlan.extend}
+          onComplete={complete}
+          onPlan={() => openQuickAdd("plan")}
+          onOpenPlan={() => router.push("/plan")}
+          onPlanTomorrow={() => openPlanTomorrow(todayKey)}
+        />
+
+        {summary.isError || activities.isError ? (
           <Pressable
-            key={m.id}
             accessibilityRole="button"
-            accessibilityLabel={m.name}
-            accessibilityHint={`${m.name} modülünü açar`}
-            onPress={() => router.push(m.route)}
-            style={({ pressed }) => [styles.moduleDockBtn, pressed && styles.pressed]}
+            onPress={() => void Promise.all([summary.refetch(), activities.refetch()])}
+            style={styles.notice}
           >
-            <Ionicons name={m.icon} size={22} color={mobileTheme.colors.text} />
+            <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
+            <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
           </Pressable>
-        ))}
-      </View>
+        ) : null}
 
-      {now.getDay() === 0 &&
-      notificationPreferences.isSuccess &&
-      notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
-        <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
-      ) : null}
+        <View style={styles.section}>
+          <SectionHeader
+            title="Gün akışı"
+            trailing={hasEntries ? <IconSegmentedControl options={views} value={view} onChange={setView} /> : null}
+          />
+          {view === "modules" && hasEntries ? (
+            daySummary.items.length ? (
+              <ModuleActivityList summary={daySummary} onPress={setDetail} onDelete={deleteActivity} />
+            ) : activities.isSuccess ? (
+              <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
+            ) : null
+          ) : plan && !hasEntries ? (
+            <EmptyState
+              icon="calendar-clear-outline"
+              title="Bugün için plan yok"
+              message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Alanlardan girdiğin kayıtlar da burada görünür."
+              actionLabel="Günü planla"
+              onAction={() => openQuickAdd("plan")}
+            />
+          ) : (
+            <TodayHourlyTimelineChartCard
+              blocks={blocks}
+              nowMinutes={nowMinutes}
+              currentId={runningFocus?.id}
+              onToggleDone={complete}
+              onPressBlock={block => setEditor({ mode: "edit", dateKey: todayKey, block })}
+              onPlan={() => openQuickAdd("plan")}
+            />
+          )}
+        </View>
 
-      <TodayDynamicIslandNowNextCard
-        current={focus}
-        next={next}
-        anytime={anytime}
-        nowMinutes={nowMinutes}
-        hasBlocks={blocks.length > 0}
-        dateKey={todayKey}
-        timer={timer}
-        onPause={block => focusTimerActions.pause(todayKey, block.id)}
-        onResume={focusTimerActions.resume}
-        onFinish={finish}
-        onExtend={endedPlan.extend}
-        onComplete={complete}
-        onPlan={() => openQuickAdd("plan")}
-        onOpenPlan={() => router.push("/plan")}
-        onPlanTomorrow={() => openPlanTomorrow(todayKey)}
-      />
+        <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
+        <PlanLogSheet
+          target={logTarget}
+          onClose={() => setLogTarget(null)}
+          onCompletionFeedback={playCompletionFeedback}
+          dayPlans={blocks}
+          onDone={message => {
+            // Sayaçtan "Bitir" ile açıldıysa kayıt hedefi karşılamasa da (erken bitirme) plan tamamlanır; yoksa plan
+            // "kısmi" kalır, saat aralığı sürdüğü için sayaç kaldığı yerden yeniden görünür.
+            if (logTarget?.minutes !== undefined) {
+              playCompletionFeedback();
+              void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
+            }
+            if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
+            setLogTarget(null);
+            showToast({ id: `plan-log-${Date.now()}`, message });
+          }}
+        />
+        <ActivityDetailSheet target={detail} onClose={() => setDetail(null)} onSave={saveActivity} />
+        <UndoToast toast={toast} onDismiss={dismissToast} />
+      </Screen>
 
-      {summary.isError || activities.isError ? (
+      {/* Başparmak hizasında yüzen hızlı alan geçişi */}
+      {!modulePickerOpen ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void Promise.all([summary.refetch(), activities.refetch()])}
-          style={styles.notice}
+          accessibilityLabel="Alanlar menüsünü aç"
+          accessibilityHint="Tüm alanların ve modüllerin listesini alttan açar"
+          onPress={() => setModulePickerOpen(true)}
+          style={({ pressed }) => [styles.floatingModuleBtn, pressed && styles.floatingPressed]}
         >
-          <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
-          <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
+          <Ionicons name="apps" size={18} color={mobileTheme.colors.onPrimary} />
+          <Text style={styles.floatingModuleText}>Alanlar</Text>
         </Pressable>
       ) : null}
 
-      <View style={styles.section}>
-        <SectionHeader
-          title="Gün akışı"
-          trailing={hasEntries ? <IconSegmentedControl options={views} value={view} onChange={setView} /> : null}
-        />
-        {view === "modules" && hasEntries ? (
-          daySummary.items.length ? (
-            <ModuleActivityList summary={daySummary} onPress={setDetail} onDelete={deleteActivity} />
-          ) : activities.isSuccess ? (
-            <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
-          ) : null
-        ) : plan && !hasEntries ? (
-          <EmptyState
-            icon="calendar-clear-outline"
-            title="Bugün için plan yok"
-            message="Gününü 2–3 küçük plana böl; başlamak kolaylaşır. Alanlardan girdiğin kayıtlar da burada görünür."
-            actionLabel="Günü planla"
-            onAction={() => openQuickAdd("plan")}
-          />
-        ) : (
-          <TodayHourlyTimelineChartCard
-            blocks={blocks}
-            nowMinutes={nowMinutes}
-            currentId={runningFocus?.id}
-            onToggleDone={complete}
-            onPressBlock={block => setEditor({ mode: "edit", dateKey: todayKey, block })}
-            onPlan={() => openQuickAdd("plan")}
-          />
-        )}
-      </View>
-
-      <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
-      <PlanLogSheet
-        target={logTarget}
-        onClose={() => setLogTarget(null)}
-        onCompletionFeedback={playCompletionFeedback}
-        dayPlans={blocks}
-        onDone={message => {
-          // Sayaçtan "Bitir" ile açıldıysa kayıt hedefi karşılamasa da (erken bitirme) plan tamamlanır; yoksa plan
-          // "kısmi" kalır, saat aralığı sürdüğü için sayaç kaldığı yerden yeniden görünür.
-          if (logTarget?.minutes !== undefined) {
-            playCompletionFeedback();
-            void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
-          }
-          if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
-          setLogTarget(null);
-          showToast({ id: `plan-log-${Date.now()}`, message });
-        }}
-      />
-      <ActivityDetailSheet target={detail} onClose={() => setDetail(null)} onSave={saveActivity} />
-      <UndoToast toast={toast} onDismiss={dismissToast} />
-    </Screen>
+      <TodayModulePickerSheet visible={modulePickerOpen} onClose={() => setModulePickerOpen(false)} />
+    </View>
   );
 }
 
@@ -317,6 +326,15 @@ function openPlanTomorrow(dateKey: string) {
 }
 
 const styles = themedStyles(() => ({
+  container: {
+    flex: 1,
+    position: "relative",
+  },
+  headerTrailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
@@ -327,21 +345,30 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  moduleDockBar: {
+  floatingModuleBtn: {
+    position: "absolute",
+    bottom: 18,
+    right: 18,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginVertical: 4,
+    gap: 6,
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: mobileTheme.radius.full,
+    ...mobileTheme.shadow.raised,
+    elevation: 8,
+    zIndex: 20,
   },
-  moduleDockBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
+  floatingPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.95 }],
+  },
+  floatingModuleText: {
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 12,
+    color: mobileTheme.colors.onPrimary,
+    fontWeight: "700",
   },
   pressed: { opacity: 0.75 },
   section: { gap: 8 },

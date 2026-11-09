@@ -31,6 +31,7 @@ export default function TabLayout() {
         safeAreaInsets={{ bottom: insets.bottom }}
         screenOptions={({ route }) => ({
           headerShown: false,
+          sceneStyle: { backgroundColor: mobileTheme.colors.background },
           tabBarActiveTintColor: mobileTheme.colors.primary,
           tabBarInactiveTintColor: mobileTheme.colors.textMuted,
           tabBarLabelStyle: styles.label,
