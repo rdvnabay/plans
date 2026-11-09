@@ -41,11 +41,7 @@ export function NextWeekStep({ dateKeys, plans }: { dateKeys: readonly string[];
           <Text style={styles.body}>Gelecek hafta için plan yok.</Text>
         </Card>
       )}
-      <Button
-        label="Planı aç"
-        variant="secondary"
-        onPress={() => router.push({ pathname: "/plan", params: { date: dateKeys[0] } })}
-      />
+      <Button label="Takvimi aç" variant="secondary" onPress={() => router.push("/calendar")} />
     </View>
   );
 }

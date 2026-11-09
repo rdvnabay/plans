@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
 import {
-  addDaysToKey,
   buildDayFeed,
   formatDuration,
   getWeekDateKeys,
@@ -30,7 +29,13 @@ import type { ActivityChange } from "@/features/activity";
 import { useDashboardSummary } from "@/features/dashboard";
 import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTarget } from "@/features/plan";
-import { planActions, refreshPlansFromServer, useDayPlan, usePlanCompletionFeedback } from "@/features/plan";
+import {
+  SyncIssueNotice,
+  planActions,
+  refreshPlansFromServer,
+  useDayPlan,
+  usePlanCompletionFeedback,
+} from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
@@ -214,6 +219,8 @@ export function TodayScreen() {
           }
         />
 
+        <SyncIssueNotice />
+
         {now.getDay() === 0 &&
         notificationPreferences.isSuccess &&
         notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
@@ -234,8 +241,8 @@ export function TodayScreen() {
           onExtend={endedPlan.extend}
           onComplete={complete}
           onPlan={() => openQuickAdd("plan")}
-          onOpenPlan={() => router.push("/plan")}
-          onPlanTomorrow={() => openPlanTomorrow(todayKey)}
+          onOpenPlan={() => router.push("/calendar")}
+          onPlanTomorrow={() => router.push("/calendar")}
         />
 
         {summary.isError || activities.isError ? (
@@ -319,10 +326,6 @@ export function TodayScreen() {
       <TodayModulePickerSheet visible={modulePickerOpen} onClose={() => setModulePickerOpen(false)} />
     </View>
   );
-}
-
-function openPlanTomorrow(dateKey: string) {
-  router.push({ pathname: "/plan", params: { date: addDaysToKey(dateKey, 1) } });
 }
 
 const styles = themedStyles(() => ({

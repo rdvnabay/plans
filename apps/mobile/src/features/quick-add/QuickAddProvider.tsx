@@ -83,7 +83,7 @@ function PlanQuickAdd({ onDone }: { onDone: (message: string) => void }) {
 
   return (
     <View style={styles.planContainer}>
-      <Text style={styles.hint}>Bugünün planına eklenir. Başka bir gün için Plan sekmesini kullan.</Text>
+      <Text style={styles.hint}>Bugünün planına eklenir. Başka bir gün için Takvim sekmesini kullan.</Text>
       <PlanForm
         defaultStart={initialStart}
         existingBlocks={plan.activities}
