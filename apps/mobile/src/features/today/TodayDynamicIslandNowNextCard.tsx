@@ -123,9 +123,11 @@ export function TodayDynamicIslandNowNextCard({
                 {isPaused ? "DURAKLATILDI" : isFinished ? "SÜRE DOLDU" : "AKTİF ODAK"}
               </Text>
               <View style={styles.spacer} />
-              <Text style={styles.timerCountdown}>
-                {isFinished ? "Süre doldu!" : remainingMinutes > 0 ? `${remainingMinutes} dk kaldı` : "Tamamlandı!"}
-              </Text>
+              {!isFinished ? (
+                <Text style={styles.timerCountdown}>
+                  {remainingMinutes > 0 ? `${remainingMinutes} dk kaldı` : "Tamamlandı!"}
+                </Text>
+              ) : null}
             </View>
 
             <Text style={styles.nowTaskTitle}>{current.title}</Text>
