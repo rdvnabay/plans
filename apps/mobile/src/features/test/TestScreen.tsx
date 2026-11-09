@@ -12,11 +12,9 @@ import {
   PanoMultiDomainKpiCard,
   TodayContextualRoutineCard,
   TodayDailyQuoteCard,
-  TodayEnergyMoodCard,
   TodayEveningReflectionCard,
   TodayHabitStreakCard,
   TodayMicroBreaksRegenCard,
-  TodayProgressHeroCard,
   TodayQuickVoiceThoughtCard,
   TodaySmartAssistantCard,
   TodayWaterTrackerCard,
@@ -24,7 +22,7 @@ import {
 import { mobileTheme, themedStyles } from "@/theme";
 
 type MainSection = "today" | "pano" | "routines";
-type TodayFilterCategory = "all" | "focus" | "habits" | "insights";
+type TodayFilterCategory = "all" | "habits" | "insights";
 type PanoMode = "showroom" | "bentoPro" | "cockpit";
 type PanoFilterCategory = "all" | "balance" | "goals" | "metrics";
 
@@ -36,7 +34,7 @@ interface SectionTabOption {
 }
 
 const SECTION_TABS: SectionTabOption[] = [
-  { key: "today", title: "Bugün Vitrini", badge: "7", icon: "sunny-outline" },
+  { key: "today", title: "Bugün Vitrini", badge: "5", icon: "sunny-outline" },
   { key: "pano", title: "Pano Laboratuvarı", badge: "5", icon: "analytics-outline" },
   { key: "routines", title: "Rutin & Mola", badge: "3", icon: "pulse-outline" },
 ];
@@ -112,7 +110,7 @@ export function TestScreen() {
           <View style={styles.infoBanner}>
             <View style={styles.infoLeft}>
               <Ionicons name="sparkles" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.infoText}>7 Prototip Vitrinde</Text>
+              <Text style={styles.infoText}>5 Prototip Vitrinde</Text>
             </View>
             <View style={styles.favoriteBadge}>
               <Ionicons
@@ -133,18 +131,7 @@ export function TestScreen() {
               style={[styles.filterChip, todayFilter === "all" && styles.filterChipActive]}
             >
               <Text style={[styles.filterChipText, todayFilter === "all" && styles.filterChipTextActive]}>
-                Tümü (7)
-              </Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="İlerleme ve aktif odak"
-              onPress={() => setTodayFilter("focus")}
-              style={[styles.filterChip, todayFilter === "focus" && styles.filterChipActive]}
-            >
-              <Text style={[styles.filterChipText, todayFilter === "focus" && styles.filterChipTextActive]}>
-                İlerleme & Odak (1)
+                Tümü (5)
               </Text>
             </Pressable>
 
@@ -155,7 +142,7 @@ export function TestScreen() {
               style={[styles.filterChip, todayFilter === "habits" && styles.filterChipActive]}
             >
               <Text style={[styles.filterChipText, todayFilter === "habits" && styles.filterChipTextActive]}>
-                Alışkanlık & Sağlık (3)
+                Alışkanlık & Sağlık (2)
               </Text>
             </Pressable>
 
@@ -173,17 +160,6 @@ export function TestScreen() {
 
           {/* Widget Kartları */}
           <View style={styles.widgetContainer}>
-            {(todayFilter === "all" || todayFilter === "focus") && (
-              <WidgetWrapper
-                tag="HERO #1"
-                title="Günün İlerlemesi & Momentum"
-                isFav={!!todayFavs.progressHero}
-                onToggle={() => toggleTodayFav("progressHero")}
-              >
-                <TodayProgressHeroCard />
-              </WidgetWrapper>
-            )}
-
             {(todayFilter === "all" || todayFilter === "habits") && (
               <WidgetWrapper
                 tag="ALIŞKANLIK #6"
@@ -192,17 +168,6 @@ export function TestScreen() {
                 onToggle={() => toggleTodayFav("habits")}
               >
                 <TodayHabitStreakCard />
-              </WidgetWrapper>
-            )}
-
-            {(todayFilter === "all" || todayFilter === "habits") && (
-              <WidgetWrapper
-                tag="MOD #7"
-                title="Enerji Seviyesi & Ruh Hali"
-                isFav={!!todayFavs.energyMood}
-                onToggle={() => toggleTodayFav("energyMood")}
-              >
-                <TodayEnergyMoodCard />
               </WidgetWrapper>
             )}
 
