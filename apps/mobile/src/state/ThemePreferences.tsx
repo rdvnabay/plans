@@ -69,7 +69,16 @@ export function ThemePreferencesProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const resolvedMode: ColorMode = mode === "system" ? (system === "dark" ? "dark" : "light") : mode;
+  const resolvedMode: ColorMode =
+    themeId === "monoLight"
+      ? "light"
+      : themeId === "monoDark"
+        ? "dark"
+        : mode === "system"
+          ? system === "dark"
+            ? "dark"
+            : "light"
+          : mode;
   // Aktif paleti çizimden önce ayarla: alt bileşenler bu çizimde yeni renkleri okur.
   applyTheme(themeId, resolvedMode);
   const themeKey = activeThemeKey();
