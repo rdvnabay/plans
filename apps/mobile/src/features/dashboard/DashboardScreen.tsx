@@ -1,12 +1,9 @@
 import { useCallback, useState } from "react";
-import { router } from "expo-router";
 import { RefreshControl, View } from "react-native";
 import { Screen } from "@/components/Screen";
-import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { DashboardBooksCard, DashboardLanguageCard, DashboardVitalityCard } from "@/features/dashboard/widgets";
 import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
-import { useQuickAdd } from "@/features/quick-add";
 import { mobileTheme, themedStyles } from "@/theme";
 
 /**
@@ -15,7 +12,6 @@ import { mobileTheme, themedStyles } from "@/theme";
  */
 export function DashboardScreen() {
   const { refetch, isRefetching } = useDashboardSummary();
-  const { openQuickAdd } = useQuickAdd();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
@@ -41,17 +37,6 @@ export function DashboardScreen() {
       <ScreenHeader
         title="Pano"
         subtitle="Kişisel Gelişim ve Yaşam Merkezi"
-        trailing={
-          <View style={styles.headerActions}>
-            <IconButton icon="add" label="Hızlı kayıt ekle" variant="filled" onPress={() => openQuickAdd("log")} />
-            <IconButton
-              icon="options-outline"
-              label="Alanları düzenle"
-              variant="plain"
-              onPress={() => router.push("/profile")}
-            />
-          </View>
-        }
       />
 
       {/* 1. İkiz Bento Kartları: Kitaplar & Günün Kelimesi */}
@@ -67,11 +52,6 @@ export function DashboardScreen() {
 }
 
 const styles = themedStyles(() => ({
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
   twinRow: {
     flexDirection: "row",
     gap: 10,
