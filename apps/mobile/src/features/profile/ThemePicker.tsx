@@ -21,7 +21,11 @@ export function ThemePicker() {
   return (
     <View style={styles.container}>
       <SegmentedControl options={modes} value={mode} onChange={setMode} />
-      {mode === "system" ? (
+      {themeId === "monoLight" || themeId === "monoDark" ? (
+        <Text style={styles.hint}>
+          Bu tema kendi sabit {themeId === "monoDark" ? "koyu" : "açık"} görünümünü kullanır.
+        </Text>
+      ) : mode === "system" ? (
         <Text style={styles.hint}>
           Telefonun açık/koyu ayarını izler; şu an {resolvedMode === "dark" ? "koyu" : "açık"}.
         </Text>
@@ -86,8 +90,19 @@ export function ThemePicker() {
 function ColorSwatches({ colors }: { colors: NativeColorScheme }) {
   return (
     <View style={styles.swatches} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={[styles.swatchDot, { backgroundColor: colors.primary, zIndex: 3 }]} />
-      <View style={[styles.swatchDot, styles.swatchOverlap, { backgroundColor: colors.accent, zIndex: 2 }]} />
+      <View
+        style={[
+          styles.swatchDot,
+          { backgroundColor: colors.primary, borderColor: colors.border, borderWidth: 1, zIndex: 3 },
+        ]}
+      />
+      <View
+        style={[
+          styles.swatchDot,
+          styles.swatchOverlap,
+          { backgroundColor: colors.accent, borderColor: colors.border, borderWidth: 1, zIndex: 2 },
+        ]}
+      />
       <View
         style={[
           styles.swatchDot,
