@@ -117,6 +117,41 @@ export function getBlockMinutes(block: Pick<PlanBlock, "start" | "end">): number
   return Math.max(0, end - start);
 }
 
+/**
+ * Bloğun başlangıç ve bitiş saatini verilen dakika kadar ileri veya geri öteler.
+ * Süre (duration) korunur ve gün sınırları (00:00 - 23:59) aşılmaz.
+ */
+export function shiftBlockTime(
+  block: Pick<PlanBlock, "start" | "end">,
+  deltaMinutes: number
+): { start: string; end: string } | null {
+  const startMin = parseClock(block.start);
+  const endMin = parseClock(block.end);
+  if (startMin === null || endMin === null) return null;
+  const duration = Math.max(0, endMin - startMin);
+  const nextStartMin = Math.max(0, Math.min(MINUTES_PER_DAY - duration - 1, startMin + deltaMinutes));
+  const nextEndMin = Math.min(MINUTES_PER_DAY - 1, nextStartMin + duration);
+  return { start: formatClock(nextStartMin), end: formatClock(nextEndMin) };
+}
+
+/**
+ * Bloğun başlangıç saatini mevcut dakikaya (5 dk ızgaraya yuvarlanmış) çeker.
+ * Bloğun mevcut süresi korunur (varsayılan: 30 dk).
+ */
+export function snapBlockToNow(
+  block: Pick<PlanBlock, "start" | "end">,
+  nowMinutes: number,
+  roundStep = 5
+): { start: string; end: string } {
+  const startMin = parseClock(block.start);
+  const endMin = parseClock(block.end);
+  const duration = startMin !== null && endMin !== null && endMin > startMin ? endMin - startMin : 30;
+  const roundedNow = Math.floor(nowMinutes / roundStep) * roundStep;
+  const nextStartMin = Math.max(0, Math.min(MINUTES_PER_DAY - duration - 1, roundedNow));
+  const nextEndMin = Math.min(MINUTES_PER_DAY - 1, nextStartMin + duration);
+  return { start: formatClock(nextStartMin), end: formatClock(nextEndMin) };
+}
+
 /** Saatli planlar başlangıca göre; gün içinde planları en sonda, eklenme sırasıyla. */
 export function sortBlocks(blocks: readonly PlanBlock[]): PlanBlock[] {
   const position = (block: PlanBlock) => parseClock(block.start) ?? MINUTES_PER_DAY;
