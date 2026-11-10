@@ -26,6 +26,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ActivityDetailSheet, useActivityActions, useDayActivities, ModuleActivityList } from "@/features/activity";
 import type { ActivityChange } from "@/features/activity";
+import { buildTodayCourseBlocks, useCoursesOverview } from "@/features/courses";
 import { useDashboardSummary } from "@/features/dashboard";
 import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTarget } from "@/features/plan";
@@ -74,6 +75,7 @@ export function TodayScreen() {
   // Gece 04:00'e kadar önceki gün sürer (geç yatanın günü yarıda bölünmez).
   const todayKey = logicalDayKey(now);
   const plan = useDayPlan(todayKey);
+  const coursesOverview = useCoursesOverview();
   const timer = useFocusTimer();
   const summary = useDashboardSummary();
   const notificationPreferences = useNotificationPreferences();
@@ -98,6 +100,12 @@ export function TodayScreen() {
 
   const blocks = plan?.activities ?? [];
   const nowMinutes = logicalMinutesOfDay(now);
+  const { blocks: todayCourseBlocks, courseMetaByBlockId } = buildTodayCourseBlocks(
+    coursesOverview.data,
+    todayKey,
+    nowMinutes
+  );
+  const timelineBlocks = [...blocks, ...todayCourseBlocks];
   const feed = buildDayFeed(blocks, activities.data ?? [], nowMinutes);
   // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
   const completedIds = new Set(
@@ -120,7 +128,7 @@ export function TodayScreen() {
   // Duraklatılıp sayacı dolan plan, saatteki bitişinden bağımsız olarak "Tamamla"ya basılana kadar odakta kalır.
   const finishedTimerBlock = timerBlock && timerView?.finished ? timerBlock : undefined;
   const focus = runningFocus ?? finishedTimerBlock ?? endedFocus;
-  const hasEntries = blocks.length > 0 || feed.summary.extras > 0;
+  const hasEntries = timelineBlocks.length > 0 || feed.summary.extras > 0;
   const daySummary = summarizeDayActivities(activities.data ?? []);
   // Alana bağlı, henüz karşılanmamış plan "Tamamla"da kayıt formunu açar; diğerleri tek dokunuşla işaretlenir.
   const complete = (block: PlanBlock) => {
@@ -199,11 +207,11 @@ export function TodayScreen() {
       <Screen
         refreshControl={
           <RefreshControl
-            refreshing={summary.isRefetching || activities.isRefetching}
+            refreshing={summary.isRefetching || activities.isRefetching || coursesOverview.isRefetching}
             onRefresh={() => {
               // Plan da sunucudan tazelenir; gönderilmemiş değişikliği olan gün ezilmez.
               refreshPlansFromServer();
-              void Promise.all([summary.refetch(), activities.refetch()]);
+              void Promise.all([summary.refetch(), activities.refetch(), coursesOverview.refetch()]);
             }}
             tintColor={mobileTheme.colors.primary}
           />
@@ -278,11 +286,18 @@ export function TodayScreen() {
             />
           ) : (
             <TodayHourlyTimelineChartCard
-              blocks={blocks}
+              blocks={timelineBlocks}
+              courseMetaByBlockId={courseMetaByBlockId}
               nowMinutes={nowMinutes}
               currentId={runningFocus?.id}
               onToggleDone={complete}
-              onPressBlock={block => setEditor({ mode: "edit", dateKey: todayKey, block })}
+              onPressBlock={block => {
+                if (courseMetaByBlockId.has(block.id)) {
+                  router.push("/courses");
+                  return;
+                }
+                setEditor({ mode: "edit", dateKey: todayKey, block });
+              }}
               onPlan={() => openQuickAdd("plan")}
               onShiftBlock={(block, minutes) => timelineActions.shift(block, minutes)}
               onSnapBlockToNow={block => nowMinutes !== undefined && timelineActions.snapToNow(block, nowMinutes)}
