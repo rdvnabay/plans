@@ -263,11 +263,12 @@ export function TodayScreen() {
             trailing={hasEntries ? <IconSegmentedControl options={views} value={view} onChange={setView} /> : null}
           />
           {view === "modules" && hasEntries ? (
-            daySummary.items.length ? (
-              <ModuleActivityList summary={daySummary} onPress={setDetail} onDelete={deleteActivity} />
-            ) : activities.isSuccess ? (
-              <Text style={styles.muted}>Bugün henüz alan kaydı yok; planlar akış görünümünde.</Text>
-            ) : null
+            <ModuleActivityList
+              summary={daySummary}
+              onPress={setDetail}
+              onDelete={deleteActivity}
+              onOpenModules={() => setModulePickerOpen(true)}
+            />
           ) : plan && !hasEntries ? (
             <EmptyState
               icon="calendar-clear-outline"
