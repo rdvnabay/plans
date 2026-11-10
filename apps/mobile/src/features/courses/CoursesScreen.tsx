@@ -10,7 +10,7 @@ import {
   type CoursePeriodSlot,
   type CourseSettingsData,
 } from "@personalhub/shared";
-import { Screen } from "@/components/Screen";
+import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { getMutationError, QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -27,9 +27,15 @@ import {
   useUpsertCourseSlot,
   type CourseColorKey,
 } from "./api";
+import { CourseCreateSheet } from "./CourseCreateSheet";
 import { CourseEditorModal } from "./CourseEditorModal";
+import { CourseExamEditorSheet } from "./CourseExamEditorSheet";
+import { useCourseExamPreferences, useUpdateCourseExamPreferences, type CourseExamDate } from "./courseExamPreferences";
+import { CourseExamsTab } from "./CourseExamsTab";
 import { CourseFocusModal, type StudyActivityKind } from "./CourseFocusModal";
 import { CourseLiveBanner } from "./CourseLiveBanner";
+import { CourseRecordHub } from "./CourseRecordHub";
+import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
 import { CourseSettingsWizard } from "./CourseSettingsWizard";
 import { CoursesTimeline } from "./CoursesTimeline";
 
@@ -49,6 +55,9 @@ export function CoursesScreen() {
   const nowMinutes = logicalMinutesOfDay(now);
 
   const overviewQuery = useCoursesOverview();
+  const examPreferencesQuery = useCourseExamPreferences();
+  const updateExamPreferencesMutation = useUpdateCourseExamPreferences();
+
   const updateSettingsMutation = useUpdateCourseSettings();
   const createCourseMutation = useCreateCourse();
   const updateCourseMutation = useUpdateCourse();
@@ -56,11 +65,17 @@ export function CoursesScreen() {
   const upsertSlotMutation = useUpsertCourseSlot();
   const deleteSlotMutation = useDeleteCourseSlot();
 
+  const [activeTab, setActiveTab] = useState<CourseTab>("timetable");
   const [selectedDay, setSelectedDay] = useState<number>(todayDayOfWeek);
   const [wizardOpen, setWizardOpen] = useState(false);
-  const [optimisticSettings, setOptimisticSettings] = useState<CourseSettingsData | null>(null);
+  const [recordHubOpen, setRecordHubOpen] = useState(false);
+  const [examEditorOpen, setExamEditorOpen] = useState(false);
+  const [editingExam, setEditingExam] = useState<CourseExamDate | null>(null);
+  const [courseCreateOpen, setCourseCreateOpen] = useState(false);
   const [editorPeriodIndex, setEditorPeriodIndex] = useState<number | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
+  const [optimisticSettings, setOptimisticSettings] = useState<CourseSettingsData | null>(null);
+
   const [focusModal, setFocusModal] = useState<{
     visible: boolean;
     title: string;
@@ -70,7 +85,7 @@ export function CoursesScreen() {
     breakMinutes: number;
   }>({
     visible: false,
-    title: "Matematik",
+    title: "Ders Çalışma",
     subtitle: "40 dk ders · 10 dk teneffüs",
     activityKind: "course",
     focusMinutes: 40,
@@ -110,34 +125,27 @@ export function CoursesScreen() {
     setOptimisticSettings(next);
     try {
       await updateSettingsMutation.mutateAsync(next);
-      setOptimisticSettings(null);
+      setToast({ id: `settings-${Date.now()}`, message: "Zil ve teneffüs ayarları güncellendi." });
+      setWizardOpen(false);
     } catch (error) {
+      setToast({ id: `settings-err-${Date.now()}`, message: getMutationError(error, "Ayarlar kaydedilemedi.") });
+    } finally {
       setOptimisticSettings(null);
-      setToast({
-        id: `settings-err-${Date.now()}`,
-        message: getMutationError(error, "Zil ayarları kaydedilemedi. Bağlantını kontrol edip tekrar dene."),
-      });
     }
   };
 
   const handleAssignExistingCourse = async (courseId: string) => {
     if (editorPeriodIndex === null) return;
     try {
-      const updatedSlot = await upsertSlotMutation.mutateAsync({
-        courseId,
+      await upsertSlotMutation.mutateAsync({
         dayOfWeek: selectedDay,
         periodIndex: editorPeriodIndex,
+        courseId,
       });
       setEditorPeriodIndex(null);
-      setToast({
-        id: `slot-assign-${Date.now()}`,
-        message: `“${updatedSlot.courseName}” ${editorPeriodIndex}. derse atandı.`,
-      });
+      setToast({ id: `slot-assign-${Date.now()}`, message: "Ders saate atandı." });
     } catch (error) {
-      setToast({
-        id: `slot-err-${Date.now()}`,
-        message: getMutationError(error, "Ders bu saate atanamadı. Tekrar dene."),
-      });
+      setToast({ id: `slot-assign-err-${Date.now()}`, message: getMutationError(error, "Ders atanamadı.") });
     }
   };
 
@@ -154,7 +162,12 @@ export function CoursesScreen() {
       if (targetCourseId) {
         await updateCourseMutation.mutateAsync({
           id: targetCourseId,
-          payload: { name: draft.name, teacher: draft.teacher, room: draft.room, color: draft.color },
+          payload: {
+            name: draft.name,
+            teacher: draft.teacher,
+            room: draft.room,
+            color: draft.color,
+          },
         });
       } else {
         const created = await createCourseMutation.mutateAsync({
@@ -165,18 +178,30 @@ export function CoursesScreen() {
         });
         targetCourseId = created.id;
       }
+
       await upsertSlotMutation.mutateAsync({
-        courseId: targetCourseId,
         dayOfWeek: selectedDay,
         periodIndex: editorPeriodIndex,
+        courseId: targetCourseId,
       });
       setEditorPeriodIndex(null);
-      setToast({ id: `course-save-${Date.now()}`, message: `“${draft.name}” kaydedildi.` });
+      setToast({ id: `slot-save-${Date.now()}`, message: "Ders kaydedildi ve programa eklendi." });
     } catch (error) {
-      setToast({
-        id: `course-err-${Date.now()}`,
-        message: getMutationError(error, "Ders kaydedilemedi. Bilgileri kontrol edip tekrar dene."),
-      });
+      setToast({ id: `slot-save-err-${Date.now()}`, message: getMutationError(error, "İşlem tamamlanamadı.") });
+    }
+  };
+
+  const handleCreateCourseOnly = async (draft: {
+    name: string;
+    teacher?: string;
+    room?: string;
+    color: CourseColorKey;
+  }) => {
+    try {
+      await createCourseMutation.mutateAsync(draft);
+      setToast({ id: `course-create-${Date.now()}`, message: `"${draft.name}" dersi tanımlandı.` });
+    } catch (error) {
+      setToast({ id: `course-create-err-${Date.now()}`, message: getMutationError(error, "Ders eklenemedi.") });
     }
   };
 
@@ -186,10 +211,7 @@ export function CoursesScreen() {
       setEditorPeriodIndex(null);
       setToast({ id: `slot-del-${Date.now()}`, message: "Ders bu saatten kaldırıldı." });
     } catch (error) {
-      setToast({
-        id: `slot-del-err-${Date.now()}`,
-        message: getMutationError(error, "Ders saatten kaldırılamadı. Tekrar dene."),
-      });
+      setToast({ id: `slot-del-err-${Date.now()}`, message: getMutationError(error, "Kaldırılamadı.") });
     }
   };
 
@@ -197,25 +219,56 @@ export function CoursesScreen() {
     try {
       await deleteCourseMutation.mutateAsync(courseId);
       setEditorPeriodIndex(null);
-      setToast({ id: `course-del-${Date.now()}`, message: "Ders ve bağlı saatleri silindi." });
+      setToast({ id: `course-del-${Date.now()}`, message: "Ders ve programdaki yerleri silindi." });
     } catch (error) {
-      setToast({
-        id: `course-del-err-${Date.now()}`,
-        message: getMutationError(error, "Ders silinemedi. Tekrar dene."),
-      });
+      setToast({ id: `course-del-err-${Date.now()}`, message: getMutationError(error, "Ders silinemedi.") });
+    }
+  };
+
+  const handleSaveExamDate = async (exam: CourseExamDate) => {
+    const currentList = examPreferencesQuery.data?.examDates ?? [];
+    const exists = currentList.some(e => e.id === exam.id);
+    const updated = exists ? currentList.map(e => (e.id === exam.id ? exam : e)) : [...currentList, exam];
+
+    try {
+      await updateExamPreferencesMutation.mutateAsync({ examDates: updated });
+      setToast({ id: `exam-${Date.now()}`, message: `"${exam.courseName}" sınav tarihi kaydedildi.` });
+    } catch {
+      setToast({ id: `exam-err-${Date.now()}`, message: "Sınav tarihi kaydedilemedi." });
+    }
+  };
+
+  const handleDeleteExamDate = async (id: string) => {
+    const currentList = examPreferencesQuery.data?.examDates ?? [];
+    const updated = currentList.filter(e => e.id !== id);
+    try {
+      await updateExamPreferencesMutation.mutateAsync({ examDates: updated });
+      setToast({ id: `exam-del-${Date.now()}`, message: "Sınav tarihi silindi." });
+    } catch {
+      setToast({ id: `exam-del-err-${Date.now()}`, message: "Silinemedi." });
     }
   };
 
   const openFocusForSlot = (slot: CoursePeriodSlot) => {
+    const lessonTitle = slot.assignment ? slot.assignment.courseName : `${slot.periodIndex}. Ders Saati`;
     setFocusModal({
       visible: true,
-      title: slot.assignment?.courseName ?? `${slot.periodIndex}. Ders Odak Oturumu`,
-      subtitle: `${slot.periodIndex}. Ders (${slot.startTime} - ${slot.endTime}) · ${settings.lessonDurationMinutes} dk ders + ${
-        slot.breakDurationMinutes || settings.breakDurationMinutes
-      } dk mola`,
+      title: lessonTitle,
+      subtitle: slot.assignment?.room ?? `${slot.startTime} - ${slot.endTime}`,
       activityKind: "course",
       focusMinutes: settings.lessonDurationMinutes,
-      breakMinutes: slot.breakDurationMinutes > 0 ? slot.breakDurationMinutes : settings.breakDurationMinutes,
+      breakMinutes: slot.breakDurationMinutes > 0 ? slot.breakDurationMinutes : 10,
+    });
+  };
+
+  const openFocusForExam = (exam: CourseExamDate) => {
+    setFocusModal({
+      visible: true,
+      title: `${exam.courseName} Sınav Çalışması`,
+      subtitle: `${exam.dateKey} Sınav Hazırlığı`,
+      activityKind: "exam",
+      focusMinutes: 40,
+      breakMinutes: 10,
     });
   };
 
@@ -227,128 +280,229 @@ export function CoursesScreen() {
     deleteCourseMutation.isPending;
 
   return (
-    <View style={styles.root}>
-      <Screen
-        refreshControl={
-          <RefreshControl
-            refreshing={overviewQuery.isRefetching}
-            onRefresh={() => void overviewQuery.refetch()}
-            tintColor={mobileTheme.colors.primary}
-          />
-        }
-      >
-        <ScreenHeader
-          showBack
-          title="Dersler"
-          subtitle="İlkokul, lise ve üniversite için akıllı zil, teneffüs ve Pomodoro ritmi."
-          trailing={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: wizardOpen }}
-              accessibilityLabel="Zil ve süre ayarlarını aç veya kapat"
-              onPress={() => setWizardOpen(prev => !prev)}
-              style={[styles.settingsToggleBtn, wizardOpen && styles.settingsToggleBtnActive]}
-            >
-              <Ionicons
-                name="options-outline"
-                size={16}
-                color={wizardOpen ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
-              />
-              <Text style={[styles.settingsToggleText, wizardOpen && styles.settingsToggleTextActive]}>
-                {settings.lessonDurationMinutes}+{settings.breakDurationMinutes} dk
-              </Text>
-            </Pressable>
+    <TabBarScreenProvider value>
+      <View style={styles.root}>
+        <Screen
+          refreshControl={
+            <RefreshControl
+              refreshing={overviewQuery.isRefetching}
+              onRefresh={() => void overviewQuery.refetch()}
+              tintColor={mobileTheme.colors.primary}
+              colors={[mobileTheme.colors.primary]}
+            />
           }
-        />
-
-        <QueryState
-          query={overviewQuery}
-          loadingText="Ders programı yükleniyor…"
-          errorFallback="Ders programı yüklenemedi. Yeniden deneyebilirsin."
         >
-          {data => (
-            <View style={styles.contentCol}>
-              <CourseLiveBanner
-                bannerSlot={bannerSlot}
-                isLive={liveSlot !== undefined}
-                onStartFocus={openFocusForSlot}
-                onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
-                onOpenQuickStudy={(kind, title, focusMin, breakMin) =>
-                  setFocusModal({
-                    visible: true,
-                    title,
-                    subtitle: `${focusMin} dk çalış · ${breakMin} dk dinlen · tekrar başla`,
-                    activityKind: kind,
-                    focusMinutes: focusMin,
-                    breakMinutes: breakMin,
-                  })
-                }
-              />
-
-              <View style={styles.dayBar}>
-                {DAY_TABS.map(tab => {
-                  const active = selectedDay === tab.dayOfWeek;
-                  return (
-                    <Pressable
-                      key={tab.dayOfWeek}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                      accessibilityLabel={tab.full}
-                      onPress={() => setSelectedDay(tab.dayOfWeek)}
-                      style={[styles.dayChip, active && styles.dayChipActive]}
-                    >
-                      <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>{tab.short}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {wizardOpen && (
-                <CourseSettingsWizard
-                  settings={settings}
-                  isSaving={updateSettingsMutation.isPending}
-                  onChange={next => void handleSettingsChange(next)}
+          <ScreenHeader
+            title="Dersler"
+            subtitle="Ders programı, zil saatleri ve sınav takvimi"
+            trailing={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Zil ve teneffüs saatlerini düzenle"
+                onPress={() => setWizardOpen(prev => !prev)}
+                style={[styles.settingsToggleBtn, wizardOpen && styles.settingsToggleBtnActive]}
+              >
+                <Ionicons
+                  name={wizardOpen ? "close" : "timer-outline"}
+                  size={18}
+                  color={wizardOpen ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
                 />
-              )}
+                <Text style={[styles.settingsToggleText, wizardOpen && styles.settingsToggleTextActive]}>
+                  {wizardOpen ? "Kapat" : "Zil Düzeni"}
+                </Text>
+              </Pressable>
+            }
+          />
 
-              <CoursesTimeline
-                slots={slots}
-                nowMinutes={selectedDay === todayDayOfWeek ? nowMinutes : undefined}
-                lessonDurationMinutes={settings.lessonDurationMinutes}
-                onStartFocus={openFocusForSlot}
-                onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
-              />
+          <QueryState query={overviewQuery}>
+            {data => {
+              const courseOptions = data.courses.map(c => ({ id: c.id, name: c.name }));
+              const examDates = examPreferencesQuery.data?.examDates ?? [];
 
-              <CourseEditorModal
-                key={`${editingSlot?.periodIndex ?? "none"}-${editingSlot?.assignment?.id ?? "empty"}`}
-                visible={editorPeriodIndex !== null}
-                slot={editingSlot}
-                courses={data.courses}
-                isSubmitting={isSubmittingModal}
-                onClose={() => setEditorPeriodIndex(null)}
-                onAssignExistingCourse={courseId => void handleAssignExistingCourse(courseId)}
-                onSaveCourseAndAssign={draft => void handleSaveCourseAndAssign(draft)}
-                onRemoveFromSlot={slotId => void handleRemoveFromSlot(slotId)}
-                onDeleteCourse={courseId => void handleDeleteCourse(courseId)}
-              />
+              return (
+                <View style={styles.contentCol}>
+                  {activeTab === "timetable" && (
+                    <>
+                      <CourseLiveBanner
+                        bannerSlot={bannerSlot}
+                        isLive={liveSlot !== undefined}
+                        onStartFocus={openFocusForSlot}
+                        onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
+                        onOpenQuickStudy={(kind, title, focusMin, breakMin) =>
+                          setFocusModal({
+                            visible: true,
+                            title,
+                            subtitle: `${focusMin} dk çalış · ${breakMin} dk dinlen · tekrar başla`,
+                            activityKind: kind,
+                            focusMinutes: focusMin,
+                            breakMinutes: breakMin,
+                          })
+                        }
+                      />
 
-              <CourseFocusModal
-                key={`${focusModal.title}-${focusModal.activityKind}-${focusModal.focusMinutes}-${focusModal.breakMinutes}`}
-                visible={focusModal.visible}
-                initialTitle={focusModal.title}
-                initialSubtitle={focusModal.subtitle}
-                initialActivityKind={focusModal.activityKind}
-                initialFocusMinutes={focusModal.focusMinutes}
-                initialBreakMinutes={focusModal.breakMinutes}
-                onClose={() => setFocusModal(prev => ({ ...prev, visible: false }))}
-              />
-            </View>
-          )}
-        </QueryState>
+                      <View style={styles.dayBar}>
+                        {DAY_TABS.map(tab => {
+                          const active = tab.dayOfWeek === selectedDay;
+                          const isToday = tab.dayOfWeek === todayDayOfWeek;
+                          return (
+                            <Pressable
+                              key={tab.dayOfWeek}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: active }}
+                              accessibilityLabel={`${tab.full}${isToday ? " (Bugün)" : ""}`}
+                              onPress={() => setSelectedDay(tab.dayOfWeek)}
+                              style={[styles.dayChip, active && styles.dayChipActive]}
+                            >
+                              <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>{tab.short}</Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
 
-        <UndoToast toast={toast} onDismiss={dismissToast} />
-      </Screen>
-    </View>
+                      {wizardOpen && (
+                        <CourseSettingsWizard
+                          settings={settings}
+                          isSaving={updateSettingsMutation.isPending}
+                          onChange={next => void handleSettingsChange(next)}
+                        />
+                      )}
+
+                      <CoursesTimeline
+                        slots={slots}
+                        nowMinutes={selectedDay === todayDayOfWeek ? nowMinutes : undefined}
+                        lessonDurationMinutes={settings.lessonDurationMinutes}
+                        onStartFocus={openFocusForSlot}
+                        onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
+                      />
+                    </>
+                  )}
+
+                  {activeTab === "exams" && (
+                    <CourseExamsTab
+                      examDates={examDates}
+                      onAddExam={() => {
+                        setEditingExam(null);
+                        setExamEditorOpen(true);
+                      }}
+                      onEditExam={exam => {
+                        setEditingExam(exam);
+                        setExamEditorOpen(true);
+                      }}
+                      onDeleteExam={id => void handleDeleteExamDate(id)}
+                      onFocusExam={openFocusForExam}
+                    />
+                  )}
+
+                  {activeTab === "focus" && (
+                    <View style={styles.focusTabPrompt}>
+                      <Ionicons name="timer" size={48} color={mobileTheme.colors.primary} />
+                      <Text style={styles.focusPromptTitle}>Odaklanma & Ders Sayacı</Text>
+                      <Text style={styles.focusPromptSubtitle}>
+                        40 dakika çalışma + 10 dakika mola (veya zil saatinize göre) serbest odaklanma oturumu başlatın.
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Ders odak sayacını başlat"
+                        onPress={() =>
+                          setFocusModal({
+                            visible: true,
+                            title: "Ders Odaklanma",
+                            subtitle: "Serbest Çalışma Oturumu",
+                            activityKind: "course",
+                            focusMinutes: settings.lessonDurationMinutes || 40,
+                            breakMinutes: settings.breakDurationMinutes || 10,
+                          })
+                        }
+                        style={styles.focusStartBtn}
+                      >
+                        <Ionicons name="play" size={18} color={mobileTheme.colors.onPrimary} />
+                        <Text style={styles.focusStartBtnText}>Sayacı Başlat</Text>
+                      </Pressable>
+                    </View>
+                  )}
+
+                  {activeTab === "settings" && (
+                    <CourseSettingsWizard
+                      settings={settings}
+                      isSaving={updateSettingsMutation.isPending}
+                      onChange={next => void handleSettingsChange(next)}
+                    />
+                  )}
+
+                  <CourseEditorModal
+                    key={`${editingSlot?.periodIndex ?? "none"}-${editingSlot?.assignment?.id ?? "empty"}`}
+                    visible={editorPeriodIndex !== null}
+                    slot={editingSlot}
+                    courses={data.courses}
+                    isSubmitting={isSubmittingModal}
+                    onClose={() => setEditorPeriodIndex(null)}
+                    onAssignExistingCourse={courseId => void handleAssignExistingCourse(courseId)}
+                    onSaveCourseAndAssign={draft => void handleSaveCourseAndAssign(draft)}
+                    onRemoveFromSlot={slotId => void handleRemoveFromSlot(slotId)}
+                    onDeleteCourse={courseId => void handleDeleteCourse(courseId)}
+                  />
+
+                  <CourseCreateSheet
+                    visible={courseCreateOpen}
+                    onClose={() => setCourseCreateOpen(false)}
+                    onSave={draft => void handleCreateCourseOnly(draft)}
+                  />
+
+                  <CourseExamEditorSheet
+                    visible={examEditorOpen}
+                    courses={courseOptions}
+                    editingExam={editingExam}
+                    onClose={() => {
+                      setExamEditorOpen(false);
+                      setEditingExam(null);
+                    }}
+                    onSave={exam => void handleSaveExamDate(exam)}
+                  />
+
+                  <CourseRecordHub
+                    visible={recordHubOpen}
+                    courses={courseOptions}
+                    onClose={() => setRecordHubOpen(false)}
+                    onOpenAddExam={() => {
+                      setEditingExam(null);
+                      setExamEditorOpen(true);
+                    }}
+                    onOpenCreateCourse={() => setCourseCreateOpen(true)}
+                    onStartFocus={() =>
+                      setFocusModal({
+                        visible: true,
+                        title: "Ders Çalışma",
+                        subtitle: "40 dk ders · 10 dk mola",
+                        activityKind: "course",
+                        focusMinutes: settings.lessonDurationMinutes || 40,
+                        breakMinutes: settings.breakDurationMinutes || 10,
+                      })
+                    }
+                    onOpenSettings={() => setWizardOpen(true)}
+                  />
+
+                  <CourseFocusModal
+                    key={`${focusModal.title}-${focusModal.activityKind}-${focusModal.focusMinutes}-${focusModal.breakMinutes}`}
+                    visible={focusModal.visible}
+                    initialTitle={focusModal.title}
+                    initialSubtitle={focusModal.subtitle}
+                    initialActivityKind={focusModal.activityKind}
+                    initialFocusMinutes={focusModal.focusMinutes}
+                    initialBreakMinutes={focusModal.breakMinutes}
+                    onClose={() => setFocusModal(prev => ({ ...prev, visible: false }))}
+                  />
+                </View>
+              );
+            }}
+          </QueryState>
+
+          <UndoToast toast={toast} onDismiss={dismissToast} />
+        </Screen>
+
+        {/* Bağlamsal Alt Gezinme Barı */}
+        <CoursesBottomNav activeTab={activeTab} onSelectTab={setActiveTab} onQuickAdd={() => setRecordHubOpen(true)} />
+      </View>
+    </TabBarScreenProvider>
   );
 }
 
@@ -390,4 +544,39 @@ const styles = themedStyles(() => ({
   dayChipActive: { backgroundColor: mobileTheme.colors.primary, borderColor: mobileTheme.colors.primary },
   dayChipText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
   dayChipTextActive: { color: mobileTheme.colors.onPrimary },
+  focusTabPrompt: {
+    padding: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: mobileTheme.colors.surface,
+    borderRadius: mobileTheme.radius.xl,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    gap: 12,
+  },
+  focusPromptTitle: {
+    ...mobileTheme.type.heading,
+    fontSize: 18,
+    color: mobileTheme.colors.text,
+  },
+  focusPromptSubtitle: {
+    ...mobileTheme.type.body,
+    color: mobileTheme.colors.textSecondary,
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  focusStartBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: mobileTheme.radius.full,
+    marginTop: 8,
+  },
+  focusStartBtnText: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.onPrimary,
+  },
 }));
