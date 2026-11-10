@@ -15,7 +15,7 @@ export type FocusTimerState = {
   session?: FocusSessionState;
 };
 
-export type FocusMode = "pomodoro25" | "pomodoro50" | "flowtime" | "free";
+export type FocusMode = "pomodoro25" | "pomodoro40" | "pomodoro50" | "flowtime" | "free";
 export type FocusPhase = "focus" | "break";
 
 export type FocusSessionState = {
@@ -142,6 +142,7 @@ export function startFocusSession(
 ): FocusTimerState {
   const durations: Record<FocusMode, { focus: number | null; rest: number }> = {
     pomodoro25: { focus: 25 * 60, rest: 5 * 60 },
+    pomodoro40: { focus: 40 * 60, rest: 10 * 60 },
     pomodoro50: { focus: 50 * 60, rest: 10 * 60 },
     flowtime: { focus: null, rest: 0 },
     free: { focus: null, rest: 0 },
@@ -256,7 +257,7 @@ export function normalizeFocusTimer(value: unknown): FocusTimerState | null {
   let session: FocusSessionState | undefined;
   if (sessionRaw && typeof sessionRaw === "object") {
     const item = sessionRaw as Record<string, unknown>;
-    const modes: readonly FocusMode[] = ["pomodoro25", "pomodoro50", "flowtime", "free"];
+    const modes: readonly FocusMode[] = ["pomodoro25", "pomodoro40", "pomodoro50", "flowtime", "free"];
     if (
       modes.includes(item.mode as FocusMode) &&
       (item.phase === "focus" || item.phase === "break") &&
