@@ -130,6 +130,7 @@ const status = {
 const monoModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, NativeModuleColorPair>> = {
   light: {
     exams: { color: "#1A1A1A", tint: "#EFEFEF" },
+    courses: { color: "#1F1F1F", tint: "#EFEFEF" },
     library: { color: "#262626", tint: "#F0F0F0" },
     language: { color: "#333333", tint: "#F2F2F2" },
     sports: { color: "#141414", tint: "#EDEDED" },
@@ -138,6 +139,7 @@ const monoModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, Na
   },
   dark: {
     exams: { color: "#F0F0F0", tint: "#262626" },
+    courses: { color: "#ECECEC", tint: "#262626" },
     library: { color: "#E8E8E8", tint: "#2A2A2A" },
     language: { color: "#E0E0E0", tint: "#2E2E2E" },
     sports: { color: "#F5F5F5", tint: "#242424" },
