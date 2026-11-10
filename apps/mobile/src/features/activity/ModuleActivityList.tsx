@@ -5,37 +5,16 @@ import { formatDuration, formatTimeOfDay, type DayActivity, type DayActivitySumm
 import { Card } from "@/components/ui/Card";
 import { DeleteConfirmRow } from "@/components/ui/DeleteConfirmRow";
 import { canDeleteActivity } from "@/features/activity/activityRecords";
-import { metaFor, type ModuleMeta } from "@/features/activity/ActivityRow";
+import { metaFor } from "@/features/activity/ActivityRow";
 import { mobileTheme, themedStyles } from "@/theme";
-
-type Group = { key: string; title: string; items: DayActivity[]; minutes: number };
-
-/** Kayıtları başlığa göre (spor branşı) ilk görülme sırasıyla gruplar; kayıtlar saat sırasında kalır. */
-function groupByTitle(items: readonly DayActivity[]): Group[] {
-  const groups = new Map<string, Group>();
-  for (const item of items) {
-    const key = item.refId ?? item.title;
-    const group = groups.get(key) ?? { key, title: item.title, items: [], minutes: 0 };
-    group.items.push(item);
-    group.minutes += Math.max(0, Math.round(item.durationMinutes));
-    groups.set(key, group);
-  }
-  return [...groups.values()];
-}
-
-function describeTotals(count: number, minutes: number): string {
-  return [`${count} kayıt`, minutes > 0 ? formatDuration(minutes) : ""].filter(Boolean).join(" · ");
-}
 
 interface ModuleActivityItemProps {
   item: DayActivity;
-  meta: ModuleMeta;
-  subTitle?: string;
   onPress?: (item: DayActivity) => void;
   onDelete?: (item: DayActivity) => void;
 }
 
-function ModuleActivityItem({ item, meta, subTitle, onPress, onDelete }: ModuleActivityItemProps) {
+function ModuleActivityItem({ item, onPress, onDelete }: ModuleActivityItemProps) {
   const [confirming, setConfirming] = useState(false);
   const deletable = onDelete !== undefined && canDeleteActivity(item);
   const time = formatTimeOfDay(item.occurredAt);
@@ -60,8 +39,7 @@ function ModuleActivityItem({ item, meta, subTitle, onPress, onDelete }: ModuleA
   }
 
   const durationText = item.durationMinutes > 0 ? formatDuration(item.durationMinutes) : null;
-  const areaLabel = subTitle ?? meta.name;
-  const label = `${time} ${item.title}, ${areaLabel}${item.detail ? `, ${item.detail}` : ""}`;
+  const label = `${time} ${item.title}${item.detail ? `, ${item.detail}` : ""}${durationText ? `, ${durationText}` : ""}`;
 
   return (
     <View style={styles.itemWrapper}>
@@ -80,10 +58,7 @@ function ModuleActivityItem({ item, meta, subTitle, onPress, onDelete }: ModuleA
         style={({ pressed }) => [styles.blockCard, pressed && Boolean(onPress) && styles.pressed]}
       >
         <View style={styles.blockHeader}>
-          <View style={[styles.areaBadge, { backgroundColor: meta.tint }]}>
-            <Ionicons name={meta.icon} size={11} color={meta.color} />
-            <Text style={[styles.areaBadgeText, { color: meta.color }]}>{areaLabel}</Text>
-          </View>
+          <View style={styles.headerLeft} />
 
           <View style={styles.headerRight}>
             {durationText ? (
@@ -142,11 +117,9 @@ export interface ModuleActivityListProps {
 export function ModuleActivityList({ summary, onPress, onDelete, onOpenModules }: ModuleActivityListProps) {
   const rowHandlers = { ...(onPress ? { onPress } : {}), ...(onDelete ? { onDelete } : {}) };
 
+  const totalCount = summary.items.length;
   const totalTimeText = summary.totalMinutes > 0 ? ` · ${formatDuration(summary.totalMinutes)}` : "";
-  const badgeText =
-    summary.items.length === 0
-      ? "Kayıt Yok"
-      : `${summary.byModule.length} Alan · ${summary.items.length} Kayıt${totalTimeText}`;
+  const badgeText = totalCount === 0 ? "Kayıt Yok" : `${totalCount} Kayıt${totalTimeText}`;
 
   return (
     <Card style={styles.card}>
@@ -199,42 +172,20 @@ export function ModuleActivityList({ summary, onPress, onDelete, onOpenModules }
                   <Text style={styles.moduleName} accessibilityRole="header">
                     {meta.name}
                   </Text>
-                  <View style={styles.moduleBadge}>
-                    <Text style={styles.moduleBadgeText}>{describeTotals(total.count, total.minutes)}</Text>
-                  </View>
+                  {total.count > 1 ? (
+                    <View style={styles.moduleBadge}>
+                      <Text style={styles.moduleBadgeText}>
+                        {total.count} kayıt{total.minutes > 0 ? ` · ${formatDuration(total.minutes)}` : ""}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
 
-                {total.module === "sports" ? (
-                  <View style={styles.sportsGroupsContainer}>
-                    {groupByTitle(items).map(group => (
-                      <View key={group.key} style={styles.sportsSubGroup}>
-                        <View style={styles.sportsSubHeader}>
-                          <Text style={styles.sportsGroupTitle}>{group.title}</Text>
-                          <Text style={styles.sportsGroupTotals}>
-                            {describeTotals(group.items.length, group.minutes)}
-                          </Text>
-                        </View>
-                        <View style={styles.itemsList}>
-                          {group.items.map(item => (
-                            <ModuleActivityItem
-                              key={item.id}
-                              item={item}
-                              meta={meta}
-                              subTitle={group.title}
-                              {...rowHandlers}
-                            />
-                          ))}
-                        </View>
-                      </View>
-                    ))}
-                  </View>
-                ) : (
-                  <View style={styles.itemsList}>
-                    {items.map(item => (
-                      <ModuleActivityItem key={item.id} item={item} meta={meta} {...rowHandlers} />
-                    ))}
-                  </View>
-                )}
+                <View style={styles.itemsList}>
+                  {items.map(item => (
+                    <ModuleActivityItem key={item.id} item={item} {...rowHandlers} />
+                  ))}
+                </View>
               </View>
             );
           })}
@@ -355,28 +306,6 @@ const styles = themedStyles(() => ({
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
-  sportsGroupsContainer: {
-    gap: 10,
-  },
-  sportsSubGroup: {
-    gap: 6,
-  },
-  sportsSubHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingLeft: 4,
-  },
-  sportsGroupTitle: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.textSecondary,
-  },
-  sportsGroupTotals: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    color: mobileTheme.colors.textMuted,
-  },
   itemsList: {
     gap: 6,
   },
@@ -418,18 +347,8 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  areaBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: mobileTheme.radius.sm,
-  },
-  areaBadgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+  headerLeft: {
+    flex: 1,
   },
   headerRight: {
     flexDirection: "row",
