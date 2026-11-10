@@ -25,6 +25,13 @@ const MODULES: readonly ModuleNavItem[] = [
     description: "Denemeler, soru hedefleri ve konu takibi",
   },
   {
+    id: "courses",
+    name: "Dersler",
+    route: "/courses" as Href,
+    icon: "calendar-outline",
+    description: "Haftalık ders programı, zil ve sınav takvimi",
+  },
+  {
     id: "library",
     name: "Kitaplar",
     route: "/library" as Href,
