@@ -81,13 +81,14 @@ export const nativeColors: { light: NativeColorScheme; dark: NativeColorScheme }
 };
 
 /** Alışkanlık/alan renk çiftleri. Koyu modda ikon ve zemin değerleri yer değiştirir. */
-export type NativeModuleColorKey = "exams" | "library" | "language" | "sports" | "islam" | "budget";
+export type NativeModuleColorKey = "exams" | "courses" | "library" | "language" | "sports" | "islam" | "budget";
 
 export type NativeModuleColorPair = { color: string; tint: string };
 
 export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, NativeModuleColorPair>> = {
   light: {
     exams: { color: "#5B47A8", tint: "#F0EDFA" },
+    courses: { color: "#1D5C8A", tint: "#EAF3FA" },
     library: { color: "#2A6690", tint: "#EAF3F8" },
     language: { color: "#7A4699", tint: "#F4ECF8" },
     sports: { color: "#14713A", tint: "#E9F4EC" },
@@ -96,6 +97,7 @@ export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleCol
   },
   dark: {
     exams: { color: "#F0EDFA", tint: "#5B47A8" },
+    courses: { color: "#EAF3FA", tint: "#1D5C8A" },
     library: { color: "#EAF3F8", tint: "#2A6690" },
     language: { color: "#F4ECF8", tint: "#7A4699" },
     sports: { color: "#E9F4EC", tint: "#14713A" },
