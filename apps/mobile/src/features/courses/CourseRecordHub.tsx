@@ -12,24 +12,41 @@ type CourseRecordHubProps = {
   visible: boolean;
   courses: readonly CourseOptionItem[];
   onClose: () => void;
+  onOpenAddHomework: () => void;
   onOpenAddExam: () => void;
   onOpenCreateCourse: () => void;
-  onStartFocus: () => void;
-  onOpenSettings: () => void;
 };
 
 export function CourseRecordHub({
   visible,
   courses: _courses,
   onClose,
+  onOpenAddHomework,
   onOpenAddExam,
   onOpenCreateCourse,
-  onStartFocus,
-  onOpenSettings,
 }: CourseRecordHubProps) {
   return (
     <Sheet visible={visible} title="Dersler Eylem Merkezi" onClose={onClose}>
       <View style={styles.hubContainer}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Yeni ödev ekle"
+          onPress={() => {
+            onClose();
+            onOpenAddHomework();
+          }}
+          style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
+        >
+          <View style={[styles.iconWrap, { backgroundColor: mobileTheme.colors.primarySoft }]}>
+            <Ionicons name="document-text-outline" size={24} color={mobileTheme.colors.primary} />
+          </View>
+          <View style={styles.cardTextGroup}>
+            <Text style={styles.cardTitle}>Yeni Ödev Ekle</Text>
+            <Text style={styles.cardSubtitle}>Ders ödevi, proje ve teslim tarihi belirle</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} />
+        </Pressable>
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Yeni sınav tarihi ekle"
@@ -58,50 +75,12 @@ export function CourseRecordHub({
           }}
           style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
         >
-          <View style={[styles.iconWrap, { backgroundColor: mobileTheme.colors.primarySoft }]}>
-            <Ionicons name="book-outline" size={24} color={mobileTheme.colors.primary} />
+          <View style={[styles.iconWrap, { backgroundColor: mobileTheme.colors.surfaceRaised }]}>
+            <Ionicons name="book-outline" size={24} color={mobileTheme.colors.textSecondary} />
           </View>
           <View style={styles.cardTextGroup}>
             <Text style={styles.cardTitle}>Yeni Ders Ekle</Text>
             <Text style={styles.cardSubtitle}>Ders adı, öğretmen ve derslik bilgilerini tanımla</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} />
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Ders odaklanma sayacı başlat"
-          onPress={() => {
-            onClose();
-            onStartFocus();
-          }}
-          style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
-        >
-          <View style={[styles.iconWrap, { backgroundColor: mobileTheme.colors.primarySoft }]}>
-            <Ionicons name="timer-outline" size={24} color={mobileTheme.colors.primary} />
-          </View>
-          <View style={styles.cardTextGroup}>
-            <Text style={styles.cardTitle}>Çalışma / Odak Sayacı</Text>
-            <Text style={styles.cardSubtitle}>Çalış → Dinlen → Tekrar Başla döngüsü başlat</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} />
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Zil ve teneffüs saatlerini düzenle"
-          onPress={() => {
-            onClose();
-            onOpenSettings();
-          }}
-          style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
-        >
-          <View style={[styles.iconWrap, { backgroundColor: mobileTheme.colors.surfaceRaised }]}>
-            <Ionicons name="options-outline" size={24} color={mobileTheme.colors.textSecondary} />
-          </View>
-          <View style={styles.cardTextGroup}>
-            <Text style={styles.cardTitle}>Zil ve Teneffüs Saatleri</Text>
-            <Text style={styles.cardSubtitle}>Ders süresi, teneffüs ve öğle arasını ayarla</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} />
         </Pressable>

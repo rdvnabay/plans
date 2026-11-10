@@ -12,7 +12,7 @@ import { AppState } from "react-native";
 import { clearQueryCache, startQueryPersistence } from "@/api/queryClient";
 import { authSession, type AuthSnapshot, type AuthStatus } from "@/auth/session";
 import { signOutOfGoogle } from "@/auth/google";
-import { clearCourseExamPreferences } from "@/features/courses";
+import { clearCourseExamPreferences, clearCourseHomeworkPreferences } from "@/features/courses";
 import { clearExamPreferences } from "@/features/exams/examPreferences";
 import { clearAllMockDrafts } from "@/features/exams/mockDraft";
 import { clearLibraryPreferences } from "@/features/library/libraryPreferences";
@@ -47,6 +47,7 @@ async function clearDeviceRecords(): Promise<void> {
   await Promise.all([
     clearRecentLogs(),
     clearCourseExamPreferences(),
+    clearCourseHomeworkPreferences(),
     clearExamPreferences(),
     clearAllMockDrafts(),
     clearLibraryPreferences(),

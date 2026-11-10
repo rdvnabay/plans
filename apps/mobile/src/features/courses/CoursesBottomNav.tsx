@@ -5,7 +5,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type CourseTab = "timetable" | "exams" | "focus" | "settings";
+export type CourseTab = "timetable" | "homework" | "exams";
 
 type CoursesBottomNavProps = {
   activeTab: CourseTab;
@@ -19,14 +19,10 @@ type TabItem = {
   icons: [IconName, IconName];
 };
 
-const leftTabs: TabItem[] = [
+const navTabs: TabItem[] = [
   { key: "timetable", label: "Program", icons: ["calendar", "calendar-outline"] },
+  { key: "homework", label: "Ödevler", icons: ["document-text", "document-text-outline"] },
   { key: "exams", label: "Sınavlar", icons: ["alarm", "alarm-outline"] },
-];
-
-const rightTabs: TabItem[] = [
-  { key: "focus", label: "Odaklan", icons: ["timer", "timer-outline"] },
-  { key: "settings", label: "Zil Ayarı", icons: ["options", "options-outline"] },
 ];
 
 export function CoursesBottomNav({ activeTab, onSelectTab, onQuickAdd }: CoursesBottomNavProps) {
@@ -63,13 +59,13 @@ export function CoursesBottomNav({ activeTab, onSelectTab, onQuickAdd }: Courses
         },
       ]}
     >
-      {leftTabs.map(renderTab)}
+      {renderTab(navTabs[0])}
 
       <View style={styles.addSlot}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Hızlı İşlem"
-          accessibilityHint="Ders veya sınav tarihi ekleme merkezini açar"
+          accessibilityHint="Ders, ödev veya sınav tarihi ekleme merkezini açar"
           onPress={onQuickAdd}
           style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
         >
@@ -77,7 +73,8 @@ export function CoursesBottomNav({ activeTab, onSelectTab, onQuickAdd }: Courses
         </Pressable>
       </View>
 
-      {rightTabs.map(renderTab)}
+      {renderTab(navTabs[1])}
+      {renderTab(navTabs[2])}
     </View>
   );
 }
