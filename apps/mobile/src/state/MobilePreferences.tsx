@@ -20,6 +20,7 @@ import {
 
 export const mobileModules = [
   { key: "exams", name: "Sınav hazırlığı", description: "Ders, konu ve deneme performansını takip et." },
+  { key: "courses", name: "Dersler", description: "Ders programını, ders saatlerini ve teneffüsleri yönet." },
   { key: "library", name: "Kitaplar", description: "Okuma listeni ve sayfa ilerlemeni yönet." },
   { key: "language", name: "Dil öğrenme", description: "Kelime çalışmalarını ve tekrarlarını takip et." },
   { key: "sports", name: "Spor takibi", description: "Antrenman ve hareket kayıtlarını izle." },
@@ -120,7 +121,6 @@ export function MobilePreferencesProvider({ children }: PropsWithChildren) {
       active = false;
     };
   }, []);
-
 
   const persistLocalModules = useCallback((modules: ReadonlySet<string>, zone: string) => {
     localWriteQueue.current = localWriteQueue.current

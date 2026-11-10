@@ -33,6 +33,14 @@ import type {
   UpsertPrayerTrackingPayload,
   AppModulePreference,
   UserModulesResponse,
+  CourseDto,
+  CourseSettingsDto,
+  CourseSlotDto,
+  CoursesOverviewDto,
+  UpdateCourseSettingsPayload,
+  CreateCoursePayload,
+  UpdateCoursePayload,
+  UpsertCourseSlotPayload,
 } from "@personalhub/api-client";
 import type { StudySession } from "@personalhub/shared";
 import { authSession, SESSION_EXPIRED_MESSAGE } from "@/auth/session";
@@ -418,5 +426,26 @@ export const mobileApi = {
   },
   deleteRecurringPlan(id: string, from: string): Promise<unknown> {
     return request(`/api/v1/recurring-plans/${id}?from=${from}`, { method: "DELETE" });
+  },
+  getCoursesOverview(): Promise<{ data: CoursesOverviewDto }> {
+    return request("/api/v1/courses");
+  },
+  updateCourseSettings(payload: UpdateCourseSettingsPayload): Promise<{ data: CourseSettingsDto }> {
+    return request("/api/v1/courses/settings", { method: "PUT", body: JSON.stringify(payload) });
+  },
+  createCourse(payload: CreateCoursePayload): Promise<{ data: CourseDto }> {
+    return request("/api/v1/courses", { method: "POST", body: JSON.stringify(payload) });
+  },
+  updateCourse(id: string, payload: UpdateCoursePayload): Promise<{ data: CourseDto }> {
+    return request(`/api/v1/courses/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+  },
+  deleteCourse(id: string): Promise<void> {
+    return request(`/api/v1/courses/${id}`, { method: "DELETE" });
+  },
+  upsertCourseSlot(payload: UpsertCourseSlotPayload): Promise<{ data: CourseSlotDto }> {
+    return request("/api/v1/courses/slots", { method: "PUT", body: JSON.stringify(payload) });
+  },
+  deleteCourseSlot(id: string): Promise<void> {
+    return request(`/api/v1/courses/slots/${id}`, { method: "DELETE" });
   },
 };

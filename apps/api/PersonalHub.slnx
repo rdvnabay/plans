@@ -39,6 +39,13 @@
     <Project Path="src/Modules/Budget/Budget.Api/PersonalHub.Modules.Budget.Api.csproj" />
     <Project Path="src/Modules/Budget/Budget.Contracts/PersonalHub.Modules.Budget.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Courses/">
+    <Project Path="src/Modules/Courses/Courses.Domain/PersonalHub.Modules.Courses.Domain.csproj" />
+    <Project Path="src/Modules/Courses/Courses.Application/PersonalHub.Modules.Courses.Application.csproj" />
+    <Project Path="src/Modules/Courses/Courses.Infrastructure/PersonalHub.Modules.Courses.Infrastructure.csproj" />
+    <Project Path="src/Modules/Courses/Courses.Api/PersonalHub.Modules.Courses.Api.csproj" />
+    <Project Path="src/Modules/Courses/Courses.Contracts/PersonalHub.Modules.Courses.Contracts.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/DailyTimeline/">
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Domain/PersonalHub.Modules.DailyTimeline.Domain.csproj" />
     <Project Path="src/Modules/DailyTimeline/DailyTimeline.Application/PersonalHub.Modules.DailyTimeline.Application.csproj" />

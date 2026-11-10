@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { formatClock, formatTarget, getBlockMinutes, parseClock, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { metaFor } from "@/features/activity";
+import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
 import { TodayHourlyBlockRescheduleSheet } from "./TodayHourlyBlockRescheduleSheet";
 
@@ -100,6 +101,7 @@ function getBlockMeta(block: PlanBlock): { icon: keyof typeof Ionicons.glyphMap;
 
 export interface TodayHourlyTimelineChartCardProps {
   blocks?: PlanBlock[];
+  courseMetaByBlockId?: ReadonlyMap<string, TodayCourseBreakMeta>;
   nowMinutes?: number;
   currentId?: string;
   onToggleDone?: (block: PlanBlock) => void;
@@ -116,6 +118,7 @@ export interface TodayHourlyTimelineChartCardProps {
  */
 export function TodayHourlyTimelineChartCard({
   blocks: controlledBlocks,
+  courseMetaByBlockId,
   nowMinutes,
   currentId,
   onToggleDone,
@@ -388,6 +391,8 @@ export function TodayHourlyTimelineChartCard({
                 : `Gün içinde${block.target ? ` · ${formatTarget(block.target)}` : ""}`;
 
             const meta = getBlockMeta(block);
+            const courseMeta = courseMetaByBlockId?.get(block.id);
+            const hasAttachedBreak = Boolean(courseMeta && courseMeta.breakDurationMinutes > 0);
 
             return (
               <View key={block.id} style={styles.itemWrapper}>
@@ -397,102 +402,148 @@ export function TodayHourlyTimelineChartCard({
                   <View style={styles.verticalLine} />
                 </View>
 
-                {/* Sağ Blok Kartı */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${block.title}, ${timeRangeText}, ${block.done ? "tamamlandı" : "bekliyor"}`}
-                  onPress={() => onPressBlock?.(block)}
-                  onLongPress={() =>
-                    setRescheduleTarget({
-                      id: block.id,
-                      title: block.title,
-                      timeRangeText,
-                      durationMinutes,
-                      area: meta.area,
-                      rawBlock: block,
-                    })
-                  }
-                  style={[styles.blockCard, isCurrent && styles.blockCardCurrent, block.done && styles.blockCardDone]}
-                >
-                  <View style={styles.blockHeader}>
-                    <View style={styles.areaBadge}>
-                      <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
-                      <Text style={styles.areaBadgeText}>{meta.area}</Text>
-                    </View>
+                {/* Sağ Blok Kartı + Varsa Yapışık Teneffüs/Mola */}
+                <View style={styles.rightColumnWrap}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${block.title}, ${timeRangeText}, ${block.done ? "tamamlandı" : "bekliyor"}`}
+                    onPress={() => onPressBlock?.(block)}
+                    onLongPress={() => {
+                      if (courseMeta) return;
+                      setRescheduleTarget({
+                        id: block.id,
+                        title: block.title,
+                        timeRangeText,
+                        durationMinutes,
+                        area: meta.area,
+                        rawBlock: block,
+                      });
+                    }}
+                    style={[
+                      styles.blockCard,
+                      isCurrent && styles.blockCardCurrent,
+                      block.done && styles.blockCardDone,
+                      hasAttachedBreak && styles.blockCardWithAttachedBreak,
+                    ]}
+                  >
+                    <View style={styles.blockHeader}>
+                      <View style={styles.areaBadge}>
+                        <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
+                        <Text style={styles.areaBadgeText}>
+                          {courseMeta ? `${courseMeta.periodIndex}. DERS` : meta.area}
+                        </Text>
+                      </View>
 
-                    <View style={styles.headerRight}>
-                      {isCurrent && (
-                        <View style={styles.liveIndicator}>
-                          <View style={styles.liveDot} />
-                          <Text style={styles.liveText}>ŞU AN</Text>
+                      <View style={styles.headerRight}>
+                        {isCurrent && (
+                          <View style={styles.liveIndicator}>
+                            <View style={styles.liveDot} />
+                            <Text style={styles.liveText}>ŞU AN</Text>
+                          </View>
+                        )}
+                        <View style={styles.durationBadge}>
+                          <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+                          <Text style={styles.durationText}>{durationMinutes} dk</Text>
                         </View>
-                      )}
-                      <View style={styles.durationBadge}>
-                        <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
-                        <Text style={styles.durationText}>{durationMinutes} dk</Text>
+                        {!courseMeta ? (
+                          <Pressable
+                            hitSlop={8}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${block.title} saatini yeniden planla`}
+                            onPress={() =>
+                              setRescheduleTarget({
+                                id: block.id,
+                                title: block.title,
+                                timeRangeText,
+                                durationMinutes,
+                                area: meta.area,
+                                rawBlock: block,
+                              })
+                            }
+                            style={styles.actionBtn}
+                          >
+                            <Ionicons name="ellipsis-horizontal" size={14} color={mobileTheme.colors.textMuted} />
+                          </Pressable>
+                        ) : null}
                       </View>
-                      <Pressable
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${block.title} saatini yeniden planla`}
-                        onPress={() =>
-                          setRescheduleTarget({
-                            id: block.id,
-                            title: block.title,
-                            timeRangeText,
-                            durationMinutes,
-                            area: meta.area,
-                            rawBlock: block,
-                          })
-                        }
-                        style={styles.actionBtn}
-                      >
-                        <Ionicons name="ellipsis-horizontal" size={14} color={mobileTheme.colors.textMuted} />
-                      </Pressable>
                     </View>
-                  </View>
 
-                  <View style={styles.blockBody}>
-                    <Text
-                      style={[
-                        styles.blockTitle,
-                        block.done && styles.blockTitleDone,
-                        isCurrent && styles.blockTitleCurrent,
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {block.title}
-                    </Text>
+                    <View style={styles.blockBody}>
+                      <Text
+                        style={[
+                          styles.blockTitle,
+                          block.done && styles.blockTitleDone,
+                          isCurrent && styles.blockTitleCurrent,
+                        ]}
+                        numberOfLines={2}
+                      >
+                        {block.title}
+                      </Text>
 
-                    <Pressable
-                      style={styles.checkWrap}
-                      hitSlop={8}
-                      accessibilityRole="button"
-                      accessibilityLabel={block.done ? "Tamamlandı" : "Tamamla"}
-                      onPress={() => onToggleDone?.(block)}
-                    >
-                      <Ionicons
-                        name={block.done ? "checkmark-circle" : "ellipse-outline"}
-                        size={22}
-                        color={
-                          block.done
-                            ? mobileTheme.colors.success
-                            : isCurrent
-                              ? mobileTheme.colors.primary
-                              : mobileTheme.colors.textMuted
-                        }
-                      />
-                    </Pressable>
-                  </View>
+                      {!courseMeta ? (
+                        <Pressable
+                          style={styles.checkWrap}
+                          hitSlop={8}
+                          accessibilityRole="button"
+                          accessibilityLabel={block.done ? "Tamamlandı" : "Tamamla"}
+                          onPress={() => onToggleDone?.(block)}
+                        >
+                          <Ionicons
+                            name={block.done ? "checkmark-circle" : "ellipse-outline"}
+                            size={22}
+                            color={
+                              block.done
+                                ? mobileTheme.colors.success
+                                : isCurrent
+                                  ? mobileTheme.colors.primary
+                                  : mobileTheme.colors.textMuted
+                            }
+                          />
+                        </Pressable>
+                      ) : null}
+                    </View>
 
-                  {block.target ? (
-                    <View style={styles.blockFooter}>
-                      <View style={styles.targetBadge}>
-                        <Text style={styles.targetText}>{formatTarget(block.target)}</Text>
+                    {block.target ? (
+                      <View style={styles.blockFooter}>
+                        <View style={styles.targetBadge}>
+                          <Text style={styles.targetText}>{formatTarget(block.target)}</Text>
+                        </View>
                       </View>
+                    ) : null}
+                  </Pressable>
+
+                  {hasAttachedBreak && courseMeta ? (
+                    <View
+                      style={[
+                        styles.attachedBreakRow,
+                        courseMeta.isLunchBreakAfter && styles.attachedLunchRow,
+                        isCurrent && styles.attachedBreakRowCurrent,
+                      ]}
+                    >
+                      <View style={styles.attachedBreakLeft}>
+                        <Ionicons
+                          name={courseMeta.isLunchBreakAfter ? "restaurant-outline" : "cafe-outline"}
+                          size={14}
+                          color={
+                            courseMeta.isLunchBreakAfter
+                              ? mobileTheme.colors.onAccent
+                              : mobileTheme.colors.textSecondary
+                          }
+                        />
+                        <Text
+                          style={[styles.attachedBreakTitle, courseMeta.isLunchBreakAfter && styles.attachedLunchTitle]}
+                        >
+                          {courseMeta.isLunchBreakAfter
+                            ? `${courseMeta.breakDurationMinutes} dk Öğle Arası`
+                            : `${courseMeta.breakDurationMinutes} dk Teneffüs`}
+                        </Text>
+                      </View>
+                      <Text style={styles.attachedBreakTime}>
+                        {courseMeta.breakStartTime} - {courseMeta.breakEndTime}
+                      </Text>
                     </View>
                   ) : null}
-                </Pressable>
+                </View>
               </View>
             );
           })}
@@ -607,6 +658,10 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.border,
     marginVertical: 4,
   },
+  rightColumnWrap: {
+    flex: 1,
+    marginBottom: 6,
+  },
   blockCard: {
     flex: 1,
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -616,7 +671,49 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     minHeight: 48,
-    marginBottom: 6,
+  },
+  blockCardWithAttachedBreak: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    borderBottomWidth: 0,
+  },
+  attachedBreakRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    borderBottomLeftRadius: mobileTheme.radius.md,
+    borderBottomRightRadius: mobileTheme.radius.md,
+  },
+  attachedLunchRow: {
+    backgroundColor: mobileTheme.colors.accentSoft,
+    borderColor: mobileTheme.colors.accent,
+  },
+  attachedBreakRowCurrent: {
+    borderColor: mobileTheme.colors.primary,
+  },
+  attachedBreakLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  attachedBreakTitle: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.textSecondary,
+  },
+  attachedLunchTitle: {
+    color: mobileTheme.colors.onAccent,
+  },
+  attachedBreakTime: {
+    ...mobileTheme.type.caption,
+    fontWeight: "600",
+    color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   blockCardCurrent: {
     borderColor: mobileTheme.colors.primary,

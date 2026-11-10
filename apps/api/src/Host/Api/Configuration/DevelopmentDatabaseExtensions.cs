@@ -4,6 +4,7 @@ using PersonalHub.Modules.Auth.Infrastructure;
 using PersonalHub.Modules.Auth.Infrastructure.Persistence;
 using PersonalHub.Modules.Books.Infrastructure;
 using PersonalHub.Modules.Budget.Infrastructure;
+using PersonalHub.Modules.Courses.Infrastructure;
 using PersonalHub.Modules.DailyTimeline.Infrastructure;
 using PersonalHub.Modules.Exams.Infrastructure;
 using PersonalHub.Modules.Goals.Infrastructure;
@@ -45,6 +46,7 @@ public static class DevelopmentDatabaseExtensions
         await services.MigrateUsersDatabaseAsync();
         await services.MigrateBooksDatabaseAsync();
         await services.MigrateBudgetDatabaseAsync();
+        await services.MigrateCoursesDatabaseAsync();
         await services.MigrateDailyTimelineDatabaseAsync();
         await services.MigrateExamsDatabaseAsync();
         await services.MigrateGoalsDatabaseAsync();

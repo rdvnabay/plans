@@ -759,6 +759,8 @@
           "PersonalHub.Modules.Books.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Api": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Api": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Api": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Infrastructure": "[1.0.0, )",
@@ -929,6 +931,43 @@
           "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Application": "[1.0.0, )",
           "PersonalHub.Modules.Budget.Domain": "[1.0.0, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.13, )"
+        }
+      },
+      "personalhub.modules.courses.api": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Validation": "[1.0.0, )",
+          "PersonalHub.BuildingBlocks.Web": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Contracts": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.courses.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[12.2.0, )",
+          "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
+          "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.courses.contracts": {
+        "type": "Project"
+      },
+      "personalhub.modules.courses.domain": {
+        "type": "Project",
+        "dependencies": {
+          "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
+        }
+      },
+      "personalhub.modules.courses.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, )",
+          "PersonalHub.BuildingBlocks.Infrastructure": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Application": "[1.0.0, )",
+          "PersonalHub.Modules.Courses.Domain": "[1.0.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )"
         }
       },

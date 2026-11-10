@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Courses.Application\PersonalHub.Modules.Courses.Application.csproj" />
+    <ProjectReference Include="..\Courses.Contracts\PersonalHub.Modules.Courses.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Web\PersonalHub.BuildingBlocks.Web.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Validation\PersonalHub.BuildingBlocks.Validation.csproj" />
+  </ItemGroup>
+</Project>
