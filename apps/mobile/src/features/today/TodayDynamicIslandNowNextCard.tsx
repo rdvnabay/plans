@@ -28,7 +28,6 @@ export interface TodayDynamicIslandNowNextCardProps {
   onFinish?: (block: PlanBlock, minutes: number) => void;
   onExtend?: (block: PlanBlock) => void;
   onComplete?: (block: PlanBlock) => void;
-  onPlan?: () => void;
   onOpenPlan?: () => void;
   onPlanTomorrow?: () => void;
 }
@@ -46,7 +45,6 @@ export function TodayDynamicIslandNowNextCard({
   onFinish,
   onExtend,
   onComplete,
-  onPlan,
   onOpenPlan,
   onPlanTomorrow,
 }: TodayDynamicIslandNowNextCardProps = {}) {
@@ -109,8 +107,7 @@ export function TodayDynamicIslandNowNextCard({
                 style={[
                   styles.liveIndicator,
                   {
-                    backgroundColor:
-                      isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success,
+                    backgroundColor: isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success,
                   },
                 ]}
               />
@@ -271,7 +268,7 @@ export function TodayDynamicIslandNowNextCard({
 
     // Aktif bir blok yok ancak sırada bir blok var
     if (next) {
-      const startsIn = (parseClock(next.start) ?? (nowMinutes ?? 0)) - (nowMinutes ?? 0);
+      const startsIn = (parseClock(next.start) ?? nowMinutes ?? 0) - (nowMinutes ?? 0);
       return (
         <Card>
           <View style={styles.cardHeader}>
@@ -439,9 +436,7 @@ export function TodayDynamicIslandNowNextCard({
             </View>
             <View>
               <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
-              <Text style={styles.cardSubtitle}>
-                {hasBlocks ? "Günün tüm planları tamamlandı" : "Günün henüz planlanmadı"}
-              </Text>
+              <Text style={styles.cardSubtitle}>{hasBlocks ? "Günün tüm planları tamamlandı" : "Aktif odak yok"}</Text>
             </View>
           </View>
         </View>
@@ -451,43 +446,43 @@ export function TodayDynamicIslandNowNextCard({
             <View
               style={[
                 styles.liveIndicator,
-                { backgroundColor: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.primary },
+                { backgroundColor: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.textMuted },
               ]}
             />
             <Text
               style={[
                 styles.liveText,
-                { color: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.primary },
+                { color: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.textMuted },
               ]}
             >
-              {hasBlocks ? "BUGÜN TAMAM" : "BAŞLAYALIM"}
+              {hasBlocks ? "BUGÜN TAMAM" : "BEKLEMEDE"}
             </Text>
             <View style={styles.spacer} />
             <Text style={styles.timerCountdown}>{hasBlocks ? "Tebrikler!" : "Plan Yok"}</Text>
           </View>
 
-          <Text style={styles.nowTaskTitle}>{hasBlocks ? "Bugünün planlarını bitirdin! 🎉" : "Gününü planla"}</Text>
-          <Text style={styles.nowTaskMeta}>
-            {hasBlocks ? "Yarın için bir plan ekleyerek güne hazır başla." : "Ne yapacağını ve hedefini seç; gerisi kolay."}
+          <Text style={styles.nowTaskTitle}>
+            {hasBlocks ? "Bugünün planlarını bitirdin! 🎉" : "Henüz bir plan eklenmedi"}
+          </Text>
+          <Text style={[styles.nowTaskMeta, !hasBlocks && { marginBottom: 0 }]}>
+            {hasBlocks
+              ? "Yarın için bir plan ekleyerek güne hazır başla."
+              : "Gününü planlamak için aşağıdaki akıştan başlayabilirsin."}
           </Text>
 
-          <View style={styles.actionRow}>
-            <Pressable
-              style={[styles.actionBtn, styles.actionBtnSuccess]}
-              onPress={hasBlocks ? onPlanTomorrow : onPlan}
-              accessibilityRole="button"
-              accessibilityLabel={hasBlocks ? "Yarını planla" : "Plan ekle"}
-            >
-              <Ionicons
-                name={hasBlocks ? "calendar-outline" : "add-circle-outline"}
-                size={16}
-                color={mobileTheme.colors.success}
-              />
-              <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>
-                {hasBlocks ? "Yarını Planla" : "Plan Ekle"}
-              </Text>
-            </Pressable>
-          </View>
+          {hasBlocks ? (
+            <View style={styles.actionRow}>
+              <Pressable
+                style={[styles.actionBtn, styles.actionBtnSuccess]}
+                onPress={onPlanTomorrow}
+                accessibilityRole="button"
+                accessibilityLabel="Yarını planla"
+              >
+                <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.success} />
+                <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Yarını Planla</Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
       </Card>
     );
@@ -529,10 +524,7 @@ export function TodayDynamicIslandNowNextCard({
             ]}
           />
           <Text
-            style={[
-              styles.liveText,
-              { color: mockIsPaused ? mobileTheme.colors.warning : mobileTheme.colors.success },
-            ]}
+            style={[styles.liveText, { color: mockIsPaused ? mobileTheme.colors.warning : mobileTheme.colors.success }]}
           >
             {mockIsPaused ? "DURAKLATILDI" : "AKTİF ODAK"}
           </Text>
