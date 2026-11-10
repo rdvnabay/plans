@@ -30,6 +30,25 @@ const MONTH_NAMES = [
 
 type DotType = "primary" | "success" | "accent" | "warning";
 
+type ViewMonth = {
+  year: number;
+  month: number;
+};
+
+type CalendarDayCell = {
+  dayNumber: number;
+  dateKey: string;
+  isCurrentMonth: boolean;
+};
+
+function shiftViewMonth(current: ViewMonth, offset: number): ViewMonth {
+  const shifted = new Date(current.year, current.month + offset, 1, 12);
+  return {
+    year: shifted.getFullYear(),
+    month: shifted.getMonth(),
+  };
+}
+
 function getDotType(block: PlanBlock): DotType {
   const mod = block.link?.module;
   const cat = (block.category || "").toLowerCase();
@@ -41,35 +60,34 @@ function getDotType(block: PlanBlock): DotType {
 
 export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: CalendarMonthViewCardProps) {
   const todayKey = useMemo(() => logicalDayKey(new Date()), []);
-  const initialDate = useMemo(() => fromDateKey(selectedDateKey), [selectedDateKey]);
 
   const [prevDateKey, setPrevDateKey] = useState(selectedDateKey);
-  const [currentYear, setCurrentYear] = useState(() => initialDate.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(() => initialDate.getMonth());
+  const [viewMonth, setViewMonth] = useState<ViewMonth>(() => {
+    const initialDate = fromDateKey(selectedDateKey);
+    return {
+      year: initialDate.getFullYear(),
+      month: initialDate.getMonth(),
+    };
+  });
 
   if (prevDateKey !== selectedDateKey) {
     setPrevDateKey(selectedDateKey);
-    const d = fromDateKey(selectedDateKey);
-    setCurrentYear(d.getFullYear());
-    setCurrentMonth(d.getMonth());
+    const selectedDate = fromDateKey(selectedDateKey);
+    const nextYear = selectedDate.getFullYear();
+    const nextMonth = selectedDate.getMonth();
+    if (viewMonth.year !== nextYear || viewMonth.month !== nextMonth) {
+      setViewMonth({ year: nextYear, month: nextMonth });
+    }
   }
 
+  const { year: currentYear, month: currentMonth } = viewMonth;
+
   const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear(prev => prev - 1);
-    } else {
-      setCurrentMonth(prev => prev - 1);
-    }
+    setViewMonth(prev => shiftViewMonth(prev, -1));
   };
 
   const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear(prev => prev + 1);
-    } else {
-      setCurrentMonth(prev => prev + 1);
-    }
+    setViewMonth(prev => shiftViewMonth(prev, 1));
   };
 
   const isViewingToday = useMemo(() => {
@@ -83,36 +101,41 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
 
   const handleJumpToToday = () => {
     const today = new Date();
-    setCurrentYear(today.getFullYear());
-    setCurrentMonth(today.getMonth());
+    setViewMonth({
+      year: today.getFullYear(),
+      month: today.getMonth(),
+    });
     onSelectDate(todayKey);
   };
 
-  // Ayın günlerini hesapla (Pazartesi başlangıçlı)
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+  const { daysArray, monthDateKeys } = useMemo(() => {
+    // Ayın günlerini hesapla (Pazartesi başlangıçlı)
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
 
-  // Pazartesi = 0, Pazar = 6
-  let startDayOfWeek = firstDayOfMonth.getDay() - 1;
-  if (startDayOfWeek === -1) startDayOfWeek = 6;
+    // Pazartesi = 0, Pazar = 6
+    let startDayOfWeek = firstDayOfMonth.getDay() - 1;
+    if (startDayOfWeek === -1) startDayOfWeek = 6;
 
-  const totalCells = Math.ceil((startDayOfWeek + daysInMonth) / 7) * 7;
-  const daysArray = Array.from({ length: totalCells }, (_, i) => {
-    const dayNumber = i - startDayOfWeek + 1;
-    if (dayNumber > 0 && dayNumber <= daysInMonth) {
-      const monthStr = String(currentMonth + 1).padStart(2, "0");
-      const dayStr = String(dayNumber).padStart(2, "0");
-      const dateKey = `${currentYear}-${monthStr}-${dayStr}`;
-      return { dayNumber, dateKey, isCurrentMonth: true };
+    const totalCells = Math.ceil((startDayOfWeek + daysInMonth) / 7) * 7;
+    const monthStr = String(currentMonth + 1).padStart(2, "0");
+    const cells: (CalendarDayCell | null)[] = [];
+    const dateKeys: string[] = [];
+
+    for (let i = 0; i < totalCells; i += 1) {
+      const dayNumber = i - startDayOfWeek + 1;
+      if (dayNumber > 0 && dayNumber <= daysInMonth) {
+        const dayStr = String(dayNumber).padStart(2, "0");
+        const dateKey = `${currentYear}-${monthStr}-${dayStr}`;
+        cells.push({ dayNumber, dateKey, isCurrentMonth: true });
+        dateKeys.push(dateKey);
+      } else {
+        cells.push(null);
+      }
     }
-    return null;
-  });
 
-  const monthDateKeys = useMemo(() => {
-    return daysArray
-      .filter((c): c is { dayNumber: number; dateKey: string; isCurrentMonth: boolean } => c !== null)
-      .map(c => c.dateKey);
-  }, [daysArray]);
+    return { daysArray: cells, monthDateKeys: dateKeys };
+  }, [currentYear, currentMonth]);
 
   const monthPlans = useDayPlans(monthDateKeys);
 
