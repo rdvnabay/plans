@@ -111,7 +111,7 @@ export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleCol
  * doygunluğu düşürülmüş vurgular kullanılır ve katman açıklıkla ayrılır. Tüm metin/yüzey çiftleri
  * apps/mobile kontrast testinde WCAG 2.2 AA'ya göre doğrulanır.
  */
-export type ThemeId = "clay" | "parchment" | "lavender" | "monoLight" | "monoDark" | "contrast";
+export type ThemeId = "clay" | "parchment" | "lavender" | "volt" | "monoLight" | "monoDark" | "contrast";
 
 export type NativeTheme = {
   id: ThemeId;
@@ -290,6 +290,58 @@ export const nativeThemes: Record<ThemeId, NativeTheme> = {
       ...status.dark,
       focusRing: "#C9B8F4",
       scrim: "rgba(0, 0, 0, 0.6)",
+    },
+    moduleColors: nativeModuleColors,
+  },
+  volt: {
+    id: "volt",
+    name: "Volt",
+    description: "Koyu karbon zemin üzerinde enerjik neon kireç vurgular; antrenman ve yüksek odak için.",
+    light: {
+      background: "#F7FAF6",
+      surface: "#FFFFFF",
+      surfaceRaised: "#EDF3EC",
+      surfaceSoft: "#E3ECE2",
+      border: "#D1DDD0",
+      text: "#151B16",
+      textSecondary: "#4B594D",
+      textMuted: "#5C6C5E",
+      primary: "#46720A",
+      primaryDeep: "#243D02",
+      primarySoft: "#EAF5DC",
+      onPrimary: "#FFFFFF",
+      accent: "#3F6B07",
+      accentSoft: "#EFF8E6",
+      onAccent: "#FFFFFF",
+      success: "#16803D",
+      warning: "#B45309",
+      danger: "#B42318",
+      dangerSoft: "#FEF2F0",
+      focusRing: "#46720A",
+      scrim: "rgba(16, 26, 17, 0.48)",
+    },
+    dark: {
+      background: "#101311",
+      surface: "#181C19",
+      surfaceRaised: "#222723",
+      surfaceSoft: "#2A322B",
+      border: "#354037",
+      text: "#F5F8F5",
+      textSecondary: "#B8C2B9",
+      textMuted: "#879388",
+      primary: "#D4FF32",
+      primaryDeep: "#E5FFA0",
+      primarySoft: "#212D1B",
+      onPrimary: "#101311",
+      accent: "#9EFB52",
+      accentSoft: "#1B2F18",
+      onAccent: "#101311",
+      success: "#4ADE80",
+      warning: "#FBBF24",
+      danger: "#F87171",
+      dangerSoft: "#361D1D",
+      focusRing: "#D4FF32",
+      scrim: "rgba(0, 0, 0, 0.65)",
     },
     moduleColors: nativeModuleColors,
   },
