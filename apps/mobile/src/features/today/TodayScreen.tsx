@@ -221,10 +221,7 @@ export function TodayScreen() {
           eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
           title={greetingFor(now.getHours())}
           trailing={
-            <View style={styles.headerTrailing}>
-              <IconButton icon="apps-outline" label="Alanlar" onPress={() => setModulePickerOpen(true)} />
-              <IconButton icon="flask-outline" label="Tasarım laboratuvarı" onPress={() => router.push("/test")} />
-            </View>
+            <IconButton icon="flask-outline" label="Tasarım laboratuvarı" onPress={() => router.push("/test")} />
           }
         />
 
@@ -351,11 +348,6 @@ const styles = themedStyles(() => ({
   container: {
     flex: 1,
     position: "relative",
-  },
-  headerTrailing: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
   },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
