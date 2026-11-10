@@ -1,10 +1,20 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
 import { recentDateKeys, toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
@@ -31,8 +41,6 @@ import { rollingWeeks } from "@/features/library/readingStats";
 import {
   BookAnnualChallengeCard,
   BookCurrentReadingCard,
-  BookPaceEstimatorCard,
-  BookQuoteCard,
   BookReadingRingCard,
   BookShelfBreakdownCard,
   BookStatTilesCard,
@@ -159,7 +167,28 @@ type LibraryReadingTabProps = {
 };
 
 function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadingTabProps) {
+  const { width: windowWidth } = useWindowDimensions();
+  const [activeIndex, setActiveIndex] = useState(0);
   const todayKey = toDateKey(new Date());
+
+  const readingBooks = useMemo(() => data.books.filter(b => b.status === BOOK_STATUS.reading), [data.books]);
+  const pagesToday = useMemo(() => pagesOn(todayKey, data.books), [todayKey, data.books]);
+
+  // Carousel kart ölçüleri: Bir sonraki kartın kenarından pay kalacak şekilde
+  const cardGap = 12;
+  const cardWidth = Math.min(windowWidth - 56, 360);
+  const snapInterval = cardWidth + cardGap;
+
+  const handleCarouselScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offsetX = event.nativeEvent.contentOffset.x;
+      const index = Math.round(offsetX / snapInterval);
+      if (index >= 0 && index < readingBooks.length && index !== activeIndex) {
+        setActiveIndex(index);
+      }
+    },
+    [snapInterval, readingBooks.length, activeIndex]
+  );
 
   if (data.books.length === 0) {
     return (
@@ -173,33 +202,97 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
     );
   }
 
-  const currentReadingBook = data.books.find(b => b.status === BOOK_STATUS.reading) ?? data.books[0];
-  const pagesToday = pagesOn(todayKey, data.books);
-
   return (
     <View style={styles.tabContent}>
-      {/* 1. ŞU AN OKUNAN (Hero Kitap Kartı) */}
+      {/* 1. ŞU AN OKUNAN / OKUNANLAR (Çoklu Kitap Destekli Hero Bölümü) */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Şu An Okunan</Text>
-          <Text style={styles.sectionHint}>Kaldığın yerden devam et</Text>
+          <View style={styles.sectionTitleWithBadge}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {readingBooks.length > 1 ? "Şu An Okunanlar" : "Şu An Okunan"}
+            </Text>
+            {readingBooks.length > 1 ? (
+              <View style={styles.countBadge}>
+                <Text style={styles.countBadgeText}>{readingBooks.length}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          {readingBooks.length > 1 ? (
+            <Text style={styles.sectionHint}>
+              {activeIndex + 1} / {readingBooks.length}
+            </Text>
+          ) : (
+            <Text style={styles.sectionHint}>Kaldığın yerden devam et</Text>
+          )}
         </View>
 
-        {currentReadingBook ? (
+        {readingBooks.length === 0 ? (
+          <Card style={styles.emptyReadingCard}>
+            <View style={styles.emptyReadingContent}>
+              <View style={styles.emptyReadingIconWrap}>
+                <Ionicons name="book-outline" size={24} color={mobileTheme.colors.primary} />
+              </View>
+              <View style={styles.emptyReadingTextWrap}>
+                <Text style={styles.emptyReadingTitle}>Şu an aktif okuduğun kitap yok</Text>
+                <Text style={styles.emptyReadingHint}>Kitaplığından bir kitaba başla veya yeni kitap ekle.</Text>
+              </View>
+            </View>
+            <Pressable
+              style={({ pressed }) => [styles.emptyReadingBtn, pressed && styles.pressed]}
+              onPress={onOpenRecordHub}
+              accessibilityRole="button"
+              accessibilityLabel="Kitap seç veya ekle"
+            >
+              <Ionicons name="add" size={16} color={mobileTheme.colors.onPrimary} />
+              <Text style={styles.emptyReadingBtnText}>Kitap Ekle / Seç</Text>
+            </Pressable>
+          </Card>
+        ) : readingBooks.length === 1 ? (
           <BookCurrentReadingCard
-            title={currentReadingBook.title}
-            author={currentReadingBook.author ?? "Bilinmeyen Yazar"}
-            currentPage={currentReadingBook.currentPage}
-            totalPages={currentReadingBook.totalPages}
-            onUpdatePress={() => onSelectBook(currentReadingBook)}
+            title={readingBooks[0]!.title}
+            author={readingBooks[0]!.author ?? "Bilinmeyen Yazar"}
+            currentPage={readingBooks[0]!.currentPage}
+            totalPages={readingBooks[0]!.totalPages}
+            onUpdatePress={() => onSelectBook(readingBooks[0]!)}
           />
-        ) : null}
+        ) : (
+          <View>
+            <ScrollView
+              horizontal
+              pagingEnabled={false}
+              snapToInterval={snapInterval}
+              snapToAlignment="start"
+              decelerationRate="fast"
+              showsHorizontalScrollIndicator={false}
+              onScroll={handleCarouselScroll}
+              scrollEventThrottle={16}
+              contentContainerStyle={styles.carouselContainer}
+              style={styles.carouselScroll}
+            >
+              {readingBooks.map(book => (
+                <BookCurrentReadingCard
+                  key={book.id}
+                  title={book.title}
+                  author={book.author ?? "Bilinmeyen Yazar"}
+                  currentPage={book.currentPage}
+                  totalPages={book.totalPages}
+                  onUpdatePress={() => onSelectBook(book)}
+                  width={cardWidth}
+                />
+              ))}
+            </ScrollView>
+
+            <View style={styles.carouselPagination}>
+              {readingBooks.map((book, idx) => (
+                <View key={book.id} style={[styles.paginationDot, idx === activeIndex && styles.paginationDotActive]} />
+              ))}
+            </View>
+          </View>
+        )}
       </View>
 
-      {/* 2. GÜNÜN İLHAMI: ALINTI */}
-      <BookQuoteCard />
-
-      {/* 3. GÜNLÜK RİTİM & ALIŞKANLIK HALKASI */}
+      {/* 2. GÜNLÜK RİTİM & ALIŞKANLIK HALKASI */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Günün Hedefi</Text>
@@ -208,20 +301,6 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
 
         <BookReadingRingCard dailyPagesRead={pagesToday || 24} dailyPagesGoal={30} dailyMinutesRead={36} />
       </View>
-
-      {/* 4. OKUMA HIZI & BİTİŞ ÖNGÖRÜSÜ */}
-      {currentReadingBook ? (
-        <View style={styles.sectionGroup}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Bitiş Öngörüsü</Text>
-            <Text style={styles.sectionHint}>Mevcut okuma hızına göre</Text>
-          </View>
-          <BookPaceEstimatorCard
-            currentBookTitle={currentReadingBook.title}
-            remainingPages={Math.max(0, currentReadingBook.totalPages - currentReadingBook.currentPage)}
-          />
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -519,9 +598,7 @@ function LibraryGoalsTab({ data }: { data: LibrarySummaryDto }) {
 // 4. SEKME: ANALİZ (GRAFİKLER, KPI KAROLARI & RAF DAĞILIMI)
 // ---------------------------------------------------------------------------
 
-function LibraryAnalyticsTab({ data }: { data: LibrarySummaryDto }) {
-  const currentReadingBook = data.books.find(b => b.status === BOOK_STATUS.reading) ?? data.books[0];
-
+function LibraryAnalyticsTab({ data: _data }: { data: LibrarySummaryDto }) {
   return (
     <View style={styles.tabContent}>
       {/* Haftalık Okuma Hacmi Grafiği */}
@@ -532,14 +609,6 @@ function LibraryAnalyticsTab({ data }: { data: LibrarySummaryDto }) {
 
       {/* Raf & Kütüphane Dağılımı */}
       <BookShelfBreakdownCard />
-
-      {/* Okuma Hızı & Bitiş Öngörüsü */}
-      {currentReadingBook ? (
-        <BookPaceEstimatorCard
-          currentBookTitle={currentReadingBook.title}
-          remainingPages={Math.max(0, currentReadingBook.totalPages - currentReadingBook.currentPage)}
-        />
-      ) : null}
     </View>
   );
 }
@@ -607,6 +676,23 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
     paddingHorizontal: 2,
   },
+  sectionTitleWithBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  countBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: `${mobileTheme.colors.primary}18`,
+  },
+  countBadgeText: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    fontWeight: "800",
+    color: mobileTheme.colors.primary,
+  },
   sectionTitle: {
     ...mobileTheme.type.title,
     fontSize: 18,
@@ -616,6 +702,85 @@ const styles = themedStyles(() => ({
   sectionHint: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
+  },
+
+  // Carousel
+  carouselScroll: {
+    marginHorizontal: -20,
+  },
+  carouselContainer: {
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+  carouselPagination: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginTop: 8,
+  },
+  paginationDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: mobileTheme.colors.border,
+  },
+  paginationDotActive: {
+    width: 18,
+    borderRadius: 3,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+
+  // Boş Okuma Durumu
+  emptyReadingCard: {
+    gap: 14,
+    padding: 16,
+    borderRadius: mobileTheme.radius.xl,
+    backgroundColor: mobileTheme.colors.surface,
+    borderColor: mobileTheme.colors.border,
+    borderWidth: 1,
+    ...mobileTheme.shadow.card,
+  },
+  emptyReadingContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  emptyReadingIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: `${mobileTheme.colors.primary}12`,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyReadingTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  emptyReadingTitle: {
+    ...mobileTheme.type.body,
+    fontWeight: "700",
+    color: mobileTheme.colors.text,
+  },
+  emptyReadingHint: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+  },
+  emptyReadingBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  emptyReadingBtnText: {
+    ...mobileTheme.type.caption,
+    fontSize: 13,
+    fontWeight: "700",
+    color: mobileTheme.colors.onPrimary,
   },
 
   // Bütünleşik Raflar & Filtre Çubuğu

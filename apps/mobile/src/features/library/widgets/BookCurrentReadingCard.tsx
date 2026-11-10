@@ -1,34 +1,31 @@
-import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
+import { BookCover } from "@/features/library/BookCover";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type BookCurrentReadingCardProps = {
+export type BookCurrentReadingCardProps = {
   title?: string;
   author?: string;
   currentPage?: number;
   totalPages?: number;
   onUpdatePress?: () => void;
+  width?: number;
 };
 
 export function BookCurrentReadingCard({
-  title = "Dune",
-  author = "Frank Herbert",
-  currentPage = 284,
-  totalPages = 680,
+  title = "Kitap",
+  author = "Yazar",
+  currentPage = 0,
+  totalPages = 100,
   onUpdatePress,
+  width,
 }: BookCurrentReadingCardProps) {
-  const [page, setPage] = useState(currentPage);
-  const percent = Math.min(Math.round((page / Math.max(totalPages, 1)) * 100), 100);
-  const remainingPages = Math.max(0, totalPages - page);
-
-  const incrementPage = (amount: number) => {
-    setPage(prev => Math.min(totalPages, prev + amount));
-  };
+  const percent = Math.min(Math.round((currentPage / Math.max(totalPages, 1)) * 100), 100);
+  const remainingPages = Math.max(0, totalPages - currentPage);
 
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, width ? { width } : null]}>
       {/* Üst Bilgi Satırı */}
       <View style={styles.headerRow}>
         <View style={styles.badgeRow}>
@@ -36,22 +33,24 @@ export function BookCurrentReadingCard({
           <Text style={styles.liveText}>ŞU AN OKUNUYOR</Text>
         </View>
 
-        <Text style={styles.pctText}>%{percent}</Text>
+        <View style={styles.pctBadge}>
+          <Text style={styles.pctText}>%{percent}</Text>
+        </View>
       </View>
 
       {/* Kitap Detay Hero */}
-      <View style={styles.bookContent}>
+      <Pressable
+        onPress={onUpdatePress}
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${author}, sayfa ${currentPage}/${totalPages}, yüzde ${percent}`}
+        style={({ pressed }) => [styles.bookContent, pressed && styles.pressed]}
+      >
         {/* Kitap Kapağı Görseli */}
-        <View style={styles.coverBox}>
-          <Ionicons name="book" size={28} color={mobileTheme.colors.onPrimary} />
-          <Text numberOfLines={1} style={styles.coverMiniTitle}>
-            DUNE
-          </Text>
-        </View>
+        <BookCover title={title} author={author} size="sheet" />
 
         {/* Başlık, Yazar ve İlerleme */}
         <View style={styles.bookInfo}>
-          <Text numberOfLines={1} style={styles.bookTitle}>
+          <Text numberOfLines={2} style={styles.bookTitle}>
             {title}
           </Text>
           <Text numberOfLines={1} style={styles.bookAuthor}>
@@ -60,12 +59,14 @@ export function BookCurrentReadingCard({
 
           <View style={styles.pagesRow}>
             <Text style={styles.pagesNumber}>
-              {page} <Text style={styles.pagesTotal}>/ {totalPages} sf</Text>
+              {currentPage} <Text style={styles.pagesTotal}>/ {totalPages} sf</Text>
             </Text>
-            <Text style={styles.remainingText}>{remainingPages} sayfa kaldı</Text>
+            <Text style={styles.remainingText}>
+              {remainingPages > 0 ? `${remainingPages} sayfa kaldı` : "Tamamlandı"}
+            </Text>
           </View>
         </View>
-      </View>
+      </Pressable>
 
       {/* İlerleme Çubuğu */}
       <View style={styles.progressContainer}>
@@ -74,31 +75,18 @@ export function BookCurrentReadingCard({
         </View>
       </View>
 
-      {/* Hızlı İlerleme Ekle Butonları */}
+      {/* Güncelleme Eylem Satırı */}
       <View style={styles.actionRow}>
-        <View style={styles.quickAddGroup}>
-          <Text style={styles.quickAddLabel}>Hızlı Ekle:</Text>
-          {[5, 10, 20].map(amt => (
-            <Pressable
-              key={amt}
-              style={styles.quickAddPill}
-              onPress={() => incrementPage(amt)}
-              accessibilityRole="button"
-              accessibilityLabel={`+${amt} sayfa ekle`}
-            >
-              <Text style={styles.quickAddText}>+{amt}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <Text style={styles.hintText}>İlerlemeyi kaydetmek için dokun</Text>
 
         <Pressable
-          style={styles.detailBtn}
+          style={({ pressed }) => [styles.detailBtn, pressed && styles.pressed]}
           onPress={onUpdatePress}
           accessibilityRole="button"
-          accessibilityLabel="Kitap detayına git"
+          accessibilityLabel="İlerlemeyi güncelle"
         >
           <Ionicons name="create-outline" size={14} color={mobileTheme.colors.primary} />
-          <Text style={styles.detailBtnText}>Güncelle</Text>
+          <Text style={styles.detailBtnText}>İlerleme Gir</Text>
         </Pressable>
       </View>
     </Card>
@@ -107,8 +95,8 @@ export function BookCurrentReadingCard({
 
 const styles = themedStyles(() => ({
   card: {
-    gap: 16,
-    padding: 18,
+    gap: 14,
+    padding: 16,
     borderRadius: mobileTheme.radius.xl,
     backgroundColor: mobileTheme.colors.surface,
     borderColor: mobileTheme.colors.border,
@@ -126,9 +114,9 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
     backgroundColor: mobileTheme.colors.primary,
   },
   liveText: {
@@ -138,34 +126,25 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.primary,
     letterSpacing: 0.5,
   },
+  pctBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: `${mobileTheme.colors.primary}14`,
+  },
   pctText: {
     ...mobileTheme.type.caption,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "800",
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.primary,
   },
   bookContent: {
     flexDirection: "row",
     gap: 14,
     alignItems: "center",
   },
-  coverBox: {
-    width: 60,
-    height: 84,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.primaryDeep,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    padding: 4,
-    ...mobileTheme.shadow.card,
-  },
-  coverMiniTitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 9,
-    fontWeight: "800",
-    color: mobileTheme.colors.accentSoft,
-    letterSpacing: 0.5,
+  pressed: {
+    opacity: 0.75,
   },
   bookInfo: {
     flex: 1,
@@ -173,9 +152,10 @@ const styles = themedStyles(() => ({
   },
   bookTitle: {
     ...mobileTheme.type.title,
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "700",
     color: mobileTheme.colors.text,
+    lineHeight: 21,
   },
   bookAuthor: {
     ...mobileTheme.type.caption,
@@ -183,12 +163,12 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
   },
   pagesRow: {
-    marginTop: 6,
+    marginTop: 4,
     gap: 2,
   },
   pagesNumber: {
     ...mobileTheme.type.body,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "800",
     color: mobileTheme.colors.text,
   },
@@ -206,60 +186,41 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   track: {
-    height: 8,
-    borderRadius: 4,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     overflow: "hidden",
   },
   fill: {
     height: "100%",
-    borderRadius: 4,
+    borderRadius: 3,
     backgroundColor: mobileTheme.colors.primary,
   },
   actionRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: 10,
+    paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: mobileTheme.colors.border,
   },
-  quickAddGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  quickAddLabel: {
+  hintText: {
     ...mobileTheme.type.caption,
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
-  quickAddPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileTheme.colors.border,
-  },
-  quickAddText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
-    color: mobileTheme.colors.text,
-  },
   detailBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: `${mobileTheme.colors.primary}12`,
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: `${mobileTheme.colors.primary}14`,
   },
   detailBtnText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: mobileTheme.colors.primary,
   },
