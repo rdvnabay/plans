@@ -35,7 +35,6 @@ export function ThemePicker() {
         {THEME_IDS.map(id => {
           const theme = nativeThemes[id];
           const selected = id === themeId;
-          const isContrast = id === "contrast";
 
           return (
             <Pressable
@@ -44,41 +43,15 @@ export function ThemePicker() {
               accessibilityState={{ checked: selected }}
               accessibilityLabel={`${theme.name}: ${theme.description}`}
               onPress={() => setThemeId(id)}
-              style={({ pressed }) => [
-                styles.option,
-                isContrast && styles.optionWide,
-                selected && styles.optionSelected,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && styles.pressed]}
             >
-              {isContrast ? (
-                <View style={styles.wideRow}>
-                  <View style={styles.wideCopy}>
-                    <Text style={styles.name}>{theme.name}</Text>
-                    <Text numberOfLines={1} style={styles.description}>
-                      {theme.description}
-                    </Text>
-                  </View>
-                  <View style={styles.wideRight}>
-                    <ColorSwatches colors={theme[resolvedMode]} />
-                    {selected ? (
-                      <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.primary} />
-                    ) : null}
-                  </View>
-                </View>
-              ) : (
-                <>
-                  <View style={styles.optionTop}>
-                    <ColorSwatches colors={theme[resolvedMode]} />
-                    {selected ? (
-                      <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.primary} />
-                    ) : null}
-                  </View>
-                  <Text numberOfLines={1} style={styles.name}>
-                    {theme.name}
-                  </Text>
-                </>
-              )}
+              <View style={styles.optionTop}>
+                <ColorSwatches colors={theme[resolvedMode]} />
+                {selected ? <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.primary} /> : null}
+              </View>
+              <Text numberOfLines={1} style={styles.name}>
+                {theme.name}
+              </Text>
             </Pressable>
           );
         })}
@@ -133,11 +106,6 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
   },
-  optionWide: {
-    width: "100%",
-    minHeight: 52,
-    justifyContent: "center",
-  },
   optionSelected: {
     borderColor: mobileTheme.colors.primary,
     backgroundColor: mobileTheme.colors.primarySoft,
@@ -148,23 +116,7 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  wideRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  wideCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  wideRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
   name: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  description: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   swatches: {
     flexDirection: "row",
     alignItems: "center",
