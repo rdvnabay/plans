@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { DashboardSummaryDto } from "@personalhub/api-client";
 import { MobileApiError, mobileApi } from "@/api/client";
+import { dashboardQueryKey } from "@/api/queryKeys";
 
-export const dashboardQueryKey = ["dashboard", "summary"] as const;
+export { dashboardQueryKey };
 
 export function useDashboardSummary() {
   return useQuery<DashboardSummaryDto, MobileApiError>({
