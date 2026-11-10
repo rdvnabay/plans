@@ -15,18 +15,18 @@ afterEach(() => {
 describe("themedStyles", () => {
   it("aynı stil tablosu aktif temaya göre değer döndürür", () => {
     expect(styles.box.backgroundColor).toBe(nativeThemes.clay.light.background);
-    expect(applyTheme("ocean", "dark")).toBe(true);
-    expect(activeThemeKey()).toBe("ocean-dark");
-    expect(styles.box.backgroundColor).toBe(nativeThemes.ocean.dark.background);
-    expect(mobileTheme.colors.primary).toBe(nativeThemes.ocean.dark.primary);
-    expect(applyTheme("ocean", "dark")).toBe(false);
+    expect(applyTheme("parchment", "dark")).toBe(true);
+    expect(activeThemeKey()).toBe("parchment-dark");
+    expect(styles.box.backgroundColor).toBe(nativeThemes.parchment.dark.background);
+    expect(mobileTheme.colors.primary).toBe(nativeThemes.parchment.dark.primary);
+    expect(applyTheme("parchment", "dark")).toBe(false);
   });
 });
 
 describe("parseThemePreferences", () => {
   it("geçersiz değerlerde Kil + Sistem'e döner", () => {
-    expect(parseThemePreferences(JSON.stringify({ themeId: "sage", mode: "dark" }))).toEqual({
-      themeId: "sage",
+    expect(parseThemePreferences(JSON.stringify({ themeId: "parchment", mode: "dark" }))).toEqual({
+      themeId: "parchment",
       mode: "dark",
     });
     expect(parseThemePreferences(JSON.stringify({ themeId: "neon", mode: "dim" }))).toEqual({
@@ -53,14 +53,14 @@ describe("ThemePicker", () => {
       </ThemePreferencesProvider>
     );
 
-    await fireEvent.press(await screen.findByRole("radio", { name: /^Adaçayı/ }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Parşömen/ }));
     await fireEvent.press(screen.getByRole("tab", { name: "Koyu" }));
 
-    expect(screen.getByText("sage-dark")).toBeOnTheScreen();
-    expect(mobileTheme.colors.background).toBe(nativeThemes.sage.dark.background);
+    expect(screen.getByText("parchment-dark")).toBeOnTheScreen();
+    expect(mobileTheme.colors.background).toBe(nativeThemes.parchment.dark.background);
     await waitFor(async () =>
       expect(JSON.parse((await AsyncStorage.getItem("personalhub.mobile.theme.v1")) ?? "{}")).toEqual({
-        themeId: "sage",
+        themeId: "parchment",
         mode: "dark",
       })
     );
