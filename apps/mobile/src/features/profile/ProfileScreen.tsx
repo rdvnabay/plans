@@ -71,12 +71,7 @@ export function ProfileScreen() {
       <ScreenHeader title="Profil ve ayarlar" subtitle="Uygulamayı kendi düzenine göre ayarla." />
 
       {/* Instagram/GitHub tarzı Profil Hero Kartı */}
-      <AccountCard
-        activeModuleCount={enabledModules.size}
-        themeName={themeName}
-        notificationsOn={notificationsOn}
-        onSelectTab={setActiveSheet}
-      />
+      <AccountCard />
 
       {/* Instagram/GitHub Ayarlar Tarzı Dikey Kategori Listesi (Yatay kaydırma yok, tüm seçenekler tek bakışta) */}
       <Card>

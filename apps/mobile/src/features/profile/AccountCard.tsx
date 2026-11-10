@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { mobileApi } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -19,20 +19,8 @@ function providerLabel(providers?: string[]) {
   return names.join(" · ");
 }
 
-type AccountCardProps = {
-  activeModuleCount?: number;
-  themeName?: string;
-  notificationsOn?: boolean;
-  onSelectTab?: (tab: "appearance" | "notifications" | "modules") => void;
-};
-
-/** Instagram/GitHub tarzı profil hero kartı: Avatar, rozetler ve 3 hızlı durum sayacı. */
-export function AccountCard({
-  activeModuleCount = 0,
-  themeName = "Kil",
-  notificationsOn = false,
-  onSelectTab,
-}: AccountCardProps) {
+/** Profil hero kartı: Avatar, kimlik bilgisi ve doğrulama rozetleri. */
+export function AccountCard() {
   const auth = useAuth();
   const isUser = auth.status === "user";
   const me = useQuery({
@@ -90,45 +78,6 @@ export function AccountCard({
             </Text>
           )}
         </View>
-      </View>
-
-      {/* Instagram/GitHub tarzı 3 hızlı özet sayacı */}
-      <View style={styles.statsRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${activeModuleCount} aktif alan, alanlar sekmesini aç`}
-          onPress={() => onSelectTab?.("modules")}
-          style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
-        >
-          <Text style={styles.statValue}>{activeModuleCount}</Text>
-          <Text style={styles.statLabel}>Alanlar</Text>
-        </Pressable>
-
-        <View style={styles.statDivider} />
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${themeName} teması, görünüm sekmesini aç`}
-          onPress={() => onSelectTab?.("appearance")}
-          style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
-        >
-          <Text numberOfLines={1} style={styles.statValue}>
-            {themeName}
-          </Text>
-          <Text style={styles.statLabel}>Görünüm</Text>
-        </Pressable>
-
-        <View style={styles.statDivider} />
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Bildirimler ${notificationsOn ? "açık" : "kapalı"}, bildirimler sekmesini aç`}
-          onPress={() => onSelectTab?.("notifications")}
-          style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
-        >
-          <Text style={styles.statValue}>{notificationsOn ? "Açık" : "Kapalı"}</Text>
-          <Text style={styles.statLabel}>Bildirim</Text>
-        </Pressable>
       </View>
 
       {meFailed ? (
@@ -220,38 +169,5 @@ const styles = themedStyles(() => ({
   badgeSuccessText: {
     color: mobileTheme.colors.success,
   },
-  statsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    paddingTop: 12,
-    marginTop: 4,
-    borderTopWidth: 1,
-    borderTopColor: mobileTheme.colors.border,
-  },
-  statTile: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
-    minHeight: 44,
-  },
-  statValue: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.text,
-    fontSize: 15,
-  },
-  statLabel: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-    fontSize: 12,
-  },
-  statDivider: {
-    width: 1,
-    height: 22,
-    backgroundColor: mobileTheme.colors.border,
-    opacity: 0.7,
-  },
-  pressed: { opacity: 0.7 },
   sessionActions: { gap: 10 },
 }));
