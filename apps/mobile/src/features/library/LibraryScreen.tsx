@@ -1,16 +1,7 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
 import { recentDateKeys, toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
@@ -167,27 +158,19 @@ type LibraryReadingTabProps = {
 };
 
 function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadingTabProps) {
-  const { width: windowWidth } = useWindowDimensions();
-  const [activeIndex, setActiveIndex] = useState(0);
   const todayKey = toDateKey(new Date());
 
   const readingBooks = useMemo(() => data.books.filter(b => b.status === BOOK_STATUS.reading), [data.books]);
   const pagesToday = useMemo(() => pagesOn(todayKey, data.books), [todayKey, data.books]);
 
-  // Carousel kart ölçüleri: Bir sonraki kartın kenarından pay kalacak şekilde
-  const cardGap = 12;
-  const cardWidth = Math.min(windowWidth - 56, 360);
-  const snapInterval = cardWidth + cardGap;
-
-  const handleCarouselScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const offsetX = event.nativeEvent.contentOffset.x;
-      const index = Math.round(offsetX / snapInterval);
-      if (index >= 0 && index < readingBooks.length && index !== activeIndex) {
-        setActiveIndex(index);
+  const handleSelectReadingBook = useCallback(
+    (selected: { id: string }) => {
+      const found = readingBooks.find(book => book.id === selected.id);
+      if (found) {
+        onSelectBook(found);
       }
     },
-    [snapInterval, readingBooks.length, activeIndex]
+    [readingBooks, onSelectBook]
   );
 
   if (data.books.length === 0) {
@@ -204,7 +187,7 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
 
   return (
     <View style={styles.tabContent}>
-      {/* 1. ŞU AN OKUNAN / OKUNANLAR (Çoklu Kitap Destekli Hero Bölümü) */}
+      {/* 1. ŞU AN OKUNAN (Tek Kart İçinde Çoklu Kitap Geçişli Hero Bölümü) */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleWithBadge}>
@@ -218,13 +201,9 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
             ) : null}
           </View>
 
-          {readingBooks.length > 1 ? (
-            <Text style={styles.sectionHint}>
-              {activeIndex + 1} / {readingBooks.length}
-            </Text>
-          ) : (
-            <Text style={styles.sectionHint}>Kaldığın yerden devam et</Text>
-          )}
+          <Text style={styles.sectionHint}>
+            {readingBooks.length > 1 ? "Sağa sola kaydırarak geçiş yap" : "Kaldığın yerden devam et"}
+          </Text>
         </View>
 
         {readingBooks.length === 0 ? (
@@ -248,47 +227,8 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
               <Text style={styles.emptyReadingBtnText}>Kitap Ekle / Seç</Text>
             </Pressable>
           </Card>
-        ) : readingBooks.length === 1 ? (
-          <BookCurrentReadingCard
-            title={readingBooks[0]!.title}
-            author={readingBooks[0]!.author ?? "Bilinmeyen Yazar"}
-            currentPage={readingBooks[0]!.currentPage}
-            totalPages={readingBooks[0]!.totalPages}
-            onUpdatePress={() => onSelectBook(readingBooks[0]!)}
-          />
         ) : (
-          <View>
-            <ScrollView
-              horizontal
-              pagingEnabled={false}
-              snapToInterval={snapInterval}
-              snapToAlignment="start"
-              decelerationRate="fast"
-              showsHorizontalScrollIndicator={false}
-              onScroll={handleCarouselScroll}
-              scrollEventThrottle={16}
-              contentContainerStyle={styles.carouselContainer}
-              style={styles.carouselScroll}
-            >
-              {readingBooks.map(book => (
-                <BookCurrentReadingCard
-                  key={book.id}
-                  title={book.title}
-                  author={book.author ?? "Bilinmeyen Yazar"}
-                  currentPage={book.currentPage}
-                  totalPages={book.totalPages}
-                  onUpdatePress={() => onSelectBook(book)}
-                  width={cardWidth}
-                />
-              ))}
-            </ScrollView>
-
-            <View style={styles.carouselPagination}>
-              {readingBooks.map((book, idx) => (
-                <View key={book.id} style={[styles.paginationDot, idx === activeIndex && styles.paginationDotActive]} />
-              ))}
-            </View>
-          </View>
+          <BookCurrentReadingCard books={readingBooks} onSelectBook={handleSelectReadingBook} />
         )}
       </View>
 
@@ -685,13 +625,14 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: `${mobileTheme.colors.primary}18`,
+    backgroundColor: mobileTheme.colors.primarySoft,
   },
   countBadgeText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
     color: mobileTheme.colors.primary,
+    fontVariant: ["tabular-nums"],
   },
   sectionTitle: {
     ...mobileTheme.type.title,
@@ -702,33 +643,6 @@ const styles = themedStyles(() => ({
   sectionHint: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-  },
-
-  // Carousel
-  carouselScroll: {
-    marginHorizontal: -20,
-  },
-  carouselContainer: {
-    paddingHorizontal: 20,
-    gap: 12,
-  },
-  carouselPagination: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    marginTop: 8,
-  },
-  paginationDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: mobileTheme.colors.border,
-  },
-  paginationDotActive: {
-    width: 18,
-    borderRadius: 3,
-    backgroundColor: mobileTheme.colors.primary,
   },
 
   // Boş Okuma Durumu
@@ -750,7 +664,7 @@ const styles = themedStyles(() => ({
     width: 44,
     height: 44,
     borderRadius: mobileTheme.radius.lg,
-    backgroundColor: `${mobileTheme.colors.primary}12`,
+    backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
