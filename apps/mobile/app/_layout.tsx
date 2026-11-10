@@ -90,6 +90,7 @@ function ThemedStack() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="test" />
               <Stack.Screen name="exams" />
+              <Stack.Screen name="courses" />
               <Stack.Screen name="exam-mock" />
               <Stack.Screen name="library" />
               <Stack.Screen name="library-books" />

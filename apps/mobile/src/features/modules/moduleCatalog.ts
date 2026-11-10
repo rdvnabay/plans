@@ -31,6 +31,14 @@ const entries: readonly ModuleEntryData[] = [
     route: "/exams",
   },
   {
+    key: "courses",
+    title: "Dersler",
+    description: "Haftalık ders programı, zil ve teneffüs düzeni",
+    actionLabel: "Ders programı",
+    icon: "calendar-outline",
+    route: "/courses",
+  },
+  {
     key: "library",
     title: "Kitaplar",
     description: "Okuma seansı ve sayfa ilerlemesi",
