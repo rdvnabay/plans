@@ -109,7 +109,7 @@ export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleCol
  * doygunluğu düşürülmüş vurgular kullanılır ve katman açıklıkla ayrılır. Tüm metin/yüzey çiftleri
  * apps/mobile kontrast testinde WCAG 2.2 AA'ya göre doğrulanır.
  */
-export type ThemeId = "clay" | "ocean" | "sage" | "lavender" | "contrast";
+export type ThemeId = "clay" | "ocean" | "sage" | "lavender" | "monoLight" | "monoDark" | "contrast";
 
 export type NativeTheme = {
   id: ThemeId;
@@ -124,6 +124,67 @@ const status = {
   light: { success: "#16803D", warning: "#B45309", danger: "#B42318", dangerSoft: "#FEF2F0" },
   dark: { success: "#5CC98A", warning: "#F2B266", danger: "#FF8A80", dangerSoft: "#3A1F1C" },
 } as const;
+
+const monoModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, NativeModuleColorPair>> = {
+  light: {
+    exams: { color: "#1A1A1A", tint: "#EFEFEF" },
+    library: { color: "#262626", tint: "#F0F0F0" },
+    language: { color: "#333333", tint: "#F2F2F2" },
+    sports: { color: "#141414", tint: "#EDEDED" },
+    islam: { color: "#212121", tint: "#EFEFEF" },
+    budget: { color: "#2E2E2E", tint: "#F1F1F1" },
+  },
+  dark: {
+    exams: { color: "#F0F0F0", tint: "#262626" },
+    library: { color: "#E8E8E8", tint: "#2A2A2A" },
+    language: { color: "#E0E0E0", tint: "#2E2E2E" },
+    sports: { color: "#F5F5F5", tint: "#242424" },
+    islam: { color: "#ECECEC", tint: "#282828" },
+    budget: { color: "#E5E5E5", tint: "#2C2C2C" },
+  },
+};
+
+const monoLightScheme: NativeColorScheme = {
+  background: "#F7F7F7",
+  surface: "#FFFFFF",
+  surfaceRaised: "#EFEFEF",
+  surfaceSoft: "#EAEAEA",
+  border: "#DCDCDC",
+  text: "#111111",
+  textSecondary: "#404040",
+  textMuted: "#595959",
+  primary: "#141414",
+  primaryDeep: "#0A0A0A",
+  primarySoft: "#EAEAEA",
+  onPrimary: "#FFFFFF",
+  accent: "#A3A3A3",
+  accentSoft: "#F0F0F0",
+  onAccent: "#111111",
+  ...status.light,
+  focusRing: "#141414",
+  scrim: "rgba(0, 0, 0, 0.5)",
+};
+
+const monoDarkScheme: NativeColorScheme = {
+  background: "#0D0D0D",
+  surface: "#171717",
+  surfaceRaised: "#222222",
+  surfaceSoft: "#292929",
+  border: "#383838",
+  text: "#F5F5F5",
+  textSecondary: "#CCCCCC",
+  textMuted: "#A6A6A6",
+  primary: "#F0F0F0",
+  primaryDeep: "#FFFFFF",
+  primarySoft: "#262626",
+  onPrimary: "#111111",
+  accent: "#D4D4D4",
+  accentSoft: "#2E2E2E",
+  onAccent: "#111111",
+  ...status.dark,
+  focusRing: "#F0F0F0",
+  scrim: "rgba(0, 0, 0, 0.65)",
+};
 
 export const nativeThemes: Record<ThemeId, NativeTheme> = {
   clay: {
@@ -270,6 +331,28 @@ export const nativeThemes: Record<ThemeId, NativeTheme> = {
       scrim: "rgba(0, 0, 0, 0.6)",
     },
     moduleColors: nativeModuleColors,
+  },
+  monoLight: {
+    id: "monoLight",
+    name: "Beyaz / Siyah",
+    description: "Sade açık zemin ve siyah vurgular.",
+    light: monoLightScheme,
+    dark: monoLightScheme,
+    moduleColors: {
+      light: monoModuleColors.light,
+      dark: monoModuleColors.light,
+    },
+  },
+  monoDark: {
+    id: "monoDark",
+    name: "Siyah / Beyaz",
+    description: "Sade koyu zemin ve beyaz vurgular.",
+    light: monoDarkScheme,
+    dark: monoDarkScheme,
+    moduleColors: {
+      light: monoModuleColors.dark,
+      dark: monoModuleColors.dark,
+    },
   },
   contrast: {
     id: "contrast",
