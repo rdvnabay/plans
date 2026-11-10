@@ -24,8 +24,7 @@ import { IconSegmentedControl } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { ActivityDetailSheet, useActivityActions, useDayActivities, ModuleActivityList } from "@/features/activity";
-import type { ActivityChange } from "@/features/activity";
+import { useActivityActions, useDayActivities, ModuleActivityList } from "@/features/activity";
 import { buildTodayCourseBlocks, useCoursesOverview } from "@/features/courses";
 import { useDashboardSummary } from "@/features/dashboard";
 import { useNotificationPreferences } from "@/features/notifications";
@@ -84,7 +83,6 @@ export function TodayScreen() {
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
-  const [detail, setDetail] = useState<DayActivity | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
   const [modulePickerOpen, setModulePickerOpen] = useState(false);
   // Silme hatası bekleyen silmeyi göndermez (hook ile döngü olurdu); hata bildirimi kapanınca `dismissToast` gönderir.
@@ -161,28 +159,8 @@ export function TodayScreen() {
   };
   const endedPlan = createEndedPlanActions(todayKey, focus, timer, showToast);
   const timelineActions = createTimelinePlanActions(todayKey, showToast);
-  // Düzeltme kaydedilince "Geri al" eski değerleri yeniden gönderir.
-  const saveActivity = async (item: DayActivity, change: ActivityChange) => {
-    await activityActions.adjust.mutateAsync({ item, change });
-    const previous: ActivityChange = {
-      ...(change.occurredAt ? { occurredAt: item.occurredAt } : {}),
-      ...(change.durationMinutes !== undefined ? { durationMinutes: item.durationMinutes } : {}),
-    };
-    // Kayıt sürerken başka bir kayıt açıldıysa o panel açık kalır.
-    setDetail(current => (current && current.module === item.module && current.id === item.id ? null : current));
-    showToast({
-      id: `activity-edit-${Date.now()}`,
-      message: `“${item.title}” güncellendi.`,
-      onUndo: () =>
-        activityActions.adjust.mutate(
-          { item: { ...item, ...change }, change: previous },
-          { onError: () => showToast({ id: `activity-error-${Date.now()}`, message: "Değişiklik geri alınamadı." }) }
-        ),
-    });
-  };
-  // Satırdaki onaylı silme: panel bu kayıttaysa kapanır, "Geri al" bildirimi süresince silme bekler.
+  // Satırdaki onaylı silme: "Geri al" bildirimi süresince silme bekler.
   const deleteActivity = (item: DayActivity) => {
-    setDetail(current => (current && current.module === item.module && current.id === item.id ? null : current));
     setToast({
       id: `${DELETE_TOAST_PREFIX}${item.module}-${item.id}`,
       message: `“${item.title}” silindi.`,
@@ -272,7 +250,6 @@ export function TodayScreen() {
           {view === "modules" && hasEntries ? (
             <ModuleActivityList
               summary={daySummary}
-              onPress={setDetail}
               onDelete={deleteActivity}
               onOpenModules={() => setModulePickerOpen(true)}
             />
@@ -324,7 +301,6 @@ export function TodayScreen() {
             showToast({ id: `plan-log-${Date.now()}`, message });
           }}
         />
-        <ActivityDetailSheet target={detail} onClose={() => setDetail(null)} onSave={saveActivity} />
         <UndoToast toast={toast} onDismiss={dismissToast} />
       </Screen>
 
