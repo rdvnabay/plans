@@ -752,3 +752,79 @@ export interface RecordTechSessionPayload {
   durationMinutes: number;
   notes?: string;
 }
+
+export type CourseEducationLevelDto = "k12" | "university" | "custom";
+
+export interface CourseSettingsDto {
+  id: string;
+  educationLevel: CourseEducationLevelDto;
+  dayStartTime: string;
+  lessonDurationMinutes: number;
+  breakDurationMinutes: number;
+  lunchDurationMinutes: number;
+  lunchAfterPeriod: number;
+  totalPeriods: number;
+  updatedAt: string;
+}
+
+export interface CourseDto {
+  id: string;
+  name: string;
+  teacher: string | null;
+  room: string | null;
+  color: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CourseSlotDto {
+  id: string;
+  courseId: string;
+  courseName: string;
+  teacher: string | null;
+  room: string | null;
+  color: string;
+  dayOfWeek: number;
+  periodIndex: number;
+  startTime: string;
+  endTime: string;
+  breakDurationMinutes: number;
+  isLunchBreakAfter: boolean;
+  updatedAt: string;
+}
+
+export interface CoursesOverviewDto {
+  settings: CourseSettingsDto;
+  courses: CourseDto[];
+  slots: CourseSlotDto[];
+}
+
+export interface UpdateCourseSettingsPayload {
+  educationLevel: CourseEducationLevelDto;
+  dayStartTime: string;
+  lessonDurationMinutes: number;
+  breakDurationMinutes: number;
+  lunchDurationMinutes: number;
+  lunchAfterPeriod: number;
+  totalPeriods: number;
+}
+
+export interface CreateCoursePayload {
+  name: string;
+  teacher?: string | null;
+  room?: string | null;
+  color: string;
+}
+
+export interface UpdateCoursePayload {
+  name: string;
+  teacher?: string | null;
+  room?: string | null;
+  color: string;
+}
+
+export interface UpsertCourseSlotPayload {
+  courseId: string;
+  dayOfWeek: number;
+  periodIndex: number;
+}
