@@ -10,11 +10,10 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 interface ModuleActivityItemProps {
   item: DayActivity;
-  onPress?: (item: DayActivity) => void;
   onDelete?: (item: DayActivity) => void;
 }
 
-function ModuleActivityItem({ item, onPress, onDelete }: ModuleActivityItemProps) {
+function ModuleActivityItem({ item, onDelete }: ModuleActivityItemProps) {
   const [confirming, setConfirming] = useState(false);
   const deletable = onDelete !== undefined && canDeleteActivity(item);
   const time = formatTimeOfDay(item.occurredAt);
@@ -49,13 +48,11 @@ function ModuleActivityItem({ item, onPress, onDelete }: ModuleActivityItemProps
         <View style={styles.verticalLine} />
       </View>
 
-      {/* Sağ Blok Kartı */}
-      <Pressable
-        accessibilityRole="button"
+      {/* Sağ Blok Kartı (Salt Okunur) */}
+      <View
+        accessible
         accessibilityLabel={label}
-        accessibilityHint="Kaydın ayrıntılarını açar"
-        onPress={() => onPress?.(item)}
-        style={({ pressed }) => [styles.blockCard, pressed && Boolean(onPress) && styles.pressed]}
+        style={styles.blockCard}
       >
         <View style={styles.blockHeader}>
           <View style={styles.headerLeft} />
@@ -98,14 +95,13 @@ function ModuleActivityItem({ item, onPress, onDelete }: ModuleActivityItemProps
             <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.success} />
           </View>
         </View>
-      </Pressable>
+      </View>
     </View>
   );
 }
 
 export interface ModuleActivityListProps {
   summary: DayActivitySummary;
-  onPress?: (item: DayActivity) => void;
   onDelete?: (item: DayActivity) => void;
   onOpenModules?: () => void;
 }
@@ -114,8 +110,8 @@ export interface ModuleActivityListProps {
  * Alanlara göre görünüm: Saatlik çizelge kart tasarımına uyarlanmış tek ana kart yapısı.
  * Her alan başlık satırıyla ayrılır, kayıtlar modern blok kartı hiyerarşisinde gösterilir.
  */
-export function ModuleActivityList({ summary, onPress, onDelete, onOpenModules }: ModuleActivityListProps) {
-  const rowHandlers = { ...(onPress ? { onPress } : {}), ...(onDelete ? { onDelete } : {}) };
+export function ModuleActivityList({ summary, onDelete, onOpenModules }: ModuleActivityListProps) {
+  const rowHandlers = onDelete ? { onDelete } : {};
 
   const totalCount = summary.items.length;
   const totalTimeText = summary.totalMinutes > 0 ? ` · ${formatDuration(summary.totalMinutes)}` : "";
@@ -393,8 +389,5 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
     paddingLeft: 4,
-  },
-  pressed: {
-    opacity: 0.75,
   },
 }));
