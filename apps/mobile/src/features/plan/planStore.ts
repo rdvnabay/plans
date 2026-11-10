@@ -96,12 +96,41 @@ function withUuids(plan: DayPlanData): DayPlanData {
   };
 }
 
-async function readStoredDayFromDisk(dateKey: string): Promise<DayPlanData> {
+function parseStoredDay(raw: string | null | undefined): DayPlanData {
+  if (!raw) return createEmptyDayPlan();
   try {
-    const stored = await AsyncStorage.getItem(storageKey(dateKey));
-    return stored ? withUuids(normalizeDayPlan(JSON.parse(stored))) : createEmptyDayPlan();
+    return withUuids(normalizeDayPlan(JSON.parse(raw)));
   } catch {
     return createEmptyDayPlan();
+  }
+}
+
+async function readStoredDayFromDisk(dateKey: string): Promise<DayPlanData> {
+  try {
+    return parseStoredDay(await AsyncStorage.getItem(storageKey(dateKey)));
+  } catch {
+    return createEmptyDayPlan();
+  }
+}
+
+async function readStoredDaysFromDisk(dateKeys: readonly string[]): Promise<Map<string, DayPlanData>> {
+  const result = new Map<string, DayPlanData>();
+  if (dateKeys.length === 0) return result;
+  try {
+    const pairs = await AsyncStorage.multiGet(dateKeys.map(storageKey));
+    const byStorageKey = new Map<string, string | null>();
+    for (const [key, value] of pairs) {
+      byStorageKey.set(key, value);
+    }
+    for (const dateKey of dateKeys) {
+      result.set(dateKey, parseStoredDay(byStorageKey.get(storageKey(dateKey))));
+    }
+    return result;
+  } catch {
+    for (const dateKey of dateKeys) {
+      result.set(dateKey, createEmptyDayPlan());
+    }
+    return result;
   }
 }
 
@@ -226,6 +255,50 @@ export function ensureDayPlanLoaded(dateKey: string): Promise<void> {
   })();
   pending.set(dateKey, task);
   return task;
+}
+
+/**
+ * Birden çok günü tek `AsyncStorage.multiGet` ve tek `notify()` ile yükler; aylık görünüm gibi geniş
+ * aralıklarda gün başına ayrı re-render fırtınasını önler.
+ */
+export function ensureDayPlansLoaded(
+  dateKeys: readonly string[],
+  options?: { skipRemotePull?: boolean }
+): Promise<void> {
+  const rulesTask = ensureRecurringPlansLoaded();
+  const uniqueKeys = [...new Set(dateKeys.filter(Boolean))];
+  const missingKeys = uniqueKeys.filter(key => !cache.has(key) && !pending.has(key));
+  const pendingTasks = uniqueKeys.map(key => pending.get(key)).filter((task): task is Promise<void> => Boolean(task));
+
+  if (missingKeys.length === 0) {
+    if (!options?.skipRemotePull) {
+      uniqueKeys.forEach(key => void pullDay(key));
+    }
+    return Promise.all([...pendingTasks, rulesTask]).then(() => undefined);
+  }
+
+  const batchTask = (async () => {
+    const storedMap = await readStoredDaysFromDisk(missingKeys);
+    let changed = false;
+    for (const key of missingKeys) {
+      if (!cache.has(key)) {
+        cache.set(key, storedMap.get(key) ?? createEmptyDayPlan());
+        changed = true;
+      }
+      pending.delete(key);
+    }
+    if (changed) notify();
+    if (!options?.skipRemotePull) {
+      missingKeys.forEach(key => void pullDay(key));
+    }
+    await rulesTask;
+  })();
+
+  for (const key of missingKeys) {
+    pending.set(key, batchTask);
+  }
+
+  return Promise.all([...pendingTasks, batchTask]).then(() => undefined);
 }
 
 /**
@@ -673,11 +746,24 @@ export function useDayPlan(dateKey: string | null): DayPlanData | null {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-/** Birden çok günün planı (ör. hafta şeridi, haftalık özet). Yüklenmeyen günler boş plan sayılır. */
+const EMPTY_DAY_PLAN: DayPlanData = createEmptyDayPlan();
+const BULK_REMOTE_PULL_DEBOUNCE_MS = 250;
+
+/** Birden çok günün planı (ör. hafta şeridi, haftalık özet, aylık takvim). Yüklenmeyen günler boş plan sayılır. */
 export function useDayPlans(dateKeys: readonly string[]): Record<string, DayPlanData> {
   const joinedKeys = dateKeys.join("|");
   useEffect(() => {
-    joinedKeys.split("|").forEach(key => void ensureDayPlanLoaded(key));
+    const keys = joinedKeys ? joinedKeys.split("|") : [];
+    if (keys.length === 0) return;
+    if (keys.length <= 7) {
+      void ensureDayPlansLoaded(keys);
+      return;
+    }
+    void ensureDayPlansLoaded(keys, { skipRemotePull: true });
+    const timer = setTimeout(() => {
+      keys.forEach(key => void pullDay(key));
+    }, BULK_REMOTE_PULL_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
   }, [joinedKeys]);
   const storeVersion = useSyncExternalStore(
     subscribe,
@@ -686,7 +772,8 @@ export function useDayPlans(dateKeys: readonly string[]): Record<string, DayPlan
   );
   return useMemo(() => {
     void storeVersion;
-    return Object.fromEntries(joinedKeys.split("|").map(key => [key, resolveDay(key) ?? createEmptyDayPlan()]));
+    const keys = joinedKeys ? joinedKeys.split("|") : [];
+    return Object.fromEntries(keys.map(key => [key, resolveDay(key) ?? EMPTY_DAY_PLAN]));
   }, [joinedKeys, storeVersion]);
 }
 
