@@ -1,17 +1,65 @@
+import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import type { PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import type { CalendarDomain } from "@/features/calendar/widgets/CalendarCategoryFilterCard";
+import { useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type AgendaItem = {
-  id: string;
-  time: string;
-  title: string;
-  domain: CalendarDomain;
-  domainLabel: string;
-  isDone: boolean;
+type CalendarAgendaStreamCardProps = {
+  dateKey: string;
+  dateLabel: string;
+  filterDomain: CalendarDomain;
+  onAddPlan: () => void;
+  onSelectBlock?: (block: PlanBlock) => void;
+  onToggleDone?: (block: PlanBlock) => void;
 };
+
+export function matchDomain(block: PlanBlock, domain: CalendarDomain): boolean {
+  if (domain === "all") return true;
+  const mod = block.link?.module;
+  const cat = (block.category || "").toLowerCase();
+
+  if (domain === "exam") {
+    return mod === "exams" || cat.includes("sınav") || cat.includes("ders") || cat.includes("exam");
+  }
+  if (domain === "sports") {
+    return mod === "sports" || cat.includes("spor") || cat.includes("fitness") || cat.includes("koşu");
+  }
+  if (domain === "books") {
+    return mod === "library" || cat.includes("kitap") || cat.includes("okuma") || cat.includes("book");
+  }
+  if (domain === "work") {
+    return (
+      cat.includes("çalışma") ||
+      cat.includes("work") ||
+      cat.includes("proje") ||
+      cat.includes("odak") ||
+      cat.includes("iş")
+    );
+  }
+  return true;
+}
+
+export function getBlockDomain(block: PlanBlock): { domain: CalendarDomain; label: string } {
+  const mod = block.link?.module;
+  const cat = (block.category || "").toLowerCase();
+
+  if (mod === "exams" || cat.includes("sınav") || cat.includes("ders")) {
+    return { domain: "exam", label: block.category || "Sınav" };
+  }
+  if (mod === "sports" || cat.includes("spor") || cat.includes("fitness")) {
+    return { domain: "sports", label: block.category || "Spor" };
+  }
+  if (mod === "library" || cat.includes("kitap") || cat.includes("okuma")) {
+    return { domain: "books", label: block.category || "Kitap" };
+  }
+  if (cat.includes("çalışma") || cat.includes("iş") || cat.includes("proje") || cat.includes("odak")) {
+    return { domain: "work", label: block.category || "Çalışma" };
+  }
+  return { domain: "all", label: block.category || "Genel" };
+}
 
 function getDomainColor(domain: CalendarDomain) {
   switch (domain) {
@@ -28,61 +76,40 @@ function getDomainColor(domain: CalendarDomain) {
   }
 }
 
-type CalendarAgendaStreamCardProps = {
-  dateLabel: string;
-  filterDomain: CalendarDomain;
-  onAddPlan: () => void;
-};
-
-const MOCK_AGENDA: AgendaItem[] = [
-  {
-    id: "a1",
-    time: "08:30 - 10:00",
-    title: "TYT Matematik Problem Çözüm Bloğu",
-    domain: "exam",
-    domainLabel: "Sınav",
-    isDone: true,
-  },
-  {
-    id: "a2",
-    time: "10:30 - 11:30",
-    title: "İngilizce B2 Listening & Kelime Kartları",
-    domain: "work",
-    domainLabel: "Çalışma",
-    isDone: true,
-  },
-  {
-    id: "a3",
-    time: "14:00 - 15:00",
-    title: "Dune - 35 Sayfa Okuma Seansı",
-    domain: "books",
-    domainLabel: "Kitap",
-    isDone: false,
-  },
-  {
-    id: "a4",
-    time: "16:30 - 17:30",
-    title: "5K Tempolu Koşu & Esneme",
-    domain: "sports",
-    domainLabel: "Spor",
-    isDone: false,
-  },
-  {
-    id: "a5",
-    time: "20:00 - 20:45",
-    title: "Haftalık Finansal Gözden Geçirme",
-    domain: "work",
-    domainLabel: "Çalışma",
-    isDone: false,
-  },
-];
+function formatBlockTime(block: PlanBlock): string {
+  if (block.start && block.end) {
+    return `${block.start} - ${block.end}`;
+  }
+  if (block.start) {
+    return block.start;
+  }
+  return "Gün içi";
+}
 
 export function CalendarAgendaStreamCard({
+  dateKey,
   dateLabel,
   filterDomain,
-  onAddPlan: _onAddPlan,
+  onAddPlan,
+  onSelectBlock,
+  onToggleDone,
 }: CalendarAgendaStreamCardProps) {
-  const filteredItems = filterDomain === "all" ? MOCK_AGENDA : MOCK_AGENDA.filter(item => item.domain === filterDomain);
+  const plan = useDayPlan(dateKey);
+  const blocks = useMemo(() => plan?.activities ?? [], [plan?.activities]);
+
+  const filteredBlocks = useMemo(() => {
+    if (filterDomain === "all") return blocks;
+    return blocks.filter(block => matchDomain(block, filterDomain));
+  }, [blocks, filterDomain]);
+
+  const sortedBlocks = useMemo(() => {
+    return [...filteredBlocks].sort((a, b) => {
+      if (a.start && b.start) return a.start.localeCompare(b.start);
+      if (a.start && !b.start) return -1;
+      if (!a.start && b.start) return 1;
+      return 0;
+    });
+  }, [filteredBlocks]);
 
   return (
     <Card style={styles.card}>
@@ -92,36 +119,67 @@ export function CalendarAgendaStreamCard({
           <View style={styles.iconBadge}>
             <Ionicons name="list-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.headerTextGroup}>
             <Text style={styles.cardTitle}>Günün Ajandası</Text>
             <Text style={styles.cardSubtitle}>{dateLabel}</Text>
           </View>
         </View>
 
-        <View style={styles.countBadge}>
-          <Text style={styles.countText}>{filteredItems.length} Etkinlik</Text>
+        <View style={styles.headerRightActions}>
+          <View style={styles.countBadge}>
+            <Text style={styles.countText}>{sortedBlocks.length} Etkinlik</Text>
+          </View>
+          <Pressable
+            hitSlop={8}
+            onPress={onAddPlan}
+            style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Bu tarihe etkinlik ekle"
+          >
+            <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
+          </Pressable>
         </View>
       </View>
 
       {/* Ajanda Listesi */}
       <View style={styles.agendaList}>
-        {filteredItems.length === 0 ? (
+        {sortedBlocks.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons name="calendar-outline" size={32} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.emptyText}>Bu filtreye uygun etkinlik bulunamadı.</Text>
+            <Text style={styles.emptyText}>
+              {filterDomain === "all"
+                ? "Bu tarihe ait henüz bir etkinlik yok."
+                : "Bu filtreye uygun etkinlik bulunamadı."}
+            </Text>
+            <Pressable
+              onPress={onAddPlan}
+              style={({ pressed }) => [styles.emptyAddBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Bu tarihe etkinlik ekle"
+            >
+              <Ionicons name="add" size={16} color={mobileTheme.colors.primary} />
+              <Text style={styles.emptyAddBtnText}>Etkinlik Ekle</Text>
+            </Pressable>
           </View>
         ) : (
-          filteredItems.map(item => {
-            const domainColor = getDomainColor(item.domain);
+          sortedBlocks.map(item => {
+            const isDone = Boolean(item.done);
+            const { domain, label: domainLabel } = getBlockDomain(item);
+            const domainColor = getDomainColor(domain);
+            const timeText = formatBlockTime(item);
+
             return (
-              <View key={item.id} style={styles.agendaItemRow}>
+              <Pressable
+                key={item.id}
+                onPress={() => onSelectBlock?.(item)}
+                style={({ pressed }) => [styles.agendaItemRow, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.title}, ${timeText}, ${isDone ? "Tamamlandı" : "Tamamlanmadı"}`}
+              >
                 {/* Sol Zaman Çizgisi */}
                 <View style={styles.timelineCol}>
                   <View
-                    style={[
-                      styles.statusDot,
-                      { backgroundColor: item.isDone ? mobileTheme.colors.success : domainColor },
-                    ]}
+                    style={[styles.statusDot, { backgroundColor: isDone ? mobileTheme.colors.success : domainColor }]}
                   />
                   <View style={styles.timelineLine} />
                 </View>
@@ -129,26 +187,33 @@ export function CalendarAgendaStreamCard({
                 {/* Etkinlik Detayı */}
                 <View style={styles.contentCol}>
                   <View style={styles.metaRow}>
-                    <Text style={styles.timeText}>{item.time}</Text>
+                    <Text style={styles.timeText}>{timeText}</Text>
                     <View style={styles.domainBadge}>
-                      <Text style={[styles.domainText, { color: domainColor }]}>{item.domainLabel}</Text>
+                      <Text style={[styles.domainText, { color: domainColor }]}>{domainLabel}</Text>
                     </View>
                   </View>
 
-                  <Text numberOfLines={2} style={[styles.itemTitle, item.isDone && styles.itemTitleDone]}>
+                  <Text numberOfLines={2} style={[styles.itemTitle, isDone && styles.itemTitleDone]}>
                     {item.title}
                   </Text>
                 </View>
 
-                {/* Tamamlandı İkonu */}
-                <View style={styles.checkCol}>
+                {/* Tamamlandı İkonu / Butonu */}
+                <Pressable
+                  hitSlop={8}
+                  onPress={() => onToggleDone?.(item)}
+                  style={styles.checkCol}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isDone }}
+                  accessibilityLabel={isDone ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"}
+                >
                   <Ionicons
-                    name={item.isDone ? "checkmark-circle" : "ellipse-outline"}
-                    size={20}
-                    color={item.isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+                    name={isDone ? "checkmark-circle" : "ellipse-outline"}
+                    size={22}
+                    color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
                   />
-                </View>
-              </View>
+                </Pressable>
+              </Pressable>
             );
           })
         )}
@@ -173,6 +238,9 @@ const styles = themedStyles(() => ({
     gap: 10,
     flex: 1,
   },
+  headerTextGroup: {
+    flex: 1,
+  },
   iconBadge: {
     width: 36,
     height: 36,
@@ -191,6 +259,11 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     color: mobileTheme.colors.textSecondary,
   },
+  headerRightActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   countBadge: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
     paddingHorizontal: 8,
@@ -201,6 +274,17 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     fontWeight: "700",
     color: mobileTheme.colors.primary,
+  },
+  addBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pressed: {
+    opacity: 0.7,
   },
   agendaList: {
     gap: 10,
@@ -250,6 +334,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,
+    backgroundColor: mobileTheme.colors.surface,
   },
   domainText: {
     ...mobileTheme.type.caption,
@@ -268,15 +353,30 @@ const styles = themedStyles(() => ({
   },
   checkCol: {
     paddingTop: 2,
+    paddingLeft: 4,
   },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 24,
-    gap: 8,
+    gap: 10,
   },
   emptyText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
+  },
+  emptyAddBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  emptyAddBtnText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
   },
 }));

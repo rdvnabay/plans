@@ -1,67 +1,108 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
+import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import {
   CalendarAgendaStreamCard,
   CalendarCategoryFilterCard,
-  CalendarMilestonesCountdownCard,
   CalendarMonthViewCard,
   type CalendarDomain,
 } from "@/features/calendar/widgets";
+import { BlockEditorSheet, planActions, usePlanCompletionFeedback, type BlockEditorTarget } from "@/features/plan";
 import { themedStyles } from "@/theme";
 
 export function CalendarScreen() {
-  const { openQuickAdd } = useQuickAdd();
-  const [selectedDateKey, setSelectedDateKey] = useState("2026-11-08");
+  const todayKey = useMemo(() => logicalDayKey(new Date()), []);
+  const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [selectedDomain, setSelectedDomain] = useState<CalendarDomain>("all");
+  const [editorTarget, setEditorTarget] = useState<BlockEditorTarget | null>(null);
 
-  const formattedDateLabel = new Date(selectedDateKey).toLocaleDateString("tr-TR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  const playCompletionFeedback = usePlanCompletionFeedback();
+
+  const selectedDate = useMemo(() => fromDateKey(selectedDateKey), [selectedDateKey]);
+
+  const formattedDateLabel = useMemo(
+    () =>
+      selectedDate.toLocaleDateString("tr-TR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    [selectedDate]
+  );
+
+  const eyebrowLabel = useMemo(
+    () =>
+      selectedDate.toLocaleDateString("tr-TR", {
+        month: "long",
+        year: "numeric",
+      }),
+    [selectedDate]
+  );
+
+  const handleOpenAddForSelectedDate = () => {
+    setEditorTarget({ mode: "create", dateKey: selectedDateKey, start: null });
+  };
+
+  const handleToggleDone = (block: PlanBlock) => {
+    if (!block.done) {
+      playCompletionFeedback();
+    }
+    void planActions.toggleDone(selectedDateKey, block.id);
+  };
 
   return (
     <View style={styles.root}>
       <Screen>
         {/* Header Bar */}
         <ScreenHeader
-          eyebrow="Kasım 2026"
+          eyebrow={eyebrowLabel}
           title="Takvim"
-          subtitle="Aylık ajanda, etkinlikler ve kritik tarihler"
+          subtitle="Aylık ajanda ve etkinlikler"
           trailing={
             <View style={styles.headerActions}>
               <IconButton
                 icon="today-outline"
                 label="Bugüne git"
                 variant="plain"
-                onPress={() => setSelectedDateKey("2026-11-08")}
+                onPress={() => setSelectedDateKey(todayKey)}
               />
-              <IconButton icon="add" label="Etkinlik veya plan ekle" variant="filled" onPress={() => openQuickAdd()} />
+              <IconButton
+                icon="add"
+                label="Seçili tarihe etkinlik veya plan ekle"
+                variant="filled"
+                onPress={handleOpenAddForSelectedDate}
+              />
             </View>
           }
         />
 
         <View style={styles.content}>
           {/* 1. İnteraktif Aylık Takvim Görünümü */}
-          <CalendarMonthViewCard selectedDateKey={selectedDateKey} onSelectDate={setSelectedDateKey} />
+          <CalendarMonthViewCard
+            selectedDateKey={selectedDateKey}
+            onSelectDate={setSelectedDateKey}
+            onAddPlan={handleOpenAddForSelectedDate}
+          />
 
           {/* 2. Alan / Kategori Filtresi */}
           <CalendarCategoryFilterCard selectedDomain={selectedDomain} onSelectDomain={setSelectedDomain} />
 
           {/* 3. Günün Ajandası & Etkinlik Akışı */}
           <CalendarAgendaStreamCard
+            dateKey={selectedDateKey}
             dateLabel={formattedDateLabel}
             filterDomain={selectedDomain}
-            onAddPlan={() => openQuickAdd("plan")}
+            onAddPlan={handleOpenAddForSelectedDate}
+            onSelectBlock={block => setEditorTarget({ mode: "edit", dateKey: selectedDateKey, block })}
+            onToggleDone={handleToggleDone}
           />
-
-          {/* 4. Kritik Tarihler & Geri Sayımlar */}
-          <CalendarMilestonesCountdownCard />
         </View>
+
+        {/* Plan / Etkinlik Ekleme ve Düzenleme Paneli */}
+        <BlockEditorSheet target={editorTarget} onClose={() => setEditorTarget(null)} />
       </Screen>
     </View>
   );

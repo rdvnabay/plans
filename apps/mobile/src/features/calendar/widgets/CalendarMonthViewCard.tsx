@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { useDayPlans } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type CalendarMonthViewCardProps = {
   selectedDateKey: string;
   onSelectDate: (dateKey: string) => void;
+  onAddPlan?: () => void;
 };
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -26,27 +29,31 @@ const MONTH_NAMES = [
   "Aralık",
 ];
 
-type DotType = "primary" | "success" | "accent";
+type DotType = "primary" | "success" | "accent" | "warning";
 
-// Günlük aktivite yoğunluğu simülasyonu
-const MOCK_ACTIVITY_DOTS: Record<string, DotType[]> = {
-  "2026-11-02": ["primary", "success"],
-  "2026-11-04": ["primary", "accent"],
-  "2026-11-06": ["success", "accent"],
-  "2026-11-08": ["primary", "success", "accent"],
-  "2026-11-10": ["primary"],
-  "2026-11-12": ["success"],
-  "2026-11-15": ["accent", "primary"],
-  "2026-11-18": ["primary", "success"],
-  "2026-11-21": ["accent"],
-  "2026-11-25": ["primary", "success"],
-  "2026-11-28": ["primary"],
-};
+function getDotType(block: PlanBlock): DotType {
+  const mod = block.link?.module;
+  const cat = (block.category || "").toLowerCase();
+  if (mod === "exams" || cat.includes("sınav") || cat.includes("ders")) return "primary";
+  if (mod === "sports" || cat.includes("spor") || cat.includes("fitness")) return "success";
+  if (mod === "library" || cat.includes("kitap") || cat.includes("okuma")) return "accent";
+  return "warning";
+}
 
-export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: CalendarMonthViewCardProps) {
-  // Seçili tarihten yıl ve ayı al
-  const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(10); // 0-indexed: 10 = Kasım
+export function CalendarMonthViewCard({ selectedDateKey, onSelectDate, onAddPlan }: CalendarMonthViewCardProps) {
+  const todayKey = useMemo(() => logicalDayKey(new Date()), []);
+  const initialDate = useMemo(() => fromDateKey(selectedDateKey), [selectedDateKey]);
+
+  const [prevDateKey, setPrevDateKey] = useState(selectedDateKey);
+  const [currentYear, setCurrentYear] = useState(() => initialDate.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(() => initialDate.getMonth());
+
+  if (prevDateKey !== selectedDateKey) {
+    setPrevDateKey(selectedDateKey);
+    const d = fromDateKey(selectedDateKey);
+    setCurrentYear(d.getFullYear());
+    setCurrentMonth(d.getMonth());
+  }
 
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
@@ -67,8 +74,8 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
   };
 
   // Ayın günlerini hesapla (Pazartesi başlangıçlı)
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
 
   // Pazartesi = 0, Pazar = 6
   let startDayOfWeek = firstDayOfMonth.getDay() - 1;
@@ -86,6 +93,14 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
     return null;
   });
 
+  const monthDateKeys = useMemo(() => {
+    return daysArray
+      .filter((c): c is { dayNumber: number; dateKey: string; isCurrentMonth: boolean } => c !== null)
+      .map(c => c.dateKey);
+  }, [daysArray]);
+
+  const monthPlans = useDayPlans(monthDateKeys);
+
   return (
     <Card style={styles.card}>
       {/* Ay / Yıl Başlığı & Navigasyon */}
@@ -97,6 +112,17 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
         </View>
 
         <View style={styles.navButtons}>
+          {onAddPlan ? (
+            <Pressable
+              hitSlop={8}
+              onPress={onAddPlan}
+              style={({ pressed }) => [styles.navBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Seçili tarihe etkinlik veya plan ekle"
+            >
+              <Ionicons name="add" size={20} color={mobileTheme.colors.primary} />
+            </Pressable>
+          ) : null}
           <Pressable
             hitSlop={8}
             onPress={handlePrevMonth}
@@ -135,8 +161,16 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
           }
 
           const isSelected = cell.dateKey === selectedDateKey;
-          const isToday = cell.dateKey === "2026-11-08"; // Mevcut sistem saati
-          const dots = MOCK_ACTIVITY_DOTS[cell.dateKey] ?? [];
+          const isToday = cell.dateKey === todayKey;
+          const activities = monthPlans[cell.dateKey]?.activities ?? [];
+
+          // Aktivite noktalarını türet (en fazla 3 adet)
+          const dots: DotType[] = [];
+          for (const act of activities) {
+            const dt = getDotType(act);
+            if (!dots.includes(dt)) dots.push(dt);
+            if (dots.length >= 3) break;
+          }
 
           return (
             <Pressable
@@ -168,7 +202,9 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
                       ? mobileTheme.colors.primary
                       : dotType === "success"
                         ? mobileTheme.colors.success
-                        : mobileTheme.colors.accent;
+                        : dotType === "accent"
+                          ? mobileTheme.colors.accent
+                          : mobileTheme.colors.warning;
 
                   return (
                     <View
@@ -210,8 +246,8 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   navBtn: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: 8,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
