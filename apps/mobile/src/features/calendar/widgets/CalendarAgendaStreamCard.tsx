@@ -11,7 +11,6 @@ type CalendarAgendaStreamCardProps = {
   dateKey: string;
   dateLabel: string;
   filterDomain: CalendarDomain;
-  onAddPlan: () => void;
   onSelectBlock?: (block: PlanBlock) => void;
   onToggleDone?: (block: PlanBlock) => void;
 };
@@ -90,7 +89,6 @@ export function CalendarAgendaStreamCard({
   dateKey,
   dateLabel,
   filterDomain,
-  onAddPlan,
   onSelectBlock,
   onToggleDone,
 }: CalendarAgendaStreamCardProps) {
@@ -129,15 +127,6 @@ export function CalendarAgendaStreamCard({
           <View style={styles.countBadge}>
             <Text style={styles.countText}>{sortedBlocks.length} Etkinlik</Text>
           </View>
-          <Pressable
-            hitSlop={8}
-            onPress={onAddPlan}
-            style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Bu tarihe etkinlik ekle"
-          >
-            <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
-          </Pressable>
         </View>
       </View>
 
@@ -151,15 +140,6 @@ export function CalendarAgendaStreamCard({
                 ? "Bu tarihe ait henüz bir etkinlik yok."
                 : "Bu filtreye uygun etkinlik bulunamadı."}
             </Text>
-            <Pressable
-              onPress={onAddPlan}
-              style={({ pressed }) => [styles.emptyAddBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Bu tarihe etkinlik ekle"
-            >
-              <Ionicons name="add" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.emptyAddBtnText}>Etkinlik Ekle</Text>
-            </Pressable>
           </View>
         ) : (
           sortedBlocks.map(item => {
@@ -275,14 +255,6 @@ const styles = themedStyles(() => ({
     fontWeight: "700",
     color: mobileTheme.colors.primary,
   },
-  addBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   pressed: {
     opacity: 0.7,
   },
@@ -364,19 +336,5 @@ const styles = themedStyles(() => ({
   emptyText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-  },
-  emptyAddBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.primarySoft,
-  },
-  emptyAddBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
   },
 }));

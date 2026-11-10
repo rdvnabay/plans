@@ -9,7 +9,6 @@ import { mobileTheme, themedStyles } from "@/theme";
 type CalendarMonthViewCardProps = {
   selectedDateKey: string;
   onSelectDate: (dateKey: string) => void;
-  onAddPlan?: () => void;
 };
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -40,7 +39,7 @@ function getDotType(block: PlanBlock): DotType {
   return "warning";
 }
 
-export function CalendarMonthViewCard({ selectedDateKey, onSelectDate, onAddPlan }: CalendarMonthViewCardProps) {
+export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: CalendarMonthViewCardProps) {
   const todayKey = useMemo(() => logicalDayKey(new Date()), []);
   const initialDate = useMemo(() => fromDateKey(selectedDateKey), [selectedDateKey]);
 
@@ -112,17 +111,6 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate, onAddPlan
         </View>
 
         <View style={styles.navButtons}>
-          {onAddPlan ? (
-            <Pressable
-              hitSlop={8}
-              onPress={onAddPlan}
-              style={({ pressed }) => [styles.navBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Seçili tarihe etkinlik veya plan ekle"
-            >
-              <Ionicons name="add" size={20} color={mobileTheme.colors.primary} />
-            </Pressable>
-          ) : null}
           <Pressable
             hitSlop={8}
             onPress={handlePrevMonth}
