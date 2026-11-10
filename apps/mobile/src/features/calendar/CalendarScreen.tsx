@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { IconButton } from "@/components/ui/IconButton";
@@ -11,6 +12,7 @@ import {
   type CalendarDomain,
 } from "@/features/calendar/widgets";
 import { BlockEditorSheet, planActions, usePlanCompletionFeedback, type BlockEditorTarget } from "@/features/plan";
+import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { themedStyles } from "@/theme";
 
 export function CalendarScreen() {
@@ -18,6 +20,17 @@ export function CalendarScreen() {
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [selectedDomain, setSelectedDomain] = useState<CalendarDomain>("all");
   const [editorTarget, setEditorTarget] = useState<BlockEditorTarget | null>(null);
+
+  const { setActiveDateKey } = useQuickAdd();
+
+  useFocusEffect(
+    useCallback(() => {
+      setActiveDateKey(selectedDateKey);
+      return () => {
+        setActiveDateKey(null);
+      };
+    }, [selectedDateKey, setActiveDateKey])
+  );
 
   const playCompletionFeedback = usePlanCompletionFeedback();
 
@@ -42,10 +55,6 @@ export function CalendarScreen() {
     [selectedDate]
   );
 
-  const handleOpenAddForSelectedDate = () => {
-    setEditorTarget({ mode: "create", dateKey: selectedDateKey, start: null });
-  };
-
   const handleToggleDone = (block: PlanBlock) => {
     if (!block.done) {
       playCompletionFeedback();
@@ -62,20 +71,12 @@ export function CalendarScreen() {
           title="Takvim"
           subtitle="Aylık ajanda ve etkinlikler"
           trailing={
-            <View style={styles.headerActions}>
-              <IconButton
-                icon="today-outline"
-                label="Bugüne git"
-                variant="plain"
-                onPress={() => setSelectedDateKey(todayKey)}
-              />
-              <IconButton
-                icon="add"
-                label="Seçili tarihe etkinlik veya plan ekle"
-                variant="filled"
-                onPress={handleOpenAddForSelectedDate}
-              />
-            </View>
+            <IconButton
+              icon="today-outline"
+              label="Bugüne git"
+              variant="plain"
+              onPress={() => setSelectedDateKey(todayKey)}
+            />
           }
         />
 
@@ -84,7 +85,6 @@ export function CalendarScreen() {
           <CalendarMonthViewCard
             selectedDateKey={selectedDateKey}
             onSelectDate={setSelectedDateKey}
-            onAddPlan={handleOpenAddForSelectedDate}
           />
 
           {/* 2. Alan / Kategori Filtresi */}
@@ -95,7 +95,6 @@ export function CalendarScreen() {
             dateKey={selectedDateKey}
             dateLabel={formattedDateLabel}
             filterDomain={selectedDomain}
-            onAddPlan={handleOpenAddForSelectedDate}
             onSelectBlock={block => setEditorTarget({ mode: "edit", dateKey: selectedDateKey, block })}
             onToggleDone={handleToggleDone}
           />
@@ -110,11 +109,6 @@ export function CalendarScreen() {
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
   content: {
     gap: 16,
     paddingBottom: 40,
