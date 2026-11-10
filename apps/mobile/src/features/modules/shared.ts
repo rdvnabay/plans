@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { addDaysToKey, fromDateKey, toDateKey } from "@personalhub/shared";
-import { dashboardQueryKey } from "@/features/dashboard";
+import { activityQueryKey, dashboardQueryKey } from "@/api/queryKeys";
 
 /** Alan ekranlarındaki ortak bölümler. */
 export type ModuleSection = "log" | "history" | "stats";
@@ -18,8 +18,7 @@ export function periodTitle(period: StatsPeriod): string {
   return period === "weekly" ? "Haftalık" : period === "monthly" ? "Aylık" : "Yıllık";
 }
 
-/** Günlük kayıt listesinin (Bugün → Gün akışı) sorgu kökü; her alan kaydından sonra tazelenir. */
-export const activityQueryKey = ["activity"] as const;
+export { activityQueryKey };
 
 /** Kayıttan sonra alanın kendi verisini, Bugün özetini ve günlük aktivite listesini tazeler. */
 export function useRefreshAfterSave() {
