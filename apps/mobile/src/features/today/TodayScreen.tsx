@@ -241,7 +241,6 @@ export function TodayScreen() {
           onFinish={finish}
           onExtend={endedPlan.extend}
           onComplete={complete}
-          onPlan={() => openQuickAdd("plan")}
           onOpenPlan={() => router.push("/calendar")}
           onPlanTomorrow={() => router.push("/calendar")}
         />
