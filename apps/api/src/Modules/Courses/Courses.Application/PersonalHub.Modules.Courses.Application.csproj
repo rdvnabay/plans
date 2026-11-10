@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <ProjectReference Include="..\Courses.Domain\PersonalHub.Modules.Courses.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Application\PersonalHub.BuildingBlocks.Application.csproj" />
+    <InternalsVisibleTo Include="PersonalHub.Modules.Courses.Infrastructure" />
+  </ItemGroup>
+</Project>
