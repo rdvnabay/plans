@@ -104,27 +104,26 @@ function PlanQuickAdd({ dateKey, onDone }: { dateKey?: string; onDone: (message:
     : suggestBlockStart(plan, 9 * 60);
 
   const formattedDate = useMemo(() => {
-    if (isToday) return null;
     const d = fromDateKey(effectiveDateKey);
     return d.toLocaleDateString("tr-TR", {
       day: "numeric",
       month: "long",
+      weekday: "long",
     });
-  }, [effectiveDateKey, isToday]);
-
-  const hintText = isToday
-    ? "Bugünün planına eklenir. Başka bir gün için Takvim sekmesini kullan."
-    : `${formattedDate} tarihindeki plana eklenir.`;
-
-  const submitLabel = isToday ? "Bugüne ekle" : `${formattedDate} gününe ekle`;
+  }, [effectiveDateKey]);
 
   return (
     <View style={styles.planContainer}>
-      <Text style={styles.hint}>{hintText}</Text>
+      <View style={styles.dateBanner}>
+        <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.primary} />
+        <Text style={styles.dateBannerText}>
+          {isToday ? `Bugün · ${formattedDate}` : `${formattedDate} Tarihli Plan`}
+        </Text>
+      </View>
       <PlanForm
         defaultStart={initialStart}
         existingBlocks={plan.activities}
-        submitLabel={submitLabel}
+        submitLabel="Plana ekle"
         onSubmit={draft => {
           void planActions.addBlock(effectiveDateKey, draft);
           onDone(
@@ -158,5 +157,19 @@ const styles = themedStyles(() => ({
   },
   pressed: { opacity: 0.75 },
   planContainer: { gap: 12 },
-  hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  dateBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 8,
+    alignSelf: "flex-start",
+  },
+  dateBannerText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "600",
+    color: mobileTheme.colors.text,
+  },
 }));

@@ -3,7 +3,6 @@ import { View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
-import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import {
   CalendarAgendaStreamCard,
@@ -70,14 +69,6 @@ export function CalendarScreen() {
           eyebrow={eyebrowLabel}
           title="Takvim"
           subtitle="Aylık ajanda ve etkinlikler"
-          trailing={
-            <IconButton
-              icon="today-outline"
-              label="Bugüne git"
-              variant="plain"
-              onPress={() => setSelectedDateKey(todayKey)}
-            />
-          }
         />
 
         <View style={styles.content}>

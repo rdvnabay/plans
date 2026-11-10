@@ -72,6 +72,22 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
     }
   };
 
+  const isViewingToday = useMemo(() => {
+    const today = new Date();
+    return (
+      selectedDateKey === todayKey &&
+      currentMonth === today.getMonth() &&
+      currentYear === today.getFullYear()
+    );
+  }, [selectedDateKey, todayKey, currentMonth, currentYear]);
+
+  const handleJumpToToday = () => {
+    const today = new Date();
+    setCurrentYear(today.getFullYear());
+    setCurrentMonth(today.getMonth());
+    onSelectDate(todayKey);
+  };
+
   // Ayın günlerini hesapla (Pazartesi başlangıçlı)
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
@@ -111,6 +127,27 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
         </View>
 
         <View style={styles.navButtons}>
+          <Pressable
+            hitSlop={8}
+            onPress={handleJumpToToday}
+            style={({ pressed }) => [
+              styles.todayBtn,
+              !isViewingToday && styles.todayBtnActive,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Bugünün tarihine git"
+          >
+            <Ionicons
+              name="today-outline"
+              size={14}
+              color={isViewingToday ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
+            />
+            <Text style={[styles.todayBtnText, !isViewingToday && styles.todayBtnTextActive]}>
+              Bugün
+            </Text>
+          </Pressable>
+
           <Pressable
             hitSlop={8}
             onPress={handlePrevMonth}
@@ -232,6 +269,26 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+  },
+  todayBtn: {
+    height: 36,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  todayBtnActive: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  todayBtnText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "600",
+    color: mobileTheme.colors.textMuted,
+  },
+  todayBtnTextActive: {
+    color: mobileTheme.colors.primary,
   },
   navBtn: {
     width: 36,
