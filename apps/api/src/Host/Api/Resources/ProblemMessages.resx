@@ -270,4 +270,22 @@
   <data name="DailyTimeline.Activity.NotFound.Detail" xml:space="preserve">
     <value>İstenen günlük plan bulunamadı.</value>
   </data>
+  <data name="Courses.Course.NotFound.Title" xml:space="preserve">
+    <value>Ders bulunamadı.</value>
+  </data>
+  <data name="Courses.Course.NotFound.Detail" xml:space="preserve">
+    <value>İstenen ders bulunamadı.</value>
+  </data>
+  <data name="Courses.Slot.NotFound.Title" xml:space="preserve">
+    <value>Ders yuvası bulunamadı.</value>
+  </data>
+  <data name="Courses.Slot.NotFound.Detail" xml:space="preserve">
+    <value>İstenen ders yuvası bulunamadı.</value>
+  </data>
+  <data name="Courses.Slot.PeriodOutOfRange.Title" xml:space="preserve">
+    <value>Ders saati geçersiz.</value>
+  </data>
+  <data name="Courses.Slot.PeriodOutOfRange.Detail" xml:space="preserve">
+    <value>Seçilen ders saati günlük toplam ders sayısını aşıyor.</value>
+  </data>
 </root>

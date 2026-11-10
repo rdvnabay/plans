@@ -270,4 +270,22 @@
   <data name="DailyTimeline.Activity.NotFound.Detail" xml:space="preserve">
     <value>The requested daily timeline activity could not be found.</value>
   </data>
+  <data name="Courses.Course.NotFound.Title" xml:space="preserve">
+    <value>Course not found.</value>
+  </data>
+  <data name="Courses.Course.NotFound.Detail" xml:space="preserve">
+    <value>The requested course could not be found.</value>
+  </data>
+  <data name="Courses.Slot.NotFound.Title" xml:space="preserve">
+    <value>Course slot not found.</value>
+  </data>
+  <data name="Courses.Slot.NotFound.Detail" xml:space="preserve">
+    <value>The requested course slot could not be found.</value>
+  </data>
+  <data name="Courses.Slot.PeriodOutOfRange.Title" xml:space="preserve">
+    <value>Course period out of range.</value>
+  </data>
+  <data name="Courses.Slot.PeriodOutOfRange.Detail" xml:space="preserve">
+    <value>The selected course period exceeds the configured daily period count.</value>
+  </data>
 </root>

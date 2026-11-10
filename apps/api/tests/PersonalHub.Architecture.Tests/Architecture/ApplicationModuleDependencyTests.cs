@@ -18,6 +18,7 @@ public sealed class ApplicationModuleDependencyTests
         {
             ["Auth"] = [],
             ["Books"] = [],
+            ["Courses"] = [],
             ["DailyTimeline"] = [],
             ["Exams"] = [],
             ["Goals"] = [],
@@ -45,9 +46,10 @@ public sealed class ApplicationModuleDependencyTests
         typeof(PersonalHub.Modules.StudySessions.Application.DependencyInjection).Assembly,
         typeof(PersonalHub.Modules.Auth.Application.Options.AuthOptions).Assembly,
         typeof(PersonalHub.Modules.DailyTimeline.Application.DependencyInjection).Assembly,
-        typeof(PersonalHub.Modules.Goals.Application.DependencyInjection).Assembly
+        typeof(PersonalHub.Modules.Goals.Application.DependencyInjection).Assembly,
+        typeof(PersonalHub.Modules.Courses.Application.DependencyInjection).Assembly
     ];
-    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages", "Tech", "Health", "Users", "StudySessions", "Auth", "DailyTimeline", "Goals", "Exams"];
+    private static readonly string[] ExtractedModules = ["RecurringPlans", "Sports", "Books", "Islam", "Languages", "Tech", "Health", "Users", "StudySessions", "Auth", "DailyTimeline", "Goals", "Exams", "Courses"];
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
         .LoadAssemblies(ApplicationAssemblies)
         .Build();

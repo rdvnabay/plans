@@ -9,6 +9,7 @@ internal static class ModuleRegistry
         IModule[] modules =
         [
             new BudgetHostModule(),
+            new CoursesHostModule(),
             new IslamModule(),
             new StudySessionsModule(),
             new TechModule(),
