@@ -9,6 +9,6 @@ internal sealed class SportsUserPreferenceConfiguration : IEntityTypeConfigurati
     {
         builder.ToTable("SportsPreferences", "sports");
         builder.HasKey(x => x.UserId);
-        builder.Property(x => x.PreferencesJson).HasColumnType("nvarchar(max)");
+        builder.Property(x => x.PreferencesJson);
     }
 }

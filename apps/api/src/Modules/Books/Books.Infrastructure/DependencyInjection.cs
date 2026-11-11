@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
+using PersonalHub.BuildingBlocks.Infrastructure.Persistence;
 using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Books.Application.Abstractions;
 using PersonalHub.Modules.Books.Infrastructure.Persistence;
@@ -17,11 +18,7 @@ public static class DependencyInjection
     {
         if (configuration is not null)
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
-            services.AddDbContext<BooksDbContext>(options => options.UseSqlServer(
-                connectionString,
-                sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "books")));
+            services.AddModuleDbContext<BooksDbContext>(configuration, "books");
         }
 
         services.AddScoped<IBookRepository, BookRepository>();
