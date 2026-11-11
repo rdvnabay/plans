@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { toDateKey } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
+import { formatMoney, parseAmount, useCreateBudgetEntry } from "./api";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type BudgetRecordHubProps = {
+  initialMode?: Mode;
+  scope?: number;
+  entryDate?: string;
   onDone: (message: string) => void;
 };
 
@@ -15,6 +20,24 @@ type CategoryItem = {
   name: string;
   icon: keyof typeof Ionicons.glyphMap;
 };
+
+export function getCategoryIcon(category: string, type: number): keyof typeof Ionicons.glyphMap {
+  const norm = category.toLowerCase();
+  if (norm.includes("market")) return "basket-outline";
+  if (norm.includes("yemek") || norm.includes("gıda") || norm.includes("kahve")) return "fast-food-outline";
+  if (norm.includes("ulaşım") || norm.includes("taksi") || norm.includes("benzin") || norm.includes("yakıt"))
+    return "car-outline";
+  if (norm.includes("fatura") || norm.includes("kira") || norm.includes("elektrik") || norm.includes("su"))
+    return "receipt-outline";
+  if (norm.includes("eğlence") || norm.includes("sinema") || norm.includes("film")) return "film-outline";
+  if (norm.includes("alışveriş") || norm.includes("giyim")) return "shirt-outline";
+  if (norm.includes("sağlık") || norm.includes("eczane")) return "medkit-outline";
+  if (norm.includes("maaş")) return "cash-outline";
+  if (norm.includes("ek gelir") || norm.includes("freelance")) return "briefcase-outline";
+  if (norm.includes("yatırım") || norm.includes("faiz") || norm.includes("temettü")) return "trending-up-outline";
+  if (norm.includes("hediye") || norm.includes("burs")) return "gift-outline";
+  return type === 1 ? "arrow-down-circle-outline" : "arrow-up-circle-outline";
+}
 
 const EXPENSE_CATEGORIES: CategoryItem[] = [
   { id: "market", name: "Market", icon: "basket-outline" },
@@ -48,31 +71,66 @@ const QUICK_TEMPLATES = [
  * Modülün tekil kayıt giriş kapısı. Hızlı harcama (gider) ve gelir ekleme,
  * kategori seçimi ve tek dokunuşluk hazır harcama şablonlarını tek merkezde sunar.
  */
-export function BudgetRecordHub({ onDone }: BudgetRecordHubProps) {
-  const [mode, setMode] = useState<Mode>("expense");
+export function BudgetRecordHub({ initialMode = "expense", scope = 1, entryDate, onDone }: BudgetRecordHubProps) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<string>("market");
   const [incomeSource, setIncomeSource] = useState<string>("salary");
   const [note, setNote] = useState("");
+  const create = useCreateBudgetEntry();
 
   const handleSave = () => {
-    const val = Number(amount.replace(",", "."));
-    if (!val || Number.isNaN(val)) {
+    const val = parseAmount(amount);
+    if (!val || Number.isNaN(val) || val <= 0) {
       onDone("Lütfen geçerli bir tutar girin.");
       return;
     }
 
-    if (mode === "expense") {
-      const catName = EXPENSE_CATEGORIES.find(c => c.id === category)?.name ?? "Gider";
-      onDone(`${catName} için ${val} ₺ harcama kaydedildi.`);
-    } else {
-      const srcName = INCOME_CATEGORIES.find(c => c.id === incomeSource)?.name ?? "Gelir";
-      onDone(`${srcName} olarak ${val} ₺ gelir eklendi.`);
-    }
+    const isExpense = mode === "expense";
+    const type = isExpense ? 2 : 1;
+    const catName = isExpense
+      ? EXPENSE_CATEGORIES.find(c => c.id === category)?.name ?? "Gider"
+      : INCOME_CATEGORIES.find(c => c.id === incomeSource)?.name ?? "Gelir";
+
+    create.mutate(
+      {
+        scope,
+        type,
+        amount: val,
+        category: catName,
+        description: note.trim() || undefined,
+        entryDate: entryDate ?? toDateKey(new Date()),
+      },
+      {
+        onSuccess: () => {
+          onDone(`${catName} için ${formatMoney(val)} ${isExpense ? "harcama" : "gelir"} kaydedildi.`);
+        },
+        onError: err => {
+          onDone(`Kayıt eklenemedi: ${err instanceof Error ? err.message : "Bilinmeyen hata"}`);
+        },
+      }
+    );
   };
 
   const handleQuickTemplate = (template: { name: string; amount: number; category: string }) => {
-    onDone(`“${template.name}” (${template.amount} ₺) harcaması kaydedildi.`);
+    create.mutate(
+      {
+        scope,
+        type: 2,
+        amount: template.amount,
+        category: template.category,
+        description: template.name,
+        entryDate: entryDate ?? toDateKey(new Date()),
+      },
+      {
+        onSuccess: () => {
+          onDone(`“${template.name}” (${formatMoney(template.amount)}) harcaması kaydedildi.`);
+        },
+        onError: err => {
+          onDone(`Şablon eklenemedi: ${err instanceof Error ? err.message : "Bilinmeyen hata"}`);
+        },
+      }
+    );
   };
 
   return (
@@ -189,8 +247,13 @@ export function BudgetRecordHub({ onDone }: BudgetRecordHubProps) {
                   key={tpl.name}
                   accessibilityRole="button"
                   accessibilityLabel={`${tpl.name} ${tpl.amount} TL`}
+                  disabled={create.isPending}
                   onPress={() => handleQuickTemplate(tpl)}
-                  style={({ pressed }) => [styles.templateBtn, pressed && styles.pressed]}
+                  style={({ pressed }) => [
+                    styles.templateBtn,
+                    pressed && styles.pressed,
+                    create.isPending && styles.disabled,
+                  ]}
                 >
                   <Text style={styles.templateName}>{tpl.name}</Text>
                   <Text style={styles.templateAmount}>{tpl.amount} ₺</Text>
@@ -200,7 +263,13 @@ export function BudgetRecordHub({ onDone }: BudgetRecordHubProps) {
           </View>
         ) : null}
 
-        <Button label={mode === "expense" ? "Gideri Kaydet" : "Geliri Kaydet"} variant="primary" onPress={handleSave} />
+        <Button
+          label={mode === "expense" ? "Gideri Kaydet" : "Geliri Kaydet"}
+          variant="primary"
+          loading={create.isPending}
+          disabled={create.isPending}
+          onPress={handleSave}
+        />
       </ScrollView>
     </View>
   );
@@ -365,5 +434,8 @@ const styles = themedStyles(() => ({
   },
   pressed: {
     opacity: 0.75,
+  },
+  disabled: {
+    opacity: 0.5,
   },
 }));
