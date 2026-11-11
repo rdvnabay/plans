@@ -12,6 +12,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { QueryState } from "@/components/ui/QueryState";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
+import { AddBookForm } from "@/features/library/AddBookForm";
 import { BOOK_STATUS, useChangeBookStatus, useLibrarySummary } from "@/features/library/api";
 import { BookActionsSheet } from "@/features/library/BookActionsSheet";
 import {
@@ -27,8 +28,8 @@ import { BookRow } from "@/features/library/BookRow";
 import { LibraryBottomNav, type LibraryTab } from "@/features/library/LibraryBottomNav";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
-import { defaultReadingGoals } from "@/features/library/readingGoals";
-import { ReadingGoalCard } from "@/features/library/ReadingGoalCard";
+import { defaultReadingGoals, type ReadingGoals } from "@/features/library/readingGoals";
+import { ReadingGoalCard, ReadingGoalForm } from "@/features/library/ReadingGoalCard";
 import { rollingWeeks } from "@/features/library/readingStats";
 import {
   BookAnnualChallengeCard,
@@ -45,22 +46,49 @@ import { mobileTheme, themedStyles } from "@/theme";
 /**
  * Kitaplar Ekranı (Okuma Odası / Hub):
  *
- * 4 Sekmeli Bağlamsal Alt Gezinme & Tek Merkezli Kayıt Hub'ı:
- * 1. Okuma (reading): Şu An Okunan (Hero), Günün Alıntısı, Günün Hedefi (Halka), Bitiş Öngörüsü
- * 2. Kitaplık (shelves): Raf Filtreleri, Çok Renkli Dağılım Çizgisi, Arama & Sıralama, Kitap Kartları
- * 3. (+) Butonu: BookRecordHub (İlerleme Gir & Yeni Kitap Ekle)
- * 4. Hedefler (goals): Yıllık Okuma Hedefi, 28 Günlük Seri Matrisi, Kapsamlı Hedef Belirleme
- * 5. Analiz (analytics): Haftalık Okuma Grafiği, KPI Karoları, Raf Dağılımı, Okuma Hızı
+ * 4 Sekmeli Bağlamsal Alt Gezinme & Bağlamsal Hızlı Ekleme (FAB):
+ * 1. Okuma (reading): Şu An Okunan (Hero), Günün Alıntısı, Günün Hedefi (Halka), Bitiş Öngörüsü -> FAB: Mevcut kitaplardan ilerleme ekle
+ * 2. Kitaplık (shelves): Raf Filtreleri, Çok Renkli Dağılım Çizgisi, Arama & Sıralama, Kitap Kartları -> FAB: Yeni kitap ekle
+ * 3. Hedefler (goals): Yıllık Okuma Hedefi, 28 Günlük Seri Matrisi, Kapsamlı Hedef Belirleme -> FAB: Okuma hedefi belirle
+ * 4. Analiz (analytics): Haftalık Okuma Grafiği, KPI Karoları, Raf Dağılımı, Okuma Hızı -> FAB: Gizli
  */
 export function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const summary = useLibrarySummary();
+  const preferences = useLibraryPreferences();
+  const updatePreferences = useUpdateLibraryPreferences();
+  const goals = preferences.data?.readingGoals ?? defaultReadingGoals;
+
   const [tab, setTab] = useState<LibraryTab>("reading");
-  const [recordHubOpen, setRecordHubOpen] = useState(false);
+  const [progressPickerOpen, setProgressPickerOpen] = useState(false);
+  const [addBookOpen, setAddBookOpen] = useState(false);
+  const [goalFormOpen, setGoalFormOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const [selectedBook, setSelectedBook] = useState<BookDetailDto | null>(null);
   const [actionBook, setActionBook] = useState<BookDetailDto | null>(null);
+
+  const handleFabPress = () => {
+    if (tab === "goals") {
+      setGoalFormOpen(true);
+      return;
+    }
+    if (tab === "shelves") {
+      setAddBookOpen(true);
+      return;
+    }
+    if (tab === "reading") {
+      setProgressPickerOpen(true);
+      return;
+    }
+  };
+
+  const fabConfig =
+    tab === "goals"
+      ? { label: "Hedef Ekle", hint: "Okuma hedefi belirleme formunu açar" }
+      : tab === "shelves"
+        ? { label: "Yeni Kitap Ekle", hint: "Kitaplığa yeni kitap ekleme formunu açar" }
+        : { label: "İlerleme Ekle", hint: "Mevcut kitaplardan okuma ilerlemesi ekler" };
 
   return (
     <TabBarScreenProvider value>
@@ -76,7 +104,8 @@ export function LibraryScreen() {
                   <LibraryReadingTab
                     data={data}
                     onSelectBook={setSelectedBook}
-                    onOpenRecordHub={() => setRecordHubOpen(true)}
+                    onOpenProgressPicker={() => setProgressPickerOpen(true)}
+                    onOpenAddBook={() => setAddBookOpen(true)}
                   />
                 );
               }
@@ -86,47 +115,88 @@ export function LibraryScreen() {
                     data={data}
                     onSelectBook={setSelectedBook}
                     onActionBook={setActionBook}
-                    onOpenRecordHub={() => setRecordHubOpen(true)}
+                    onOpenAddBook={() => setAddBookOpen(true)}
                     showToast={setToast}
                   />
                 );
               }
               if (tab === "goals") {
-                return <LibraryGoalsTab data={data} />;
+                return (
+                  <LibraryGoalsTab
+                    data={data}
+                    goals={goals}
+                    onUpdateGoals={(next, onSaved) =>
+                      updatePreferences.mutate({ readingGoals: next }, { onSuccess: onSaved })
+                    }
+                  />
+                );
               }
               return <LibraryAnalyticsTab data={data} />;
             }}
           </QueryState>
-          {/* FAB için alt kaydırma payı */}
-          <View style={{ height: 72 }} />
+          {/* FAB için alt kaydırma payı (yalnız FAB gösterilen sekmelerde) */}
+          {tab !== "analytics" ? <View style={{ height: 72 }} /> : null}
         </Screen>
 
-        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
-        <FloatingActionButton
-          label="Okuma Kaydet veya Kitap Ekle"
-          hint="Kaldığın sayfayı günceller veya yeni kitap ekler"
-          onPress={() => setRecordHubOpen(true)}
-          bottomOffset={68 + insets.bottom + 16}
-        />
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu - Analiz sekmesinde gösterilmez */}
+        {tab !== "analytics" && (
+          <FloatingActionButton
+            label={fabConfig.label}
+            hint={fabConfig.hint}
+            onPress={handleFabPress}
+            bottomOffset={68 + insets.bottom + 16}
+          />
+        )}
 
         {/* Bağlamsal Alt Gezinme Barı */}
         <LibraryBottomNav activeTab={tab} onSelectTab={setTab} />
 
-        {/* Tek Merkezli Kayıt Hub'ı */}
-        <Sheet visible={recordHubOpen} title="Okuma & Kitap Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>
+        {/* Mevcut Kitaplardan İlerleme Ekleme Paneli */}
+        <Sheet visible={progressPickerOpen} title="Okuma İlerlemesi Ekle" onClose={() => setProgressPickerOpen(false)}>
           {summary.data ? (
             <BookRecordHub
               books={summary.data.books}
+              initialMode="progress"
+              hideModeTabs
               onSelectBookForProgress={book => {
-                setRecordHubOpen(false);
+                setProgressPickerOpen(false);
                 setSelectedBook(book);
               }}
               onBookAdded={book => {
-                setRecordHubOpen(false);
+                setProgressPickerOpen(false);
                 setToast({ id: `book-${book.id}`, message: `“${book.title}” kitaplığına eklendi.` });
               }}
             />
           ) : null}
+        </Sheet>
+
+        {/* Yeni Kitap Ekleme Paneli */}
+        <Sheet visible={addBookOpen} title="Yeni Kitap Ekle" onClose={() => setAddBookOpen(false)}>
+          <AddBookForm
+            onSaved={book => {
+              setAddBookOpen(false);
+              setToast({ id: `book-${book.id}`, message: `“${book.title}” kitaplığına eklendi.` });
+            }}
+          />
+        </Sheet>
+
+        {/* Okuma Hedefi Belirleme Paneli */}
+        <Sheet visible={goalFormOpen} title="Okuma Hedefi" onClose={() => setGoalFormOpen(false)}>
+          <ReadingGoalForm
+            goals={goals}
+            initialApproach={goals.approach ?? "tiered"}
+            onSave={next => {
+              updatePreferences.mutate(
+                { readingGoals: next },
+                {
+                  onSuccess: () => {
+                    setGoalFormOpen(false);
+                    setToast({ id: `goal-${Date.now()}`, message: "Okuma hedefin kaydedildi." });
+                  },
+                }
+              );
+            }}
+          />
         </Sheet>
 
         {/* İlerleme Güncelleme Paneli */}
@@ -156,10 +226,11 @@ export function LibraryScreen() {
 type LibraryReadingTabProps = {
   data: LibrarySummaryDto;
   onSelectBook: (book: BookDetailDto) => void;
-  onOpenRecordHub: () => void;
+  onOpenProgressPicker: () => void;
+  onOpenAddBook: () => void;
 };
 
-function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadingTabProps) {
+function LibraryReadingTab({ data, onSelectBook, onOpenProgressPicker, onOpenAddBook }: LibraryReadingTabProps) {
   const todayKey = toDateKey(new Date());
 
   const readingBooks = useMemo(() => data.books.filter(b => b.status === BOOK_STATUS.reading), [data.books]);
@@ -182,7 +253,7 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
         title="Rafın boş"
         message="Okuduğun ya da okumak istediğin ilk kitabı ekle; ilerlemeni sayfa sayfa takip edelim."
         actionLabel="Kitap ekle"
-        onAction={onOpenRecordHub}
+        onAction={onOpenAddBook}
       />
     );
   }
@@ -221,7 +292,7 @@ function LibraryReadingTab({ data, onSelectBook, onOpenRecordHub }: LibraryReadi
             </View>
             <Pressable
               style={({ pressed }) => [styles.emptyReadingBtn, pressed && styles.pressed]}
-              onPress={onOpenRecordHub}
+              onPress={onOpenProgressPicker}
               accessibilityRole="button"
               accessibilityLabel="Kitap seç veya ekle"
             >
@@ -255,11 +326,11 @@ type LibraryShelvesTabProps = {
   data: LibrarySummaryDto;
   onSelectBook: (book: BookDetailDto) => void;
   onActionBook: (book: BookDetailDto) => void;
-  onOpenRecordHub: () => void;
+  onOpenAddBook: () => void;
   showToast: (toast: NonNullable<UndoToastState>) => void;
 };
 
-function LibraryShelvesTab({ data, onSelectBook, onActionBook, onOpenRecordHub, showToast }: LibraryShelvesTabProps) {
+function LibraryShelvesTab({ data, onSelectBook, onActionBook, onOpenAddBook, showToast }: LibraryShelvesTabProps) {
   const changeStatus = useChangeBookStatus();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<BookFilter>("all");
@@ -486,7 +557,7 @@ function LibraryShelvesTab({ data, onSelectBook, onActionBook, onOpenRecordHub, 
               : "Bu duruma ait kitap bulunmuyor. Yeni bir kitap ekleyebilirsin."
           }
           actionLabel={query ? "Aramayı temizle" : "Kitap ekle"}
-          onAction={query ? () => setQuery("") : onOpenRecordHub}
+          onAction={query ? () => setQuery("") : onOpenAddBook}
         />
       ) : (
         <View style={styles.bookList}>
@@ -510,11 +581,14 @@ function LibraryShelvesTab({ data, onSelectBook, onActionBook, onOpenRecordHub, 
 // 3. SEKME: HEDEFLER (YILLIK MEYDAN OKUMA, ALIŞKANLIK MATRİSİ & HEDEFLER)
 // ---------------------------------------------------------------------------
 
-function LibraryGoalsTab({ data }: { data: LibrarySummaryDto }) {
+type LibraryGoalsTabProps = {
+  data: LibrarySummaryDto;
+  goals: ReadingGoals;
+  onUpdateGoals: (goals: ReadingGoals, onSaved?: () => void) => void;
+};
+
+function LibraryGoalsTab({ data, goals, onUpdateGoals }: LibraryGoalsTabProps) {
   const todayKey = toDateKey(new Date());
-  const preferences = useLibraryPreferences();
-  const updatePreferences = useUpdateLibraryPreferences();
-  const goals = preferences.data?.readingGoals ?? defaultReadingGoals;
   const completedBooksCount = data.books.filter(b => b.status === BOOK_STATUS.done).length;
 
   return (
@@ -530,7 +604,7 @@ function LibraryGoalsTab({ data }: { data: LibrarySummaryDto }) {
         goals={goals}
         recentPages={recentDateKeys(todayKey, 7).map(key => pagesOn(key, data.books))}
         weeks={rollingWeeks(data.books, todayKey, 4)}
-        onChange={(next, onSaved) => updatePreferences.mutate({ readingGoals: next }, { onSuccess: onSaved })}
+        onChange={onUpdateGoals}
       />
     </View>
   );
