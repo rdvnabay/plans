@@ -38,6 +38,7 @@ import {
 } from "./courseHomeworkPreferences";
 import { CourseHomeworkTab } from "./CourseHomeworkTab";
 import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
+import { CoursesOverviewTab } from "./CoursesOverviewTab";
 import { CoursesTimeline } from "./CoursesTimeline";
 
 const DAY_TABS: readonly { dayOfWeek: number; short: string; full: string }[] = [
@@ -68,7 +69,7 @@ export function CoursesScreen() {
   const upsertSlotMutation = useUpsertCourseSlot();
   const deleteSlotMutation = useDeleteCourseSlot();
 
-  const [activeTab, setActiveTab] = useState<CourseTab>("timetable");
+  const [activeTab, setActiveTab] = useState<CourseTab>("overview");
   const [selectedDay, setSelectedDay] = useState<number>(todayDayOfWeek);
   const [examEditorOpen, setExamEditorOpen] = useState(false);
   const [editingExam, setEditingExam] = useState<CourseExamDate | null>(null);
@@ -302,6 +303,27 @@ export function CoursesScreen() {
 
               return (
                 <View style={styles.contentCol}>
+                  {activeTab === "overview" && (
+                    <CoursesOverviewTab
+                      courses={data.courses}
+                      slots={serverSlots ?? []}
+                      settings={settings}
+                      homeworkList={homeworkList}
+                      examDates={examDates}
+                      onNavigateTab={setActiveTab}
+                      onAddCourse={() => setCourseCreateOpen(true)}
+                      onAddHomework={() => {
+                        setEditingHomework(null);
+                        setHomeworkEditorOpen(true);
+                      }}
+                      onAddExam={() => {
+                        setEditingExam(null);
+                        setExamEditorOpen(true);
+                      }}
+                      onToggleHomeworkComplete={id => void handleToggleHomeworkComplete(id)}
+                    />
+                  )}
+
                   {activeTab === "timetable" && (
                     <>
                       <View style={styles.dayBar}>
