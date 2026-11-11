@@ -1,17 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { isStrongPassword, isValidCode, isValidEmail, passwordRules } from "./auth";
+import {
+  evaluatePasswordStrength,
+  isStrongPassword,
+  isValidCode,
+  isValidEmail,
+  PASSWORD_MIN_LENGTH,
+  passwordRules,
+} from "./auth";
 
-describe("passwordRules", () => {
-  it("API parola politikasının her kuralını ayrı raporlar", () => {
-    const unmet = passwordRules("kisa")
-      .filter(rule => !rule.met)
-      .map(rule => rule.key);
-    expect(unmet).toEqual(["length", "upper", "digit", "symbol"]);
+describe("passwordRules & evaluatePasswordStrength", () => {
+  it("en az 10 karakter kuralını doğrular", () => {
+    expect(PASSWORD_MIN_LENGTH).toBe(10);
+    expect(isStrongPassword("123456789")).toBe(false);
+    expect(isStrongPassword("1234567890")).toBe(true);
+    expect(passwordRules("123456789")[0]?.met).toBe(false);
+    expect(passwordRules("1234567890")[0]?.met).toBe(true);
   });
 
-  it("Türkçe harfleri büyük/küçük harf olarak sayar", () => {
-    expect(isStrongPassword("İstanbul-şehri-2026")).toBe(true);
-    expect(isStrongPassword("ıstanbul-şehri-2026")).toBe(false);
+  it("10 karakterden kısa şifreleri Zayıf olarak derecelendirir", () => {
+    const strength = evaluatePasswordStrength("kisa");
+    expect(strength.level).toBe("weak");
+    expect(strength.label).toBe("Zayıf");
+  });
+
+  it("10 karakter üstü tek tip veya basit şifreleri Zayıf veya Orta olarak derecelendirir", () => {
+    const allNumbers = evaluatePasswordStrength("12345678901");
+    expect(["weak", "medium"]).toContain(allNumbers.level);
+  });
+
+  it("çeşitlilik veya uzunluk içeren şifreleri Güçlü olarak derecelendirir", () => {
+    const strongPassphrase = evaluatePasswordStrength("mavi balik denizde yuzuyor");
+    expect(strongPassphrase.level).toBe("strong");
+    expect(strongPassphrase.label).toBe("Güçlü");
+
+    const strongComplex = evaluatePasswordStrength("PersonalHub-2026!");
+    expect(strongComplex.level).toBe("strong");
+    expect(strongComplex.label).toBe("Güçlü");
   });
 });
 

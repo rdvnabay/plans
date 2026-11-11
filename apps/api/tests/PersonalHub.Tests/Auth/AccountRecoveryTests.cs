@@ -111,7 +111,7 @@ public sealed class AccountRecoveryTests : IDisposable
 
         using var weak = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new { email = "zayif-yeni@example.com", code, newPassword = "kisa" });
         Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
-        Assert.Contains("en az 12 karakter", await weak.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("en az 10 karakter", await weak.Content.ReadAsStringAsync(), StringComparison.Ordinal);
 
         using var strong = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new { email = "zayif-yeni@example.com", code, newPassword = NewPassword });
         Assert.Equal(HttpStatusCode.OK, strong.StatusCode);

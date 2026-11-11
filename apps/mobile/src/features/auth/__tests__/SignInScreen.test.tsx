@@ -79,8 +79,8 @@ describe("SignInScreen", () => {
 
     await fireEvent.changeText(screen.getByLabelText("E-posta"), "ayse@example.com");
     await fireEvent.changeText(screen.getByLabelText("Şifre"), "kisa");
-    expect(screen.getByLabelText("En az 12 karakter: eksik")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Küçük harf: tamam")).toBeOnTheScreen();
+    expect(screen.getByText("En az 10 karakter")).toBeOnTheScreen();
+    expect(screen.getByText("Zayıf")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Hesap oluştur" }));
     expect(mockAuth.register).not.toHaveBeenCalled();

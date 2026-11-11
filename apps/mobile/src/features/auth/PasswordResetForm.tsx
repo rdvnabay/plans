@@ -9,7 +9,7 @@ import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/state/AuthSession";
 import { useOnboarding } from "@/state/Onboarding";
 import { mobileTheme, themedStyles } from "@/theme";
-import { PasswordChecklist } from "./PasswordChecklist";
+import { PasswordStrengthIndicator } from "./PasswordStrengthIndicator";
 
 type Props = { initialEmail: string; onBack: () => void };
 
@@ -133,7 +133,7 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
             onSubmitEditing={submitReset}
             editable={!busy}
           />
-          <PasswordChecklist password={password} />
+          <PasswordStrengthIndicator password={password} />
           <Button
             label="Şifreyi değiştir ve giriş yap"
             onPress={submitReset}

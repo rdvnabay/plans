@@ -61,7 +61,15 @@ public sealed class AuthFlowTests : IDisposable
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var text = await response.Content.ReadAsStringAsync();
-        Assert.Contains("en az 12 karakter", text, StringComparison.Ordinal);
+        Assert.Contains("en az 10 karakter", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Register_AcceptsTenCharacterPasswordWithoutCompositionRules()
+    {
+        // 10 karakterli, büyük harf, rakam veya sembol içermeyen şifre kabul edilir (NIST SP 800-63B).
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/register", new { email = "sade-on@example.com", password = "sadeceonlu" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
