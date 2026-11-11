@@ -192,9 +192,13 @@ export function CoursesScreen() {
 
     try {
       await updateExamPreferencesMutation.mutateAsync({ examDates: updated });
-      setToast({ id: `exam-${Date.now()}`, message: `"${exam.courseName}" sınav tarihi kaydedildi.` });
+      const msg =
+        exam.score !== undefined
+          ? `"${exam.courseName}" sınav / quiz sonucu kaydedildi.`
+          : `"${exam.courseName}" sınav tarihi kaydedildi.`;
+      setToast({ id: `exam-${Date.now()}`, message: msg });
     } catch {
-      setToast({ id: `exam-err-${Date.now()}`, message: "Sınav tarihi kaydedilemedi." });
+      setToast({ id: `exam-err-${Date.now()}`, message: "Sınav kaydı tamamlanamadı." });
     }
   };
 
@@ -277,7 +281,7 @@ export function CoursesScreen() {
     activeTab === "homework"
       ? { label: "Ödev Ekle", hint: "Yeni ders ödevi veya proje ekleme formunu açar" }
       : activeTab === "exams"
-        ? { label: "Sınav Tarihi Ekle", hint: "Yeni sınav tarihi ekleme formunu açar" }
+        ? { label: "Sınav / Not Ekle", hint: "Yeni sınav, quiz veya not ekleme formunu açar" }
         : { label: "Ders Ekle", hint: "Yeni ders tanımlama formunu açar" };
 
   return (

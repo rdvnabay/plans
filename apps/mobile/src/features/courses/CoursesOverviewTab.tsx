@@ -45,6 +45,14 @@ const EXAM_TYPE_LABELS: Record<CourseExamDate["examType"], string> = {
   other: "Sınav",
 };
 
+function getScoreColor(score: number, maxScore = 100): string {
+  const percentage = maxScore > 0 ? (score / maxScore) * 100 : score;
+  if (percentage >= 85) return mobileTheme.colors.success;
+  if (percentage >= 70) return mobileTheme.colors.primary;
+  if (percentage >= 50) return mobileTheme.colors.warning;
+  return mobileTheme.colors.danger;
+}
+
 export function CoursesOverviewTab({
   courses,
   slots,
@@ -129,6 +137,14 @@ export function CoursesOverviewTab({
       .slice(0, 3);
   }, [examDates, todayKey]);
 
+  // Son açıklanan sınav ve quiz sonuçları
+  const recentExamResults = useMemo(() => {
+    return [...examDates]
+      .filter(e => e.score !== undefined)
+      .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
+      .slice(0, 3);
+  }, [examDates]);
+
   // Ders başına haftalık saat sayıları
   const courseWeeklyHoursMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -156,11 +172,7 @@ export function CoursesOverviewTab({
 
       {/* 2. Günün Ders Durumu & Canlı Akış Kartı */}
       <Card style={styles.heroCard}>
-        <SectionHeader
-          title="Bugünün Dersleri"
-          actionLabel="Tüm Program"
-          onAction={() => onNavigateTab("timetable")}
-        />
+        <SectionHeader title="Bugünün Dersleri" actionLabel="Tüm Program" onAction={() => onNavigateTab("timetable")} />
 
         {currentOrNextStatus?.type === "current" && currentOrNextStatus.slot && (
           <View style={styles.activeLessonBanner}>
@@ -176,9 +188,7 @@ export function CoursesOverviewTab({
                 ]}
               />
               <View style={styles.activeLessonDetails}>
-                <Text style={styles.activeLessonTitle}>
-                  {currentOrNextStatus.slot.assignment?.courseName}
-                </Text>
+                <Text style={styles.activeLessonTitle}>{currentOrNextStatus.slot.assignment?.courseName}</Text>
                 <Text style={styles.activeLessonSubtitle}>
                   {currentOrNextStatus.slot.periodIndex}. Ders · {currentOrNextStatus.note}
                 </Text>
@@ -209,11 +219,10 @@ export function CoursesOverviewTab({
               <Ionicons name="time-outline" size={16} color={mobileTheme.colors.primary} />
               <Text style={styles.nextLessonTag}>SIRADAKİ DERS: {currentOrNextStatus.note}</Text>
             </View>
-            <Text style={styles.nextLessonTitle}>
-              {currentOrNextStatus.slot.assignment?.courseName}
-            </Text>
+            <Text style={styles.nextLessonTitle}>{currentOrNextStatus.slot.assignment?.courseName}</Text>
             <Text style={styles.nextLessonMeta}>
-              {currentOrNextStatus.slot.periodIndex}. Ders · {currentOrNextStatus.slot.startTime} - {currentOrNextStatus.slot.endTime}
+              {currentOrNextStatus.slot.periodIndex}. Ders · {currentOrNextStatus.slot.startTime} -{" "}
+              {currentOrNextStatus.slot.endTime}
               {currentOrNextStatus.slot.assignment?.room ? ` · ${currentOrNextStatus.slot.assignment.room}` : ""}
             </Text>
           </View>
@@ -232,19 +241,14 @@ export function CoursesOverviewTab({
             {todaySlots.map(slot => {
               const endMin = parseClock(slot.endTime);
               const isCurrent =
-                currentOrNextStatus?.type === "current" &&
-                currentOrNextStatus.slot?.periodIndex === slot.periodIndex;
+                currentOrNextStatus?.type === "current" && currentOrNextStatus.slot?.periodIndex === slot.periodIndex;
               const isPast = endMin !== null && nowMinutes >= endMin;
               const color = resolveCourseColor(slot.assignment?.color);
 
               return (
                 <View
                   key={slot.periodIndex}
-                  style={[
-                    styles.slotItem,
-                    isCurrent && styles.slotItemCurrent,
-                    isPast && styles.slotItemPast,
-                  ]}
+                  style={[styles.slotItem, isCurrent && styles.slotItemCurrent, isPast && styles.slotItemPast]}
                 >
                   <View style={styles.slotTimeCol}>
                     <Text style={[styles.slotTimeText, isPast && styles.textMuted]}>{slot.startTime}</Text>
@@ -254,7 +258,11 @@ export function CoursesOverviewTab({
                   <View style={styles.slotInfoCol}>
                     <Text
                       numberOfLines={1}
-                      style={[styles.slotCourseName, isCurrent && styles.slotCourseNameCurrent, isPast && styles.textMuted]}
+                      style={[
+                        styles.slotCourseName,
+                        isCurrent && styles.slotCourseNameCurrent,
+                        isPast && styles.textMuted,
+                      ]}
                     >
                       {slot.assignment?.courseName}
                     </Text>
@@ -273,11 +281,7 @@ export function CoursesOverviewTab({
 
       {/* 3. Yaklaşan Ödevler Kartı */}
       <Card>
-        <SectionHeader
-          title="Yaklaşan Ödevler"
-          actionLabel="Tüm Ödevler"
-          onAction={() => onNavigateTab("homework")}
-        />
+        <SectionHeader title="Yaklaşan Ödevler" actionLabel="Tüm Ödevler" onAction={() => onNavigateTab("homework")} />
 
         {pendingHomework.length === 0 ? (
           <View style={styles.emptyInlineBox}>
@@ -300,15 +304,14 @@ export function CoursesOverviewTab({
               const isToday = daysLeft === 0;
               const isTomorrow = daysLeft === 1;
 
-              const badgeText = isPast
-                ? "Gecikti"
-                : isToday
-                  ? "Bugün"
-                  : isTomorrow
-                    ? "Yarın"
-                    : `${daysLeft} gün kaldı`;
+              const badgeText = isPast ? "Gecikti" : isToday ? "Bugün" : isTomorrow ? "Yarın" : `${daysLeft} gün kaldı`;
 
-              const badgeColor = isPast || isToday ? mobileTheme.colors.danger : isTomorrow ? mobileTheme.colors.warning : mobileTheme.colors.textMuted;
+              const badgeColor =
+                isPast || isToday
+                  ? mobileTheme.colors.danger
+                  : isTomorrow
+                    ? mobileTheme.colors.warning
+                    : mobileTheme.colors.textMuted;
 
               const dateObj = fromDateKey(hw.dueDateKey);
               const dateFormatted = dateObj.toLocaleDateString("tr-TR", {
@@ -337,7 +340,10 @@ export function CoursesOverviewTab({
                     <View style={styles.itemSubRow}>
                       <Text style={styles.itemCourseBadge}>{hw.courseName}</Text>
                       <Text style={styles.itemDot}>·</Text>
-                      <Text style={styles.itemDateText}>{dateFormatted}{hw.dueTime ? ` ${hw.dueTime}` : ""}</Text>
+                      <Text style={styles.itemDateText}>
+                        {dateFormatted}
+                        {hw.dueTime ? ` ${hw.dueTime}` : ""}
+                      </Text>
                     </View>
                   </View>
 
@@ -353,11 +359,7 @@ export function CoursesOverviewTab({
 
       {/* 4. Yaklaşan Sınavlar Kartı */}
       <Card>
-        <SectionHeader
-          title="Yaklaşan Sınavlar"
-          actionLabel="Tüm Sınavlar"
-          onAction={() => onNavigateTab("exams")}
-        />
+        <SectionHeader title="Yaklaşan Sınavlar" actionLabel="Tüm Sınavlar" onAction={() => onNavigateTab("exams")} />
 
         {upcomingExams.length === 0 ? (
           <View style={styles.emptyInlineBox}>
@@ -379,13 +381,14 @@ export function CoursesOverviewTab({
               const isToday = daysLeft === 0;
               const isTomorrow = daysLeft === 1;
 
-              const badgeText = isToday
-                ? "BUGÜN!"
-                : isTomorrow
-                  ? "Yarın"
-                  : `${daysLeft} gün kaldı`;
+              const badgeText = isToday ? "BUGÜN!" : isTomorrow ? "Yarın" : `${daysLeft} gün kaldı`;
 
-              const badgeColor = isToday || isTomorrow ? mobileTheme.colors.danger : daysLeft <= 3 ? mobileTheme.colors.warning : mobileTheme.colors.primary;
+              const badgeColor =
+                isToday || isTomorrow
+                  ? mobileTheme.colors.danger
+                  : daysLeft <= 3
+                    ? mobileTheme.colors.warning
+                    : mobileTheme.colors.primary;
 
               const dateObj = fromDateKey(exam.dateKey);
               const dateFormatted = dateObj.toLocaleDateString("tr-TR", {
@@ -407,7 +410,10 @@ export function CoursesOverviewTab({
                     <View style={styles.itemSubRow}>
                       <Text style={styles.examTypeBadge}>{EXAM_TYPE_LABELS[exam.examType] || "Sınav"}</Text>
                       <Text style={styles.itemDot}>·</Text>
-                      <Text style={styles.itemDateText}>{dateFormatted}{exam.time ? ` · ${exam.time}` : ""}</Text>
+                      <Text style={styles.itemDateText}>
+                        {dateFormatted}
+                        {exam.time ? ` · ${exam.time}` : ""}
+                      </Text>
                       {exam.classroom ? (
                         <>
                           <Text style={styles.itemDot}>·</Text>
@@ -417,8 +423,84 @@ export function CoursesOverviewTab({
                     </View>
                   </View>
 
-                  <View style={[styles.daysLeftPill, { borderColor: badgeColor, backgroundColor: isToday ? `${mobileTheme.colors.danger}15` : undefined }]}>
+                  <View
+                    style={[
+                      styles.daysLeftPill,
+                      {
+                        borderColor: badgeColor,
+                        backgroundColor: isToday ? `${mobileTheme.colors.danger}15` : undefined,
+                      },
+                    ]}
+                  >
                     <Text style={[styles.daysLeftText, { color: badgeColor, fontWeight: "700" }]}>{badgeText}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </Card>
+
+      {/* 5. Sonuçlar ve Notlar Kartı */}
+      <Card>
+        <SectionHeader
+          title="Sınav & Quiz Sonuçları"
+          actionLabel="Tüm Notlar"
+          onAction={() => onNavigateTab("exams")}
+        />
+
+        {recentExamResults.length === 0 ? (
+          <View style={styles.emptyInlineBox}>
+            <Ionicons name="ribbon-outline" size={26} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.emptyInlineText}>Henüz girilmiş bir sınav veya quiz sonucu yok.</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sınav veya not ekle"
+              onPress={onAddExam}
+              style={styles.inlineAddBtn}
+            >
+              <Text style={styles.inlineAddBtnText}>+ Not / Sınav Ekle</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.itemsList}>
+            {recentExamResults.map(exam => {
+              const scoreColor = getScoreColor(exam.score!, exam.maxScore);
+              const dateObj = fromDateKey(exam.dateKey);
+              const dateFormatted = dateObj.toLocaleDateString("tr-TR", {
+                day: "numeric",
+                month: "short",
+              });
+
+              return (
+                <View key={exam.id} style={styles.itemRow}>
+                  <View style={[styles.examIconBox, { backgroundColor: `${scoreColor}15` }]}>
+                    <Ionicons name="ribbon-outline" size={20} color={scoreColor} />
+                  </View>
+
+                  <View style={styles.itemMainCol}>
+                    <Text numberOfLines={1} style={styles.itemTitle}>
+                      {exam.courseName}
+                    </Text>
+                    <View style={styles.itemSubRow}>
+                      <Text style={styles.examTypeBadge}>{EXAM_TYPE_LABELS[exam.examType] || "Sınav"}</Text>
+                      <Text style={styles.itemDot}>·</Text>
+                      <Text style={styles.itemDateText}>{dateFormatted}</Text>
+                      {exam.feedback ? (
+                        <>
+                          <Text style={styles.itemDot}>·</Text>
+                          <Text numberOfLines={1} style={[styles.itemDateText, { maxWidth: 120 }]}>
+                            {exam.feedback}
+                          </Text>
+                        </>
+                      ) : null}
+                    </View>
+                  </View>
+
+                  <View style={[styles.daysLeftPill, { borderColor: scoreColor, backgroundColor: `${scoreColor}15` }]}>
+                    <Text style={[styles.daysLeftText, { color: scoreColor, fontWeight: "700" }]}>
+                      {exam.score}/{exam.maxScore ?? 100}
+                    </Text>
                   </View>
                 </View>
               );
@@ -429,11 +511,7 @@ export function CoursesOverviewTab({
 
       {/* 5. Tanımlı Dersler ve Haftalık Yük Kartı */}
       <Card>
-        <SectionHeader
-          title="Derslerim"
-          actionLabel="+ Ders Ekle"
-          onAction={onAddCourse}
-        />
+        <SectionHeader title="Derslerim" actionLabel="+ Ders Ekle" onAction={onAddCourse} />
 
         {courses.length === 0 ? (
           <View style={styles.emptyInlineBox}>
