@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
-import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -17,7 +16,7 @@ import {
   IslamStatTilesCard,
   IslamTasbihCounterCard,
 } from "@/features/islam/widgets";
-import { mobileTheme, themedStyles } from "@/theme";
+import { themedStyles } from "@/theme";
 
 /**
  * İslami Gelişim Ekranı (İbadet Odası / Hub):
