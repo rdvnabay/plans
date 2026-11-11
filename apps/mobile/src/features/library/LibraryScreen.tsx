@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
-import { recentDateKeys, toDateKey } from "@personalhub/shared";
+import { toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -28,9 +28,8 @@ import { BookRow } from "@/features/library/BookRow";
 import { LibraryBottomNav, type LibraryTab } from "@/features/library/LibraryBottomNav";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
-import { defaultReadingGoals, type ReadingGoals } from "@/features/library/readingGoals";
-import { ReadingGoalCard, ReadingGoalForm } from "@/features/library/ReadingGoalCard";
-import { rollingWeeks } from "@/features/library/readingStats";
+import { defaultReadingGoals } from "@/features/library/readingGoals";
+import { ReadingGoalForm } from "@/features/library/ReadingGoalCard";
 import {
   BookAnnualChallengeCard,
   BookCurrentReadingCard,
@@ -49,7 +48,7 @@ import { mobileTheme, themedStyles } from "@/theme";
  * 4 Sekmeli Bağlamsal Alt Gezinme & Bağlamsal Hızlı Ekleme (FAB):
  * 1. Okuma (reading): Şu An Okunan (Hero), Günün Alıntısı, Günün Hedefi (Halka), Bitiş Öngörüsü -> FAB: Mevcut kitaplardan ilerleme ekle
  * 2. Kitaplık (shelves): Raf Filtreleri, Çok Renkli Dağılım Çizgisi, Arama & Sıralama, Kitap Kartları -> FAB: Yeni kitap ekle
- * 3. Hedefler (goals): Yıllık Okuma Hedefi, 28 Günlük Seri Matrisi, Kapsamlı Hedef Belirleme -> FAB: Okuma hedefi belirle
+ * 3. Hedefler (goals): Yıllık Okuma Hedefi, 28 Günlük Seri Matrisi -> FAB: Okuma hedefi belirle
  * 4. Analiz (analytics): Haftalık Okuma Grafiği, KPI Karoları, Raf Dağılımı, Okuma Hızı -> FAB: Gizli
  */
 export function LibraryScreen() {
@@ -121,15 +120,7 @@ export function LibraryScreen() {
                 );
               }
               if (tab === "goals") {
-                return (
-                  <LibraryGoalsTab
-                    data={data}
-                    goals={goals}
-                    onUpdateGoals={(next, onSaved) =>
-                      updatePreferences.mutate({ readingGoals: next }, { onSuccess: onSaved })
-                    }
-                  />
-                );
+                return <LibraryGoalsTab data={data} />;
               }
               return <LibraryAnalyticsTab data={data} />;
             }}
@@ -583,12 +574,9 @@ function LibraryShelvesTab({ data, onSelectBook, onActionBook, onOpenAddBook, sh
 
 type LibraryGoalsTabProps = {
   data: LibrarySummaryDto;
-  goals: ReadingGoals;
-  onUpdateGoals: (goals: ReadingGoals, onSaved?: () => void) => void;
 };
 
-function LibraryGoalsTab({ data, goals, onUpdateGoals }: LibraryGoalsTabProps) {
-  const todayKey = toDateKey(new Date());
+function LibraryGoalsTab({ data }: LibraryGoalsTabProps) {
   const completedBooksCount = data.books.filter(b => b.status === BOOK_STATUS.done).length;
 
   return (
@@ -598,14 +586,6 @@ function LibraryGoalsTab({ data, goals, onUpdateGoals }: LibraryGoalsTabProps) {
 
       {/* Okuma Zinciri & 28 Günlük Alışkanlık Matrisi */}
       <BookStreakCalendarCard currentStreak={12} bestStreak={24} monthlyReadDays={21} />
-
-      {/* Kapsamlı Hedef Belirleme & Planlama Kartı */}
-      <ReadingGoalCard
-        goals={goals}
-        recentPages={recentDateKeys(todayKey, 7).map(key => pagesOn(key, data.books))}
-        weeks={rollingWeeks(data.books, todayKey, 4)}
-        onChange={onUpdateGoals}
-      />
     </View>
   );
 }
