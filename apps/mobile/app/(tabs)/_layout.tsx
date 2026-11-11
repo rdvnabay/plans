@@ -1,10 +1,7 @@
-import type { ComponentProps } from "react";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBarScreenProvider } from "@/components/Screen";
-import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -15,14 +12,14 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   calendar: ["calendar", "calendar-outline"],
   dashboard: ["layers", "layers-outline"],
   test: ["flask", "flask-outline"],
+  areas: ["apps", "apps-outline"],
 };
 
-/** Alt gezinme: Bugün · Takvim · (+) · Pano · Laboratuvar. Ortadaki düğme Ekle panelini açar. */
+/** Alt gezinme: Bugün · Takvim · Pano · Laboratuvar · Alanlar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
   const insets = useSafeAreaInsets();
-  const { openQuickAdd } = useQuickAdd();
 
   return (
     <TabBarScreenProvider value>
@@ -45,36 +42,12 @@ export default function TabLayout() {
       >
         <Tabs.Screen name="index" options={{ title: "Bugün" }} />
         <Tabs.Screen name="calendar" options={{ title: "Takvim" }} />
-        <Tabs.Screen
-          name="add"
-          options={{
-            title: "Ekle",
-            tabBarButton: props => <QuickAddTabButton {...props} onOpen={() => openQuickAdd()} />,
-          }}
-          listeners={{ tabPress: event => event.preventDefault() }}
-        />
         <Tabs.Screen name="dashboard" options={{ title: "Pano" }} />
         <Tabs.Screen name="test" options={{ title: "Laboratuvar" }} />
+        <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
+        <Tabs.Screen name="add" options={{ href: null }} />
       </Tabs>
     </TabBarScreenProvider>
-  );
-}
-
-type TabButtonProps = { onOpen: () => void; style?: ComponentProps<typeof View>["style"] };
-
-function QuickAddTabButton({ onOpen, style }: TabButtonProps) {
-  return (
-    <View style={[style, styles.addSlot]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Ekle"
-        accessibilityHint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
-        onPress={onOpen}
-        style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
-      >
-        <Ionicons name="add" size={30} color={mobileTheme.colors.onPrimary} />
-      </Pressable>
-    </View>
   );
 }
 
@@ -87,16 +60,4 @@ const styles = themedStyles(() => ({
     elevation: 12,
   },
   label: { fontSize: 12, fontWeight: "600", marginTop: 2 },
-  addSlot: { flex: 1, alignItems: "center", justifyContent: "center" },
-  addButton: {
-    width: 56,
-    height: 56,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: -18,
-    borderRadius: 20,
-    backgroundColor: mobileTheme.colors.primary,
-    ...mobileTheme.shadow.raised,
-  },
-  addPressed: { transform: [{ scale: 0.95 }] },
 }));

@@ -40,7 +40,6 @@ import { useQuickAdd } from "@/features/quick-add";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
 import { TodayDynamicIslandNowNextCard } from "./TodayDynamicIslandNowNextCard";
 import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
-import { TodayModulePickerSheet } from "./TodayModulePickerSheet";
 import { createEndedPlanActions, createTimelinePlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
@@ -84,7 +83,6 @@ export function TodayScreen() {
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
   const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
-  const [modulePickerOpen, setModulePickerOpen] = useState(false);
   // Silme hatası bekleyen silmeyi göndermez (hook ile döngü olurdu); hata bildirimi kapanınca `dismissToast` gönderir.
   const activityActions = useActivityActions(message => setToast({ id: `activity-error-${Date.now()}`, message }));
   const { commitRemoval } = activityActions;
@@ -246,7 +244,7 @@ export function TodayScreen() {
             <ModuleActivityList
               summary={daySummary}
               onDelete={deleteActivity}
-              onOpenModules={() => setModulePickerOpen(true)}
+              onOpenModules={() => router.push("/areas")}
             />
           ) : plan && !hasEntries ? (
             <EmptyState
@@ -297,23 +295,20 @@ export function TodayScreen() {
           }}
         />
         <UndoToast toast={toast} onDismiss={dismissToast} />
+        {/* FAB için alt kaydırma payı */}
+        <View style={styles.bottomSpacer} />
       </Screen>
 
-      {/* Başparmak hizasında yüzen hızlı alan geçişi */}
-      {!modulePickerOpen ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Alanlar menüsünü aç"
-          accessibilityHint="Tüm alanların ve modüllerin listesini alttan açar"
-          onPress={() => setModulePickerOpen(true)}
-          style={({ pressed }) => [styles.floatingModuleBtn, pressed && styles.floatingPressed]}
-        >
-          <Ionicons name="apps" size={18} color={mobileTheme.colors.onPrimary} />
-          <Text style={styles.floatingModuleText}>Alanlar</Text>
-        </Pressable>
-      ) : null}
-
-      <TodayModulePickerSheet visible={modulePickerOpen} onClose={() => setModulePickerOpen(false)} />
+      {/* Başparmak hizasında yüzen hızlı ekle (FAB) butonu */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Hızlı ekle"
+        accessibilityHint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
+        onPress={() => openQuickAdd()}
+        style={({ pressed }) => [styles.floatingFabBtn, pressed && styles.floatingFabPressed]}
+      >
+        <Ionicons name="add" size={32} color={mobileTheme.colors.onPrimary} />
+      </Pressable>
     </View>
   );
 }
@@ -333,30 +328,26 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  floatingModuleBtn: {
+  bottomSpacer: {
+    height: 72,
+  },
+  floatingFabBtn: {
     position: "absolute",
-    bottom: 18,
-    right: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
+    bottom: 20,
+    right: 20,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     backgroundColor: mobileTheme.colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: mobileTheme.radius.full,
+    alignItems: "center",
+    justifyContent: "center",
     ...mobileTheme.shadow.raised,
     elevation: 8,
     zIndex: 20,
   },
-  floatingPressed: {
-    opacity: 0.85,
+  floatingFabPressed: {
+    opacity: 0.9,
     transform: [{ scale: 0.95 }],
-  },
-  floatingModuleText: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 12,
-    color: mobileTheme.colors.onPrimary,
-    fontWeight: "700",
   },
   pressed: { opacity: 0.75 },
   section: { gap: 8 },
