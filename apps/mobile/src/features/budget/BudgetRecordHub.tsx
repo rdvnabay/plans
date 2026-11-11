@@ -10,6 +10,7 @@ type BudgetRecordHubProps = {
   initialMode?: Mode;
   scope?: number;
   entryDate?: string;
+  lockMode?: boolean;
   onDone: (message: string) => void;
 };
 
@@ -71,7 +72,13 @@ const QUICK_TEMPLATES = [
  * Modülün tekil kayıt giriş kapısı. Hızlı harcama (gider) ve gelir ekleme,
  * kategori seçimi ve tek dokunuşluk hazır harcama şablonlarını tek merkezde sunar.
  */
-export function BudgetRecordHub({ initialMode = "expense", scope = 1, entryDate, onDone }: BudgetRecordHubProps) {
+export function BudgetRecordHub({
+  initialMode = "expense",
+  scope = 1,
+  entryDate,
+  lockMode = false,
+  onDone,
+}: BudgetRecordHubProps) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<string>("market");
@@ -135,36 +142,38 @@ export function BudgetRecordHub({ initialMode = "expense", scope = 1, entryDate,
 
   return (
     <View style={styles.root}>
-      {/* 1. Üst Mod Seçimi: Gider vs Gelir */}
-      <View style={styles.modeTabs}>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: mode === "expense" }}
-          onPress={() => setMode("expense")}
-          style={[styles.modeTab, mode === "expense" && styles.modeTabExpense]}
-        >
-          <Ionicons
-            name={mode === "expense" ? "arrow-down-circle" : "arrow-down-circle-outline"}
-            size={18}
-            color={mode === "expense" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-          />
-          <Text style={[styles.modeTabText, mode === "expense" && styles.modeTabTextActive]}>Gider Ekle</Text>
-        </Pressable>
+      {/* 1. Üst Mod Seçimi: Gider vs Gelir (Kilitli değilse gösterilir) */}
+      {!lockMode ? (
+        <View style={styles.modeTabs}>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === "expense" }}
+            onPress={() => setMode("expense")}
+            style={[styles.modeTab, mode === "expense" && styles.modeTabExpense]}
+          >
+            <Ionicons
+              name={mode === "expense" ? "arrow-down-circle" : "arrow-down-circle-outline"}
+              size={18}
+              color={mode === "expense" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+            />
+            <Text style={[styles.modeTabText, mode === "expense" && styles.modeTabTextActive]}>Gider Ekle</Text>
+          </Pressable>
 
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: mode === "income" }}
-          onPress={() => setMode("income")}
-          style={[styles.modeTab, mode === "income" && styles.modeTabIncome]}
-        >
-          <Ionicons
-            name={mode === "income" ? "arrow-up-circle" : "arrow-up-circle-outline"}
-            size={18}
-            color={mode === "income" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-          />
-          <Text style={[styles.modeTabText, mode === "income" && styles.modeTabTextActive]}>Gelir Ekle</Text>
-        </Pressable>
-      </View>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === "income" }}
+            onPress={() => setMode("income")}
+            style={[styles.modeTab, mode === "income" && styles.modeTabIncome]}
+          >
+            <Ionicons
+              name={mode === "income" ? "arrow-up-circle" : "arrow-up-circle-outline"}
+              size={18}
+              color={mode === "income" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+            />
+            <Text style={[styles.modeTabText, mode === "income" && styles.modeTabTextActive]}>Gelir Ekle</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Tutar Girişi */}

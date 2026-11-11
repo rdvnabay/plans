@@ -3,7 +3,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
@@ -332,14 +331,6 @@ export function BudgetScreen() {
                   </View>
                 </View>
                 <Text style={styles.incomeHeroAmount}>+{formatMoney(totalIncome)}</Text>
-                <Button
-                  label="Yeni Gelir Ekle"
-                  variant="primary"
-                  onPress={() => {
-                    setRecordHubMode("income");
-                    setRecordHubOpen(true);
-                  }}
-                />
               </Card>
 
               {/* Hızlı Gelir Şablonları */}
@@ -385,7 +376,7 @@ export function BudgetScreen() {
                     <Ionicons name="cash-outline" size={40} color={mobileTheme.colors.textMuted} />
                     <Text style={styles.emptyTitle}>Henüz gelir kaydı yok</Text>
                     <Text style={styles.emptyDescription}>
-                      Bu ay için maaş, ek gelir veya yatırım geliri ekleyerek bütçeni takip etmeye başla.
+                      Bu ay için sağ alttaki + butonuna dokunarak gelir ekleyebilirsin.
                     </Text>
                   </View>
                 ) : (
@@ -434,14 +425,6 @@ export function BudgetScreen() {
                   </View>
                 </View>
                 <Text style={styles.expenseHeroAmount}>−{formatMoney(totalExpense)}</Text>
-                <Button
-                  label="Yeni Harcama Ekle"
-                  variant="primary"
-                  onPress={() => {
-                    setRecordHubMode("expense");
-                    setRecordHubOpen(true);
-                  }}
-                />
               </Card>
 
               {/* Hızlı Harcama Şablonları */}
@@ -487,7 +470,7 @@ export function BudgetScreen() {
                     <Ionicons name="card-outline" size={40} color={mobileTheme.colors.textMuted} />
                     <Text style={styles.emptyTitle}>Henüz harcama kaydı yok</Text>
                     <Text style={styles.emptyDescription}>
-                      Market, fatura, ulaşım ve diğer harcamalarını ekleyerek bütçeni kontrol altında tut.
+                      Bu ay için sağ alttaki + butonuna dokunarak harcama ekleyebilirsin.
                     </Text>
                   </View>
                 ) : (
@@ -562,12 +545,19 @@ export function BudgetScreen() {
         {/* Tek Merkezli Hızlı Kayıt Merkezi */}
         <Sheet
           visible={recordHubOpen}
-          title={recordHubMode === "income" ? "Gelir Kaydı Ekle" : "Harcama Kaydı Ekle"}
+          title={
+            recordHubMode === "income"
+              ? "Gelir Kaydı Ekle"
+              : activeTab === "expense"
+                ? "Harcama Kaydı Ekle"
+                : "Hızlı İşlem & Kayıt Merkezi"
+          }
           onClose={() => setRecordHubOpen(false)}
         >
           <BudgetRecordHub
-            key={`${recordHubMode}-${recordHubOpen ? "open" : "closed"}`}
+            key={`${recordHubMode}-${activeTab}-${recordHubOpen ? "open" : "closed"}`}
             initialMode={recordHubMode}
+            lockMode={activeTab === "income" || activeTab === "expense"}
             scope={Number(scope)}
             entryDate={selection.selectedDate}
             onDone={message => {
