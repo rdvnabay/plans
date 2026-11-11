@@ -10,6 +10,10 @@ export type CourseExamDate = {
   time?: string; // HH:mm
   classroom?: string;
   note?: string;
+  score?: number;
+  maxScore?: number;
+  isCompleted?: boolean;
+  feedback?: string;
 };
 
 export type CourseExamPreferences = {
