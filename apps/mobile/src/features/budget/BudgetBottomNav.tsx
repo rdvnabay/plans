@@ -5,7 +5,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type BudgetTab = "overview" | "limits" | "wealth" | "analytics";
+export type BudgetTab = "overview" | "income" | "expense" | "limits" | "analytics";
 
 type BudgetBottomNavProps = {
   activeTab: BudgetTab;
@@ -20,8 +20,9 @@ type TabItem = {
 
 const navTabs: TabItem[] = [
   { key: "overview", label: "Özet", icons: ["wallet", "wallet-outline"] },
+  { key: "income", label: "Gelir", icons: ["arrow-down-circle", "arrow-down-circle-outline"] },
+  { key: "expense", label: "Gider", icons: ["arrow-up-circle", "arrow-up-circle-outline"] },
   { key: "limits", label: "Limitler", icons: ["card", "card-outline"] },
-  { key: "wealth", label: "Varlık", icons: ["trending-up", "trending-up-outline"] },
   { key: "analytics", label: "Analiz", icons: ["pie-chart", "pie-chart-outline"] },
 ];
 
