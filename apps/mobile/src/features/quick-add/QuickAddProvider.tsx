@@ -1,11 +1,15 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type PropsWithChildren } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { AccessibilityInfo, Pressable, Text, View } from "react-native";
-import { createEmptyDayPlan, fromDateKey, logicalDayKey, logicalMinutesOfDay, suggestBlockStart } from "@personalhub/shared";
+import { AccessibilityInfo, Text, View } from "react-native";
+import {
+  createEmptyDayPlan,
+  fromDateKey,
+  logicalDayKey,
+  logicalMinutesOfDay,
+  suggestBlockStart,
+} from "@personalhub/shared";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
-import { quickModules } from "@/features/modules";
 import { PlanForm, planActions, useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -17,7 +21,7 @@ export type QuickAddOptions = {
 };
 
 type QuickAddContextValue = {
-  /** Ortadaki + panelini açar: bugüne veya seçili tarihe plan ekleme ve modüllere hızlı geçiş konsolunu gösterir. */
+  /** Ortadaki + panelini açar: bugüne veya seçili tarihe plan ekleme konsolunu gösterir. */
   openQuickAdd: (options?: QuickAddMode | QuickAddOptions) => void;
   /** Takvim gibi aktif ekranların seçili tarihini alt bara bildirmesi için. */
   setActiveDateKey: (dateKey: string | null) => void;
@@ -58,28 +62,7 @@ export function QuickAddProvider({ children }: PropsWithChildren) {
     <QuickAddContext.Provider value={value}>
       {children}
       <Sheet visible={visible} title="Plan ekle" onClose={close}>
-        <View style={styles.section}>
-          {/* Bugün sayfasındaki 6'lı modül hızlı geçiş dock'u */}
-          <View style={styles.moduleDockBar}>
-            {quickModules.map(m => (
-              <Pressable
-                key={m.id}
-                accessibilityRole="button"
-                accessibilityLabel={m.name}
-                accessibilityHint={`${m.name} modülünü açar`}
-                onPress={() => {
-                  close();
-                  router.push(m.route);
-                }}
-                style={({ pressed }) => [styles.moduleDockBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name={m.icon} size={22} color={mobileTheme.colors.text} />
-              </Pressable>
-            ))}
-          </View>
-
-          <PlanQuickAdd key={`plan-${session}`} dateKey={targetDateKey ?? undefined} onDone={finish} />
-        </View>
+        <PlanQuickAdd key={`plan-${session}`} dateKey={targetDateKey ?? undefined} onDone={finish} />
       </Sheet>
       <UndoToast toast={toast} onDismiss={() => setToast(null)} />
     </QuickAddContext.Provider>
@@ -99,9 +82,7 @@ function PlanQuickAdd({ dateKey, onDone }: { dateKey?: string; onDone: (message:
   const isToday = effectiveDateKey === todayKey;
 
   const plan = useDayPlan(effectiveDateKey) ?? createEmptyDayPlan();
-  const initialStart = isToday
-    ? suggestBlockStart(plan, logicalMinutesOfDay(now))
-    : suggestBlockStart(plan, 9 * 60);
+  const initialStart = isToday ? suggestBlockStart(plan, logicalMinutesOfDay(now)) : suggestBlockStart(plan, 9 * 60);
 
   const formattedDate = useMemo(() => {
     const d = fromDateKey(effectiveDateKey);
@@ -127,9 +108,7 @@ function PlanQuickAdd({ dateKey, onDone }: { dateKey?: string; onDone: (message:
         onSubmit={draft => {
           void planActions.addBlock(effectiveDateKey, draft);
           onDone(
-            isToday
-              ? `“${draft.title}” bugünün planına eklendi.`
-              : `“${draft.title}” ${formattedDate} planına eklendi.`
+            isToday ? `“${draft.title}” bugünün planına eklendi.` : `“${draft.title}” ${formattedDate} planına eklendi.`
           );
         }}
       />
@@ -138,24 +117,6 @@ function PlanQuickAdd({ dateKey, onDone }: { dateKey?: string; onDone: (message:
 }
 
 const styles = themedStyles(() => ({
-  section: { gap: 16 },
-  moduleDockBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginVertical: 4,
-  },
-  moduleDockBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  pressed: { opacity: 0.75 },
   planContainer: { gap: 12 },
   dateBanner: {
     flexDirection: "row",
