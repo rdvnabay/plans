@@ -1,11 +1,21 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { formatDuration, formatTimeOfDay, type DayActivity, type DayActivitySummary } from "@personalhub/shared";
+import {
+  formatDuration,
+  formatTarget,
+  formatTimeOfDay,
+  getBlockMinutes,
+  type DayActivity,
+  type DayActivityModule,
+  type DayActivitySummary,
+  type PlanBlock,
+} from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { DeleteConfirmRow } from "@/components/ui/DeleteConfirmRow";
 import { canDeleteActivity } from "@/features/activity/activityRecords";
 import { metaFor } from "@/features/activity/ActivityRow";
+import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
 
 interface ModuleActivityItemProps {
@@ -49,11 +59,7 @@ function ModuleActivityItem({ item, onDelete }: ModuleActivityItemProps) {
       </View>
 
       {/* Sağ Blok Kartı (Salt Okunur) */}
-      <View
-        accessible
-        accessibilityLabel={label}
-        style={styles.blockCard}
-      >
+      <View accessible accessibilityLabel={label} style={styles.blockCard}>
         <View style={styles.blockHeader}>
           <View style={styles.headerLeft} />
 
@@ -100,22 +106,158 @@ function ModuleActivityItem({ item, onDelete }: ModuleActivityItemProps) {
   );
 }
 
+interface ModulePlanItemProps {
+  block: PlanBlock;
+  courseMeta?: TodayCourseBreakMeta;
+  onPress?: (block: PlanBlock) => void;
+  onToggleDone?: (block: PlanBlock) => void;
+}
+
+function ModulePlanItem({ block, courseMeta, onPress, onToggleDone }: ModulePlanItemProps) {
+  const time = block.start ?? "—";
+  const durationMinutes = getBlockMinutes(block) || 30;
+  const timeRangeText =
+    block.start && block.end
+      ? `${block.start} - ${block.end}`
+      : `Gün içinde${block.target ? ` · ${formatTarget(block.target)}` : ""}`;
+
+  return (
+    <View style={styles.itemWrapper}>
+      {/* Sol Zaman ve Çizgi */}
+      <View style={styles.timeAxisCol}>
+        <Text style={styles.timeLabel}>{time}</Text>
+        <View style={styles.verticalLine} />
+      </View>
+
+      {/* Sağ Blok Kartı */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${block.title}, ${timeRangeText}, ${block.done ? "tamamlandı" : "bekliyor"}`}
+        onPress={() => onPress?.(block)}
+        style={[styles.blockCard, block.done && styles.blockCardDone]}
+      >
+        <View style={styles.blockHeader}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.planBadgeText}>{courseMeta ? `${courseMeta.periodIndex}. DERS` : "PLAN"}</Text>
+          </View>
+
+          <View style={styles.headerRight}>
+            <View style={styles.durationBadge}>
+              <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+              <Text style={styles.durationText}>{durationMinutes} dk</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.blockBody}>
+          <View style={styles.bodyContent}>
+            <Text numberOfLines={2} style={[styles.blockTitle, block.done && styles.blockTitleDone]}>
+              {block.title}
+            </Text>
+            {block.target ? (
+              <Text numberOfLines={1} style={styles.blockDetail}>
+                Hedef: {formatTarget(block.target)}
+              </Text>
+            ) : null}
+          </View>
+
+          {!courseMeta ? (
+            <Pressable
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={block.done ? "Tamamlandı" : "Tamamla"}
+              onPress={() => onToggleDone?.(block)}
+              style={styles.statusWrap}
+            >
+              <Ionicons
+                name={block.done ? "checkmark-circle" : "ellipse-outline"}
+                size={20}
+                color={block.done ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+              />
+            </Pressable>
+          ) : (
+            <View style={styles.statusWrap}>
+              <Ionicons
+                name={block.done ? "checkmark-circle" : "ellipse-outline"}
+                size={20}
+                color={block.done ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+              />
+            </View>
+          )}
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+function moduleOfBlock(block: PlanBlock, isCourse: boolean): DayActivityModule | "courses" {
+  if (isCourse || block.id.startsWith("course-slot-")) return "courses";
+  if (block.link?.module) return block.link.module;
+  const cat = (block.category || "").toLowerCase();
+  if (cat.includes("sağlık") || cat.includes("fitness")) return "health";
+  if (cat.includes("spor") || cat.includes("yürüyüş") || cat.includes("koşu")) return "sports";
+  if (cat.includes("sınav") || cat.includes("çalışma") || cat.includes("ders")) return "exams";
+  if (cat.includes("dil") || cat.includes("ingilizce")) return "language";
+  if (cat.includes("kitap") || cat.includes("oku")) return "library";
+  if (
+    cat.includes("namaz") ||
+    cat.includes("islam") ||
+    cat.includes("kuran") ||
+    cat.includes("dua") ||
+    cat.includes("ibadet")
+  )
+    return "islam";
+  if (cat.includes("kod") || cat.includes("yazılım") || cat.includes("tech")) return "tech";
+  return "other";
+}
+
 export interface ModuleActivityListProps {
   summary: DayActivitySummary;
+  plans?: readonly PlanBlock[];
+  courseMetaByBlockId?: ReadonlyMap<string, TodayCourseBreakMeta>;
+  onToggleDone?: (block: PlanBlock) => void;
+  onPressBlock?: (block: PlanBlock) => void;
   onDelete?: (item: DayActivity) => void;
   onOpenModules?: () => void;
 }
 
 /**
  * Alanlara göre görünüm: Saatlik çizelge kart tasarımına uyarlanmış tek ana kart yapısı.
- * Her alan başlık satırıyla ayrılır, kayıtlar modern blok kartı hiyerarşisinde gösterilir.
+ * Her alan başlık satırıyla ayrılır, kayıtlar ve planlar modern blok kartı hiyerarşisinde gösterilir.
  */
-export function ModuleActivityList({ summary, onDelete, onOpenModules }: ModuleActivityListProps) {
+export function ModuleActivityList({
+  summary,
+  plans = [],
+  courseMetaByBlockId,
+  onToggleDone,
+  onPressBlock,
+  onDelete,
+  onOpenModules,
+}: ModuleActivityListProps) {
   const rowHandlers = onDelete ? { onDelete } : {};
 
-  const totalCount = summary.items.length;
-  const totalTimeText = summary.totalMinutes > 0 ? ` · ${formatDuration(summary.totalMinutes)}` : "";
-  const badgeText = totalCount === 0 ? "Kayıt Yok" : `${totalCount} Kayıt${totalTimeText}`;
+  // Group plans and activities by module
+  const moduleKeys = new Set<string>();
+  for (const item of summary.items) {
+    moduleKeys.add(item.module);
+  }
+  for (const block of plans) {
+    const isCourse = courseMetaByBlockId?.has(block.id) ?? false;
+    moduleKeys.add(moduleOfBlock(block, isCourse));
+  }
+
+  const preferredOrder = ["exams", "courses", "library", "sports", "language", "islam", "tech", "health", "other"];
+  const sortedModuleKeys = Array.from(moduleKeys).sort((a, b) => {
+    const aIdx = preferredOrder.indexOf(a);
+    const bIdx = preferredOrder.indexOf(b);
+    return (aIdx === -1 ? 99 : aIdx) - (bIdx === -1 ? 99 : bIdx);
+  });
+
+  const totalCount = summary.items.length + plans.length;
+  const totalPlanMinutes = plans.reduce((sum, b) => sum + (getBlockMinutes(b) || 0), 0);
+  const totalMinutes = summary.totalMinutes + totalPlanMinutes;
+  const totalTimeText = totalMinutes > 0 ? ` · ${formatDuration(totalMinutes)}` : "";
+  const badgeText = totalCount === 0 ? "Kayıt / Plan Yok" : `${totalCount} Öğe${totalTimeText}`;
 
   return (
     <Card style={styles.card}>
@@ -127,7 +269,7 @@ export function ModuleActivityList({ summary, onDelete, onOpenModules }: ModuleA
           </View>
           <View>
             <Text style={styles.cardTitle}>Alanlara Göre Dağılım</Text>
-            <Text style={styles.cardSubtitle}>Bugün tamamlanan alan aktiviteleri</Text>
+            <Text style={styles.cardSubtitle}>Bugünün alan aktiviteleri ve planları</Text>
           </View>
         </View>
 
@@ -137,10 +279,10 @@ export function ModuleActivityList({ summary, onDelete, onOpenModules }: ModuleA
       </View>
 
       {/* İçerik veya Boş Durum */}
-      {summary.items.length === 0 ? (
+      {totalCount === 0 ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="apps-outline" size={26} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.emptyText}>Bugün henüz tamamlanan bir alan aktivitesi yok.</Text>
+          <Text style={styles.emptyText}>Bugün henüz alan aktivitesi veya planı bulunmuyor.</Text>
           {onOpenModules ? (
             <Pressable
               style={styles.emptyActionBtn}
@@ -155,12 +297,17 @@ export function ModuleActivityList({ summary, onDelete, onOpenModules }: ModuleA
         </View>
       ) : (
         <View style={styles.sectionsContainer}>
-          {summary.byModule.map(total => {
-            const meta = metaFor(total.module);
-            const items = summary.items.filter(item => item.module === total.module);
+          {sortedModuleKeys.map(modKey => {
+            const meta = metaFor(modKey as DayActivityModule);
+            const items = summary.items.filter(item => item.module === modKey);
+            const modPlans = plans.filter(b => moduleOfBlock(b, courseMetaByBlockId?.has(b.id) ?? false) === modKey);
+            const modCount = items.length + modPlans.length;
+            const modMinutes =
+              items.reduce((sum, a) => sum + a.durationMinutes, 0) +
+              modPlans.reduce((sum, b) => sum + (getBlockMinutes(b) || 0), 0);
 
             return (
-              <View key={total.module} style={styles.moduleSection}>
+              <View key={modKey} style={styles.moduleSection}>
                 <View style={styles.moduleHeaderRow}>
                   <View style={[styles.moduleIconBadge, { backgroundColor: meta.tint }]}>
                     <Ionicons name={meta.icon} size={14} color={meta.color} />
@@ -168,18 +315,27 @@ export function ModuleActivityList({ summary, onDelete, onOpenModules }: ModuleA
                   <Text style={styles.moduleName} accessibilityRole="header">
                     {meta.name}
                   </Text>
-                  {total.count > 1 ? (
+                  {modCount > 0 ? (
                     <View style={styles.moduleBadge}>
                       <Text style={styles.moduleBadgeText}>
-                        {total.count} kayıt{total.minutes > 0 ? ` · ${formatDuration(total.minutes)}` : ""}
+                        {modCount} öğe{modMinutes > 0 ? ` · ${formatDuration(modMinutes)}` : ""}
                       </Text>
                     </View>
                   ) : null}
                 </View>
 
                 <View style={styles.itemsList}>
+                  {modPlans.map(block => (
+                    <ModulePlanItem
+                      key={`plan-${block.id}`}
+                      block={block}
+                      courseMeta={courseMetaByBlockId?.get(block.id)}
+                      onPress={onPressBlock}
+                      onToggleDone={onToggleDone}
+                    />
+                  ))}
                   {items.map(item => (
-                    <ModuleActivityItem key={item.id} item={item} {...rowHandlers} />
+                    <ModuleActivityItem key={`activity-${item.id}`} item={item} {...rowHandlers} />
                   ))}
                 </View>
               </View>
@@ -337,6 +493,20 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     minHeight: 48,
     marginBottom: 4,
+  },
+  blockCardDone: {
+    opacity: 0.7,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  planBadgeText: {
+    ...mobileTheme.type.caption,
+    fontSize: 9,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
+  },
+  blockTitleDone: {
+    textDecorationLine: "line-through",
+    color: mobileTheme.colors.textMuted,
   },
   blockHeader: {
     flexDirection: "row",

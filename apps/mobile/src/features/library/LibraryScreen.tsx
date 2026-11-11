@@ -1,6 +1,5 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
 import { recentDateKeys, toDateKey } from "@personalhub/shared";

@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { LanguageProfileDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";

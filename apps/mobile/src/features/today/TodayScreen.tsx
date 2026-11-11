@@ -102,7 +102,7 @@ export function TodayScreen() {
     nowMinutes
   );
   const timelineBlocks = [...blocks, ...todayCourseBlocks];
-  const feed = buildDayFeed(blocks, activities.data ?? [], nowMinutes);
+  const feed = buildDayFeed(timelineBlocks, activities.data ?? [], nowMinutes);
   // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
   const completedIds = new Set(
     [...feed.timeline, ...feed.anytime].flatMap(item =>
@@ -124,7 +124,7 @@ export function TodayScreen() {
   // Duraklatılıp sayacı dolan plan, saatteki bitişinden bağımsız olarak "Tamamla"ya basılana kadar odakta kalır.
   const finishedTimerBlock = timerBlock && timerView?.finished ? timerBlock : undefined;
   const focus = runningFocus ?? finishedTimerBlock ?? endedFocus;
-  const hasEntries = timelineBlocks.length > 0 || feed.summary.extras > 0;
+  const hasEntries = timelineBlocks.length > 0 || (activities.data?.length ?? 0) > 0;
   const daySummary = summarizeDayActivities(activities.data ?? []);
   // Alana bağlı, henüz karşılanmamış plan "Tamamla"da kayıt formunu açar; diğerleri tek dokunuşla işaretlenir.
   const complete = (block: PlanBlock) => {
@@ -243,6 +243,16 @@ export function TodayScreen() {
           {view === "modules" && hasEntries ? (
             <ModuleActivityList
               summary={daySummary}
+              plans={timelineBlocks}
+              courseMetaByBlockId={courseMetaByBlockId}
+              onToggleDone={complete}
+              onPressBlock={block => {
+                if (courseMetaByBlockId.has(block.id)) {
+                  router.push("/courses");
+                  return;
+                }
+                setEditor({ mode: "edit", dateKey: todayKey, block });
+              }}
               onDelete={deleteActivity}
               onOpenModules={() => router.push("/areas")}
             />
@@ -256,6 +266,7 @@ export function TodayScreen() {
             />
           ) : (
             <TodayHourlyTimelineChartCard
+              feed={feed}
               blocks={timelineBlocks}
               courseMetaByBlockId={courseMetaByBlockId}
               nowMinutes={nowMinutes}
@@ -272,6 +283,7 @@ export function TodayScreen() {
               onShiftBlock={(block, minutes) => timelineActions.shift(block, minutes)}
               onSnapBlockToNow={block => nowMinutes !== undefined && timelineActions.snapToNow(block, nowMinutes)}
               onMoveBlockToTomorrow={block => timelineActions.moveToTomorrow(block)}
+              onDeleteActivity={deleteActivity}
             />
           )}
         </View>
