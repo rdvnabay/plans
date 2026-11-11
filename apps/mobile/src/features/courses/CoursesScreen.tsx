@@ -5,7 +5,6 @@ import {
   generateCoursePeriodSlots,
   logicalDayKey,
   logicalMinutesOfDay,
-  parseClock,
   type CourseSettingsData,
 } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
@@ -36,7 +35,6 @@ import {
   type CourseHomework,
 } from "./courseHomeworkPreferences";
 import { CourseHomeworkTab } from "./CourseHomeworkTab";
-import { CourseLiveBanner } from "./CourseLiveBanner";
 import { CourseRecordHub } from "./CourseRecordHub";
 import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
 import { CoursesTimeline } from "./CoursesTimeline";
@@ -87,20 +85,6 @@ export function CoursesScreen() {
   const slots = useMemo(
     () => generateCoursePeriodSlots(settings, selectedDay, serverSlots ?? []),
     [settings, selectedDay, serverSlots]
-  );
-
-  const liveSlot = useMemo(() => {
-    if (selectedDay !== todayDayOfWeek) return undefined;
-    return slots.find(slot => {
-      const startMin = parseClock(slot.startTime);
-      const endMin = parseClock(slot.endTime);
-      return startMin !== null && endMin !== null && nowMinutes >= startMin && nowMinutes < endMin;
-    });
-  }, [selectedDay, todayDayOfWeek, slots, nowMinutes]);
-
-  const bannerSlot = useMemo(
-    () => liveSlot ?? slots.find(slot => slot.assignment !== null) ?? slots[0],
-    [liveSlot, slots]
   );
 
   const editingSlot = useMemo(
@@ -286,7 +270,7 @@ export function CoursesScreen() {
             />
           }
         >
-          <ScreenHeader title="Dersler" subtitle="Ders programı, ödevler ve sınav takvimi" />
+          <ScreenHeader title="Dersler" />
 
           <QueryState query={overviewQuery}>
             {data => {
@@ -298,12 +282,6 @@ export function CoursesScreen() {
                 <View style={styles.contentCol}>
                   {activeTab === "timetable" && (
                     <>
-                      <CourseLiveBanner
-                        bannerSlot={bannerSlot}
-                        isLive={liveSlot !== undefined}
-                        onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
-                      />
-
                       <View style={styles.dayBar}>
                         {DAY_TABS.map(tab => {
                           const active = tab.dayOfWeek === selectedDay;
@@ -318,6 +296,7 @@ export function CoursesScreen() {
                               style={[styles.dayChip, active && styles.dayChipActive]}
                             >
                               <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>{tab.short}</Text>
+                              {isToday && <View style={[styles.todayDot, active && styles.todayDotActive]} />}
                             </Pressable>
                           );
                         })}
@@ -436,20 +415,33 @@ export function CoursesScreen() {
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
-  contentCol: { gap: 12 },
-  dayBar: { flexDirection: "row", gap: 8 },
+  contentCol: { gap: 14 },
+  dayBar: { flexDirection: "row", gap: 6 },
   dayChip: {
     flex: 1,
     minHeight: mobileTheme.touchTarget.min,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     alignItems: "center",
     justifyContent: "center",
+    gap: 3,
   },
-  dayChipActive: { backgroundColor: mobileTheme.colors.primary, borderColor: mobileTheme.colors.primary },
+  dayChipActive: {
+    backgroundColor: mobileTheme.colors.primary,
+    borderColor: mobileTheme.colors.primary,
+  },
   dayChipText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
   dayChipTextActive: { color: mobileTheme.colors.onPrimary },
+  todayDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  todayDotActive: {
+    backgroundColor: mobileTheme.colors.onPrimary,
+  },
 }));

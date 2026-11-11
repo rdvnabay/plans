@@ -1,7 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
 import { parseClock, type CoursePeriodSlot } from "@personalhub/shared";
-import { Card } from "@/components/ui/Card";
+import { Text, View } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
 import { CourseSlotRow } from "./CourseSlotRow";
 
@@ -23,23 +21,14 @@ export function CoursesTimeline({
   const assignedCount = slots.filter(slot => slot.assignment !== null).length;
 
   return (
-    <Card style={styles.card}>
+    <View style={styles.container}>
       <View style={styles.headerRow}>
-        <View style={styles.titleGroup}>
-          <View style={styles.iconBadge}>
-            <Ionicons name="time" size={18} color={mobileTheme.colors.primary} />
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Saatlik Ders Akış Çizelgesi</Text>
-            <Text style={styles.cardSubtitle}>Derse dokunarak ekle veya düzenle</Text>
-          </View>
-        </View>
-
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            {assignedCount}/{slots.length} Ders Dolu
-          </Text>
-        </View>
+        <Text style={styles.summaryTitle}>
+          {assignedCount > 0 ? `${assignedCount} Ders Planlandı` : "Ders Programı Boş"}
+        </Text>
+        <Text style={styles.summaryMeta}>
+          {slots.length} saat · {lessonDurationMinutes} dk
+        </Text>
       </View>
 
       <View style={styles.timelineContainer}>
@@ -60,44 +49,35 @@ export function CoursesTimeline({
               slot={slot}
               isCurrent={isCurrent}
               isPast={isPast}
-              lessonDurationMinutes={lessonDurationMinutes}
               onStartFocus={onStartFocus}
               onEditSlot={onEditSlot}
             />
           );
         })}
       </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = themedStyles(() => ({
-  card: { padding: 16, gap: 14 },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  titleGroup: { flexDirection: "row", alignItems: "center", gap: 10, flex: 1 },
-  iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.primarySoft,
+  container: { gap: 10, marginTop: 4 },
+  headerRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 4,
+    paddingBottom: 2,
   },
-  cardTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  cardSubtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  badge: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: mobileTheme.radius.sm,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
+  summaryTitle: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
   },
-  badgeText: {
+  summaryMeta: {
     ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
-  timelineContainer: { gap: 6 },
+  timelineContainer: {
+    gap: 8,
+  },
 }));
