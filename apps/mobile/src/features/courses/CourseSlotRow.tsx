@@ -8,149 +8,107 @@ interface CourseSlotRowProps {
   slot: CoursePeriodSlot;
   isCurrent: boolean;
   isPast: boolean;
-  lessonDurationMinutes: number;
   onStartFocus: (slot: CoursePeriodSlot) => void;
   onEditSlot: (slot: CoursePeriodSlot) => void;
 }
 
-export function CourseSlotRow({
-  slot,
-  isCurrent,
-  isPast,
-  lessonDurationMinutes,
-  onStartFocus,
-  onEditSlot,
-}: CourseSlotRowProps) {
+export function CourseSlotRow({ slot, isCurrent, isPast, onStartFocus, onEditSlot }: CourseSlotRowProps) {
   const assignment = slot.assignment;
   const hasCourse = assignment !== null;
   const accentColor = resolveCourseColor(assignment?.color);
 
+  const metaText = assignment ? [assignment.room, assignment.teacher].filter(Boolean).join(" · ") : null;
+
   return (
     <View style={styles.itemWrapper}>
-      <View style={styles.timeAxisCol}>
-        <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>{slot.startTime}</Text>
-        <View style={styles.verticalLine} />
+      {/* Sol Zaman Sütunu */}
+      <View style={styles.timeCol}>
+        <Text style={[styles.timeStart, isCurrent && styles.timeCurrent]}>{slot.startTime}</Text>
+        <Text style={styles.timeEnd}>{slot.endTime}</Text>
+        <View style={[styles.verticalLine, isCurrent && styles.verticalLineCurrent]} />
       </View>
 
-      <View style={styles.rightColumnWrap}>
+      {/* Sağ Ana İçerik */}
+      <View style={styles.contentCol}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
-            assignment
-              ? `${slot.periodIndex}. Ders ${assignment.courseName} düzenle`
-              : `${slot.periodIndex}. Derse ders ekle`
+            hasCourse
+              ? `${slot.periodIndex}. Ders ${assignment.courseName}`
+              : `${slot.periodIndex}. Ders Boş, ders ekle`
           }
           onPress={() => onEditSlot(slot)}
-          style={[
-            styles.blockCard,
-            !hasCourse && styles.blockCardEmpty,
-            isCurrent && styles.blockCardCurrent,
-            isPast && styles.blockCardDone,
-            slot.breakDurationMinutes > 0 && styles.blockCardWithAttachedBreak,
+          style={({ pressed }) => [
+            styles.card,
+            !hasCourse && styles.cardEmpty,
+            isCurrent && styles.cardCurrent,
+            isPast && styles.cardPast,
+            pressed && styles.cardPressed,
           ]}
         >
-          <View style={styles.blockHeader}>
-            <View style={styles.areaBadge}>
-              <View style={[styles.colorDot, { backgroundColor: accentColor }]} />
-              <Text style={styles.areaBadgeText}>{slot.periodIndex}. Ders</Text>
-            </View>
+          {hasCourse && <View style={[styles.accentStrip, { backgroundColor: accentColor }]} />}
 
-            <View style={styles.headerRight}>
+          <View style={styles.cardBody}>
+            <View style={styles.topRow}>
+              <View style={styles.periodPill}>
+                <Text style={styles.periodPillText}>{slot.periodIndex}. Ders</Text>
+              </View>
+
               {isCurrent && (
-                <View style={styles.liveIndicator}>
+                <View style={styles.liveTag}>
                   <View style={styles.liveDot} />
-                  <Text style={styles.liveText}>ŞU AN</Text>
+                  <Text style={styles.liveText}>Şu an</Text>
                 </View>
               )}
-              <View style={styles.durationBadge}>
-                <Ionicons name="time-outline" size={12} color={mobileTheme.colors.textMuted} />
-                <Text style={styles.durationText}>
-                  {slot.startTime} - {slot.endTime} · {lessonDurationMinutes} dk
-                </Text>
-              </View>
-              <View style={styles.actionBtn}>
-                <Ionicons
-                  name={hasCourse ? "create-outline" : "add"}
-                  size={14}
-                  color={hasCourse ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
-                />
-              </View>
-            </View>
-          </View>
 
-          {assignment ? (
-            <View style={styles.blockBody}>
-              <View style={styles.courseMainCol}>
+              {isCurrent && (
+                <Pressable
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Odaklan"
+                  onPress={event => {
+                    event.stopPropagation();
+                    onStartFocus(slot);
+                  }}
+                  style={styles.focusActionBtn}
+                >
+                  <Ionicons name="play" size={11} color={mobileTheme.colors.onPrimary} />
+                  <Text style={styles.focusActionText}>Odaklan</Text>
+                </Pressable>
+              )}
+            </View>
+
+            {hasCourse ? (
+              <View style={styles.courseDetails}>
                 <Text
-                  style={[styles.blockTitle, isPast && styles.blockTitleDone, isCurrent && styles.blockTitleCurrent]}
+                  style={[styles.courseTitle, isCurrent && styles.courseTitleCurrent, isPast && styles.courseTitlePast]}
                   numberOfLines={1}
                 >
                   {assignment.courseName}
                 </Text>
-                <View style={styles.metaRow}>
-                  {assignment.room ? (
-                    <View style={styles.metaPill}>
-                      <Ionicons name="location-outline" size={12} color={mobileTheme.colors.textMuted} />
-                      <Text style={styles.metaText}>{assignment.room}</Text>
-                    </View>
-                  ) : null}
-                  {assignment.teacher ? (
-                    <View style={styles.metaPill}>
-                      <Ionicons name="person-outline" size={12} color={mobileTheme.colors.textMuted} />
-                      <Text style={styles.metaText}>{assignment.teacher}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              </View>
 
-              <Pressable
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={`${assignment.courseName} için odak sayacını başlat`}
-                onPress={event => {
-                  event.stopPropagation();
-                  onStartFocus(slot);
-                }}
-                style={[styles.focusTriggerBtn, isCurrent && styles.focusTriggerBtnActive]}
-              >
-                <Ionicons
-                  name="play"
-                  size={12}
-                  color={isCurrent ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
-                />
-                <Text style={[styles.focusTriggerText, isCurrent && styles.focusTriggerTextActive]}>Odaklan</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.emptySlotRow}>
-              <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.emptySlotText}>Bu saate ders eklemek için dokun</Text>
-            </View>
-          )}
+                {metaText ? (
+                  <Text style={styles.courseMeta} numberOfLines={1}>
+                    {metaText}
+                  </Text>
+                ) : null}
+              </View>
+            ) : (
+              <View style={styles.emptyContent}>
+                <Text style={styles.emptyText}>+ Ders Ekle</Text>
+              </View>
+            )}
+          </View>
         </Pressable>
 
+        {/* Teneffüs / Öğle Arası Ayracı */}
         {slot.breakDurationMinutes > 0 && (
-          <View
-            style={[
-              styles.attachedBreakRow,
-              slot.isLunchBreakAfter && styles.attachedLunchRow,
-              isCurrent && styles.attachedBreakRowCurrent,
-            ]}
-          >
-            <View style={styles.attachedBreakLeft}>
-              <Ionicons
-                name={slot.isLunchBreakAfter ? "restaurant-outline" : "cafe-outline"}
-                size={14}
-                color={slot.isLunchBreakAfter ? mobileTheme.colors.onAccent : mobileTheme.colors.textSecondary}
-              />
-              <Text style={[styles.attachedBreakTitle, slot.isLunchBreakAfter && styles.attachedLunchTitle]}>
-                {slot.isLunchBreakAfter
-                  ? `${slot.breakDurationMinutes} dk Öğle Arası`
-                  : `${slot.breakDurationMinutes} dk Teneffüs`}
-              </Text>
-            </View>
-            <Text style={styles.attachedBreakTime}>
-              {slot.breakStartTime} - {slot.breakEndTime}
+          <View style={styles.breakRow}>
+            <View style={[styles.breakDot, slot.isLunchBreakAfter && styles.breakDotLunch]} />
+            <Text style={[styles.breakText, slot.isLunchBreakAfter && styles.breakTextLunch]}>
+              {slot.isLunchBreakAfter
+                ? `${slot.breakDurationMinutes} dk Öğle Arası · ${slot.breakStartTime} - ${slot.breakEndTime}`
+                : `${slot.breakDurationMinutes} dk Teneffüs`}
             </Text>
           </View>
         )}
@@ -160,74 +118,105 @@ export function CourseSlotRow({
 }
 
 const styles = themedStyles(() => ({
-  itemWrapper: { flexDirection: "row", gap: 10 },
-  timeAxisCol: { width: 46, alignItems: "center" },
-  timeLabel: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.textMuted,
-    marginTop: 4,
-    fontVariant: ["tabular-nums"],
+  itemWrapper: {
+    flexDirection: "row",
+    gap: 12,
   },
-  timeLabelCurrent: { color: mobileTheme.colors.primary, fontWeight: "800" },
-  verticalLine: { width: 2, flex: 1, backgroundColor: mobileTheme.colors.border, marginVertical: 4 },
-  rightColumnWrap: { flex: 1, marginBottom: 6 },
-  blockCard: {
+  timeCol: {
+    width: 48,
+    alignItems: "flex-end",
+    paddingTop: 8,
+  },
+  timeStart: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+    lineHeight: 16,
+  },
+  timeCurrent: {
+    color: mobileTheme.colors.primary,
+    fontWeight: "800",
+  },
+  timeEnd: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
+    marginTop: 2,
+    lineHeight: 14,
+  },
+  verticalLine: {
+    width: 2,
+    flex: 1,
+    backgroundColor: mobileTheme.colors.border,
+    marginTop: 8,
+    marginBottom: 4,
+    marginRight: 2,
+    borderRadius: 1,
+  },
+  verticalLineCurrent: {
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  contentCol: {
+    flex: 1,
+    paddingBottom: 6,
+  },
+  card: {
+    flexDirection: "row",
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderRadius: mobileTheme.radius.md,
-    padding: 10,
-    gap: 8,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     minHeight: mobileTheme.touchTarget.min,
+    overflow: "hidden",
   },
-  blockCardEmpty: { backgroundColor: mobileTheme.colors.surface, borderStyle: "dashed" },
-  blockCardWithAttachedBreak: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    borderBottomWidth: 0,
+  cardPressed: {
+    opacity: 0.85,
   },
-  blockCardCurrent: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.surfaceSoft },
-  blockCardDone: { opacity: 0.65, backgroundColor: mobileTheme.colors.surface },
-  blockHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  areaBadge: {
+  cardEmpty: {
+    backgroundColor: "transparent",
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.border,
+  },
+  cardCurrent: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+    borderColor: mobileTheme.colors.primary,
+  },
+  cardPast: {
+    opacity: 0.6,
+  },
+  accentStrip: {
+    width: 4,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  cardBody: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 6,
+    justifyContent: "center",
+  },
+  topRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 6,
+  },
+  periodPill: {
     backgroundColor: mobileTheme.colors.surface,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.sm,
-  },
-  colorDot: { width: 8, height: 8, borderRadius: 4 },
-  areaBadgeText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 6 },
-  actionBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: mobileTheme.radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  durationBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: mobileTheme.colors.surface,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: mobileTheme.radius.sm,
-  },
-  durationText: {
+  periodPillText: {
     ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.textMuted,
-    fontVariant: ["tabular-nums"],
+    fontSize: 10,
+    fontWeight: "700",
+    color: mobileTheme.colors.textSecondary,
   },
-  liveIndicator: {
+  liveTag: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -236,57 +225,86 @@ const styles = themedStyles(() => ({
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.full,
   },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: mobileTheme.colors.onPrimary },
-  liveText: { ...mobileTheme.type.caption, fontWeight: "800", color: mobileTheme.colors.onPrimary },
-  blockBody: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  courseMainCol: { flex: 1, gap: 4 },
-  blockTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  blockTitleDone: { textDecorationLine: "line-through", color: mobileTheme.colors.textMuted },
-  blockTitleCurrent: { color: mobileTheme.colors.primary },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  metaPill: { flexDirection: "row", alignItems: "center", gap: 4 },
-  metaText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  focusTriggerBtn: {
+  liveDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: mobileTheme.colors.onPrimary,
+  },
+  liveText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    fontWeight: "800",
+    color: mobileTheme.colors.onPrimary,
+  },
+  focusActionBtn: {
+    marginLeft: "auto",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    minHeight: 38,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.primary,
   },
-  focusTriggerBtnActive: { backgroundColor: mobileTheme.colors.primary },
-  focusTriggerText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
-  focusTriggerTextActive: { color: mobileTheme.colors.onPrimary },
-  emptySlotRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 },
-  emptySlotText: { ...mobileTheme.type.caption, fontWeight: "600", color: mobileTheme.colors.primary },
-  attachedBreakRow: {
+  focusActionText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    fontWeight: "700",
+    color: mobileTheme.colors.onPrimary,
+  },
+  courseDetails: {
+    gap: 2,
+  },
+  courseTitle: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+  },
+  courseTitleCurrent: {
+    color: mobileTheme.colors.primary,
+  },
+  courseTitlePast: {
+    textDecorationLine: "line-through",
+    color: mobileTheme.colors.textMuted,
+  },
+  courseMeta: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  emptyContent: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    borderBottomLeftRadius: mobileTheme.radius.md,
-    borderBottomRightRadius: mobileTheme.radius.md,
+    paddingVertical: 2,
   },
-  attachedLunchRow: {
-    backgroundColor: mobileTheme.colors.accentSoft,
-    borderColor: mobileTheme.colors.accent,
-  },
-  attachedBreakRowCurrent: { borderColor: mobileTheme.colors.primary },
-  attachedBreakLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
-  attachedBreakTitle: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
-  attachedLunchTitle: { color: mobileTheme.colors.onAccent },
-  attachedBreakTime: {
+  emptyText: {
     ...mobileTheme.type.caption,
     fontWeight: "600",
+    color: mobileTheme.colors.primary,
+  },
+  breakRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  breakDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: mobileTheme.colors.textMuted,
+  },
+  breakDotLunch: {
+    backgroundColor: mobileTheme.colors.accent,
+  },
+  breakText: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
+  },
+  breakTextLunch: {
+    color: mobileTheme.colors.onAccent,
+    fontWeight: "600",
   },
 }));
