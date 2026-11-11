@@ -5,7 +5,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type SportsTab = "overview" | "goals" | "records" | "analytics";
+export type SportsTab = "overview" | "workout" | "goals" | "records" | "analytics";
 
 type SportsBottomNavProps = {
   activeTab: SportsTab;
@@ -20,6 +20,7 @@ type TabItem = {
 
 const navTabs: TabItem[] = [
   { key: "overview", label: "Özet", icons: ["flame", "flame-outline"] },
+  { key: "workout", label: "Antrenman", icons: ["barbell", "barbell-outline"] },
   { key: "goals", label: "Hedefler", icons: ["flag", "flag-outline"] },
   { key: "records", label: "Rekorlar", icons: ["trophy", "trophy-outline"] },
   { key: "analytics", label: "Analiz", icons: ["stats-chart", "stats-chart-outline"] },

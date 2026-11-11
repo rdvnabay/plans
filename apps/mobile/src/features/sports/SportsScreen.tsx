@@ -31,6 +31,7 @@ import { SportLogForm } from "@/features/sports/SportLogForm";
 import { SportRecordHub } from "@/features/sports/SportRecordHub";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
 import { SportsBottomNav, type SportsTab } from "@/features/sports/SportsBottomNav";
+import { SportWorkoutTracker } from "@/features/sports/SportWorkoutTracker";
 import {
   currentWeek,
   dayTotalsByBranch,
@@ -114,6 +115,8 @@ export function SportsScreen() {
                         {/* 3. Spor Koçu / Akıllı İçgörü */}
                         <SportsInsightCard />
                       </>
+                    ) : tab === "workout" ? (
+                      <SportWorkoutTracker />
                     ) : tab === "goals" ? (
                       <>
                         {/* 1. Hedef Halkası & İlerleme */}
