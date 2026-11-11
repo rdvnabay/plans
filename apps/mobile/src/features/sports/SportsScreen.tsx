@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SportSessionDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
@@ -74,6 +74,8 @@ export function SportsScreen() {
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
+  const showFab = tab === "goals" || tab === "records";
+
   return (
     <View style={styles.root}>
       <TabBarScreenProvider value>
@@ -101,8 +103,6 @@ export function SportsScreen() {
                                 branch,
                                 durationMinutes: duration,
                                 distanceKm: 0,
-                                caloriesBurned: 0,
-                                source: "custom",
                               },
                             })
                           }
@@ -151,17 +151,19 @@ export function SportsScreen() {
                 );
               }}
             </QueryState>
-            {/* FAB için alt kaydırma payı */}
-            <View style={{ height: 72 }} />
+            {/* FAB gösterildiğinde alt kaydırma payı */}
+            {showFab ? <View style={{ height: 72 }} /> : null}
           </Screen>
 
-          {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
-          <FloatingActionButton
-            label="Antrenman Kaydet"
-            hint="Yeni antrenman kaydeder veya şablon başlatır"
-            onPress={() => setLogPanel({ mode: "hub" })}
-            bottomOffset={68 + insets.bottom + 16}
-          />
+          {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu: yalnız Hedefler ve Rekorlar sekmelerinde */}
+          {showFab ? (
+            <FloatingActionButton
+              label="Antrenman Kaydet"
+              hint="Yeni antrenman kaydeder veya şablon başlatır"
+              onPress={() => setLogPanel({ mode: "hub" })}
+              bottomOffset={68 + insets.bottom + 16}
+            />
+          ) : null}
 
           {/* Bağlamsal Alt Gezinme Çubuğu */}
           <SportsBottomNav activeTab={tab} onSelectTab={setTab} />
