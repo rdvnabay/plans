@@ -337,14 +337,14 @@ const tierFields: readonly { key: keyof TieredGoal; label: string }[] = [
   { key: "stretch", label: "Üst · iyi gün" },
 ];
 
-type ReadingGoalFormProps = {
+export type ReadingGoalFormProps = {
   goals: ReadingGoals;
   initialApproach: GoalApproach;
   onSave: (goals: ReadingGoals) => void;
 };
 
 /** Yaklaşımı seç ve kompakt −/+ satırlarıyla ayarla; diğer yaklaşımların ayarı korunur. */
-function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProps) {
+export function ReadingGoalForm({ goals, initialApproach, onSave }: ReadingGoalFormProps) {
   const [approach, setApproach] = useState(initialApproach);
   const [tiered, setTiered] = useState(goals.tiered);
   const [weekly, setWeekly] = useState(goals.weekly);

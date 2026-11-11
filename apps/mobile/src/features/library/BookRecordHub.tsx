@@ -7,21 +7,29 @@ import { BOOK_STATUS } from "@/features/library/api";
 import { BookCover } from "@/features/library/BookCover";
 import { mobileTheme, themedStyles } from "@/theme";
 
+type Mode = "progress" | "add";
+
 type BookRecordHubProps = {
   books: readonly BookDetailDto[];
   onSelectBookForProgress: (book: BookDetailDto) => void;
   onBookAdded: (book: BookDetailDto) => void;
+  initialMode?: Mode;
+  hideModeTabs?: boolean;
 };
-
-type Mode = "progress" | "add";
 
 /**
  * Kitap Hızlı Kayıt Merkezi:
  * Modülün tek kayıt giriş kapısı. Okunan kitaplara tek dokunuşla sayfa ilerlemesi girme
  * ve kitaplığa hızlıca yeni eser ekleme işlemlerini pürüzsüz UX ile sunar.
  */
-export function BookRecordHub({ books, onSelectBookForProgress, onBookAdded }: BookRecordHubProps) {
-  const [mode, setMode] = useState<Mode>("progress");
+export function BookRecordHub({
+  books,
+  onSelectBookForProgress,
+  onBookAdded,
+  initialMode = "progress",
+  hideModeTabs = false,
+}: BookRecordHubProps) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [query, setQuery] = useState("");
 
   const readingBooks = useMemo(() => books.filter(b => b.status === BOOK_STATUS.reading), [books]);
@@ -40,35 +48,37 @@ export function BookRecordHub({ books, onSelectBookForProgress, onBookAdded }: B
   return (
     <View style={styles.root}>
       {/* 1. Üst Mod Seçimi: İlerleme Kaydet vs. Yeni Kitap */}
-      <View style={styles.modeTabs}>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: mode === "progress" }}
-          onPress={() => setMode("progress")}
-          style={[styles.modeTab, mode === "progress" && styles.modeTabActive]}
-        >
-          <Ionicons
-            name={mode === "progress" ? "flash" : "flash-outline"}
-            size={18}
-            color={mode === "progress" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-          />
-          <Text style={[styles.modeTabText, mode === "progress" && styles.modeTabTextActive]}>İlerleme Gir</Text>
-        </Pressable>
+      {!hideModeTabs ? (
+        <View style={styles.modeTabs}>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === "progress" }}
+            onPress={() => setMode("progress")}
+            style={[styles.modeTab, mode === "progress" && styles.modeTabActive]}
+          >
+            <Ionicons
+              name={mode === "progress" ? "flash" : "flash-outline"}
+              size={18}
+              color={mode === "progress" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+            />
+            <Text style={[styles.modeTabText, mode === "progress" && styles.modeTabTextActive]}>İlerleme Gir</Text>
+          </Pressable>
 
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: mode === "add" }}
-          onPress={() => setMode("add")}
-          style={[styles.modeTab, mode === "add" && styles.modeTabActive]}
-        >
-          <Ionicons
-            name={mode === "add" ? "add-circle" : "add-circle-outline"}
-            size={18}
-            color={mode === "add" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-          />
-          <Text style={[styles.modeTabText, mode === "add" && styles.modeTabTextActive]}>Yeni Kitap</Text>
-        </Pressable>
-      </View>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === "add" }}
+            onPress={() => setMode("add")}
+            style={[styles.modeTab, mode === "add" && styles.modeTabActive]}
+          >
+            <Ionicons
+              name={mode === "add" ? "add-circle" : "add-circle-outline"}
+              size={18}
+              color={mode === "add" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+            />
+            <Text style={[styles.modeTabText, mode === "add" && styles.modeTabTextActive]}>Yeni Kitap</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {mode === "progress" ? (
         <View style={styles.container}>
