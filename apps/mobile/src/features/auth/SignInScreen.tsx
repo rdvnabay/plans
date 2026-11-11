@@ -14,8 +14,8 @@ import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/state/AuthSession";
 import { useOnboarding } from "@/state/Onboarding";
 import { mobileTheme, themedStyles } from "@/theme";
-import { PasswordChecklist } from "./PasswordChecklist";
 import { PasswordResetForm } from "./PasswordResetForm";
+import { PasswordStrengthIndicator } from "./PasswordStrengthIndicator";
 
 type Mode = "signIn" | "register";
 
@@ -170,7 +170,7 @@ export function SignInScreen() {
             ) : null}
           </View>
 
-          {mode === "register" ? <PasswordChecklist password={password} /> : null}
+          {mode === "register" ? <PasswordStrengthIndicator password={password} /> : null}
 
           <Button
             label={mode === "signIn" ? "Giriş yap" : "Hesap oluştur"}
