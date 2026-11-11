@@ -9,7 +9,7 @@ import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
-import { IconButton } from "@/components/ui/IconButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { QueryState } from "@/components/ui/QueryState";
@@ -79,17 +79,7 @@ export function SportsScreen() {
         <View style={styles.workspace}>
           <Screen>
             {/* Header Bar */}
-            <View style={styles.header}>
-              <IconButton
-                icon="arrow-back"
-                label="Geri"
-                variant="plain"
-                onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-              />
-              <Text accessibilityRole="header" style={styles.title}>
-                Spor
-              </Text>
-            </View>
+            <ScreenHeader showBack title="Spor" />
 
             <QueryState query={summary} loadingText="Antrenmanların yükleniyor…">
               {data => {
@@ -369,15 +359,6 @@ function WeeklyGoalForm({ onDone }: { onDone: () => void }) {
 const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: mobileTheme.colors.background },
   workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginLeft: -12,
-    marginBottom: 4,
-  },
-  title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-
   mainContent: {
     gap: 20,
     paddingBottom: 24,

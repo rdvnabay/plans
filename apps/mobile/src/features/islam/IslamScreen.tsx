@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
-import { IconButton } from "@/components/ui/IconButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { IslamBottomNav, type IslamTab } from "@/features/islam/IslamBottomNav";
@@ -40,17 +40,7 @@ export function IslamScreen() {
       <View style={styles.root}>
         <Screen>
           {/* Header Bar */}
-          <View style={styles.header}>
-            <IconButton
-              icon="arrow-back"
-              label="Geri"
-              variant="plain"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            />
-            <Text accessibilityRole="header" style={styles.title}>
-              İslami gelişim
-            </Text>
-          </View>
+          <ScreenHeader showBack title="İslami gelişim" />
 
           {tab === "prayer" && (
             <View style={styles.tabContent}>
@@ -102,14 +92,6 @@ export function IslamScreen() {
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginLeft: -12,
-    marginBottom: 4,
-  },
-  title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   tabContent: {
     gap: 16,
     paddingBottom: 32,
