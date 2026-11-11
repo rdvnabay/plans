@@ -33,11 +33,11 @@ const ThemeContext = createContext<ThemePreferences | null>(null);
 export function parseThemePreferences(raw: string | null): { themeId: ThemeId; mode: ThemeMode } {
   try {
     const parsed = raw ? (JSON.parse(raw) as { themeId?: unknown; mode?: unknown }) : {};
-    const themeId = THEME_IDS.includes(parsed.themeId as ThemeId) ? (parsed.themeId as ThemeId) : "clay";
-    const mode = parsed.mode === "light" || parsed.mode === "dark" || parsed.mode === "system" ? parsed.mode : "system";
+    const themeId = THEME_IDS.includes(parsed.themeId as ThemeId) ? (parsed.themeId as ThemeId) : "volt";
+    const mode = parsed.mode === "light" || parsed.mode === "dark" || parsed.mode === "system" ? parsed.mode : "dark";
     return { themeId, mode };
   } catch {
-    return { themeId: "clay", mode: "system" };
+    return { themeId: "volt", mode: "dark" };
   }
 }
 
@@ -47,8 +47,8 @@ export function parseThemePreferences(raw: string | null): { themeId: ThemeId; m
  */
 export function ThemePreferencesProvider({ children }: PropsWithChildren) {
   const system = useColorScheme();
-  const [themeId, setThemeIdState] = useState<ThemeId>("clay");
-  const [mode, setModeState] = useState<ThemeMode>("system");
+  const [themeId, setThemeIdState] = useState<ThemeId>("volt");
+  const [mode, setModeState] = useState<ThemeMode>("dark");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
