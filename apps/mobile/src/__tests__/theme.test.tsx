@@ -9,12 +9,12 @@ import { activeThemeKey, applyTheme, mobileTheme, themedStyles } from "@/theme";
 const styles = themedStyles(() => ({ box: { backgroundColor: mobileTheme.colors.background } }));
 
 afterEach(() => {
-  applyTheme("clay", "light");
+  applyTheme("volt", "dark");
 });
 
 describe("themedStyles", () => {
   it("aynı stil tablosu aktif temaya göre değer döndürür", () => {
-    expect(styles.box.backgroundColor).toBe(nativeThemes.clay.light.background);
+    expect(styles.box.backgroundColor).toBe(nativeThemes.volt.dark.background);
     expect(applyTheme("parchment", "dark")).toBe(true);
     expect(activeThemeKey()).toBe("parchment-dark");
     expect(styles.box.backgroundColor).toBe(nativeThemes.parchment.dark.background);
@@ -24,16 +24,16 @@ describe("themedStyles", () => {
 });
 
 describe("parseThemePreferences", () => {
-  it("geçersiz değerlerde Kil + Sistem'e döner", () => {
+  it("geçersiz değerlerde Volt + Koyu'ya döner", () => {
     expect(parseThemePreferences(JSON.stringify({ themeId: "parchment", mode: "dark" }))).toEqual({
       themeId: "parchment",
       mode: "dark",
     });
     expect(parseThemePreferences(JSON.stringify({ themeId: "neon", mode: "dim" }))).toEqual({
-      themeId: "clay",
-      mode: "system",
+      themeId: "volt",
+      mode: "dark",
     });
-    expect(parseThemePreferences("{bozuk")).toEqual({ themeId: "clay", mode: "system" });
+    expect(parseThemePreferences("{bozuk")).toEqual({ themeId: "volt", mode: "dark" });
   });
 });
 

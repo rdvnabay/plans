@@ -15,9 +15,9 @@ export type ColorMode = "light" | "dark";
  * `themedStyles` ile tanımlanan stiller bir sonraki çizimde yeni paleti kullanır.
  */
 let active: { id: ThemeId; mode: ColorMode; colors: NativeColorScheme } = {
-  id: "clay",
-  mode: "light",
-  colors: nativeThemes.clay.light,
+  id: "volt",
+  mode: "dark",
+  colors: nativeThemes.volt.dark,
 };
 
 function shadowsFor(colors: NativeColorScheme, mode: ColorMode) {
