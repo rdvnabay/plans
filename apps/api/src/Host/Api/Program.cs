@@ -7,7 +7,6 @@ using PersonalHub.Api.Middleware;
 using PersonalHub.Api.Modularity;
 using PersonalHub.Api.Observability;
 using PersonalHub.BuildingBlocks.Validation;
-using PersonalHub.Infrastructure;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -98,7 +97,6 @@ builder.Services
 builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddPersonalHubReverseProxy(builder.Configuration);
 builder.Services.AddPersonalHubApplication();
-builder.Services.AddPersonalHubInfrastructure();
 
 var app = builder.Build();
 

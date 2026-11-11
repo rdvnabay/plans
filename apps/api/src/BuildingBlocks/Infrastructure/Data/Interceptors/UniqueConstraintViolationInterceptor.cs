@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using PersonalHub.BuildingBlocks.Application.Exceptions;
 
-namespace PersonalHub.Infrastructure.Data.Interceptors;
+namespace PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
 
 // Turns a SQL Server unique index or key violation, e.g. two first saves of the same day racing,
 // into a ConflictException that the API maps to 409 (DATA-12).

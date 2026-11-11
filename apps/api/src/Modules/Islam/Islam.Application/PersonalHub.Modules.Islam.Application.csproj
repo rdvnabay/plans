@@ -5,7 +5,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Api" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Islam.Infrastructure" />
-    <InternalsVisibleTo Include="PersonalHub.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
   <ItemGroup>

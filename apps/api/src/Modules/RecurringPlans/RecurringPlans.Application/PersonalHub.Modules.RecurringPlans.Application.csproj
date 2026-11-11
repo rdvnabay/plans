@@ -14,6 +14,7 @@
     <ProjectReference Include="../../../../src/BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="../RecurringPlans.Domain/PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <ProjectReference Include="../../DailyTimeline/DailyTimeline.Contracts/PersonalHub.Modules.DailyTimeline.Contracts.csproj" />
+    <ProjectReference Include="../../Users/Users.Contracts/PersonalHub.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="../RecurringPlans.Contracts/PersonalHub.Modules.RecurringPlans.Contracts.csproj" />
   </ItemGroup>
 </Project>

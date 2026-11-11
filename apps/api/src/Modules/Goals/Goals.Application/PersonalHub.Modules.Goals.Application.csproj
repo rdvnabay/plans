@@ -9,7 +9,6 @@
     <PackageReference Include="FluentValidation" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Goals.Api" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Goals.Infrastructure" />
-    <InternalsVisibleTo Include="PersonalHub.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
   <ItemGroup>

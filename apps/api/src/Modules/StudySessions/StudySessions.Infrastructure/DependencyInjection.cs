@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
-using PersonalHub.Infrastructure.Data.Interceptors;
+using PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.StudySessions.Application.Abstractions;
 using PersonalHub.Modules.StudySessions.Contracts;
 using PersonalHub.Modules.StudySessions.Infrastructure.Persistence;

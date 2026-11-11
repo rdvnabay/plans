@@ -10,7 +10,6 @@
     <ProjectReference Include="../../../BuildingBlocks/Application/PersonalHub.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="../Exams.Domain/PersonalHub.Modules.Exams.Domain.csproj" />
     <ProjectReference Include="../Exams.Contracts/PersonalHub.Modules.Exams.Contracts.csproj" />
-    <InternalsVisibleTo Include="PersonalHub.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
 </Project>

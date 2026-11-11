@@ -24,7 +24,6 @@
     <ProjectReference Include="..\..\src\Host\Api\PersonalHub.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules\RecurringPlans\RecurringPlans.Domain\PersonalHub.Modules.RecurringPlans.Domain.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Domain\PersonalHub.BuildingBlocks.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Host\Infrastructure\PersonalHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Sports\Sports.Domain\PersonalHub.Modules.Sports.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Sports\Sports.Application\PersonalHub.Modules.Sports.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Sports\Sports.Api\PersonalHub.Modules.Sports.Api.csproj" />

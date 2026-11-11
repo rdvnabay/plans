@@ -4,7 +4,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PersonalHub.Modules.Goals.Application" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Goals.Infrastructure" />
-    <InternalsVisibleTo Include="PersonalHub.Infrastructure" />
     <InternalsVisibleTo Include="PersonalHub.Tests" />
   </ItemGroup>
 </Project>
