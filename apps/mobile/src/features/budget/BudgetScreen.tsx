@@ -16,6 +16,7 @@ import {
   BudgetPaceCard,
   BudgetQuickEntryCard,
   BudgetSavingsGoalsCard,
+  BudgetShoppingListCard,
   BudgetSmartInsightsCard,
   BudgetStatTilesCard,
   BudgetUpcomingBillsCard,
@@ -48,6 +49,7 @@ export function BudgetScreen() {
           {activeTab === "overview" && (
             <View style={styles.tabContent}>
               <BudgetPaceCard />
+              <BudgetShoppingListCard />
               <BudgetDailySafeSpendCard />
               <BudgetWeeklySpendingChartCard />
               <BudgetQuickEntryCard />
