@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { toDateKey } from "@personalhub/shared";
@@ -28,35 +27,10 @@ export function IslamDailyPrayersRingCard() {
 
   const todayRecord = prayerMonth.data?.find(item => item.date.slice(0, 10) === todayKey);
 
-  // Yerel önbellek: sunucu yanıtı beklenirken veya test ortamında hızlı yanıt için
-  const [localFard, setLocalFard] = useState<Record<PrayerKey, boolean>>({
-    fajrFard: true,
-    dhuhrFard: true,
-    asrFard: true,
-    maghribFard: true,
-    ishaFard: false,
-    fajrSunnahBefore: false,
-    dhuhrSunnahBefore: false,
-    dhuhrSunnahAfter: false,
-    asrSunnahBefore: false,
-    maghribSunnahAfter: false,
-    ishaSunnahBefore: false,
-    ishaSunnahAfter: false,
-    ishaWitr: false,
-  });
-
-  const getIsDone = (key: PrayerKey) => {
-    if (todayRecord) {
-      return Boolean(todayRecord[key]);
-    }
-    return Boolean(localFard[key]);
-  };
+  const getIsDone = (key: PrayerKey) => Boolean(todayRecord?.[key]);
 
   const togglePrayer = (key: PrayerKey) => {
-    const current = getIsDone(key);
-    const nextVal = !current;
-    setLocalFard(prev => ({ ...prev, [key]: nextVal }));
-
+    const nextVal = !getIsDone(key);
     const payload = {
       ...(todayRecord ?? emptyPrayerDay(todayKey)),
       date: todayKey,
