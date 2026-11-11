@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+import { QURAN_TOTAL_PAGES } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { useQuranProgress } from "@/features/islam/quranApi";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type IslamQuranJuzProgressCardProps = {
@@ -12,15 +14,24 @@ type IslamQuranJuzProgressCardProps = {
 };
 
 export function IslamQuranJuzProgressCard({
-  currentJuz = 14,
-  lastPage = 285,
-  totalPages = 604,
-  lastSurahName = "İsrâ Sûresi",
-  lastAyahNumber = 1,
+  currentJuz: propCurrentJuz,
+  lastPage: propLastPage,
+  totalPages: propTotalPages,
+  lastSurahName,
+  lastAyahNumber,
 }: IslamQuranJuzProgressCardProps) {
-  const percent = Math.min(Math.round((lastPage / totalPages) * 100), 100);
-  const remainingPages = totalPages - lastPage;
-  const juzPage = lastPage % 20 || 20;
+  const { data: progress } = useQuranProgress();
+
+  const totalPages = propTotalPages ?? progress?.totalPages ?? QURAN_TOTAL_PAGES;
+  const lastPage = propLastPage ?? progress?.lastPage ?? 0;
+  const currentJuz =
+    propCurrentJuz ?? progress?.currentJuzNumber ?? (lastPage > 0 ? Math.floor((lastPage - 1) / 20) + 1 : 1);
+
+  const percent = totalPages > 0 ? Math.min(Math.round((lastPage / totalPages) * 100), 100) : 0;
+  const remainingPages = Math.max(0, totalPages - lastPage);
+  const juzPage = lastPage > 0 ? lastPage % 20 || 20 : 0;
+  const surahLabel = lastSurahName ?? (lastPage > 0 ? "Son okuma" : "Henüz başlanmadı");
+  const ayahLabel = lastAyahNumber ? ` (${lastAyahNumber}. Ayet)` : "";
 
   return (
     <Card style={styles.card}>
@@ -49,7 +60,14 @@ export function IslamQuranJuzProgressCard({
             <Text style={styles.mainUnit}> / {totalPages} sf</Text>
           </Text>
           <Text style={styles.metricDescription}>
-            Son okunan: <Text style={styles.boldText}>{lastSurahName}</Text> ({lastAyahNumber}. Ayet)
+            {lastPage > 0 ? (
+              <>
+                Son okunan: <Text style={styles.boldText}>{surahLabel}</Text>
+                {ayahLabel}
+              </>
+            ) : (
+              <Text style={styles.boldText}>Henüz okuma kaydedilmedi</Text>
+            )}
           </Text>
         </View>
 
