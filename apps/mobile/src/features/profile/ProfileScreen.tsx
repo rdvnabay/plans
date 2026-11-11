@@ -68,7 +68,7 @@ export function ProfileScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Profil ve ayarlar" subtitle="Uygulamayı kendi düzenine göre ayarla." />
+      <ScreenHeader showBack title="Profil ve ayarlar" subtitle="Uygulamayı kendi düzenine göre ayarla." />
 
       {/* Instagram/GitHub tarzı Profil Hero Kartı */}
       <AccountCard />

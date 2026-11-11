@@ -88,7 +88,7 @@ function ThemedStack() {
             </Stack.Protected>
             <Stack.Protected guard={signedIn && !onboardingRequired}>
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="test" />
+              <Stack.Screen name="profile" />
               <Stack.Screen name="exams" />
               <Stack.Screen name="courses" />
               <Stack.Screen name="exam-mock" />

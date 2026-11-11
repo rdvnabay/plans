@@ -198,9 +198,7 @@ export function TodayScreen() {
         <ScreenHeader
           eyebrow={now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
           title={greetingFor(now.getHours())}
-          trailing={
-            <IconButton icon="flask-outline" label="Tasarım laboratuvarı" onPress={() => router.push("/test")} />
-          }
+          trailing={<IconButton icon="person-outline" label="Profil" onPress={() => router.push("/profile")} />}
         />
 
         <SyncIssueNotice />
