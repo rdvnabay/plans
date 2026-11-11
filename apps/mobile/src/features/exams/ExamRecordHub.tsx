@@ -12,6 +12,7 @@ type ExamRecordHubProps = {
   examType: ExamKind;
   subjects: ExamSubject[];
   sessions: readonly StudySession[];
+  initialMode?: Mode;
   onPickTopic: (topic: TopicTarget) => void;
   onOpenMock: (scope: MockScope) => void;
 };
@@ -23,8 +24,15 @@ type Mode = "study" | "mock";
  * Modülün tek kayıt giriş kapısı. Konu çalışması / soru girişi ve
  * deneme sınavı (genel, branş, konu testi) ekleme işlemlerini yüksek UX ile sunar.
  */
-export function ExamRecordHub({ examType, subjects, sessions, onPickTopic, onOpenMock }: ExamRecordHubProps) {
-  const [mode, setMode] = useState<Mode>("study");
+export function ExamRecordHub({
+  examType,
+  subjects,
+  sessions,
+  initialMode = "study",
+  onPickTopic,
+  onOpenMock,
+}: ExamRecordHubProps) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [query, setQuery] = useState("");
   const draft = useMockDraft(examType);
   const activeDraft = draft.data;
