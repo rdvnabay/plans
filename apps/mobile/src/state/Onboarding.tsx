@@ -6,12 +6,9 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { moduleCatalog, type ModuleKey } from "@/features/modules";
-import { authSession } from "@/auth/session";
 
 const storageKey = "personalhub.mobile.onboarding.v1";
 type StoredOnboarding = { complete: boolean; moduleKey: ModuleKey | null; dismissedTips: string[] };
@@ -34,10 +31,8 @@ export async function clearOnboardingState(): Promise<void> {
 }
 
 export function OnboardingProvider({ children }: PropsWithChildren) {
-  const authStatus = useSyncExternalStore(authSession.subscribe, authSession.getSnapshot).status;
   const [ready, setReady] = useState(false);
   const [state, setState] = useState(initialState);
-  const previousAuthStatus = useRef(authStatus);
 
   useEffect(() => {
     let active = true;
@@ -66,15 +61,6 @@ export function OnboardingProvider({ children }: PropsWithChildren) {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    const wasSignedIn = previousAuthStatus.current === "user";
-    if (wasSignedIn && authStatus === "signedOut") {
-      setState(initialState);
-      void clearOnboardingState();
-    }
-    previousAuthStatus.current = authStatus;
-  }, [authStatus]);
 
   const persist = useCallback(async (next: StoredOnboarding) => {
     setState(next);

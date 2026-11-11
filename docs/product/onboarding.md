@@ -45,7 +45,7 @@ Odak alanı ve hedef kaydı, ilgili ilk kullanım ekranlarında kısa ve kapatı
 
 - Saat aralığı `logicalDayKey` ile belirlenen mantıksal güne yazılır; 04:00 sınırı mevcut Bugün davranışıyla tutarlıdır.
 - Hedef API gerektirdiği için çevrimdışı oluşturulmuş sayılmaz; sessizce sıraya alınmaz.
-- Onboarding tamamlanma ve ipucu durumu cihazda tutulur, kullanıcı çıkış yaptığında temizlenir. Başarı durumu hedef API sonucundan sonra yazılır.
+- Onboarding tamamlanma ve ipucu durumu cihazda tutulur; çıkış yapıldığında oturumlar arası mükerrer açılışı önlemek için korunur. Başarı durumu hedef API sonucundan sonra yazılır.
 - Sunucu hatasında kullanıcının seçimleri kaybolmaz. Tekrar deneyemezse **Atla** ile Bugün’e ulaşabilir.
 - Saat dilimi değişiminde cihazın yerel saati ve mevcut `logicalDayKey` kullanılır; tarih-saat sunucuya gönderilmez.
 
@@ -62,7 +62,7 @@ Mobil istemci, var olan `POST /api/v1/goals` uç noktasına `moduleKey`, `title`
 - **Given** hedef adımı, **when** kullanıcı hedefi kaydederse, **then** mevcut Goals API’ye haftalık hedef gönderilir ve başarı olmadan adım tamamlandı sayılmaz.
 - **Given** hedef isteği hata verir, **when** kullanıcı tekrar dener veya atlar, **then** form girdileri korunur ve Bugün’e ulaşabilir.
 - **Given** onboarding tamamlanmış, **when** ilgili ekran ilk kez açılır, **then** ilgili ipucu bir kez gösterilir ve kapatılabilir.
-- **Given** kullanıcı oturumu kapatır, **when** cihaz verileri temizlenir, **then** onboarding ve ipucu durumu da temizlenir.
+- **Given** kullanıcı oturumu kapatır, **when** cihaz verileri temizlenir, **then** kişisel veriler silinirken onboarding tamamlanma durumu sonraki oturumlar için korunur.
 
 ## Açık sorular
 
