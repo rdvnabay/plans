@@ -12,14 +12,14 @@ namespace PersonalHub.Architecture.Tests.Architecture;
 public sealed class LayerDependencyTests
 {
     private const string Application = @"^PersonalHub\.BuildingBlocks\.Application(\..+)?$";
-    private const string Infrastructure = @"^PersonalHub\.Infrastructure(\..+)?$";
+    private const string Infrastructure = @"^PersonalHub\.BuildingBlocks\.Infrastructure(\..+)?$";
     private const string Api = @"^PersonalHub\.Api(\..+)?$";
     private const string EntityFramework = @"^Microsoft\.EntityFrameworkCore(\..+)?$";
     private const string AspNetCore = @"^Microsoft\.AspNetCore(\..+)?$";
 
     private static readonly Assembly DomainAssembly = typeof(ModuleType).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(PersonalHub.BuildingBlocks.Application.ICommand).Assembly;
-    private static readonly Assembly InfrastructureAssembly = typeof(PersonalHub.Infrastructure.DependencyInjection).Assembly;
+    private static readonly Assembly InfrastructureAssembly = typeof(PersonalHub.BuildingBlocks.Infrastructure.IModuleModelConfiguration).Assembly;
     private static readonly Assembly ApiAssembly = typeof(Program).Assembly;
 
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()

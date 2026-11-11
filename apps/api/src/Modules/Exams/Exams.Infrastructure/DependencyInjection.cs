@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PersonalHub.Infrastructure.Data.Interceptors;
+using PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Domain.Abstractions;
 using PersonalHub.Modules.Exams.Infrastructure.Persistence;

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
 using PersonalHub.Domain.Abstractions;
-using PersonalHub.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.DailyTimeline.Application.Abstractions;
 using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 using PersonalHub.Modules.DailyTimeline.Infrastructure.Repositories;

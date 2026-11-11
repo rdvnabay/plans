@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
-using PersonalHub.Infrastructure.Data.Interceptors;
+using PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.Sports.Application.Abstractions;
 using PersonalHub.Modules.Sports.Contracts;
 using PersonalHub.Modules.Sports.Infrastructure.Persistence;

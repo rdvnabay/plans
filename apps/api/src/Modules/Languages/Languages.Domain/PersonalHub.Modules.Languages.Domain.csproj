@@ -5,6 +5,5 @@
     <InternalsVisibleTo Include="PersonalHub.Tests" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Languages.Application" />
     <InternalsVisibleTo Include="PersonalHub.Modules.Languages.Infrastructure" />
-    <InternalsVisibleTo Include="PersonalHub.Infrastructure" />
   </ItemGroup>
 </Project>

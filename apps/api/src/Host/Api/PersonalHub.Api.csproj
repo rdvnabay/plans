@@ -32,7 +32,6 @@
     <ProjectReference Include="..\..\Modules\Users\Users.Contracts\PersonalHub.Modules.Users.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Domain\PersonalHub.Modules.StudySessions.Domain.csproj" />
     <ProjectReference Include="..\..\Modules\StudySessions\StudySessions.Application\PersonalHub.Modules.StudySessions.Application.csproj" />
-    <ProjectReference Include="..\Infrastructure\PersonalHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Budget\Budget.Api\PersonalHub.Modules.Budget.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Courses\Courses.Api\PersonalHub.Modules.Courses.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Courses\Courses.Infrastructure\PersonalHub.Modules.Courses.Infrastructure.csproj" />

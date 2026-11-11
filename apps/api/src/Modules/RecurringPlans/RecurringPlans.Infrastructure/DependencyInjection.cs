@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
-using PersonalHub.Infrastructure.Data.Interceptors;
+using PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
 using PersonalHub.Modules.RecurringPlans.Application.Abstractions;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Repositories;
@@ -27,7 +27,6 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IRecurringPlanRepository, RecurringPlanRepository>();
-        services.AddScoped<IRecurringPlanClock, RecurringPlanClockAdapter>();
         services.AddScoped<IRecurringPlansUnitOfWork, RecurringPlansUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, RecurringPlanModelConfiguration>();
         return services;

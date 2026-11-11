@@ -39,7 +39,8 @@
           "PersonalHub.BuildingBlocks.Application": "[1.0.0, )",
           "PersonalHub.Modules.DailyTimeline.Contracts": "[1.0.0, )",
           "PersonalHub.Modules.RecurringPlans.Contracts": "[1.0.0, )",
-          "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )"
+          "PersonalHub.Modules.RecurringPlans.Domain": "[1.0.0, )",
+          "PersonalHub.Modules.Users.Contracts": "[1.0.0, )"
         }
       },
       "personalhub.modules.recurringplans.contracts": {
@@ -50,6 +51,9 @@
         "dependencies": {
           "PersonalHub.BuildingBlocks.Domain": "[1.0.0, )"
         }
+      },
+      "personalhub.modules.users.contracts": {
+        "type": "Project"
       },
       "FluentValidation": {
         "type": "CentralTransitive",

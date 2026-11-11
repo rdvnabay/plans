@@ -9,6 +9,5 @@
     <InternalsVisibleTo Include="PersonalHub.Tests" />
     <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Application" />
     <InternalsVisibleTo Include="PersonalHub.Modules.RecurringPlans.Infrastructure" />
-    <InternalsVisibleTo Include="PersonalHub.Infrastructure" />
   </ItemGroup>
 </Project>
