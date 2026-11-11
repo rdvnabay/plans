@@ -31,7 +31,6 @@ import { SportLogForm } from "@/features/sports/SportLogForm";
 import { SportRecordHub } from "@/features/sports/SportRecordHub";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
 import { SportsBottomNav, type SportsTab } from "@/features/sports/SportsBottomNav";
-import { SportsProgram } from "@/features/sports/SportsProgram";
 import {
   currentWeek,
   dayTotalsByBranch,
@@ -39,11 +38,12 @@ import {
   formatKm,
   type QuickTemplate,
 } from "@/features/sports/sportsStats";
-import { SportsWeek } from "@/features/sports/SportsWeek";
 import {
   SportsGoalRingCard,
+  SportsGoalsBreakdownCard,
   SportsInsightCard,
   SportsPersonalRecordsCard,
+  SportsQuickStartCard,
   SportsRecoveryHeatmapCard,
   SportsVolumeBreakdownCard,
 } from "@/features/sports/widgets";
@@ -71,7 +71,6 @@ export function SportsScreen() {
   const [tab, setTab] = useState<SportsTab>("overview");
   const [logPanel, setLogPanel] = useState<LogPanel>(null);
   const [goalOpen, setGoalOpen] = useState(false);
-  const [programOpen, setProgramOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -93,13 +92,20 @@ export function SportsScreen() {
                   <View style={styles.mainContent}>
                     {tab === "overview" ? (
                       <>
-                        {/* 1. Hedef Halkası */}
-                        <SportsGoalRingCard
-                          currentMinutes={data.currentWeekMinutes}
-                          goalMinutes={weeklyGoal}
-                          completedDays={activeDays}
-                          totalDays={7}
-                          onEditGoal={() => setGoalOpen(true)}
+                        {/* 1. Hızlı Başlatıcı / Şablonlar */}
+                        <SportsQuickStartCard
+                          onSelectTemplate={(branch, duration) =>
+                            setLogPanel({
+                              mode: "form",
+                              template: {
+                                branch,
+                                durationMinutes: duration,
+                                distanceKm: 0,
+                                caloriesBurned: 0,
+                                source: "custom",
+                              },
+                            })
+                          }
                         />
 
                         {/* 2. Bugün Yaptıkların */}
@@ -108,25 +114,24 @@ export function SportsScreen() {
                         {/* 3. Spor Koçu / Akıllı İçgörü */}
                         <SportsInsightCard />
                       </>
-                    ) : tab === "program" ? (
+                    ) : tab === "goals" ? (
                       <>
-                        {/* Haftalık Program Akışı */}
-                        <View style={styles.sectionHeaderRow}>
-                          <Text style={styles.sectionTitle}>Haftalık Program</Text>
-                          <Pressable
-                            hitSlop={8}
-                            onPress={() => setProgramOpen(true)}
-                            accessibilityRole="button"
-                            accessibilityLabel="Programı düzenle"
-                          >
-                            <Text style={styles.sectionActionText}>Programı Düzenle →</Text>
-                          </Pressable>
-                        </View>
-                        <SportsWeek
-                          weeklyGoal={weeklyGoal}
-                          plans={preferences.data?.plans ?? []}
-                          onLogPlanned={(template, dateKey) => setLogPanel({ mode: "form", template, dateKey })}
-                          onEditProgram={() => setProgramOpen(true)}
+                        {/* 1. Hedef Halkası & İlerleme */}
+                        <SportsGoalRingCard
+                          currentMinutes={data.currentWeekMinutes}
+                          goalMinutes={weeklyGoal}
+                          completedDays={activeDays}
+                          totalDays={7}
+                          onEditGoal={() => setGoalOpen(true)}
+                        />
+
+                        {/* 2. Hedef Temposu & Başarı Analizi */}
+                        <SportsGoalsBreakdownCard
+                          goalMinutes={weeklyGoal}
+                          currentMinutes={data.currentWeekMinutes}
+                          activeDays={activeDays}
+                          totalDays={7}
+                          onEditGoal={() => setGoalOpen(true)}
                         />
                       </>
                     ) : tab === "records" ? (
@@ -221,11 +226,6 @@ export function SportsScreen() {
                 }}
               />
             ) : null}
-          </Sheet>
-
-          {/* Haftalık Program Düzenleme Paneli */}
-          <Sheet visible={programOpen} title="Haftalık program" onClose={() => setProgramOpen(false)}>
-            {programOpen ? <SportsProgram onDone={() => setProgramOpen(false)} /> : null}
           </Sheet>
 
           {/* Haftalık Hedef Belirleme Paneli */}
@@ -374,24 +374,6 @@ const styles = themedStyles(() => ({
   mainContent: {
     gap: 20,
     paddingBottom: 24,
-  },
-
-  sectionHeaderRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    paddingHorizontal: 2,
-  },
-  sectionTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 18,
-    lineHeight: 22,
-    color: mobileTheme.colors.text,
-  },
-  sectionActionText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
   },
 
   todayCard: {
