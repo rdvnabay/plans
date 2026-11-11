@@ -1,12 +1,14 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { LanguageProfileDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { QueryState } from "@/components/ui/QueryState";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -98,6 +100,7 @@ function LanguageContent({
   profiles: LanguageProfileDto[];
   onSaved: (message: string, sessionId: string | null) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const [selectedCode, setSelectedCode] = useState(profiles[0]?.languageCode ?? "en");
   const [tab, setTab] = useState<LanguageTab>("overview");
   const [recordHubOpen, setRecordHubOpen] = useState(false);
@@ -170,10 +173,20 @@ function LanguageContent({
               <LangCefrLevelProgressCard />
             </View>
           )}
+          {/* FAB için alt kaydırma payı */}
+          <View style={{ height: 72 }} />
         </Screen>
 
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+        <FloatingActionButton
+          label="Pratik Kaydet veya Dil Ekle"
+          hint="Dil becerisi pratiği kaydeder veya yeni dil ekler"
+          onPress={() => setRecordHubOpen(true)}
+          bottomOffset={68 + insets.bottom + 16}
+        />
+
         {/* Bağlamsal Alt Gezinme Barı */}
-        <LanguageBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={() => setRecordHubOpen(true)} />
+        <LanguageBottomNav activeTab={tab} onSelectTab={setTab} />
 
         {/* Tek Merkezli Hızlı Kayıt Merkezi */}
         <Sheet visible={recordHubOpen} title="Pratik & Dil Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>

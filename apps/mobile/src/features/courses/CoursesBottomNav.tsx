@@ -10,7 +10,6 @@ export type CourseTab = "timetable" | "homework" | "exams";
 type CoursesBottomNavProps = {
   activeTab: CourseTab;
   onSelectTab: (tab: CourseTab) => void;
-  onQuickAdd: () => void;
 };
 
 type TabItem = {
@@ -25,7 +24,7 @@ const navTabs: TabItem[] = [
   { key: "exams", label: "Sınavlar", icons: ["alarm", "alarm-outline"] },
 ];
 
-export function CoursesBottomNav({ activeTab, onSelectTab, onQuickAdd }: CoursesBottomNavProps) {
+export function CoursesBottomNav({ activeTab, onSelectTab }: CoursesBottomNavProps) {
   const insets = useSafeAreaInsets();
 
   const renderTab = (item: TabItem) => {
@@ -59,22 +58,7 @@ export function CoursesBottomNav({ activeTab, onSelectTab, onQuickAdd }: Courses
         },
       ]}
     >
-      {renderTab(navTabs[0])}
-
-      <View style={styles.addSlot}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Hızlı İşlem"
-          accessibilityHint="Ders, ödev veya sınav tarihi ekleme merkezini açar"
-          onPress={onQuickAdd}
-          style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
-        >
-          <Ionicons name="add" size={28} color={mobileTheme.colors.onPrimary} />
-        </Pressable>
-      </View>
-
-      {renderTab(navTabs[1])}
-      {renderTab(navTabs[2])}
+      {navTabs.map(renderTab)}
     </View>
   );
 }
@@ -102,28 +86,5 @@ const styles = themedStyles(() => ({
   label: {
     fontSize: 11,
     fontWeight: "600",
-  },
-  addSlot: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addButton: {
-    width: 52,
-    height: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: -16,
-    borderRadius: 18,
-    backgroundColor: mobileTheme.colors.primary,
-    elevation: 6,
-    shadowColor: mobileTheme.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-  },
-  addPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.95 }],
   },
 }));

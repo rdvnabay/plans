@@ -10,7 +10,6 @@ export type IslamTab = "prayer" | "quran" | "dhikr" | "spiritual";
 type IslamBottomNavProps = {
   activeTab: IslamTab;
   onSelectTab: (tab: IslamTab) => void;
-  onQuickAdd: () => void;
 };
 
 type TabItem = {
@@ -19,17 +18,14 @@ type TabItem = {
   icons: [IconName, IconName];
 };
 
-const leftTabs: TabItem[] = [
+const navTabs: TabItem[] = [
   { key: "prayer", label: "Namaz", icons: ["time", "time-outline"] },
   { key: "quran", label: "Kur’an", icons: ["book", "book-outline"] },
-];
-
-const rightTabs: TabItem[] = [
   { key: "dhikr", label: "Zikir", icons: ["finger-print", "finger-print-outline"] },
   { key: "spiritual", label: "Maneviyat", icons: ["moon", "moon-outline"] },
 ];
 
-export function IslamBottomNav({ activeTab, onSelectTab, onQuickAdd }: IslamBottomNavProps) {
+export function IslamBottomNav({ activeTab, onSelectTab }: IslamBottomNavProps) {
   const insets = useSafeAreaInsets();
 
   const renderTab = (item: TabItem) => {
@@ -63,21 +59,7 @@ export function IslamBottomNav({ activeTab, onSelectTab, onQuickAdd }: IslamBott
         },
       ]}
     >
-      {leftTabs.map(renderTab)}
-
-      <View style={styles.addSlot}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="İbadet veya Okuma Kaydet"
-          accessibilityHint="Namaz eda et, kaza düş veya Kur'an okuması kaydet"
-          onPress={onQuickAdd}
-          style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
-        >
-          <Ionicons name="add" size={28} color={mobileTheme.colors.onPrimary} />
-        </Pressable>
-      </View>
-
-      {rightTabs.map(renderTab)}
+      {navTabs.map(renderTab)}
     </View>
   );
 }
@@ -105,28 +87,5 @@ const styles = themedStyles(() => ({
   label: {
     fontSize: 11,
     fontWeight: "600",
-  },
-  addSlot: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addButton: {
-    width: 52,
-    height: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: -16,
-    borderRadius: 18,
-    backgroundColor: mobileTheme.colors.primary,
-    elevation: 6,
-    shadowColor: mobileTheme.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-  },
-  addPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.95 }],
   },
 }));

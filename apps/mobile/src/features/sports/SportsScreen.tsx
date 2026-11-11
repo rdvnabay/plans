@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SportSessionDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { MiniBarChart } from "@/components/MiniBarChart";
@@ -8,6 +9,7 @@ import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -59,6 +61,7 @@ type LogPanel =
  * tüm spor operasyonlarını tek bir merkezi eylem hub'ı etrafında toplar.
  */
 export function SportsScreen() {
+  const insets = useSafeAreaInsets();
   const summary = useSportsSummary();
   const removeSession = useDeleteSportSession();
   const updateSession = useUpdateSportSession();
@@ -143,10 +146,20 @@ export function SportsScreen() {
                 );
               }}
             </QueryState>
+            {/* FAB için alt kaydırma payı */}
+            <View style={{ height: 72 }} />
           </Screen>
 
+          {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+          <FloatingActionButton
+            label="Antrenman Kaydet"
+            hint="Yeni antrenman kaydeder veya şablon başlatır"
+            onPress={() => setLogPanel({ mode: "hub" })}
+            bottomOffset={68 + insets.bottom + 16}
+          />
+
           {/* Bağlamsal Alt Gezinme Çubuğu */}
-          <SportsBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={() => setLogPanel({ mode: "hub" })} />
+          <SportsBottomNav activeTab={tab} onSelectTab={setTab} />
 
           {/* Merkezi Eylem Hub'ı & Kayıt Paneli */}
           <Sheet
