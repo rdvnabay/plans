@@ -9,10 +9,11 @@ type SheetProps = PropsWithChildren<{
   title?: string;
   onClose: () => void;
   header?: ReactNode;
+  showClose?: boolean;
 }>;
 
 /** Alttan açılan panel: başparmak bölgesinde düzenleme ve hızlı formlar için. */
-export function Sheet({ visible, title = "", onClose, header, children }: SheetProps) {
+export function Sheet({ visible, title = "", onClose, header, showClose = true, children }: SheetProps) {
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -31,7 +32,16 @@ export function Sheet({ visible, title = "", onClose, header, children }: SheetP
           style={styles.scrim}
         />
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.avoider}>
-          <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              {
+                marginTop: Math.max(insets.top, 24) + 16,
+                paddingBottom: Math.max(insets.bottom, 16),
+              },
+            ]}
+          >
             <View style={styles.handle} />
             {header !== undefined ? (
               header
@@ -40,7 +50,9 @@ export function Sheet({ visible, title = "", onClose, header, children }: SheetP
                 <Text accessibilityRole="header" style={styles.title}>
                   {title}
                 </Text>
-                <IconButton icon="close" label="Kapat" variant="plain" onPress={onClose} />
+                {showClose ? (
+                  <IconButton icon="close" label="Kapat" variant="plain" onPress={onClose} />
+                ) : null}
               </View>
             )}
             <ScrollView
@@ -67,8 +79,9 @@ const styles = themedStyles(() => ({
   scroll: { flexShrink: 1 },
   sheet: {
     flexShrink: 1,
+    maxHeight: "90%",
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 10,
     borderTopLeftRadius: mobileTheme.radius.xl,
     borderTopRightRadius: mobileTheme.radius.xl,
     backgroundColor: mobileTheme.colors.background,
@@ -77,11 +90,17 @@ const styles = themedStyles(() => ({
     alignSelf: "center",
     width: 40,
     height: 4,
-    marginBottom: 4,
+    marginBottom: 8,
     borderRadius: 2,
     backgroundColor: mobileTheme.colors.border,
   },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 36,
+    marginBottom: 4,
+  },
   title: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   content: { gap: 16, paddingBottom: 8 },
 }));

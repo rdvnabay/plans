@@ -210,6 +210,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
 
         <Sheet
           visible={logPanel !== null}
+          showClose={false}
           title={
             logPanel?.mode === "form"
               ? logPanel.topic.name
