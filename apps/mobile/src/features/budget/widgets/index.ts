@@ -9,3 +9,4 @@ export { BudgetQuickEntryCard } from "./BudgetQuickEntryCard";
 export { BudgetNetWorthCard } from "./BudgetNetWorthCard";
 export { BudgetFinancialHealthCard } from "./BudgetFinancialHealthCard";
 export { BudgetSmartInsightsCard } from "./BudgetSmartInsightsCard";
+export { BudgetShoppingListCard } from "./BudgetShoppingListCard";
