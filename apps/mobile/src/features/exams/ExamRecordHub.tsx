@@ -150,9 +150,9 @@ export function ExamRecordHub({
             ) : null}
           </View>
 
-          {/* Ders Filtre Hapları */}
+          {/* Ders Filtre Hapları: tek bakışta wrap olarak dökülür, yatay kaydırma gerekmez */}
           {!search ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subjectRow}>
+            <View style={styles.subjectRow}>
               {subjects.map(item => {
                 const isSelected = item.id === activeSubject?.id;
                 return (
@@ -163,13 +163,16 @@ export function ExamRecordHub({
                     onPress={() => setActiveSubjectId(item.id)}
                     style={[styles.subjectChip, isSelected && styles.subjectChipActive]}
                   >
-                    <Text style={[styles.subjectChipText, isSelected && styles.subjectChipTextActive]}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.subjectChipText, isSelected && styles.subjectChipTextActive]}
+                    >
                       {item.name}
                     </Text>
                   </Pressable>
                 );
               })}
-            </ScrollView>
+            </View>
           ) : null}
 
           {/* Konu Listesi */}
@@ -359,10 +362,15 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.text,
     paddingVertical: 8,
   },
-  subjectRow: { gap: 6, paddingVertical: 2 },
+  subjectRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    paddingVertical: 2,
+  },
   subjectChip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -372,7 +380,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.text,
     borderColor: mobileTheme.colors.text,
   },
-  subjectChipText: { ...mobileTheme.type.body, color: mobileTheme.colors.textMuted, fontSize: 12 },
+  subjectChipText: { ...mobileTheme.type.body, color: mobileTheme.colors.textMuted, fontSize: 13 },
   subjectChipTextActive: { color: mobileTheme.colors.background, fontWeight: "600" },
   topicList: { gap: 6 },
   topicRow: {
