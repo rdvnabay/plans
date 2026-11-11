@@ -7,6 +7,7 @@ import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AddBookForm } from "@/features/library/AddBookForm";
@@ -87,18 +88,12 @@ export function AllBooksScreen() {
     <View style={styles.root}>
       <Screen scrollable={false}>
         {/* Üst Bar */}
-        <View style={styles.header}>
-          <IconButton
-            icon="arrow-back"
-            label="Geri"
-            variant="plain"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/library"))}
-          />
-          <Text accessibilityRole="header" style={styles.title}>
-            Tüm kitaplar
-          </Text>
-          <IconButton icon="add" label="Kitap ekle" variant="filled" onPress={() => setAdding(true)} />
-        </View>
+        <ScreenHeader
+          showBack
+          onBack={() => (router.canGoBack() ? router.back() : router.replace("/library"))}
+          title="Tüm kitaplar"
+          trailing={<IconButton icon="add" label="Kitap ekle" variant="filled" onPress={() => setAdding(true)} />}
+        />
 
         {/* Bütünleşik Raf Dağılım Çubuğu ve Entegre Filtre Segmentleri */}
         {summary.data && total > 0 ? (
@@ -368,20 +363,6 @@ function CardGapSeparator() {
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginLeft: -12,
-    marginBottom: -4,
-  },
-  title: {
-    flex: 1,
-    ...mobileTheme.type.heading,
-    fontSize: 20,
-    fontWeight: "700",
-    color: mobileTheme.colors.text,
-  },
   integratedShelvesBar: {
     gap: 10,
     marginVertical: 4,

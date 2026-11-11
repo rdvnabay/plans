@@ -41,7 +41,7 @@ export function BudgetScreen() {
     <TabBarScreenProvider value>
       <View style={styles.root}>
         <Screen>
-          <ScreenHeader showBack title="Bütçe" subtitle="Aylık gelir, gider, harcama temposu ve birikim hedeflerin." />
+          <ScreenHeader showBack title="Bütçe" />
 
           {/* Sekme İçerikleri */}
           {activeTab === "overview" && (

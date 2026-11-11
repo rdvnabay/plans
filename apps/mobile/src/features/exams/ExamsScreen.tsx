@@ -5,7 +5,6 @@ import { Pressable, Text, View } from "react-native";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -134,30 +133,13 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
     <TabBarScreenProvider value>
       <View style={styles.workspace}>
         <Screen>
-          <View style={styles.header}>
-            <IconButton
-              icon="arrow-back"
-              label="Geri"
-              variant="plain"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Sınav: ${definition.label}, ${definition.title}`}
-              accessibilityHint="Sınav değiştir veya ekle"
-              onPress={() => setManageOpen(true)}
-              hitSlop={4}
-              style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}
-            >
-              <Text accessibilityRole="header" style={styles.switcherTitle}>
-                {definition.label}
-              </Text>
-              <Ionicons name="chevron-down" size={20} color={mobileTheme.colors.text} />
-            </Pressable>
-            <Text numberOfLines={1} style={styles.headerCaption}>
-              Sınav hazırlığı
-            </Text>
-          </View>
+          <ScreenHeader
+            showBack
+            eyebrow="Sınav hazırlığı"
+            title={definition.label}
+            onTitlePress={() => setManageOpen(true)}
+            titlePressHint="Sınav değiştir veya ekle"
+          />
 
           {tab === "overview" ? (
             <QueryState query={curriculum} loadingText="Özet hazırlanıyor…">
@@ -342,17 +324,6 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
 const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: mobileTheme.colors.background },
   workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
-  header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12 },
-  switcher: {
-    minHeight: mobileTheme.touchTarget.min,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    borderRadius: mobileTheme.radius.sm,
-  },
-  switcherTitle: { ...mobileTheme.type.title, color: mobileTheme.colors.text, letterSpacing: -0.5 },
-  headerCaption: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.textMuted, textAlign: "right" },
   pressed: { opacity: 0.7 },
   manage: { gap: 10 },
   examOption: {

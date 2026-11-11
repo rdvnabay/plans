@@ -270,7 +270,7 @@ export function CoursesScreen() {
             />
           }
         >
-          <ScreenHeader title="Dersler" />
+          <ScreenHeader showBack title="Dersler" />
 
           <QueryState query={overviewQuery}>
             {data => {

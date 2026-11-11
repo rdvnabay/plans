@@ -7,7 +7,7 @@ import { recentDateKeys, toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { QueryState } from "@/components/ui/QueryState";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -64,18 +64,8 @@ export function LibraryScreen() {
     <TabBarScreenProvider value>
       <View style={styles.root}>
         <Screen>
-          {/* Header Bar: Sadeleştirilmiş, başlık ve geri butonu (+ butonu alt barda tekleştirildi) */}
-          <View style={styles.header}>
-            <IconButton
-              icon="arrow-back"
-              label="Geri"
-              variant="plain"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            />
-            <Text accessibilityRole="header" style={styles.title}>
-              Kitaplar
-            </Text>
-          </View>
+          {/* Header Bar */}
+          <ScreenHeader showBack title="Kitaplar" />
 
           <QueryState query={summary} loadingText="Kitapların yükleniyor…">
             {data => {
@@ -592,15 +582,6 @@ function pagesOn(dateKey: string, books: readonly BookDetailDto[]): number {
 
 const styles = themedStyles(() => ({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginLeft: -12,
-    marginBottom: 4,
-  },
-  title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-
   tabContent: {
     gap: 20,
     paddingBottom: 40,

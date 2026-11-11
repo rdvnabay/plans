@@ -8,7 +8,7 @@ import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { QueryState } from "@/components/ui/QueryState";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -68,17 +68,7 @@ export function LanguageScreen() {
             />
           ) : (
             <Screen>
-              <View style={styles.header}>
-                <IconButton
-                  icon="arrow-back"
-                  label="Geri"
-                  variant="plain"
-                  onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                />
-                <Text accessibilityRole="header" style={styles.title}>
-                  Dil öğrenme
-                </Text>
-              </View>
+              <ScreenHeader showBack title="Dil öğrenme" />
               <StartLanguage />
             </Screen>
           )
@@ -121,17 +111,7 @@ function LanguageContent({
     <TabBarScreenProvider value>
       <View style={styles.workspace}>
         <Screen>
-          <View style={styles.header}>
-            <IconButton
-              icon="arrow-back"
-              label="Geri"
-              variant="plain"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            />
-            <Text accessibilityRole="header" style={styles.title}>
-              Dil öğrenme
-            </Text>
-          </View>
+          <ScreenHeader showBack title="Dil öğrenme" />
 
           {/* Dil değiştirici: her dil bir çip, sonda "Düzenle" */}
           <ScrollView
@@ -361,8 +341,6 @@ function RecentPractices({ practices, onAdd }: { practices: Practice[]; onAdd: (
 const styles = themedStyles(() => ({
   root: { flex: 1 },
   workspace: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -12, marginBottom: -8 },
-  title: { flex: 1, ...mobileTheme.type.heading, color: mobileTheme.colors.text },
   switcher: { flexGrow: 0, marginHorizontal: -20 },
   chips: { alignItems: "center", gap: 8, paddingHorizontal: 20 },
   intro: { gap: 4 },
