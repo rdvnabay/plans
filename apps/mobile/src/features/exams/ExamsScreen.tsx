@@ -135,6 +135,8 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const openPicker = (initialMode: "study" | "mock" = "study", hideModeTabs = false) =>
     setLogPanel({ mode: "pick", initialMode, hideModeTabs });
 
+  const showFab = tab === "topics" || tab === "mocks";
+
   const handleFabPress = () => {
     if (tab === "mocks") {
       router.push(`/exam-mock?type=${examType}` as Href);
@@ -142,17 +144,13 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
     }
     if (tab === "topics") {
       openPicker("study", true);
-      return;
     }
-    openPicker("study", false);
   };
 
   const fabConfig =
     tab === "mocks"
       ? { label: "Deneme Sınavı Ekle", hint: "Yeni deneme sınavı kaydı başlatır" }
-      : tab === "topics"
-        ? { label: "Çalışma Kaydet", hint: "Konu çalışması ve soru çözümü kaydeder" }
-        : { label: "Kayıt Ekle", hint: "Konu çalışması veya deneme sınavı kaydeder" };
+      : { label: "Çalışma Kaydet", hint: "Konu çalışması ve soru çözümü kaydeder" };
 
   return (
     <TabBarScreenProvider value>
@@ -194,17 +192,19 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               mocks={mocks.data ?? []}
             />
           )}
-          {/* FAB için alt kaydırma payı */}
-          <View style={{ height: 72 }} />
+          {/* FAB gösterildiğinde alt kaydırma payı */}
+          {showFab ? <View style={{ height: 72 }} /> : null}
         </Screen>
 
-        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
-        <FloatingActionButton
-          label={fabConfig.label}
-          hint={fabConfig.hint}
-          onPress={handleFabPress}
-          bottomOffset={68 + insets.bottom + 16}
-        />
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu: yalnız Konular ve Deneme sekmelerinde */}
+        {showFab ? (
+          <FloatingActionButton
+            label={fabConfig.label}
+            hint={fabConfig.hint}
+            onPress={handleFabPress}
+            bottomOffset={68 + insets.bottom + 16}
+          />
+        ) : null}
 
         <ExamBottomNav activeTab={tab} onSelectTab={setTab} />
 
