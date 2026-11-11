@@ -37,7 +37,6 @@ import {
   type CourseHomework,
 } from "./courseHomeworkPreferences";
 import { CourseHomeworkTab } from "./CourseHomeworkTab";
-import { CourseRecordHub } from "./CourseRecordHub";
 import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
 import { CoursesTimeline } from "./CoursesTimeline";
 
@@ -71,7 +70,6 @@ export function CoursesScreen() {
 
   const [activeTab, setActiveTab] = useState<CourseTab>("timetable");
   const [selectedDay, setSelectedDay] = useState<number>(todayDayOfWeek);
-  const [recordHubOpen, setRecordHubOpen] = useState(false);
   const [examEditorOpen, setExamEditorOpen] = useState(false);
   const [editingExam, setEditingExam] = useState<CourseExamDate | null>(null);
   const [homeworkEditorOpen, setHomeworkEditorOpen] = useState(false);
@@ -260,6 +258,27 @@ export function CoursesScreen() {
     deleteSlotMutation.isPending ||
     deleteCourseMutation.isPending;
 
+  const handleFabPress = () => {
+    if (activeTab === "homework") {
+      setEditingHomework(null);
+      setHomeworkEditorOpen(true);
+      return;
+    }
+    if (activeTab === "exams") {
+      setEditingExam(null);
+      setExamEditorOpen(true);
+      return;
+    }
+    setCourseCreateOpen(true);
+  };
+
+  const fabConfig =
+    activeTab === "homework"
+      ? { label: "Ödev Ekle", hint: "Yeni ders ödevi veya proje ekleme formunu açar" }
+      : activeTab === "exams"
+        ? { label: "Sınav Tarihi Ekle", hint: "Yeni sınav tarihi ekleme formunu açar" }
+        : { label: "Ders Ekle", hint: "Yeni ders tanımlama formunu açar" };
+
   return (
     <TabBarScreenProvider value>
       <View style={styles.root}>
@@ -386,21 +405,6 @@ export function CoursesScreen() {
                     }}
                     onSave={exam => void handleSaveExamDate(exam)}
                   />
-
-                  <CourseRecordHub
-                    visible={recordHubOpen}
-                    courses={courseOptions}
-                    onClose={() => setRecordHubOpen(false)}
-                    onOpenAddHomework={() => {
-                      setEditingHomework(null);
-                      setHomeworkEditorOpen(true);
-                    }}
-                    onOpenAddExam={() => {
-                      setEditingExam(null);
-                      setExamEditorOpen(true);
-                    }}
-                    onOpenCreateCourse={() => setCourseCreateOpen(true)}
-                  />
                 </View>
               );
             }}
@@ -413,9 +417,9 @@ export function CoursesScreen() {
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         <FloatingActionButton
-          label="Hızlı İşlem"
-          hint="Ders, ödev veya sınav tarihi ekleme merkezini açar"
-          onPress={() => setRecordHubOpen(true)}
+          label={fabConfig.label}
+          hint={fabConfig.hint}
+          onPress={handleFabPress}
           bottomOffset={68 + insets.bottom + 16}
         />
 
