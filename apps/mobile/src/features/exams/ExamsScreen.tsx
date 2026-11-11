@@ -39,7 +39,9 @@ type Tab = ExamTab;
 
 /** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
 type LogPanel =
-  { mode: "pick"; carryOver?: LogCarryOver } | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver } | null;
+  | { mode: "pick"; initialMode?: "study" | "mock"; carryOver?: LogCarryOver }
+  | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver }
+  | null;
 
 type ShowToast = (toast: NonNullable<UndoToastState>) => void;
 
@@ -130,7 +132,22 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const definition = EXAM_DEFINITIONS[examType];
 
   const openLog = (topic: TopicTarget) => setLogPanel({ mode: "form", topic });
-  const openPicker = () => setLogPanel({ mode: "pick" });
+  const openPicker = (initialMode: "study" | "mock" = "study") => setLogPanel({ mode: "pick", initialMode });
+
+  const handleFabPress = () => {
+    if (tab === "mocks") {
+      router.push(`/exam-mock?type=${examType}` as Href);
+      return;
+    }
+    openPicker("study");
+  };
+
+  const fabConfig =
+    tab === "mocks"
+      ? { label: "Deneme Sınavı Ekle", hint: "Yeni deneme sınavı kaydı başlatır" }
+      : tab === "topics"
+        ? { label: "Çalışma Kaydet", hint: "Konu çalışması ve soru çözümü kaydeder" }
+        : { label: "Kayıt Ekle", hint: "Konu çalışması veya deneme sınavı kaydeder" };
 
   return (
     <TabBarScreenProvider value>
@@ -178,9 +195,9 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         <FloatingActionButton
-          label="Çalışma Kaydet"
-          hint="Konu çalışması ve soru çözümü kaydeder"
-          onPress={openPicker}
+          label={fabConfig.label}
+          hint={fabConfig.hint}
+          onPress={handleFabPress}
           bottomOffset={68 + insets.bottom + 16}
         />
 
@@ -196,6 +213,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               examType={examType}
               subjects={curriculum.data}
               sessions={examSessions}
+              initialMode={logPanel.initialMode ?? "study"}
               onPickTopic={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
               onOpenMock={scope => {
                 setLogPanel(null);
