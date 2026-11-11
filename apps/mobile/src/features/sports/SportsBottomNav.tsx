@@ -10,7 +10,6 @@ export type SportsTab = "overview" | "program" | "records" | "analytics";
 type SportsBottomNavProps = {
   activeTab: SportsTab;
   onSelectTab: (tab: SportsTab) => void;
-  onQuickAdd: () => void;
 };
 
 type TabItem = {
@@ -19,17 +18,14 @@ type TabItem = {
   icons: [IconName, IconName];
 };
 
-const leftTabs: TabItem[] = [
+const navTabs: TabItem[] = [
   { key: "overview", label: "Özet", icons: ["flame", "flame-outline"] },
   { key: "program", label: "Program", icons: ["calendar", "calendar-outline"] },
-];
-
-const rightTabs: TabItem[] = [
   { key: "records", label: "Rekorlar", icons: ["trophy", "trophy-outline"] },
   { key: "analytics", label: "Analiz", icons: ["stats-chart", "stats-chart-outline"] },
 ];
 
-export function SportsBottomNav({ activeTab, onSelectTab, onQuickAdd }: SportsBottomNavProps) {
+export function SportsBottomNav({ activeTab, onSelectTab }: SportsBottomNavProps) {
   const insets = useSafeAreaInsets();
 
   const renderTab = (item: TabItem) => {
@@ -63,21 +59,7 @@ export function SportsBottomNav({ activeTab, onSelectTab, onQuickAdd }: SportsBo
         },
       ]}
     >
-      {leftTabs.map(renderTab)}
-
-      <View style={styles.addSlot}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Antrenman Kaydet"
-          accessibilityHint="Yeni antrenman kaydeder veya şablon başlatır"
-          onPress={onQuickAdd}
-          style={({ pressed }) => [styles.addButton, pressed && styles.addPressed]}
-        >
-          <Ionicons name="add" size={28} color={mobileTheme.colors.onPrimary} />
-        </Pressable>
-      </View>
-
-      {rightTabs.map(renderTab)}
+      {navTabs.map(renderTab)}
     </View>
   );
 }
@@ -105,28 +87,5 @@ const styles = themedStyles(() => ({
   label: {
     fontSize: 11,
     fontWeight: "600",
-  },
-  addSlot: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addButton: {
-    width: 52,
-    height: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: -16,
-    borderRadius: 18,
-    backgroundColor: mobileTheme.colors.primary,
-    elevation: 6,
-    shadowColor: mobileTheme.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-  },
-  addPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.95 }],
   },
 }));

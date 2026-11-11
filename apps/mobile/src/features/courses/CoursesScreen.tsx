@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, RefreshControl, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   DEFAULT_COURSE_SETTINGS,
   generateCoursePeriodSlots,
@@ -8,6 +9,7 @@ import {
   type CourseSettingsData,
 } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { getMutationError, QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -50,6 +52,7 @@ const DAY_TABS: readonly { dayOfWeek: number; short: string; full: string }[] = 
 ];
 
 export function CoursesScreen() {
+  const insets = useSafeAreaInsets();
   const now = useNow();
   const todayDayOfWeek = toCourseDayOfWeekFromDateKey(logicalDayKey(now));
   const nowMinutes = logicalMinutesOfDay(now);
@@ -404,10 +407,20 @@ export function CoursesScreen() {
           </QueryState>
 
           <UndoToast toast={toast} onDismiss={dismissToast} />
+          {/* FAB için alt kaydırma payı */}
+          <View style={{ height: 72 }} />
         </Screen>
 
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+        <FloatingActionButton
+          label="Hızlı İşlem"
+          hint="Ders, ödev veya sınav tarihi ekleme merkezini açar"
+          onPress={() => setRecordHubOpen(true)}
+          bottomOffset={68 + insets.bottom + 16}
+        />
+
         {/* Bağlamsal Alt Gezinme Barı */}
-        <CoursesBottomNav activeTab={activeTab} onSelectTab={setActiveTab} onQuickAdd={() => setRecordHubOpen(true)} />
+        <CoursesBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
       </View>
     </TabBarScreenProvider>
   );

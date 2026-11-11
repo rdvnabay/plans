@@ -2,9 +2,11 @@ import { useCallback, useState } from "react";
 import { router, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -110,6 +112,7 @@ function ExamOnboarding({ preferences }: { preferences: ExamPreferences }) {
 type WorkspaceProps = { preferences: ExamPreferences; examType: ExamKind; showToast: ShowToast };
 
 function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
+  const insets = useSafeAreaInsets();
   const update = useUpdateExamPreferences();
   const removeSession = useDeleteExamSession();
   const [tab, setTab] = useState<Tab>("overview");
@@ -169,9 +172,19 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               mocks={mocks.data ?? []}
             />
           )}
+          {/* FAB için alt kaydırma payı */}
+          <View style={{ height: 72 }} />
         </Screen>
 
-        <ExamBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={openPicker} />
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+        <FloatingActionButton
+          label="Çalışma Kaydet"
+          hint="Konu çalışması ve soru çözümü kaydeder"
+          onPress={openPicker}
+          bottomOffset={68 + insets.bottom + 16}
+        />
+
+        <ExamBottomNav activeTab={tab} onSelectTab={setTab} />
 
         <Sheet
           visible={logPanel !== null}

@@ -1,11 +1,13 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
 import { recentDateKeys, toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { QueryState } from "@/components/ui/QueryState";
 import { Sheet } from "@/components/ui/Sheet";
@@ -51,6 +53,7 @@ import { mobileTheme, themedStyles } from "@/theme";
  * 5. Analiz (analytics): Haftalık Okuma Grafiği, KPI Karoları, Raf Dağılımı, Okuma Hızı
  */
 export function LibraryScreen() {
+  const insets = useSafeAreaInsets();
   const summary = useLibrarySummary();
   const [tab, setTab] = useState<LibraryTab>("reading");
   const [recordHubOpen, setRecordHubOpen] = useState(false);
@@ -94,10 +97,20 @@ export function LibraryScreen() {
               return <LibraryAnalyticsTab data={data} />;
             }}
           </QueryState>
+          {/* FAB için alt kaydırma payı */}
+          <View style={{ height: 72 }} />
         </Screen>
 
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+        <FloatingActionButton
+          label="Okuma Kaydet veya Kitap Ekle"
+          hint="Kaldığın sayfayı günceller veya yeni kitap ekler"
+          onPress={() => setRecordHubOpen(true)}
+          bottomOffset={68 + insets.bottom + 16}
+        />
+
         {/* Bağlamsal Alt Gezinme Barı */}
-        <LibraryBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={() => setRecordHubOpen(true)} />
+        <LibraryBottomNav activeTab={tab} onSelectTab={setTab} />
 
         {/* Tek Merkezli Kayıt Hub'ı */}
         <Sheet visible={recordHubOpen} title="Okuma & Kitap Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>

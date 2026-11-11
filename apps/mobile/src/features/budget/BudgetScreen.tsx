@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -27,11 +29,11 @@ import { themedStyles } from "@/theme";
  * 4 Sekmeli Bağlamsal Alt Gezinme & Tek Merkezli Kayıt Hub'ı:
  * 1. Özet (overview): Harcama Temposu, Günlük Güvenli Harcama, Haftalık Harcama Grafiği
  * 2. Limitler (limits): Kategori Limitleri, Yaklaşan Faturalar
- * 3. (+) Butonu: BudgetRecordHub (Gider Ekle & Gelir Ekle)
- * 4. Varlık (wealth): Birikim Hedefleri, Net Varlık Dağılımı, Finansal Sağlık Skoru
- * 5. Analiz (analytics): Finansal KPI Karoları, Akıllı İçgörüler & Tasarruf Önerileri
+ * 3. Varlık (wealth): Birikim Hedefleri, Net Varlık Dağılımı, Finansal Sağlık Skoru
+ * 4. Analiz (analytics): Finansal KPI Karoları, Akıllı İçgörüler & Tasarruf Önerileri
  */
 export function BudgetScreen() {
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<BudgetTab>("overview");
   const [recordHubOpen, setRecordHubOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
@@ -41,9 +43,8 @@ export function BudgetScreen() {
     <TabBarScreenProvider value>
       <View style={styles.root}>
         <Screen>
-          <ScreenHeader showBack title="Bütçe" />
+          <ScreenHeader showBack title="Bütçe & Harcama" />
 
-          {/* Sekme İçerikleri */}
           {activeTab === "overview" && (
             <View style={styles.tabContent}>
               <BudgetPaceCard />
@@ -74,10 +75,21 @@ export function BudgetScreen() {
               <BudgetSmartInsightsCard />
             </View>
           )}
+
+          {/* FAB için alt kaydırma payı */}
+          <View style={{ height: 72 }} />
         </Screen>
 
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+        <FloatingActionButton
+          label="Gelir veya Gider Ekle"
+          hint="Yeni harcama, fatura veya gelir kaydı ekler"
+          onPress={() => setRecordHubOpen(true)}
+          bottomOffset={68 + insets.bottom + 16}
+        />
+
         {/* Bağlamsal Alt Gezinme Barı */}
-        <BudgetBottomNav activeTab={activeTab} onSelectTab={setActiveTab} onQuickAdd={() => setRecordHubOpen(true)} />
+        <BudgetBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
         {/* Tek Merkezli Hızlı Kayıt Merkezi */}
         <Sheet visible={recordHubOpen} title="Hızlı İşlem & Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>

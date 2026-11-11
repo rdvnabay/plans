@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -24,11 +26,11 @@ import { themedStyles } from "@/theme";
  * 4 Sekmeli Bağlamsal Alt Gezinme & Tek Merkezli Kayıt Hub'ı:
  * 1. Namaz (prayer): Vakit Geri Sayımı, 5 Vakit Farz Halkası
  * 2. Kur'an (quran): Cüz İlerleme Matrisi
- * 3. (+) Butonu: IslamRecordHub (Namaz Eda Et, Kaza Düş & Kur'an Okuması Kaydet)
- * 4. Zikir (dhikr): Dijital Tesbih & Zikirmatik Sayacı
- * 5. Maneviyat (spiritual): Günün Ayeti, Esma-ül Hüsna & Dua, Hicri Takvim, İbadet KPI Karoları
+ * 3. Zikir (dhikr): Dijital Tesbih & Zikirmatik Sayacı
+ * 4. Maneviyat (spiritual): Günün Ayeti, Esma-ül Hüsna & Dua, Hicri Takvim, İbadet KPI Karoları
  */
 export function IslamScreen() {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<IslamTab>("prayer");
   const [recordHubOpen, setRecordHubOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
@@ -68,10 +70,21 @@ export function IslamScreen() {
               <IslamStatTilesCard />
             </View>
           )}
+
+          {/* FAB için alt kaydırma payı */}
+          <View style={{ height: 72 }} />
         </Screen>
 
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
+        <FloatingActionButton
+          label="İbadet veya Okuma Kaydet"
+          hint="Namaz eda et, kaza düş veya Kur'an okuması kaydet"
+          onPress={() => setRecordHubOpen(true)}
+          bottomOffset={68 + insets.bottom + 16}
+        />
+
         {/* Bağlamsal Alt Gezinme Barı */}
-        <IslamBottomNav activeTab={tab} onSelectTab={setTab} onQuickAdd={() => setRecordHubOpen(true)} />
+        <IslamBottomNav activeTab={tab} onSelectTab={setTab} />
 
         {/* Tek Merkezli Kayıt Hub'ı */}
         <Sheet visible={recordHubOpen} title="Hızlı İbadet & Kayıt Merkezi" onClose={() => setRecordHubOpen(false)}>

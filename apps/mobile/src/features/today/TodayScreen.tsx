@@ -18,6 +18,7 @@ import {
   type PlanBlock,
 } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconSegmentedControl } from "@/components/ui/Chip";
@@ -312,15 +313,12 @@ export function TodayScreen() {
       </Screen>
 
       {/* Başparmak hizasında yüzen hızlı ekle (FAB) butonu */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Hızlı ekle"
-        accessibilityHint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
+      <FloatingActionButton
+        label="Hızlı ekle"
+        hint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
         onPress={() => openQuickAdd()}
-        style={({ pressed }) => [styles.floatingFabBtn, pressed && styles.floatingFabPressed]}
-      >
-        <Ionicons name="add" size={32} color={mobileTheme.colors.onPrimary} />
-      </Pressable>
+        bottomOffset={20}
+      />
     </View>
   );
 }
@@ -342,24 +340,6 @@ const styles = themedStyles(() => ({
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   bottomSpacer: {
     height: 72,
-  },
-  floatingFabBtn: {
-    position: "absolute",
-    bottom: 20,
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: mobileTheme.colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    ...mobileTheme.shadow.raised,
-    elevation: 8,
-    zIndex: 20,
-  },
-  floatingFabPressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.95 }],
   },
   pressed: { opacity: 0.75 },
   section: { gap: 8 },
