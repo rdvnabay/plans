@@ -12,6 +12,7 @@ import { SegmentedControl } from "@/components/ui/Chip";
 import { StatusMessage } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/state/AuthSession";
+import { useOnboarding } from "@/state/Onboarding";
 import { mobileTheme, themedStyles } from "@/theme";
 import { PasswordChecklist } from "./PasswordChecklist";
 import { PasswordResetForm } from "./PasswordResetForm";
@@ -33,6 +34,7 @@ function errorMessage(error: unknown, fallback: string) {
  */
 export function SignInScreen() {
   const auth = useAuth();
+  const onboarding = useOnboarding();
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,8 +47,16 @@ export function SignInScreen() {
   const showGoogle = googleSignInConfigured && options.data?.googleEnabled === true;
 
   const credentials = useMutation({
-    mutationFn: () =>
-      mode === "signIn" ? auth.signIn(normalizeEmail(email), password) : auth.register(normalizeEmail(email), password),
+    mutationFn: async () => {
+      const normalizedEmail = normalizeEmail(email);
+      if (mode === "signIn") {
+        await auth.signIn(normalizedEmail, password);
+        await onboarding.complete();
+      } else {
+        await onboarding.clear();
+        await auth.register(normalizedEmail, password);
+      }
+    },
   });
   const google = useMutation({
     mutationFn: async () => {

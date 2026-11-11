@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/state/AuthSession";
+import { useOnboarding } from "@/state/Onboarding";
 import { mobileTheme, themedStyles } from "@/theme";
 import { PasswordChecklist } from "./PasswordChecklist";
 
@@ -24,6 +25,7 @@ function errorText(error: unknown, fallback: string) {
  */
 export function PasswordResetForm({ initialEmail, onBack }: Props) {
   const auth = useAuth();
+  const onboarding = useOnboarding();
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
@@ -36,7 +38,10 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
     onSuccess: () => setCodeRequested(true),
   });
   const reset = useMutation({
-    mutationFn: () => auth.resetPassword(normalizeEmail(email), normalizeCode(code), password),
+    mutationFn: async () => {
+      await auth.resetPassword(normalizeEmail(email), normalizeCode(code), password);
+      await onboarding.complete();
+    },
   });
   const busy = requestCode.isPending || reset.isPending;
 

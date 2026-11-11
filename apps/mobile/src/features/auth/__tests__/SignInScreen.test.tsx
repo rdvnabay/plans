@@ -14,9 +14,20 @@ const mockAuth = {
   signOut: jest.fn(),
   signOutEverywhere: jest.fn(),
 };
+const mockOnboarding = {
+  ready: true,
+  required: false,
+  moduleKey: null,
+  setModuleKey: jest.fn(),
+  complete: jest.fn(async () => undefined),
+  isTipDismissed: jest.fn(() => false),
+  dismissTip: jest.fn(async () => undefined),
+  clear: jest.fn(async () => undefined),
+};
 let mockOptions = { googleEnabled: true, passwordEnabled: true };
 
 jest.mock("@/state/AuthSession", () => ({ useAuth: () => mockAuth }));
+jest.mock("@/state/Onboarding", () => ({ useOnboarding: () => mockOnboarding }));
 jest.mock("@/api/client", () => ({ getAuthOptions: jest.fn(async () => mockOptions) }));
 jest.mock("@/auth/google", () => ({
   googleSignInConfigured: true,
@@ -51,7 +62,7 @@ describe("SignInScreen", () => {
     expect(mockAuth.signIn).not.toHaveBeenCalled();
   });
 
-  it("e-postayı kırpıp giriş yapar", async () => {
+  it("e-postayı kırpıp giriş yapar ve onboarding'i tamamlar", async () => {
     await render(<SignInScreen />, { wrapper: Providers });
 
     await fireEvent.changeText(screen.getByLabelText("E-posta"), "  ayse@example.com ");
@@ -59,9 +70,10 @@ describe("SignInScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Giriş yap" }));
 
     await waitFor(() => expect(mockAuth.signIn).toHaveBeenCalledWith("ayse@example.com", "Guclu-Sifre-2026"));
+    expect(mockOnboarding.complete).toHaveBeenCalled();
   });
 
-  it("kayıtta şifre koşullarını gösterir ve zayıf şifreyi göndermez", async () => {
+  it("kayıtta şifre koşullarını gösterir, onboarding durumunu sıfırlar ve zayıf şifreyi göndermez", async () => {
     await render(<SignInScreen />, { wrapper: Providers });
     await fireEvent.press(screen.getByRole("tab", { name: "Hesap oluştur" }));
 
@@ -76,6 +88,7 @@ describe("SignInScreen", () => {
     await fireEvent.changeText(screen.getByLabelText("Şifre"), "Guclu-Sifre-2026");
     await fireEvent.press(screen.getByRole("button", { name: "Hesap oluştur" }));
     await waitFor(() => expect(mockAuth.register).toHaveBeenCalledWith("ayse@example.com", "Guclu-Sifre-2026"));
+    expect(mockOnboarding.clear).toHaveBeenCalled();
   });
 
   it("Google düğmesi ID token'ı oturuma iletir", async () => {
@@ -120,6 +133,7 @@ describe("Şifremi unuttum", () => {
     await waitFor(() =>
       expect(mockAuth.resetPassword).toHaveBeenCalledWith("ayse@example.com", "123456", "Yeni-Guclu-Sifre-2027")
     );
+    expect(mockOnboarding.complete).toHaveBeenCalled();
   });
 
   it("sunucu hatasını gösterir ve girişe dönülebilir", async () => {
