@@ -39,7 +39,7 @@ type Tab = ExamTab;
 
 /** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
 type LogPanel =
-  | { mode: "pick"; initialMode?: "study" | "mock"; carryOver?: LogCarryOver }
+  | { mode: "pick"; initialMode?: "study" | "mock"; hideModeTabs?: boolean; carryOver?: LogCarryOver }
   | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver }
   | null;
 
@@ -132,14 +132,19 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const definition = EXAM_DEFINITIONS[examType];
 
   const openLog = (topic: TopicTarget) => setLogPanel({ mode: "form", topic });
-  const openPicker = (initialMode: "study" | "mock" = "study") => setLogPanel({ mode: "pick", initialMode });
+  const openPicker = (initialMode: "study" | "mock" = "study", hideModeTabs = false) =>
+    setLogPanel({ mode: "pick", initialMode, hideModeTabs });
 
   const handleFabPress = () => {
     if (tab === "mocks") {
       router.push(`/exam-mock?type=${examType}` as Href);
       return;
     }
-    openPicker("study");
+    if (tab === "topics") {
+      openPicker("study", true);
+      return;
+    }
+    openPicker("study", false);
   };
 
   const fabConfig =
@@ -205,7 +210,13 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
 
         <Sheet
           visible={logPanel !== null}
-          title={logPanel?.mode === "form" ? logPanel.topic.name : "Hızlı Kayıt"}
+          title={
+            logPanel?.mode === "form"
+              ? logPanel.topic.name
+              : logPanel?.hideModeTabs
+                ? "Konu Çalışması Kaydet"
+                : "Hızlı Kayıt"
+          }
           onClose={() => setLogPanel(null)}
         >
           {logPanel?.mode === "pick" && curriculum.data ? (
@@ -214,6 +225,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               subjects={curriculum.data}
               sessions={examSessions}
               initialMode={logPanel.initialMode ?? "study"}
+              hideModeTabs={logPanel.hideModeTabs}
               onPickTopic={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
               onOpenMock={scope => {
                 setLogPanel(null);

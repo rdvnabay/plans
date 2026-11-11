@@ -13,6 +13,7 @@ type ExamRecordHubProps = {
   subjects: ExamSubject[];
   sessions: readonly StudySession[];
   initialMode?: Mode;
+  hideModeTabs?: boolean;
   onPickTopic: (topic: TopicTarget) => void;
   onOpenMock: (scope: MockScope) => void;
 };
@@ -29,6 +30,7 @@ export function ExamRecordHub({
   subjects,
   sessions,
   initialMode = "study",
+  hideModeTabs = false,
   onPickTopic,
   onOpenMock,
 }: ExamRecordHubProps) {
@@ -62,35 +64,37 @@ export function ExamRecordHub({
   return (
     <View style={styles.root}>
       {/* 1. Üst Mod Seçimi: Konu Çalışması vs. Deneme Sınavı */}
-      <View style={styles.modeTabs}>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: mode === "study" }}
-          onPress={() => setMode("study")}
-          style={[styles.modeTab, mode === "study" && styles.modeTabActive]}
-        >
-          <Ionicons
-            name={mode === "study" ? "book" : "book-outline"}
-            size={18}
-            color={mode === "study" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-          />
-          <Text style={[styles.modeTabText, mode === "study" && styles.modeTabTextActive]}>Konu Çalışması</Text>
-        </Pressable>
+      {!hideModeTabs ? (
+        <View style={styles.modeTabs}>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === "study" }}
+            onPress={() => setMode("study")}
+            style={[styles.modeTab, mode === "study" && styles.modeTabActive]}
+          >
+            <Ionicons
+              name={mode === "study" ? "book" : "book-outline"}
+              size={18}
+              color={mode === "study" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+            />
+            <Text style={[styles.modeTabText, mode === "study" && styles.modeTabTextActive]}>Konu Çalışması</Text>
+          </Pressable>
 
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: mode === "mock" }}
-          onPress={() => setMode("mock")}
-          style={[styles.modeTab, mode === "mock" && styles.modeTabActive]}
-        >
-          <Ionicons
-            name={mode === "mock" ? "trophy" : "trophy-outline"}
-            size={18}
-            color={mode === "mock" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-          />
-          <Text style={[styles.modeTabText, mode === "mock" && styles.modeTabTextActive]}>Deneme Sınavı</Text>
-        </Pressable>
-      </View>
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: mode === "mock" }}
+            onPress={() => setMode("mock")}
+            style={[styles.modeTab, mode === "mock" && styles.modeTabActive]}
+          >
+            <Ionicons
+              name={mode === "mock" ? "trophy" : "trophy-outline"}
+              size={18}
+              color={mode === "mock" ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+            />
+            <Text style={[styles.modeTabText, mode === "mock" && styles.modeTabTextActive]}>Deneme Sınavı</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {mode === "study" ? (
         <View style={styles.container}>
