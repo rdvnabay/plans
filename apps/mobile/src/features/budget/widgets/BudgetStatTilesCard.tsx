@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
+import { formatMoney } from "../api";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type StatItem = {
@@ -13,16 +14,31 @@ type StatItem = {
   lightBg: string;
 };
 
+type BudgetStatTilesCardProps = {
+  totalIncome?: number;
+  totalExpense?: number;
+  incomeCount?: number;
+  expenseCount?: number;
+};
+
 /**
- * Üçlü hızlı bakış (glanceable) bütçe KPI metrik karoları.
+ * Üçlü hızlı bakış (glanceable) bütçe KPI metrik karoları. Gerçek API verilerine dayanır.
  */
-export function BudgetStatTilesCard() {
+export function BudgetStatTilesCard({
+  totalIncome = 0,
+  totalExpense = 0,
+  incomeCount = 0,
+  expenseCount = 0,
+}: BudgetStatTilesCardProps) {
+  const netSavings = totalIncome - totalExpense;
+  const savingsRate = totalIncome > 0 ? Math.round((Math.max(0, netSavings) / totalIncome) * 100) : 0;
+
   const stats: StatItem[] = [
     {
       id: "income",
       label: "Aylık Gelir",
-      value: "45.000 ₺",
-      subValue: "Maaş & Ek gelir",
+      value: formatMoney(totalIncome),
+      subValue: incomeCount > 0 ? `${incomeCount} gelir kaydı` : "Kayıt yok",
       icon: "arrow-down-circle-outline",
       color: mobileTheme.colors.success,
       lightBg: mobileTheme.colors.surfaceRaised,
@@ -30,37 +46,33 @@ export function BudgetStatTilesCard() {
     {
       id: "expense",
       label: "Toplam Gider",
-      value: "26.600 ₺",
-      subValue: "24 harcama",
+      value: formatMoney(totalExpense),
+      subValue: expenseCount > 0 ? `${expenseCount} harcama kaydı` : "Kayıt yok",
       icon: "arrow-up-circle-outline",
-      color: mobileTheme.colors.primary,
-      lightBg: mobileTheme.colors.primarySoft,
+      color: mobileTheme.colors.danger,
+      lightBg: mobileTheme.colors.surfaceRaised,
     },
     {
       id: "savings",
       label: "Net Tasarruf",
-      value: "18.400 ₺",
-      subValue: "%41 tasarruf oranı",
+      value: formatMoney(netSavings),
+      subValue: totalIncome > 0 ? `%${savingsRate} tasarruf oranı` : "Gelir bekleniyor",
       icon: "wallet-outline",
-      color: mobileTheme.colors.accent,
+      color: netSavings >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger,
       lightBg: mobileTheme.colors.surfaceRaised,
     },
   ];
 
   return (
     <View style={styles.container}>
-      {stats.map(stat => (
-        <Card key={stat.id} style={styles.tileCard}>
-          <View style={[styles.iconWrapper, { backgroundColor: stat.lightBg }]}>
-            <Ionicons name={stat.icon} size={16} color={stat.color} />
+      {stats.map(item => (
+        <Card key={item.id} style={styles.tileCard}>
+          <View style={[styles.iconWrapper, { backgroundColor: item.lightBg }]}>
+            <Ionicons name={item.icon} size={16} color={item.color} />
           </View>
-          <Text style={styles.valueText}>{stat.value}</Text>
-          <Text style={styles.labelText} numberOfLines={1}>
-            {stat.label}
-          </Text>
-          <Text style={styles.subText} numberOfLines={1}>
-            {stat.subValue}
-          </Text>
+          <Text style={styles.tileLabel}>{item.label}</Text>
+          <Text style={[styles.tileValue, { color: item.color }]}>{item.value}</Text>
+          <Text style={styles.tileSub}>{item.subValue}</Text>
         </Card>
       ))}
     </View>
@@ -74,34 +86,32 @@ const styles = themedStyles(() => ({
   },
   tileCard: {
     flex: 1,
-    padding: 12,
-    alignItems: "center",
+    padding: 10,
+    alignItems: "flex-start",
     gap: 4,
   },
   iconWrapper: {
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  valueText: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  labelText: {
-    ...mobileTheme.type.label,
+  tileLabel: {
+    ...mobileTheme.type.caption,
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
-    textAlign: "center",
   },
-  subText: {
+  tileValue: {
+    ...mobileTheme.type.label,
+    fontSize: 13,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  tileSub: {
     ...mobileTheme.type.caption,
     fontSize: 9,
     color: mobileTheme.colors.textMuted,
-    textAlign: "center",
   },
 }));

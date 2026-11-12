@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
+import { formatMoney } from "../api";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type DailySpend = {
@@ -8,23 +9,17 @@ type DailySpend = {
   amount: number;
 };
 
-const WEEKLY_DATA: DailySpend[] = [
-  { day: "Pzt", amount: 420 },
-  { day: "Sal", amount: 650 },
-  { day: "Çar", amount: 310 },
-  { day: "Per", amount: 540 },
-  { day: "Cum", amount: 980 },
-  { day: "Cmt", amount: 1450 },
-  { day: "Paz", amount: 500 },
-];
+type WeeklyChartProps = {
+  data?: DailySpend[];
+};
 
 /**
- * Son 7 günün günlük harcama hacmi sütun grafiği ve trend kartı.
+ * Günlük harcama hacmi sütun grafiği ve trend kartı. Gerçek veriler yoksa boş durum gösterir.
  */
-export function BudgetWeeklySpendingChartCard() {
-  const maxAmount = 1500;
-  const totalAmount = WEEKLY_DATA.reduce((acc, curr) => acc + curr.amount, 0);
-  const avgAmount = Math.round(totalAmount / WEEKLY_DATA.length);
+export function BudgetWeeklySpendingChartCard({ data = [] }: WeeklyChartProps) {
+  const totalAmount = data.reduce((acc, curr) => acc + curr.amount, 0);
+  const avgAmount = data.length > 0 ? Math.round(totalAmount / data.length) : 0;
+  const maxAmount = Math.max(1, ...data.map(d => d.amount));
 
   return (
     <Card style={styles.card}>
@@ -35,42 +30,42 @@ export function BudgetWeeklySpendingChartCard() {
             <Ionicons name="bar-chart-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View>
-            <Text style={styles.cardTitle}>Haftalık Harcama Hacmi</Text>
-            <Text style={styles.cardSubtitle}>Günlük ortalama: {avgAmount.toLocaleString("tr-TR")} ₺</Text>
+            <Text style={styles.cardTitle}>Harcama Dağılımı</Text>
+            <Text style={styles.cardSubtitle}>
+              {data.length > 0 ? `Ortalama: ${formatMoney(avgAmount)}` : "Harcama kayıtlarına göre hesaplanır"}
+            </Text>
           </View>
         </View>
 
-        <View style={styles.totalBadge}>
-          <Text style={styles.totalText}>{totalAmount.toLocaleString("tr-TR")} ₺</Text>
-        </View>
+        {data.length > 0 && (
+          <View style={styles.totalBadge}>
+            <Text style={styles.totalText}>{formatMoney(totalAmount)}</Text>
+          </View>
+        )}
       </View>
 
-      {/* Sütun Grafiği */}
-      <View style={styles.chartContainer}>
-        {WEEKLY_DATA.map((item, index) => {
-          const heightPercent = Math.min(Math.round((item.amount / maxAmount) * 100), 100);
-          const isHighest = item.amount === 1450;
-          return (
-            <View key={item.day} style={styles.columnWrapper}>
-              <Text style={styles.barValue}>{item.amount}₺</Text>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { height: `${heightPercent}%` }, isHighest && styles.barFillHighest]} />
+      {/* Sütun Grafiği veya Boş Durum */}
+      {data.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="bar-chart-outline" size={32} color={mobileTheme.colors.textMuted} />
+          <Text style={styles.emptyText}>Henüz analiz edilecek harcama verisi bulunmuyor.</Text>
+        </View>
+      ) : (
+        <View style={styles.chartContainer}>
+          {data.map((item, index) => {
+            const barHeightPercent = Math.min(Math.round((item.amount / maxAmount) * 100), 100);
+            return (
+              <View key={`${item.day}-${index}`} style={styles.barColumn}>
+                <Text style={styles.amountLabel}>{item.amount > 0 ? `${Math.round(item.amount)}` : ""}</Text>
+                <View style={styles.barTrack}>
+                  <View style={[styles.barFill, { height: `${barHeightPercent}%` }]} />
+                </View>
+                <Text style={styles.dayLabel}>{item.day}</Text>
               </View>
-              <Text style={[styles.dayLabel, index === 5 && styles.dayLabelActive]}>{item.day}</Text>
-            </View>
-          );
-        })}
-      </View>
-
-      {/* Alt Trend Bilgisi */}
-      <View style={styles.footerRow}>
-        <View style={styles.footerItem}>
-          <Ionicons name="trending-up-outline" size={14} color={mobileTheme.colors.accent} />
-          <Text style={styles.footerText}>
-            Hafta sonu harcamaları ortalamanın <Text style={styles.footerBold}>%45 üzerinde</Text> seyretti.
-          </Text>
+            );
+          })}
         </View>
-      </View>
+      )}
     </Card>
   );
 }
@@ -78,7 +73,7 @@ export function BudgetWeeklySpendingChartCard() {
 const styles = themedStyles(() => ({
   card: {
     padding: 16,
-    gap: 14,
+    gap: 16,
   },
   headerRow: {
     flexDirection: "row",
@@ -121,66 +116,48 @@ const styles = themedStyles(() => ({
   },
   chartContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "flex-end",
-    height: 115,
-    paddingTop: 10,
-    paddingBottom: 4,
+    justifyContent: "space-between",
+    height: 120,
+    paddingTop: 16,
   },
-  columnWrapper: {
+  barColumn: {
     flex: 1,
     alignItems: "center",
     gap: 4,
   },
-  barValue: {
-    ...mobileTheme.type.caption,
+  amountLabel: {
     fontSize: 9,
     color: mobileTheme.colors.textMuted,
-    fontVariant: ["tabular-nums"],
+    minHeight: 12,
   },
   barTrack: {
     width: 14,
-    height: 68,
+    height: 80,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderRadius: 7,
     justifyContent: "flex-end",
     overflow: "hidden",
   },
   barFill: {
-    width: "100%",
     backgroundColor: mobileTheme.colors.primary,
     borderRadius: 7,
-  },
-  barFillHighest: {
-    backgroundColor: mobileTheme.colors.accent,
+    minHeight: 4,
   },
   dayLabel: {
     ...mobileTheme.type.caption,
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "500",
   },
-  dayLabelActive: {
-    color: mobileTheme.colors.text,
-    fontWeight: "700",
-  },
-  footerRow: {
-    paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileTheme.colors.border,
-  },
-  footerItem: {
-    flexDirection: "row",
+  emptyContainer: {
     alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 24,
     gap: 6,
   },
-  footerText: {
+  emptyText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
-  },
-  footerBold: {
-    color: mobileTheme.colors.text,
-    fontWeight: "600",
+    textAlign: "center",
   },
 }));

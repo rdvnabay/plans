@@ -11,18 +11,11 @@ type BudgetUpcomingBillsCardProps = {
   subtitle?: string;
 };
 
-const DEFAULT_BILLS: BillItem[] = [
-  { id: "rent", name: "Ev Kirası", amount: 14000, dueDate: "10 Kasım", daysLeft: 3, icon: "home-outline" },
-  { id: "net", name: "TurkNet Fiber", amount: 380, dueDate: "13 Kasım", daysLeft: 6, icon: "wifi-outline" },
-  { id: "nflx", name: "Netflix Premium", amount: 229, dueDate: "14 Kasım", daysLeft: 7, icon: "tv-outline" },
-  { id: "spot", name: "Spotify Aile", amount: 59, dueDate: "16 Kasım", daysLeft: 9, icon: "musical-notes-outline" },
-];
-
 /**
  * Yaklaşan sabit faturalar, abonelikler ve takvim hatırlatıcı kartı.
  */
 export function BudgetUpcomingBillsCard({
-  bills = DEFAULT_BILLS,
+  bills = [],
   title = "Faturalar & Abonelikler",
   subtitle = "Sabit giderler & aylık ödemeler",
 }: BudgetUpcomingBillsCardProps) {
@@ -49,18 +42,23 @@ export function BudgetUpcomingBillsCard({
           </View>
         </View>
 
-        <View style={styles.totalBadge}>
-          <Text style={styles.totalAmount}>{totalUpcoming.toLocaleString("tr-TR")} ₺</Text>
-          <Text style={styles.totalSub}>{pendingBills.length} ödeme bekliyor</Text>
-        </View>
+        {bills.length > 0 && (
+          <View style={styles.totalBadge}>
+            <Text style={styles.totalAmount}>{totalUpcoming.toLocaleString("tr-TR")} ₺</Text>
+            <Text style={styles.totalSub}>{pendingBills.length} ödeme bekliyor</Text>
+          </View>
+        )}
       </View>
 
       {/* Fatura Listesi */}
       <View style={styles.list}>
         {bills.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="receipt-outline" size={32} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.emptyText}>Kayıtlı fatura bulunmuyor</Text>
+            <Ionicons name="receipt-outline" size={38} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.emptyTitle}>Henüz fatura veya abonelik eklenmemiş</Text>
+            <Text style={styles.emptyText}>
+              Kira, internet, elektrik ve aboneliklerini takip etmek için sağ alttaki + butonuna dokun.
+            </Text>
           </View>
         ) : (
           bills.map(bill => {
@@ -243,11 +241,19 @@ const styles = themedStyles(() => ({
   emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 20,
+    paddingVertical: 28,
+    paddingHorizontal: 16,
     gap: 8,
+  },
+  emptyTitle: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+    textAlign: "center",
   },
   emptyText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
+    textAlign: "center",
+    lineHeight: 18,
   },
 }));

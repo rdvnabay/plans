@@ -13,43 +13,47 @@ export type CategoryLimitItem = {
   icon: keyof typeof Ionicons.glyphMap;
 };
 
-export const DEFAULT_BUDGET_CATEGORIES: CategoryLimitItem[] = [
-  { key: "market", name: "Market & Gıda", spent: 6400, limit: 8000, icon: "cart-outline" },
-  { key: "dining", name: "Yeme - İçme", spent: 3600, limit: 4000, icon: "restaurant-outline" },
-  { key: "bills", name: "Faturalar", spent: 2800, limit: 3000, icon: "receipt-outline" },
-  { key: "transit", name: "Ulaşım & Akaryakıt", spent: 1100, limit: 2000, icon: "car-outline" },
-  { key: "fun", name: "Eğlence & Hobiler", spent: 900, limit: 1500, icon: "game-controller-outline" },
-  { key: "shopping", name: "Giyim & Alışveriş", spent: 1200, limit: 3000, icon: "shirt-outline" },
-  { key: "health", name: "Sağlık & Bakım", spent: 450, limit: 1500, icon: "medkit-outline" },
-  { key: "other", name: "Diğer Harcamalar", spent: 300, limit: 1000, icon: "ellipsis-horizontal-circle-outline" },
+export const AVAILABLE_BUDGET_CATEGORIES: { key: string; name: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { key: "market", name: "Market & Gıda", icon: "cart-outline" },
+  { key: "dining", name: "Yeme - İçme", icon: "restaurant-outline" },
+  { key: "bills", name: "Faturalar", icon: "receipt-outline" },
+  { key: "transit", name: "Ulaşım & Akaryakıt", icon: "car-outline" },
+  { key: "fun", name: "Eğlence & Hobiler", icon: "game-controller-outline" },
+  { key: "shopping", name: "Giyim & Alışveriş", icon: "shirt-outline" },
+  { key: "health", name: "Sağlık & Bakım", icon: "medkit-outline" },
+  { key: "education", name: "Eğitim & Kitap", icon: "school-outline" },
+  { key: "other", name: "Diğer Harcamalar", icon: "ellipsis-horizontal-circle-outline" },
 ];
+
+export const DEFAULT_BUDGET_CATEGORIES: CategoryLimitItem[] = [];
 
 const PRESET_LIMITS = [1500, 3000, 5000, 8000, 10000];
 
 type BudgetLimitFormSheetProps = {
   categories: CategoryLimitItem[];
-  onSaveLimit: (categoryKey: string, newLimit: number) => void;
+  onSaveLimit: (
+    categoryKey: string,
+    newLimit: number,
+    categoryMeta: { name: string; icon: keyof typeof Ionicons.glyphMap }
+  ) => void;
   onClose: () => void;
 };
 
 /**
  * Kategori harcama limiti belirleme ve güncelleme form widget'ı.
  */
-export function BudgetLimitFormSheet({
-  categories,
-  onSaveLimit,
-  onClose,
-}: BudgetLimitFormSheetProps) {
-  const [selectedKey, setSelectedKey] = useState<string>(categories[0]?.key ?? "market");
-  const selectedCategory = categories.find(c => c.key === selectedKey) ?? categories[0];
+export function BudgetLimitFormSheet({ categories, onSaveLimit, onClose }: BudgetLimitFormSheetProps) {
+  const [selectedKey, setSelectedKey] = useState<string>(AVAILABLE_BUDGET_CATEGORIES[0].key);
+  const selectedMeta = AVAILABLE_BUDGET_CATEGORIES.find(c => c.key === selectedKey) ?? AVAILABLE_BUDGET_CATEGORIES[0];
+  const existingCategory = categories.find(c => c.key === selectedKey);
 
-  const [limitText, setLimitText] = useState(selectedCategory ? String(selectedCategory.limit) : "5000");
+  const [limitText, setLimitText] = useState(existingCategory ? String(existingCategory.limit) : "3000");
 
   const handleSelectCategory = (key: string) => {
     setSelectedKey(key);
-    const cat = categories.find(c => c.key === key);
-    if (cat) {
-      setLimitText(String(cat.limit));
+    const existing = categories.find(c => c.key === key);
+    if (existing) {
+      setLimitText(String(existing.limit));
     }
   };
 
@@ -62,7 +66,10 @@ export function BudgetLimitFormSheet({
     if (!parsed || Number.isNaN(parsed) || parsed <= 0) {
       return;
     }
-    onSaveLimit(selectedKey, parsed);
+    onSaveLimit(selectedKey, parsed, {
+      name: selectedMeta.name,
+      icon: selectedMeta.icon,
+    });
     onClose();
   };
 
@@ -71,7 +78,7 @@ export function BudgetLimitFormSheet({
       {/* Başlık / Kategori Seçimi */}
       <Text style={styles.sectionTitle}>Limit Belirlenecek Kategori</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryScroll}>
-        {categories.map(cat => {
+        {AVAILABLE_BUDGET_CATEGORIES.map(cat => {
           const isSelected = cat.key === selectedKey;
           return (
             <Pressable
@@ -91,24 +98,22 @@ export function BudgetLimitFormSheet({
                 size={16}
                 color={isSelected ? mobileTheme.colors.onPrimary : mobileTheme.colors.textMuted}
               />
-              <Text style={[styles.categoryChipText, isSelected && styles.categoryChipTextActive]}>
-                {cat.name}
-              </Text>
+              <Text style={[styles.categoryChipText, isSelected && styles.categoryChipTextActive]}>{cat.name}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
 
-      {/* Mevcut Durum Kartı */}
-      {selectedCategory && (
+      {/* Mevcut Durum Kartı (varsa) */}
+      {existingCategory && (
         <View style={styles.currentInfoBox}>
           <View style={styles.currentInfoRow}>
-            <Text style={styles.currentInfoLabel}>Bu Ayki Gerçekleşen Harcama:</Text>
-            <Text style={styles.currentInfoValue}>{selectedCategory.spent.toLocaleString("tr-TR")} ₺</Text>
+            <Text style={styles.currentInfoLabel}>Bu Ayki Harcama:</Text>
+            <Text style={styles.currentInfoValue}>{existingCategory.spent.toLocaleString("tr-TR")} ₺</Text>
           </View>
           <View style={styles.currentInfoRow}>
             <Text style={styles.currentInfoLabel}>Mevcut Limit:</Text>
-            <Text style={styles.currentInfoLimit}>{selectedCategory.limit.toLocaleString("tr-TR")} ₺</Text>
+            <Text style={styles.currentInfoLimit}>{existingCategory.limit.toLocaleString("tr-TR")} ₺</Text>
           </View>
         </View>
       )}
@@ -145,12 +150,7 @@ export function BudgetLimitFormSheet({
 
       {/* Kaydet Butonu */}
       <View style={styles.actionRow}>
-        <Button
-          label="Limiti Güncelle"
-          variant="filled"
-          onPress={handleSave}
-          icon="checkmark-outline"
-        />
+        <Button label={existingCategory ? "Limiti Güncelle" : "Limiti Kaydet"} variant="primary" onPress={handleSave} />
       </View>
     </ScrollView>
   );

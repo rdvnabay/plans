@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import type { CategoryLimitItem } from "./BudgetLimitFormSheet";
 import { DEFAULT_BUDGET_CATEGORIES } from "./BudgetLimitFormSheet";
@@ -12,10 +12,8 @@ type BudgetCategoryLimitsCardProps = {
 /**
  * Kategori bazlı harcama limitleri, doluluk oranları ve kalan bütçe kartı.
  */
-export function BudgetCategoryLimitsCard({
-  categories = DEFAULT_BUDGET_CATEGORIES,
-}: BudgetCategoryLimitsCardProps) {
-  const warningCategory = categories.find(c => (c.spent / c.limit) >= 0.85);
+export function BudgetCategoryLimitsCard({ categories = DEFAULT_BUDGET_CATEGORIES }: BudgetCategoryLimitsCardProps) {
+  const warningCategory = categories.find(c => c.spent / c.limit >= 0.85);
 
   return (
     <Card style={styles.card}>
@@ -31,46 +29,59 @@ export function BudgetCategoryLimitsCard({
           </View>
         </View>
 
-        <View style={styles.summaryBadge}>
-          <Text style={styles.summaryText}>{categories.length} Kategori</Text>
-        </View>
+        {categories.length > 0 && (
+          <View style={styles.summaryBadge}>
+            <Text style={styles.summaryText}>{categories.length} Kategori</Text>
+          </View>
+        )}
       </View>
 
       {/* Kategori Satırları */}
       <View style={styles.list}>
-        {categories.map(cat => {
-          const percent = Math.min(Math.round((cat.spent / cat.limit) * 100), 100);
-          const remaining = cat.limit - cat.spent;
-          const isWarning = percent >= 85;
+        {categories.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Ionicons name="pie-chart-outline" size={38} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.emptyTitle}>Henüz kategori limiti belirlenmemiş</Text>
+            <Text style={styles.emptyText}>
+              Aylık harcamalarını kontrol altında tutmak için sağ alttaki + butonuna dokunarak kategorilere bütçe limiti
+              koyabilirsin.
+            </Text>
+          </View>
+        ) : (
+          categories.map(cat => {
+            const percent = Math.min(Math.round((cat.spent / cat.limit) * 100), 100);
+            const remaining = cat.limit - cat.spent;
+            const isWarning = percent >= 85;
 
-          return (
-            <View key={cat.key} style={styles.categoryItem}>
-              <View style={styles.itemHeader}>
-                <View style={styles.nameGroup}>
-                  <Ionicons name={cat.icon} size={15} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.categoryName}>{cat.name}</Text>
+            return (
+              <View key={cat.key} style={styles.categoryItem}>
+                <View style={styles.itemHeader}>
+                  <View style={styles.nameGroup}>
+                    <Ionicons name={cat.icon} size={15} color={mobileTheme.colors.textMuted} />
+                    <Text style={styles.categoryName}>{cat.name}</Text>
+                  </View>
+                  <View style={styles.amountGroup}>
+                    <Text style={styles.spentText}>{cat.spent.toLocaleString("tr-TR")} ₺</Text>
+                    <Text style={styles.limitText}>/ {cat.limit.toLocaleString("tr-TR")} ₺</Text>
+                  </View>
                 </View>
-                <View style={styles.amountGroup}>
-                  <Text style={styles.spentText}>{cat.spent.toLocaleString("tr-TR")} ₺</Text>
-                  <Text style={styles.limitText}>/ {cat.limit.toLocaleString("tr-TR")} ₺</Text>
+
+                {/* İlerleme Çubuğu */}
+                <View style={styles.track}>
+                  <View style={[styles.fill, { width: `${percent}%` }, isWarning && styles.fillWarning]} />
+                </View>
+
+                {/* Alt Bilgi */}
+                <View style={styles.itemFooter}>
+                  <Text style={styles.percentText}>%{percent} kullanıldı</Text>
+                  <Text style={[styles.remainingText, isWarning && styles.remainingTextWarning]}>
+                    {remaining > 0 ? `${remaining.toLocaleString("tr-TR")} ₺ kaldı` : "Limit aşıldı"}
+                  </Text>
                 </View>
               </View>
-
-              {/* İlerleme Çubuğu */}
-              <View style={styles.track}>
-                <View style={[styles.fill, { width: `${percent}%` }, isWarning && styles.fillWarning]} />
-              </View>
-
-              {/* Alt Bilgi */}
-              <View style={styles.itemFooter}>
-                <Text style={styles.percentText}>%{percent} kullanıldı</Text>
-                <Text style={[styles.remainingText, isWarning && styles.remainingTextWarning]}>
-                  {remaining > 0 ? `${remaining.toLocaleString("tr-TR")} ₺ kaldı` : "Limit aşıldı"}
-                </Text>
-              </View>
-            </View>
-          );
-        })}
+            );
+          })
+        )}
       </View>
 
       {/* Alt Uyarı */}
@@ -78,7 +89,8 @@ export function BudgetCategoryLimitsCard({
         <View style={styles.footerRow}>
           <Ionicons name="information-circle-outline" size={14} color={mobileTheme.colors.accent} />
           <Text style={styles.footerNotice}>
-            {warningCategory.name} bütçen %{Math.round((warningCategory.spent / warningCategory.limit) * 100)} dolulukta; ay sonuna kadar dikkatli ol!
+            {warningCategory.name} bütçen %{Math.round((warningCategory.spent / warningCategory.limit) * 100)}{" "}
+            dolulukta; ay sonuna kadar dikkatli ol!
           </Text>
         </View>
       )}
@@ -212,5 +224,23 @@ const styles = themedStyles(() => ({
     fontSize: 11,
     color: mobileTheme.colors.accent,
     flex: 1,
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 28,
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  emptyTitle: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+    textAlign: "center",
+  },
+  emptyText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    textAlign: "center",
+    lineHeight: 18,
   },
 }));
