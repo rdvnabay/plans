@@ -5,7 +5,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type BudgetTab = "overview" | "income" | "expense" | "limits" | "analytics";
+export type BudgetTab = "overview" | "income" | "expense" | "bills" | "limits" | "analytics";
 
 type BudgetBottomNavProps = {
   activeTab: BudgetTab;
@@ -22,6 +22,7 @@ const navTabs: TabItem[] = [
   { key: "overview", label: "Özet", icons: ["wallet", "wallet-outline"] },
   { key: "income", label: "Gelir", icons: ["arrow-down-circle", "arrow-down-circle-outline"] },
   { key: "expense", label: "Gider", icons: ["arrow-up-circle", "arrow-up-circle-outline"] },
+  { key: "bills", label: "Faturalar", icons: ["receipt", "receipt-outline"] },
   { key: "limits", label: "Limitler", icons: ["card", "card-outline"] },
   { key: "analytics", label: "Analiz", icons: ["pie-chart", "pie-chart-outline"] },
 ];
@@ -43,7 +44,7 @@ export function BudgetBottomNav({ activeTab, onSelectTab }: BudgetBottomNavProps
         onPress={() => onSelectTab(item.key)}
         style={({ pressed }) => [styles.tabButton, pressed && styles.tabPressed]}
       >
-        <Ionicons name={icon} size={23} color={color} />
+        <Ionicons name={icon} size={22} color={color} />
         <Text style={[styles.label, { color }]}>{item.label}</Text>
       </Pressable>
     );
@@ -86,7 +87,7 @@ const styles = themedStyles(() => ({
     opacity: 0.7,
   },
   label: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "600",
   },
 }));

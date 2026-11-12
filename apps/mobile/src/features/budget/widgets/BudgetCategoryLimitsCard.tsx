@@ -1,28 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
+import type { CategoryLimitItem } from "./BudgetLimitFormSheet";
+import { DEFAULT_BUDGET_CATEGORIES } from "./BudgetLimitFormSheet";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type CategoryBudget = {
-  key: string;
-  name: string;
-  spent: number;
-  limit: number;
-  icon: keyof typeof Ionicons.glyphMap;
+type BudgetCategoryLimitsCardProps = {
+  categories?: CategoryLimitItem[];
 };
-
-const CATEGORIES: CategoryBudget[] = [
-  { key: "market", name: "Market & Gıda", spent: 6400, limit: 8000, icon: "cart-outline" },
-  { key: "dining", name: "Yeme - İçme", spent: 3600, limit: 4000, icon: "restaurant-outline" },
-  { key: "bills", name: "Faturalar", spent: 2800, limit: 3000, icon: "receipt-outline" },
-  { key: "transit", name: "Ulaşım & Akaryakıt", spent: 1100, limit: 2000, icon: "car-outline" },
-  { key: "fun", name: "Eğlence & Hobiler", spent: 900, limit: 1500, icon: "game-controller-outline" },
-];
 
 /**
  * Kategori bazlı harcama limitleri, doluluk oranları ve kalan bütçe kartı.
  */
-export function BudgetCategoryLimitsCard() {
+export function BudgetCategoryLimitsCard({
+  categories = DEFAULT_BUDGET_CATEGORIES,
+}: BudgetCategoryLimitsCardProps) {
+  const warningCategory = categories.find(c => (c.spent / c.limit) >= 0.85);
+
   return (
     <Card style={styles.card}>
       {/* Üst Başlık */}
@@ -38,13 +32,13 @@ export function BudgetCategoryLimitsCard() {
         </View>
 
         <View style={styles.summaryBadge}>
-          <Text style={styles.summaryText}>5 Kategori</Text>
+          <Text style={styles.summaryText}>{categories.length} Kategori</Text>
         </View>
       </View>
 
       {/* Kategori Satırları */}
       <View style={styles.list}>
-        {CATEGORIES.map(cat => {
+        {categories.map(cat => {
           const percent = Math.min(Math.round((cat.spent / cat.limit) * 100), 100);
           const remaining = cat.limit - cat.spent;
           const isWarning = percent >= 85;
@@ -80,10 +74,14 @@ export function BudgetCategoryLimitsCard() {
       </View>
 
       {/* Alt Uyarı */}
-      <View style={styles.footerRow}>
-        <Ionicons name="information-circle-outline" size={14} color={mobileTheme.colors.accent} />
-        <Text style={styles.footerNotice}>Yeme - İçme bütçen %90 dolulukta; ay sonuna kadar dikkatli ol!</Text>
-      </View>
+      {warningCategory && (
+        <View style={styles.footerRow}>
+          <Ionicons name="information-circle-outline" size={14} color={mobileTheme.colors.accent} />
+          <Text style={styles.footerNotice}>
+            {warningCategory.name} bütçen %{Math.round((warningCategory.spent / warningCategory.limit) * 100)} dolulukta; ay sonuna kadar dikkatli ol!
+          </Text>
+        </View>
+      )}
     </Card>
   );
 }
@@ -122,9 +120,9 @@ const styles = themedStyles(() => ({
   },
   summaryBadge: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: mobileTheme.radius.full,
+    borderRadius: 8,
   },
   summaryText: {
     ...mobileTheme.type.caption,
@@ -133,10 +131,10 @@ const styles = themedStyles(() => ({
     fontWeight: "600",
   },
   list: {
-    gap: 12,
+    gap: 14,
   },
   categoryItem: {
-    gap: 4,
+    gap: 6,
   },
   itemHeader: {
     flexDirection: "row",
@@ -150,26 +148,23 @@ const styles = themedStyles(() => ({
   },
   categoryName: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
-    color: mobileTheme.colors.text,
     fontWeight: "600",
+    color: mobileTheme.colors.text,
   },
   amountGroup: {
     flexDirection: "row",
-    alignItems: "baseline",
-    gap: 2,
+    alignItems: "center",
+    gap: 3,
   },
   spentText: {
-    ...mobileTheme.type.label,
-    fontSize: 11,
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
     color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
   },
   limitText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 11,
     color: mobileTheme.colors.textMuted,
-    fontVariant: ["tabular-nums"],
   },
   track: {
     height: 6,
@@ -179,8 +174,8 @@ const styles = themedStyles(() => ({
   },
   fill: {
     height: "100%",
-    borderRadius: 3,
     backgroundColor: mobileTheme.colors.primary,
+    borderRadius: 3,
   },
   fillWarning: {
     backgroundColor: mobileTheme.colors.accent,
@@ -209,13 +204,13 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     gap: 6,
     paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
   },
   footerNotice: {
     ...mobileTheme.type.caption,
     fontSize: 11,
-    color: mobileTheme.colors.textMuted,
+    color: mobileTheme.colors.accent,
     flex: 1,
   },
 }));

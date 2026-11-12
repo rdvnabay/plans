@@ -17,9 +17,11 @@ import { formatMoney, useBudgetEntries, useCreateBudgetEntry, useDeleteBudgetEnt
 import { BudgetBottomNav, type BudgetTab } from "./BudgetBottomNav";
 import { BudgetRecordHub, getCategoryIcon } from "./BudgetRecordHub";
 import {
+  BudgetBillFormSheet,
   BudgetCategoryLimitsCard,
   BudgetDailySafeSpendCard,
   BudgetFinancialHealthCard,
+  BudgetLimitFormSheet,
   BudgetNetWorthCard,
   BudgetPaceCard,
   BudgetSavingsGoalsCard,
@@ -28,6 +30,10 @@ import {
   BudgetStatTilesCard,
   BudgetUpcomingBillsCard,
   BudgetWeeklySpendingChartCard,
+  DEFAULT_BUDGET_CATEGORIES,
+  INITIAL_BILLS,
+  type BillItem,
+  type CategoryLimitItem,
 } from "./widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -79,6 +85,10 @@ export function BudgetScreen() {
   const [activeTab, setActiveTab] = useState<BudgetTab>("overview");
   const [recordHubMode, setRecordHubMode] = useState<"expense" | "income">("expense");
   const [recordHubOpen, setRecordHubOpen] = useState(false);
+  const [limitSheetOpen, setLimitSheetOpen] = useState(false);
+  const [billSheetOpen, setBillSheetOpen] = useState(false);
+  const [categories, setCategories] = useState<CategoryLimitItem[]>(DEFAULT_BUDGET_CATEGORIES);
+  const [bills, setBills] = useState<BillItem[]>(INITIAL_BILLS);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -171,14 +181,50 @@ export function BudgetScreen() {
     );
   };
 
+  const handleUpdateLimit = (categoryKey: string, newLimit: number) => {
+    setCategories(prev =>
+      prev.map(c => (c.key === categoryKey ? { ...c, limit: newLimit } : c))
+    );
+    const cat = categories.find(c => c.key === categoryKey);
+    setToast({
+      id: `limit-${Date.now()}`,
+      message: `${cat?.name ?? "Kategori"} limiti ${newLimit.toLocaleString("tr-TR")} ₺ olarak güncellendi.`,
+    });
+  };
+
+  const handleAddBill = (newBill: Omit<BillItem, "id">) => {
+    const item: BillItem = {
+      ...newBill,
+      id: `bill-${Date.now()}`,
+    };
+    setBills(prev => [item, ...prev]);
+    setToast({
+      id: `bill-${Date.now()}`,
+      message: `“${item.name}” (${item.amount.toLocaleString("tr-TR")} ₺) faturası eklendi.`,
+    });
+  };
+
   const fabLabel =
-    activeTab === "income" ? "Gelir Ekle" : activeTab === "expense" ? "Gider Ekle" : "Gelir veya Gider Ekle";
+    activeTab === "income"
+      ? "Gelir Ekle"
+      : activeTab === "expense"
+        ? "Gider Ekle"
+        : activeTab === "limits"
+          ? "Limit Belirle"
+          : activeTab === "bills"
+            ? "Fatura Ekle"
+            : "Gelir veya Gider Ekle";
+
   const fabHint =
     activeTab === "income"
       ? "Yeni gelir kaydı ekler"
       : activeTab === "expense"
         ? "Yeni harcama kaydı ekler"
-        : "Yeni harcama veya gelir kaydı ekler";
+        : activeTab === "limits"
+          ? "Kategori harcama limiti belirler"
+          : activeTab === "bills"
+            ? "Yeni fatura veya abonelik ekler"
+            : "Yeni harcama veya gelir kaydı ekler";
 
   return (
     <TabBarScreenProvider value>
@@ -500,15 +546,25 @@ export function BudgetScreen() {
             </View>
           )}
 
-          {/* 4. LİMİTLER SEKME */}
-          {activeTab === "limits" && (
+          {/* 4. FATURALAR SEKME */}
+          {activeTab === "bills" && (
             <View style={styles.tabContent}>
-              <BudgetCategoryLimitsCard />
-              <BudgetUpcomingBillsCard />
+              <BudgetUpcomingBillsCard
+                bills={bills}
+                title="Aylık Faturalar & Abonelikler"
+                subtitle="Düzenli ödemeler, abonelik takibi ve son ödeme tarihleri"
+              />
             </View>
           )}
 
-          {/* 5. ANALİZ SEKME */}
+          {/* 5. LİMİTLER SEKME */}
+          {activeTab === "limits" && (
+            <View style={styles.tabContent}>
+              <BudgetCategoryLimitsCard categories={categories} />
+            </View>
+          )}
+
+          {/* 6. ANALİZ SEKME */}
           {activeTab === "analytics" && (
             <View style={styles.tabContent}>
               <BudgetStatTilesCard />
@@ -529,12 +585,18 @@ export function BudgetScreen() {
           label={fabLabel}
           hint={fabHint}
           onPress={() => {
-            if (activeTab === "income") {
-              setRecordHubMode("income");
-            } else if (activeTab === "expense") {
-              setRecordHubMode("expense");
+            if (activeTab === "limits") {
+              setLimitSheetOpen(true);
+            } else if (activeTab === "bills") {
+              setBillSheetOpen(true);
+            } else {
+              if (activeTab === "income") {
+                setRecordHubMode("income");
+              } else if (activeTab === "expense") {
+                setRecordHubMode("expense");
+              }
+              setRecordHubOpen(true);
             }
-            setRecordHubOpen(true);
           }}
           bottomOffset={68 + insets.bottom + 16}
         />
@@ -542,7 +604,32 @@ export function BudgetScreen() {
         {/* Bağlamsal Alt Gezinme Barı */}
         <BudgetBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
-        {/* Tek Merkezli Hızlı Kayıt Merkezi */}
+        {/* Kategori Limit Belirleme Paneli */}
+        <Sheet
+          visible={limitSheetOpen}
+          title="Kategori Limiti Belirle"
+          onClose={() => setLimitSheetOpen(false)}
+        >
+          <BudgetLimitFormSheet
+            categories={categories}
+            onSaveLimit={handleUpdateLimit}
+            onClose={() => setLimitSheetOpen(false)}
+          />
+        </Sheet>
+
+        {/* Fatura / Abonelik Ekleme Paneli */}
+        <Sheet
+          visible={billSheetOpen}
+          title="Yeni Fatura & Abonelik Ekle"
+          onClose={() => setBillSheetOpen(false)}
+        >
+          <BudgetBillFormSheet
+            onSaveBill={handleAddBill}
+            onClose={() => setBillSheetOpen(false)}
+          />
+        </Sheet>
+
+        {/* Tek Merkezli Hızlı Kayıt Merkezi (Gelir / Gider) */}
         <Sheet
           visible={recordHubOpen}
           title={
