@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
+import { formatMoney } from "../api";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type BudgetPaceProps = {
@@ -12,19 +13,19 @@ type BudgetPaceProps = {
 
 /**
  * Aylık bütçe harcama temposu (pace/burn rate) ve kalan bütçe takip kartı.
+ * Gerçek gelir ve harcamalara dayanır.
  */
-export function BudgetPaceCard({
-  spentAmount = 13600,
-  totalBudget = 32000,
-  daysPassed = 14,
-  totalDays = 30,
-}: BudgetPaceProps) {
+export function BudgetPaceCard({ spentAmount = 0, totalBudget = 0, daysPassed, totalDays }: BudgetPaceProps) {
+  const now = new Date();
+  const currentDaysPassed = daysPassed ?? now.getDate();
+  const currentTotalDays = totalDays ?? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+
   const remainingBudget = totalBudget - spentAmount;
-  const spentPercent = Math.min(Math.round((spentAmount / totalBudget) * 100), 100);
-  const timePercent = Math.round((daysPassed / totalDays) * 100);
+  const spentPercent = totalBudget > 0 ? Math.min(Math.round((spentAmount / totalBudget) * 100), 100) : 0;
+  const timePercent = Math.round((currentDaysPassed / currentTotalDays) * 100);
   const isAhead = spentPercent <= timePercent;
-  const daysLeft = totalDays - daysPassed;
-  const dailyPace = daysLeft > 0 ? Math.round(remainingBudget / daysLeft) : 0;
+  const daysLeft = Math.max(0, currentTotalDays - currentDaysPassed);
+  const dailyPace = daysLeft > 0 && remainingBudget > 0 ? Math.round(remainingBudget / daysLeft) : 0;
 
   return (
     <Card style={styles.card}>
@@ -35,66 +36,51 @@ export function BudgetPaceCard({
             <Ionicons name="speedometer-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View>
-            <Text style={styles.cardTitle}>Bütçe Harcama Temposu</Text>
+            <Text style={styles.cardTitle}>Harcama Temposu</Text>
             <Text style={styles.cardSubtitle}>
-              Ayın {daysPassed}. günü • {daysLeft} gün kaldı
+              Ayın {currentDaysPassed}. günü • {daysLeft} gün kaldı
             </Text>
           </View>
         </View>
 
-        <View style={[styles.statusBadge, isAhead ? styles.badgeSuccess : styles.badgeWarning]}>
-          <Ionicons
-            name={isAhead ? "shield-checkmark" : "warning"}
-            size={12}
-            color={isAhead ? mobileTheme.colors.success : mobileTheme.colors.warning}
-          />
-          <Text style={[styles.statusText, isAhead ? styles.textSuccess : styles.textWarning]}>
-            {isAhead ? "Güvenli Tempo" : "Hızlı Harcama"}
+        {totalBudget > 0 && (
+          <View style={[styles.statusBadge, isAhead ? styles.badgeSuccess : styles.badgeWarning]}>
+            <Ionicons
+              name={isAhead ? "shield-checkmark" : "warning"}
+              size={12}
+              color={isAhead ? mobileTheme.colors.success : mobileTheme.colors.warning}
+            />
+            <Text style={[styles.statusText, isAhead ? styles.textSuccess : styles.textWarning]}>
+              {isAhead ? "Dengeli" : "Hızlı"}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* İlerleme Çubukları & İstatistik */}
+      <View style={styles.metricsContainer}>
+        <View style={styles.metricRow}>
+          <Text style={styles.metricLabel}>Harcanan Bütçe</Text>
+          <Text style={styles.metricValue}>
+            {formatMoney(spentAmount)} {totalBudget > 0 ? `/ ${formatMoney(totalBudget)}` : ""}
           </Text>
         </View>
-      </View>
 
-      {/* Kalan Bütçe Büyük Rakam */}
-      <View style={styles.amountSection}>
-        <View style={styles.amountRow}>
-          <Text style={styles.remainingAmount}>{remainingBudget.toLocaleString("tr-TR")} ₺</Text>
-          <Text style={styles.remainingLabel}>kalan bütçe</Text>
-        </View>
-        <Text style={styles.subtext}>
-          Günde ortalama <Text style={styles.subtextBold}>{dailyPace.toLocaleString("tr-TR")} ₺</Text> harcayabilirsin.
-        </Text>
-      </View>
+        {totalBudget > 0 && (
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${spentPercent}%` }, !isAhead && styles.fillWarning]} />
+          </View>
+        )}
 
-      {/* Çift Karşılaştırmalı İlerleme Çubuğu */}
-      <View style={styles.progressContainer}>
-        <View style={styles.barHeader}>
-          <Text style={styles.barLabel}>Harcama: %{spentPercent}</Text>
-          <Text style={styles.barLabel}>Zaman: %{timePercent}</Text>
-        </View>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${spentPercent}%` }]} />
-          {/* Zaman Gösterge Çizgisi */}
-          <View style={[styles.timeMarker, { left: `${timePercent}%` }]} />
-        </View>
-      </View>
-
-      {/* Alt Karşılaştırma Özeti */}
-      <View style={styles.footerRow}>
-        <View style={styles.footerItem}>
-          <Text style={styles.footerLabel}>Toplam Bütçe</Text>
-          <Text style={styles.footerValue}>{totalBudget.toLocaleString("tr-TR")} ₺</Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.footerItem}>
-          <Text style={styles.footerLabel}>Harcanan</Text>
-          <Text style={styles.footerValue}>{spentAmount.toLocaleString("tr-TR")} ₺</Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.footerItem}>
-          <Text style={styles.footerLabel}>Tasarruf Payı</Text>
-          <Text style={[styles.footerValue, { color: mobileTheme.colors.success }]}>
-            +{Math.round((remainingBudget / totalBudget) * 100)}%
+        <View style={styles.footerRow}>
+          <Text style={styles.footerSubText}>
+            {totalBudget > 0 ? `Bütçenin %${spentPercent}'i kullanıldı` : "Toplam bütçe henüz tanımlanmadı"}
           </Text>
+          {dailyPace > 0 && (
+            <Text style={styles.footerPaceText}>
+              Günlük önerilen: <Text style={styles.paceBold}>{formatMoney(dailyPace)}</Text>
+            </Text>
+          )}
         </View>
       </View>
     </Card>
@@ -139,7 +125,7 @@ const styles = themedStyles(() => ({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: mobileTheme.radius.full,
+    borderRadius: 6,
   },
   badgeSuccess: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -148,8 +134,9 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   statusText: {
-    ...mobileTheme.type.label,
-    fontSize: 10,
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    fontWeight: "700",
   },
   textSuccess: {
     color: mobileTheme.colors.success,
@@ -157,92 +144,55 @@ const styles = themedStyles(() => ({
   textWarning: {
     color: mobileTheme.colors.warning,
   },
-  amountSection: {
-    gap: 2,
+  metricsContainer: {
+    gap: 8,
   },
-  amountRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 6,
-  },
-  remainingAmount: {
-    ...mobileTheme.type.heading,
-    fontSize: 26,
-    lineHeight: 32,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  remainingLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    color: mobileTheme.colors.textMuted,
-  },
-  subtext: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    color: mobileTheme.colors.textMuted,
-  },
-  subtextBold: {
-    color: mobileTheme.colors.text,
-    fontWeight: "600",
-  },
-  progressContainer: {
-    gap: 6,
-  },
-  barHeader: {
+  metricRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
-  barLabel: {
+  metricLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
-  track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    position: "relative",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: 4,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  timeMarker: {
-    position: "absolute",
-    top: -2,
-    bottom: -2,
-    width: 3,
-    backgroundColor: mobileTheme.colors.accent,
-    borderRadius: 1.5,
-  },
-  footerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileTheme.colors.border,
-  },
-  footerItem: {
-    alignItems: "center",
-    gap: 2,
-  },
-  footerLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
-  },
-  footerValue: {
+  metricValue: {
     ...mobileTheme.type.label,
     fontSize: 12,
     color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
   },
-  divider: {
-    width: 1,
-    height: 20,
-    backgroundColor: mobileTheme.colors.border,
+  track: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    overflow: "hidden",
+  },
+  fill: {
+    height: "100%",
+    backgroundColor: mobileTheme.colors.primary,
+    borderRadius: 3,
+  },
+  fillWarning: {
+    backgroundColor: mobileTheme.colors.warning,
+  },
+  footerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 2,
+  },
+  footerSubText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
+  },
+  footerPaceText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
+  },
+  paceBold: {
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
   },
 }));

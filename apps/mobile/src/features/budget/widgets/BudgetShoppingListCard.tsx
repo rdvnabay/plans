@@ -15,13 +15,6 @@ export type ShoppingItem = {
 
 const STORAGE_KEY = "@personalhub/budget/shopping-items-v1";
 
-const INITIAL_ITEMS: ShoppingItem[] = [
-  { id: "shop-1", name: "Süt & Yoğurt", amount: 75, completed: false, createdAt: 1 },
-  { id: "shop-2", name: "Zeytinyağı (1 L)", amount: 320, completed: false, createdAt: 2 },
-  { id: "shop-3", name: "Yumurta (15'li)", amount: 85, completed: true, createdAt: 3 },
-  { id: "shop-4", name: "Meyve & Sebze", amount: 150, completed: false, createdAt: 4 },
-];
-
 type FilterMode = "all" | "pending" | "completed";
 
 /**
@@ -29,7 +22,7 @@ type FilterMode = "all" | "pending" | "completed";
  * Market/mağaza alışverişinde ürünleri anlık işaretleme, bütçe takibi ve yerel saklama sunar.
  */
 export function BudgetShoppingListCard() {
-  const [items, setItems] = useState<ShoppingItem[]>(INITIAL_ITEMS);
+  const [items, setItems] = useState<ShoppingItem[]>([]);
   const [filter, setFilter] = useState<FilterMode>("all");
   const [nameInput, setNameInput] = useState("");
   const [amountInput, setAmountInput] = useState("");
@@ -44,7 +37,7 @@ export function BudgetShoppingListCard() {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed)) setItems(parsed);
         } catch {
-          // yerel kayıt çözülemezse başlangıç listesi korunur
+          // ignore
         }
       })
       .catch(() => undefined);
@@ -53,154 +46,158 @@ export function BudgetShoppingListCard() {
     };
   }, []);
 
-  const saveItems = (updated: ShoppingItem[]) => {
-    setItems(updated);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated)).catch(() => undefined);
+  const saveItems = (next: ShoppingItem[]) => {
+    setItems(next);
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => undefined);
   };
 
   const handleToggle = (id: string) => {
-    const updated = items.map(item => (item.id === id ? { ...item, completed: !item.completed } : item));
-    saveItems(updated);
+    saveItems(items.map(it => (it.id === id ? { ...it, completed: !it.completed } : it)));
   };
 
   const handleDelete = (id: string) => {
-    const updated = items.filter(item => item.id !== id);
-    saveItems(updated);
-  };
-
-  const handleClearCompleted = () => {
-    const updated = items.filter(item => !item.completed);
-    saveItems(updated);
+    saveItems(items.filter(it => it.id !== id));
   };
 
   const handleAddItem = () => {
     const trimmed = nameInput.trim();
     if (!trimmed) return;
-
-    const amt = amountInput.trim() ? Number(amountInput.replace(",", ".")) : undefined;
+    const amountVal = amountInput ? parseFloat(amountInput.replace(",", ".")) : undefined;
     const newItem: ShoppingItem = {
-      id: `shop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: `shop-${Date.now()}`,
       name: trimmed,
-      amount: amt && !Number.isNaN(amt) && amt > 0 ? amt : undefined,
+      amount: amountVal && !Number.isNaN(amountVal) ? amountVal : undefined,
       completed: false,
       createdAt: Date.now(),
     };
-
     saveItems([newItem, ...items]);
     setNameInput("");
     setAmountInput("");
     setIsAdding(false);
   };
 
-  const totalCount = items.length;
-  const completedCount = items.filter(i => i.completed).length;
-  const totalAmount = useMemo(() => items.reduce((sum, i) => sum + (i.amount ?? 0), 0), [items]);
+  const handleClearCompleted = () => {
+    saveItems(items.filter(it => !it.completed));
+  };
 
   const filteredItems = useMemo(() => {
-    if (filter === "pending") return items.filter(i => !i.completed);
-    if (filter === "completed") return items.filter(i => i.completed);
+    if (filter === "pending") return items.filter(it => !it.completed);
+    if (filter === "completed") return items.filter(it => it.completed);
     return items;
   }, [items, filter]);
 
+  const totalEstimated = items.reduce((sum, it) => sum + (it.amount ?? 0), 0);
+  const pendingCount = items.filter(it => !it.completed).length;
+
   return (
     <Card style={styles.card}>
-      {/* Üst Başlık & Sepet Özeti */}
+      {/* Üst Başlık & Ekle Butonu */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
-            <Ionicons name="basket-outline" size={18} color={mobileTheme.colors.primary} />
+            <Ionicons name="cart-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View>
             <Text style={styles.cardTitle}>Alışveriş & Alınacaklar</Text>
             <Text style={styles.cardSubtitle}>
-              {totalCount === 0 ? "Liste boş" : `${completedCount}/${totalCount} ürün alındı`}
+              {pendingCount > 0 ? `${pendingCount} alınacak ürün var` : "Tüm ihtiyaçlar tamamlandı"}
             </Text>
           </View>
         </View>
 
-        {totalAmount > 0 && (
-          <View style={styles.totalBadge}>
-            <Text style={styles.totalAmount}>{totalAmount.toLocaleString("tr-TR")} ₺</Text>
-            <Text style={styles.totalSub}>Tahmini sepet</Text>
-          </View>
-        )}
-      </View>
-
-      {/* Filtre ve Hızlı Ekleme Çubuğu */}
-      <View style={styles.toolbarRow}>
-        <View style={styles.filterChips}>
-          {(["all", "pending", "completed"] as const).map(f => {
-            const label = f === "all" ? "Tümü" : f === "pending" ? "Alınacak" : "Alınan";
-            const active = filter === f;
-            return (
-              <Pressable
-                key={f}
-                accessibilityRole="button"
-                accessibilityLabel={`${label} filtrele`}
-                onPress={() => setFilter(f)}
-                style={[styles.filterChip, active && styles.filterChipActive]}
-              >
-                <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isAdding ? "Ürün eklemeyi kapat" : "Yeni ürün ekle"}
+          accessibilityLabel={isAdding ? "İptal et" : "Yeni ürün ekle"}
           onPress={() => setIsAdding(!isAdding)}
           style={({ pressed }) => [styles.addToggleBtn, pressed && styles.btnPressed]}
         >
-          <Ionicons
-            name={isAdding ? "close-circle" : "add-circle"}
-            size={20}
-            color={isAdding ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
-          />
-          <Text style={[styles.addToggleText, isAdding && styles.textMuted]}>{isAdding ? "Kapat" : "Yeni Ekle"}</Text>
+          <Ionicons name={isAdding ? "close" : "add"} size={18} color={mobileTheme.colors.primary} />
         </Pressable>
       </View>
 
-      {/* Hızlı Ürün Ekleme Formu */}
+      {/* Hızlı Ekleme Formu */}
       {isAdding && (
         <View style={styles.addForm}>
           <TextInput
             accessibilityLabel="Ürün adı"
-            placeholder="Ürün adı (örn. Zeytin, Ekmek)"
+            placeholder="Ürün adı (Örn: Zeytinyağı, Kahve)..."
             placeholderTextColor={mobileTheme.colors.textMuted}
             value={nameInput}
             onChangeText={setNameInput}
-            style={styles.nameInputField}
-            returnKeyType="next"
+            style={styles.nameInput}
+            autoFocus
           />
-          <TextInput
-            accessibilityLabel="Tahmini tutar"
-            placeholder="₺ Tutar"
-            placeholderTextColor={mobileTheme.colors.textMuted}
-            value={amountInput}
-            onChangeText={setAmountInput}
-            keyboardType="numeric"
-            style={styles.amountInputField}
-            returnKeyType="done"
-            onSubmitEditing={handleAddItem}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Ürünü listeye ekle"
-            onPress={handleAddItem}
-            style={({ pressed }) => [styles.submitAddBtn, pressed && styles.btnPressed]}
-          >
-            <Ionicons name="checkmark" size={18} color={mobileTheme.colors.onPrimary} />
-          </Pressable>
+          <View style={styles.addFormBottomRow}>
+            <View style={styles.amountInputWrapper}>
+              <TextInput
+                accessibilityLabel="Tahmini tutar"
+                placeholder="Tutar (opsiyonel)"
+                placeholderTextColor={mobileTheme.colors.textMuted}
+                value={amountInput}
+                onChangeText={setAmountInput}
+                keyboardType="numeric"
+                style={styles.amountInput}
+              />
+              <Text style={styles.currencySuffix}>₺</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Listeye kaydet"
+              onPress={handleAddItem}
+              style={({ pressed }) => [styles.saveBtn, pressed && styles.btnPressed]}
+            >
+              <Text style={styles.saveBtnText}>Ekle</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
+      {/* Filtre Sekmeleri & Toplam Tutar */}
+      {items.length > 0 && (
+        <View style={styles.filterRow}>
+          <View style={styles.filterChips}>
+            <Pressable
+              onPress={() => setFilter("all")}
+              style={[styles.filterChip, filter === "all" && styles.filterChipActive]}
+            >
+              <Text style={[styles.filterChipText, filter === "all" && styles.filterChipTextActive]}>
+                Tümü ({items.length})
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setFilter("pending")}
+              style={[styles.filterChip, filter === "pending" && styles.filterChipActive]}
+            >
+              <Text style={[styles.filterChipText, filter === "pending" && styles.filterChipTextActive]}>
+                Alınacak ({pendingCount})
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setFilter("completed")}
+              style={[styles.filterChip, filter === "completed" && styles.filterChipActive]}
+            >
+              <Text style={[styles.filterChipText, filter === "completed" && styles.filterChipTextActive]}>
+                Alındı ({items.length - pendingCount})
+              </Text>
+            </Pressable>
+          </View>
+
+          {totalEstimated > 0 && (
+            <Text style={styles.totalEstimatedText}>~{totalEstimated.toLocaleString("tr-TR")} ₺</Text>
+          )}
         </View>
       )}
 
       {/* Ürün Listesi */}
-      <View style={styles.listContainer}>
+      <View style={styles.list}>
         {filteredItems.length === 0 ? (
-          <View style={styles.emptyBox}>
-            <Ionicons name="cart-outline" size={24} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.emptyText}>Bu görünümde ürün bulunmuyor.</Text>
+          <View style={styles.emptyContainer}>
+            <Ionicons name="cart-outline" size={32} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.emptyText}>
+              {items.length === 0
+                ? "Alışveriş listeniz boş. + butonuna dokunarak ürün ekleyebilirsiniz."
+                : "Bu filtreye uygun ürün bulunmuyor."}
+            </Text>
           </View>
         ) : (
           filteredItems.map(item => (
@@ -208,50 +205,41 @@ export function BudgetShoppingListCard() {
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: item.completed }}
-                accessibilityLabel={`${item.name} ürününü ${item.completed ? "alınmadı" : "alındı"} yap`}
+                accessibilityLabel={`${item.name} alındı olarak işaretle`}
                 onPress={() => handleToggle(item.id)}
-                style={({ pressed }) => [styles.checkHitArea, pressed && styles.btnPressed]}
+                style={styles.checkboxWrapper}
               >
-                <Ionicons
-                  name={item.completed ? "checkmark-circle" : "ellipse-outline"}
-                  size={22}
-                  color={item.completed ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
-                />
+                <View style={[styles.checkbox, item.completed && styles.checkboxActive]}>
+                  {item.completed && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.surface} />}
+                </View>
+                <Text style={[styles.itemName, item.completed && styles.itemTextCompleted]}>{item.name}</Text>
               </Pressable>
 
-              <View style={styles.itemCenter}>
-                <Text style={[styles.itemName, item.completed && styles.itemNameCompleted]}>{item.name}</Text>
-                {item.amount !== undefined && (
-                  <Text style={[styles.itemAmount, item.completed && styles.itemAmountCompleted]}>
+              <View style={styles.itemRight}>
+                {item.amount !== undefined && item.amount !== null && item.amount > 0 && (
+                  <Text style={[styles.itemAmount, item.completed && styles.itemTextCompleted]}>
                     {item.amount.toLocaleString("tr-TR")} ₺
                   </Text>
                 )}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.name} ürününü sil`}
+                  onPress={() => handleDelete(item.id)}
+                  style={styles.deleteBtn}
+                >
+                  <Ionicons name="trash-outline" size={16} color={mobileTheme.colors.textMuted} />
+                </Pressable>
               </View>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${item.name} ürününü sil`}
-                onPress={() => handleDelete(item.id)}
-                style={({ pressed }) => [styles.deleteHitArea, pressed && styles.btnPressed]}
-              >
-                <Ionicons name="trash-outline" size={18} color={mobileTheme.colors.textMuted} />
-              </Pressable>
             </View>
           ))
         )}
       </View>
 
-      {/* Alınanları Temizle Butonu */}
-      {completedCount > 0 && (
+      {/* Tamamlananları Temizle */}
+      {items.some(it => it.completed) && (
         <View style={styles.footerRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Alınmış olan ürünleri listeden temizle"
-            onPress={handleClearCompleted}
-            style={({ pressed }) => [styles.clearBtn, pressed && styles.btnPressed]}
-          >
-            <Ionicons name="trash-bin-outline" size={14} color={mobileTheme.colors.textSecondary} />
-            <Text style={styles.clearBtnText}>Alınanları Temizle ({completedCount})</Text>
+          <Pressable onPress={handleClearCompleted}>
+            <Text style={styles.clearCompletedText}>Alınanları Listeden Temizle</Text>
           </Pressable>
         </View>
       )}
@@ -273,196 +261,200 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+    flex: 1,
   },
   iconBadge: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-  },
-  totalBadge: {
-    alignItems: "flex-end",
-  },
-  totalAmount: {
-    ...mobileTheme.type.title,
-    fontSize: 15,
-    color: mobileTheme.colors.primary,
-  },
-  totalSub: {
-    ...mobileTheme.type.caption,
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
-  toolbarRow: {
+  addToggleBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btnPressed: {
+    opacity: 0.7,
+  },
+  addForm: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    gap: 10,
+  },
+  nameInput: {
+    backgroundColor: mobileTheme.colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: mobileTheme.radius.sm,
+    fontSize: 14,
+    color: mobileTheme.colors.text,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  addFormBottomRow: {
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
+  amountInputWrapper: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: mobileTheme.colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.sm,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  amountInput: {
+    flex: 1,
+    fontSize: 14,
+    color: mobileTheme.colors.text,
+    height: 34,
+  },
+  currencySuffix: {
+    fontSize: 13,
+    color: mobileTheme.colors.textMuted,
+    fontWeight: "600",
+  },
+  saveBtn: {
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: 16,
+    height: 38,
+    borderRadius: mobileTheme.radius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  saveBtnText: {
+    color: mobileTheme.colors.onPrimary,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  filterRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: 4,
+    paddingVertical: 2,
   },
   filterChips: {
     flexDirection: "row",
     gap: 6,
   },
   filterChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
     backgroundColor: mobileTheme.colors.surfaceRaised,
-    minHeight: 28,
-    justifyContent: "center",
   },
   filterChipActive: {
     backgroundColor: mobileTheme.colors.primary,
   },
   filterChipText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.textSecondary,
+    fontSize: 11,
+    color: mobileTheme.colors.textMuted,
+    fontWeight: "500",
   },
   filterChipTextActive: {
     color: mobileTheme.colors.onPrimary,
+    fontWeight: "700",
   },
-  addToggleBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    minHeight: mobileTheme.touchTarget.min,
-    paddingHorizontal: 8,
-  },
-  addToggleText: {
-    ...mobileTheme.type.caption,
+  totalEstimatedText: {
+    fontSize: 11,
     fontWeight: "600",
     color: mobileTheme.colors.primary,
   },
-  textMuted: {
-    color: mobileTheme.colors.textMuted,
+  list: {
+    gap: 8,
   },
-  btnPressed: {
-    opacity: 0.7,
-  },
-  addForm: {
+  itemRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingVertical: 4,
-  },
-  nameInputField: {
-    flex: 1,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
-    color: mobileTheme.colors.text,
-    fontSize: 14,
-  },
-  amountInputField: {
-    width: 80,
-    minHeight: 44,
+    justifyContent: "space-between",
+    paddingVertical: 8,
     paddingHorizontal: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
-    color: mobileTheme.colors.text,
-    fontSize: 14,
-    textAlign: "right",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: mobileTheme.radius.sm,
   },
-  submitAddBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: mobileTheme.colors.primary,
+  itemRowCompleted: {
+    opacity: 0.5,
+  },
+  checkboxWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    flex: 1,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: mobileTheme.colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  listContainer: {
-    gap: 8,
+  checkboxActive: {
+    backgroundColor: mobileTheme.colors.primary,
+    borderColor: mobileTheme.colors.primary,
   },
-  emptyBox: {
+  itemName: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: mobileTheme.colors.text,
+    flex: 1,
+  },
+  itemTextCompleted: {
+    textDecorationLine: "line-through",
+    color: mobileTheme.colors.textMuted,
+  },
+  itemRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  itemAmount: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: mobileTheme.colors.text,
+  },
+  deleteBtn: {
+    padding: 2,
+  },
+  emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 18,
     gap: 6,
   },
   emptyText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  itemRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: 10,
-    paddingRight: 6,
-    minHeight: mobileTheme.touchTarget.min,
-  },
-  itemRowCompleted: {
-    opacity: 0.65,
-  },
-  checkHitArea: {
-    width: mobileTheme.touchTarget.min,
-    height: mobileTheme.touchTarget.min,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  itemCenter: {
-    flex: 1,
-    justifyContent: "center",
-    paddingVertical: 6,
-  },
-  itemName: {
-    ...mobileTheme.type.body,
-    fontSize: 14,
-    color: mobileTheme.colors.text,
-  },
-  itemNameCompleted: {
-    textDecorationLine: "line-through",
-    color: mobileTheme.colors.textMuted,
-  },
-  itemAmount: {
-    ...mobileTheme.type.caption,
     fontSize: 12,
-    color: mobileTheme.colors.primary,
-    fontWeight: "600",
-  },
-  itemAmountCompleted: {
-    textDecorationLine: "line-through",
     color: mobileTheme.colors.textMuted,
-  },
-  deleteHitArea: {
-    width: mobileTheme.touchTarget.min,
-    height: mobileTheme.touchTarget.min,
-    alignItems: "center",
-    justifyContent: "center",
+    textAlign: "center",
   },
   footerRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
+    alignItems: "flex-end",
     paddingTop: 4,
   },
-  clearBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 8,
-    minHeight: 36,
-  },
-  clearBtnText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
+  clearCompletedText: {
+    fontSize: 11,
+    color: mobileTheme.colors.primary,
     fontWeight: "600",
   },
 }));

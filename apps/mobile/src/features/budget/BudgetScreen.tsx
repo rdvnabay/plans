@@ -19,14 +19,9 @@ import { BudgetRecordHub, getCategoryIcon } from "./BudgetRecordHub";
 import {
   BudgetBillFormSheet,
   BudgetCategoryLimitsCard,
-  BudgetDailySafeSpendCard,
-  BudgetFinancialHealthCard,
   BudgetLimitFormSheet,
-  BudgetNetWorthCard,
   BudgetPaceCard,
-  BudgetSavingsGoalsCard,
   BudgetShoppingListCard,
-  BudgetSmartInsightsCard,
   BudgetStatTilesCard,
   BudgetUpcomingBillsCard,
   BudgetWeeklySpendingChartCard,
@@ -108,6 +103,26 @@ export function BudgetScreen() {
   const totalExpense = expenseEntries.reduce((acc, e) => acc + e.amount, 0);
   const netBalance = totalIncome - totalExpense;
 
+  // Son 7 günün günlük harcama dağılımı
+  const spendingByDay = sortedEntries
+    .filter(e => e.type === 2)
+    .reduce<Record<string, number>>((acc, entry) => {
+      const d = entry.entryDate;
+      acc[d] = (acc[d] ?? 0) + entry.amount;
+      return acc;
+    }, {});
+
+  const last7DaysChartData = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const dayKey = d.toISOString().split("T")[0];
+    const dayLabel = d.toLocaleDateString("tr-TR", { weekday: "short" });
+    return {
+      day: dayLabel,
+      amount: spendingByDay[dayKey] ?? 0,
+    };
+  });
+
   const monthLabel = selection.month.toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
 
   const handleDeleteEntry = (id: string, category: string, amount: number, type: number) => {
@@ -181,14 +196,30 @@ export function BudgetScreen() {
     );
   };
 
-  const handleUpdateLimit = (categoryKey: string, newLimit: number) => {
-    setCategories(prev =>
-      prev.map(c => (c.key === categoryKey ? { ...c, limit: newLimit } : c))
-    );
-    const cat = categories.find(c => c.key === categoryKey);
+  const handleUpdateLimit = (
+    categoryKey: string,
+    newLimit: number,
+    categoryMeta: { name: string; icon: keyof typeof Ionicons.glyphMap }
+  ) => {
+    setCategories(prev => {
+      const exists = prev.some(c => c.key === categoryKey);
+      if (exists) {
+        return prev.map(c => (c.key === categoryKey ? { ...c, limit: newLimit } : c));
+      }
+      return [
+        ...prev,
+        {
+          key: categoryKey,
+          name: categoryMeta.name,
+          spent: 0,
+          limit: newLimit,
+          icon: categoryMeta.icon,
+        },
+      ];
+    });
     setToast({
       id: `limit-${Date.now()}`,
-      message: `${cat?.name ?? "Kategori"} limiti ${newLimit.toLocaleString("tr-TR")} ₺ olarak güncellendi.`,
+      message: `${categoryMeta.name} limiti ${newLimit.toLocaleString("tr-TR")} ₺ olarak güncellendi.`,
     });
   };
 
@@ -230,11 +261,7 @@ export function BudgetScreen() {
     <TabBarScreenProvider value>
       <View style={styles.root}>
         <Screen>
-          <ScreenHeader
-            showBack
-            title="Bütçe & Harcama"
-            subtitle={`${monthLabel} ayı gelir ve gider yönetimi`}
-          />
+          <ScreenHeader showBack title="Bütçe & Harcama" subtitle={`${monthLabel} ayı gelir ve gider yönetimi`} />
 
           {/* Kapsam & Ay Seçimi Kontrol Barı */}
           <View style={styles.headerControls}>
@@ -309,12 +336,8 @@ export function BudgetScreen() {
                 </View>
               </Card>
 
-              <BudgetPaceCard
-                spentAmount={totalExpense}
-                totalBudget={totalIncome > 0 ? totalIncome : 30000}
-              />
+              <BudgetPaceCard spentAmount={totalExpense} totalBudget={totalIncome} />
               <BudgetShoppingListCard />
-              <BudgetDailySafeSpendCard />
 
               {/* Son Hareketler */}
               <Card>
@@ -567,12 +590,13 @@ export function BudgetScreen() {
           {/* 6. ANALİZ SEKME */}
           {activeTab === "analytics" && (
             <View style={styles.tabContent}>
-              <BudgetStatTilesCard />
-              <BudgetWeeklySpendingChartCard />
-              <BudgetSavingsGoalsCard />
-              <BudgetNetWorthCard />
-              <BudgetSmartInsightsCard />
-              <BudgetFinancialHealthCard />
+              <BudgetStatTilesCard
+                totalIncome={totalIncome}
+                totalExpense={totalExpense}
+                incomeCount={incomeEntries.length}
+                expenseCount={expenseEntries.length}
+              />
+              <BudgetWeeklySpendingChartCard data={last7DaysChartData} />
             </View>
           )}
 
@@ -605,11 +629,7 @@ export function BudgetScreen() {
         <BudgetBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
         {/* Kategori Limit Belirleme Paneli */}
-        <Sheet
-          visible={limitSheetOpen}
-          title="Kategori Limiti Belirle"
-          onClose={() => setLimitSheetOpen(false)}
-        >
+        <Sheet visible={limitSheetOpen} title="Kategori Limiti Belirle" onClose={() => setLimitSheetOpen(false)}>
           <BudgetLimitFormSheet
             categories={categories}
             onSaveLimit={handleUpdateLimit}
@@ -618,15 +638,8 @@ export function BudgetScreen() {
         </Sheet>
 
         {/* Fatura / Abonelik Ekleme Paneli */}
-        <Sheet
-          visible={billSheetOpen}
-          title="Yeni Fatura & Abonelik Ekle"
-          onClose={() => setBillSheetOpen(false)}
-        >
-          <BudgetBillFormSheet
-            onSaveBill={handleAddBill}
-            onClose={() => setBillSheetOpen(false)}
-          />
+        <Sheet visible={billSheetOpen} title="Yeni Fatura & Abonelik Ekle" onClose={() => setBillSheetOpen(false)}>
+          <BudgetBillFormSheet onSaveBill={handleAddBill} onClose={() => setBillSheetOpen(false)} />
         </Sheet>
 
         {/* Tek Merkezli Hızlı Kayıt Merkezi (Gelir / Gider) */}

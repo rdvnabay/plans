@@ -14,12 +14,7 @@ export type BillItem = {
   icon: keyof typeof Ionicons.glyphMap;
 };
 
-export const INITIAL_BILLS: BillItem[] = [
-  { id: "rent", name: "Ev Kirası", amount: 14000, dueDate: "10 Kasım", daysLeft: 3, icon: "home-outline" },
-  { id: "net", name: "TurkNet Fiber", amount: 380, dueDate: "13 Kasım", daysLeft: 6, icon: "wifi-outline" },
-  { id: "nflx", name: "Netflix Premium", amount: 229, dueDate: "14 Kasım", daysLeft: 7, icon: "tv-outline" },
-  { id: "spot", name: "Spotify Aile", amount: 59, dueDate: "16 Kasım", daysLeft: 9, icon: "musical-notes-outline" },
-];
+export const INITIAL_BILLS: BillItem[] = [];
 
 const BILL_ICONS: { label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { label: "Ev / Kira", icon: "home-outline" },
@@ -124,20 +119,14 @@ export function BudgetBillFormSheet({ onSaveBill, onClose }: BudgetBillFormSheet
               accessibilityLabel={`${item.label} simgesini seç`}
               accessibilityState={{ selected: isSelected }}
               onPress={() => setSelectedIcon(item.icon)}
-              style={({ pressed }) => [
-                styles.iconChip,
-                isSelected && styles.iconChipActive,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.iconChip, isSelected && styles.iconChipActive, pressed && styles.pressed]}
             >
               <Ionicons
                 name={item.icon}
                 size={18}
                 color={isSelected ? mobileTheme.colors.onPrimary : mobileTheme.colors.textMuted}
               />
-              <Text style={[styles.iconChipText, isSelected && styles.iconChipTextActive]}>
-                {item.label}
-              </Text>
+              <Text style={[styles.iconChipText, isSelected && styles.iconChipTextActive]}>{item.label}</Text>
             </Pressable>
           );
         })}
@@ -145,12 +134,7 @@ export function BudgetBillFormSheet({ onSaveBill, onClose }: BudgetBillFormSheet
 
       {/* Kaydet Butonu */}
       <View style={styles.actionRow}>
-        <Button
-          label="Faturayı Kaydet"
-          variant="filled"
-          onPress={handleSave}
-          icon="add-circle-outline"
-        />
+        <Button label="Faturayı Kaydet" variant="primary" onPress={handleSave} />
       </View>
     </ScrollView>
   );
