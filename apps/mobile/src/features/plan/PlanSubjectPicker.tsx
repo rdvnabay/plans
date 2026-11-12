@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { BOOK_STATUS, useLibrarySummary } from "@/features/library";
-import { examTypes, useExamCurriculum, type ExamType } from "@/features/exams";
+import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
 import { useLanguageProfiles } from "@/features/language";
-import { branches } from "@/features/sports";
+import {
+  branches,
+  BranchManageSheet,
+  DEFAULT_SELECTED_BRANCHES,
+  useSportsBranchPreferences,
+} from "@/features/sports";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import type { PlanKind } from "@/features/plan/planKinds";
 import type { PlanLink } from "@personalhub/shared";
@@ -62,17 +68,30 @@ function BookPicker({ value, onChange }: InnerProps) {
 }
 
 function ExamPicker({ value, onChange }: InnerProps) {
-  const examType = (value?.examType as ExamType | undefined) ?? "tyt";
+  const preferences = useExamPreferences();
+  const userExams = preferences.data?.exams ?? [];
+  const defaultExam =
+    preferences.data?.active && userExams.includes(preferences.data.active)
+      ? preferences.data.active
+      : (userExams[0] ?? "tyt");
+  const examType = (value?.examType as ExamType | undefined) ?? defaultExam;
   const curriculum = useExamCurriculum(examType);
   const examLabel = examTypes.find(item => item.value === examType)?.label ?? "";
 
+  // Yalnızca kullanıcının hazırlandığı sınavlar gösterilir (hiç sınav seçilmediyse veya tercih yükleniyorsa tümü)
+  const availableExamTypes = examTypes.filter(
+    item => userExams.length === 0 || userExams.includes(item.value)
+  );
+
   return (
     <Field label="Hangi ders?">
-      <SegmentedControl
-        options={examTypes}
-        value={examType}
-        onChange={next => onChange({ module: "exams", refId: "", label: "", examType: next })}
-      />
+      {availableExamTypes.length > 1 ? (
+        <SegmentedControl
+          options={availableExamTypes}
+          value={examType}
+          onChange={next => onChange({ module: "exams", refId: "", label: "", examType: next })}
+        />
+      ) : null}
       {curriculum.isPending ? (
         <Text style={styles.hint}>Dersler yükleniyor…</Text>
       ) : curriculum.isError ? (
@@ -96,20 +115,37 @@ function ExamPicker({ value, onChange }: InnerProps) {
 }
 
 function BranchPicker({ value, onChange }: InnerProps) {
+  const branchPref = useSportsBranchPreferences();
+  const selectedBranches = branchPref.data ?? DEFAULT_SELECTED_BRANCHES;
+  const [manageOpen, setManageOpen] = useState(false);
+
+  const userBranches = branches.filter(branch => selectedBranches.includes(branch.name));
+
   return (
-    <Field label="Hangi spor?">
-      <View style={styles.chips}>
-        {branches.map(branch => (
+    <>
+      <Field label="Hangi spor?">
+        <View style={styles.chips}>
+          {userBranches.map(branch => (
+            <Chip
+              key={branch.name}
+              icon={branch.icon}
+              label={branch.name}
+              selected={branch.name === value?.refId}
+              onPress={() => onChange({ module: "sports", refId: branch.name, label: branch.name })}
+            />
+          ))}
           <Chip
-            key={branch.name}
-            icon={branch.icon}
-            label={branch.name}
-            selected={branch.name === value?.refId}
-            onPress={() => onChange({ module: "sports", refId: branch.name, label: branch.name })}
+            icon="options-outline"
+            label="Düzenle"
+            onPress={() => setManageOpen(true)}
           />
-        ))}
-      </View>
-    </Field>
+        </View>
+        {userBranches.length === 0 ? (
+          <Text style={styles.hint}>İlgilendiğin spor dallarını seçmek için "Düzenle"ye dokun.</Text>
+        ) : null}
+      </Field>
+      <BranchManageSheet visible={manageOpen} onClose={() => setManageOpen(false)} />
+    </>
   );
 }
 
@@ -148,7 +184,7 @@ const styles = themedStyles(() => ({
   field: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  row: { gap: 8, paddingRight: 4 },
+  row: { gap: 8, paddingVertical: 2 },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   error: { ...mobileTheme.type.caption, color: mobileTheme.colors.danger },
 }));
