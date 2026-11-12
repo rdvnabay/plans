@@ -5,6 +5,7 @@ import { mobileApi, type UpdateSportSessionPayload } from "@/api/client";
 import { isTransientError } from "@/api/errors";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules";
 import type { SportPlan } from "@/features/sports/sportsStats";
+import { clearSportsBranchPreferences } from "./sportsBranchPreferences";
 
 export const sportsKeys = {
   all: ["sports"] as const,
@@ -191,5 +192,8 @@ export function useUpdateSportsPreferences() {
 
 /** Çıkışta: hareket hedefi ve haftalık program hesaba aittir; sonraki hesap görmesin (MSEC-05). */
 export async function clearSportsPreferences(): Promise<void> {
-  await AsyncStorage.multiRemove([preferencesKey, preferencesMigratedKey]);
+  await Promise.all([
+    AsyncStorage.multiRemove([preferencesKey, preferencesMigratedKey]),
+    clearSportsBranchPreferences(),
+  ]);
 }

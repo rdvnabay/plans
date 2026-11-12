@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
+import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -27,6 +28,7 @@ import {
   useUpdateSportSession,
 } from "@/features/sports/api";
 import { iconFor } from "@/features/sports/branches";
+import { BranchManageSheet } from "@/features/sports/BranchManageSheet";
 import { SportLogForm } from "@/features/sports/SportLogForm";
 import { SportRecordHub } from "@/features/sports/SportRecordHub";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
@@ -73,6 +75,7 @@ export function SportsScreen() {
   const [logPanel, setLogPanel] = useState<LogPanel>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
+  const [branchesOpen, setBranchesOpen] = useState(false);
   const dismissToast = useCallback(() => setToast(null), []);
 
   const showFab = tab === "goals" || tab === "records";
@@ -83,7 +86,18 @@ export function SportsScreen() {
         <View style={styles.workspace}>
           <Screen>
             {/* Header Bar */}
-            <ScreenHeader showBack title="Spor" />
+            <ScreenHeader
+              showBack
+              title="Spor"
+              trailing={
+                <IconButton
+                  icon="options-outline"
+                  label="Spor dallarını düzenle"
+                  variant="plain"
+                  onPress={() => setBranchesOpen(true)}
+                />
+              }
+            />
 
             <QueryState query={summary} loadingText="Antrenmanların yükleniyor…">
               {data => {
@@ -237,6 +251,9 @@ export function SportsScreen() {
           <Sheet visible={goalOpen} title="Haftalık hareket hedefi" onClose={() => setGoalOpen(false)}>
             {goalOpen ? <WeeklyGoalForm onDone={() => setGoalOpen(false)} /> : null}
           </Sheet>
+
+          {/* İlgilenilen Spor Dalları Paneli */}
+          <BranchManageSheet visible={branchesOpen} onClose={() => setBranchesOpen(false)} />
         </View>
       </TabBarScreenProvider>
 
