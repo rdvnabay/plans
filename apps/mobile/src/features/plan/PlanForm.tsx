@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { InlineStepper } from "@/components/ui/InlineStepper";
 import { PropertyPill } from "@/components/ui/PropertyPill";
+import { useExamPreferences } from "@/features/exams";
 import { useLibrarySummary } from "@/features/library";
 import { moduleCatalog } from "@/features/modules";
 import { getKindMeta, kindOf, planKinds, type PlanKind } from "@/features/plan/planKinds";
@@ -128,6 +129,8 @@ export function PlanForm({
   deleteLabel = "Planı sil",
 }: PlanFormProps) {
   const { enabledModules } = useMobilePreferences();
+  const examPreferences = useExamPreferences();
+  const userExams = examPreferences.data?.exams ?? [];
   const initialKind = initial ? kindOf(initial) : "general";
   const [kind, setKind] = useState<PlanKind>(initialKind);
   const [title, setTitle] = useState(initial && !initial.link ? initial.title : "");
@@ -153,7 +156,14 @@ export function PlanForm({
 
   const meta = getKindMeta(kind);
   const library = useLibrarySummary(kind === "library");
-  const availableKinds = planKinds.filter(item => !item.module || enabledModules.has(item.module));
+  const availableKinds = planKinds.filter(item => {
+    if (item.module && !enabledModules.has(item.module)) return false;
+    // Sınav modülü: Kullanıcı bir sınava hazırlanmıyorsa (ve mevcut bir sınav planı düzenlenmiyorsa) gizle
+    if (item.kind === "exams" && initialKind !== "exams") {
+      return examPreferences.isPending || userExams.length > 0;
+    }
+    return true;
+  });
   const end = Math.min(start + duration, MINUTES_PER_DAY - 1);
   const overlap = timed ? findOverlappingBlock(existingBlocks, start, end, initial?.id) : undefined;
 
@@ -165,9 +175,14 @@ export function PlanForm({
   const missing =
     kind === "general" ? (title.trim() ? null : "Kısa bir başlık yaz.") : link?.refId ? null : selectionHint(kind);
 
+  const defaultExam =
+    examPreferences.data?.active && userExams.includes(examPreferences.data.active)
+      ? examPreferences.data.active
+      : (userExams[0] ?? "tyt");
+
   const changeKind = (next: PlanKind) => {
     setKind(next);
-    setLink(next === "exams" ? { module: "exams", refId: "", label: "", examType: "tyt" } : null);
+    setLink(next === "exams" ? { module: "exams", refId: "", label: "", examType: defaultExam } : null);
     setAmount(getKindMeta(next).amountPresets?.[1] ?? 20);
     if (!initial) {
       const defaults = defaultsFor(next);
