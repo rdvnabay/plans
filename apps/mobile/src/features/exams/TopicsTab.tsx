@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
 import type { ExamProgressDto, ExamSubject } from "@personalhub/api-client";
@@ -16,21 +16,31 @@ import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { QueryState } from "@/components/ui/QueryState";
 import { useExamCurriculum, useExamSummary } from "@/features/exams/api";
+import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { topicStatusColor } from "@/features/exams/topicStatus";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type TopicsTabProps = {
+export type TopicsTabProps = {
   examType: ExamKind;
+  onLogTopic?: (topic: TopicTarget) => void;
+  onSubjectChange?: (subjectId: string) => void;
 };
 
 type ProgressMap = ReadonlyMap<string, ExamProgressDto>;
 
 /** Ders → konu haritası: her konunun durumu, soru doğruluğu ve D/Y/B dağılımı odak kartları ile gösterilir. */
-export function TopicsTab({ examType }: TopicsTabProps) {
+export function TopicsTab({ examType, onLogTopic, onSubjectChange }: TopicsTabProps) {
   const curriculum = useExamCurriculum(examType);
   const summary = useExamSummary(examType);
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (curriculum.data && curriculum.data.length > 0) {
+      const activeId = subjectId ?? curriculum.data[0]!.id;
+      onSubjectChange?.(activeId);
+    }
+  }, [curriculum.data, subjectId, onSubjectChange]);
 
   const progress = useMemo(
     () => new Map((summary.data?.topicProgresses ?? []).map(item => [item.topicId, item])),
@@ -69,7 +79,12 @@ export function TopicsTab({ examType }: TopicsTabProps) {
             </View>
 
             {search ? (
-              <SearchResults subjects={subjects} search={search} progress={progress} />
+              <SearchResults
+                subjects={subjects}
+                search={search}
+                progress={progress}
+                onLogTopic={onLogTopic}
+              />
             ) : (
               <>
                 <View style={styles.subjectGrid}>
@@ -79,11 +94,14 @@ export function TopicsTab({ examType }: TopicsTabProps) {
                       subject={item}
                       progress={progress}
                       selected={item.id === subject.id}
-                      onPress={() => setSubjectId(item.id)}
+                      onPress={() => {
+                        setSubjectId(item.id);
+                        onSubjectChange?.(item.id);
+                      }}
                     />
                   ))}
                 </View>
-                <SubjectTopics subject={subject} progress={progress} />
+                <SubjectTopics subject={subject} progress={progress} onLogTopic={onLogTopic} />
               </>
             )}
           </>
@@ -146,9 +164,10 @@ function SubjectCard({
 type SubjectTopicsProps = {
   subject: ExamSubject;
   progress: ProgressMap;
+  onLogTopic?: (topic: TopicTarget) => void;
 };
 
-function SubjectTopics({ subject, progress }: SubjectTopicsProps) {
+function SubjectTopics({ subject, progress, onLogTopic }: SubjectTopicsProps) {
   const stats = subjectStats(subject, progress);
   const topics = subject.topics.map(topic => ({ topic, status: classifyTopic(progress.get(topic.id)) }));
   const groups = new Map<string, typeof topics>();
@@ -188,6 +207,11 @@ function SubjectTopics({ subject, progress }: SubjectTopicsProps) {
                 name={group ? getDisplayTopicName(topic.name) : topic.name}
                 status={status}
                 progress={progress.get(topic.id)}
+                onPress={
+                  onLogTopic
+                    ? () => onLogTopic({ id: topic.id, name: topic.name, subjectName: subject.name })
+                    : undefined
+                }
               />
             ))}
           </View>
@@ -201,10 +225,12 @@ function SearchResults({
   subjects,
   search,
   progress,
+  onLogTopic,
 }: {
   subjects: ExamSubject[];
   search: string;
   progress: ProgressMap;
+  onLogTopic?: (topic: TopicTarget) => void;
 }) {
   const matches = subjects.flatMap(subject =>
     subject.topics
@@ -221,6 +247,11 @@ function SearchResults({
           caption={subject.name}
           status={classifyTopic(progress.get(topic.id))}
           progress={progress.get(topic.id)}
+          onPress={
+            onLogTopic
+              ? () => onLogTopic({ id: topic.id, name: topic.name, subjectName: subject.name })
+              : undefined
+          }
         />
       ))}
     </View>
@@ -229,18 +260,20 @@ function SearchResults({
 
 /**
  * 5. Odak Kartı: Konu başlığı, durum rozeti, konu doğruluğu,
- * doğru/yanlış/boş alt bilgilendirmesi ve hızlı kayıt eylemi.
+ * doğru/yanlış/boş alt bilgilendirmesi ve doğrudan hızlı çalışma/soru kaydetme eylemi.
  */
 function TopicFocusCard({
   name,
   caption,
   status,
   progress,
+  onPress,
 }: {
   name: string;
   caption?: string;
   status: TopicStatus;
   progress?: ExamProgressDto;
+  onPress?: () => void;
 }) {
   const hasQuestions = progress && progress.totalCount > 0;
   const correct = progress?.correctCount ?? 0;
@@ -250,18 +283,32 @@ function TopicFocusCard({
   const netStr = hasQuestions ? `${progress.netScore.toFixed(1)} net` : null;
 
   return (
-    <Card style={styles.focusCard}>
-      {/* Üst Satır: Konu Adı & Durum Rozeti */}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}${caption ? `, ${caption}` : ""}: ${TOPIC_STATUS_LABELS[status]}`}
+      accessibilityHint={onPress ? "Bu konu için çalışma veya soru kaydetmek için dokun" : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => [styles.focusCard, pressed && onPress && styles.pressed]}
+    >
+      {/* Üst Satır: Konu Adı & Durum Rozeti & Hızlı Kayıt Aksiyonu */}
       <View style={styles.focusCardHeader}>
         <View style={styles.flex1}>
           <Text style={styles.topicName}>{name}</Text>
           {caption ? <Text style={styles.muted}>{caption}</Text> : null}
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: `${topicStatusColor[status]}20` }]}>
-          <View style={[styles.statusDot, { backgroundColor: topicStatusColor[status] }]} />
-          <Text style={[styles.statusBadgeText, { color: topicStatusColor[status] }]}>
-            {TOPIC_STATUS_LABELS[status]}
-          </Text>
+        <View style={styles.badgeRow}>
+          <View style={[styles.statusBadge, { backgroundColor: `${topicStatusColor[status]}20` }]}>
+            <View style={[styles.statusDot, { backgroundColor: topicStatusColor[status] }]} />
+            <Text style={[styles.statusBadgeText, { color: topicStatusColor[status] }]}>
+              {TOPIC_STATUS_LABELS[status]}
+            </Text>
+          </View>
+          {onPress ? (
+            <View style={styles.quickAddIcon}>
+              <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -306,7 +353,7 @@ function TopicFocusCard({
           <Text style={styles.muted}>Henüz çalışma kaydı yok</Text>
         )}
       </View>
-    </Card>
+    </Pressable>
   );
 }
 
@@ -358,12 +405,29 @@ const styles = themedStyles(() => ({
   focusCard: {
     padding: 14,
     gap: 10,
+    borderRadius: mobileTheme.radius.lg,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
   },
   focusCardHeader: {
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
     gap: 8,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  quickAddIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
   },
   topicName: {
     ...mobileTheme.type.bodyStrong,

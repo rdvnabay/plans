@@ -13,6 +13,7 @@ type ExamRecordHubProps = {
   subjects: ExamSubject[];
   sessions: readonly StudySession[];
   initialMode?: Mode;
+  initialSubjectId?: string;
   hideModeTabs?: boolean;
   onPickTopic: (topic: TopicTarget) => void;
   onOpenMock: (scope: MockScope) => void;
@@ -30,6 +31,7 @@ export function ExamRecordHub({
   subjects,
   sessions,
   initialMode = "study",
+  initialSubjectId,
   hideModeTabs = false,
   onPickTopic,
   onOpenMock,
@@ -41,6 +43,9 @@ export function ExamRecordHub({
 
   const recent = useMemo(() => recentTopics(sessions, subjects, 6), [sessions, subjects]);
   const [activeSubjectId, setActiveSubjectId] = useState<string>(() => {
+    if (initialSubjectId && subjects.some(sub => sub.id === initialSubjectId)) {
+      return initialSubjectId;
+    }
     const lastSubject = recent[0] && subjects.find(sub => sub.name === recent[0]!.subjectName);
     return lastSubject?.id ?? subjects[0]?.id ?? "";
   });

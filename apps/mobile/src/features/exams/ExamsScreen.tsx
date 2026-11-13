@@ -39,7 +39,13 @@ type Tab = ExamTab;
 
 /** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
 type LogPanel =
-  | { mode: "pick"; initialMode?: "study" | "mock"; hideModeTabs?: boolean; carryOver?: LogCarryOver }
+  | {
+      mode: "pick";
+      initialMode?: "study" | "mock";
+      hideModeTabs?: boolean;
+      initialSubjectId?: string;
+      carryOver?: LogCarryOver;
+    }
   | { mode: "form"; topic: TopicTarget; carryOver?: LogCarryOver }
   | null;
 
@@ -119,6 +125,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const removeSession = useDeleteExamSession();
   const [tab, setTab] = useState<Tab>("overview");
   const [logPanel, setLogPanel] = useState<LogPanel>(null);
+  const [topicsSubjectId, setTopicsSubjectId] = useState<string | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const curriculum = useExamCurriculum(examType);
@@ -132,8 +139,12 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const definition = EXAM_DEFINITIONS[examType];
 
   const openLog = (topic: TopicTarget) => setLogPanel({ mode: "form", topic });
-  const openPicker = (initialMode: "study" | "mock" = "study", hideModeTabs = false) =>
-    setLogPanel({ mode: "pick", initialMode, hideModeTabs });
+  const openPicker = (
+    initialMode: "study" | "mock" = "study",
+    hideModeTabs = false,
+    initialSubjectId?: string
+  ) =>
+    setLogPanel({ mode: "pick", initialMode, hideModeTabs, initialSubjectId });
 
   const showFab = tab === "topics" || tab === "mocks";
 
@@ -143,7 +154,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
       return;
     }
     if (tab === "topics") {
-      openPicker("study", true);
+      openPicker("study", true, topicsSubjectId ?? undefined);
     }
   };
 
@@ -181,7 +192,11 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               )}
             </QueryState>
           ) : tab === "topics" ? (
-            <TopicsTab examType={examType} />
+            <TopicsTab
+              examType={examType}
+              onLogTopic={openLog}
+              onSubjectChange={setTopicsSubjectId}
+            />
           ) : tab === "mocks" ? (
             <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} />
           ) : (
@@ -226,6 +241,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               subjects={curriculum.data}
               sessions={examSessions}
               initialMode={logPanel.initialMode ?? "study"}
+              initialSubjectId={logPanel.initialSubjectId}
               hideModeTabs={logPanel.hideModeTabs}
               onPickTopic={topic => setLogPanel({ mode: "form", topic, carryOver: logPanel.carryOver })}
               onOpenMock={scope => {
