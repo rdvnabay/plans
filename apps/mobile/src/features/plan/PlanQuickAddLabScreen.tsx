@@ -74,7 +74,14 @@ function getCurrentMinutes() {
   return now.getHours() * 60 + now.getMinutes();
 }
 
-export function PlanQuickAddLabScreen() {
+type PlanQuickAddLabScreenProps = {
+  dateKey?: string;
+  embedded?: boolean;
+  onDone?: (message: string) => void;
+};
+
+export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: PlanQuickAddLabScreenProps) {
+  const Wrapper = embedded ? View : Screen;
   const [step, setStep] = useState(0);
   const [category, setCategory] = useState<Category | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
@@ -144,24 +151,25 @@ export function PlanQuickAddLabScreen() {
     const calculatedEnd = effectiveDuration === null ? undefined : start + effectiveDuration;
     const end = calculatedEnd !== undefined && calculatedEnd < 24 * 60 ? calculatedEnd : undefined;
 
-    void planActions.addBlock(logicalDayKey(new Date()), {
+    void planActions.addBlock(dateKey ?? logicalDayKey(new Date()), {
       title: planTitle,
       category,
       start: formatClock(start),
       ...(end !== undefined ? { end: formatClock(end) } : {}),
     });
 
-    setSavedMessage(
+    const successMessage =
       startMode === "now"
-        ? `“${planTitle}” başlangıç saati şimdi olacak şekilde bugünün planına eklendi.`
-        : `“${planTitle}” bugünün planına eklendi.`
-    );
+        ? `“${planTitle}” başlangıç saati şimdi olacak şekilde plana eklendi.`
+        : `“${planTitle}” plana eklendi.`;
+    if (onDone) onDone(successMessage);
+    else setSavedMessage(successMessage);
     setCustomMode(false);
     setCustomTitle("");
   };
 
   return (
-    <Screen>
+    <Wrapper>
       {step > 0 ? (
         <Pressable
           accessibilityRole="button"
@@ -460,7 +468,7 @@ export function PlanQuickAddLabScreen() {
           />
         </View>
       ) : null}
-    </Screen>
+    </Wrapper>
   );
 }
 
