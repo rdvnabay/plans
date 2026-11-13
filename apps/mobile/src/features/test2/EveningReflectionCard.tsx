@@ -2,13 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { MOODS } from "@/features/today/dayRituals";
 import { mobileTheme, themedStyles } from "@/theme";
-import { REFLECTION_TAG_OPTIONS } from "./scenarioPresets";
 
 type EveningReflectionCardProps = {
   mood: number | undefined;
   onSelectMood: (value: number) => void;
-  selectedTags: string[];
-  onToggleTag: (tag: string) => void;
   note: string;
   onChangeNote: (text: string) => void;
   dayClosed: boolean;
@@ -19,8 +16,6 @@ type EveningReflectionCardProps = {
 export function EveningReflectionCard({
   mood,
   onSelectMood,
-  selectedTags,
-  onToggleTag,
   note,
   onChangeNote,
   dayClosed,
@@ -30,17 +25,17 @@ export function EveningReflectionCard({
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <View style={styles.iconBadge}>
+        <View style={styles.iconCircle}>
           <Ionicons name="journal-outline" size={18} color={mobileTheme.colors.primaryDeep} />
         </View>
-        <View style={styles.headerTextCol}>
-          <Text style={styles.cardTitle}>Günün İzi & Kapanış Ritüeli</Text>
-          <Text style={styles.cardSubtitle}>Zihinsel kapanış, enerji durumu ve yarına bırakılan not</Text>
+        <View style={styles.headerTexts}>
+          <Text style={styles.title}>Günün İzi & Kapanış</Text>
+          <Text style={styles.subtitle}>Zihinsel kapanış ve günün kısa notu</Text>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Bugün Enerjin ve Ruh Halin Nasıldı?</Text>
+        <Text style={styles.sectionLabel}>Bugün Enerjin Nasıldı?</Text>
         <View style={styles.moodRow}>
           {MOODS.map(option => {
             const active = mood === option.value;
@@ -53,7 +48,7 @@ export function EveningReflectionCard({
                 accessibilityState={{ selected: active }}
                 style={[styles.moodOption, active && styles.moodOptionActive]}
               >
-                <Text style={[styles.moodScore, active && styles.moodTextActive]}>{option.value}/5</Text>
+                <Text style={[styles.moodScore, active && styles.moodTextActive]}>{option.value}</Text>
                 <Text style={[styles.moodLabel, active && styles.moodTextActive]}>{option.label}</Text>
               </Pressable>
             );
@@ -62,48 +57,21 @@ export function EveningReflectionCard({
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Günü Özetleyen Etiketler (İsteğe Bağlı)</Text>
-        <View style={styles.tagsWrap}>
-          {REFLECTION_TAG_OPTIONS.map(tag => {
-            const active = selectedTags.includes(tag);
-            return (
-              <Pressable
-                key={tag}
-                onPress={() => onToggleTag(tag)}
-                accessibilityRole="button"
-                accessibilityLabel={`${tag} etiketini seç`}
-                accessibilityState={{ selected: active }}
-                style={[styles.tagChip, active && styles.tagChipActive]}
-              >
-                <Ionicons
-                  name={active ? "checkmark-circle" : "add-circle-outline"}
-                  size={15}
-                  color={active ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary}
-                />
-                <Text style={[styles.tagText, active && styles.tagTextActive]}>{tag}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Kısa Gün Notu</Text>
+        <Text style={styles.sectionLabel}>Günün Notu (İsteğe Bağlı)</Text>
         <TextInput
           value={note}
           onChangeText={onChangeNote}
-          placeholder="Bugünden yarına ne taşıyorsun? (en fazla 500 karakter)"
+          placeholder="Bugünden aklında kalan bir cümle..."
           placeholderTextColor={mobileTheme.colors.textMuted}
+          maxLength={300}
           multiline
-          maxLength={500}
-          accessibilityLabel="Gün sonu değerlendirme notu"
           style={styles.noteInput}
         />
       </View>
 
       {savedFeedback && (
         <View style={styles.feedbackBanner}>
-          <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
+          <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.success} />
           <Text style={styles.feedbackText}>{savedFeedback}</Text>
         </View>
       )}
@@ -111,11 +79,13 @@ export function EveningReflectionCard({
       <Pressable
         onPress={onSaveSummary}
         accessibilityRole="button"
-        accessibilityLabel={dayClosed ? "Gün özetini güncelle" : "Günü özetiyle kaydet ve kapat"}
+        accessibilityLabel={dayClosed ? "Günün özetini güncelle" : "Günü tamamla ve kapat"}
         style={styles.saveButton}
       >
-        <Ionicons name="checkmark-done-outline" size={18} color={mobileTheme.colors.onPrimary} />
-        <Text style={styles.saveButtonText}>{dayClosed ? "Gün Özetini Güncelle" : "Günü Özetiyle Kaydet & Kapat"}</Text>
+        <Ionicons name={dayClosed ? "checkmark-done" : "moon"} size={18} color={mobileTheme.colors.surface} />
+        <Text style={styles.saveButtonText}>
+          {dayClosed ? "Günü Güncelle" : "Günü Tamamla & Kapat"}
+        </Text>
       </Pressable>
     </View>
   );
@@ -124,44 +94,46 @@ export function EveningReflectionCard({
 const styles = themedStyles(() => ({
   card: {
     backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radius.lg,
-    padding: mobileTheme.spacing.lg,
+    borderRadius: mobileTheme.radii.lg,
+    padding: mobileTheme.spacing.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     gap: mobileTheme.spacing.md,
+    ...mobileTheme.shadows.card,
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: mobileTheme.spacing.sm,
   },
-  iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.primarySoft,
+  iconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: mobileTheme.colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTextCol: {
+  headerTexts: {
     flex: 1,
-    gap: 2,
   },
-  cardTitle: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.text,
+  title: {
+    ...mobileTheme.typography.heading,
+    color: mobileTheme.colors.textPrimary,
   },
-  cardSubtitle: {
-    ...mobileTheme.type.caption,
+  subtitle: {
+    ...mobileTheme.typography.caption,
     color: mobileTheme.colors.textSecondary,
+    marginTop: 2,
   },
   section: {
     gap: mobileTheme.spacing.xs,
   },
   sectionLabel: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.typography.caption,
     fontWeight: "700",
     color: mobileTheme.colors.textSecondary,
+    letterSpacing: 0.5,
   },
   moodRow: {
     flexDirection: "row",
@@ -169,102 +141,69 @@ const styles = themedStyles(() => ({
   },
   moodOption: {
     flex: 1,
-    minHeight: mobileTheme.touchTarget.min,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
     alignItems: "center",
     justifyContent: "center",
+    minHeight: mobileTheme.touchTarget.min,
+    borderRadius: mobileTheme.radii.md,
+    backgroundColor: mobileTheme.colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
     paddingVertical: mobileTheme.spacing.xs,
-    gap: 2,
   },
   moodOptionActive: {
     backgroundColor: mobileTheme.colors.primaryDeep,
     borderColor: mobileTheme.colors.primaryDeep,
   },
   moodScore: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.typography.body,
     fontWeight: "700",
-    color: mobileTheme.colors.textSecondary,
-    fontVariant: ["tabular-nums"],
+    color: mobileTheme.colors.textPrimary,
   },
   moodLabel: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
-    color: mobileTheme.colors.text,
+    ...mobileTheme.typography.caption,
+    color: mobileTheme.colors.textSecondary,
+    marginTop: 2,
   },
   moodTextActive: {
-    color: mobileTheme.colors.onPrimary,
-  },
-  tagsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: mobileTheme.spacing.xs,
-  },
-  tagChip: {
-    minHeight: mobileTheme.touchTarget.min,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: mobileTheme.spacing.md,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  tagChipActive: {
-    backgroundColor: mobileTheme.colors.primarySoft,
-    borderColor: mobileTheme.colors.primaryDeep,
-  },
-  tagText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.textSecondary,
-  },
-  tagTextActive: {
-    color: mobileTheme.colors.primaryDeep,
-    fontWeight: "700",
+    color: mobileTheme.colors.surface,
   },
   noteInput: {
-    minHeight: 76,
-    borderRadius: mobileTheme.radius.md,
+    ...mobileTheme.typography.body,
+    color: mobileTheme.colors.textPrimary,
+    backgroundColor: mobileTheme.colors.surfaceMuted,
+    borderRadius: mobileTheme.radii.md,
+    padding: mobileTheme.spacing.sm,
+    minHeight: 72,
+    textAlignVertical: "top",
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    paddingHorizontal: mobileTheme.spacing.md,
-    paddingVertical: mobileTheme.spacing.sm,
-    ...mobileTheme.type.label,
-    color: mobileTheme.colors.text,
-    textAlignVertical: "top",
   },
   feedbackBanner: {
     flexDirection: "row",
     alignItems: "center",
     gap: mobileTheme.spacing.xs,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceMuted,
     padding: mobileTheme.spacing.sm,
+    borderRadius: mobileTheme.radii.md,
   },
   feedbackText: {
-    flex: 1,
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.success,
+    ...mobileTheme.typography.caption,
+    color: mobileTheme.colors.textPrimary,
+    fontWeight: "600",
   },
   saveButton: {
-    minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: mobileTheme.spacing.xs,
     backgroundColor: mobileTheme.colors.primaryDeep,
-    borderRadius: mobileTheme.radius.md,
-    paddingHorizontal: mobileTheme.spacing.lg,
+    borderRadius: mobileTheme.radii.md,
+    minHeight: mobileTheme.touchTarget.min,
+    paddingHorizontal: mobileTheme.spacing.md,
   },
   saveButtonText: {
-    ...mobileTheme.type.label,
-    fontWeight: "800",
-    color: mobileTheme.colors.onPrimary,
+    ...mobileTheme.typography.body,
+    fontWeight: "700",
+    color: mobileTheme.colors.surface,
   },
 }));
