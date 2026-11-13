@@ -13,6 +13,9 @@ type CalendarAgendaStreamCardProps = {
   filterDomain: CalendarDomain;
   onSelectBlock?: (block: PlanBlock) => void;
   onToggleDone?: (block: PlanBlock) => void;
+  onAddBlock?: () => void;
+  onPrevDay?: () => void;
+  onNextDay?: () => void;
 };
 
 export function matchDomain(block: PlanBlock, domain: CalendarDomain): boolean {
@@ -91,6 +94,9 @@ export function CalendarAgendaStreamCard({
   filterDomain,
   onSelectBlock,
   onToggleDone,
+  onAddBlock,
+  onPrevDay,
+  onNextDay,
 }: CalendarAgendaStreamCardProps) {
   const plan = useDayPlan(dateKey);
   const blocks = useMemo(() => plan?.activities ?? [], [plan?.activities]);
@@ -109,6 +115,10 @@ export function CalendarAgendaStreamCard({
     });
   }, [filteredBlocks]);
 
+  const totalCount = sortedBlocks.length;
+  const completedCount = useMemo(() => sortedBlocks.filter(b => Boolean(b.done)).length, [sortedBlocks]);
+  const isAllDone = totalCount > 0 && completedCount === totalCount;
+
   return (
     <Card style={styles.card}>
       {/* Başlık Satırı */}
@@ -124,9 +134,41 @@ export function CalendarAgendaStreamCard({
         </View>
 
         <View style={styles.headerRightActions}>
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>{sortedBlocks.length} Etkinlik</Text>
-          </View>
+          {/* Gün Değiştirme Okları (Opsiyonel hızlı navigasyon) */}
+          {onPrevDay && onNextDay && (
+            <View style={styles.dayShiftGroup}>
+              <Pressable
+                hitSlop={6}
+                onPress={onPrevDay}
+                style={({ pressed }) => [styles.arrowBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Önceki gün"
+              >
+                <Ionicons name="chevron-back" size={14} color={mobileTheme.colors.textMuted} />
+              </Pressable>
+              <Pressable
+                hitSlop={6}
+                onPress={onNextDay}
+                style={({ pressed }) => [styles.arrowBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Sonraki gün"
+              >
+                <Ionicons name="chevron-forward" size={14} color={mobileTheme.colors.textMuted} />
+              </Pressable>
+            </View>
+          )}
+
+          {/* Tamamlanma Rozeti */}
+          {totalCount > 0 && (
+            <View style={[styles.countBadge, isAllDone && styles.countBadgeSuccess]}>
+              {isAllDone && (
+                <Ionicons name="checkmark-done" size={12} color={mobileTheme.colors.success} style={styles.doneIcon} />
+              )}
+              <Text style={[styles.countText, isAllDone && styles.countTextSuccess]}>
+                {completedCount}/{totalCount} Tamamlandı
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -134,12 +176,26 @@ export function CalendarAgendaStreamCard({
       <View style={styles.agendaList}>
         {sortedBlocks.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="calendar-outline" size={32} color={mobileTheme.colors.textMuted} />
+            <View style={styles.emptyIconCircle}>
+              <Ionicons name="calendar-outline" size={28} color={mobileTheme.colors.textMuted} />
+            </View>
             <Text style={styles.emptyText}>
               {filterDomain === "all"
                 ? "Bu tarihe ait henüz bir etkinlik yok."
                 : "Bu filtreye uygun etkinlik bulunamadı."}
             </Text>
+
+            {onAddBlock && (
+              <Pressable
+                onPress={onAddBlock}
+                style={({ pressed }) => [styles.emptyAddBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Bu güne plan ekle"
+              >
+                <Ionicons name="add" size={16} color={mobileTheme.colors.onPrimary} />
+                <Text style={styles.emptyAddBtnText}>Plan Ekle</Text>
+              </Pressable>
+            )}
           </View>
         ) : (
           sortedBlocks.map(item => {
@@ -218,16 +274,16 @@ const styles = themedStyles(() => ({
     gap: 10,
     flex: 1,
   },
-  headerTextGroup: {
-    flex: 1,
-  },
   iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: mobileTheme.radius.md,
+    width: 34,
+    height: 34,
+    borderRadius: 8,
     backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
+  },
+  headerTextGroup: {
+    flex: 1,
   },
   cardTitle: {
     ...mobileTheme.type.heading,
@@ -236,44 +292,110 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
     fontSize: 12,
-    color: mobileTheme.colors.textSecondary,
   },
   headerRightActions: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-  countBadge: {
+  dayShiftGroup: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 6,
+    paddingHorizontal: 2,
+    paddingVertical: 2,
+    gap: 2,
+  },
+  arrowBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  countBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: mobileTheme.radius.sm,
+    borderRadius: 6,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  countBadgeSuccess: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderColor: mobileTheme.colors.success,
+    borderWidth: 1,
+  },
+  doneIcon: {
+    marginRight: 4,
   },
   countText: {
     ...mobileTheme.type.caption,
+    fontSize: 11,
     fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    color: mobileTheme.colors.textSecondary,
   },
-  pressed: {
-    opacity: 0.7,
+  countTextSuccess: {
+    color: mobileTheme.colors.success,
   },
   agendaList: {
     gap: 10,
+  },
+  emptyState: {
+    paddingVertical: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  emptyIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyText: {
+    ...mobileTheme.type.body,
+    fontSize: 13,
+    color: mobileTheme.colors.textMuted,
+    textAlign: "center",
+    maxWidth: 240,
+  },
+  emptyAddBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginTop: 4,
+  },
+  emptyAddBtnText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.onPrimary,
+    fontWeight: "700",
+    fontSize: 13,
   },
   agendaItemRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 12,
     gap: 10,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   timelineCol: {
     alignItems: "center",
-    paddingTop: 3,
+    paddingTop: 4,
+    width: 14,
   },
   statusDot: {
     width: 10,
@@ -283,8 +405,10 @@ const styles = themedStyles(() => ({
   timelineLine: {
     width: 2,
     flex: 1,
+    minHeight: 24,
     backgroundColor: mobileTheme.colors.border,
     marginTop: 4,
+    borderRadius: 1,
   },
   contentCol: {
     flex: 1,
@@ -297,25 +421,24 @@ const styles = themedStyles(() => ({
   },
   timeText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 12,
+    fontWeight: "700",
     color: mobileTheme.colors.textSecondary,
-    fontVariant: ["tabular-nums"],
   },
   domainBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingVertical: 2,
     borderRadius: 4,
     backgroundColor: mobileTheme.colors.surface,
   },
   domainText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "700",
   },
   itemTitle: {
     ...mobileTheme.type.body,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
     color: mobileTheme.colors.text,
   },
@@ -326,15 +449,5 @@ const styles = themedStyles(() => ({
   checkCol: {
     paddingTop: 2,
     paddingLeft: 4,
-  },
-  emptyState: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 24,
-    gap: 10,
-  },
-  emptyText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
   },
 }));
