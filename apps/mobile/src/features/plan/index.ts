@@ -3,6 +3,7 @@ export { BlockRow } from "./BlockRow";
 export { PlanForm } from "./PlanForm";
 export { type PlanPrefill } from "./planKinds";
 export { PlanLogSheet, type PlanLogTarget } from "./PlanLogSheet";
+export { PlanQuickAddLabScreen } from "./PlanQuickAddLabScreen";
 export { ensureDayPlanLoaded, planActions, refreshPlansFromServer, useDayPlan, useDayPlans } from "./planStore";
 export { SyncIssueNotice } from "./SyncIssueNotice";
 export { usePlanCompletionFeedback } from "./usePlanCompletionFeedback";
