@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   buildDayFeed,
-  formatClock,
   formatTarget,
   formatTimeOfDay,
   getBlockMinutes,
@@ -17,7 +16,6 @@ import { Card } from "@/components/ui/Card";
 import { canDeleteActivity, metaFor } from "@/features/activity";
 import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
-import { TodayHourlyBlockRescheduleSheet } from "./TodayHourlyBlockRescheduleSheet";
 
 type HourlyBlock = {
   id: string;
@@ -119,9 +117,6 @@ export interface TodayHourlyTimelineChartCardProps {
   onToggleDone?: (block: PlanBlock) => void;
   onPressBlock?: (block: PlanBlock) => void;
   onPlan?: () => void;
-  onShiftBlock?: (block: PlanBlock, minutes: number) => void;
-  onSnapBlockToNow?: (block: PlanBlock) => void;
-  onMoveBlockToTomorrow?: (block: PlanBlock) => void;
   onDeleteActivity?: (activity: DayActivity) => void;
 }
 
@@ -138,20 +133,9 @@ export function TodayHourlyTimelineChartCard({
   onToggleDone,
   onPressBlock,
   onPlan,
-  onShiftBlock,
-  onSnapBlockToNow,
-  onMoveBlockToTomorrow,
   onDeleteActivity,
 }: TodayHourlyTimelineChartCardProps = {}) {
   const [mockBlocks, setMockBlocks] = useState<HourlyBlock[]>(INITIAL_HOURLY);
-  const [rescheduleTarget, setRescheduleTarget] = useState<{
-    id: string;
-    title: string;
-    timeRangeText: string;
-    durationMinutes: number;
-    area?: string;
-    rawBlock?: PlanBlock;
-  } | null>(null);
 
   const isControlled = feed !== undefined || controlledBlocks !== undefined;
 
@@ -159,50 +143,6 @@ export function TodayHourlyTimelineChartCard({
   if (!isControlled) {
     const toggleDone = (id: string) => {
       setMockBlocks(prev => prev.map(b => (b.id === id ? { ...b, isDone: !b.isDone } : b)));
-    };
-
-    const handleShiftMock = (minutes: number) => {
-      if (!rescheduleTarget) return;
-      setMockBlocks(prev =>
-        prev.map(b => {
-          if (b.id !== rescheduleTarget.id) return b;
-          const parts = b.timeRange.split(" - ");
-          const startMin = parseClock(parts[0]);
-          const endMin = parseClock(parts[1]);
-          if (startMin === null || endMin === null) return b;
-          const duration = endMin - startMin;
-          const nextStartMin = Math.max(0, Math.min(24 * 60 - duration - 1, startMin + minutes));
-          const nextEndMin = nextStartMin + duration;
-          return {
-            ...b,
-            timeRange: `${formatClock(nextStartMin)} - ${formatClock(nextEndMin)}`,
-          };
-        })
-      );
-    };
-
-    const handleSnapMockToNow = () => {
-      if (!rescheduleTarget) return;
-      setMockBlocks(prev =>
-        prev.map(b => {
-          if (b.id !== rescheduleTarget.id) return b;
-          const currentMin = nowMinutes ?? 10 * 60;
-          const roundedNow = Math.floor(currentMin / 5) * 5;
-          const duration = b.durationMinutes;
-          const nextStartMin = Math.max(0, Math.min(24 * 60 - duration - 1, roundedNow));
-          const nextEndMin = nextStartMin + duration;
-          return {
-            ...b,
-            timeRange: `${formatClock(nextStartMin)} - ${formatClock(nextEndMin)}`,
-            status: "current",
-          };
-        })
-      );
-    };
-
-    const handleMoveMockToTomorrow = () => {
-      if (!rescheduleTarget) return;
-      setMockBlocks(prev => prev.filter(b => b.id !== rescheduleTarget.id));
     };
 
     const doneCount = mockBlocks.filter(b => b.isDone).length;
@@ -244,15 +184,6 @@ export function TodayHourlyTimelineChartCard({
                   accessibilityRole="button"
                   accessibilityLabel={`${block.title}, ${block.timeRange}, ${block.isDone ? "tamamlandı" : "bekliyor"}`}
                   onPress={() => toggleDone(block.id)}
-                  onLongPress={() =>
-                    setRescheduleTarget({
-                      id: block.id,
-                      title: block.title,
-                      timeRangeText: block.timeRange,
-                      durationMinutes: block.durationMinutes,
-                      area: block.area,
-                    })
-                  }
                   style={[styles.blockCard, isCurrent && styles.blockCardCurrent, block.isDone && styles.blockCardDone]}
                 >
                   <View style={styles.blockHeader}>
@@ -272,23 +203,6 @@ export function TodayHourlyTimelineChartCard({
                         <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
                         <Text style={styles.durationText}>{block.durationMinutes} dk</Text>
                       </View>
-                      <Pressable
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${block.title} saatini yeniden planla`}
-                        onPress={() =>
-                          setRescheduleTarget({
-                            id: block.id,
-                            title: block.title,
-                            timeRangeText: block.timeRange,
-                            durationMinutes: block.durationMinutes,
-                            area: block.area,
-                          })
-                        }
-                        style={styles.actionBtn}
-                      >
-                        <Ionicons name="ellipsis-horizontal" size={14} color={mobileTheme.colors.textMuted} />
-                      </Pressable>
                     </View>
                   </View>
 
@@ -323,19 +237,6 @@ export function TodayHourlyTimelineChartCard({
             );
           })}
         </View>
-
-        <TodayHourlyBlockRescheduleSheet
-          visible={rescheduleTarget !== null}
-          title={rescheduleTarget?.title ?? ""}
-          timeRangeText={rescheduleTarget?.timeRangeText ?? ""}
-          durationMinutes={rescheduleTarget?.durationMinutes ?? 30}
-          area={rescheduleTarget?.area}
-          onClose={() => setRescheduleTarget(null)}
-          onShift={handleShiftMock}
-          onSnapToNow={handleSnapMockToNow}
-          onMoveToTomorrow={handleMoveMockToTomorrow}
-          onEdit={() => {}}
-        />
       </Card>
     );
   }
@@ -490,17 +391,6 @@ export function TodayHourlyTimelineChartCard({
                     accessibilityRole="button"
                     accessibilityLabel={`${block.title}, ${timeRangeText}, ${isDone ? "tamamlandı" : "bekliyor"}`}
                     onPress={() => onPressBlock?.(block)}
-                    onLongPress={() => {
-                      if (courseMeta) return;
-                      setRescheduleTarget({
-                        id: block.id,
-                        title: block.title,
-                        timeRangeText,
-                        durationMinutes,
-                        area: meta.area,
-                        rawBlock: block,
-                      });
-                    }}
                     style={[
                       styles.blockCard,
                       isCurrent && styles.blockCardCurrent,
@@ -531,17 +421,8 @@ export function TodayHourlyTimelineChartCard({
                           <Pressable
                             hitSlop={8}
                             accessibilityRole="button"
-                            accessibilityLabel={`${block.title} saatini yeniden planla`}
-                            onPress={() =>
-                              setRescheduleTarget({
-                                id: block.id,
-                                title: block.title,
-                                timeRangeText,
-                                durationMinutes,
-                                area: meta.area,
-                                rawBlock: block,
-                              })
-                            }
+                            accessibilityLabel={`${block.title} planını düzenle`}
+                            onPress={() => onPressBlock?.(block)}
                             style={styles.actionBtn}
                           >
                             <Ionicons name="ellipsis-horizontal" size={14} color={mobileTheme.colors.textMuted} />
@@ -763,35 +644,6 @@ export function TodayHourlyTimelineChartCard({
           ) : null}
         </View>
       )}
-
-      <TodayHourlyBlockRescheduleSheet
-        visible={rescheduleTarget !== null}
-        title={rescheduleTarget?.title ?? ""}
-        timeRangeText={rescheduleTarget?.timeRangeText ?? ""}
-        durationMinutes={rescheduleTarget?.durationMinutes ?? 30}
-        area={rescheduleTarget?.area}
-        onClose={() => setRescheduleTarget(null)}
-        onShift={minutes => {
-          if (rescheduleTarget?.rawBlock) {
-            onShiftBlock?.(rescheduleTarget.rawBlock, minutes);
-          }
-        }}
-        onSnapToNow={() => {
-          if (rescheduleTarget?.rawBlock) {
-            onSnapBlockToNow?.(rescheduleTarget.rawBlock);
-          }
-        }}
-        onMoveToTomorrow={() => {
-          if (rescheduleTarget?.rawBlock) {
-            onMoveBlockToTomorrow?.(rescheduleTarget.rawBlock);
-          }
-        }}
-        onEdit={() => {
-          if (rescheduleTarget?.rawBlock) {
-            onPressBlock?.(rescheduleTarget.rawBlock);
-          }
-        }}
-      />
     </Card>
   );
 }
