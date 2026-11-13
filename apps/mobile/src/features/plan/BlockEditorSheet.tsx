@@ -12,30 +12,55 @@ import {
   formatTarget,
   isTimed,
   parseClock,
+  type ExamKind,
   type PlanBlock,
   type PlanLink,
 } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
-import { useExamPreferences } from "@/features/exams";
-import { useLibrarySummary } from "@/features/library";
+import {
+  TopicLogForm,
+  TopicPicker,
+  useExamCurriculum,
+  useExamPreferences,
+  useExamSessions,
+  type LogCarryOver,
+  type TopicTarget,
+} from "@/features/exams";
+import { PracticeLogForm } from "@/features/language";
+import { ProgressForm, useLibrarySummary } from "@/features/library";
 import { moduleCatalog } from "@/features/modules";
-import { getKindMeta, kindOf, planKinds, type PlanKind } from "@/features/plan/planKinds";
+import { getKindMeta, kindOf, planKinds, prefillFor, type PlanKind, type PlanPrefill } from "@/features/plan/planKinds";
 import { PlanSubjectPicker } from "@/features/plan/PlanSubjectPicker";
 import { planActions, useDayPlan } from "@/features/plan/planStore";
+import { SportLogForm } from "@/features/sports";
 import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export type BlockEditorTarget =
   | { mode: "create"; dateKey: string; start: number | null; duration?: number }
-  | { mode: "edit"; dateKey: string; block: PlanBlock };
+  | {
+      mode: "edit";
+      dateKey: string;
+      block: PlanBlock;
+      /** Kayıtla karşılanmış planlarda başlangıçta tamamlandı görünmesi için. */
+      isCompleted?: boolean;
+      /** Açılışta doğrudan ilerleme kaydı sekmesini göstermek için (`"log"`). */
+      initialTab?: "edit" | "log";
+      /** Odak sayacından gelindiyse odakta geçen dakika. */
+      focusMinutes?: number;
+    };
 
 type BlockEditorSheetProps = {
   target: BlockEditorTarget | null;
   onClose: () => void;
   /** Yarına taşıma işlemi (geri al bildirimi destekli özel işleyici verilebilir). */
   onMoveToTomorrow?: (block: PlanBlock) => void;
+  /** Tamamlama geri bildirimi (ses/titreşim). */
+  onCompletionFeedback?: () => void;
+  /** İlerleme kaydı girildiğinde bildirim göstermek için geri çağırım. */
+  onLogged?: (message: string) => void;
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -81,24 +106,35 @@ function selectionHint(kind: PlanKind): string {
 }
 
 /**
- * Tekil, sade plan ekleme ve düzenleme çekmecesi.
- * Saat öteleme, şimdiye alma, yarına taşıma ve plan bilgisi düzenlemeyi tek panelde toplar.
+ * Tek merkezli plan ekleme, düzenleme, tamamlama ve ilerleme kaydı çekmecesi.
+ * Karta tıklandığında açılan bu tek popup üzerinden hem plan düzenlenir hem de
+ * alana bağlı planlar için ikinci bir popup açılmadan aynı yerde ilerleme kaydı girilir.
  */
-export function BlockEditorSheet({ target, onClose, onMoveToTomorrow }: BlockEditorSheetProps) {
+export function BlockEditorSheet({
+  target,
+  onClose,
+  onMoveToTomorrow,
+  onCompletionFeedback,
+  onLogged,
+}: BlockEditorSheetProps) {
   const plan = useDayPlan(target?.dateKey ?? null) ?? createEmptyDayPlan();
   if (!target) return <Sheet visible={false} title="" onClose={onClose} />;
 
   const isEdit = target.mode === "edit";
-  const formKey = isEdit ? `edit-${target.block.id}` : `create-${target.dateKey}-${target.start}`;
+  const formKey = isEdit
+    ? `edit-${target.block.id}-${target.initialTab ?? "edit"}`
+    : `create-${target.dateKey}-${target.start}`;
 
   return (
-    <Sheet visible title={isEdit ? "Planı düzenle" : "Plan ekle"} onClose={onClose}>
+    <Sheet visible title={isEdit ? "Plan detayı" : "Plan ekle"} onClose={onClose}>
       <UnifiedPlanEditorBody
         key={formKey}
         target={target}
         existingBlocks={plan.activities}
         onClose={onClose}
         onMoveToTomorrow={onMoveToTomorrow}
+        onCompletionFeedback={onCompletionFeedback}
+        onLogged={onLogged}
       />
     </Sheet>
   );
@@ -109,11 +145,27 @@ type EditorBodyProps = {
   existingBlocks: readonly PlanBlock[];
   onClose: () => void;
   onMoveToTomorrow?: (block: PlanBlock) => void;
+  onCompletionFeedback?: () => void;
+  onLogged?: (message: string) => void;
 };
 
-function UnifiedPlanEditorBody({ target, existingBlocks, onClose, onMoveToTomorrow }: EditorBodyProps) {
+function UnifiedPlanEditorBody({
+  target,
+  existingBlocks,
+  onClose,
+  onMoveToTomorrow,
+  onCompletionFeedback,
+  onLogged,
+}: EditorBodyProps) {
   const isEdit = target.mode === "edit";
   const initial = isEdit ? target.block : undefined;
+
+  const [activeTab, setActiveTab] = useState<"edit" | "log">(
+    target.mode === "edit" && target.initialTab === "log" && target.block.link ? "log" : "edit"
+  );
+  const [isDone, setIsDone] = useState<boolean>(
+    target.mode === "edit" ? Boolean(target.block.done || target.isCompleted) : false
+  );
 
   const { enabledModules } = useMobilePreferences();
   const examPreferences = useExamPreferences();
@@ -182,6 +234,23 @@ function UnifiedPlanEditorBody({ target, existingBlocks, onClose, onMoveToTomorr
         : selectionHint(kind);
 
   const linkedModule = link?.module ? moduleCatalog.find(entry => entry.key === link.module) : undefined;
+  const canLogProgress = Boolean(isEdit && initial && link?.refId);
+
+  const handleToggleDoneInline = () => {
+    if (!isEdit || !initial) return;
+    const nextDone = !isDone;
+    setIsDone(nextDone);
+    if (nextDone) onCompletionFeedback?.();
+    void planActions.setDone(target.dateKey, initial.id, nextDone);
+  };
+
+  const handleLoggedSuccess = (message: string) => {
+    if (!isEdit || !initial) return;
+    if (!isDone) onCompletionFeedback?.();
+    void planActions.setDone(target.dateKey, initial.id, true);
+    onLogged?.(message);
+    onClose();
+  };
 
   const handleChangeKind = (next: PlanKind) => {
     setKind(next);
@@ -264,7 +333,7 @@ function UnifiedPlanEditorBody({ target, existingBlocks, onClose, onMoveToTomorr
       ...(timed ? { start: formatClock(start), end: formatClock(end) } : {}),
       ...(link?.refId ? { link } : {}),
       ...(targetObj ? { target: targetObj } : {}),
-      ...(initial?.done ? { done: true } : {}),
+      ...(isDone ? { done: true } : {}),
     };
 
     if (isEdit && initial) {
@@ -281,9 +350,21 @@ function UnifiedPlanEditorBody({ target, existingBlocks, onClose, onMoveToTomorr
     onClose();
   };
 
+  const logPlanPrefill: PlanPrefill | undefined =
+    isEdit && initial
+      ? {
+          ...prefillFor({
+            ...initial,
+            ...(link?.refId ? { link } : {}),
+            ...(targetObj ? { target: targetObj } : {}),
+          }),
+          minutes: target.focusMinutes ?? (timed ? duration : prefillFor(initial).minutes),
+        }
+      : undefined;
+
   return (
     <View style={styles.container}>
-      {/* 1. CANLI ÖZET KARTI */}
+      {/* 1. CANLI ÖZET VE HIZLI DURUM KARTI */}
       <View style={styles.previewCard}>
         <View style={styles.previewTopRow}>
           <View style={styles.areaBadge}>
@@ -334,268 +415,448 @@ function UnifiedPlanEditorBody({ target, existingBlocks, onClose, onMoveToTomorr
             </View>
           ) : null}
         </View>
+
+        {/* Düzenleme modunda: Tek dokunuşla Tamamla + Alana bağlıysa İlerleme Kaydet */}
+        {isEdit && initial ? (
+          <View style={styles.statusActionRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isDone ? "Tamamlandı, geri almak için dokun" : "Tamamlandı olarak işaretle"}
+              onPress={handleToggleDoneInline}
+              style={({ pressed }) => [
+                styles.statusToggleBtn,
+                isDone && styles.statusToggleBtnDone,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Ionicons
+                name={isDone ? "checkmark-circle" : "ellipse-outline"}
+                size={18}
+                color={isDone ? mobileTheme.colors.success : mobileTheme.colors.primary}
+              />
+              <Text style={[styles.statusToggleText, isDone && styles.statusToggleTextDone]}>
+                {isDone ? "Tamamlandı" : "Tamamla"}
+              </Text>
+            </Pressable>
+
+            {canLogProgress ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={activeTab === "log" ? "Plan düzenlemeye dön" : "İlerleme kaydı gir"}
+                onPress={() => setActiveTab(current => (current === "log" ? "edit" : "log"))}
+                style={({ pressed }) => [
+                  styles.logSwitchBtn,
+                  activeTab === "log" && styles.logSwitchBtnActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Ionicons
+                  name={activeTab === "log" ? "create-outline" : "stats-chart-outline"}
+                  size={16}
+                  color={activeTab === "log" ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
+                />
+                <Text style={[styles.logSwitchText, activeTab === "log" && styles.logSwitchTextActive]}>
+                  {activeTab === "log" ? "Planı Düzenle" : "İlerleme Kaydet"}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
-      {/* 2. ALAN VE PLAN BİLGİSİ */}
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Alan</Text>
-        <View style={styles.chipRow}>
-          {availableKinds.map(item => (
-            <Chip
-              key={item.kind}
-              icon={item.icon}
-              label={item.label}
-              selected={item.kind === kind}
-              onPress={() => handleChangeKind(item.kind)}
-            />
-          ))}
+      {/* İLERLEME KAYDI SEKME GÖRÜNÜMÜ (Aynı Popup İçinde) */}
+      {isEdit && initial && activeTab === "log" && link?.refId && logPlanPrefill ? (
+        <View style={styles.logPane}>
+          <View style={styles.logPaneHeader}>
+            <View style={styles.logPaneTitleGroup}>
+              <Ionicons name="stats-chart" size={15} color={mobileTheme.colors.primary} />
+              <Text style={styles.logPaneTitle}>İlerleme Kaydı</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setActiveTab("edit")}
+              style={({ pressed }) => [styles.backToEditBtn, pressed && styles.pressed]}
+            >
+              <Ionicons name="arrow-back" size={14} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.backToEditText}>Düzenlemeye dön</Text>
+            </Pressable>
+          </View>
+          <LinkedProgressForm link={link} plan={logPlanPrefill} onDone={handleLoggedSuccess} />
         </View>
+      ) : (
+        <>
+          {/* 2. ALAN VE PLAN BİLGİSİ */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Alan</Text>
+            <View style={styles.chipRow}>
+              {availableKinds.map(item => (
+                <Chip
+                  key={item.kind}
+                  icon={item.icon}
+                  label={item.label}
+                  selected={item.kind === kind}
+                  onPress={() => handleChangeKind(item.kind)}
+                />
+              ))}
+            </View>
 
-        {kind === "general" ? (
-          <TextInput
-            accessibilityLabel="Plan başlığı"
-            value={title}
-            onChangeText={setTitle}
-            autoFocus={!isEdit}
-            placeholder="Planına kısa bir ad ver…"
-            placeholderTextColor={mobileTheme.colors.textMuted}
-            returnKeyType="done"
-            maxLength={100}
-            style={[styles.textInput, submitted && missingError ? styles.inputError : null]}
-          />
-        ) : (
-          <View style={styles.subjectSection}>
-            {link?.refId && !pickerOpen ? (
-              <View style={styles.linkedRow}>
-                <View style={styles.linkedIconBox}>
-                  <Ionicons name={meta.icon} size={16} color={mobileTheme.colors.primary} />
-                </View>
-                <View style={styles.linkedCopy}>
-                  <Text numberOfLines={1} style={styles.linkedLabel}>
-                    {link.label}
-                  </Text>
-                  <Text style={styles.linkedHint}>Seçili {meta.label.toLowerCase()}</Text>
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  hitSlop={8}
-                  onPress={() => setPickerOpen(true)}
-                  style={({ pressed }) => [styles.changeBtn, pressed && styles.pressed]}
-                >
-                  <Text style={styles.changeBtnText}>Değiştir</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <View style={styles.pickerWrap}>
-                <PlanSubjectPicker kind={kind} value={link} onChange={handleSelectLink} />
-                {link?.refId ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => setPickerOpen(false)}
-                    style={styles.pickerCloseBtn}
-                  >
-                    <Text style={styles.pickerCloseText}>Seçimi gizle</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            )}
-
-            {/* İsteğe bağlı özel başlık düzeltme (yalnızca bir öğe seçiliyse) */}
-            {link?.refId ? (
+            {kind === "general" ? (
               <TextInput
                 accessibilityLabel="Plan başlığı"
                 value={title}
                 onChangeText={setTitle}
-                placeholder={buildModuleTitle(kind, link)}
+                autoFocus={!isEdit}
+                placeholder="Planına kısa bir ad ver…"
                 placeholderTextColor={mobileTheme.colors.textMuted}
                 returnKeyType="done"
                 maxLength={100}
-                style={styles.textInput}
+                style={[styles.textInput, submitted && missingError ? styles.inputError : null]}
               />
+            ) : (
+              <View style={styles.subjectSection}>
+                {link?.refId && !pickerOpen ? (
+                  <View style={styles.linkedRow}>
+                    <View style={styles.linkedIconBox}>
+                      <Ionicons name={meta.icon} size={16} color={mobileTheme.colors.primary} />
+                    </View>
+                    <View style={styles.linkedCopy}>
+                      <Text numberOfLines={1} style={styles.linkedLabel}>
+                        {link.label}
+                      </Text>
+                      <Text style={styles.linkedHint}>Seçili {meta.label.toLowerCase()}</Text>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      hitSlop={8}
+                      onPress={() => setPickerOpen(true)}
+                      style={({ pressed }) => [styles.changeBtn, pressed && styles.pressed]}
+                    >
+                      <Text style={styles.changeBtnText}>Değiştir</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <View style={styles.pickerWrap}>
+                    <PlanSubjectPicker kind={kind} value={link} onChange={handleSelectLink} />
+                    {link?.refId ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => setPickerOpen(false)}
+                        style={styles.pickerCloseBtn}
+                      >
+                        <Text style={styles.pickerCloseText}>Seçimi gizle</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                )}
+
+                {link?.refId ? (
+                  <TextInput
+                    accessibilityLabel="Plan başlığı"
+                    value={title}
+                    onChangeText={setTitle}
+                    placeholder={buildModuleTitle(kind, link)}
+                    placeholderTextColor={mobileTheme.colors.textMuted}
+                    returnKeyType="done"
+                    maxLength={100}
+                    style={styles.textInput}
+                  />
+                ) : null}
+              </View>
+            )}
+
+            {/* HEDEF (Yalnızca miktar birimi olan alanlar için) */}
+            {meta.amountUnit ? (
+              hasTarget && targetObj ? (
+                <View style={styles.targetBox}>
+                  <View style={styles.targetHeader}>
+                    <Text style={styles.targetTitle}>Hedef ({meta.amountLabel})</Text>
+                    <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setHasTarget(false)}>
+                      <Text style={styles.mutedActionText}>Kaldır</Text>
+                    </Pressable>
+                  </View>
+                  <View style={styles.stepperRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Hedefi azalt"
+                      onPress={() => setAmount(Math.max(1, targetValue - 5))}
+                      style={({ pressed }) => [styles.stepperBtn, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="remove" size={18} color={mobileTheme.colors.text} />
+                    </Pressable>
+                    <Text style={styles.stepperValue}>{formatTarget(targetObj)}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Hedefi artır"
+                      onPress={() => setAmount(Math.min(amountMax, targetValue + 5))}
+                      style={({ pressed }) => [styles.stepperBtn, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="add" size={18} color={mobileTheme.colors.text} />
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setHasTarget(true)}
+                  style={({ pressed }) => [styles.addTargetBtn, pressed && styles.pressed]}
+                >
+                  <Ionicons name="flag-outline" size={15} color={mobileTheme.colors.primary} />
+                  <Text style={styles.addTargetText}>{meta.amountLabel ?? "Miktar"} hedefi ekle</Text>
+                </Pressable>
+              )
             ) : null}
           </View>
-        )}
 
-        {/* HEDEF (Yalnızca miktar birimi olan alanlar için) */}
-        {meta.amountUnit ? (
-          hasTarget && targetObj ? (
-            <View style={styles.targetBox}>
-              <View style={styles.targetHeader}>
-                <Text style={styles.targetTitle}>Hedef ({meta.amountLabel})</Text>
-                <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setHasTarget(false)}>
-                  <Text style={styles.mutedActionText}>Kaldır</Text>
-                </Pressable>
-              </View>
-              <View style={styles.stepperRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Hedefi azalt"
-                  onPress={() => setAmount(Math.max(1, targetValue - 5))}
-                  style={({ pressed }) => [styles.stepperBtn, pressed && styles.pressed]}
-                >
-                  <Ionicons name="remove" size={18} color={mobileTheme.colors.text} />
-                </Pressable>
-                <Text style={styles.stepperValue}>{formatTarget(targetObj)}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Hedefi artır"
-                  onPress={() => setAmount(Math.min(amountMax, targetValue + 5))}
-                  style={({ pressed }) => [styles.stepperBtn, pressed && styles.pressed]}
-                >
-                  <Ionicons name="add" size={18} color={mobileTheme.colors.text} />
-                </Pressable>
-              </View>
-            </View>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setHasTarget(true)}
-              style={({ pressed }) => [styles.addTargetBtn, pressed && styles.pressed]}
-            >
-              <Ionicons name="flag-outline" size={15} color={mobileTheme.colors.primary} />
-              <Text style={styles.addTargetText}>{meta.amountLabel ?? "Miktar"} hedefi ekle</Text>
-            </Pressable>
-          )
-        ) : null}
-      </View>
-
-      {/* 3. ZAMANLAMA & HIZLI KAYDIRMA */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionLabel}>Zamanlama</Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => {
-              setTimed(current => !current);
-              setShowIosTimePicker(false);
-            }}
-          >
-            <Text style={styles.toggleTimeText}>{timed ? "Saati kaldır (Gün içinde)" : "Saat belirle"}</Text>
-          </Pressable>
-        </View>
-
-        {timed ? (
-          <>
-            {/* Saat Gösterimi & İnce Ayar */}
-            <View style={styles.timeControlCard}>
+          {/* 3. ZAMANLAMA & HIZLI KAYDIRMA */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionLabel}>Zamanlama</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Başlangıç saatini seç"
-                onPress={openTimePicker}
-                style={({ pressed }) => [styles.timeMainInfo, pressed && styles.pressed]}
-              >
-                <View style={styles.timeIconBadge}>
-                  <Ionicons name="time-outline" size={18} color={mobileTheme.colors.primary} />
-                </View>
-                <View>
-                  <Text style={styles.timeClockText}>{formatClock(start)}</Text>
-                  <Text style={styles.timeSubText}>Bitiş {formatClock(end)}</Text>
-                </View>
-              </Pressable>
-
-              <View style={styles.timeNudgeGroup}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="5 dakika geri al"
-                  onPress={() => shiftStart(-5)}
-                  style={({ pressed }) => [styles.nudgeBtn, pressed && styles.pressed]}
-                >
-                  <Ionicons name="remove" size={16} color={mobileTheme.colors.text} />
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="5 dakika ileri al"
-                  onPress={() => shiftStart(5)}
-                  style={({ pressed }) => [styles.nudgeBtn, pressed && styles.pressed]}
-                >
-                  <Ionicons name="add" size={16} color={mobileTheme.colors.text} />
-                </Pressable>
-              </View>
-            </View>
-
-            {Platform.OS === "ios" && showIosTimePicker ? (
-              <DateTimePicker
-                value={dateFromMinutes(start)}
-                mode="time"
-                display="spinner"
-                is24Hour
-                onValueChange={(_event, selectedDate) => {
-                  if (!selectedDate) return;
-                  const next = selectedDate.getHours() * 60 + selectedDate.getMinutes();
-                  setStart(clampStart(next, duration));
+                hitSlop={8}
+                onPress={() => {
+                  setTimed(current => !current);
+                  setShowIosTimePicker(false);
                 }}
-              />
-            ) : null}
-
-            {/* Süre Çipleri */}
-            <View style={styles.chipRow}>
-              {DURATION_OPTIONS.map(val => (
-                <Chip key={val} label={`${val} dk`} selected={duration === val} onPress={() => setDuration(val)} />
-              ))}
+              >
+                <Text style={styles.toggleTimeText}>{timed ? "Saati kaldır (Gün içinde)" : "Saat belirle"}</Text>
+              </Pressable>
             </View>
-          </>
-        ) : null}
 
-        {/* Hızlı Kaydırma & Tek Dokunuşlu Taşıma */}
-        <View style={styles.quickRescheduleBox}>
-          <View style={styles.chipRow}>
-            {SHIFT_OPTIONS.map(opt => (
-              <Chip key={opt.minutes} label={opt.label} onPress={() => shiftStart(opt.minutes)} />
-            ))}
-          </View>
-
-          <View style={styles.quickActionRow}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={snapToNow}
-              style={({ pressed }) => [styles.quickActionBtn, pressed && styles.pressed]}
-            >
-              <Ionicons name="play-circle-outline" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.quickActionText}>Şimdiye al</Text>
-            </Pressable>
-
-            {isEdit ? (
+            {timed ? (
               <>
-                <View style={styles.quickActionDivider} />
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={handleMoveTomorrow}
-                  style={({ pressed }) => [styles.quickActionBtn, pressed && styles.pressed]}
-                >
-                  <Ionicons name="arrow-forward-circle-outline" size={16} color={mobileTheme.colors.primary} />
-                  <Text style={styles.quickActionText}>Yarına taşı</Text>
-                </Pressable>
+                <View style={styles.timeControlCard}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Başlangıç saatini seç"
+                    onPress={openTimePicker}
+                    style={({ pressed }) => [styles.timeMainInfo, pressed && styles.pressed]}
+                  >
+                    <View style={styles.timeIconBadge}>
+                      <Ionicons name="time-outline" size={18} color={mobileTheme.colors.primary} />
+                    </View>
+                    <View>
+                      <Text style={styles.timeClockText}>{formatClock(start)}</Text>
+                      <Text style={styles.timeSubText}>Bitiş {formatClock(end)}</Text>
+                    </View>
+                  </Pressable>
+
+                  <View style={styles.timeNudgeGroup}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="5 dakika geri al"
+                      onPress={() => shiftStart(-5)}
+                      style={({ pressed }) => [styles.nudgeBtn, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="remove" size={16} color={mobileTheme.colors.text} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="5 dakika ileri al"
+                      onPress={() => shiftStart(5)}
+                      style={({ pressed }) => [styles.nudgeBtn, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="add" size={16} color={mobileTheme.colors.text} />
+                    </Pressable>
+                  </View>
+                </View>
+
+                {Platform.OS === "ios" && showIosTimePicker ? (
+                  <DateTimePicker
+                    value={dateFromMinutes(start)}
+                    mode="time"
+                    display="spinner"
+                    is24Hour
+                    onValueChange={(_event, selectedDate) => {
+                      if (!selectedDate) return;
+                      const next = selectedDate.getHours() * 60 + selectedDate.getMinutes();
+                      setStart(clampStart(next, duration));
+                    }}
+                  />
+                ) : null}
+
+                <View style={styles.chipRow}>
+                  {DURATION_OPTIONS.map(val => (
+                    <Chip key={val} label={`${val} dk`} selected={duration === val} onPress={() => setDuration(val)} />
+                  ))}
+                </View>
               </>
             ) : null}
+
+            {/* Hızlı Kaydırma & Tek Dokunuşlu Taşıma */}
+            <View style={styles.quickRescheduleBox}>
+              <View style={styles.chipRow}>
+                {SHIFT_OPTIONS.map(opt => (
+                  <Chip key={opt.minutes} label={opt.label} onPress={() => shiftStart(opt.minutes)} />
+                ))}
+              </View>
+
+              <View style={styles.quickActionRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={snapToNow}
+                  style={({ pressed }) => [styles.quickActionBtn, pressed && styles.pressed]}
+                >
+                  <Ionicons name="play-circle-outline" size={16} color={mobileTheme.colors.primary} />
+                  <Text style={styles.quickActionText}>Şimdiye al</Text>
+                </Pressable>
+
+                {isEdit ? (
+                  <>
+                    <View style={styles.quickActionDivider} />
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleMoveTomorrow}
+                      style={({ pressed }) => [styles.quickActionBtn, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="arrow-forward-circle-outline" size={16} color={mobileTheme.colors.primary} />
+                      <Text style={styles.quickActionText}>Yarına taşı</Text>
+                    </Pressable>
+                  </>
+                ) : null}
+              </View>
+            </View>
           </View>
-        </View>
-      </View>
 
-      {/* HATALAR & ÇAKIŞMA */}
-      {submitted && missingError ? <Text style={styles.errorText}>{missingError}</Text> : null}
-      {overlap ? (
-        <Text style={styles.errorText} accessibilityLiveRegion="polite">
-          “{overlap.title}” ({overlap.start}–{overlap.end}) ile çakışıyor.
-        </Text>
-      ) : null}
+          {/* HATALAR & ÇAKIŞMA */}
+          {submitted && missingError ? <Text style={styles.errorText}>{missingError}</Text> : null}
+          {overlap ? (
+            <Text style={styles.errorText} accessibilityLiveRegion="polite">
+              “{overlap.title}” ({overlap.start}–{overlap.end}) ile çakışıyor.
+            </Text>
+          ) : null}
 
-      {/* 4. KAYDET VE SİL AKSİYONLARI */}
-      <View style={styles.footerActions}>
-        <Button label={isEdit ? "Değişiklikleri kaydet" : "Plana ekle"} onPress={handleSave} />
-        {isEdit ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={handleDelete}
-            style={({ pressed }) => [styles.deleteAction, pressed && styles.pressed]}
-          >
-            <Ionicons name="trash-outline" size={15} color={mobileTheme.colors.danger} />
-            <Text style={styles.deleteActionText}>Planı sil</Text>
-          </Pressable>
-        ) : null}
-      </View>
+          {/* 4. KAYDET VE SİL AKSİYONLARI */}
+          <View style={styles.footerActions}>
+            <Button label={isEdit ? "Değişiklikleri kaydet" : "Plana ekle"} onPress={handleSave} />
+            {isEdit ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={handleDelete}
+                style={({ pressed }) => [styles.deleteAction, pressed && styles.pressed]}
+              >
+                <Ionicons name="trash-outline" size={15} color={mobileTheme.colors.danger} />
+                <Text style={styles.deleteActionText}>Planı sil</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </>
+      )}
     </View>
   );
+}
+
+function LinkedProgressForm({
+  link,
+  plan,
+  onDone,
+}: {
+  link: PlanLink;
+  plan: PlanPrefill;
+  onDone: (message: string) => void;
+}) {
+  switch (link.module) {
+    case "exams":
+      return (
+        <ExamProgressLog
+          subjectId={link.refId}
+          examType={(link.examType ?? "tyt") as ExamKind}
+          plan={plan}
+          onDone={onDone}
+        />
+      );
+    case "library":
+      return <ReadingProgressLog bookId={link.refId} plan={plan} onDone={onDone} />;
+    case "sports":
+      return (
+        <SportLogForm
+          template={{ branch: link.refId, durationMinutes: plan.minutes ?? 30, distanceKm: null }}
+          plan={plan}
+          onSaved={session => onDone(`${session.branch} kaydedildi.`)}
+        />
+      );
+    case "language":
+      return (
+        <PracticeLogForm
+          languageCode={link.refId}
+          languageName={link.label}
+          initialSkill="reading"
+          plan={plan}
+          onSaved={message => onDone(message)}
+        />
+      );
+  }
+}
+
+function ExamProgressLog({
+  subjectId,
+  examType,
+  plan,
+  onDone,
+}: {
+  subjectId: string;
+  examType: ExamKind;
+  plan: PlanPrefill;
+  onDone: (message: string) => void;
+}) {
+  const curriculum = useExamCurriculum(examType);
+  const sessions = useExamSessions();
+  const [topic, setTopic] = useState<TopicTarget | null>(null);
+  const [carryOver, setCarryOver] = useState<LogCarryOver | undefined>();
+
+  if (!curriculum.data) {
+    return <Text style={styles.hintText}>{curriculum.isError ? "Konular alınamadı." : "Konular yükleniyor…"}</Text>;
+  }
+  if (!topic) {
+    return (
+      <View style={styles.logSubBody}>
+        <Text style={styles.logSubLabel}>Hangi konuyu çalıştın?</Text>
+        <TopicPicker
+          subjects={curriculum.data}
+          sessions={sessions.data ?? []}
+          initialSubjectId={subjectId}
+          onPick={setTopic}
+        />
+      </View>
+    );
+  }
+  return (
+    <TopicLogForm
+      key={topic.id}
+      examType={examType}
+      topic={topic}
+      plan={plan}
+      {...(carryOver ? { carryOver } : {})}
+      onSaved={(session, again, next) => {
+        if (!again) {
+          onDone(`${session.subjectName} kaydedildi.`);
+          return;
+        }
+        setCarryOver(next);
+        setTopic(null);
+      }}
+    />
+  );
+}
+
+function ReadingProgressLog({
+  bookId,
+  plan,
+  onDone,
+}: {
+  bookId: string;
+  plan: PlanPrefill;
+  onDone: (message: string) => void;
+}) {
+  const library = useLibrarySummary();
+  const book = library.data?.books.find(item => item.id === bookId);
+  if (!library.data) {
+    return <Text style={styles.hintText}>{library.isError ? "Kitaplar alınamadı." : "Kitaplar yükleniyor…"}</Text>;
+  }
+  if (!book) {
+    return <Text style={styles.hintText}>Bu plandaki kitap artık kitaplığında yok.</Text>;
+  }
+  return <ProgressForm book={book} plan={plan} onSaved={onDone} />;
 }
 
 const styles = themedStyles(() => ({
@@ -668,6 +929,110 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
+  },
+  statusActionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 4,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  statusToggleBtn: {
+    flex: 1,
+    minHeight: 38,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  statusToggleBtnDone: {
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderColor: mobileTheme.colors.success,
+  },
+  statusToggleText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.text,
+  },
+  statusToggleTextDone: {
+    color: mobileTheme.colors.success,
+  },
+  logSwitchBtn: {
+    flex: 1,
+    minHeight: 38,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.primary,
+  },
+  logSwitchBtnActive: {
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  logSwitchText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.primaryDeep,
+  },
+  logSwitchTextActive: {
+    color: mobileTheme.colors.onPrimary,
+  },
+  logPane: {
+    gap: 12,
+  },
+  logPaneHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: mobileTheme.colors.border,
+  },
+  logPaneTitleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  logPaneTitle: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+  },
+  backToEditBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  backToEditText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "600",
+    color: mobileTheme.colors.textSecondary,
+  },
+  logSubBody: {
+    gap: 10,
+  },
+  logSubLabel: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.textSecondary,
+  },
+  hintText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    textAlign: "center",
   },
 
   // Bölümler
