@@ -281,15 +281,16 @@ export function TodayScreen() {
                 setEditor({ mode: "edit", dateKey: todayKey, block });
               }}
               onPlan={() => openQuickAdd("plan")}
-              onShiftBlock={(block, minutes) => timelineActions.shift(block, minutes)}
-              onSnapBlockToNow={block => nowMinutes !== undefined && timelineActions.snapToNow(block, nowMinutes)}
-              onMoveBlockToTomorrow={block => timelineActions.moveToTomorrow(block)}
               onDeleteActivity={deleteActivity}
             />
           )}
         </View>
 
-        <BlockEditorSheet target={editor} onClose={() => setEditor(null)} />
+        <BlockEditorSheet
+          target={editor}
+          onClose={() => setEditor(null)}
+          onMoveToTomorrow={block => timelineActions.moveToTomorrow(block)}
+        />
         <PlanLogSheet
           target={logTarget}
           onClose={() => setLogTarget(null)}
