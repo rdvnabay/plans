@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, TextInput, View } from "react-native";
 import { formatClock, logicalDayKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
@@ -20,15 +20,28 @@ type PlanTemplate = {
   description: string;
 };
 
+const stepTitles = [
+  "Hangi alana odaklanacaksın?",
+  "Nasıl bir plan yapmak istiyorsun?",
+  "Ne kadar zaman ayıracaksın?",
+] as const;
+
+const stepSubtitles = [
+  "Önce zaman ayırmak istediğin alanı seç.",
+  "Seçtiğin alana uygun hazır seçeneklerden birini belirle.",
+  "Süreyi ve başlangıcı seç; gerisini senin için hesaplayalım.",
+] as const;
+
 const categories: readonly {
   value: Category;
   icon: keyof typeof Ionicons.glyphMap;
+  description: string;
 }[] = [
-  { value: "Genel", icon: "apps-outline" },
-  { value: "Kitap", icon: "book-outline" },
-  { value: "Sınav", icon: "school-outline" },
-  { value: "Spor", icon: "fitness-outline" },
-  { value: "Dil", icon: "language-outline" },
+  { value: "Genel", icon: "apps-outline", description: "Günlük işler ve kişisel gelişim" },
+  { value: "Kitap", icon: "book-outline", description: "Okuma ve not alma" },
+  { value: "Sınav", icon: "school-outline", description: "Konu tekrarı ve soru çözümü" },
+  { value: "Spor", icon: "fitness-outline", description: "Hareket ve egzersiz" },
+  { value: "Dil", icon: "language-outline", description: "Kelime ve konuşma pratiği" },
 ];
 
 const templates: readonly PlanTemplate[] = [
@@ -62,8 +75,9 @@ function getCurrentMinutes() {
 }
 
 export function PlanQuickAddLabScreen() {
-  const [category, setCategory] = useState<Category>("Kitap");
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>("book-read");
+  const [step, setStep] = useState(0);
+  const [category, setCategory] = useState<Category | null>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [duration, setDuration] = useState<number | null>(30);
   const [startMode, setStartMode] = useState<"now" | "later">("now");
   const [scheduledStart, setScheduledStart] = useState<number>(18 * 60);
@@ -77,6 +91,11 @@ export function PlanQuickAddLabScreen() {
   );
   const selectedTemplate = templates.find(template => template.id === selectedTemplateId) ?? null;
   const planTitle = customMode ? customTitle.trim() : selectedTemplate?.title ?? "";
+  const canContinue = step === 0 ? category !== null : step === 1 ? customMode || selectedTemplateId !== null : Boolean(planTitle);
+
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(`Adım ${step + 1} / 3. ${stepTitles[step]}`);
+  }, [step]);
 
   const selectCategory = (value: Category) => {
     setCategory(value);
@@ -94,8 +113,19 @@ export function PlanQuickAddLabScreen() {
     setCustomTitle("");
   };
 
+  const goNext = () => {
+    if (!canContinue || step >= 2) return;
+    setSavedMessage(null);
+    setStep(current => current + 1);
+  };
+
+  const goBack = () => {
+    setSavedMessage(null);
+    setStep(current => Math.max(0, current - 1));
+  };
+
   const savePlan = () => {
-    if (!planTitle) return;
+    if (!category || !planTitle) return;
 
     const start = startMode === "now" ? getCurrentMinutes() : scheduledStart;
     const calculatedEnd = duration === null ? undefined : start + duration;
@@ -120,168 +150,231 @@ export function PlanQuickAddLabScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title="Hızlı plan ekle"
-        subtitle="Bir alan seç, hazır bir adımla hemen başla."
-        showBack
+        eyebrow={`Plan oluşturma · ${step + 1}/3`}
+        title={stepTitles[step]}
+        subtitle={stepSubtitles[step]}
       />
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>1. Hangi alana zaman ayıracaksın?</Text>
-        <View style={styles.chipRow}>
-          {categories.map(item => (
-            <Chip
-              key={item.value}
-              label={item.value}
-              icon={item.icon}
-              selected={category === item.value}
-              onPress={() => selectCategory(item.value)}
-            />
-          ))}
-        </View>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={`Plan oluşturma adımı ${step + 1} / 3`}
+        style={styles.progressTrack}
+      >
+        <View style={[styles.progressFill, { width: `${((step + 1) / 3) * 100}%` }]} />
       </View>
 
-      <View style={styles.section}>
-        <View style={styles.sectionHeading}>
-          <Text style={styles.sectionTitle}>2. Hazır bir plan seç</Text>
-          <Text style={styles.sectionHint}>İstersen ayrıntıları değiştirebilirsin.</Text>
-        </View>
-        <View style={styles.templateList}>
-          {visibleTemplates.map(template => {
-            const selected = !customMode && selectedTemplateId === template.id;
+      {step === 0 ? (
+        <View style={styles.section}>
+          {categories.map(item => {
+            const selected = category === item.value;
             return (
               <Pressable
-                key={template.id}
+                key={item.value}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                onPress={() => selectTemplate(template)}
+                onPress={() => selectCategory(item.value)}
                 style={({ pressed }) => [
-                  styles.templateCard,
-                  selected && styles.templateCardSelected,
+                  styles.categoryCard,
+                  selected && styles.categoryCardSelected,
                   pressed && styles.pressed,
                 ]}
               >
-                <View style={[styles.templateIcon, selected && styles.templateIconSelected]}>
+                <View style={[styles.categoryIcon, selected && styles.categoryIconSelected]}>
                   <Ionicons
-                    name={template.icon}
-                    size={20}
+                    name={item.icon}
+                    size={22}
                     color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
                   />
                 </View>
-                <View style={styles.templateCopy}>
-                  <Text style={styles.templateTitle}>{template.title}</Text>
-                  <Text style={styles.templateDescription}>{template.description}</Text>
+                <View style={styles.categoryCopy}>
+                  <Text style={styles.categoryTitle}>{item.value}</Text>
+                  <Text style={styles.categoryDescription}>{item.description}</Text>
                 </View>
-                {selected ? (
-                  <Ionicons name="checkmark-circle" size={21} color={mobileTheme.colors.primary} />
-                ) : (
-                  <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} />
-                )}
+                <Ionicons
+                  name={selected ? "radio-button-on" : "radio-button-off"}
+                  size={21}
+                  color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+                />
               </Pressable>
             );
           })}
         </View>
+      ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ selected: customMode }}
-          onPress={() => {
-            setCustomMode(true);
-            setSelectedTemplateId(null);
-          }}
-          style={[styles.customPlanButton, customMode && styles.customPlanButtonSelected]}
-        >
-          <Ionicons name="create-outline" size={19} color={mobileTheme.colors.primary} />
-          <Text style={styles.customPlanText}>Kendi planımı yaz</Text>
-          <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.textMuted} />
-        </Pressable>
-
-        {customMode ? (
-          <TextInput
-            accessibilityLabel="Özel plan adı"
-            autoFocus
-            value={customTitle}
-            onChangeText={setCustomTitle}
-            placeholder="Örn. Makale taslağını tamamla"
-            placeholderTextColor={mobileTheme.colors.textMuted}
-            returnKeyType="done"
-            maxLength={100}
-            style={styles.input}
-          />
-        ) : null}
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>3. Ne kadar zaman ayıracaksın?</Text>
-        <View style={styles.chipRow}>
-          {durationOptions.map(value => (
-            <Chip
-              key={value ?? "flexible"}
-              label={value === null ? "Süresiz" : `${value} dk`}
-              selected={duration === value}
-              onPress={() => setDuration(value)}
-            />
-          ))}
-        </View>
-        <Text style={styles.sectionHint}>
-          {duration === null
-            ? "Bitiş saati belirlenmeyecek."
-            : `${duration} dakika seçildiğinde bitiş saati otomatik hesaplanır.`}
-        </Text>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>4. Ne zaman başlayacaksın?</Text>
-        <View style={styles.chipRow}>
-          <Chip
-            label="Şimdi başlat"
-            icon="play-outline"
-            selected={startMode === "now"}
-            onPress={() => setStartMode("now")}
-          />
-          <Chip
-            label="Daha sonra"
-            icon="time-outline"
-            selected={startMode === "later"}
-            onPress={() => setStartMode("later")}
-          />
-        </View>
-        {startMode === "later" ? (
-          <View style={styles.chipRow}>
-            {startOptions.map(option => (
-              <Chip
-                key={option.label}
-                label={option.label}
-                selected={scheduledStart === option.value}
-                onPress={() => setScheduledStart(option.value)}
+      {step === 1 ? (
+        <View style={styles.section}>
+          <View style={styles.stepContext}>
+            <Text style={styles.stepContextLabel}>Seçtiğin alan</Text>
+            <View style={styles.contextChip}>
+              <Ionicons
+                name={categories.find(item => item.value === category)?.icon ?? "apps-outline"}
+                size={15}
+                color={mobileTheme.colors.primary}
               />
-            ))}
+              <Text style={styles.contextChipText}>{category}</Text>
+            </View>
           </View>
-        ) : (
-          <Text style={styles.sectionHint}>Başlangıç saati planı eklediğin anda kaydedilir.</Text>
-        )}
-      </View>
 
-      <View style={styles.summary}>
-        <View style={styles.summaryIcon}>
-          <Ionicons name="sparkles-outline" size={20} color={mobileTheme.colors.primary} />
-        </View>
-        <View style={styles.summaryCopy}>
-          <Text style={styles.summaryTitle}>{planTitle || "Planını seç"}</Text>
-          <Text style={styles.summaryDescription}>
-            {category}
-            {" · "}
-            {startMode === "now" ? "Şimdi" : formatClock(scheduledStart)}
-            {" · "}
-            {duration === null ? "Süresiz" : `${duration} dk`}
-          </Text>
-        </View>
-      </View>
+          <View style={styles.templateList}>
+            {visibleTemplates.map(template => {
+              const selected = !customMode && selectedTemplateId === template.id;
+              return (
+                <Pressable
+                  key={template.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  onPress={() => selectTemplate(template)}
+                  style={({ pressed }) => [
+                    styles.templateCard,
+                    selected && styles.templateCardSelected,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <View style={[styles.templateIcon, selected && styles.templateIconSelected]}>
+                    <Ionicons
+                      name={template.icon}
+                      size={20}
+                      color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
+                    />
+                  </View>
+                  <View style={styles.templateCopy}>
+                    <Text style={styles.templateTitle}>{template.title}</Text>
+                    <Text style={styles.templateDescription}>{template.description}</Text>
+                  </View>
+                  <Ionicons
+                    name={selected ? "checkmark-circle" : "chevron-forward"}
+                    size={20}
+                    color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
 
-      <Button
-        label={startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
-        onPress={savePlan}
-        disabled={!planTitle}
-      />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: customMode }}
+            onPress={() => {
+              setCustomMode(true);
+              setSelectedTemplateId(null);
+            }}
+            style={[styles.customPlanButton, customMode && styles.customPlanButtonSelected]}
+          >
+            <Ionicons name="create-outline" size={19} color={mobileTheme.colors.primary} />
+            <Text style={styles.customPlanText}>Kendi planımı oluştur</Text>
+            <Ionicons
+              name={customMode ? "checkmark-circle" : "chevron-forward"}
+              size={19}
+              color={mobileTheme.colors.primary}
+            />
+          </Pressable>
+        </View>
+      ) : null}
+
+      {step === 2 ? (
+        <View style={styles.section}>
+          {customMode ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Planına kısa bir ad ver</Text>
+              <TextInput
+                accessibilityLabel="Özel plan adı"
+                autoFocus
+                value={customTitle}
+                onChangeText={setCustomTitle}
+                placeholder="Örn. Makale taslağını tamamla"
+                placeholderTextColor={mobileTheme.colors.textMuted}
+                returnKeyType="done"
+                maxLength={100}
+                style={styles.input}
+              />
+            </View>
+          ) : (
+            <View style={styles.selectedPlan}>
+              <View style={styles.templateIconSelected}>
+                <Ionicons
+                  name={selectedTemplate?.icon ?? "checkmark"}
+                  size={20}
+                  color={mobileTheme.colors.primary}
+                />
+              </View>
+              <View style={styles.templateCopy}>
+                <Text style={styles.templateTitle}>{planTitle}</Text>
+                <Text style={styles.templateDescription}>{category}</Text>
+              </View>
+              <Pressable accessibilityRole="button" onPress={goBack}>
+                <Text style={styles.changeText}>Değiştir</Text>
+              </Pressable>
+            </View>
+          )}
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Ne kadar zaman ayıracaksın?</Text>
+            <View style={styles.chipRow}>
+              {durationOptions.map(value => (
+                <Chip
+                  key={value ?? "flexible"}
+                  label={value === null ? "Süresiz" : `${value} dk`}
+                  selected={duration === value}
+                  onPress={() => setDuration(value)}
+                />
+              ))}
+            </View>
+            <Text style={styles.sectionHint}>
+              {duration === null
+                ? "Bitiş saati belirlenmeyecek."
+                : `${duration} dakika seçildiğinde bitiş saati otomatik hesaplanır.`}
+            </Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Ne zaman başlayacaksın?</Text>
+            <View style={styles.chipRow}>
+              <Chip
+                label="Şimdi başlat"
+                icon="play-outline"
+                selected={startMode === "now"}
+                onPress={() => setStartMode("now")}
+              />
+              <Chip
+                label="Daha sonra"
+                icon="time-outline"
+                selected={startMode === "later"}
+                onPress={() => setStartMode("later")}
+              />
+            </View>
+            {startMode === "later" ? (
+              <View style={styles.chipRow}>
+                {startOptions.map(option => (
+                  <Chip
+                    key={option.label}
+                    label={option.label}
+                    selected={scheduledStart === option.value}
+                    onPress={() => setScheduledStart(option.value)}
+                  />
+                ))}
+              </View>
+            ) : (
+              <Text style={styles.sectionHint}>Başlangıç saati planı eklediğin anda kaydedilir.</Text>
+            )}
+          </View>
+
+          <View style={styles.summary}>
+            <View style={styles.summaryIcon}>
+              <Ionicons name="sparkles-outline" size={20} color={mobileTheme.colors.primary} />
+            </View>
+            <View style={styles.summaryCopy}>
+              <Text style={styles.summaryTitle}>{planTitle || "Planının adı"}</Text>
+              <Text style={styles.summaryDescription}>
+                {category}
+                {" · "}
+                {startMode === "now" ? "Şimdi" : formatClock(scheduledStart)}
+                {" · "}
+                {duration === null ? "Süresiz" : `${duration} dk`}
+              </Text>
+            </View>
+          </View>
+        </View>
+      ) : null}
 
       {savedMessage ? (
         <View style={styles.savedNotice}>
@@ -296,16 +389,79 @@ export function PlanQuickAddLabScreen() {
           </Pressable>
         </View>
       ) : null}
+
+      <View style={styles.actions}>
+        {step > 0 ? (
+          <View style={styles.actionButton}>
+            <Button label="Geri" variant="secondary" onPress={goBack} />
+          </View>
+        ) : null}
+        <View style={styles.actionButton}>
+          {step === 2 ? (
+            <Button
+              label={startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
+              onPress={savePlan}
+              disabled={!planTitle}
+            />
+          ) : (
+            <Button label="Devam et" onPress={goNext} disabled={!canContinue} />
+          )}
+        </View>
+      </View>
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
+  progressTrack: {
+    height: 6,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    overflow: "hidden",
+  },
+  progressFill: { height: "100%", backgroundColor: mobileTheme.colors.primary },
   section: { gap: 12 },
-  sectionHeading: { gap: 3 },
   sectionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   sectionHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  categoryCard: {
+    minHeight: 76,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+    borderRadius: mobileTheme.radius.lg,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  categoryCardSelected: {
+    borderColor: mobileTheme.colors.primary,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  categoryIcon: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 14,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  categoryIconSelected: { backgroundColor: mobileTheme.colors.surface },
+  categoryCopy: { flex: 1, gap: 3 },
+  categoryTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  categoryDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  stepContext: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  stepContextLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  contextChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  contextChipText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep },
   templateList: { gap: 8 },
   templateCard: {
     minHeight: 68,
@@ -330,13 +486,20 @@ const styles = themedStyles(() => ({
     borderRadius: 13,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
-  templateIconSelected: { backgroundColor: mobileTheme.colors.surface },
+  templateIconSelected: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 13,
+    backgroundColor: mobileTheme.colors.surface,
+  },
   templateCopy: { flex: 1, gap: 3 },
   templateTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   templateDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   pressed: { opacity: 0.72 },
   customPlanButton: {
-    minHeight: 48,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
@@ -351,6 +514,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   customPlanText: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  changeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primary },
   input: {
     minHeight: 52,
     paddingHorizontal: 15,
@@ -360,6 +524,16 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surface,
     color: mobileTheme.colors.text,
     ...mobileTheme.type.body,
+  },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  selectedPlan: {
+    minHeight: 62,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    padding: 10,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   summary: {
     flexDirection: "row",
@@ -380,6 +554,8 @@ const styles = themedStyles(() => ({
   summaryCopy: { flex: 1, gap: 3 },
   summaryTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   summaryDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  actions: { flexDirection: "row", gap: 10, marginTop: "auto" },
+  actionButton: { flex: 1 },
   savedNotice: {
     flexDirection: "row",
     alignItems: "center",
