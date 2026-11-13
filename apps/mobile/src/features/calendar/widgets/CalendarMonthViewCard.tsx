@@ -1,14 +1,18 @@
 import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, getWeekDateKeys, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { useDayPlans } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
+export type CalendarViewMode = "month" | "week";
+
 type CalendarMonthViewCardProps = {
   selectedDateKey: string;
   onSelectDate: (dateKey: string) => void;
+  viewMode?: CalendarViewMode;
+  onToggleViewMode?: () => void;
 };
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -58,8 +62,23 @@ function getDotType(block: PlanBlock): DotType {
   return "warning";
 }
 
-export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: CalendarMonthViewCardProps) {
+export function CalendarMonthViewCard({
+  selectedDateKey,
+  onSelectDate,
+  viewMode: controlledViewMode,
+  onToggleViewMode,
+}: CalendarMonthViewCardProps) {
   const todayKey = useMemo(() => logicalDayKey(new Date()), []);
+  const [internalViewMode, setInternalViewMode] = useState<CalendarViewMode>("month");
+  const isWeekMode = (controlledViewMode ?? internalViewMode) === "week";
+
+  const handleToggleMode = () => {
+    if (onToggleViewMode) {
+      onToggleViewMode();
+    } else {
+      setInternalViewMode(prev => (prev === "month" ? "week" : "month"));
+    }
+  };
 
   const [prevDateKey, setPrevDateKey] = useState(selectedDateKey);
   const [viewMonth, setViewMonth] = useState<ViewMonth>(() => {
@@ -82,21 +101,27 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
 
   const { year: currentYear, month: currentMonth } = viewMonth;
 
-  const handlePrevMonth = () => {
-    setViewMonth(prev => shiftViewMonth(prev, -1));
+  const handlePrev = () => {
+    if (isWeekMode) {
+      const prevWeekDateKey = addDaysToKey(selectedDateKey, -7);
+      onSelectDate(prevWeekDateKey);
+    } else {
+      setViewMonth(prev => shiftViewMonth(prev, -1));
+    }
   };
 
-  const handleNextMonth = () => {
-    setViewMonth(prev => shiftViewMonth(prev, 1));
+  const handleNext = () => {
+    if (isWeekMode) {
+      const nextWeekDateKey = addDaysToKey(selectedDateKey, 7);
+      onSelectDate(nextWeekDateKey);
+    } else {
+      setViewMonth(prev => shiftViewMonth(prev, 1));
+    }
   };
 
   const isViewingToday = useMemo(() => {
     const today = new Date();
-    return (
-      selectedDateKey === todayKey &&
-      currentMonth === today.getMonth() &&
-      currentYear === today.getFullYear()
-    );
+    return selectedDateKey === todayKey && currentMonth === today.getMonth() && currentYear === today.getFullYear();
   }, [selectedDateKey, todayKey, currentMonth, currentYear]);
 
   const handleJumpToToday = () => {
@@ -108,12 +133,11 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
     onSelectDate(todayKey);
   };
 
-  const { daysArray, monthDateKeys } = useMemo(() => {
-    // Ayın günlerini hesapla (Pazartesi başlangıçlı)
+  // Ay görünümü için hücreler
+  const { monthCells, monthDateKeys } = useMemo(() => {
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
 
-    // Pazartesi = 0, Pazar = 6
     let startDayOfWeek = firstDayOfMonth.getDay() - 1;
     if (startDayOfWeek === -1) startDayOfWeek = 6;
 
@@ -134,10 +158,26 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
       }
     }
 
-    return { daysArray: cells, monthDateKeys: dateKeys };
+    return { monthCells: cells, monthDateKeys: dateKeys };
   }, [currentYear, currentMonth]);
 
-  const monthPlans = useDayPlans(monthDateKeys);
+  // Hafta görünümü için hücreler (Pazartesi - Pazar)
+  const { weekCells, weekDateKeys } = useMemo(() => {
+    const keys = getWeekDateKeys(selectedDateKey);
+    const cells: CalendarDayCell[] = keys.map(k => {
+      const d = fromDateKey(k);
+      return {
+        dayNumber: d.getDate(),
+        dateKey: k,
+        isCurrentMonth: d.getMonth() === currentMonth,
+      };
+    });
+    return { weekCells: cells, weekDateKeys: keys };
+  }, [selectedDateKey, currentMonth]);
+
+  const activeDateKeys = isWeekMode ? weekDateKeys : monthDateKeys;
+  const activePlans = useDayPlans(activeDateKeys);
+  const displayedCells = isWeekMode ? weekCells : monthCells;
 
   return (
     <Card style={styles.card}>
@@ -147,9 +187,27 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
           <Text style={styles.monthTitle}>
             {MONTH_NAMES[currentMonth]} {currentYear}
           </Text>
+          {isWeekMode && <Text style={styles.modeSubtitle}>Haftalık Görünüm</Text>}
         </View>
 
         <View style={styles.navButtons}>
+          {/* Görünüm Modu Değiştirici (Ay / Hafta) */}
+          <Pressable
+            hitSlop={8}
+            onPress={handleToggleMode}
+            style={({ pressed }) => [styles.modeBtn, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={isWeekMode ? "Aylık takvimi aç" : "Haftalık görünüme daralt"}
+          >
+            <Ionicons
+              name={isWeekMode ? "calendar-outline" : "reorder-two-outline"}
+              size={15}
+              color={mobileTheme.colors.primary}
+            />
+            <Text style={styles.modeBtnText}>{isWeekMode ? "Ay" : "Hafta"}</Text>
+          </Pressable>
+
+          {/* Bugün Butonu */}
           <Pressable
             hitSlop={8}
             onPress={handleJumpToToday}
@@ -163,29 +221,28 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
           >
             <Ionicons
               name="today-outline"
-              size={14}
+              size={13}
               color={isViewingToday ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
             />
-            <Text style={[styles.todayBtnText, !isViewingToday && styles.todayBtnTextActive]}>
-              Bugün
-            </Text>
+            <Text style={[styles.todayBtnText, !isViewingToday && styles.todayBtnTextActive]}>Bugün</Text>
           </Pressable>
 
+          {/* Önceki / Sonraki Okları */}
           <Pressable
             hitSlop={8}
-            onPress={handlePrevMonth}
+            onPress={handlePrev}
             style={({ pressed }) => [styles.navBtn, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Önceki ay"
+            accessibilityLabel={isWeekMode ? "Önceki hafta" : "Önceki ay"}
           >
             <Ionicons name="chevron-back" size={18} color={mobileTheme.colors.text} />
           </Pressable>
           <Pressable
             hitSlop={8}
-            onPress={handleNextMonth}
+            onPress={handleNext}
             style={({ pressed }) => [styles.navBtn, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Sonraki ay"
+            accessibilityLabel={isWeekMode ? "Sonraki hafta" : "Sonraki ay"}
           >
             <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.text} />
           </Pressable>
@@ -201,16 +258,16 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
         ))}
       </View>
 
-      {/* Gün Izgarası (7 sütun) */}
+      {/* Gün Izgarası */}
       <View style={styles.grid}>
-        {daysArray.map((cell, index) => {
+        {displayedCells.map((cell, index) => {
           if (!cell) {
             return <View key={`empty-${index}`} style={styles.emptyCell} />;
           }
 
           const isSelected = cell.dateKey === selectedDateKey;
           const isToday = cell.dateKey === todayKey;
-          const activities = monthPlans[cell.dateKey]?.activities ?? [];
+          const activities = activePlans[cell.dateKey]?.activities ?? [];
 
           // Aktivite noktalarını türet (en fazla 3 adet)
           const dots: DotType[] = [];
@@ -235,6 +292,7 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
               <Text
                 style={[
                   styles.dayText,
+                  !cell.isCurrentMonth && styles.dayTextOtherMonth,
                   isSelected && styles.dayTextSelected,
                   isToday && !isSelected && styles.dayTextToday,
                 ]}
@@ -288,34 +346,59 @@ const styles = themedStyles(() => ({
     fontSize: 18,
     color: mobileTheme.colors.text,
   },
+  modeSubtitle: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    color: mobileTheme.colors.primary,
+    fontWeight: "600",
+    marginTop: 2,
+  },
   navButtons: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
+  modeBtn: {
+    height: 34,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  modeBtnText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
+    fontSize: 12,
+  },
   todayBtn: {
-    height: 36,
-    paddingHorizontal: 10,
+    height: 34,
+    paddingHorizontal: 8,
     borderRadius: 8,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
   },
   todayBtnActive: {
-    backgroundColor: mobileTheme.colors.primarySoft,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderColor: mobileTheme.colors.primary,
+    borderWidth: 1,
   },
   todayBtnText: {
     ...mobileTheme.type.caption,
     fontWeight: "600",
     color: mobileTheme.colors.textMuted,
+    fontSize: 12,
   },
   todayBtnTextActive: {
     color: mobileTheme.colors.primary,
   },
   navBtn: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     borderRadius: 8,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
@@ -368,6 +451,10 @@ const styles = themedStyles(() => ({
     fontSize: 14,
     fontWeight: "600",
     color: mobileTheme.colors.text,
+  },
+  dayTextOtherMonth: {
+    color: mobileTheme.colors.textMuted,
+    opacity: 0.6,
   },
   dayTextToday: {
     color: mobileTheme.colors.primary,
