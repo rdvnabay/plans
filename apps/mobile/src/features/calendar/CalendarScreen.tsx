@@ -82,7 +82,7 @@ export function CalendarScreen() {
     <View style={styles.root}>
       <Screen>
         {/* Header Bar */}
-        <ScreenHeader eyebrow={eyebrowLabel} title="Ajanda" subtitle="Aylık genel bakış ve günlük plan akışı" />
+        <ScreenHeader eyebrow={eyebrowLabel} title="Takvim" subtitle="Aylık takvim ve gün akışı" />
 
         <View style={styles.content}>
           {/* 1. İnteraktif Aylık / Haftalık Hibrit Takvim Görünümü */}

@@ -1,8 +1,15 @@
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import type { PlanBlock } from "@personalhub/shared";
+import {
+  formatDuration,
+  getBlockMinutes,
+  parseClock,
+  type DayActivity,
+  type PlanBlock,
+} from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { useDayActivities } from "@/features/activity";
 import type { CalendarDomain } from "@/features/calendar/widgets/CalendarCategoryFilterCard";
 import { useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -44,6 +51,15 @@ export function matchDomain(block: PlanBlock, domain: CalendarDomain): boolean {
   return true;
 }
 
+export function matchActivityDomain(activity: DayActivity, domain: CalendarDomain): boolean {
+  if (domain === "all") return true;
+  if (domain === "exam") return activity.module === "exams";
+  if (domain === "sports") return activity.module === "sports";
+  if (domain === "books") return activity.module === "library";
+  if (domain === "work") return activity.module === "tech";
+  return true;
+}
+
 export function getBlockDomain(block: PlanBlock): { domain: CalendarDomain; label: string } {
   const mod = block.link?.module;
   const cat = (block.category || "").toLowerCase();
@@ -78,6 +94,10 @@ function getDomainColor(domain: CalendarDomain) {
   }
 }
 
+function isTimedBlock(block: PlanBlock): boolean {
+  return Boolean(block.start && block.end && parseClock(block.start) !== null && parseClock(block.end) !== null);
+}
+
 function formatBlockTime(block: PlanBlock): string {
   if (block.start && block.end) {
     return `${block.start} - ${block.end}`;
@@ -99,6 +119,7 @@ export function CalendarAgendaStreamCard({
   onNextDay,
 }: CalendarAgendaStreamCardProps) {
   const plan = useDayPlan(dateKey);
+  const activities = useDayActivities(dateKey);
   const blocks = useMemo(() => plan?.activities ?? [], [plan?.activities]);
 
   const filteredBlocks = useMemo(() => {
@@ -106,18 +127,29 @@ export function CalendarAgendaStreamCard({
     return blocks.filter(block => matchDomain(block, filterDomain));
   }, [blocks, filterDomain]);
 
-  const sortedBlocks = useMemo(() => {
-    return [...filteredBlocks].sort((a, b) => {
-      if (a.start && b.start) return a.start.localeCompare(b.start);
-      if (a.start && !b.start) return -1;
-      if (!a.start && b.start) return 1;
-      return 0;
-    });
+  // Saatsiz / İleri tarihli saat tahmini yapılmayan planlar (Anytime)
+  const anytimeBlocks = useMemo(() => {
+    return filteredBlocks.filter(block => !isTimedBlock(block));
   }, [filteredBlocks]);
 
-  const totalCount = sortedBlocks.length;
-  const completedCount = useMemo(() => sortedBlocks.filter(b => Boolean(b.done)).length, [sortedBlocks]);
+  // Saatli planlar (Zaman akışı - Timeline)
+  const timedBlocks = useMemo(() => {
+    return filteredBlocks
+      .filter(block => isTimedBlock(block))
+      .sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+  }, [filteredBlocks]);
+
+  // Varsa o güne ait aktiviteler
+  const filteredActivities = useMemo(() => {
+    const list = activities.data ?? [];
+    if (filterDomain === "all") return list;
+    return list.filter(act => matchActivityDomain(act, filterDomain));
+  }, [activities.data, filterDomain]);
+
+  const totalCount = filteredBlocks.length;
+  const completedCount = useMemo(() => filteredBlocks.filter(b => Boolean(b.done)).length, [filteredBlocks]);
   const isAllDone = totalCount > 0 && completedCount === totalCount;
+  const totalItemCount = totalCount + filteredActivities.length;
 
   return (
     <Card style={styles.card}>
@@ -125,16 +157,16 @@ export function CalendarAgendaStreamCard({
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
-            <Ionicons name="list-outline" size={18} color={mobileTheme.colors.primary} />
+            <Ionicons name="time-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View style={styles.headerTextGroup}>
-            <Text style={styles.cardTitle}>Günün Ajandası</Text>
+            <Text style={styles.cardTitle}>Günün Akışı</Text>
             <Text style={styles.cardSubtitle}>{dateLabel}</Text>
           </View>
         </View>
 
         <View style={styles.headerRightActions}>
-          {/* Gün Değiştirme Okları (Opsiyonel hızlı navigasyon) */}
+          {/* Gün Değiştirme Okları */}
           {onPrevDay && onNextDay && (
             <View style={styles.dayShiftGroup}>
               <Pressable
@@ -172,88 +204,222 @@ export function CalendarAgendaStreamCard({
         </View>
       </View>
 
-      {/* Ajanda Listesi */}
-      <View style={styles.agendaList}>
-        {sortedBlocks.length === 0 ? (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconCircle}>
-              <Ionicons name="calendar-outline" size={28} color={mobileTheme.colors.textMuted} />
-            </View>
-            <Text style={styles.emptyText}>
-              {filterDomain === "all"
-                ? "Bu tarihe ait henüz bir etkinlik yok."
-                : "Bu filtreye uygun etkinlik bulunamadı."}
-            </Text>
-
-            {onAddBlock && (
-              <Pressable
-                onPress={onAddBlock}
-                style={({ pressed }) => [styles.emptyAddBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Bu güne plan ekle"
-              >
-                <Ionicons name="add" size={16} color={mobileTheme.colors.onPrimary} />
-                <Text style={styles.emptyAddBtnText}>Plan Ekle</Text>
-              </Pressable>
-            )}
+      {totalItemCount === 0 ? (
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIconCircle}>
+            <Ionicons name="calendar-outline" size={28} color={mobileTheme.colors.textMuted} />
           </View>
-        ) : (
-          sortedBlocks.map(item => {
-            const isDone = Boolean(item.done);
-            const { domain, label: domainLabel } = getBlockDomain(item);
-            const domainColor = getDomainColor(domain);
-            const timeText = formatBlockTime(item);
+          <Text style={styles.emptyText}>
+            {filterDomain === "all"
+              ? "Bu tarihe ait henüz bir plan veya aktivite yok."
+              : "Bu filtreye uygun plan veya aktivite bulunamadı."}
+          </Text>
 
-            return (
-              <Pressable
-                key={item.id}
-                onPress={() => onSelectBlock?.(item)}
-                style={({ pressed }) => [styles.agendaItemRow, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel={`${item.title}, ${timeText}, ${isDone ? "Tamamlandı" : "Tamamlanmadı"}`}
-              >
-                {/* Sol Zaman Çizgisi */}
-                <View style={styles.timelineCol}>
-                  <View
-                    style={[styles.statusDot, { backgroundColor: isDone ? mobileTheme.colors.success : domainColor }]}
-                  />
-                  <View style={styles.timelineLine} />
+          {onAddBlock && (
+            <Pressable
+              onPress={onAddBlock}
+              style={({ pressed }) => [styles.emptyAddBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Bu güne plan ekle"
+            >
+              <Ionicons name="add" size={16} color={mobileTheme.colors.onPrimary} />
+              <Text style={styles.emptyAddBtnText}>Plan Ekle</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : (
+        <View style={styles.streamContainer}>
+          {/* 1. BÖLÜM: Gün İçi Görevler & Hedefler (Saat Tahmini Olmayanlar) */}
+          {anytimeBlocks.length > 0 && (
+            <View style={styles.sectionContainer}>
+              <View style={styles.sectionHeaderRow}>
+                <View style={styles.sectionTitleWithDot}>
+                  <View style={[styles.sectionDot, { backgroundColor: mobileTheme.colors.accent }]} />
+                  <Text style={styles.sectionTitle}>Gün İçi Hedefler & Görevler</Text>
                 </View>
+                <View style={styles.sectionBadge}>
+                  <Text style={styles.sectionBadgeText}>{anytimeBlocks.length} Görev</Text>
+                </View>
+              </View>
 
-                {/* Etkinlik Detayı */}
-                <View style={styles.contentCol}>
-                  <View style={styles.metaRow}>
-                    <Text style={styles.timeText}>{timeText}</Text>
-                    <View style={styles.domainBadge}>
-                      <Text style={[styles.domainText, { color: domainColor }]}>{domainLabel}</Text>
+              <View style={styles.anytimeList}>
+                {anytimeBlocks.map(item => {
+                  const isDone = Boolean(item.done);
+                  const { domain, label: domainLabel } = getBlockDomain(item);
+                  const domainColor = getDomainColor(domain);
+
+                  return (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => onSelectBlock?.(item)}
+                      style={({ pressed }) => [styles.anytimeItemCard, pressed && styles.pressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.title}, Gün içi hedef, ${isDone ? "Tamamlandı" : "Tamamlanmadı"}`}
+                    >
+                      <Pressable
+                        hitSlop={8}
+                        onPress={() => onToggleDone?.(item)}
+                        style={styles.checkCol}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: isDone }}
+                        accessibilityLabel={isDone ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"}
+                      >
+                        <Ionicons
+                          name={isDone ? "checkmark-circle" : "ellipse-outline"}
+                          size={22}
+                          color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+                        />
+                      </Pressable>
+
+                      <View style={styles.anytimeContentCol}>
+                        <View style={styles.metaRow}>
+                          <View style={styles.domainBadge}>
+                            <Text style={[styles.domainText, { color: domainColor }]}>{domainLabel}</Text>
+                          </View>
+                          <View style={styles.flexiBadge}>
+                            <Ionicons name="sunny-outline" size={11} color={mobileTheme.colors.textSecondary} />
+                            <Text style={styles.flexiBadgeText}>Saat serbest</Text>
+                          </View>
+                          {item.target && (
+                            <View style={styles.targetBadge}>
+                              <Text style={styles.targetBadgeText}>
+                                Hedef: {item.target.value} {item.target.unit}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+
+                        <Text numberOfLines={2} style={[styles.itemTitle, isDone && styles.itemTitleDone]}>
+                          {item.title}
+                        </Text>
+                      </View>
+
+                      <View style={styles.arrowCol}>
+                        <Ionicons name="create-outline" size={16} color={mobileTheme.colors.textMuted} />
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* 2. BÖLÜM: Zaman Akışı (Saatli Planlar) */}
+          {timedBlocks.length > 0 && (
+            <View style={styles.sectionContainer}>
+              <View style={styles.sectionHeaderRow}>
+                <View style={styles.sectionTitleWithDot}>
+                  <View style={[styles.sectionDot, { backgroundColor: mobileTheme.colors.primary }]} />
+                  <Text style={styles.sectionTitle}>Zaman Akışı</Text>
+                </View>
+                <View style={styles.sectionBadge}>
+                  <Text style={styles.sectionBadgeText}>{timedBlocks.length} Saatli</Text>
+                </View>
+              </View>
+
+              <View style={styles.timelineList}>
+                {timedBlocks.map((item, index) => {
+                  const isDone = Boolean(item.done);
+                  const { domain, label: domainLabel } = getBlockDomain(item);
+                  const domainColor = getDomainColor(domain);
+                  const timeText = formatBlockTime(item);
+                  const duration = getBlockMinutes(item);
+                  const isLast = index === timedBlocks.length - 1;
+
+                  return (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => onSelectBlock?.(item)}
+                      style={({ pressed }) => [styles.timelineItemRow, pressed && styles.pressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.title}, ${timeText}, ${isDone ? "Tamamlandı" : "Tamamlanmadı"}`}
+                    >
+                      {/* Sol Zaman Göstergesi & Çizgisi */}
+                      <View style={styles.timelineLeftTrack}>
+                        <Text style={styles.timelineStartText}>{item.start}</Text>
+                        <View
+                          style={[
+                            styles.timelineDot,
+                            { backgroundColor: isDone ? mobileTheme.colors.success : domainColor },
+                          ]}
+                        />
+                        {!isLast && <View style={styles.timelineTrackLine} />}
+                      </View>
+
+                      {/* Sağ Kart Gövdesi */}
+                      <View style={styles.timelineBlockCard}>
+                        <View style={styles.timelineBlockHeader}>
+                          <View style={styles.metaRow}>
+                            <View style={styles.domainBadge}>
+                              <Text style={[styles.domainText, { color: domainColor }]}>{domainLabel}</Text>
+                            </View>
+                            <Text style={styles.durationText}>
+                              {timeText} ({formatDuration(duration)})
+                            </Text>
+                          </View>
+
+                          <Pressable
+                            hitSlop={8}
+                            onPress={() => onToggleDone?.(item)}
+                            style={styles.checkCol}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: isDone }}
+                            accessibilityLabel={isDone ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"}
+                          >
+                            <Ionicons
+                              name={isDone ? "checkmark-circle" : "ellipse-outline"}
+                              size={20}
+                              color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+                            />
+                          </Pressable>
+                        </View>
+
+                        <Text numberOfLines={2} style={[styles.itemTitle, isDone && styles.itemTitleDone]}>
+                          {item.title}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* 3. BÖLÜM: Gerçekleşen Aktiviteler */}
+          {filteredActivities.length > 0 && (
+            <View style={styles.sectionContainer}>
+              <View style={styles.sectionHeaderRow}>
+                <View style={styles.sectionTitleWithDot}>
+                  <View style={[styles.sectionDot, { backgroundColor: mobileTheme.colors.success }]} />
+                  <Text style={styles.sectionTitle}>Aktivite Kayıtları</Text>
+                </View>
+                <View style={styles.sectionBadge}>
+                  <Text style={styles.sectionBadgeText}>{filteredActivities.length} Kayıt</Text>
+                </View>
+              </View>
+
+              <View style={styles.activityList}>
+                {filteredActivities.map(act => (
+                  <View key={`${act.module}-${act.id}`} style={styles.activityItemRow}>
+                    <View style={styles.activityIconCircle}>
+                      <Ionicons name="checkmark" size={14} color={mobileTheme.colors.success} />
+                    </View>
+                    <View style={styles.activityContentCol}>
+                      <Text numberOfLines={1} style={styles.activityTitle}>
+                        {act.title}
+                      </Text>
+                      <Text style={styles.activityMeta}>
+                        {act.module.toUpperCase()} · {formatDuration(act.durationMinutes)}
+                        {act.amount ? ` · ${act.amount.value} ${act.amount.unit}` : ""}
+                      </Text>
                     </View>
                   </View>
-
-                  <Text numberOfLines={2} style={[styles.itemTitle, isDone && styles.itemTitleDone]}>
-                    {item.title}
-                  </Text>
-                </View>
-
-                {/* Tamamlandı İkonu / Butonu */}
-                <Pressable
-                  hitSlop={8}
-                  onPress={() => onToggleDone?.(item)}
-                  style={styles.checkCol}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isDone }}
-                  accessibilityLabel={isDone ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"}
-                >
-                  <Ionicons
-                    name={isDone ? "checkmark-circle" : "ellipse-outline"}
-                    size={22}
-                    color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
-                  />
-                </Pressable>
-              </Pressable>
-            );
-          })
-        )}
-      </View>
+                ))}
+              </View>
+            </View>
+          )}
+        </View>
+      )}
     </Card>
   );
 }
@@ -261,7 +427,7 @@ export function CalendarAgendaStreamCard({
 const styles = themedStyles(() => ({
   card: {
     padding: 16,
-    gap: 14,
+    gap: 16,
   },
   headerRow: {
     flexDirection: "row",
@@ -274,16 +440,16 @@ const styles = themedStyles(() => ({
     gap: 10,
     flex: 1,
   },
+  headerTextGroup: {
+    flex: 1,
+  },
   iconBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
+    width: 36,
+    height: 36,
+    borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
-  },
-  headerTextGroup: {
-    flex: 1,
   },
   cardTitle: {
     ...mobileTheme.type.heading,
@@ -292,8 +458,8 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
     fontSize: 12,
+    color: mobileTheme.colors.textSecondary,
   },
   headerRightActions: {
     flexDirection: "row",
@@ -304,141 +470,244 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: 6,
-    paddingHorizontal: 2,
-    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.sm,
+    padding: 2,
     gap: 2,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   arrowBtn: {
-    width: 26,
-    height: 26,
-    borderRadius: 4,
+    width: 24,
+    height: 24,
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: 4,
   },
   countBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.sm,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   countBadgeSuccess: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surface,
     borderColor: mobileTheme.colors.success,
-    borderWidth: 1,
   },
   doneIcon: {
-    marginRight: 4,
+    marginRight: 2,
   },
   countText: {
     ...mobileTheme.type.caption,
     fontSize: 11,
     fontWeight: "700",
-    color: mobileTheme.colors.textSecondary,
+    color: mobileTheme.colors.primary,
   },
   countTextSuccess: {
     color: mobileTheme.colors.success,
   },
-  agendaList: {
-    gap: 10,
-  },
   emptyState: {
-    paddingVertical: 24,
     alignItems: "center",
     justifyContent: "center",
+    paddingVertical: 24,
+    paddingHorizontal: 16,
     gap: 10,
   },
   emptyIconCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 4,
   },
   emptyText: {
-    ...mobileTheme.type.body,
-    fontSize: 13,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-    maxWidth: 240,
+    lineHeight: 18,
   },
   emptyAddBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     backgroundColor: mobileTheme.colors.primary,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 8,
-    marginTop: 4,
+    borderRadius: mobileTheme.radius.md,
+    marginTop: 6,
   },
   emptyAddBtnText: {
     ...mobileTheme.type.caption,
-    color: mobileTheme.colors.onPrimary,
-    fontWeight: "700",
     fontSize: 13,
+    fontWeight: "700",
+    color: mobileTheme.colors.onPrimary,
   },
-  agendaItemRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: 10,
-    padding: 12,
+  streamContainer: {
+    gap: 18,
+  },
+  sectionContainer: {
     gap: 10,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  timelineCol: {
-    alignItems: "center",
-    paddingTop: 4,
-    width: 14,
-  },
-  statusDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  timelineLine: {
-    width: 2,
-    flex: 1,
-    minHeight: 24,
-    backgroundColor: mobileTheme.colors.border,
-    marginTop: 4,
-    borderRadius: 1,
-  },
-  contentCol: {
-    flex: 1,
-    gap: 4,
-  },
-  metaRow: {
+  sectionHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    justifyContent: "space-between",
+    paddingBottom: 2,
   },
-  timeText: {
+  sectionTitleWithDot: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  sectionDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  sectionTitle: {
     ...mobileTheme.type.caption,
     fontSize: 12,
     fontWeight: "700",
     color: mobileTheme.colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  sectionBadge: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.sm,
+  },
+  sectionBadgeText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    fontWeight: "600",
+    color: mobileTheme.colors.textMuted,
+  },
+  anytimeList: {
+    gap: 8,
+  },
+  anytimeItemCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 12,
+    padding: 12,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  anytimeContentCol: {
+    flex: 1,
+    gap: 4,
+  },
+  arrowCol: {
+    paddingLeft: 4,
+  },
+  timelineList: {
+    gap: 12,
+  },
+  timelineItemRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+  timelineLeftTrack: {
+    width: 48,
+    alignItems: "center",
+    paddingTop: 2,
+  },
+  timelineStartText: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    fontWeight: "700",
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+    marginBottom: 4,
+  },
+  timelineDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  timelineTrackLine: {
+    width: 2,
+    flex: 1,
+    minHeight: 40,
+    backgroundColor: mobileTheme.colors.border,
+    marginTop: 4,
+  },
+  timelineBlockCard: {
+    flex: 1,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 12,
+    padding: 12,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  timelineBlockHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  durationText: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flexWrap: "wrap",
   },
   domainBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 1.5,
     borderRadius: 4,
     backgroundColor: mobileTheme.colors.surface,
   },
   domainText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "700",
+  },
+  flexiBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 4,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  flexiBadgeText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textSecondary,
+  },
+  targetBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 4,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  targetBadgeText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
   },
   itemTitle: {
     ...mobileTheme.type.body,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "600",
     color: mobileTheme.colors.text,
   },
@@ -447,7 +716,47 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
   },
   checkCol: {
-    paddingTop: 2,
-    paddingLeft: 4,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  activityList: {
+    gap: 8,
+  },
+  activityItemRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  activityIconCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: mobileTheme.colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  activityContentCol: {
+    flex: 1,
+  },
+  activityTitle: {
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    fontWeight: "600",
+    color: mobileTheme.colors.text,
+  },
+  activityMeta: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
+    marginTop: 2,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 }));
