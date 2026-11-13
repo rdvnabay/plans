@@ -2,54 +2,55 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
+import { useBudgetEntries } from "@/features/budget";
+import { useDashboardSummary } from "@/features/dashboard/useDashboardSummary";
 import { useQuickAdd } from "@/features/quick-add";
 import { mobileTheme, themedStyles } from "@/theme";
+import { buildVitalityItems } from "./vitalityItems";
 
-const VITALITY_ITEMS = [
-  {
-    key: "sports",
-    title: "Spor",
-    value: "45 dk",
-    sub: "2 seans",
-    icon: "fitness-outline" as const,
-    route: "/sports" as const,
-    actionLabel: "Kaydet",
-  },
-  {
-    key: "exams",
-    title: "Sınav",
-    value: "85 s.",
-    sub: "Net: 64.5",
-    icon: "school-outline" as const,
-    route: "/exams" as const,
-    actionLabel: "Kaydet",
-  },
-  {
-    key: "budget",
-    title: "Bütçe",
-    value: "₺1.450",
-    sub: "Kalan limit",
-    icon: "wallet-outline" as const,
-    route: "/budget" as const,
-    actionLabel: "Ekle",
-  },
-];
+/** Bütçe kapsamı: 1 kişisel. */
+const PERSONAL_SCOPE = 1;
 
+/** Pano: spor, sınav ve bütçe özetleri; değerler gerçek kayıtlardan gelir. */
 export function DashboardVitalityCard() {
   const { openQuickAdd } = useQuickAdd();
+  const summary = useDashboardSummary();
+  const budget = useBudgetEntries(PERSONAL_SCOPE, new Date());
+  const items = buildVitalityItems(summary.data, budget.data, {
+    summary: summary.isPending,
+    budget: budget.isPending,
+  });
+
+  const failed = summary.isError || budget.isError;
+  const offline = summary.fetchStatus === "paused" || budget.fetchStatus === "paused";
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.sectionTitle}>BEDEN, ZİHİN & BEREKET</Text>
+        {failed ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Özeti yeniden yükle"
+            onPress={() => {
+              void summary.refetch();
+              void budget.refetch();
+            }}
+            style={({ pressed }) => [styles.status, pressed && styles.pressed]}
+          >
+            <Text style={styles.statusText}>Özet yüklenemedi · Yeniden dene</Text>
+          </Pressable>
+        ) : offline ? (
+          <Text style={styles.statusText}>Çevrimdışısın; bağlantı gelince güncellenir</Text>
+        ) : null}
       </View>
 
       <View style={styles.cardsRow}>
-        {VITALITY_ITEMS.map(item => (
+        {items.map(item => (
           <Card key={item.key} style={styles.card}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${item.title} detayına git`}
+              accessibilityLabel={`${item.title}: ${item.value}, ${item.sub}. Detayına git`}
               onPress={() => router.push(item.route)}
               style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}
             >
@@ -57,12 +58,16 @@ export function DashboardVitalityCard() {
                 <View style={styles.iconCircle}>
                   <Ionicons name={item.icon} size={15} color={mobileTheme.colors.primary} />
                 </View>
-                <Text style={styles.valueText}>{item.value}</Text>
+                <Text style={styles.valueText} numberOfLines={1}>
+                  {item.value}
+                </Text>
               </View>
 
               <View style={styles.cardInfo}>
                 <Text style={styles.titleText}>{item.title}</Text>
-                <Text style={styles.subText}>{item.sub}</Text>
+                <Text style={[styles.subText, item.value !== "—" && styles.numeric]} numberOfLines={1}>
+                  {item.sub}
+                </Text>
               </View>
             </Pressable>
 
@@ -87,14 +92,23 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   header: {
+    gap: 2,
     paddingHorizontal: 2,
   },
   sectionTitle: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     fontWeight: "800",
     letterSpacing: 0.8,
     color: mobileTheme.colors.textMuted,
+  },
+  status: {
+    minHeight: 48,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
+  statusText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
   },
   cardsRow: {
     flexDirection: "row",
@@ -104,7 +118,7 @@ const styles = themedStyles(() => ({
     flex: 1,
     padding: 10,
     justifyContent: "space-between",
-    minHeight: 140,
+    minHeight: 148,
   },
   cardPressable: {
     gap: 8,
@@ -113,6 +127,7 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 4,
   },
   iconCircle: {
     width: 28,
@@ -123,8 +138,9 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   valueText: {
+    flexShrink: 1,
+    textAlign: "right",
     ...mobileTheme.type.caption,
-    fontSize: 12,
     fontWeight: "800",
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
@@ -134,13 +150,13 @@ const styles = themedStyles(() => ({
   },
   titleText: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 12,
     color: mobileTheme.colors.text,
   },
   subText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
+  },
+  numeric: {
     fontVariant: ["tabular-nums"],
   },
   actionButton: {
@@ -156,7 +172,6 @@ const styles = themedStyles(() => ({
   },
   actionButtonText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     fontWeight: "700",
     color: mobileTheme.colors.primary,
   },
