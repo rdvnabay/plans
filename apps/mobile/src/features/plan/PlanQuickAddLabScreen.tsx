@@ -79,6 +79,8 @@ export function PlanQuickAddLabScreen() {
   const [category, setCategory] = useState<Category | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [duration, setDuration] = useState<number | null>(30);
+  const [isCustomDuration, setIsCustomDuration] = useState(false);
+  const [customDurationText, setCustomDurationText] = useState("");
   const [startMode, setStartMode] = useState<"now" | "later">("now");
   const [scheduledStart, setScheduledStart] = useState<number>(18 * 60);
   const [customMode, setCustomMode] = useState(false);
@@ -91,7 +93,18 @@ export function PlanQuickAddLabScreen() {
   );
   const selectedTemplate = templates.find(template => template.id === selectedTemplateId) ?? null;
   const planTitle = customMode ? customTitle.trim() : selectedTemplate?.title ?? "";
-  const canContinue = step === 0 ? category !== null : step === 1 ? customMode || selectedTemplateId !== null : Boolean(planTitle);
+  const parsedCustomDuration = Number.parseInt(customDurationText, 10);
+  const hasValidCustomDuration =
+    customDurationText.trim().length > 0 &&
+    /^\d+$/.test(customDurationText.trim()) &&
+    Number.isSafeInteger(parsedCustomDuration) &&
+    parsedCustomDuration > 0;
+  const effectiveDuration = isCustomDuration
+    ? hasValidCustomDuration
+      ? parsedCustomDuration
+      : null
+    : duration;
+  const canSave = Boolean(planTitle) && (!isCustomDuration || hasValidCustomDuration);
 
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(`Adım ${step + 1} / 3. ${stepTitles[step]}`);
@@ -104,19 +117,19 @@ export function PlanQuickAddLabScreen() {
     const firstTemplate = templates.find(template => template.category === value);
     setSelectedTemplateId(firstTemplate?.id ?? null);
     setDuration(firstTemplate?.duration ?? 30);
+    setIsCustomDuration(false);
+    setCustomDurationText("");
+    setStep(1);
   };
 
   const selectTemplate = (template: PlanTemplate) => {
     setSelectedTemplateId(template.id);
     setDuration(template.duration);
+    setIsCustomDuration(false);
+    setCustomDurationText("");
     setCustomMode(false);
     setCustomTitle("");
-  };
-
-  const goNext = () => {
-    if (!canContinue || step >= 2) return;
-    setSavedMessage(null);
-    setStep(current => current + 1);
+    setStep(2);
   };
 
   const goBack = () => {
@@ -125,10 +138,10 @@ export function PlanQuickAddLabScreen() {
   };
 
   const savePlan = () => {
-    if (!category || !planTitle) return;
+    if (!category || !planTitle || !canSave) return;
 
     const start = startMode === "now" ? getCurrentMinutes() : scheduledStart;
-    const calculatedEnd = duration === null ? undefined : start + duration;
+    const calculatedEnd = effectiveDuration === null ? undefined : start + effectiveDuration;
     const end = calculatedEnd !== undefined && calculatedEnd < 24 * 60 ? calculatedEnd : undefined;
 
     void planActions.addBlock(logicalDayKey(new Date()), {
@@ -149,6 +162,19 @@ export function PlanQuickAddLabScreen() {
 
   return (
     <Screen>
+      {step > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Önceki adıma dön"
+          onPress={goBack}
+          hitSlop={12}
+          style={styles.backAction}
+        >
+          <Ionicons name="arrow-back" size={20} color={mobileTheme.colors.text} />
+          <Text style={styles.backActionText}>Geri</Text>
+        </Pressable>
+      ) : null}
+
       <ScreenHeader
         eyebrow={`Plan oluşturma · ${step + 1}/3`}
         title={stepTitles[step]}
@@ -257,6 +283,7 @@ export function PlanQuickAddLabScreen() {
             onPress={() => {
               setCustomMode(true);
               setSelectedTemplateId(null);
+              setStep(2);
             }}
             style={[styles.customPlanButton, customMode && styles.customPlanButtonSelected]}
           >
@@ -314,16 +341,46 @@ export function PlanQuickAddLabScreen() {
                 <Chip
                   key={value ?? "flexible"}
                   label={value === null ? "Süresiz" : `${value} dk`}
-                  selected={duration === value}
-                  onPress={() => setDuration(value)}
+                  selected={!isCustomDuration && duration === value}
+                  onPress={() => {
+                    setIsCustomDuration(false);
+                    setDuration(value);
+                  }}
                 />
               ))}
+              <Chip
+                label="Özel"
+                icon="create-outline"
+                selected={isCustomDuration}
+                onPress={() => setIsCustomDuration(true)}
+              />
             </View>
-            <Text style={styles.sectionHint}>
-              {duration === null
-                ? "Bitiş saati belirlenmeyecek."
-                : `${duration} dakika seçildiğinde bitiş saati otomatik hesaplanır.`}
-            </Text>
+            {isCustomDuration ? (
+              <View style={styles.customDurationField}>
+                <TextInput
+                  accessibilityLabel="Özel süre, dakika"
+                  value={customDurationText}
+                  onChangeText={setCustomDurationText}
+                  placeholder="Örn. 90"
+                  placeholderTextColor={mobileTheme.colors.textMuted}
+                  keyboardType="number-pad"
+                  returnKeyType="done"
+                  maxLength={5}
+                  style={styles.input}
+                />
+                <Text style={styles.sectionHint}>
+                  {hasValidCustomDuration
+                    ? `${parsedCustomDuration} dakika · Bitiş saati otomatik hesaplanır.`
+                    : "Süreyi dakika cinsinden pozitif bir tam sayı olarak gir."}
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.sectionHint}>
+                {duration === null
+                  ? "Bitiş saati belirlenmeyecek."
+                  : `${duration} dakika seçildiğinde bitiş saati otomatik hesaplanır.`}
+              </Text>
+            )}
           </View>
 
           <View style={styles.section}>
@@ -369,7 +426,11 @@ export function PlanQuickAddLabScreen() {
                 {" · "}
                 {startMode === "now" ? "Şimdi" : formatClock(scheduledStart)}
                 {" · "}
-                {duration === null ? "Süresiz" : `${duration} dk`}
+                {effectiveDuration === null
+                  ? isCustomDuration
+                    ? "Süre girilmedi"
+                    : "Süresiz"
+                  : `${effectiveDuration} dk`}
               </Text>
             </View>
           </View>
@@ -390,24 +451,15 @@ export function PlanQuickAddLabScreen() {
         </View>
       ) : null}
 
-      <View style={styles.actions}>
-        {step > 0 ? (
-          <View style={styles.actionButton}>
-            <Button label="Geri" variant="secondary" onPress={goBack} />
-          </View>
-        ) : null}
-        <View style={styles.actionButton}>
-          {step === 2 ? (
-            <Button
-              label={startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
-              onPress={savePlan}
-              disabled={!planTitle}
-            />
-          ) : (
-            <Button label="Devam et" onPress={goNext} disabled={!canContinue} />
-          )}
+      {step === 2 ? (
+        <View style={styles.saveAction}>
+          <Button
+            label={startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
+            onPress={savePlan}
+            disabled={!canSave}
+          />
         </View>
-      </View>
+      ) : null}
     </Screen>
   );
 }
@@ -421,6 +473,14 @@ const styles = themedStyles(() => ({
   },
   progressFill: { height: "100%", backgroundColor: mobileTheme.colors.primary },
   section: { gap: 12 },
+  backAction: {
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+  },
+  backActionText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   sectionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   sectionHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   categoryCard: {
@@ -526,6 +586,7 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.body,
   },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  customDurationField: { gap: 6 },
   selectedPlan: {
     minHeight: 62,
     flexDirection: "row",
@@ -554,8 +615,7 @@ const styles = themedStyles(() => ({
   summaryCopy: { flex: 1, gap: 3 },
   summaryTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   summaryDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  actions: { flexDirection: "row", gap: 10, marginTop: "auto" },
-  actionButton: { flex: 1 },
+  saveAction: { marginTop: "auto" },
   savedNotice: {
     flexDirection: "row",
     alignItems: "center",
