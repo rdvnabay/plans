@@ -39,6 +39,15 @@ export function useLibrarySummary(enabled = true) {
   });
 }
 
+/** Başlatır ve eşitler: tamamlanmış bir kitap için yeni okuma döngüsü açar. */
+export function useStartNewReadingCycle() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: async (bookId: string) => (await mobileApi.startNewReadingCycle(bookId)).data,
+    onSuccess: () => refresh([libraryKeys.all]),
+  });
+}
+
 export function useRecordReading() {
   const refresh = useRefreshAfterSave();
   return useMutation({
