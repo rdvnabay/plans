@@ -37,7 +37,7 @@ const prototypes: readonly Prototype[] = [
     title: "Şablonlardan başla",
     description: "Hazır planlardan birini seç, yalnızca gerekli kısmı değiştir.",
     icon: "grid-outline",
-    accent: mobileTheme.colors.info,
+    accent: mobileTheme.colors.accent,
   },
   {
     id: "time",
@@ -61,7 +61,7 @@ const prototypes: readonly Prototype[] = [
     title: "Adım adım",
     description: "Kısa bir yönlendirmeyle planı parçalara ayır.",
     icon: "trail-sign-outline",
-    accent: mobileTheme.colors.secondary,
+    accent: mobileTheme.colors.accent,
   },
 ];
 
@@ -493,7 +493,7 @@ const styles = themedStyles(() => ({
   muted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   templateGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   templateCard: {
-    width: "48%",
+    width: "47%",
     minHeight: 112,
     padding: 12,
     gap: 6,
