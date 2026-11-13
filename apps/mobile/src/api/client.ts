@@ -262,6 +262,12 @@ export const mobileApi = {
     const response = await request<{ data: LibrarySummaryDto }>("/api/v1/books");
     return { data: { ...response.data, books: response.data.books.map(normalizeBook) } };
   },
+  async startNewReadingCycle(bookId: string): Promise<{ data: BookDetailDto }> {
+    const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/reading-cycles`, {
+      method: "POST",
+    });
+    return { data: normalizeBook(response.data) };
+  },
   async recordReadingSession(bookId: string, payload: RecordReadingSessionPayload): Promise<{ data: BookDetailDto }> {
     const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/sessions`, {
       method: "POST",

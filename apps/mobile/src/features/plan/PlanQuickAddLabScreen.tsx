@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { AccessibilityInfo, Pressable, Text, TextInput, View } from "react-native";
+import type { BookDetailDto } from "@personalhub/api-client";
 import { formatClock, logicalDayKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
+import { getMutationError } from "@/components/ui/QueryState";
+import { BookCover } from "@/features/library/BookCover";
+import {
+  BOOK_STATUS,
+  useChangeBookStatus,
+  useLibrarySummary,
+  useStartNewReadingCycle,
+} from "@/features/library/api";
 import { Chip } from "@/components/ui/Chip";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { planActions } from "@/features/plan/planStore";
@@ -93,13 +102,44 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
   const [customMode, setCustomMode] = useState(false);
   const [customTitle, setCustomTitle] = useState("");
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [selectedBook, setSelectedBook] = useState<BookDetailDto | null>(null);
+  const [bookSearch, setBookSearch] = useState("");
+  const library = useLibrarySummary(category === "Kitap");
+  const changeBookStatus = useChangeBookStatus();
+  const startNewReadingCycle = useStartNewReadingCycle();
 
   const visibleTemplates = useMemo(
     () => templates.filter(template => template.category === category),
     [category]
   );
   const selectedTemplate = templates.find(template => template.id === selectedTemplateId) ?? null;
-  const planTitle = customMode ? customTitle.trim() : selectedTemplate?.title ?? "";
+  const planTitle =
+    category === "Kitap"
+      ? selectedBook
+        ? `Kitap oku · ${selectedBook.title}`
+        : ""
+      : customMode
+        ? customTitle.trim()
+        : selectedTemplate?.title ?? "";
+  const searchTerm = bookSearch.trim().toLocaleLowerCase("tr-TR");
+  const allBooks = library.data?.books ?? [];
+  const matchesSearch = (book: BookDetailDto) =>
+    !searchTerm ||
+    book.title.toLocaleLowerCase("tr-TR").includes(searchTerm) ||
+    book.author.toLocaleLowerCase("tr-TR").includes(searchTerm);
+  const readingBooks = allBooks
+    .filter(book => book.status === BOOK_STATUS.reading && matchesSearch(book))
+    .sort((first, second) => (second.lastReadAt ?? "").localeCompare(first.lastReadAt ?? ""));
+  const plannedBooks = allBooks
+    .filter(book => book.status === BOOK_STATUS.planned && matchesSearch(book))
+    .sort((first, second) => first.title.localeCompare(second.title, "tr"));
+  const pausedBooks = allBooks
+    .filter(book => book.status === BOOK_STATUS.paused && matchesSearch(book))
+    .sort((first, second) => (second.lastReadAt ?? "").localeCompare(first.lastReadAt ?? ""));
+  const completedBooks = allBooks
+    .filter(book => book.status === BOOK_STATUS.done && matchesSearch(book))
+    .sort((first, second) => (second.lastReadAt ?? "").localeCompare(first.lastReadAt ?? ""));
+  const bookMutationError = startNewReadingCycle.error ?? changeBookStatus.error;
   const parsedCustomDuration = Number.parseInt(customDurationText, 10);
   const hasValidCustomDuration =
     customDurationText.trim().length > 0 &&
@@ -122,6 +162,8 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     setCustomMode(false);
     setCustomTitle("");
     setSelectedTemplateId(null);
+    setSelectedBook(null);
+    setBookSearch("");
     setDuration(30);
     setIsCustomDuration(false);
     setCustomDurationText("");
@@ -138,6 +180,30 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     setStep(2);
   };
 
+  const selectBook = (book: BookDetailDto) => {
+    if (book.status === BOOK_STATUS.done) {
+      setSelectedBook(book);
+      setStep(2);
+      return;
+    }
+
+    if (book.status === BOOK_STATUS.paused) {
+      changeBookStatus.mutate(
+        { book, status: BOOK_STATUS.reading },
+        {
+          onSuccess: response => {
+            setSelectedBook(response.data);
+            setStep(2);
+          },
+        }
+      );
+      return;
+    }
+
+    setSelectedBook(book);
+    setStep(2);
+  };
+
   const goBack = () => {
     setSavedMessage(null);
     setStep(current => Math.max(0, current - 1));
@@ -145,26 +211,45 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
 
   const savePlan = () => {
     if (!category || !planTitle || !canSave) return;
+    if (category === "Kitap" && !selectedBook) return;
 
-    const start = startMode === "now" ? getCurrentMinutes() : scheduledStart;
-    const calculatedEnd = effectiveDuration === null ? undefined : start + effectiveDuration;
-    const end = calculatedEnd !== undefined && calculatedEnd < 24 * 60 ? calculatedEnd : undefined;
+    const addPlan = (book: BookDetailDto | null) => {
+      const title = book ? `Kitap oku · ${book.title}` : planTitle;
+      const start = startMode === "now" ? getCurrentMinutes() : scheduledStart;
+      const calculatedEnd = effectiveDuration === null ? undefined : start + effectiveDuration;
+      const end = calculatedEnd !== undefined && calculatedEnd < 24 * 60 ? calculatedEnd : undefined;
 
-    void planActions.addBlock(dateKey ?? logicalDayKey(new Date()), {
-      title: planTitle,
-      category,
-      start: formatClock(start),
-      ...(end !== undefined ? { end: formatClock(end) } : {}),
-    });
+      void planActions.addBlock(dateKey ?? logicalDayKey(new Date()), {
+        title,
+        category,
+        ...(book
+          ? { link: { module: "library" as const, refId: book.id, label: book.title } }
+          : {}),
+        start: formatClock(start),
+        ...(end !== undefined ? { end: formatClock(end) } : {}),
+      });
 
-    const successMessage =
-      startMode === "now"
-        ? `“${planTitle}” başlangıç saati şimdi olacak şekilde plana eklendi.`
-        : `“${planTitle}” plana eklendi.`;
-    if (onDone) onDone(successMessage);
-    else setSavedMessage(successMessage);
-    setCustomMode(false);
-    setCustomTitle("");
+      const successMessage =
+        startMode === "now"
+          ? `“${title}” başlangıç saati şimdi olacak şekilde plana eklendi.`
+          : `“${title}” plana eklendi.`;
+      if (onDone) onDone(successMessage);
+      else setSavedMessage(successMessage);
+      setCustomMode(false);
+      setCustomTitle("");
+    };
+
+    if (selectedBook?.status === BOOK_STATUS.done) {
+      startNewReadingCycle.mutate(selectedBook.id, {
+        onSuccess: updatedBook => {
+          setSelectedBook(updatedBook);
+          addPlan(updatedBook);
+        },
+      });
+      return;
+    }
+
+    addPlan(selectedBook);
   };
 
   return (
@@ -247,66 +332,200 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
             </View>
           </View>
 
-          <View style={styles.templateList}>
-            {visibleTemplates.map(template => {
-              const selected = !customMode && selectedTemplateId === template.id;
-              return (
-                <Pressable
-                  key={template.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => selectTemplate(template)}
-                  style={({ pressed }) => [
-                    styles.templateCard,
-                    selected && styles.templateCardSelected,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View style={[styles.templateIcon, selected && styles.templateIconSelected]}>
-                    <Ionicons
-                      name={template.icon}
-                      size={20}
-                      color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
-                    />
-                  </View>
-                  <View style={styles.templateCopy}>
-                    <Text style={styles.templateTitle}>{template.title}</Text>
-                    <Text style={styles.templateDescription}>{template.description}</Text>
-                  </View>
-                  <Ionicons
-                    name={selected ? "checkmark-circle" : "chevron-forward"}
-                    size={20}
-                    color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
+          {category === "Kitap" ? (
+            <View style={styles.bookPicker}>
+              <View style={styles.bookPickerHeading}>
+                <Text style={styles.sectionTitle}>Kitaplığından bir kitap seç</Text>
+                <Text style={styles.sectionHint}>
+                  Okumaya devam ettiğin ve sıradaki kitapların önce gösterilir.
+                </Text>
+              </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: customMode }}
-            onPress={() => {
-              setCustomMode(true);
-              setSelectedTemplateId(null);
-              setStep(2);
-            }}
-            style={[styles.customPlanButton, customMode && styles.customPlanButtonSelected]}
-          >
-            <Ionicons name="create-outline" size={19} color={mobileTheme.colors.primary} />
-            <Text style={styles.customPlanText}>Kendi planımı oluştur</Text>
-            <Ionicons
-              name={customMode ? "checkmark-circle" : "chevron-forward"}
-              size={19}
-              color={mobileTheme.colors.primary}
-            />
-          </Pressable>
+              {allBooks.length > 4 ? (
+                <View style={styles.bookSearch}>
+                  <Ionicons name="search" size={17} color={mobileTheme.colors.textMuted} />
+                  <TextInput
+                    accessibilityLabel="Kitap veya yazar ara"
+                    placeholder="Kitap veya yazar ara…"
+                    placeholderTextColor={mobileTheme.colors.textMuted}
+                    value={bookSearch}
+                    onChangeText={setBookSearch}
+                    autoCorrect={false}
+                    style={styles.bookSearchInput}
+                  />
+                  {bookSearch ? (
+                    <Pressable accessibilityRole="button" onPress={() => setBookSearch("")}>
+                      <Ionicons name="close-circle" size={17} color={mobileTheme.colors.textMuted} />
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+
+              {library.isPending ? (
+                <Text style={styles.sectionHint}>Kitaplığın yükleniyor…</Text>
+              ) : library.isError ? (
+                <Text style={styles.bookError}>Kitaplar yüklenemedi. Bağlantını kontrol edip tekrar dene.</Text>
+              ) : allBooks.length === 0 ? (
+                <View style={styles.bookEmpty}>
+                  <Ionicons name="library-outline" size={26} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.bookEmptyTitle}>Kitaplığında henüz kitap yok</Text>
+                  <Text style={styles.sectionHint}>Önce Kitaplar alanından bir kitap ekleyebilirsin.</Text>
+                </View>
+              ) : (
+                <>
+                  {readingBooks.length + plannedBooks.length > 0 ? (
+                    <View style={styles.bookGroup}>
+                      <Text style={styles.bookGroupTitle}>Öncelikli kitaplar</Text>
+                      {readingBooks.map(book => (
+                        <BookOption
+                          key={book.id}
+                          book={book}
+                          statusLabel="Okunuyor"
+                          actionLabel="Seç"
+                          onPress={() => selectBook(book)}
+                          disabled={startNewReadingCycle.isPending || changeBookStatus.isPending}
+                        />
+                      ))}
+                      {plannedBooks.map(book => (
+                        <BookOption
+                          key={book.id}
+                          book={book}
+                          statusLabel="Okunacak"
+                          actionLabel="Seç"
+                          onPress={() => selectBook(book)}
+                          disabled={startNewReadingCycle.isPending || changeBookStatus.isPending}
+                        />
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {pausedBooks.length > 0 ? (
+                    <View style={styles.bookGroup}>
+                      <Text style={styles.bookGroupTitle}>Ara verilen kitaplar</Text>
+                      {pausedBooks.map(book => (
+                        <BookOption
+                          key={book.id}
+                          book={book}
+                          statusLabel="Ara verildi"
+                          actionLabel="Devam et"
+                          onPress={() => selectBook(book)}
+                          disabled={startNewReadingCycle.isPending || changeBookStatus.isPending}
+                        />
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {completedBooks.length > 0 ? (
+                    <View style={styles.bookGroup}>
+                      <View style={styles.completedHeading}>
+                        <Text style={styles.bookGroupTitle}>Yeniden okumak istediklerin</Text>
+                        <Text style={styles.completedCount}>{completedBooks.length}</Text>
+                      </View>
+                      {completedBooks.map(book => (
+                        <BookOption
+                          key={book.id}
+                          book={book}
+                          statusLabel="Tamamlandı"
+                          actionLabel="Yeniden oku"
+                          onPress={() => selectBook(book)}
+                          disabled={startNewReadingCycle.isPending || changeBookStatus.isPending}
+                        />
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {readingBooks.length + plannedBooks.length + pausedBooks.length + completedBooks.length === 0 ? (
+                    <Text style={styles.sectionHint}>Aramana uygun kitap bulunamadı.</Text>
+                  ) : null}
+                </>
+              )}
+
+              {startNewReadingCycle.isPending || changeBookStatus.isPending ? (
+                <Text style={styles.sectionHint}>Kitap hazırlanıyor…</Text>
+              ) : null}
+              {bookMutationError ? (
+                <Text style={styles.bookError}>
+                  {getMutationError(bookMutationError, "Kitap seçilemedi. Tekrar deneyebilirsin.")}
+                </Text>
+              ) : null}
+            </View>
+          ) : (
+            <View style={styles.templateStep}>
+              <View style={styles.templateList}>
+                {visibleTemplates.map(template => {
+                  const selected = !customMode && selectedTemplateId === template.id;
+                  return (
+                    <Pressable
+                      key={template.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => selectTemplate(template)}
+                      style={({ pressed }) => [
+                        styles.templateCard,
+                        selected && styles.templateCardSelected,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <View style={[styles.templateIcon, selected && styles.templateIconSelected]}>
+                        <Ionicons
+                          name={template.icon}
+                          size={20}
+                          color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
+                        />
+                      </View>
+                      <View style={styles.templateCopy}>
+                        <Text style={styles.templateTitle}>{template.title}</Text>
+                        <Text style={styles.templateDescription}>{template.description}</Text>
+                      </View>
+                      <Ionicons
+                        name={selected ? "checkmark-circle" : "chevron-forward"}
+                        size={20}
+                        color={selected ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+                      />
+                    </Pressable>
+                  );
+                })}}
+              </View>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: customMode }}
+                onPress={() => {
+                  setCustomMode(true);
+                  setSelectedTemplateId(null);
+                  setStep(2);
+                }}
+                style={[styles.customPlanButton, customMode && styles.customPlanButtonSelected]}
+              >
+                <Ionicons name="create-outline" size={19} color={mobileTheme.colors.primary} />
+                <Text style={styles.customPlanText}>Kendi planımı oluştur</Text>
+                <Ionicons
+                  name={customMode ? "checkmark-circle" : "chevron-forward"}
+                  size={19}
+                  color={mobileTheme.colors.primary}
+                />
+              </Pressable>
+            </View>
+          )}
         </View>
       ) : null}
 
       {step === 2 ? (
         <View style={styles.section}>
-          {customMode ? (
+          {selectedBook ? (
+            <View style={styles.selectedPlan}>
+              <BookCover title={selectedBook.title} author={selectedBook.author} size="sm" />
+              <View style={styles.templateCopy}>
+                <Text style={styles.templateTitle}>{planTitle}</Text>
+                <Text style={styles.templateDescription}>
+                  {selectedBook.author || "Yazar belirtilmemiş"} · {selectedBook.totalPages} sayfa
+                </Text>
+              </View>
+              <Pressable accessibilityRole="button" onPress={goBack}>
+                <Text style={styles.changeText}>Değiştir</Text>
+              </Pressable>
+            </View>
+          ) : customMode ? (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Planına kısa bir ad ver</Text>
               <TextInput
@@ -339,6 +558,12 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
               </Pressable>
             </View>
           )}
+
+          {bookMutationError ? (
+            <Text style={styles.bookError}>
+              {getMutationError(bookMutationError, "Kitap hazırlanamadı. Tekrar deneyebilirsin.")}
+            </Text>
+          ) : null}
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Ne kadar zaman ayıracaksın?</Text>
@@ -462,11 +687,46 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
           <Button
             label={startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
             onPress={savePlan}
-            disabled={!canSave}
+            loading={startNewReadingCycle.isPending}
+            disabled={!canSave || startNewReadingCycle.isPending}
           />
         </View>
       ) : null}
     </Wrapper>
+  );
+}
+
+function BookOption({
+  book,
+  statusLabel,
+  actionLabel,
+  onPress,
+  disabled,
+}: {
+  book: BookDetailDto;
+  statusLabel: string;
+  actionLabel: string;
+  onPress: () => void;
+  disabled: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${book.title}, ${statusLabel}. ${actionLabel}.`}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.bookOption, pressed && styles.pressed, disabled && { opacity: 0.6 }]}
+    >
+      <BookCover title={book.title} author={book.author} size="sm" />
+      <View style={styles.bookOptionCopy}>
+        <Text numberOfLines={1} style={styles.bookOptionTitle}>{book.title}</Text>
+        <Text numberOfLines={1} style={styles.bookOptionMeta}>
+          {book.author || "Yazar belirtilmemiş"} · {book.currentPage}/{book.totalPages} sayfa
+        </Text>
+        <Text style={styles.bookOptionStatus}>{statusLabel}</Text>
+      </View>
+      <Text style={styles.bookOptionAction}>{actionLabel}</Text>
+    </Pressable>
   );
 }
 
@@ -529,7 +789,58 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   contextChipText: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep },
+  templateStep: { gap: 8 },
   templateList: { gap: 8 },
+  bookPicker: { gap: 14 },
+  bookPickerHeading: { gap: 4 },
+  bookSearch: {
+    minHeight: 46,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  bookSearchInput: { flex: 1, minHeight: 44, color: mobileTheme.colors.text, ...mobileTheme.type.body },
+  bookGroup: { gap: 8 },
+  bookGroupTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  completedHeading: { flexDirection: "row", alignItems: "center", gap: 7 },
+  completedCount: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  bookEmpty: {
+    alignItems: "center",
+    gap: 7,
+    padding: 22,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  bookEmptyTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  bookError: { ...mobileTheme.type.caption, color: mobileTheme.colors.danger },
+  bookOption: {
+    minHeight: 76,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 9,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  bookOptionCopy: { flex: 1, gap: 3 },
+  bookOptionTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  bookOptionMeta: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  bookOptionStatus: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  bookOptionAction: { ...mobileTheme.type.caption, color: mobileTheme.colors.primary, fontWeight: "700" },
   templateCard: {
     minHeight: 68,
     flexDirection: "row",
