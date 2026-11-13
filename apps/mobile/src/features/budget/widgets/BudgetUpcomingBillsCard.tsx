@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import type { BillItem } from "./BudgetBillFormSheet";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -12,25 +11,14 @@ type BudgetUpcomingBillsCardProps = {
 };
 
 /**
- * Yaklaşan sabit faturalar, abonelikler ve takvim hatırlatıcı kartı.
+ * Yaklaşan sabit faturalar ve abonelikler kartı.
  */
 export function BudgetUpcomingBillsCard({
-  bills = [],
   title = "Faturalar & Abonelikler",
   subtitle = "Sabit giderler & aylık ödemeler",
 }: BudgetUpcomingBillsCardProps) {
-  const [paidIds, setPaidIds] = useState<Record<string, boolean>>({});
-
-  const togglePaid = (id: string) => {
-    setPaidIds(prev => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const pendingBills = bills.filter(b => !paidIds[b.id]);
-  const totalUpcoming = pendingBills.reduce((acc, curr) => acc + curr.amount, 0);
-
   return (
     <Card style={styles.card}>
-      {/* Üst Başlık & Toplam Yaklaşan */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
@@ -41,71 +29,14 @@ export function BudgetUpcomingBillsCard({
             <Text style={styles.cardSubtitle}>{subtitle}</Text>
           </View>
         </View>
-
-        {bills.length > 0 && (
-          <View style={styles.totalBadge}>
-            <Text style={styles.totalAmount}>{totalUpcoming.toLocaleString("tr-TR")} ₺</Text>
-            <Text style={styles.totalSub}>{pendingBills.length} ödeme bekliyor</Text>
-          </View>
-        )}
       </View>
 
-      {/* Fatura Listesi */}
-      <View style={styles.list}>
-        {bills.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Ionicons name="receipt-outline" size={38} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.emptyTitle}>Henüz fatura veya abonelik eklenmemiş</Text>
-            <Text style={styles.emptyText}>
-              Kira, internet, elektrik ve aboneliklerini takip etmek için sağ alttaki + butonuna dokun.
-            </Text>
-          </View>
-        ) : (
-          bills.map(bill => {
-            const isPaid = !!paidIds[bill.id];
-            return (
-              <View key={bill.id} style={[styles.billRow, isPaid && styles.billRowPaid]}>
-                <View style={styles.billLeft}>
-                  <View style={[styles.billIcon, isPaid && styles.billIconPaid]}>
-                    <Ionicons
-                      name={bill.icon}
-                      size={16}
-                      color={isPaid ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
-                    />
-                  </View>
-                  <View style={styles.billDetails}>
-                    <Text style={[styles.billName, isPaid && styles.textStrikethrough]}>{bill.name}</Text>
-                    <Text style={styles.billDate}>
-                      {bill.dueDate} • {isPaid ? "Ödendi" : `${bill.daysLeft} gün kaldı`}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.billRight}>
-                  <Text style={[styles.billAmount, isPaid && styles.textMuted]}>
-                    {bill.amount.toLocaleString("tr-TR")} ₺
-                  </Text>
-                  <Pressable
-                    accessibilityLabel={`${bill.name} faturasını ödendi olarak işaretle`}
-                    accessibilityRole="button"
-                    style={({ pressed }) => [
-                      styles.checkBtn,
-                      isPaid && styles.checkBtnActive,
-                      pressed && styles.btnPressed,
-                    ]}
-                    onPress={() => togglePaid(bill.id)}
-                  >
-                    <Ionicons
-                      name={isPaid ? "checkmark" : "ellipse-outline"}
-                      size={14}
-                      color={isPaid ? mobileTheme.colors.surface : mobileTheme.colors.textMuted}
-                    />
-                  </Pressable>
-                </View>
-              </View>
-            );
-          })
-        )}
+      <View style={styles.emptyContainer}>
+        <Ionicons name="warning-outline" size={34} color={mobileTheme.colors.warning} />
+        <Text style={styles.emptyTitle}>Bu Alan Henüz API&apos;den Beslenmiyor</Text>
+        <Text style={styles.emptyText}>
+          Düzenli fatura ve abonelik takibi için sunucu uç noktası henüz aktif değil.
+        </Text>
       </View>
     </Card>
   );
@@ -142,101 +73,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
-  },
-  totalBadge: {
-    alignItems: "flex-end",
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  totalAmount: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    color: mobileTheme.colors.primary,
-    fontVariant: ["tabular-nums"],
-  },
-  totalSub: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
-  },
-  list: {
-    gap: 8,
-  },
-  billRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 10,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: 10,
-  },
-  billRowPaid: {
-    opacity: 0.5,
-  },
-  billLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flex: 1,
-  },
-  billIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  billIconPaid: {
-    backgroundColor: "transparent",
-  },
-  billDetails: {
-    flex: 1,
-  },
-  billName: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.text,
-  },
-  textStrikethrough: {
-    textDecorationLine: "line-through",
-  },
-  billDate: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
-  },
-  billRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  billAmount: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  textMuted: {
-    color: mobileTheme.colors.textMuted,
-  },
-  checkBtn: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: mobileTheme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkBtnActive: {
-    backgroundColor: mobileTheme.colors.primary,
-    borderColor: mobileTheme.colors.primary,
-  },
-  btnPressed: {
-    opacity: 0.7,
   },
   emptyContainer: {
     alignItems: "center",

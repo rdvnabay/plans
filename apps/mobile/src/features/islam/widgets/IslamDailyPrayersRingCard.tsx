@@ -8,15 +8,14 @@ import { mobileTheme, themedStyles } from "@/theme";
 type PrayerConfig = {
   key: PrayerKey;
   name: string;
-  time: string;
 };
 
 const PRAYERS: PrayerConfig[] = [
-  { key: "fajrFard", name: "Sabah", time: "06:12" },
-  { key: "dhuhrFard", name: "Öğle", time: "12:54" },
-  { key: "asrFard", name: "İkindi", time: "15:42" },
-  { key: "maghribFard", name: "Akşam", time: "18:14" },
-  { key: "ishaFard", name: "Yatsı", time: "19:38" },
+  { key: "fajrFard", name: "Sabah" },
+  { key: "dhuhrFard", name: "Öğle" },
+  { key: "asrFard", name: "İkindi" },
+  { key: "maghribFard", name: "Akşam" },
+  { key: "ishaFard", name: "Yatsı" },
 ];
 
 export function IslamDailyPrayersRingCard() {
@@ -90,7 +89,6 @@ export function IslamDailyPrayersRingCard() {
                 />
               </View>
               <Text style={[styles.prayerName, isDone && styles.prayerNameDone]}>{p.name}</Text>
-              <Text style={styles.prayerTime}>{p.time}</Text>
             </Pressable>
           );
         })}

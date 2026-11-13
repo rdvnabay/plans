@@ -1,6 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
+import { QURAN_TOTAL_PAGES } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { usePrayerMonth } from "@/features/islam/api";
+import { useQuranProgress } from "@/features/islam/quranApi";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type StatItem = {
@@ -17,12 +20,33 @@ type StatItem = {
  * Üçlü hızlı bakış (glanceable) İslami gelişim ve ibadet KPI karoları.
  */
 export function IslamStatTilesCard() {
+  const prayerMonth = usePrayerMonth(new Date());
+  const quranProgress = useQuranProgress();
+
+  const days = prayerMonth.data ?? [];
+  const totalPossible = days.length * 5;
+  const completedPrayers = days.reduce(
+    (sum, d) =>
+      sum +
+      Number(Boolean(d.fajrFard)) +
+      Number(Boolean(d.dhuhrFard)) +
+      Number(Boolean(d.asrFard)) +
+      Number(Boolean(d.maghribFard)) +
+      Number(Boolean(d.ishaFard)),
+    0
+  );
+  const prayerPercent = totalPossible > 0 ? Math.round((completedPrayers / totalPossible) * 100) : 0;
+
+  const lastPage = quranProgress.data?.lastPage ?? 0;
+  const totalPages = quranProgress.data?.totalPages ?? QURAN_TOTAL_PAGES;
+  const currentJuz = quranProgress.data?.currentJuzNumber ?? (lastPage > 0 ? Math.floor((lastPage - 1) / 20) + 1 : 1);
+
   const stats: StatItem[] = [
     {
       id: "prayer",
       label: "Namaz Devamı",
-      value: "%94",
-      subValue: "132/140 Vakit",
+      value: totalPossible > 0 ? `%${prayerPercent}` : "—",
+      subValue: totalPossible > 0 ? `${completedPrayers}/${totalPossible} Vakit` : "Kayıt yok",
       icon: "shield-checkmark-outline",
       color: mobileTheme.colors.primary,
       lightBg: mobileTheme.colors.primarySoft,
@@ -30,8 +54,8 @@ export function IslamStatTilesCard() {
     {
       id: "quran",
       label: "Hatim Seyri",
-      value: "14. Cüz",
-      subValue: "285 / 604 sf",
+      value: `${currentJuz}. Cüz`,
+      subValue: `${lastPage} / ${totalPages} sf`,
       icon: "book-outline",
       color: mobileTheme.colors.accent,
       lightBg: mobileTheme.colors.surfaceRaised,
@@ -39,11 +63,11 @@ export function IslamStatTilesCard() {
     {
       id: "dhikr",
       label: "Haftalık Zikir",
-      value: "1.4K",
-      subValue: "+340 adet",
-      icon: "sparkles-outline",
-      color: mobileTheme.colors.primary,
-      lightBg: mobileTheme.colors.primarySoft,
+      value: "—",
+      subValue: "API desteği yok",
+      icon: "warning-outline",
+      color: mobileTheme.colors.warning,
+      lightBg: mobileTheme.colors.surfaceRaised,
     },
   ];
 

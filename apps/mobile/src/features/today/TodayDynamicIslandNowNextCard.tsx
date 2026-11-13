@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   focusedMinutes,
@@ -48,385 +47,30 @@ export function TodayDynamicIslandNowNextCard({
   onOpenPlan,
   onPlanTomorrow,
 }: TodayDynamicIslandNowNextCardProps = {}) {
-  // Prototip mod (prop verilmediğinde Test3 ekranında çalışan yerel state)
-  const isControlled =
-    current !== undefined ||
-    next !== undefined ||
-    anytime !== undefined ||
-    hasBlocks !== undefined ||
-    timer !== undefined;
-
-  const [mockRemainingMinutes, setMockRemainingMinutes] = useState(24);
-  const [mockTotalMinutes, setMockTotalMinutes] = useState(50);
-  const [mockIsPaused, setMockIsPaused] = useState(false);
-
   const now = useNow(1000);
 
-  // Kontrollü mod (Gerçek Today verisi)
-  if (isControlled) {
-    if (current) {
-      const timerView = dateKey ? getFocusTimerView(current, dateKey, timer ?? null, now.getTime()) : null;
-      const currentStartMin = parseClock(current.start) ?? 0;
-      const currentEndMin = parseClock(current.end) ?? 0;
-      const fallbackTotal = currentEndMin > currentStartMin ? currentEndMin - currentStartMin : 50;
-      const totalMinutes = timerView ? Math.max(1, Math.round(timerView.totalSeconds / 60)) : fallbackTotal;
+  if (current) {
+    const timerView = dateKey ? getFocusTimerView(current, dateKey, timer ?? null, now.getTime()) : null;
+    const currentStartMin = parseClock(current.start) ?? 0;
+    const currentEndMin = parseClock(current.end) ?? 0;
+    const fallbackTotal = currentEndMin > currentStartMin ? currentEndMin - currentStartMin : 50;
+    const totalMinutes = timerView ? Math.max(1, Math.round(timerView.totalSeconds / 60)) : fallbackTotal;
 
-      const fallbackElapsed = Math.max(0, (nowMinutes ?? logicalMinutesOfDay(now)) - currentStartMin);
-      const remainingMinutes = timerView
-        ? Math.max(0, Math.ceil(timerView.remainingSeconds / 60))
-        : Math.max(0, totalMinutes - fallbackElapsed);
+    const fallbackElapsed = Math.max(0, (nowMinutes ?? logicalMinutesOfDay(now)) - currentStartMin);
+    const remainingMinutes = timerView
+      ? Math.max(0, Math.ceil(timerView.remainingSeconds / 60))
+      : Math.max(0, totalMinutes - fallbackElapsed);
 
-      const progress = timerView
-        ? timerView.totalSeconds > 0
-          ? Math.min(1, Math.max(0, timerView.elapsedSeconds / timerView.totalSeconds))
-          : 1
-        : Math.min(1, Math.max(0, fallbackElapsed / totalMinutes));
+    const progress = timerView
+      ? timerView.totalSeconds > 0
+        ? Math.min(1, Math.max(0, timerView.elapsedSeconds / timerView.totalSeconds))
+        : 1
+      : Math.min(1, Math.max(0, fallbackElapsed / totalMinutes));
 
-      const isPaused = timerView ? timerView.paused : false;
-      const isFinished = timerView ? timerView.finished : remainingMinutes <= 0;
-      const elapsedMinutes = timerView ? focusedMinutes(timerView) : fallbackElapsed;
+    const isPaused = timerView ? timerView.paused : false;
+    const isFinished = timerView ? timerView.finished : remainingMinutes <= 0;
+    const elapsedMinutes = timerView ? focusedMinutes(timerView) : fallbackElapsed;
 
-      return (
-        <Card>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardHeaderLeft}>
-              <View style={styles.headerIconWrapper}>
-                <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
-                <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki plan</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* NOW (Şu An) Kapsülü */}
-          <View style={styles.nowHeroCard}>
-            <View style={styles.nowBadgeRow}>
-              <View
-                style={[
-                  styles.liveIndicator,
-                  {
-                    backgroundColor: isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success,
-                  },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.liveText,
-                  { color: isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success },
-                ]}
-              >
-                {isPaused ? "DURAKLATILDI" : isFinished ? "SÜRE DOLDU" : "AKTİF ODAK"}
-              </Text>
-              <View style={styles.spacer} />
-              {!isFinished ? (
-                <Text style={styles.timerCountdown}>
-                  {remainingMinutes > 0 ? `${remainingMinutes} dk kaldı` : "Tamamlandı!"}
-                </Text>
-              ) : null}
-            </View>
-
-            <Text style={styles.nowTaskTitle}>{current.title}</Text>
-            <View style={styles.nowMetaRow}>
-              <View style={styles.metaItem}>
-                <Ionicons
-                  name={current.start && current.end ? "time-outline" : "calendar-outline"}
-                  size={13}
-                  color={mobileTheme.colors.textMuted}
-                />
-                <Text style={styles.metaItemText}>
-                  {current.start && current.end ? `${current.start} - ${current.end}` : "Gün içinde"}
-                </Text>
-              </View>
-              {current.category ? (
-                <View style={styles.metaItem}>
-                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.metaItemText}>{current.category}</Text>
-                </View>
-              ) : null}
-              {current.target ? (
-                <View style={styles.metaItem}>
-                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.metaItemText}>{formatTarget(current.target)}</Text>
-                </View>
-              ) : null}
-            </View>
-
-            <View style={styles.progressContainer}>
-              <View style={styles.progressBarTrack}>
-                <View style={[styles.progressBarFill, { width: `${Math.round(progress * 100)}%` }]} />
-              </View>
-              <View style={styles.progressLabelRow}>
-                <Text style={styles.progressMicroText}>{Math.round(progress * 100)}% tamamlandı</Text>
-                <Text style={styles.progressMicroText}>Hedef: {totalMinutes} dk</Text>
-              </View>
-            </View>
-
-            {/* Hızlı Aksiyon Butonları */}
-            <View style={styles.actionRow}>
-              {isPaused ? (
-                <Pressable
-                  style={styles.actionBtn}
-                  onPress={onResume}
-                  accessibilityRole="button"
-                  accessibilityLabel="Odağı devam ettir"
-                >
-                  <Ionicons name="play" size={16} color={mobileTheme.colors.text} />
-                  <Text style={styles.actionBtnText}>Devam Et</Text>
-                </Pressable>
-              ) : (
-                <Pressable
-                  style={styles.actionBtn}
-                  onPress={() => onPause?.(current)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Odağı duraklat"
-                >
-                  <Ionicons name="pause" size={16} color={mobileTheme.colors.text} />
-                  <Text style={styles.actionBtnText}>Duraklat</Text>
-                </Pressable>
-              )}
-
-              {onExtend ? (
-                <Pressable
-                  style={styles.actionBtn}
-                  onPress={() => onExtend(current)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Süreyi 15 dakika uzat"
-                >
-                  <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.text} />
-                  <Text style={styles.actionBtnText}>+15 Dk</Text>
-                </Pressable>
-              ) : null}
-
-              <Pressable
-                style={[styles.actionBtn, styles.actionBtnSuccess]}
-                onPress={() => (onFinish ? onFinish(current, elapsedMinutes) : onComplete?.(current))}
-                accessibilityRole="button"
-                accessibilityLabel="Mevcut odağı tamamla"
-              >
-                <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
-                <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamla</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          {/* NEXT (Sırada) Şeridi */}
-          {next ? (
-            <View style={styles.nextBar}>
-              <View style={styles.nextIconBox}>
-                <Text style={styles.nextTag}>SIRADA</Text>
-              </View>
-
-              <View style={styles.nextInfo}>
-                <Text style={styles.nextTime}>
-                  {next.start} - {next.end}
-                  {current.end && next.start && (parseClock(next.start) ?? 0) > (parseClock(current.end) ?? 0)
-                    ? ` (${(parseClock(next.start) ?? 0) - (parseClock(current.end) ?? 0)} dk mola sonrası)`
-                    : ""}
-                </Text>
-                <Text style={styles.nextTitle} numberOfLines={1}>
-                  {next.title}
-                </Text>
-              </View>
-
-              <View style={styles.prepPill}>
-                <Text style={styles.prepPillText}>{next.target ? formatTarget(next.target) : next.category}</Text>
-              </View>
-            </View>
-          ) : anytime ? (
-            <View style={styles.nextBar}>
-              <View style={styles.nextIconBox}>
-                <Text style={styles.nextTag}>GÜN İÇİNDE</Text>
-              </View>
-
-              <View style={styles.nextInfo}>
-                <Text style={styles.nextTime}>Saatsiz Plan</Text>
-                <Text style={styles.nextTitle} numberOfLines={1}>
-                  {anytime.title}
-                </Text>
-              </View>
-
-              <View style={styles.prepPill}>
-                <Text style={styles.prepPillText}>{anytime.category}</Text>
-              </View>
-            </View>
-          ) : (
-            <View style={styles.nextBar}>
-              <View style={styles.nextIconBox}>
-                <Text style={styles.nextTag}>GÜN</Text>
-              </View>
-              <View style={styles.nextInfo}>
-                <Text style={styles.nextTime}>Son Blok</Text>
-                <Text style={styles.nextTitle}>Günün son planındasın</Text>
-              </View>
-            </View>
-          )}
-        </Card>
-      );
-    }
-
-    // Aktif bir blok yok ancak sırada bir blok var
-    if (next) {
-      const startsIn = (parseClock(next.start) ?? nowMinutes ?? 0) - (nowMinutes ?? 0);
-      return (
-        <Card>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardHeaderLeft}>
-              <View style={styles.headerIconWrapper}>
-                <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
-                <Text style={styles.cardSubtitle}>Sıradaki plan ve hazırlık</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.nowHeroCard}>
-            <View style={styles.nowBadgeRow}>
-              <View style={[styles.liveIndicator, { backgroundColor: mobileTheme.colors.primary }]} />
-              <Text style={[styles.liveText, { color: mobileTheme.colors.primary }]}>SIRADAKİ ODAK</Text>
-              <View style={styles.spacer} />
-              <Text style={styles.timerCountdown}>{formatDuration(startsIn)} sonra</Text>
-            </View>
-
-            <Text style={styles.nowTaskTitle}>{next.title}</Text>
-            <View style={styles.nowMetaRow}>
-              <View style={styles.metaItem}>
-                <Ionicons name="time-outline" size={13} color={mobileTheme.colors.textMuted} />
-                <Text style={styles.metaItemText}>
-                  {next.start} - {next.end}
-                </Text>
-              </View>
-              {next.category ? (
-                <View style={styles.metaItem}>
-                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.metaItemText}>{next.category}</Text>
-                </View>
-              ) : null}
-              {next.target ? (
-                <View style={styles.metaItem}>
-                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.metaItemText}>{formatTarget(next.target)}</Text>
-                </View>
-              ) : null}
-            </View>
-
-            <View style={styles.actionRow}>
-              <Pressable
-                style={styles.actionBtn}
-                onPress={onOpenPlan}
-                accessibilityRole="button"
-                accessibilityLabel="Planı gör"
-              >
-                <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.text} />
-                <Text style={styles.actionBtnText}>Planı Gör</Text>
-              </Pressable>
-
-              <Pressable
-                style={[styles.actionBtn, styles.actionBtnSuccess]}
-                onPress={() => onComplete?.(next)}
-                accessibilityRole="button"
-                accessibilityLabel="Planı tamamla"
-              >
-                <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
-                <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamla</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          {anytime ? (
-            <View style={styles.nextBar}>
-              <View style={styles.nextIconBox}>
-                <Text style={styles.nextTag}>GÜN İÇİNDE</Text>
-              </View>
-              <View style={styles.nextInfo}>
-                <Text style={styles.nextTime}>Saatsiz Görev</Text>
-                <Text style={styles.nextTitle} numberOfLines={1}>
-                  {anytime.title}
-                </Text>
-              </View>
-              <View style={styles.prepPill}>
-                <Text style={styles.prepPillText}>{anytime.category}</Text>
-              </View>
-            </View>
-          ) : null}
-        </Card>
-      );
-    }
-
-    // Yalnızca gün içinde yapılacak bir plan varsa
-    if (anytime) {
-      return (
-        <Card>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardHeaderLeft}>
-              <View style={styles.headerIconWrapper}>
-                <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
-                <Text style={styles.cardSubtitle}>Gün içinde yapılacaklar</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.nowHeroCard}>
-            <View style={styles.nowBadgeRow}>
-              <View style={[styles.liveIndicator, { backgroundColor: mobileTheme.colors.primary }]} />
-              <Text style={[styles.liveText, { color: mobileTheme.colors.primary }]}>GÜN İÇİNDE</Text>
-              <View style={styles.spacer} />
-              <Text style={styles.timerCountdown}>Serbest Zaman</Text>
-            </View>
-
-            <Text style={styles.nowTaskTitle}>{anytime.title}</Text>
-            <View style={styles.nowMetaRow}>
-              <View style={styles.metaItem}>
-                <Ionicons name="calendar-outline" size={13} color={mobileTheme.colors.textMuted} />
-                <Text style={styles.metaItemText}>Gün içinde</Text>
-              </View>
-              {anytime.category ? (
-                <View style={styles.metaItem}>
-                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.metaItemText}>{anytime.category}</Text>
-                </View>
-              ) : null}
-              {anytime.target ? (
-                <View style={styles.metaItem}>
-                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.metaItemText}>{formatTarget(anytime.target)}</Text>
-                </View>
-              ) : null}
-            </View>
-
-            <View style={styles.actionRow}>
-              <Pressable
-                style={[styles.actionBtn, styles.actionBtnSuccess]}
-                onPress={() => onComplete?.(anytime)}
-                accessibilityRole="button"
-                accessibilityLabel="Planı tamamladım"
-              >
-                <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
-                <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamladım</Text>
-              </Pressable>
-
-              <Pressable
-                style={styles.actionBtn}
-                onPress={onOpenPlan}
-                accessibilityRole="button"
-                accessibilityLabel="Planı gör"
-              >
-                <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.text} />
-                <Text style={styles.actionBtnText}>Planı Gör</Text>
-              </Pressable>
-            </View>
-          </View>
-        </Card>
-      );
-    }
-
-    // Hiç plan kalmadı veya gün henüz planlanmadı
     return (
       <Card>
         <View style={styles.cardHeader}>
@@ -436,70 +80,338 @@ export function TodayDynamicIslandNowNextCard({
             </View>
             <View>
               <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
-              <Text style={styles.cardSubtitle}>{hasBlocks ? "Günün tüm planları tamamlandı" : "Aktif odak yok"}</Text>
+              <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki plan</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* NOW (Şu An) Kapsülü */}
+        <View style={styles.nowHeroCard}>
+          <View style={styles.nowBadgeRow}>
+            <View
+              style={[
+                styles.liveIndicator,
+                {
+                  backgroundColor: isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success,
+                },
+              ]}
+            />
+            <Text
+              style={[
+                styles.liveText,
+                { color: isPaused || isFinished ? mobileTheme.colors.warning : mobileTheme.colors.success },
+              ]}
+            >
+              {isPaused ? "DURAKLATILDI" : isFinished ? "SÜRE DOLDU" : "AKTİF ODAK"}
+            </Text>
+            <View style={styles.spacer} />
+            {!isFinished ? (
+              <Text style={styles.timerCountdown}>
+                {remainingMinutes > 0 ? `${remainingMinutes} dk kaldı` : "Tamamlandı!"}
+              </Text>
+            ) : null}
+          </View>
+
+          <Text style={styles.nowTaskTitle}>{current.title}</Text>
+          <View style={styles.nowMetaRow}>
+            <View style={styles.metaItem}>
+              <Ionicons
+                name={current.start && current.end ? "time-outline" : "calendar-outline"}
+                size={13}
+                color={mobileTheme.colors.textMuted}
+              />
+              <Text style={styles.metaItemText}>
+                {current.start && current.end ? `${current.start} - ${current.end}` : "Gün içinde"}
+              </Text>
+            </View>
+            {current.category ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>{current.category}</Text>
+              </View>
+            ) : null}
+            {current.target ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>{formatTarget(current.target)}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.progressContainer}>
+            <View style={styles.progressBarTrack}>
+              <View style={[styles.progressBarFill, { width: `${Math.round(progress * 100)}%` }]} />
+            </View>
+            <View style={styles.progressLabelRow}>
+              <Text style={styles.progressMicroText}>{Math.round(progress * 100)}% tamamlandı</Text>
+              <Text style={styles.progressMicroText}>Hedef: {totalMinutes} dk</Text>
+            </View>
+          </View>
+
+          {/* Hızlı Aksiyon Butonları */}
+          <View style={styles.actionRow}>
+            {isPaused ? (
+              <Pressable
+                style={styles.actionBtn}
+                onPress={onResume}
+                accessibilityRole="button"
+                accessibilityLabel="Odağı devam ettir"
+              >
+                <Ionicons name="play" size={16} color={mobileTheme.colors.text} />
+                <Text style={styles.actionBtnText}>Devam Et</Text>
+              </Pressable>
+            ) : (
+              <Pressable
+                style={styles.actionBtn}
+                onPress={() => onPause?.(current)}
+                accessibilityRole="button"
+                accessibilityLabel="Odağı duraklat"
+              >
+                <Ionicons name="pause" size={16} color={mobileTheme.colors.text} />
+                <Text style={styles.actionBtnText}>Duraklat</Text>
+              </Pressable>
+            )}
+
+            {onExtend ? (
+              <Pressable
+                style={styles.actionBtn}
+                onPress={() => onExtend(current)}
+                accessibilityRole="button"
+                accessibilityLabel="Süreyi 15 dakika uzat"
+              >
+                <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.text} />
+                <Text style={styles.actionBtnText}>+15 Dk</Text>
+              </Pressable>
+            ) : null}
+
+            <Pressable
+              style={[styles.actionBtn, styles.actionBtnSuccess]}
+              onPress={() => (onFinish ? onFinish(current, elapsedMinutes) : onComplete?.(current))}
+              accessibilityRole="button"
+              accessibilityLabel="Mevcut odağı tamamla"
+            >
+              <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
+              <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamla</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* NEXT (Sırada) Şeridi */}
+        {next ? (
+          <View style={styles.nextBar}>
+            <View style={styles.nextIconBox}>
+              <Text style={styles.nextTag}>SIRADA</Text>
+            </View>
+
+            <View style={styles.nextInfo}>
+              <Text style={styles.nextTime}>
+                {next.start} - {next.end}
+                {current.end && next.start && (parseClock(next.start) ?? 0) > (parseClock(current.end) ?? 0)
+                  ? ` (${(parseClock(next.start) ?? 0) - (parseClock(current.end) ?? 0)} dk mola sonrası)`
+                  : ""}
+              </Text>
+              <Text style={styles.nextTitle} numberOfLines={1}>
+                {next.title}
+              </Text>
+            </View>
+
+            <View style={styles.prepPill}>
+              <Text style={styles.prepPillText}>{next.target ? formatTarget(next.target) : next.category}</Text>
+            </View>
+          </View>
+        ) : anytime ? (
+          <View style={styles.nextBar}>
+            <View style={styles.nextIconBox}>
+              <Text style={styles.nextTag}>GÜN İÇİNDE</Text>
+            </View>
+
+            <View style={styles.nextInfo}>
+              <Text style={styles.nextTime}>Saatsiz Plan</Text>
+              <Text style={styles.nextTitle} numberOfLines={1}>
+                {anytime.title}
+              </Text>
+            </View>
+
+            <View style={styles.prepPill}>
+              <Text style={styles.prepPillText}>{anytime.category}</Text>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.nextBar}>
+            <View style={styles.nextIconBox}>
+              <Text style={styles.nextTag}>GÜN</Text>
+            </View>
+            <View style={styles.nextInfo}>
+              <Text style={styles.nextTime}>Son Blok</Text>
+              <Text style={styles.nextTitle}>Günün son planındasın</Text>
+            </View>
+          </View>
+        )}
+      </Card>
+    );
+  }
+
+  // Aktif bir blok yok ancak sırada bir blok var
+  if (next) {
+    const startsIn = (parseClock(next.start) ?? nowMinutes ?? 0) - (nowMinutes ?? 0);
+    return (
+      <Card>
+        <View style={styles.cardHeader}>
+          <View style={styles.cardHeaderLeft}>
+            <View style={styles.headerIconWrapper}>
+              <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
+              <Text style={styles.cardSubtitle}>Sıradaki plan ve hazırlık</Text>
             </View>
           </View>
         </View>
 
         <View style={styles.nowHeroCard}>
           <View style={styles.nowBadgeRow}>
-            <View
-              style={[
-                styles.liveIndicator,
-                { backgroundColor: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.textMuted },
-              ]}
-            />
-            <Text
-              style={[
-                styles.liveText,
-                { color: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.textMuted },
-              ]}
-            >
-              {hasBlocks ? "BUGÜN TAMAM" : "BEKLEMEDE"}
-            </Text>
+            <View style={[styles.liveIndicator, { backgroundColor: mobileTheme.colors.primary }]} />
+            <Text style={[styles.liveText, { color: mobileTheme.colors.primary }]}>SIRADAKİ ODAK</Text>
             <View style={styles.spacer} />
-            <Text style={styles.timerCountdown}>{hasBlocks ? "Tebrikler!" : "Plan Yok"}</Text>
+            <Text style={styles.timerCountdown}>{formatDuration(startsIn)} sonra</Text>
           </View>
 
-          <Text style={styles.nowTaskTitle}>
-            {hasBlocks ? "Bugünün planlarını bitirdin! 🎉" : "Henüz bir plan eklenmedi"}
-          </Text>
-          <Text style={[styles.nowTaskMeta, !hasBlocks && { marginBottom: 0 }]}>
-            {hasBlocks
-              ? "Yarın için bir plan ekleyerek güne hazır başla."
-              : "Gününü planlamak için aşağıdaki akıştan başlayabilirsin."}
-          </Text>
-
-          {hasBlocks ? (
-            <View style={styles.actionRow}>
-              <Pressable
-                style={[styles.actionBtn, styles.actionBtnSuccess]}
-                onPress={onPlanTomorrow}
-                accessibilityRole="button"
-                accessibilityLabel="Yarını planla"
-              >
-                <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.success} />
-                <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Yarını Planla</Text>
-              </Pressable>
+          <Text style={styles.nowTaskTitle}>{next.title}</Text>
+          <View style={styles.nowMetaRow}>
+            <View style={styles.metaItem}>
+              <Ionicons name="time-outline" size={13} color={mobileTheme.colors.textMuted} />
+              <Text style={styles.metaItemText}>
+                {next.start} - {next.end}
+              </Text>
             </View>
-          ) : null}
+            {next.category ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>{next.category}</Text>
+              </View>
+            ) : null}
+            {next.target ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>{formatTarget(next.target)}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.actionRow}>
+            <Pressable
+              style={styles.actionBtn}
+              onPress={onOpenPlan}
+              accessibilityRole="button"
+              accessibilityLabel="Planı gör"
+            >
+              <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.text} />
+              <Text style={styles.actionBtnText}>Planı Gör</Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.actionBtn, styles.actionBtnSuccess]}
+              onPress={() => onComplete?.(next)}
+              accessibilityRole="button"
+              accessibilityLabel="Planı tamamla"
+            >
+              <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
+              <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamla</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {anytime ? (
+          <View style={styles.nextBar}>
+            <View style={styles.nextIconBox}>
+              <Text style={styles.nextTag}>GÜN İÇİNDE</Text>
+            </View>
+            <View style={styles.nextInfo}>
+              <Text style={styles.nextTime}>Saatsiz Görev</Text>
+              <Text style={styles.nextTitle} numberOfLines={1}>
+                {anytime.title}
+              </Text>
+            </View>
+            <View style={styles.prepPill}>
+              <Text style={styles.prepPillText}>{anytime.category}</Text>
+            </View>
+          </View>
+        ) : null}
+      </Card>
+    );
+  }
+
+  // Yalnızca gün içinde yapılacak bir plan varsa
+  if (anytime) {
+    return (
+      <Card>
+        <View style={styles.cardHeader}>
+          <View style={styles.cardHeaderLeft}>
+            <View style={styles.headerIconWrapper}>
+              <Ionicons name="radio-outline" size={18} color={mobileTheme.colors.primary} />
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
+              <Text style={styles.cardSubtitle}>Gün içinde yapılacaklar</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.nowHeroCard}>
+          <View style={styles.nowBadgeRow}>
+            <View style={[styles.liveIndicator, { backgroundColor: mobileTheme.colors.primary }]} />
+            <Text style={[styles.liveText, { color: mobileTheme.colors.primary }]}>GÜN İÇİNDE</Text>
+            <View style={styles.spacer} />
+            <Text style={styles.timerCountdown}>Serbest Zaman</Text>
+          </View>
+
+          <Text style={styles.nowTaskTitle}>{anytime.title}</Text>
+          <View style={styles.nowMetaRow}>
+            <View style={styles.metaItem}>
+              <Ionicons name="calendar-outline" size={13} color={mobileTheme.colors.textMuted} />
+              <Text style={styles.metaItemText}>Gün içinde</Text>
+            </View>
+            {anytime.category ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>{anytime.category}</Text>
+              </View>
+            ) : null}
+            {anytime.target ? (
+              <View style={styles.metaItem}>
+                <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                <Text style={styles.metaItemText}>{formatTarget(anytime.target)}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.actionRow}>
+            <Pressable
+              style={[styles.actionBtn, styles.actionBtnSuccess]}
+              onPress={() => onComplete?.(anytime)}
+              accessibilityRole="button"
+              accessibilityLabel="Planı tamamladım"
+            >
+              <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
+              <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamladım</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.actionBtn}
+              onPress={onOpenPlan}
+              accessibilityRole="button"
+              accessibilityLabel="Planı gör"
+            >
+              <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.text} />
+              <Text style={styles.actionBtnText}>Planı Gör</Text>
+            </Pressable>
+          </View>
         </View>
       </Card>
     );
   }
 
-  // --- PROTOTİP / TEST 3 VİTRİN MODU (Prop verilmediğinde çalışır) ---
-  const progress = Math.min(1, Math.max(0, (mockTotalMinutes - mockRemainingMinutes) / mockTotalMinutes));
-
-  const handleAddTenMinutes = () => {
-    setMockRemainingMinutes(prev => prev + 10);
-    setMockTotalMinutes(prev => prev + 10);
-  };
-
-  const handleCompleteCurrent = () => {
-    setMockRemainingMinutes(0);
-  };
-
+  // Hiç plan kalmadı veya gün henüz planlanmadı
   return (
     <Card>
       <View style={styles.cardHeader}>
@@ -509,103 +421,50 @@ export function TodayDynamicIslandNowNextCard({
           </View>
           <View>
             <Text style={styles.cardTitle}>Şimdi & Sırada</Text>
-            <Text style={styles.cardSubtitle}>Şu anki odak ve sıradaki plan</Text>
+            <Text style={styles.cardSubtitle}>{hasBlocks ? "Günün tüm planları tamamlandı" : "Aktif odak yok"}</Text>
           </View>
         </View>
       </View>
 
-      {/* NOW (Şu An) Kapsülü */}
       <View style={styles.nowHeroCard}>
         <View style={styles.nowBadgeRow}>
           <View
             style={[
               styles.liveIndicator,
-              { backgroundColor: mockIsPaused ? mobileTheme.colors.warning : mobileTheme.colors.success },
+              { backgroundColor: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.textMuted },
             ]}
           />
           <Text
-            style={[styles.liveText, { color: mockIsPaused ? mobileTheme.colors.warning : mobileTheme.colors.success }]}
+            style={[styles.liveText, { color: hasBlocks ? mobileTheme.colors.success : mobileTheme.colors.textMuted }]}
           >
-            {mockIsPaused ? "DURAKLATILDI" : "AKTİF ODAK"}
+            {hasBlocks ? "BUGÜN TAMAM" : "BEKLEMEDE"}
           </Text>
           <View style={styles.spacer} />
-          <Text style={styles.timerCountdown}>
-            {mockRemainingMinutes > 0 ? `${mockRemainingMinutes} dk kaldı` : "Tamamlandı!"}
-          </Text>
+          <Text style={styles.timerCountdown}>{hasBlocks ? "Tebrikler!" : "Plan Yok"}</Text>
         </View>
 
-        <Text style={styles.nowTaskTitle}>API Mimarisi & Endpoint Dokümantasyonu</Text>
-        <View style={styles.nowMetaRow}>
-          <View style={styles.metaItem}>
-            <Ionicons name="time-outline" size={13} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.metaItemText}>14:00 - 14:50</Text>
+        <Text style={styles.nowTaskTitle}>
+          {hasBlocks ? "Bugünün planlarını bitirdin! 🎉" : "Henüz bir plan eklenmedi"}
+        </Text>
+        <Text style={[styles.nowTaskMeta, !hasBlocks && { marginBottom: 0 }]}>
+          {hasBlocks
+            ? "Yarın için bir plan ekleyerek güne hazır başla."
+            : "Gününü planlamak için aşağıdaki akıştan başlayabilirsin."}
+        </Text>
+
+        {hasBlocks ? (
+          <View style={styles.actionRow}>
+            <Pressable
+              style={[styles.actionBtn, styles.actionBtnSuccess]}
+              onPress={onPlanTomorrow}
+              accessibilityRole="button"
+              accessibilityLabel="Yarını planla"
+            >
+              <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.success} />
+              <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Yarını Planla</Text>
+            </Pressable>
           </View>
-          <View style={styles.metaItem}>
-            <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.metaItemText}>Derin Çalışma (Deep Work)</Text>
-          </View>
-        </View>
-
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBarTrack}>
-            <View style={[styles.progressBarFill, { width: `${Math.round(progress * 100)}%` }]} />
-          </View>
-          <View style={styles.progressLabelRow}>
-            <Text style={styles.progressMicroText}>{Math.round(progress * 100)}% tamamlandı</Text>
-            <Text style={styles.progressMicroText}>Hedef: {mockTotalMinutes} dk</Text>
-          </View>
-        </View>
-
-        {/* Hızlı Aksiyon Butonları */}
-        <View style={styles.actionRow}>
-          <Pressable
-            style={styles.actionBtn}
-            onPress={() => setMockIsPaused(prev => !prev)}
-            accessibilityRole="button"
-            accessibilityLabel={mockIsPaused ? "Odağı devam ettir" : "Odağı duraklat"}
-          >
-            <Ionicons name={mockIsPaused ? "play" : "pause"} size={16} color={mobileTheme.colors.text} />
-            <Text style={styles.actionBtnText}>{mockIsPaused ? "Devam Et" : "Duraklat"}</Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.actionBtn}
-            onPress={handleAddTenMinutes}
-            accessibilityRole="button"
-            accessibilityLabel="Süreyi 10 dakika uzat"
-          >
-            <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.text} />
-            <Text style={styles.actionBtnText}>+10 Dk</Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.actionBtn, styles.actionBtnSuccess]}
-            onPress={handleCompleteCurrent}
-            accessibilityRole="button"
-            accessibilityLabel="Mevcut odağı tamamla"
-          >
-            <Ionicons name="checkmark-circle" size={16} color={mobileTheme.colors.success} />
-            <Text style={[styles.actionBtnText, { color: mobileTheme.colors.success }]}>Tamamla</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {/* NEXT (Sırada) Şeridi */}
-      <View style={styles.nextBar}>
-        <View style={styles.nextIconBox}>
-          <Text style={styles.nextTag}>SIRADA</Text>
-        </View>
-
-        <View style={styles.nextInfo}>
-          <Text style={styles.nextTime}>15:00 - 15:30 (10 dk mola sonrası)</Text>
-          <Text style={styles.nextTitle} numberOfLines={1}>
-            Mobil Ekran İncelemesi & Testleri
-          </Text>
-        </View>
-
-        <View style={styles.prepPill}>
-          <Text style={styles.prepPillText}>Hazırlık Gerekli</Text>
-        </View>
+        ) : null}
       </View>
     </Card>
   );

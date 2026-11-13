@@ -1,26 +1,60 @@
+import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import type { BookDetailDto } from "@personalhub/api-client";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
+
+type BookWeeklyPagesChartCardProps = {
+  books?: readonly BookDetailDto[];
+};
 
 type DayPageItem = {
   day: string;
   pages: number;
 };
 
-export function BookWeeklyPagesChartCard() {
-  const weekData: DayPageItem[] = [
-    { day: "Pt", pages: 30 },
-    { day: "Sa", pages: 45 },
-    { day: "Ça", pages: 20 },
-    { day: "Pe", pages: 55 },
-    { day: "Cu", pages: 35 },
-    { day: "Ct", pages: 65 },
-    { day: "Pz", pages: 40 },
-  ];
+const DAY_LABELS = ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"];
 
-  const totalPages = weekData.reduce((acc, curr) => acc + curr.pages, 0);
-  const maxPages = Math.max(...weekData.map(d => d.pages));
+export function BookWeeklyPagesChartCard({ books = [] }: BookWeeklyPagesChartCardProps) {
+  const { weekData, totalPages, maxPages, peakDay } = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const days: DayPageItem[] = [];
+    const dayTotals: { [dateKey: string]: number } = {};
+
+    for (const b of books) {
+      for (const s of b.readingSessions) {
+        const d = new Date(s.createdAt);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        dayTotals[key] = (dayTotals[key] ?? 0) + (s.pagesRead ?? 0);
+      }
+    }
+
+    // Son 7 gün (6 gün öncesinden bugüne)
+    for (let i = 6; i >= 0; i--) {
+      const target = new Date(today);
+      target.setDate(target.getDate() - i);
+      const key = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
+      const dayName = DAY_LABELS[target.getDay()] ?? "";
+      days.push({
+        day: dayName,
+        pages: dayTotals[key] ?? 0,
+      });
+    }
+
+    const total = days.reduce((acc, curr) => acc + curr.pages, 0);
+    const max = Math.max(...days.map(d => d.pages), 1);
+    const highest = days.reduce((prev, curr) => (curr.pages > prev.pages ? curr : prev), days[0]);
+
+    return {
+      weekData: days,
+      totalPages: total,
+      maxPages: max,
+      peakDay: highest,
+    };
+  }, [books]);
 
   return (
     <Card style={styles.card}>
@@ -43,18 +77,18 @@ export function BookWeeklyPagesChartCard() {
 
       {/* Sütun Grafiği */}
       <View style={styles.chartContainer}>
-        {weekData.map(item => {
-          const heightPct = Math.round((item.pages / maxPages) * 100);
-          const isHighest = item.pages === maxPages;
+        {weekData.map((item, idx) => {
+          const heightPct = totalPages > 0 ? Math.round((item.pages / maxPages) * 100) : 0;
+          const isHighest = totalPages > 0 && item.pages === maxPages;
           return (
-            <View key={item.day} style={styles.columnWrapper}>
+            <View key={`${item.day}-${idx}`} style={styles.columnWrapper}>
               <Text style={styles.pageLabel}>{item.pages}</Text>
               <View style={styles.barTrack}>
                 <View
                   style={[
                     styles.barFill,
                     {
-                      height: `${heightPct}%`,
+                      height: `${Math.max(heightPct, 6)}%`,
                       backgroundColor: isHighest ? mobileTheme.colors.primary : `${mobileTheme.colors.primary}80`,
                     },
                   ]}
@@ -78,7 +112,10 @@ export function BookWeeklyPagesChartCard() {
         <View style={styles.footerItem}>
           <Ionicons name="trending-up-outline" size={14} color={mobileTheme.colors.textMuted} />
           <Text style={styles.footerText}>
-            Zirve Gün: <Text style={styles.footerValue}>Cumartesi ({maxPages} sf)</Text>
+            Zirve Gün:{" "}
+            <Text style={styles.footerValue}>
+              {totalPages > 0 && peakDay ? `${peakDay.day} (${peakDay.pages} sf)` : "—"}
+            </Text>
           </Text>
         </View>
       </View>
@@ -122,44 +159,45 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    marginTop: 1,
   },
   totalBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   totalText: {
-    ...mobileTheme.type.caption,
     fontSize: 12,
     fontWeight: "700",
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.textSecondary,
   },
   chartContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-end",
-    height: 110,
+    height: 120,
     paddingTop: 10,
-    paddingHorizontal: 6,
   },
   columnWrapper: {
+    flex: 1,
     alignItems: "center",
     gap: 6,
-    flex: 1,
+    height: "100%",
+    justifyContent: "flex-end",
   },
   pageLabel: {
-    ...mobileTheme.type.caption,
     fontSize: 10,
     fontWeight: "600",
     color: mobileTheme.colors.textMuted,
   },
   barTrack: {
+    flex: 1,
     width: 14,
-    height: 70,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     borderRadius: 7,
     justifyContent: "flex-end",
     overflow: "hidden",
@@ -169,9 +207,8 @@ const styles = themedStyles(() => ({
     borderRadius: 7,
   },
   dayLabel: {
-    ...mobileTheme.type.caption,
     fontSize: 11,
-    fontWeight: "600",
+    fontWeight: "500",
     color: mobileTheme.colors.textSecondary,
   },
   footerRow: {
@@ -179,7 +216,7 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "space-between",
     paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
   },
   footerItem: {
@@ -188,12 +225,11 @@ const styles = themedStyles(() => ({
     gap: 5,
   },
   footerText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "600",
+    fontWeight: "700",
     color: mobileTheme.colors.text,
   },
   footerDivider: {

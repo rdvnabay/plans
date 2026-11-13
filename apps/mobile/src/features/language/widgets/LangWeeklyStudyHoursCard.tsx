@@ -1,36 +1,40 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+import { addDaysToKey, fromDateKey, toDateKey } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { dayKeyOf } from "@/features/modules";
+import type { Practice } from "@/features/language/practice";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type DayStat = {
-  day: string;
-  minutes: number;
+const DAY_LABELS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"] as const;
+
+type LangWeeklyStudyHoursCardProps = {
+  practices?: readonly Practice[];
 };
 
-const WEEK_DAYS: DayStat[] = [
-  { day: "Pzt", minutes: 30 },
-  { day: "Sal", minutes: 45 },
-  { day: "Çar", minutes: 20 },
-  { day: "Per", minutes: 40 },
-  { day: "Cum", minutes: 35 },
-  { day: "Cmt", minutes: 55 },
-  { day: "Paz", minutes: 15 },
-];
-
 /**
- * Haftalık dil çalışma süresi sütun dağılımı ve istatistik kartı.
+ * Haftalık dil çalışma süresi sütun dağılımı ve istatistik kartı (gerçek API verisiyle).
  */
-export function LangWeeklyStudyHoursCard() {
-  const maxMinutes = 60;
-  const totalMinutes = WEEK_DAYS.reduce((acc, curr) => acc + curr.minutes, 0);
+export function LangWeeklyStudyHoursCard({ practices = [] }: LangWeeklyStudyHoursCardProps) {
+  const todayKey = toDateKey(new Date());
+  const monday = addDaysToKey(todayKey, -((fromDateKey(todayKey).getDay() + 6) % 7));
+
+  const weekDays = DAY_LABELS.map((day, idx) => {
+    const key = addDaysToKey(monday, idx);
+    const minutes = practices.filter(p => dayKeyOf(p.createdAt) === key).reduce((sum, p) => sum + p.minutes, 0);
+    return { day, key, minutes };
+  });
+
+  const maxMinutes = Math.max(60, ...weekDays.map(d => d.minutes));
+  const highestMinutes = Math.max(0, ...weekDays.map(d => d.minutes));
+  const highestDay = weekDays.find(d => d.minutes === highestMinutes && highestMinutes > 0);
+  const totalMinutes = weekDays.reduce((acc, curr) => acc + curr.minutes, 0);
   const hours = Math.floor(totalMinutes / 60);
   const remainingMins = totalMinutes % 60;
-  const avgMins = Math.round(totalMinutes / WEEK_DAYS.length);
+  const avgMins = Math.round(totalMinutes / weekDays.length);
 
   return (
     <Card style={styles.card}>
-      {/* Üst Başlık & Toplam Süre */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
@@ -49,29 +53,37 @@ export function LangWeeklyStudyHoursCard() {
         </View>
       </View>
 
-      {/* Sütun Grafiği */}
       <View style={styles.chartContainer}>
-        {WEEK_DAYS.map((item, index) => {
-          const heightPercent = Math.min(Math.round((item.minutes / maxMinutes) * 100), 100);
-          const isHighest = item.minutes === 55;
+        {weekDays.map(item => {
+          const heightPercent = item.minutes > 0 ? Math.min(Math.round((item.minutes / maxMinutes) * 100), 100) : 0;
+          const isHighest = highestMinutes > 0 && item.minutes === highestMinutes;
+          const isToday = item.key === todayKey;
           return (
             <View key={item.day} style={styles.columnWrapper}>
               <Text style={styles.barValue}>{item.minutes}m</Text>
               <View style={styles.barTrack}>
                 <View style={[styles.barFill, { height: `${heightPercent}%` }, isHighest && styles.barFillHighest]} />
               </View>
-              <Text style={[styles.dayLabel, index === 5 && styles.dayLabelActive]}>{item.day}</Text>
+              <Text style={[styles.dayLabel, isToday && styles.dayLabelActive]}>{item.day}</Text>
             </View>
           );
         })}
       </View>
 
-      {/* Alt Özet */}
       <View style={styles.footerRow}>
         <View style={styles.footerItem}>
           <Ionicons name="trophy-outline" size={13} color={mobileTheme.colors.accent} />
           <Text style={styles.footerText}>
-            En yoğun gün: <Text style={styles.footerBold}>Cumartesi (55 dk)</Text>
+            {highestDay ? (
+              <>
+                En yoğun gün:{" "}
+                <Text style={styles.footerBold}>
+                  {highestDay.day} ({highestDay.minutes} dk)
+                </Text>
+              </>
+            ) : (
+              "Bu hafta henüz pratik kaydedilmedi."
+            )}
           </Text>
         </View>
       </View>

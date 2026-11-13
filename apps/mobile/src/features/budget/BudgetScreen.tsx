@@ -13,22 +13,16 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { useMonthSelection } from "@/features/modules";
-import { formatMoney, useBudgetEntries, useCreateBudgetEntry, useDeleteBudgetEntry } from "./api";
+import { formatMoney, useBudgetEntries, useDeleteBudgetEntry } from "./api";
 import { BudgetBottomNav, type BudgetTab } from "./BudgetBottomNav";
 import { BudgetRecordHub, getCategoryIcon } from "./BudgetRecordHub";
 import {
-  BudgetBillFormSheet,
   BudgetCategoryLimitsCard,
-  BudgetLimitFormSheet,
   BudgetPaceCard,
   BudgetShoppingListCard,
   BudgetStatTilesCard,
   BudgetUpcomingBillsCard,
   BudgetWeeklySpendingChartCard,
-  DEFAULT_BUDGET_CATEGORIES,
-  INITIAL_BILLS,
-  type BillItem,
-  type CategoryLimitItem,
 } from "./widgets";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -36,19 +30,6 @@ const scopes = [
   { value: "1", label: "Kişisel" },
   { value: "2", label: "Aile" },
 ] as const;
-
-const QUICK_EXPENSE_PRESETS = [
-  { name: "Kahve & Çay", amount: 85, category: "Yemek", icon: "cafe-outline" as const },
-  { name: "Öğle Yemeği", amount: 220, category: "Yemek", icon: "fast-food-outline" as const },
-  { name: "Hızlı Market", amount: 350, category: "Market", icon: "basket-outline" as const },
-  { name: "Taksi / Ulaşım", amount: 160, category: "Ulaşım", icon: "car-outline" as const },
-];
-
-const QUICK_INCOME_PRESETS = [
-  { name: "Maaş", amount: 35000, category: "Maaş", icon: "cash-outline" as const },
-  { name: "Ek Gelir / Serbest", amount: 5000, category: "Ek Gelir", icon: "briefcase-outline" as const },
-  { name: "Burs / Hediye", amount: 2000, category: "Hediye / Diğer", icon: "gift-outline" as const },
-];
 
 function formatEntryDate(dateStr: string): string {
   try {
@@ -80,16 +61,11 @@ export function BudgetScreen() {
   const [activeTab, setActiveTab] = useState<BudgetTab>("overview");
   const [recordHubMode, setRecordHubMode] = useState<"expense" | "income">("expense");
   const [recordHubOpen, setRecordHubOpen] = useState(false);
-  const [limitSheetOpen, setLimitSheetOpen] = useState(false);
-  const [billSheetOpen, setBillSheetOpen] = useState(false);
-  const [categories, setCategories] = useState<CategoryLimitItem[]>(DEFAULT_BUDGET_CATEGORIES);
-  const [bills, setBills] = useState<BillItem[]>(INITIAL_BILLS);
   const [toast, setToast] = useState<UndoToastState>(null);
   const dismissToast = useCallback(() => setToast(null), []);
 
   const entriesQuery = useBudgetEntries(Number(scope), selection.month);
   const deleteEntry = useDeleteBudgetEntry();
-  const createEntry = useCreateBudgetEntry();
 
   const sortedEntries = [...(entriesQuery.data ?? [])].sort(
     (a, b) => new Date(b.entryDate).getTime() - new Date(a.entryDate).getTime() || b.id.localeCompare(a.id)
@@ -142,120 +118,17 @@ export function BudgetScreen() {
     });
   };
 
-  const handleQuickExpense = (name: string, amount: number, category: string) => {
-    createEntry.mutate(
-      {
-        scope: Number(scope),
-        type: 2,
-        amount,
-        category,
-        description: name,
-        entryDate: selection.selectedDate,
-      },
-      {
-        onSuccess: () => {
-          setToast({
-            id: `quick-${Date.now()}`,
-            message: `“${name}” (${formatMoney(amount)}) harcaması kaydedildi.`,
-          });
-        },
-        onError: err => {
-          setToast({
-            id: `err-${Date.now()}`,
-            message: `Eklenemedi: ${err instanceof Error ? err.message : "Bilinmeyen hata"}`,
-          });
-        },
-      }
-    );
-  };
-
-  const handleQuickIncome = (name: string, amount: number, category: string) => {
-    createEntry.mutate(
-      {
-        scope: Number(scope),
-        type: 1,
-        amount,
-        category,
-        description: name,
-        entryDate: selection.selectedDate,
-      },
-      {
-        onSuccess: () => {
-          setToast({
-            id: `quick-inc-${Date.now()}`,
-            message: `“${name}” (+${formatMoney(amount)}) geliri kaydedildi.`,
-          });
-        },
-        onError: err => {
-          setToast({
-            id: `err-${Date.now()}`,
-            message: `Eklenemedi: ${err instanceof Error ? err.message : "Bilinmeyen hata"}`,
-          });
-        },
-      }
-    );
-  };
-
-  const handleUpdateLimit = (
-    categoryKey: string,
-    newLimit: number,
-    categoryMeta: { name: string; icon: keyof typeof Ionicons.glyphMap }
-  ) => {
-    setCategories(prev => {
-      const exists = prev.some(c => c.key === categoryKey);
-      if (exists) {
-        return prev.map(c => (c.key === categoryKey ? { ...c, limit: newLimit } : c));
-      }
-      return [
-        ...prev,
-        {
-          key: categoryKey,
-          name: categoryMeta.name,
-          spent: 0,
-          limit: newLimit,
-          icon: categoryMeta.icon,
-        },
-      ];
-    });
-    setToast({
-      id: `limit-${Date.now()}`,
-      message: `${categoryMeta.name} limiti ${newLimit.toLocaleString("tr-TR")} ₺ olarak güncellendi.`,
-    });
-  };
-
-  const handleAddBill = (newBill: Omit<BillItem, "id">) => {
-    const item: BillItem = {
-      ...newBill,
-      id: `bill-${Date.now()}`,
-    };
-    setBills(prev => [item, ...prev]);
-    setToast({
-      id: `bill-${Date.now()}`,
-      message: `“${item.name}” (${item.amount.toLocaleString("tr-TR")} ₺) faturası eklendi.`,
-    });
-  };
-
   const fabLabel =
-    activeTab === "income"
-      ? "Gelir Ekle"
-      : activeTab === "expense"
-        ? "Gider Ekle"
-        : activeTab === "limits"
-          ? "Limit Belirle"
-          : activeTab === "bills"
-            ? "Fatura Ekle"
-            : "Gelir veya Gider Ekle";
+    activeTab === "income" ? "Gelir Ekle" : activeTab === "expense" ? "Gider Ekle" : "Gelir veya Gider Ekle";
 
   const fabHint =
     activeTab === "income"
       ? "Yeni gelir kaydı ekler"
       : activeTab === "expense"
         ? "Yeni harcama kaydı ekler"
-        : activeTab === "limits"
-          ? "Kategori harcama limiti belirler"
-          : activeTab === "bills"
-            ? "Yeni fatura veya abonelik ekler"
-            : "Yeni harcama veya gelir kaydı ekler";
+        : "Yeni harcama veya gelir kaydı ekler";
+
+  const showFab = activeTab === "overview" || activeTab === "income" || activeTab === "expense";
 
   return (
     <TabBarScreenProvider value>
@@ -402,34 +275,6 @@ export function BudgetScreen() {
                 <Text style={styles.incomeHeroAmount}>+{formatMoney(totalIncome)}</Text>
               </Card>
 
-              {/* Hızlı Gelir Şablonları */}
-              <Card>
-                <SectionHeader title="Tek Dokunuşla Hızlı Gelir" />
-                <Text style={styles.cardHelperText}>
-                  Test için sık kullanılan gelir türlerini tek dokunuşla ekleyebilirsiniz.
-                </Text>
-                <View style={styles.quickPresetsGrid}>
-                  {QUICK_INCOME_PRESETS.map(preset => (
-                    <Pressable
-                      key={preset.name}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${preset.name} ${preset.amount} TL ekle`}
-                      disabled={createEntry.isPending}
-                      onPress={() => handleQuickIncome(preset.name, preset.amount, preset.category)}
-                      style={({ pressed }) => [styles.quickPresetBtn, pressed && styles.pressed]}
-                    >
-                      <View style={styles.presetIconRow}>
-                        <Ionicons name={preset.icon} size={16} color={mobileTheme.colors.success} />
-                        <Text style={styles.quickPresetName}>{preset.name}</Text>
-                      </View>
-                      <Text style={[styles.quickPresetAmount, { color: mobileTheme.colors.success }]}>
-                        +{formatMoney(preset.amount)}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </Card>
-
               {/* Gelir Kalemleri Listesi */}
               <Card>
                 <SectionHeader
@@ -496,34 +341,6 @@ export function BudgetScreen() {
                 <Text style={styles.expenseHeroAmount}>−{formatMoney(totalExpense)}</Text>
               </Card>
 
-              {/* Hızlı Harcama Şablonları */}
-              <Card>
-                <SectionHeader title="Tek Dokunuşla Hızlı Harcama" />
-                <Text style={styles.cardHelperText}>
-                  Günlük küçük harcamaları tek dokunuşla bütçene kaydedebilirsin.
-                </Text>
-                <View style={styles.quickPresetsGrid}>
-                  {QUICK_EXPENSE_PRESETS.map(preset => (
-                    <Pressable
-                      key={preset.name}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${preset.name} ${preset.amount} TL ekle`}
-                      disabled={createEntry.isPending}
-                      onPress={() => handleQuickExpense(preset.name, preset.amount, preset.category)}
-                      style={({ pressed }) => [styles.quickPresetBtn, pressed && styles.pressed]}
-                    >
-                      <View style={styles.presetIconRow}>
-                        <Ionicons name={preset.icon} size={16} color={mobileTheme.colors.primary} />
-                        <Text style={styles.quickPresetName}>{preset.name}</Text>
-                      </View>
-                      <Text style={[styles.quickPresetAmount, { color: mobileTheme.colors.danger }]}>
-                        −{formatMoney(preset.amount)}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </Card>
-
               {/* Harcama Kalemleri Listesi */}
               <Card>
                 <SectionHeader
@@ -573,7 +390,6 @@ export function BudgetScreen() {
           {activeTab === "bills" && (
             <View style={styles.tabContent}>
               <BudgetUpcomingBillsCard
-                bills={bills}
                 title="Aylık Faturalar & Abonelikler"
                 subtitle="Düzenli ödemeler, abonelik takibi ve son ödeme tarihleri"
               />
@@ -583,7 +399,7 @@ export function BudgetScreen() {
           {/* 5. LİMİTLER SEKME */}
           {activeTab === "limits" && (
             <View style={styles.tabContent}>
-              <BudgetCategoryLimitsCard categories={categories} />
+              <BudgetCategoryLimitsCard />
             </View>
           )}
 
@@ -605,42 +421,24 @@ export function BudgetScreen() {
         </Screen>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
-        <FloatingActionButton
-          label={fabLabel}
-          hint={fabHint}
-          onPress={() => {
-            if (activeTab === "limits") {
-              setLimitSheetOpen(true);
-            } else if (activeTab === "bills") {
-              setBillSheetOpen(true);
-            } else {
+        {showFab && (
+          <FloatingActionButton
+            label={fabLabel}
+            hint={fabHint}
+            onPress={() => {
               if (activeTab === "income") {
                 setRecordHubMode("income");
               } else if (activeTab === "expense") {
                 setRecordHubMode("expense");
               }
               setRecordHubOpen(true);
-            }
-          }}
-          bottomOffset={68 + insets.bottom + 16}
-        />
+            }}
+            bottomOffset={68 + insets.bottom + 16}
+          />
+        )}
 
         {/* Bağlamsal Alt Gezinme Barı */}
         <BudgetBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
-
-        {/* Kategori Limit Belirleme Paneli */}
-        <Sheet visible={limitSheetOpen} title="Kategori Limiti Belirle" onClose={() => setLimitSheetOpen(false)}>
-          <BudgetLimitFormSheet
-            categories={categories}
-            onSaveLimit={handleUpdateLimit}
-            onClose={() => setLimitSheetOpen(false)}
-          />
-        </Sheet>
-
-        {/* Fatura / Abonelik Ekleme Paneli */}
-        <Sheet visible={billSheetOpen} title="Yeni Fatura & Abonelik Ekle" onClose={() => setBillSheetOpen(false)}>
-          <BudgetBillFormSheet onSaveBill={handleAddBill} onClose={() => setBillSheetOpen(false)} />
-        </Sheet>
 
         {/* Tek Merkezli Hızlı Kayıt Merkezi (Gelir / Gider) */}
         <Sheet

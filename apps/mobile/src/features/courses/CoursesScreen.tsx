@@ -284,6 +284,8 @@ export function CoursesScreen() {
         ? { label: "Sınav / Not Ekle", hint: "Yeni sınav, quiz veya not ekleme formunu açar" }
         : { label: "Ders Ekle", hint: "Yeni ders tanımlama formunu açar" };
 
+  const showFab = activeTab === "overview" || activeTab === "timetable";
+
   return (
     <TabBarScreenProvider value>
       <View style={styles.root}>
@@ -442,12 +444,14 @@ export function CoursesScreen() {
         </Screen>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
-        <FloatingActionButton
-          label={fabConfig.label}
-          hint={fabConfig.hint}
-          onPress={handleFabPress}
-          bottomOffset={68 + insets.bottom + 16}
-        />
+        {showFab && (
+          <FloatingActionButton
+            label={fabConfig.label}
+            hint={fabConfig.hint}
+            onPress={handleFabPress}
+            bottomOffset={68 + insets.bottom + 16}
+          />
+        )}
 
         {/* Bağlamsal Alt Gezinme Barı */}
         <CoursesBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />

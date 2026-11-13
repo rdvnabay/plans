@@ -27,8 +27,6 @@ const PRAYERS: PrayerItem[] = [
   { key: "ishaFard", name: "Yatsı" },
 ];
 
-const QADA_NAMES = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı", "Vitir"] as const;
-
 /**
  * İslami Gelişim Hızlı Kayıt Merkezi:
  * Modülün tek kayıt giriş kapısı. 5 vakit farz namazı eda etme, kaza namazı düşme
@@ -65,10 +63,6 @@ export function IslamRecordHub({ onDone }: IslamRecordHubProps) {
         onDone(nextVal ? `${name} namazı kılındı olarak işaretlendi.` : `${name} namazı işareti geri alındı.`);
       },
     });
-  };
-
-  const handleQadaDone = (name: string) => {
-    onDone(`1 vakit ${name} kaza namazı kılındı.`);
   };
 
   const saveQuranReading = () => {
@@ -155,26 +149,12 @@ export function IslamRecordHub({ onDone }: IslamRecordHubProps) {
           {/* Kaza Namazı Borcundan Düş */}
           <View style={styles.sectionGroup}>
             <View style={styles.sectionHeader}>
-              <Ionicons name="checkbox-outline" size={16} color={mobileTheme.colors.accent} />
-              <Text style={styles.sectionTitle}>Kaza Namazı Eda Et (-1 Borç)</Text>
+              <Ionicons name="warning-outline" size={16} color={mobileTheme.colors.warning} />
+              <Text style={styles.sectionTitle}>Kaza Namazı Takibi</Text>
             </View>
-
-            <View style={styles.qadaGrid}>
-              {QADA_NAMES.map(name => (
-                <Pressable
-                  key={name}
-                  accessibilityRole="button"
-                  accessibilityLabel={`1 vakit ${name} kazası kıl`}
-                  onPress={() => handleQadaDone(name)}
-                  style={({ pressed }) => [styles.qadaChip, pressed && styles.pressed]}
-                >
-                  <Text style={styles.qadaChipName}>{name}</Text>
-                  <View style={styles.qadaActionBadge}>
-                    <Text style={styles.qadaActionText}>+1 Kıl</Text>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
+            <Text style={styles.quranSubtitle}>
+              Kaza namazı borç ve eda takibi henüz sunucu (API) verisiyle beslenmiyor.
+            </Text>
           </View>
         </ScrollView>
       ) : (

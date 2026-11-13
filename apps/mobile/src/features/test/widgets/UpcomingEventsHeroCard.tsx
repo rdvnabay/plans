@@ -14,9 +14,11 @@ export function UpcomingEventsHeroCard({ event, onToggleComplete }: UpcomingEven
     return (
       <Card style={styles.card}>
         <View style={styles.emptyContainer}>
-          <Ionicons name="sparkles" size={28} color={mobileTheme.colors.primary} />
-          <Text style={styles.emptyTitle}>Yaklaşan Etkinlik Bulunmuyor</Text>
-          <Text style={styles.emptySubtitle}>Şu an için yaklaşan acil bir olay veya görev görünmüyor.</Text>
+          <Ionicons name="warning-outline" size={28} color={mobileTheme.colors.warning} />
+          <Text style={styles.emptyTitle}>API Bağlantısı Bulunmuyor</Text>
+          <Text style={styles.emptySubtitle}>
+            Yaklaşan fatura, ödev ve sınav etkinlikleri henüz sunucu (API) üzerinden beslenmiyor.
+          </Text>
         </View>
       </Card>
     );

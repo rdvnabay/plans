@@ -136,10 +136,10 @@ function LanguageContent({
           {/* Sekme İçerikleri */}
           {tab === "overview" && (
             <View style={styles.tabContent}>
-              <LangDailyGoalCard />
               <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
                 {data => (
                   <>
+                    <LangDailyGoalCard practices={data} onAddPractice={() => setRecordHubOpen(true)} />
                     <WeekBalance profile={profile} practices={data} />
                     <SkillTiles onPick={() => setRecordHubOpen(true)} />
                     <RecentPractices practices={data} onAdd={() => setRecordHubOpen(true)} />
@@ -168,9 +168,15 @@ function LanguageContent({
 
           {tab === "analytics" && (
             <View style={styles.tabContent}>
-              <LangStatTilesCard />
-              <LangWeeklyStudyHoursCard />
-              <LangCefrLevelProgressCard />
+              <QueryState query={practices} loadingText="Analiz hazırlanıyor…">
+                {data => (
+                  <>
+                    <LangStatTilesCard practices={data} />
+                    <LangWeeklyStudyHoursCard practices={data} />
+                    <LangCefrLevelProgressCard profile={profile} practices={data} />
+                  </>
+                )}
+              </QueryState>
             </View>
           )}
           {/* FAB için alt kaydırma payı */}
