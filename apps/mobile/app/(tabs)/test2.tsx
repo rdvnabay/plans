@@ -1,4 +1,6 @@
-import { PlanQuickAddLabScreen } from "@/features/plan/PlanQuickAddLabScreen";
-import { withTheme } from "@/state/ThemePreferences";
+import { Redirect } from "expo-router";
 
-export default withTheme(PlanQuickAddLabScreen);
+/** Plan oluşturma akışı Bugün ekranındaki + paneline taşındı. */
+export default function Test2Redirect() {
+  return <Redirect href="/" />;
+}
