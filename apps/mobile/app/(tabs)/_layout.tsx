@@ -10,13 +10,12 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const tabIcons: Record<string, [IconName, IconName]> = {
   index: ["sunny", "sunny-outline"],
   calendar: ["calendar", "calendar-outline"],
-  dashboard: ["layers", "layers-outline"],
   test: ["flask", "flask-outline"],
   test2: ["add-circle", "add-circle-outline"],
   areas: ["apps", "apps-outline"],
 };
 
-/** Alt gezinme: Bugün · Ajanda · Takvim · Pano · Alanlar · test2. */
+/** Alt gezinme: Bugün · Ajanda · Takvim · Alanlar · test2. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -44,7 +43,6 @@ export default function TabLayout() {
         <Tabs.Screen name="index" options={{ title: "Bugün" }} />
         <Tabs.Screen name="test" options={{ title: "Ajanda" }} />
         <Tabs.Screen name="calendar" options={{ title: "Takvim" }} />
-        <Tabs.Screen name="dashboard" options={{ title: "Pano" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
         <Tabs.Screen name="test2" options={{ title: "test2" }} />
         <Tabs.Screen name="add" options={{ href: null }} />
