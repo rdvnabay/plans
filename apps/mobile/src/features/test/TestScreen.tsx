@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
@@ -34,11 +35,10 @@ export function TestScreen() {
 
   return (
     <Screen>
-      {/* Üst Başlık & Ekle Butonu */}
       <ScreenHeader
         title="Laboratuvar"
         subtitle="Ortak yaklaşan etkinlikler & olay akışı"
-        rightAction={
+        trailing={
           <Pressable
             hitSlop={8}
             onPress={() => setCreateSheetVisible(true)}
@@ -50,24 +50,36 @@ export function TestScreen() {
         }
       />
 
-      {/* Hero Kart: Sıradaki En Yakın Olay */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Beş farklı plan ekleme popup tasarımını açar"
+        onPress={() => router.push("/test2")}
+        style={({ pressed }) => [styles.labEntry, pressed && styles.pressed]}
+      >
+        <View style={styles.labIcon}>
+          <Ionicons name="flask-outline" size={21} color={mobileTheme.colors.primary} />
+        </View>
+        <View style={styles.labCopy}>
+          <Text style={styles.labTitle}>Plan ekleme prototipleri</Text>
+          <Text style={styles.labDescription}>5 farklı hızlı ekleme deneyimini test et</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={19} color={mobileTheme.colors.textMuted} />
+      </Pressable>
+
       <UpcomingEventsHeroCard
         event={nextUpEvent}
         onToggleComplete={toggleComplete}
         onAddPress={() => setCreateSheetVisible(true)}
       />
 
-      {/* Mini İstatistik Özeti */}
       <UpcomingStatsOverviewCard counts={counts} />
 
-      {/* Kategori Filtre Çipleri */}
       <UpcomingFilterChips
         selected={selectedCategory}
         onSelect={setSelectedCategory}
         counts={counts}
       />
 
-      {/* Olay Akış Listesi */}
       <View style={styles.listContainer}>
         {events.length === 0 ? (
           <EmptyState
@@ -87,7 +99,6 @@ export function TestScreen() {
         )}
       </View>
 
-      {/* Yeni Simülasyon Olayı Ekleme Sayfası */}
       <UpcomingEventCreateSheet
         visible={createSheetVisible}
         onClose={() => setCreateSheetVisible(false)}
@@ -114,7 +125,28 @@ const styles = themedStyles(() => ({
     fontWeight: "600",
     color: mobileTheme.colors.primary,
   },
-  listContainer: {
-    paddingBottom: 24,
+  labEntry: {
+    minHeight: 76,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+    borderRadius: mobileTheme.radius.lg,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
   },
+  labIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  labCopy: { flex: 1, gap: 3 },
+  labTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  labDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  pressed: { opacity: 0.72 },
+  listContainer: { paddingBottom: 24 },
 }));
