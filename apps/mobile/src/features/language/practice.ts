@@ -40,7 +40,13 @@ export function toPractice(session: StudySession, languageCode: string): Practic
   };
 }
 
-export type WeekSkills = { minutes: Record<Skill, number>; total: number; days: number; previousTotal: number };
+export type WeekSkills = {
+  minutes: Record<Skill, number>;
+  total: number;
+  days: number;
+  previousTotal: number;
+  count: number;
+};
 
 /** Bu takvim haftası (Pzt–Paz) beceri başına dakika; kıyas için geçen haftanın toplamı. */
 export function weekSkills(practices: readonly Practice[], todayKey: string): WeekSkills {
@@ -49,11 +55,13 @@ export function weekSkills(practices: readonly Practice[], todayKey: string): We
   const minutes: Record<Skill, number> = { reading: 0, writing: 0, listening: 0, speaking: 0 };
   const days = new Set<string>();
   let previousTotal = 0;
+  let count = 0;
   for (const practice of practices) {
     const key = dayKeyOf(practice.createdAt);
     if (key >= monday && key <= todayKey) {
       minutes[practice.skill] += practice.minutes;
       days.add(key);
+      count++;
     } else if (key >= previousMonday && key < monday) {
       previousTotal += practice.minutes;
     }
@@ -63,6 +71,7 @@ export function weekSkills(practices: readonly Practice[], todayKey: string): We
     total: Object.values(minutes).reduce((sum, value) => sum + value, 0),
     days: days.size,
     previousTotal,
+    count,
   };
 }
 
