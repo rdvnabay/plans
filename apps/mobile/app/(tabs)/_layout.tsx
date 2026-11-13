@@ -15,7 +15,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   areas: ["apps", "apps-outline"],
 };
 
-/** Alt gezinme: Bugün · Ajanda · Takvim · Alanlar · test2. */
+/** Alt gezinme: Bugün · Takvim · Ajanda · Alanlar · test2. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -41,8 +41,8 @@ export default function TabLayout() {
         })}
       >
         <Tabs.Screen name="index" options={{ title: "Bugün" }} />
-        <Tabs.Screen name="test" options={{ title: "Ajanda" }} />
         <Tabs.Screen name="calendar" options={{ title: "Takvim" }} />
+        <Tabs.Screen name="test" options={{ title: "Ajanda" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
         <Tabs.Screen name="test2" options={{ title: "test2" }} />
         <Tabs.Screen name="add" options={{ href: null }} />
