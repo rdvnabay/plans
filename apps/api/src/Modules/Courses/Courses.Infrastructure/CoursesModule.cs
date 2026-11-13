@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PersonalHub.BuildingBlocks.Infrastructure.Persistence;
 using PersonalHub.Modules.Courses.Application.Abstractions;
 using PersonalHub.Modules.Courses.Domain.Abstractions;
 using PersonalHub.Modules.Courses.Infrastructure.Persistence;
@@ -22,11 +23,7 @@ public static class CoursesModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
-        services.AddDbContext<CoursesDbContext>(options => options.UseSqlServer(
-            connectionString,
-            sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "courses")));
+        services.AddModuleDbContext<CoursesDbContext>(configuration, "courses");
         services.AddScoped<ICourseSettingsRepository, CourseSettingsRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<ICourseSlotRepository, CourseSlotRepository>();

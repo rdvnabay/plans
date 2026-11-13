@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PersonalHub.BuildingBlocks.Infrastructure.Persistence;
 using PersonalHub.Domain.Books;
 
 namespace PersonalHub.Modules.Books.Infrastructure.Persistence;
@@ -21,5 +22,6 @@ internal sealed class BooksDbContext(DbContextOptions<BooksDbContext> options) :
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasDefaultSchema("books");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(BooksDbContext).Assembly);
+        modelBuilder.ApplyUtcDateTimeConventions();
     }
 }

@@ -23,8 +23,7 @@ internal sealed class UserPreferencesConfiguration : IEntityTypeConfiguration<Us
         builder.Property(x => x.ExamTargetNet)
             .HasPrecision(6, 2);
 
-        builder.Property(x => x.EnabledModuleKeysJson)
-            .HasColumnType("nvarchar(max)");
+        builder.Property(x => x.EnabledModuleKeysJson);
 
         builder.Property(x => x.RowVersion)
             .IsRowVersion();
