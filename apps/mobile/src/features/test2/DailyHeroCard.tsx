@@ -31,9 +31,7 @@ export function DailyHeroCard({ summary }: DailyHeroCardProps) {
             <Text style={styles.statLabel}>TOPLAM ODAK</Text>
           </View>
           <Text style={styles.statHero}>{formatDuration(summary.totalFocusMinutes)}</Text>
-          <Text style={styles.statHint}>
-            {hasFocus ? "Kayıtlı üretim süresi" : "Henüz süre kaydı yok"}
-          </Text>
+          <Text style={styles.statHint}>{hasFocus ? "Kayıtlı üretim süresi" : "Henüz süre kaydı yok"}</Text>
         </View>
 
         <View style={styles.statDivider} />
@@ -77,12 +75,12 @@ export function DailyHeroCard({ summary }: DailyHeroCardProps) {
 const styles = themedStyles(() => ({
   card: {
     backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radii.lg,
+    borderRadius: mobileTheme.radius.lg,
     padding: mobileTheme.spacing.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     gap: mobileTheme.spacing.md,
-    ...mobileTheme.shadows.card,
+    ...mobileTheme.shadow.card,
   },
   headerRow: {
     flexDirection: "row",
@@ -93,34 +91,34 @@ const styles = themedStyles(() => ({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   headerTexts: {
     flex: 1,
-    gap: mobileTheme.spacing.xxs,
+    gap: 2,
   },
   greetingTitle: {
-    ...mobileTheme.typography.heading,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
   },
   storySummary: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.textSecondary,
     lineHeight: 20,
   },
   statsRow: {
     flexDirection: "row",
-    backgroundColor: mobileTheme.colors.surfaceMuted,
-    borderRadius: mobileTheme.radii.md,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderRadius: mobileTheme.radius.md,
     padding: mobileTheme.spacing.md,
     alignItems: "center",
   },
   statTile: {
     flex: 1,
     alignItems: "center",
-    gap: mobileTheme.spacing.xxs,
+    gap: 2,
   },
   statLabelRow: {
     flexDirection: "row",
@@ -128,24 +126,24 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   statLabel: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     fontWeight: "700",
     letterSpacing: 0.5,
   },
   statHero: {
-    ...mobileTheme.typography.title,
+    ...mobileTheme.type.title,
     fontVariant: ["tabular-nums"],
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
     fontWeight: "700",
   },
   statHeroSub: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.textMuted,
     fontWeight: "500",
   },
   statHint: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },

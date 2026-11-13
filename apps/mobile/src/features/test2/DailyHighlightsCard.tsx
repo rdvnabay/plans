@@ -46,7 +46,8 @@ export function DailyHighlightsCard({ highlights, totalFocusMinutes }: DailyHigh
       <View style={styles.moduleList}>
         {highlights.map(item => {
           const meta = metaFor(item.module);
-          const percent = totalFocusMinutes > 0 ? Math.round((item.actualMinutes / totalFocusMinutes) * 100) : item.sharePercent;
+          const percent =
+            totalFocusMinutes > 0 ? Math.round((item.actualMinutes / totalFocusMinutes) * 100) : item.sharePercent;
 
           return (
             <View key={item.module} style={styles.moduleRow}>
@@ -88,12 +89,12 @@ export function DailyHighlightsCard({ highlights, totalFocusMinutes }: DailyHigh
 const styles = themedStyles(() => ({
   card: {
     backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radii.lg,
+    borderRadius: mobileTheme.radius.lg,
     padding: mobileTheme.spacing.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     gap: mobileTheme.spacing.md,
-    ...mobileTheme.shadows.card,
+    ...mobileTheme.shadow.card,
   },
   headerRow: {
     flexDirection: "row",
@@ -104,7 +105,7 @@ const styles = themedStyles(() => ({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -112,11 +113,11 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   title: {
-    ...mobileTheme.typography.heading,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
   },
   subtitle: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     marginTop: 2,
   },
@@ -145,15 +146,15 @@ const styles = themedStyles(() => ({
     alignItems: "center",
   },
   moduleName: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     fontWeight: "600",
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
   },
   moduleDuration: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
   },
   moduleBottomLine: {
     flexDirection: "row",
@@ -161,18 +162,18 @@ const styles = themedStyles(() => ({
     alignItems: "center",
   },
   moduleMetric: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
   modulePercent: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     fontVariant: ["tabular-nums"],
     color: mobileTheme.colors.textMuted,
   },
   progressTrack: {
     height: 5,
     borderRadius: 3,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     overflow: "hidden",
     marginTop: 2,
   },
@@ -187,7 +188,7 @@ const styles = themedStyles(() => ({
     gap: mobileTheme.spacing.xs,
   },
   emptyText: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },
