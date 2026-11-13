@@ -12,7 +12,6 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   calendar: ["calendar", "calendar-outline"],
   dashboard: ["layers", "layers-outline"],
   test: ["flask", "flask-outline"],
-  test2: ["add-circle", "add-circle-outline"],
   areas: ["apps", "apps-outline"],
 };
 
@@ -45,7 +44,6 @@ export default function TabLayout() {
         <Tabs.Screen name="calendar" options={{ title: "Takvim" }} />
         <Tabs.Screen name="dashboard" options={{ title: "Pano" }} />
         <Tabs.Screen name="test" options={{ title: "Laboratuvar" }} />
-        <Tabs.Screen name="test2" options={{ title: "test2" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
         <Tabs.Screen name="add" options={{ href: null }} />
       </Tabs>
