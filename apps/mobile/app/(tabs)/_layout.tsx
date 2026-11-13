@@ -15,7 +15,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   areas: ["apps", "apps-outline"],
 };
 
-/** Alt gezinme: Bugün · Takvim · Pano · Laboratuvar · test2 · Alanlar. */
+/** Alt gezinme: Bugün · Takvim · Pano · Laboratuvar · Alanlar. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
