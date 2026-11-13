@@ -21,8 +21,8 @@ Mobil öncelikli kişisel gelişim ve planlama uygulaması: tek istemci Expo (`a
 
 ## Komutlar (repo kökünden)
 
-- Kurulum: `pnpm install --frozen-lockfile` (yalnız kökten)
-- Mobil: `pnpm --filter @personalhub/mobile lint` · `type-check` · `start`
+- Kurulum: `pnpm install --frozen-lockfile` (yalnız ana depoda ve bağımlılık değiştiğinde) · Yeni worktree hazırlığı: `node scripts/init-worktree.mjs` (`pnpm worktree:init`, ~150 ms; worktree'de `pnpm install` çalıştırılmaz)
+- Mobil: `pnpm --filter @personalhub/mobile type-check` · `lint` · `start` (commit öncesi `type-check` yeterlidir; staged dosyaların ESLint `--fix` + Prettier kontrolü `pre-commit` hook'unda çalışır)
 - Paket: `pnpm --filter <paket> type-check`
 - API (`apps/api` içinde): `dotnet build PersonalHub.slnx -c Release` · `dotnet format whitespace PersonalHub.slnx --verify-no-changes` · `dotnet format style PersonalHub.slnx --verify-no-changes`
 - Testler yerelde veya otomatik iş akışlarında çalıştırılmaz; mevcut test projeleri korunur.

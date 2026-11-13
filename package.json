@@ -10,6 +10,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "worktree:init": "node scripts/init-worktree.mjs",
     "prepare": "husky"
   },
   "devDependencies": {

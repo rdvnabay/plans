@@ -7,6 +7,10 @@ packages:
 # postinstall yalnızca ikiliyi doğrular ya da eksikse yedek indirme yapar.
 # Not: turbo bu dosyayı BOM ile okuyamıyor; dosya BOM'suz kalmalı.
 allowBuilds:
-  '@parcel/watcher': false
+  "@parcel/watcher": false
   esbuild: false
   unrs-resolver: false
+
+# Worktree'lerde pnpm --filter / turbo çalıştırıldığında .pnpm-workspace-state-v1.json yol farkı
+# yüzünden arka planda sessizce tam pnpm install tetiklenmesini engeller.
+verifyDepsBeforeRun: false
