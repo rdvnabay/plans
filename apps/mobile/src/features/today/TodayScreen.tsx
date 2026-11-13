@@ -29,7 +29,7 @@ import { useActivityActions, useDayActivities, ModuleActivityList } from "@/feat
 import { buildTodayCourseBlocks, useCoursesOverview } from "@/features/courses";
 import { useDashboardSummary } from "@/features/dashboard";
 import { useNotificationPreferences } from "@/features/notifications";
-import { BlockEditorSheet, type BlockEditorTarget, PlanLogSheet, type PlanLogTarget } from "@/features/plan";
+import { BlockEditorSheet, type BlockEditorTarget } from "@/features/plan";
 import {
   SyncIssueNotice,
   planActions,
@@ -82,7 +82,6 @@ export function TodayScreen() {
   const activities = useDayActivities(todayKey);
   const { openQuickAdd } = useQuickAdd();
   const [editor, setEditor] = useState<BlockEditorTarget | null>(null);
-  const [logTarget, setLogTarget] = useState<PlanLogTarget | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
   // Silme hatası bekleyen silmeyi göndermez (hook ile döngü olurdu); hata bildirimi kapanınca `dismissToast` gönderir.
   const activityActions = useActivityActions(message => setToast({ id: `activity-error-${Date.now()}`, message }));
@@ -104,13 +103,16 @@ export function TodayScreen() {
   );
   const timelineBlocks = [...blocks, ...todayCourseBlocks];
   const feed = buildDayFeed(timelineBlocks, activities.data ?? [], nowMinutes);
+  const feedItems = [...feed.timeline, ...feed.anytime];
+  const fulfilledIds = new Set(
+    feedItems.flatMap(item => (item.kind === "plan" && item.status === "fulfilled" ? [item.block.id] : []))
+  );
   // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
   const completedIds = new Set(
-    [...feed.timeline, ...feed.anytime].flatMap(item =>
-      item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []
-    )
+    feedItems.flatMap(item => (item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []))
   );
   const focusBlocks = blocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block));
+  const modulePlanBlocks = timelineBlocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block));
   const { current, next, anytime } = getCurrentAndNextBlock(focusBlocks, nowMinutes);
   // Süresi dolan plan "Süre doldu" haliyle odakta kalır: "Tamamla"ya basılana, sıradaki saatli plan başlayana
   // ya da bitişinden bu kadar dakika geçene kadar (kaçırılan sabah planı bütün gün odağı tutmasın).
@@ -127,33 +129,55 @@ export function TodayScreen() {
   const focus = runningFocus ?? finishedTimerBlock ?? endedFocus;
   const hasEntries = timelineBlocks.length > 0 || (activities.data?.length ?? 0) > 0;
   const daySummary = summarizeDayActivities(activities.data ?? []);
-  // Alana bağlı, henüz karşılanmamış plan "Tamamla"da kayıt formunu açar; diğerleri tek dokunuşla işaretlenir.
+  // Yuvarlak butona basıldığında tüm planlar (alana bağlı olanlar dahil) tek dokunuşla tamamlanır/geri alınır.
   const complete = (block: PlanBlock) => {
-    if (block.link && !block.done && !completedIds.has(block.id)) setLogTarget({ dateKey: todayKey, block });
-    else {
-      if (!block.done && !completedIds.has(block.id)) playCompletionFeedback();
-      void planActions.toggleDone(todayKey, block.id);
-    }
-  };
-  // Odak sayacından bitirme: alana bağlı planda kayıt formu odakta geçen süreyle açılır; süre kaydetmeden önce
-  // görünür ve değiştirilebilir.
-  const finish = (block: PlanBlock, minutes: number) => {
-    if (block.link && !block.done && !completedIds.has(block.id)) {
-      setLogTarget({ dateKey: todayKey, block, minutes });
+    const rawBlock = blocks.find(item => item.id === block.id) ?? block;
+    const isFulfilled = fulfilledIds.has(rawBlock.id);
+    if (rawBlock.done) {
+      void planActions.setDone(todayKey, rawBlock.id, false);
+      if (isFulfilled) {
+        showToast({
+          id: `fulfilled-${rawBlock.id}`,
+          message: `“${rawBlock.title}” girilen kayıtla tamamlanmış durumda.`,
+        });
+      }
       return;
     }
-    if (!block.done && !completedIds.has(block.id)) {
-      playCompletionFeedback();
-      void planActions.setDone(todayKey, block.id, true);
+    if (isFulfilled) {
+      showToast({
+        id: `fulfilled-${rawBlock.id}`,
+        message: `“${rawBlock.title}” girilen kayıtla tamamlandı.`,
+      });
+      return;
     }
-    // Sayaç kendiliğinden başlar, cihazda yalnız duraklatma saklanır. Kaydı olmayan planda süre yalnız saatten
-    // hesaplanmıştır (uygulama hiç açılmamış olabilir); bildirim odak süresi iddia etmez.
-    const tracked = timer?.dateKey === todayKey && timer.blockId === block.id;
-    // Başka bir planın duraklatma kaydı silinmez; o plan odağa dönünce kalan süresi doğru kalır.
+    playCompletionFeedback();
+    void planActions.setDone(todayKey, rawBlock.id, true);
+  };
+  // Odak sayacından bitirme: alana bağlı planda birleşik plan paneli ilerleme kaydı sekmesiyle açılır.
+  const finish = (block: PlanBlock, minutes: number) => {
+    const rawBlock = blocks.find(item => item.id === block.id) ?? block;
+    if (rawBlock.link && !rawBlock.done && !completedIds.has(rawBlock.id)) {
+      setEditor({
+        mode: "edit",
+        dateKey: todayKey,
+        block: rawBlock,
+        isCompleted: completedIds.has(rawBlock.id),
+        initialTab: "log",
+        focusMinutes: minutes,
+      });
+      return;
+    }
+    if (!rawBlock.done && !completedIds.has(rawBlock.id)) {
+      playCompletionFeedback();
+      void planActions.setDone(todayKey, rawBlock.id, true);
+    }
+    const tracked = timer?.dateKey === todayKey && timer.blockId === rawBlock.id;
     if (tracked) focusTimerActions.clear();
     showToast({
-      id: `focus-${block.id}`,
-      message: tracked ? `“${block.title}” bitti · ${formatDuration(minutes)} odak.` : `“${block.title}” tamamlandı.`,
+      id: `focus-${rawBlock.id}`,
+      message: tracked
+        ? `“${rawBlock.title}” bitti · ${formatDuration(minutes)} odak.`
+        : `“${rawBlock.title}” tamamlandı.`,
     });
   };
   const endedPlan = createEndedPlanActions(todayKey, focus, timer, showToast);
@@ -244,7 +268,7 @@ export function TodayScreen() {
           {view === "modules" && hasEntries ? (
             <ModuleActivityList
               summary={daySummary}
-              plans={timelineBlocks}
+              plans={modulePlanBlocks}
               courseMetaByBlockId={courseMetaByBlockId}
               onToggleDone={complete}
               onPressBlock={block => {
@@ -252,7 +276,13 @@ export function TodayScreen() {
                   router.push("/courses");
                   return;
                 }
-                setEditor({ mode: "edit", dateKey: todayKey, block });
+                const rawBlock = blocks.find(item => item.id === block.id) ?? block;
+                setEditor({
+                  mode: "edit",
+                  dateKey: todayKey,
+                  block: rawBlock,
+                  isCompleted: completedIds.has(rawBlock.id),
+                });
               }}
               onDelete={deleteActivity}
               onOpenModules={() => router.push("/areas")}
@@ -278,7 +308,13 @@ export function TodayScreen() {
                   router.push("/courses");
                   return;
                 }
-                setEditor({ mode: "edit", dateKey: todayKey, block });
+                const rawBlock = blocks.find(item => item.id === block.id) ?? block;
+                setEditor({
+                  mode: "edit",
+                  dateKey: todayKey,
+                  block: rawBlock,
+                  isCompleted: completedIds.has(rawBlock.id),
+                });
               }}
               onPlan={() => openQuickAdd("plan")}
               onDeleteActivity={deleteActivity}
@@ -290,21 +326,11 @@ export function TodayScreen() {
           target={editor}
           onClose={() => setEditor(null)}
           onMoveToTomorrow={block => timelineActions.moveToTomorrow(block)}
-        />
-        <PlanLogSheet
-          target={logTarget}
-          onClose={() => setLogTarget(null)}
           onCompletionFeedback={playCompletionFeedback}
-          dayPlans={blocks}
-          onDone={message => {
-            // Sayaçtan "Bitir" ile açıldıysa kayıt hedefi karşılamasa da (erken bitirme) plan tamamlanır; yoksa plan
-            // "kısmi" kalır, saat aralığı sürdüğü için sayaç kaldığı yerden yeniden görünür.
-            if (logTarget?.minutes !== undefined) {
-              playCompletionFeedback();
-              void planActions.setDone(logTarget.dateKey, logTarget.block.id, true);
+          onLogged={message => {
+            if (timer && editor?.mode === "edit" && editor.block.id === timer.blockId) {
+              focusTimerActions.clear();
             }
-            if (timer && logTarget?.block.id === timer.blockId) focusTimerActions.clear();
-            setLogTarget(null);
             showToast({ id: `plan-log-${Date.now()}`, message });
           }}
         />

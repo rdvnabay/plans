@@ -417,17 +417,6 @@ export function TodayHourlyTimelineChartCard({
                           <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
                           <Text style={styles.durationText}>{durationMinutes} dk</Text>
                         </View>
-                        {!courseMeta ? (
-                          <Pressable
-                            hitSlop={8}
-                            accessibilityRole="button"
-                            accessibilityLabel={`${block.title} planını düzenle`}
-                            onPress={() => onPressBlock?.(block)}
-                            style={styles.actionBtn}
-                          >
-                            <Ionicons name="ellipsis-horizontal" size={14} color={mobileTheme.colors.textMuted} />
-                          </Pressable>
-                        ) : null}
                       </View>
                     </View>
 
