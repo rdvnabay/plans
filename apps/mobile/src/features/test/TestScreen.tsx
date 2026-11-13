@@ -108,6 +108,5 @@ const styles = themedStyles(() => ({
     fontWeight: "600",
     color: mobileTheme.colors.primary,
   },
-  pressed: { opacity: 0.72 },
   listContainer: { paddingBottom: 24 },
 }));
