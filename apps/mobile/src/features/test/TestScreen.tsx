@@ -15,7 +15,7 @@ import {
 } from "./widgets";
 
 /**
- * Laboratuvar:
+ * Ajanda:
  * Tüm modüller için ortak yaklaşan etkinlikler ve zaman akışı merkezi.
  */
 export function TestScreen() {
@@ -35,8 +35,8 @@ export function TestScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title="Laboratuvar"
-        subtitle="Ortak yaklaşan etkinlikler & olay akışı"
+        title="Ajanda"
+        subtitle="Yaklaşan etkinliklerin ve zaman akışın"
         trailing={
           <Pressable
             hitSlop={8}
@@ -44,7 +44,7 @@ export function TestScreen() {
             style={styles.headerAddBtn}
           >
             <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
-            <Text style={styles.headerAddText}>Olay Ekle</Text>
+            <Text style={styles.headerAddText}>Etkinlik Ekle</Text>
           </Pressable>
         }
       />
