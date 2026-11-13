@@ -3,13 +3,17 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   buildDayFeed,
+  formatClock,
+  formatDuration,
   formatTarget,
   formatTimeOfDay,
   getBlockMinutes,
   isFeedPlanComplete,
+  minutesOfIso,
   parseClock,
   type DayActivity,
   type DayFeed,
+  type DayFeedItem,
   type PlanBlock,
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
@@ -116,8 +120,118 @@ export interface TodayHourlyTimelineChartCardProps {
   currentId?: string;
   onToggleDone?: (block: PlanBlock) => void;
   onPressBlock?: (block: PlanBlock) => void;
+  onPressFreeSlot?: (startMinutes: number, durationMinutes: number) => void;
   onPlan?: () => void;
   onDeleteActivity?: (activity: DayActivity) => void;
+}
+
+const MIN_FREE_SLOT_MINUTES = 20;
+const END_OF_DAY_MINUTES = 23 * 60;
+
+type FreeTimeSlot = {
+  kind: "free";
+  id: string;
+  startMinutes: number;
+  endMinutes: number | null;
+  durationMinutes: number;
+  suggestedDuration: number;
+  isNow: boolean;
+};
+
+type TimelineRenderEntry = DayFeedItem | FreeTimeSlot;
+
+function buildTimelineEntries(
+  timeline: readonly DayFeedItem[],
+  courseMetaByBlockId: ReadonlyMap<string, TodayCourseBreakMeta> | undefined,
+  nowMinutes: number | undefined
+): TimelineRenderEntry[] {
+  const entries: TimelineRenderEntry[] = [];
+  const effectiveNow =
+    nowMinutes !== undefined ? Math.min(23 * 60 + 55, Math.ceil(Math.max(0, nowMinutes) / 5) * 5) : null;
+
+  let prevEnd: number | null = null;
+
+  for (const item of timeline) {
+    let itemStart: number | null = null;
+    let itemEnd: number | null = null;
+
+    if (item.kind === "plan") {
+      itemStart = parseClock(item.block.start);
+      const rawEnd = parseClock(item.block.end);
+      const courseMeta = courseMetaByBlockId?.get(item.block.id);
+      const breakEnd =
+        courseMeta && courseMeta.breakDurationMinutes > 0 && courseMeta.breakEndTime
+          ? parseClock(courseMeta.breakEndTime)
+          : null;
+      itemEnd = breakEnd ?? rawEnd;
+    } else {
+      itemStart = minutesOfIso(item.activity.occurredAt);
+      if (itemStart !== null) {
+        itemEnd = itemStart + Math.max(15, Math.round(item.activity.durationMinutes || 15));
+      }
+    }
+
+    if (itemStart !== null) {
+      if (prevEnd === null) {
+        if (effectiveNow !== null && itemStart - effectiveNow >= MIN_FREE_SLOT_MINUTES) {
+          const gap = itemStart - effectiveNow;
+          entries.push({
+            kind: "free",
+            id: `free-now-${effectiveNow}-${itemStart}`,
+            startMinutes: effectiveNow,
+            endMinutes: itemStart,
+            durationMinutes: gap,
+            suggestedDuration: gap <= 60 ? gap : 45,
+            isNow: true,
+          });
+        }
+      } else {
+        const gapStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
+        if (itemStart - gapStart >= MIN_FREE_SLOT_MINUTES) {
+          const gap = itemStart - gapStart;
+          const isNow = effectiveNow !== null && prevEnd <= effectiveNow && itemStart > effectiveNow;
+          entries.push({
+            kind: "free",
+            id: `free-gap-${gapStart}-${itemStart}`,
+            startMinutes: gapStart,
+            endMinutes: itemStart,
+            durationMinutes: gap,
+            suggestedDuration: gap <= 60 ? gap : 45,
+            isNow,
+          });
+        }
+      }
+    }
+
+    entries.push(item);
+
+    if (itemEnd !== null) {
+      prevEnd = prevEnd === null ? itemEnd : Math.max(prevEnd, itemEnd);
+    } else if (itemStart !== null) {
+      const fallbackEnd = itemStart + 30;
+      prevEnd = prevEnd === null ? fallbackEnd : Math.max(prevEnd, fallbackEnd);
+    }
+  }
+
+  // Son saatli plandan sonra gün bitimine (23:00) kadar anlamlı bir boşluk varsa tek bir yuva ekle
+  if (timeline.length > 0 && prevEnd !== null) {
+    const tailStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
+    if (END_OF_DAY_MINUTES - tailStart >= MIN_FREE_SLOT_MINUTES) {
+      const gap = END_OF_DAY_MINUTES - tailStart;
+      const isNow = effectiveNow !== null && prevEnd <= effectiveNow;
+      entries.push({
+        kind: "free",
+        id: `free-tail-${tailStart}`,
+        startMinutes: tailStart,
+        endMinutes: null,
+        durationMinutes: gap,
+        suggestedDuration: Math.min(45, gap),
+        isNow,
+      });
+    }
+  }
+
+  return entries;
 }
 
 /**
@@ -132,6 +246,7 @@ export function TodayHourlyTimelineChartCard({
   currentId,
   onToggleDone,
   onPressBlock,
+  onPressFreeSlot,
   onPlan,
   onDeleteActivity,
 }: TodayHourlyTimelineChartCardProps = {}) {
@@ -246,6 +361,7 @@ export function TodayHourlyTimelineChartCard({
   const totalCount = activeFeed.summary.plans + activeFeed.summary.extras;
   const doneCount = activeFeed.summary.completedPlans + activeFeed.summary.extras;
   const hasItems = activeFeed.timeline.length > 0 || activeFeed.anytime.length > 0;
+  const timelineEntries = buildTimelineEntries(activeFeed.timeline, courseMetaByBlockId, nowMinutes);
 
   return (
     <Card style={styles.card}>
@@ -285,7 +401,63 @@ export function TodayHourlyTimelineChartCard({
         </View>
       ) : (
         <View style={styles.timelineContainer}>
-          {activeFeed.timeline.map((item, index) => {
+          {timelineEntries.map((item, index) => {
+            if (item.kind === "free") {
+              const startLabel = formatClock(item.startMinutes);
+              const rangeLabel =
+                item.endMinutes !== null
+                  ? `${startLabel} - ${formatClock(item.endMinutes)} · ${formatDuration(item.durationMinutes)}`
+                  : `${startLabel} sonrası müsait`;
+
+              return (
+                <View key={item.id} style={styles.itemWrapper}>
+                  <View style={styles.timeAxisCol}>
+                    <Text style={[styles.timeLabel, item.isNow && styles.timeLabelCurrent]}>{startLabel}</Text>
+                    <View style={styles.verticalLine} />
+                  </View>
+
+                  <View style={styles.rightColumnWrap}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.isNow ? "Şu an boş vakit" : "Boş vakit"}, ${rangeLabel}, plan ekle`}
+                      onPress={() => {
+                        if (onPressFreeSlot) {
+                          onPressFreeSlot(item.startMinutes, item.suggestedDuration);
+                        } else {
+                          onPlan?.();
+                        }
+                      }}
+                      style={({ pressed }) => [
+                        styles.freeSlotCard,
+                        item.isNow && styles.freeSlotCardNow,
+                        pressed && styles.freeSlotPressed,
+                      ]}
+                    >
+                      <View style={styles.freeSlotLeft}>
+                        <View style={[styles.freeSlotPlusBadge, item.isNow && styles.freeSlotPlusBadgeNow]}>
+                          <Ionicons
+                            name="add"
+                            size={14}
+                            color={item.isNow ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
+                          />
+                        </View>
+                        <View style={styles.freeSlotCopy}>
+                          <Text style={[styles.freeSlotTitle, item.isNow && styles.freeSlotTitleNow]}>
+                            {item.isNow ? "Şu an boş vakit" : "Boş vakit"}
+                          </Text>
+                          <Text style={styles.freeSlotRange}>{rangeLabel}</Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.freeSlotActionPill}>
+                        <Text style={styles.freeSlotActionText}>+ Plan ekle</Text>
+                      </View>
+                    </Pressable>
+                  </View>
+                </View>
+              );
+            }
+
             if (item.kind === "extra") {
               const activity = item.activity;
               const timeLabel = formatTimeOfDay(activity.occurredAt);
@@ -716,6 +888,76 @@ const styles = themedStyles(() => ({
   rightColumnWrap: {
     flex: 1,
     marginBottom: 6,
+  },
+  freeSlotCard: {
+    minHeight: 46,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: "transparent",
+  },
+  freeSlotCardNow: {
+    borderColor: mobileTheme.colors.primary,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  freeSlotPressed: {
+    opacity: 0.75,
+  },
+  freeSlotLeft: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  freeSlotPlusBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: mobileTheme.radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  freeSlotPlusBadgeNow: {
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  freeSlotCopy: {
+    flex: 1,
+    gap: 1,
+  },
+  freeSlotTitle: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.textSecondary,
+  },
+  freeSlotTitleNow: {
+    color: mobileTheme.colors.primaryDeep,
+  },
+  freeSlotRange: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
+  freeSlotActionPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  freeSlotActionText: {
+    ...mobileTheme.type.caption,
+    fontSize: 10,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
   },
   blockCard: {
     flex: 1,
