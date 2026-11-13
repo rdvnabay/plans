@@ -3,7 +3,20 @@ import { addDaysToKey, fromDateKey } from "@personalhub/shared";
 import { mobileTheme, themedStyles } from "@/theme";
 
 const DAY_LABELS = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-const MONTH_LABELS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const MONTH_LABELS = [
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık",
+];
 
 type DailySummaryHeaderProps = {
   todayKey: string;
@@ -23,11 +36,7 @@ function formatShortDay(dateKey: string, todayKey: string) {
   };
 }
 
-export function DailySummaryHeader({
-  todayKey,
-  selectedDateKey,
-  onSelectDateKey,
-}: DailySummaryHeaderProps) {
+export function DailySummaryHeader({ todayKey, selectedDateKey, onSelectDateKey }: DailySummaryHeaderProps) {
   const recentDays = [-4, -3, -2, -1, 0].map(offset => addDaysToKey(todayKey, offset));
   const currentMeta = formatShortDay(selectedDateKey, todayKey);
 
@@ -76,20 +85,20 @@ const styles = themedStyles(() => ({
   },
   titleColumn: {
     flex: 1,
-    gap: mobileTheme.spacing.xxs,
+    gap: 2,
   },
   eyebrow: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.primaryDeep,
     letterSpacing: 1.1,
     fontWeight: "700",
   },
   title: {
-    ...mobileTheme.typography.title,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.title,
+    color: mobileTheme.colors.text,
   },
   dateSubtitle: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.textSecondary,
   },
   dayStrip: {
@@ -102,8 +111,8 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
     paddingVertical: mobileTheme.spacing.sm,
     minHeight: mobileTheme.touchTarget.min,
-    borderRadius: mobileTheme.radii.md,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
@@ -112,14 +121,14 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primaryDeep,
   },
   dayPillName: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     fontWeight: "600",
   },
   dayPillNum: {
-    ...mobileTheme.typography.heading,
+    ...mobileTheme.type.heading,
     fontVariant: ["tabular-nums"],
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
     marginTop: 2,
   },
   dayPillTextSelected: {

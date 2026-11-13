@@ -105,12 +105,12 @@ export function CarryoverActionCard({
 const styles = themedStyles(() => ({
   card: {
     backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radii.lg,
+    borderRadius: mobileTheme.radius.lg,
     padding: mobileTheme.spacing.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     gap: mobileTheme.spacing.md,
-    ...mobileTheme.shadows.card,
+    ...mobileTheme.shadow.card,
   },
   cardSuccess: {
     borderColor: mobileTheme.colors.success,
@@ -125,22 +125,22 @@ const styles = themedStyles(() => ({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   iconCircleSuccess: {
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
   },
   headerTexts: {
     flex: 1,
   },
   title: {
-    ...mobileTheme.typography.heading,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
   },
   subtitle: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     marginTop: 2,
     lineHeight: 18,
@@ -154,8 +154,8 @@ const styles = themedStyles(() => ({
     gap: mobileTheme.spacing.sm,
     paddingVertical: mobileTheme.spacing.xs,
     paddingHorizontal: mobileTheme.spacing.sm,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
-    borderRadius: mobileTheme.radii.sm,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderRadius: mobileTheme.radius.sm,
   },
   planItemCarried: {
     opacity: 0.6,
@@ -169,16 +169,16 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   planTitle: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     fontWeight: "500",
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
   },
   planTitleCarried: {
     textDecorationLine: "line-through",
     color: mobileTheme.colors.textMuted,
   },
   planTime: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   carriedBadge: {
@@ -187,16 +187,16 @@ const styles = themedStyles(() => ({
     gap: 4,
     paddingHorizontal: mobileTheme.spacing.xs,
     paddingVertical: 2,
-    borderRadius: mobileTheme.radii.sm,
+    borderRadius: mobileTheme.radius.sm,
     backgroundColor: mobileTheme.colors.surface,
   },
   carriedBadgeText: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.primaryDeep,
     fontWeight: "600",
   },
   pendingBadgeText: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   carryAllButton: {
@@ -205,12 +205,12 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
     gap: mobileTheme.spacing.xs,
     backgroundColor: mobileTheme.colors.primaryDeep,
-    borderRadius: mobileTheme.radii.md,
+    borderRadius: mobileTheme.radius.md,
     minHeight: mobileTheme.touchTarget.min,
     paddingHorizontal: mobileTheme.spacing.md,
   },
   carryAllButtonText: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     fontWeight: "600",
     color: mobileTheme.colors.surface,
   },

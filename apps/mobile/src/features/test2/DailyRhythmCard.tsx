@@ -35,7 +35,9 @@ export function DailyRhythmCard({ sleep }: DailyRhythmCardProps) {
 
         <View style={styles.metricItem}>
           <Text style={styles.metricLabel}>GÜNLÜK PENCERE</Text>
-          <Text style={styles.metricHero}>{sleep.actualWake} – {sleep.actualBedtime}</Text>
+          <Text style={styles.metricHero}>
+            {sleep.actualWake} – {sleep.actualBedtime}
+          </Text>
           <Text style={styles.metricSub}>{formatDuration(sleep.awakeMinutes)} aktif zaman</Text>
         </View>
       </View>
@@ -51,12 +53,12 @@ export function DailyRhythmCard({ sleep }: DailyRhythmCardProps) {
 const styles = themedStyles(() => ({
   card: {
     backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radii.lg,
+    borderRadius: mobileTheme.radius.lg,
     padding: mobileTheme.spacing.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     gap: mobileTheme.spacing.md,
-    ...mobileTheme.shadows.card,
+    ...mobileTheme.shadow.card,
   },
   headerRow: {
     flexDirection: "row",
@@ -67,7 +69,7 @@ const styles = themedStyles(() => ({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -75,52 +77,52 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   title: {
-    ...mobileTheme.typography.heading,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
   },
   subtitle: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     marginTop: 2,
   },
   statusPill: {
     paddingHorizontal: mobileTheme.spacing.sm,
     paddingVertical: 4,
-    borderRadius: mobileTheme.radii.full,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   statusPillText: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.primaryDeep,
     fontWeight: "600",
   },
   metricsContainer: {
     flexDirection: "row",
-    backgroundColor: mobileTheme.colors.surfaceMuted,
-    borderRadius: mobileTheme.radii.md,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderRadius: mobileTheme.radius.md,
     padding: mobileTheme.spacing.md,
     alignItems: "center",
   },
   metricItem: {
     flex: 1,
     alignItems: "center",
-    gap: mobileTheme.spacing.xxs,
+    gap: 2,
   },
   metricLabel: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     fontWeight: "700",
     letterSpacing: 0.5,
   },
   metricHero: {
-    ...mobileTheme.typography.heading,
+    ...mobileTheme.type.heading,
     fontVariant: ["tabular-nums"],
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
   },
   metricSub: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   metricDivider: {
@@ -133,11 +135,11 @@ const styles = themedStyles(() => ({
     alignItems: "flex-start",
     gap: mobileTheme.spacing.xs,
     padding: mobileTheme.spacing.sm,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
-    borderRadius: mobileTheme.radii.sm,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderRadius: mobileTheme.radius.sm,
   },
   insightText: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     flex: 1,
     lineHeight: 18,

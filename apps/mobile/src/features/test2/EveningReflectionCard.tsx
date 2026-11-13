@@ -83,9 +83,7 @@ export function EveningReflectionCard({
         style={styles.saveButton}
       >
         <Ionicons name={dayClosed ? "checkmark-done" : "moon"} size={18} color={mobileTheme.colors.surface} />
-        <Text style={styles.saveButtonText}>
-          {dayClosed ? "Günü Güncelle" : "Günü Tamamla & Kapat"}
-        </Text>
+        <Text style={styles.saveButtonText}>{dayClosed ? "Günü Güncelle" : "Günü Tamamla & Kapat"}</Text>
       </Pressable>
     </View>
   );
@@ -94,12 +92,12 @@ export function EveningReflectionCard({
 const styles = themedStyles(() => ({
   card: {
     backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radii.lg,
+    borderRadius: mobileTheme.radius.lg,
     padding: mobileTheme.spacing.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     gap: mobileTheme.spacing.md,
-    ...mobileTheme.shadows.card,
+    ...mobileTheme.shadow.card,
   },
   headerRow: {
     flexDirection: "row",
@@ -110,7 +108,7 @@ const styles = themedStyles(() => ({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -118,11 +116,11 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   title: {
-    ...mobileTheme.typography.heading,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
   },
   subtitle: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     marginTop: 2,
   },
@@ -130,7 +128,7 @@ const styles = themedStyles(() => ({
     gap: mobileTheme.spacing.xs,
   },
   sectionLabel: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     fontWeight: "700",
     color: mobileTheme.colors.textSecondary,
     letterSpacing: 0.5,
@@ -144,8 +142,8 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
     minHeight: mobileTheme.touchTarget.min,
-    borderRadius: mobileTheme.radii.md,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     paddingVertical: mobileTheme.spacing.xs,
@@ -155,12 +153,12 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primaryDeep,
   },
   moodScore: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     fontWeight: "700",
-    color: mobileTheme.colors.textPrimary,
+    color: mobileTheme.colors.text,
   },
   moodLabel: {
-    ...mobileTheme.typography.caption,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     marginTop: 2,
   },
@@ -168,10 +166,10 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.surface,
   },
   noteInput: {
-    ...mobileTheme.typography.body,
-    color: mobileTheme.colors.textPrimary,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
-    borderRadius: mobileTheme.radii.md,
+    ...mobileTheme.type.body,
+    color: mobileTheme.colors.text,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderRadius: mobileTheme.radius.md,
     padding: mobileTheme.spacing.sm,
     minHeight: 72,
     textAlignVertical: "top",
@@ -182,13 +180,13 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: mobileTheme.spacing.xs,
-    backgroundColor: mobileTheme.colors.surfaceMuted,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     padding: mobileTheme.spacing.sm,
-    borderRadius: mobileTheme.radii.md,
+    borderRadius: mobileTheme.radius.md,
   },
   feedbackText: {
-    ...mobileTheme.typography.caption,
-    color: mobileTheme.colors.textPrimary,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.text,
     fontWeight: "600",
   },
   saveButton: {
@@ -197,12 +195,12 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
     gap: mobileTheme.spacing.xs,
     backgroundColor: mobileTheme.colors.primaryDeep,
-    borderRadius: mobileTheme.radii.md,
+    borderRadius: mobileTheme.radius.md,
     minHeight: mobileTheme.touchTarget.min,
     paddingHorizontal: mobileTheme.spacing.md,
   },
   saveButtonText: {
-    ...mobileTheme.typography.body,
+    ...mobileTheme.type.body,
     fontWeight: "700",
     color: mobileTheme.colors.surface,
   },
