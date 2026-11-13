@@ -492,7 +492,7 @@ const styles = themedStyles(() => ({
   sectionHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   categoryCard: {
     minHeight: 54,
-    width: "48%",
+    width: "46%",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
