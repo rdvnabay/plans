@@ -98,7 +98,8 @@ export function PlanQuickAddLabScreen() {
     if (!planTitle) return;
 
     const start = startMode === "now" ? getCurrentMinutes() : scheduledStart;
-    const end = duration === null ? undefined : Math.min(start + duration, 23 * 60 + 59);
+    const calculatedEnd = duration === null ? undefined : start + duration;
+    const end = calculatedEnd !== undefined && calculatedEnd < 24 * 60 ? calculatedEnd : undefined;
 
     void planActions.addBlock(logicalDayKey(new Date()), {
       title: planTitle,
@@ -109,7 +110,7 @@ export function PlanQuickAddLabScreen() {
 
     setSavedMessage(
       startMode === "now"
-        ? `“${planTitle}” şimdi başlatıldı ve bugünün planına eklendi.`
+        ? `“${planTitle}” başlangıç saati şimdi olacak şekilde bugünün planına eklendi.`
         : `“${planTitle}” bugünün planına eklendi.`
     );
     setCustomMode(false);
