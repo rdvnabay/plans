@@ -6,7 +6,6 @@ import { mobileTheme, themedStyles } from "@/theme";
 type UpcomingStatsOverviewCardProps = {
   counts: {
     all: number;
-    prayer: number;
     bill: number;
     homework: number;
     exam: number;

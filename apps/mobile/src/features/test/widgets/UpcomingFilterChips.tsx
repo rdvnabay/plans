@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
 import type { UpcomingEventCategory } from "../types";
 
@@ -15,7 +15,6 @@ type UpcomingFilterChipsProps = {
   onSelect: (category: UpcomingEventCategory) => void;
   counts: {
     all: number;
-    prayer: number;
     bill: number;
     homework: number;
     exam: number;
@@ -26,7 +25,6 @@ type UpcomingFilterChipsProps = {
 export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilterChipsProps) {
   const options: FilterOption[] = [
     { key: "all", label: "Tümü", icon: "layers-outline", count: counts.all },
-    { key: "prayer", label: "Namaz", icon: "sunny-outline", count: counts.prayer },
     { key: "bill", label: "Fatura", icon: "receipt-outline", count: counts.bill },
     { key: "homework", label: "Ödev", icon: "document-text-outline", count: counts.homework },
     { key: "exam", label: "Sınav", icon: "school-outline", count: counts.exam },
@@ -34,11 +32,7 @@ export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilt
   ];
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    >
+    <View style={styles.container}>
       {options.map(item => {
         const isActive = selected === item.key;
         return (
@@ -47,6 +41,9 @@ export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilt
             activeOpacity={0.7}
             style={[styles.chip, isActive && styles.chipActive]}
             onPress={() => onSelect(item.key)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={`${item.label} filtresi, ${item.count} etkinlik`}
           >
             <Ionicons
               name={item.icon}
@@ -56,24 +53,23 @@ export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilt
             <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{item.label}</Text>
             {item.count > 0 && (
               <View style={[styles.countBadge, isActive && styles.countBadgeActive]}>
-                <Text style={[styles.countText, isActive && styles.countTextActive]}>
-                  {item.count}
-                </Text>
+                <Text style={[styles.countText, isActive && styles.countTextActive]}>{item.count}</Text>
               </View>
             )}
           </TouchableOpacity>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = themedStyles(() => ({
   container: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: 8,
-    paddingVertical: 4,
+    paddingVertical: 2,
     marginBottom: mobileTheme.spacing.md,
   },
   chip: {
@@ -100,10 +96,10 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.surface,
   },
   countBadge: {
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   countBadgeActive: {
     backgroundColor: "rgba(255,255,255,0.25)",
