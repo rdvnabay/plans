@@ -96,7 +96,7 @@ export function PlanQuickAddLabScreen() {
   const parsedCustomDuration = Number.parseInt(customDurationText, 10);
   const hasValidCustomDuration =
     customDurationText.trim().length > 0 &&
-    /^\\d+$/.test(customDurationText.trim()) &&
+    /^\d+$/.test(customDurationText.trim()) &&
     Number.isSafeInteger(parsedCustomDuration) &&
     parsedCustomDuration > 0;
   const effectiveDuration = isCustomDuration
