@@ -28,14 +28,14 @@ Kurallar ve kararlar: [docs/README.md](../../docs/README.md) (mobil için [docs/
 1. Telefona Play Store'dan **Expo Go** kurun ve açın (Eylül 2026'dan beri Expo hesabıyla giriş istiyor).
 2. Yukarıdaki "Yerel Android geliştirme" adımlarıyla API'yi ve `.env` adresini hazırlayın; telefon ve bilgisayar aynı Wi‑Fi'da olmalı.
 3. `pnpm --filter @personalhub/mobile start` → terminaldeki QR kodu Expo Go ile tarayın.
-4. Kontrol listesi: alt sekmeler (Bugün · Takvim · + · Pano · Profil), + ile plan ekleme, planı tamamlama, Alanlar → her alan ekranında kayıt girme ve **Android geri tuşu**, sistem yazı boyutunu en büyüğe alıp kırpılma olmadığını görme, TalkBack ile + düğmesine ulaşma.
+4. Kontrol listesi: alt sekmeler (Bugün · Takvim · Alanlar), + ile plan ekleme, planı tamamlama, Alanlar → her alan ekranında kayıt girme ve **Android geri tuşu**, sistem yazı boyutunu en büyüğe alıp kırpılma olmadığını görme, TalkBack ile + düğmesine ulaşma.
 
 Uygulama Expo SDK 58 kullanır; SDK 58 Expo Go ile QR kod üzerinden açılabilir. Google ile giriş özelliği `@react-native-google-signin/google-signin` yerel modülünü kullandığından Expo Go içinde test edilemez; bu özellik için development build gerekir (#53). Development build'in ön koşulları EAS proje bağlantısı (#54) ve `expo-dev-client` paketidir.
 
 ## Uygulama yapısı
 
 - `app/`: yalnızca Expo Router rotaları; her dosya `src/features/*` altındaki ekranı dışa aktarır.
-  - `(tabs)/`: **Bugün** (`index`), **Takvim** (`calendar`), **Pano** (`dashboard`), **Profil** (`profile`); ortadaki **+** ekleme panelini açar.
+  - `(tabs)/`: **Bugün** (`index`), **Takvim** (`calendar`), **Alanlar** (`areas`); hızlı ekleme FAB düğmesi ile açılır.
   - Alan ekranları (`exams`, `library`, `sports`, `language`, `islam`, `budget`) ve `profile`: geri düğmeli yığın sayfaları.
 - `src/features/<alan>/`: ekran + `api.ts` (TanStack Query sorgu/mutasyonları). Kayıttan sonra alanın verisi ve Bugün özeti otomatik tazelenir.
 - `src/features/plan/`: günlük plan deposu ve eşitleme kuyruğu (cihazda), plan formu.
