@@ -1,112 +1,269 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
-import { useUpcomingEvents } from "./useUpcomingEvents";
-import {
-  UpcomingEventCreateSheet,
-  UpcomingEventRow,
-  UpcomingEventsHeroCard,
-  UpcomingFilterChips,
-  UpcomingStatsOverviewCard,
-} from "./widgets";
+import type { AgendaAreaConfig, AgendaAreaKey, UpcomingEventItem } from "./types";
+import { getEventArea, useUpcomingEvents } from "./useUpcomingEvents";
+import { UpcomingEventRow, UpcomingEventsHeroCard, UpcomingFilterChips, UpcomingStatsOverviewCard } from "./widgets";
+
+type ViewMode = "grouped" | "timeline";
+
+const AREA_CONFIGS: Record<AgendaAreaKey, AgendaAreaConfig> = {
+  academy: {
+    key: "academy",
+    title: "Akademi & Dersler",
+    subtitle: "Sınav tarihleri ve ödev teslimleri",
+    icon: "school-outline",
+  },
+  budget: {
+    key: "budget",
+    title: "Bütçe & Finans",
+    subtitle: "Faturalar ve düzenli abonelikler",
+    icon: "receipt-outline",
+  },
+  calendar: {
+    key: "calendar",
+    title: "Zaman & Rutinler",
+    subtitle: "Haftalık planlar ve takvim etkinlikleri",
+    icon: "calendar-outline",
+  },
+  general: {
+    key: "general",
+    title: "Genel",
+    subtitle: "Diğer hatırlatıcılar ve etkinlikler",
+    icon: "sparkles-outline",
+  },
+};
+
+const AREA_ORDER: AgendaAreaKey[] = ["academy", "budget", "calendar", "general"];
 
 /**
  * Ajanda:
- * Tüm modüller için ortak yaklaşan etkinlikler ve zaman akışı merkezi.
+ * Yaklaşan etkinlikler, ödevler, sınavlar ve bütçe zaman akışı merkezi.
  */
 export function TestScreen() {
-  const {
-    events,
-    nextUpEvent,
-    counts,
-    selectedCategory,
-    setSelectedCategory,
-    toggleComplete,
-    addCustomEvent,
-    removeCustomEvent,
-  } = useUpcomingEvents();
+  const { events, nextUpEvent, counts, selectedCategory, setSelectedCategory, toggleComplete } = useUpcomingEvents();
 
-  const [createSheetVisible, setCreateSheetVisible] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("grouped");
+
+  // Etkinlikleri alanlara göre grupla
+  const groupedEvents = useMemo(() => {
+    const map: Record<AgendaAreaKey, UpcomingEventItem[]> = {
+      academy: [],
+      budget: [],
+      calendar: [],
+      general: [],
+    };
+
+    events.forEach(item => {
+      const area = getEventArea(item);
+      map[area].push(item);
+    });
+
+    return AREA_ORDER.map(areaKey => ({
+      config: AREA_CONFIGS[areaKey],
+      items: map[areaKey],
+    })).filter(group => group.items.length > 0);
+  }, [events]);
 
   return (
     <Screen>
-      <ScreenHeader
-        title="Ajanda"
-        subtitle="Yaklaşan etkinliklerin ve zaman akışın"
-        trailing={
-          <Pressable
-            hitSlop={8}
-            onPress={() => setCreateSheetVisible(true)}
-            style={styles.headerAddBtn}
-          >
-            <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
-            <Text style={styles.headerAddText}>Etkinlik Ekle</Text>
-          </Pressable>
-        }
-      />
+      <ScreenHeader title="Ajanda" subtitle="Yaklaşan etkinliklerin ve zaman akışın" />
 
-      <UpcomingEventsHeroCard
-        event={nextUpEvent}
-        onToggleComplete={toggleComplete}
-        onAddPress={() => setCreateSheetVisible(true)}
-      />
+      {/* En Yakın Olay Vurgusu */}
+      <UpcomingEventsHeroCard event={nextUpEvent} onToggleComplete={toggleComplete} />
 
+      {/* İstatistikler */}
       <UpcomingStatsOverviewCard counts={counts} />
 
-      <UpcomingFilterChips
-        selected={selectedCategory}
-        onSelect={setSelectedCategory}
-        counts={counts}
-      />
+      {/* Kategori Filtreleme (Kaydırmasız Çok Satırlı Çipler) */}
+      <UpcomingFilterChips selected={selectedCategory} onSelect={setSelectedCategory} counts={counts} />
 
+      {/* Liste Görünüm Başlığı & Gruplama Seçici */}
+      <View style={styles.listHeaderRow}>
+        <Text style={styles.listSectionTitle}>
+          {selectedCategory === "all" ? "Tüm Etkinlikler" : "Filtrelenmiş Etkinlikler"}
+        </Text>
+
+        <View style={styles.viewModeToggle}>
+          <Pressable
+            onPress={() => setViewMode("grouped")}
+            style={[styles.modeButton, viewMode === "grouped" && styles.modeButtonActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: viewMode === "grouped" }}
+            accessibilityLabel="Alanlara göre gruplu görünüm"
+          >
+            <Ionicons
+              name="grid-outline"
+              size={13}
+              color={viewMode === "grouped" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+            />
+            <Text style={[styles.modeButtonText, viewMode === "grouped" && styles.modeButtonTextActive]}>
+              Alanlara Göre
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setViewMode("timeline")}
+            style={[styles.modeButton, viewMode === "timeline" && styles.modeButtonActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: viewMode === "timeline" }}
+            accessibilityLabel="Zaman akışı görünümü"
+          >
+            <Ionicons
+              name="time-outline"
+              size={13}
+              color={viewMode === "timeline" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+            />
+            <Text style={[styles.modeButtonText, viewMode === "timeline" && styles.modeButtonTextActive]}>
+              Zaman Akışı
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Liste Gövdesi */}
       <View style={styles.listContainer}>
         {events.length === 0 ? (
           <EmptyState
             icon="calendar-outline"
             title="Etkinlik Bulunamadı"
-            message="Bu kategoride şu an yaklaşan bir olay bulunmuyor."
+            message="Bu filtreye uygun yaklaşan bir olay bulunmuyor."
           />
-        ) : (
-          events.map(item => (
-            <UpcomingEventRow
-              key={item.id}
-              item={item}
-              onToggleComplete={toggleComplete}
-              onRemoveCustom={removeCustomEvent}
-            />
+        ) : viewMode === "grouped" ? (
+          // Alanlara göre gruplu görünüm
+          groupedEvents.map(group => (
+            <View key={group.config.key} style={styles.groupSection}>
+              {/* Alan Başlığı */}
+              <View style={styles.groupHeaderRow}>
+                <View style={styles.groupTitleGroup}>
+                  <View style={styles.groupIconCircle}>
+                    <Ionicons name={group.config.icon} size={14} color={mobileTheme.colors.primary} />
+                  </View>
+                  <View>
+                    <Text style={styles.groupTitle}>{group.config.title}</Text>
+                    <Text style={styles.groupSubtitle}>{group.config.subtitle}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.groupCountBadge}>
+                  <Text style={styles.groupCountText}>{group.items.length}</Text>
+                </View>
+              </View>
+
+              {/* Alan İçeriğindeki Etkinlikler */}
+              <View style={styles.groupItemsContainer}>
+                {group.items.map(item => (
+                  <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />
+                ))}
+              </View>
+            </View>
           ))
+        ) : (
+          // Zaman akışı görünümü
+          events.map(item => <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />)
         )}
       </View>
-
-      <UpcomingEventCreateSheet
-        visible={createSheetVisible}
-        onClose={() => setCreateSheetVisible(false)}
-        onAdd={addCustomEvent}
-      />
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
-  headerAddBtn: {
+  listHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: mobileTheme.spacing.sm,
+    paddingHorizontal: 2,
+  },
+  listSectionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: mobileTheme.colors.text,
+  },
+  viewModeToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: mobileTheme.radius.full,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  modeButton: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: `${mobileTheme.colors.primary}15`,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-    borderWidth: 1,
-    borderColor: `${mobileTheme.colors.primary}30`,
   },
-  headerAddText: {
-    fontSize: 12,
-    fontWeight: "600",
+  modeButtonActive: {
+    backgroundColor: mobileTheme.colors.surface,
+    ...mobileTheme.shadow.card,
+  },
+  modeButtonText: {
+    fontSize: 11,
+    fontWeight: "500",
+    color: mobileTheme.colors.textMuted,
+  },
+  modeButtonTextActive: {
     color: mobileTheme.colors.primary,
+    fontWeight: "700",
   },
-  listContainer: { paddingBottom: 24 },
+  listContainer: {
+    paddingBottom: 28,
+  },
+  groupSection: {
+    marginBottom: mobileTheme.spacing.md,
+  },
+  groupHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+    paddingHorizontal: 2,
+  },
+  groupTitleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flex: 1,
+  },
+  groupIconCircle: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: `${mobileTheme.colors.primary}15`,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  groupTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: mobileTheme.colors.text,
+  },
+  groupSubtitle: {
+    fontSize: 10,
+    color: mobileTheme.colors.textSecondary,
+  },
+  groupCountBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  groupCountText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: mobileTheme.colors.textMuted,
+  },
+  groupItemsContainer: {
+    gap: 2,
+  },
 }));

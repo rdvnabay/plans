@@ -7,11 +7,9 @@ import type { UpcomingEventItem } from "../types";
 type UpcomingEventRowProps = {
   item: UpcomingEventItem;
   onToggleComplete: (id: string) => void;
-  onRemoveCustom?: (id: string) => void;
 };
 
-export function UpcomingEventRow({ item, onToggleComplete, onRemoveCustom }: UpcomingEventRowProps) {
-  const isUrgent = item.urgency === "critical";
+export function UpcomingEventRow({ item, onToggleComplete }: UpcomingEventRowProps) {
   const isCompleted = item.isCompleted;
 
   const urgencyBadgeStyle =
@@ -36,6 +34,9 @@ export function UpcomingEventRow({ item, onToggleComplete, onRemoveCustom }: Upc
           hitSlop={8}
           onPress={() => onToggleComplete(item.id)}
           style={[styles.checkbox, isCompleted && styles.checkboxCompleted]}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isCompleted }}
+          accessibilityLabel={isCompleted ? "Tamamlandı olarak işaretlendi" : "Tamamla"}
         >
           {isCompleted && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.surface} />}
         </Pressable>
@@ -70,25 +71,13 @@ export function UpcomingEventRow({ item, onToggleComplete, onRemoveCustom }: Upc
           </View>
         </View>
 
-        {/* Sağ Taraf: Rozet & Tutar & Silme */}
+        {/* Sağ Taraf: Rozet & Tutar */}
         <View style={styles.rightSection}>
           <View style={[styles.urgencyBadge, urgencyBadgeStyle]}>
             <Text style={[styles.urgencyText, urgencyTextStyle]}>{item.remainingText}</Text>
           </View>
 
-          {item.amount !== undefined && (
-            <Text style={styles.amountText}>{item.amount.toLocaleString("tr-TR")} ₺</Text>
-          )}
-
-          {item.isCustom && onRemoveCustom && (
-            <Pressable
-              hitSlop={6}
-              onPress={() => onRemoveCustom(item.id)}
-              style={styles.deleteButton}
-            >
-              <Ionicons name="trash-outline" size={14} color={mobileTheme.colors.textMuted} />
-            </Pressable>
-          )}
+          {item.amount !== undefined && <Text style={styles.amountText}>{item.amount.toLocaleString("tr-TR")} ₺</Text>}
         </View>
       </View>
     </Card>
@@ -130,12 +119,12 @@ const styles = themedStyles(() => ({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
   },
   iconCircleCompleted: {
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   textContainer: {
     flex: 1,
@@ -162,7 +151,7 @@ const styles = themedStyles(() => ({
   },
   metaText: {
     fontSize: 11,
-    color: mobileTheme.colors.textMuted,
+    color: mobileTheme.colors.textSecondary,
   },
   metaDot: {
     fontSize: 10,
@@ -171,14 +160,14 @@ const styles = themedStyles(() => ({
   subtitle: {
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
-    flexShrink: 1,
+    flex: 1,
   },
   rightSection: {
     alignItems: "flex-end",
     gap: 4,
   },
   urgencyBadge: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.sm,
   },
@@ -189,7 +178,7 @@ const styles = themedStyles(() => ({
     backgroundColor: `${mobileTheme.colors.accent}15`,
   },
   urgencyNormal: {
-    backgroundColor: `${mobileTheme.colors.primary}15`,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   urgencyText: {
     fontSize: 10,
@@ -202,14 +191,11 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.accent,
   },
   urgencyTextNormal: {
-    color: mobileTheme.colors.primary,
+    color: mobileTheme.colors.textSecondary,
   },
   amountText: {
     fontSize: 11,
     fontWeight: "700",
-    color: mobileTheme.colors.text,
-  },
-  deleteButton: {
-    padding: 2,
+    color: mobileTheme.colors.accent,
   },
 }));

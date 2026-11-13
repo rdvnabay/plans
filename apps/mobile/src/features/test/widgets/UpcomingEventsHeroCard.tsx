@@ -7,14 +7,9 @@ import type { UpcomingEventItem } from "../types";
 type UpcomingEventsHeroCardProps = {
   event?: UpcomingEventItem;
   onToggleComplete?: (id: string) => void;
-  onAddPress?: () => void;
 };
 
-export function UpcomingEventsHeroCard({
-  event,
-  onToggleComplete,
-  onAddPress,
-}: UpcomingEventsHeroCardProps) {
+export function UpcomingEventsHeroCard({ event, onToggleComplete }: UpcomingEventsHeroCardProps) {
   if (!event) {
     return (
       <Card style={styles.card}>
@@ -22,12 +17,6 @@ export function UpcomingEventsHeroCard({
           <Ionicons name="sparkles" size={28} color={mobileTheme.colors.primary} />
           <Text style={styles.emptyTitle}>Yaklaşan Etkinlik Bulunmuyor</Text>
           <Text style={styles.emptySubtitle}>Şu an için yaklaşan acil bir olay veya görev görünmüyor.</Text>
-          {onAddPress && (
-            <Pressable onPress={onAddPress} style={styles.emptyButton}>
-              <Ionicons name="add" size={16} color={mobileTheme.colors.surface} />
-              <Text style={styles.emptyButtonText}>Yeni Olay Simüle Et</Text>
-            </Pressable>
-          )}
         </View>
       </Card>
     );
@@ -56,9 +45,7 @@ export function UpcomingEventsHeroCard({
             size={13}
             color={isUrgent ? mobileTheme.colors.danger : mobileTheme.colors.primary}
           />
-          <Text style={[styles.countdownText, isUrgent && styles.countdownTextUrgent]}>
-            {event.remainingText}
-          </Text>
+          <Text style={[styles.countdownText, isUrgent && styles.countdownTextUrgent]}>{event.remainingText}</Text>
         </View>
       </View>
 
@@ -95,6 +82,8 @@ export function UpcomingEventsHeroCard({
         <Pressable
           style={[styles.actionBtn, event.isCompleted && styles.actionBtnCompleted]}
           onPress={() => onToggleComplete?.(event.id)}
+          accessibilityRole="button"
+          accessibilityLabel={event.isCompleted ? "Tamamlandı olarak işaretlendi" : "Tamamla"}
         >
           <Ionicons
             name={event.isCompleted ? "checkmark-circle" : "checkmark-outline"}
@@ -145,16 +134,13 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: mobileTheme.radius.full,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
   },
   countdownPillUrgent: {
     backgroundColor: `${mobileTheme.colors.danger}15`,
-    borderColor: `${mobileTheme.colors.danger}40`,
   },
   countdownText: {
     fontSize: 11,
@@ -163,6 +149,7 @@ const styles = themedStyles(() => ({
   },
   countdownTextUrgent: {
     color: mobileTheme.colors.danger,
+    fontWeight: "700",
   },
   mainContent: {
     flexDirection: "row",
@@ -173,11 +160,9 @@ const styles = themedStyles(() => ({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: `${mobileTheme.colors.primary}15`,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
   },
   titleArea: {
     flex: 1,
@@ -187,54 +172,57 @@ const styles = themedStyles(() => ({
     fontSize: 16,
     fontWeight: "700",
     color: mobileTheme.colors.text,
+    lineHeight: 22,
   },
   subtitle: {
-    fontSize: 13,
-    color: mobileTheme.colors.textMuted,
+    fontSize: 12,
+    color: mobileTheme.colors.textSecondary,
   },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
-    paddingTop: 10,
-    marginTop: 2,
   },
   metaInfo: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    flex: 1,
   },
   dateText: {
     fontSize: 12,
-    color: mobileTheme.colors.textMuted,
+    fontWeight: "500",
+    color: mobileTheme.colors.textSecondary,
   },
   amountPill: {
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: `${mobileTheme.colors.accent}15`,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.sm,
+    marginLeft: 4,
   },
   amountText: {
     fontSize: 11,
     fontWeight: "700",
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.accent,
   },
   actionBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    gap: 6,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: mobileTheme.radius.full,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   actionBtnCompleted: {
     backgroundColor: `${mobileTheme.colors.success}15`,
-    borderColor: `${mobileTheme.colors.success}40`,
+    borderColor: `${mobileTheme.colors.success}30`,
   },
   actionBtnText: {
     fontSize: 12,
@@ -247,7 +235,7 @@ const styles = themedStyles(() => ({
   emptyContainer: {
     alignItems: "center",
     paddingVertical: 20,
-    gap: 8,
+    gap: 6,
   },
   emptyTitle: {
     fontSize: 15,
@@ -258,20 +246,5 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-  },
-  emptyButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: mobileTheme.colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.md,
-    marginTop: 8,
-  },
-  emptyButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: mobileTheme.colors.surface,
   },
 }));

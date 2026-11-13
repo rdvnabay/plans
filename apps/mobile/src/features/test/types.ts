@@ -1,14 +1,14 @@
 import type { Ionicons } from "@expo/vector-icons";
 
-export type UpcomingEventType = "prayer" | "bill" | "exam" | "homework" | "calendar" | "general";
+export type UpcomingEventType = "bill" | "exam" | "homework" | "calendar" | "general";
 
-export type UpcomingEventCategory = "all" | "prayer" | "bill" | "homework" | "exam" | "calendar";
+export type UpcomingEventCategory = "all" | "bill" | "homework" | "exam" | "calendar";
 
 export type EventUrgency = "critical" | "warning" | "normal";
 
 export type UpcomingEventItem = {
   id: string;
-  module: "islam" | "budget" | "courses" | "exams" | "calendar" | "general";
+  module: "budget" | "courses" | "exams" | "calendar" | "general";
   type: UpcomingEventType;
   title: string;
   subtitle?: string;
@@ -21,5 +21,14 @@ export type UpcomingEventItem = {
   icon: keyof typeof Ionicons.glyphMap;
   amount?: number; // faturalar vb. için
   isCompleted?: boolean;
-  isCustom?: boolean; // laboratuvarda test amaçlı eklenenler
+  isCustom?: boolean;
+};
+
+export type AgendaAreaKey = "academy" | "budget" | "calendar" | "general";
+
+export type AgendaAreaConfig = {
+  key: AgendaAreaKey;
+  title: string;
+  subtitle: string;
+  icon: keyof typeof Ionicons.glyphMap;
 };

@@ -2,86 +2,35 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCourseExamPreferences } from "@/features/courses/courseExamPreferences";
 import { useCourseHomeworkPreferences } from "@/features/courses/courseHomeworkPreferences";
-import type { EventUrgency, UpcomingEventCategory, UpcomingEventItem } from "./types";
+import type { AgendaAreaKey, EventUrgency, UpcomingEventCategory, UpcomingEventItem } from "./types";
 
-const CUSTOM_EVENTS_STORAGE_KEY = "@personalhub/test_custom_upcoming_events";
 const COMPLETED_EVENTS_STORAGE_KEY = "@personalhub/test_completed_upcoming_events";
 
-/**
- * Namaz vakitleri (yaklaşık günlük vakitler) ve sonraki vakit hesaplama.
- */
-function getNextPrayerEvent(now: Date): UpcomingEventItem {
-  const currentHour = now.getHours();
-  const currentMinute = now.getMinutes();
-  const currentTotalMinutes = currentHour * 60 + currentMinute;
-
-  const prayerSchedule = [
-    { name: "Sabah", time: "06:15", hour: 6, min: 15 },
-    { name: "Öğle", time: "12:55", hour: 12, min: 55 },
-    { name: "İkindi", time: "15:40", hour: 15, min: 40 },
-    { name: "Akşam", time: "18:15", hour: 18, min: 15 },
-    { name: "Yatsı", time: "19:45", hour: 19, min: 45 },
-  ];
-
-  let nextPrayer = prayerSchedule.find(p => p.hour * 60 + p.min > currentTotalMinutes);
-  let isTomorrow = false;
-
-  if (!nextPrayer) {
-    nextPrayer = prayerSchedule[0];
-    isTomorrow = true;
+export function getEventArea(event: UpcomingEventItem): AgendaAreaKey {
+  if (event.type === "exam" || event.type === "homework" || event.module === "courses" || event.module === "exams") {
+    return "academy";
   }
-
-  const targetDate = new Date(now);
-  if (isTomorrow) {
-    targetDate.setDate(targetDate.getDate() + 1);
+  if (event.type === "bill" || event.module === "budget") {
+    return "budget";
   }
-  targetDate.setHours(nextPrayer.hour, nextPrayer.min, 0, 0);
-
-  const diffMs = targetDate.getTime() - now.getTime();
-  const diffMins = Math.max(1, Math.round(diffMs / (1000 * 60)));
-  const diffHours = Math.floor(diffMins / 60);
-  const remainingMins = diffMins % 60;
-
-  const remainingText =
-    diffHours > 0 ? `${diffHours} sa ${remainingMins} dk kaldı` : `${remainingMins} dk kaldı`;
-
-  const urgency: EventUrgency = diffMins < 45 ? "critical" : diffMins < 120 ? "warning" : "normal";
-
-  return {
-    id: `prayer-${nextPrayer.name.toLowerCase()}-${targetDate.toISOString().slice(0, 10)}`,
-    module: "islam",
-    type: "prayer",
-    title: `${nextPrayer.name} Vakti`,
-    subtitle: isTomorrow ? "Yarınki ilk vakit" : "Sıradaki namaz vakti",
-    categoryLabel: "Namaz",
-    dateLabel: isTomorrow ? `Yarın ${nextPrayer.time}` : `Bugün ${nextPrayer.time}`,
-    timeLabel: nextPrayer.time,
-    dueTimestamp: targetDate.getTime(),
-    remainingText,
-    urgency,
-    icon: "sunny-outline",
-  };
+  if (event.type === "calendar" || event.module === "calendar") {
+    return "calendar";
+  }
+  return "general";
 }
 
 export function useUpcomingEvents() {
   const { data: homeworkData } = useCourseHomeworkPreferences();
   const { data: examData } = useCourseExamPreferences();
 
-  const [customEvents, setCustomEvents] = useState<UpcomingEventItem[]>([]);
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [selectedCategory, setSelectedCategory] = useState<UpcomingEventCategory>("all");
 
-  // Yerel depolamadan custom etkinlikleri ve tamamlanma durumlarını yükle
+  // Tamamlanma durumlarını yerel depolamadan yükle
   useEffect(() => {
     async function loadStored() {
       try {
-        const [customRaw, completedRaw] = await Promise.all([
-          AsyncStorage.getItem(CUSTOM_EVENTS_STORAGE_KEY),
-          AsyncStorage.getItem(COMPLETED_EVENTS_STORAGE_KEY),
-        ]);
-        if (customRaw) {
-          setCustomEvents(JSON.parse(customRaw));
-        }
+        const completedRaw = await AsyncStorage.getItem(COMPLETED_EVENTS_STORAGE_KEY);
         if (completedRaw) {
           setCompletedMap(JSON.parse(completedRaw));
         }
@@ -100,30 +49,11 @@ export function useUpcomingEvents() {
     });
   }, []);
 
-  const addCustomEvent = useCallback(async (event: UpcomingEventItem) => {
-    setCustomEvents(prev => {
-      const next = [event, ...prev];
-      AsyncStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-      return next;
-    });
-  }, []);
-
-  const removeCustomEvent = useCallback(async (id: string) => {
-    setCustomEvents(prev => {
-      const next = prev.filter(e => e.id !== id);
-      AsyncStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-      return next;
-    });
-  }, []);
-
   const allEvents = useMemo(() => {
     const now = new Date();
     const list: UpcomingEventItem[] = [];
 
-    // 1. Namaz vakti
-    list.push(getNextPrayerEvent(now));
-
-    // 2. Faturalar & Abonelikler
+    // 1. Faturalar & Abonelikler
     const defaultBills: UpcomingEventItem[] = [
       {
         id: "bill-turknet",
@@ -170,7 +100,7 @@ export function useUpcomingEvents() {
     ];
     list.push(...defaultBills);
 
-    // 3. Ders Ödevleri (Varsayılan + Tercihler)
+    // 2. Ders Ödevleri (Varsayılan + Tercihler)
     if (homeworkData?.homeworkList && homeworkData.homeworkList.length > 0) {
       homeworkData.homeworkList.forEach(hw => {
         const dueDate = new Date(hw.dueDateKey + (hw.dueTime ? `T${hw.dueTime}` : "T23:59:00"));
@@ -212,7 +142,7 @@ export function useUpcomingEvents() {
       });
     }
 
-    // 4. Sınavlar (Varsayılan + Tercihler)
+    // 3. Sınavlar (Varsayılan + Tercihler)
     if (examData?.examDates && examData.examDates.length > 0) {
       examData.examDates.forEach(ex => {
         const examDate = new Date(ex.dateKey + (ex.time ? `T${ex.time}` : "T09:00:00"));
@@ -268,7 +198,7 @@ export function useUpcomingEvents() {
       });
     }
 
-    // 5. Takvim & Rutin Etkinlikleri
+    // 4. Takvim & Rutin Etkinlikleri
     list.push({
       id: "calendar-weekly-review",
       module: "calendar",
@@ -284,9 +214,6 @@ export function useUpcomingEvents() {
       icon: "calendar-outline",
     });
 
-    // 6. Kullanıcı tarafından eklenen custom etkinlikler
-    list.push(...customEvents);
-
     // Tamamlanma durumunu eşle
     const withCompleted = list.map(ev => ({
       ...ev,
@@ -297,7 +224,7 @@ export function useUpcomingEvents() {
     withCompleted.sort((a, b) => a.dueTimestamp - b.dueTimestamp);
 
     return withCompleted;
-  }, [homeworkData, examData, customEvents, completedMap]);
+  }, [homeworkData, examData, completedMap]);
 
   // Filtrelenmiş liste
   const filteredEvents = useMemo(() => {
@@ -314,7 +241,6 @@ export function useUpcomingEvents() {
   const counts = useMemo(() => {
     return {
       all: allEvents.length,
-      prayer: allEvents.filter(e => e.type === "prayer").length,
       bill: allEvents.filter(e => e.type === "bill").length,
       homework: allEvents.filter(e => e.type === "homework").length,
       exam: allEvents.filter(e => e.type === "exam").length,
@@ -332,7 +258,5 @@ export function useUpcomingEvents() {
     selectedCategory,
     setSelectedCategory,
     toggleComplete,
-    addCustomEvent,
-    removeCustomEvent,
   };
 }
