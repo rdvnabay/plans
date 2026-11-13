@@ -98,7 +98,6 @@ function ThemedStack() {
               <Stack.Screen name="language" />
               <Stack.Screen name="islam" />
               <Stack.Screen name="budget" />
-              <Stack.Screen name="test2" options={{ presentation: "card" }} />
             </Stack.Protected>
             <Stack.Protected guard={!signedIn}>
               <Stack.Screen name="sign-in" options={{ animation: "fade" }} />
