@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AccessibilityInfo, Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { AccessibilityInfo, Pressable, Text, TextInput, View } from "react-native";
 import { formatClock, logicalDayKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
