@@ -121,9 +121,8 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     setCategory(value);
     setCustomMode(false);
     setCustomTitle("");
-    const firstTemplate = templates.find(template => template.category === value);
-    setSelectedTemplateId(firstTemplate?.id ?? null);
-    setDuration(firstTemplate?.duration ?? 30);
+    setSelectedTemplateId(null);
+    setDuration(30);
     setIsCustomDuration(false);
     setCustomDurationText("");
     setStep(1);
@@ -198,7 +197,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       </View>
 
       {step === 0 ? (
-        <View style={styles.section}>
+        <View style={styles.categoryGrid}>
           {categories.map(item => {
             const selected = category === item.value;
             return (
@@ -222,7 +221,6 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
                 </View>
                 <View style={styles.categoryCopy}>
                   <Text style={styles.categoryTitle}>{item.value}</Text>
-                  <Text style={styles.categoryDescription}>{item.description}</Text>
                 </View>
                 <Ionicons
                   name={selected ? "radio-button-on" : "radio-button-off"}
@@ -481,6 +479,7 @@ const styles = themedStyles(() => ({
   },
   progressFill: { height: "100%", backgroundColor: mobileTheme.colors.primary },
   section: { gap: 12 },
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   backAction: {
     minHeight: 36,
     flexDirection: "row",
@@ -492,12 +491,13 @@ const styles = themedStyles(() => ({
   sectionTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   sectionHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   categoryCard: {
-    minHeight: 76,
+    minHeight: 54,
+    width: "48%",
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    padding: 12,
-    borderRadius: mobileTheme.radius.lg,
+    gap: 8,
+    padding: 9,
+    borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
@@ -507,17 +507,16 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   categoryIcon: {
-    width: 44,
-    height: 44,
+    width: 32,
+    height: 32,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   categoryIconSelected: { backgroundColor: mobileTheme.colors.surface },
-  categoryCopy: { flex: 1, gap: 3 },
-  categoryTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  categoryDescription: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  categoryCopy: { flex: 1 },
+  categoryTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   stepContext: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   stepContextLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   contextChip: {
