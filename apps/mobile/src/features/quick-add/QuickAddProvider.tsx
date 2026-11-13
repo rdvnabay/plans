@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type PropsWithChildren } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
-import { PlanQuickAddLabScreen } from "@/features/plan/PlanQuickAddLabScreen";
+import { PlanQuickAddLabScreen } from "@/features/plan";
 
 export type QuickAddMode = "log" | "plan";
 
@@ -48,12 +48,7 @@ export function QuickAddProvider({ children }: PropsWithChildren) {
     <QuickAddContext.Provider value={value}>
       {children}
       <Sheet visible={visible} title="Plan ekle" onClose={close}>
-        <PlanQuickAddLabScreen
-          key={`plan-${session}`}
-          dateKey={targetDateKey ?? undefined}
-          embedded
-          onDone={finish}
-        />
+        <PlanQuickAddLabScreen key={`plan-${session}`} dateKey={targetDateKey ?? undefined} embedded onDone={finish} />
       </Sheet>
       <UndoToast toast={toast} onDismiss={() => setToast(null)} />
     </QuickAddContext.Provider>

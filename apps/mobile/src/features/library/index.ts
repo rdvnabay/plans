@@ -1,4 +1,15 @@
-export { BOOK_STATUS, libraryKeys, useLibrarySummary } from "./api";
+export {
+  BOOK_STATUS,
+  libraryKeys,
+  useChangeBookStatus,
+  useCreateBook,
+  useDeleteBook,
+  useLibrarySummary,
+  useRecordReading,
+  useStartNewReadingCycle,
+  useUpdateBook,
+} from "./api";
+export { BookCover } from "./BookCover";
 export { BookRecordHub } from "./BookRecordHub";
 export { LibraryBottomNav, type LibraryTab } from "./LibraryBottomNav";
 export { LibraryScreen } from "./LibraryScreen";
