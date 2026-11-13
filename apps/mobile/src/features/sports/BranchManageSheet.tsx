@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { Button } from "@/components/ui/Button";
@@ -23,29 +23,31 @@ type BranchManageSheetProps = {
 export function BranchManageSheet({ visible, onClose }: BranchManageSheetProps) {
   const preferences = useSportsBranchPreferences();
   const update = useUpdateSportsBranchPreferences();
-  const [selected, setSelected] = useState<string[]>(() => preferences.data ?? [...DEFAULT_SELECTED_BRANCHES]);
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const selected = draft ?? preferences.data ?? [...DEFAULT_SELECTED_BRANCHES];
 
-  useEffect(() => {
-    if (visible && preferences.data) {
-      setSelected(preferences.data);
-    }
-  }, [visible, preferences.data]);
+  const close = () => {
+    setDraft(null);
+    onClose();
+  };
 
   const toggleBranch = (name: string) => {
-    setSelected(current =>
-      current.includes(name) ? current.filter(item => item !== name) : [...current, name]
+    setDraft(current =>
+      (current ?? selected).includes(name)
+        ? (current ?? selected).filter(item => item !== name)
+        : [...(current ?? selected), name]
     );
   };
 
   const handleSave = () => {
     if (selected.length === 0) return;
     update.mutate(selected, {
-      onSuccess: () => onClose(),
+      onSuccess: close,
     });
   };
 
   return (
-    <Sheet visible={visible} title="İlgilendiğim Spor Dalları" onClose={onClose}>
+    <Sheet visible={visible} title="İlgilendiğim Spor Dalları" onClose={close}>
       <View style={styles.container}>
         <Text style={styles.subtitle}>
           Yalnızca seçtiğin spor dalları plan ekleme ve hızlı kayıt listelerinde görünür.
@@ -61,11 +63,7 @@ export function BranchManageSheet({ visible, onClose }: BranchManageSheetProps) 
                 accessibilityLabel={branch.name}
                 accessibilityHint={isSelected ? "Seçimi kaldırır" : "İlgilendiğin sporlara ekler"}
                 onPress={() => toggleBranch(branch.name)}
-                style={({ pressed }) => [
-                  styles.option,
-                  isSelected && styles.optionSelected,
-                  pressed && styles.pressed,
-                ]}
+                style={({ pressed }) => [styles.option, isSelected && styles.optionSelected, pressed && styles.pressed]}
               >
                 <View style={[styles.iconBox, isSelected && styles.iconBoxSelected]}>
                   <Ionicons

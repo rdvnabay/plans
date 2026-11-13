@@ -41,7 +41,12 @@ export function UpcomingEventCreateSheet({ visible, onClose, onAdd }: UpcomingEv
 
     const newEvent: UpcomingEventItem = {
       id: `custom-${Date.now()}`,
-      module: selectedType === "bill" ? "budget" : selectedType === "exam" || selectedType === "homework" ? "courses" : "calendar",
+      module:
+        selectedType === "bill"
+          ? "budget"
+          : selectedType === "exam" || selectedType === "homework"
+            ? "courses"
+            : "calendar",
       type: selectedType,
       title: title.trim(),
       subtitle: subtitle.trim() || undefined,
@@ -94,9 +99,7 @@ export function UpcomingEventCreateSheet({ visible, onClose, onAdd }: UpcomingEv
                       size={14}
                       color={isSelected ? mobileTheme.colors.surface : mobileTheme.colors.textMuted}
                     />
-                    <Text style={[styles.typeText, isSelected && styles.typeTextSelected]}>
-                      {opt.label}
-                    </Text>
+                    <Text style={[styles.typeText, isSelected && styles.typeTextSelected]}>{opt.label}</Text>
                   </Pressable>
                 );
               })}
@@ -219,7 +222,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
@@ -236,7 +239,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.surface,
   },
   input: {
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,

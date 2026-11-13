@@ -3,12 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { BOOK_STATUS, useLibrarySummary } from "@/features/library";
 import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
 import { useLanguageProfiles } from "@/features/language";
-import {
-  branches,
-  BranchManageSheet,
-  DEFAULT_SELECTED_BRANCHES,
-  useSportsBranchPreferences,
-} from "@/features/sports";
+import { branches, BranchManageSheet, DEFAULT_SELECTED_BRANCHES, useSportsBranchPreferences } from "@/features/sports";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import type { PlanKind } from "@/features/plan/planKinds";
 import type { PlanLink } from "@personalhub/shared";
@@ -79,9 +74,7 @@ function ExamPicker({ value, onChange }: InnerProps) {
   const examLabel = examTypes.find(item => item.value === examType)?.label ?? "";
 
   // Yalnızca kullanıcının hazırlandığı sınavlar gösterilir (hiç sınav seçilmediyse veya tercih yükleniyorsa tümü)
-  const availableExamTypes = examTypes.filter(
-    item => userExams.length === 0 || userExams.includes(item.value)
-  );
+  const availableExamTypes = examTypes.filter(item => userExams.length === 0 || userExams.includes(item.value));
 
   return (
     <Field label="Hangi ders?">
@@ -134,14 +127,10 @@ function BranchPicker({ value, onChange }: InnerProps) {
               onPress={() => onChange({ module: "sports", refId: branch.name, label: branch.name })}
             />
           ))}
-          <Chip
-            icon="options-outline"
-            label="Düzenle"
-            onPress={() => setManageOpen(true)}
-          />
+          <Chip icon="options-outline" label="Düzenle" onPress={() => setManageOpen(true)} />
         </View>
         {userBranches.length === 0 ? (
-          <Text style={styles.hint}>İlgilendiğin spor dallarını seçmek için "Düzenle"ye dokun.</Text>
+          <Text style={styles.hint}>İlgilendiğin spor dallarını seçmek için &quot;Düzenle&quot;ye dokun.</Text>
         ) : null}
       </Field>
       <BranchManageSheet visible={manageOpen} onClose={() => setManageOpen(false)} />

@@ -34,11 +34,7 @@ export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilt
   ];
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    >
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.container}>
       {options.map(item => {
         const isActive = selected === item.key;
         return (
@@ -56,9 +52,7 @@ export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilt
             <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{item.label}</Text>
             {item.count > 0 && (
               <View style={[styles.countBadge, isActive && styles.countBadgeActive]}>
-                <Text style={[styles.countText, isActive && styles.countTextActive]}>
-                  {item.count}
-                </Text>
+                <Text style={[styles.countText, isActive && styles.countTextActive]}>{item.count}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -103,7 +97,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 5,
     paddingVertical: 1,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   countBadgeActive: {
     backgroundColor: "rgba(255,255,255,0.25)",

@@ -10,11 +10,7 @@ type UpcomingEventsHeroCardProps = {
   onAddPress?: () => void;
 };
 
-export function UpcomingEventsHeroCard({
-  event,
-  onToggleComplete,
-  onAddPress,
-}: UpcomingEventsHeroCardProps) {
+export function UpcomingEventsHeroCard({ event, onToggleComplete, onAddPress }: UpcomingEventsHeroCardProps) {
   if (!event) {
     return (
       <Card style={styles.card}>
@@ -56,9 +52,7 @@ export function UpcomingEventsHeroCard({
             size={13}
             color={isUrgent ? mobileTheme.colors.danger : mobileTheme.colors.primary}
           />
-          <Text style={[styles.countdownText, isUrgent && styles.countdownTextUrgent]}>
-            {event.remainingText}
-          </Text>
+          <Text style={[styles.countdownText, isUrgent && styles.countdownTextUrgent]}>{event.remainingText}</Text>
         </View>
       </View>
 
@@ -145,7 +139,7 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: mobileTheme.radius.full,
@@ -173,7 +167,7 @@ const styles = themedStyles(() => ({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -211,7 +205,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
   },
   amountPill: {
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.sm,
@@ -228,7 +222,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceHover,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
