@@ -37,8 +37,8 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
             style={[
               styles.sheet,
               {
-                marginTop: Math.max(insets.top, 24) + 16,
-                paddingBottom: Math.max(insets.bottom, 16),
+                marginTop: Math.max(insets.top, 24) + 56,
+                paddingBottom: Math.max(insets.bottom, 12),
               },
             ]}
           >
@@ -79,18 +79,18 @@ const styles = themedStyles(() => ({
   scroll: { flexShrink: 1 },
   sheet: {
     flexShrink: 1,
-    maxHeight: "90%",
-    paddingHorizontal: 20,
-    paddingTop: 10,
+    maxHeight: "75%",
+    paddingHorizontal: 18,
+    paddingTop: 8,
     borderTopLeftRadius: mobileTheme.radius.xl,
     borderTopRightRadius: mobileTheme.radius.xl,
     backgroundColor: mobileTheme.colors.background,
   },
   handle: {
     alignSelf: "center",
-    width: 40,
+    width: 36,
     height: 4,
-    marginBottom: 8,
+    marginBottom: 6,
     borderRadius: 2,
     backgroundColor: mobileTheme.colors.border,
   },
@@ -98,9 +98,9 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    minHeight: 36,
-    marginBottom: 4,
+    minHeight: 32,
+    marginBottom: 2,
   },
   title: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  content: { gap: 16, paddingBottom: 8 },
+  content: { gap: 12, paddingBottom: 4 },
 }));

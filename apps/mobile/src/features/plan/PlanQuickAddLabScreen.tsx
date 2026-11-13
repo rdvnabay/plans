@@ -825,13 +825,13 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
 
 const styles = themedStyles(() => ({
   container: {
-    gap: 16,
+    gap: 12,
     paddingTop: 2,
-    paddingBottom: 8,
+    paddingBottom: 6,
   },
   // Üst Gezinme & Başlık
   wizardHeader: {
-    gap: 8,
+    gap: 6,
   },
   wizardTopRow: {
     minHeight: 28,
@@ -862,7 +862,6 @@ const styles = themedStyles(() => ({
   },
   stepIndicatorText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     fontWeight: "700",
     color: mobileTheme.colors.textSecondary,
   },
@@ -890,17 +889,21 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
   },
 
-  // Adım 0: Alan Kartları Izgarası (Ferah ve orantılı)
+  // Adım 0: Alan Kartları Izgarası (2 sütunlu kompakt ızgara)
   categoryGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   categoryCard: {
-    minHeight: 52,
+    flexBasis: "47%",
+    flexGrow: 1,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
@@ -911,9 +914,9 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   categoryIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -931,16 +934,15 @@ const styles = themedStyles(() => ({
   },
   categoryDesc: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
   },
 
   // Adım Gövdesi
   stepContent: {
-    gap: 14,
+    gap: 10,
   },
   panelBlock: {
-    gap: 12,
+    gap: 10,
   },
   chipsRow: {
     flexDirection: "row",
@@ -961,12 +963,12 @@ const styles = themedStyles(() => ({
 
   // Satır Seçenekleri (Sınav dersi, Branş, Dil, Şablon)
   selectionRow: {
-    minHeight: 50,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
@@ -994,13 +996,12 @@ const styles = themedStyles(() => ({
   },
   selectionRowDesc: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
   },
 
   // Kitap Satırı
   bookRow: {
-    minHeight: 58,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
@@ -1021,7 +1022,6 @@ const styles = themedStyles(() => ({
   },
   bookRowMeta: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
   },
   bookRowAction: {
@@ -1071,10 +1071,10 @@ const styles = themedStyles(() => ({
 
   // Adım 2: Seçilen Plan Kartı
   chosenPlanCard: {
-    minHeight: 56,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
     padding: 10,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -1098,7 +1098,6 @@ const styles = themedStyles(() => ({
   },
   chosenPlanMeta: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
   },
   changeActionText: {
