@@ -66,6 +66,7 @@ function ThemedStack() {
     };
   }, [resolvedMode]);
 
+  // Kayıtlı oturum SecureStore'dan okunana kadar hiçbir ekran çizilmez (giriş ekranı bir an bile yanıp sönmez).
   if (status === "loading" || !onboardingReady) return null;
   const signedIn = status === "user";
 
