@@ -15,29 +15,25 @@ import { buildTodayCourseBlocks, useCoursesOverview } from "@/features/courses";
 import { planActions, useDayPlan } from "@/features/plan";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
+import { CarryoverActionCard } from "./CarryoverActionCard";
+import { DailyHeroCard } from "./DailyHeroCard";
+import { DailyHighlightsCard } from "./DailyHighlightsCard";
+import { DailyRhythmCard } from "./DailyRhythmCard";
 import { DailySummaryHeader } from "./DailySummaryHeader";
 import { EveningReflectionCard } from "./EveningReflectionCard";
-import { PlanExecutionCard } from "./PlanExecutionCard";
-import { SleepRhythmCard } from "./SleepRhythmCard";
-import { TimeAllocationCard } from "./TimeAllocationCard";
-import { buildDailySummaryViewModel, shiftClock } from "./dailySummaryBuilder";
-import type { SummaryScenarioId } from "./types";
+import { buildDailySummaryViewModel } from "./dailySummaryBuilder";
 
 /**
  * Günün Özeti (Daily Summary):
- * Uyku süresi ve biyoritim, 24 saatlik zaman dağılımı, gelişim alanlarına ayrılan süreler,
- * plan tutarlılığı / yarına devir ve gün sonu zihinsel kapanış ritüeli merkezi.
+ * Kullanıcının gün içindeki başarılarını, odak sürelerini ve gelişim alanlarını kutlayan,
+ * dinlenme ritmini sade biçimde özetleyen ve günü 30 saniyede kapatmasını sağlayan merkez.
  */
 export function Test2Screen() {
   const now = useNow();
   const todayKey = logicalDayKey(now);
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
-  const [scenarioId, setScenarioId] = useState<SummaryScenarioId>("productive-exam");
-  const [bedtimeOverrides, setBedtimeOverrides] = useState<Record<string, string>>({});
-  const [wakeOverrides, setWakeOverrides] = useState<Record<string, string>>({});
   const [carriedByKey, setCarriedByKey] = useState<Record<string, string[]>>({});
   const [moodByKey, setMoodByKey] = useState<Record<string, number>>({});
-  const [tagsByKey, setTagsByKey] = useState<Record<string, string[]>>({});
   const [noteByKey, setNoteByKey] = useState<Record<string, string>>({});
   const [savedFeedback, setSavedFeedback] = useState<string | null>(null);
 
@@ -50,78 +46,38 @@ export function Test2Screen() {
   const timelineBlocks = [...plan.activities, ...courseBlocks];
   const feed = buildDayFeed(timelineBlocks, activities.data ?? [], nowMinutes);
 
-  const stateScopeKey = `${selectedDateKey}:${scenarioId}`;
   const summary = buildDailySummaryViewModel({
     dateKey: selectedDateKey,
-    scenarioId,
     plan,
     activities: activities.data ?? [],
     feed,
-    bedtimeOverride: bedtimeOverrides[stateScopeKey],
-    wakeOverride: wakeOverrides[stateScopeKey],
   });
 
-  const carriedIds = carriedByKey[stateScopeKey] ?? [];
-  const activeMood = moodByKey[stateScopeKey] ?? summary.mood;
-  const activeTags = tagsByKey[stateScopeKey] ?? summary.reflectionTags;
-  const activeNote = noteByKey[stateScopeKey] ?? summary.note;
-
-  const handleShiftBedtime = (deltaMinutes: number) => {
-    const nextClock = shiftClock(summary.sleep.actualBedtime, deltaMinutes);
-    setBedtimeOverrides(prev => ({ ...prev, [stateScopeKey]: nextClock }));
-    setSavedFeedback(null);
-  };
-
-  const handleShiftWake = (deltaMinutes: number) => {
-    const nextClock = shiftClock(summary.sleep.actualWake, deltaMinutes);
-    setWakeOverrides(prev => ({ ...prev, [stateScopeKey]: nextClock }));
-    setSavedFeedback(null);
-  };
-
-  const handleCarryOverPlan = (planId: string) => {
-    if (carriedIds.includes(planId)) return;
-    setCarriedByKey(prev => ({ ...prev, [stateScopeKey]: [...carriedIds, planId] }));
-    if (scenarioId === "live") {
-      void planActions.moveBlocks(selectedDateKey, addDaysToKey(selectedDateKey, 1), [planId]);
-    }
-    setSavedFeedback("Plan bloğu yarına devredildi.");
-  };
+  const carriedIds = carriedByKey[selectedDateKey] ?? [];
+  const activeMood = moodByKey[selectedDateKey] ?? summary.mood;
+  const activeNote = noteByKey[selectedDateKey] ?? summary.note;
 
   const handleCarryOverAll = () => {
-    const remainingIds = summary.plans
-      .filter(p => p.status !== "completed" && !carriedIds.includes(p.id))
+    const remainingIds = summary.unfinishedPlans
+      .filter(p => !carriedIds.includes(p.id))
       .map(p => p.id);
     if (remainingIds.length === 0) return;
-    setCarriedByKey(prev => ({ ...prev, [stateScopeKey]: [...carriedIds, ...remainingIds] }));
-    if (scenarioId === "live") {
-      void planActions.moveBlocks(selectedDateKey, addDaysToKey(selectedDateKey, 1), remainingIds);
-    }
-    setSavedFeedback(`${remainingIds.length} plan bloğu yarına taşındı.`);
-  };
 
-  const handleToggleTag = (tag: string) => {
-    const next = activeTags.includes(tag) ? activeTags.filter(item => item !== tag) : [...activeTags, tag];
-    setTagsByKey(prev => ({ ...prev, [stateScopeKey]: next }));
-    setSavedFeedback(null);
+    setCarriedByKey(prev => ({ ...prev, [selectedDateKey]: [...carriedIds, ...remainingIds] }));
+    void planActions.moveBlocks(selectedDateKey, addDaysToKey(selectedDateKey, 1), remainingIds);
+    setSavedFeedback(`${remainingIds.length} plan yarına devredildi.`);
   };
 
   const handleSaveSummary = () => {
-    const wakeMins = parseClock(summary.sleep.actualWake) ?? 7 * 60;
     const bedMins = parseClock(summary.sleep.actualBedtime) ?? 23 * 60;
-    const startedAt = instantOnLogicalDay(selectedDateKey, wakeMins).toISOString();
     const closedAt = instantOnLogicalDay(selectedDateKey, bedMins).toISOString();
-    const tagPrefix = activeTags.length > 0 ? `[${activeTags.join(", ")}] ` : "";
-    const combinedNote = `${tagPrefix}${activeNote.trim()}`.trim().slice(0, 500);
 
-    if (scenarioId === "live") {
-      void planActions.setRituals(selectedDateKey, {
-        ...(Date.parse(startedAt) <= Date.parse(closedAt) ? { startedAt } : {}),
-        closedAt,
-        ...(activeMood ? { mood: activeMood } : {}),
-        ...(combinedNote ? { note: combinedNote } : {}),
-      });
-    }
-    setSavedFeedback("Gün özeti, uyku ritmi ve kapanış notu kaydedildi.");
+    void planActions.setRituals(selectedDateKey, {
+      closedAt,
+      ...(activeMood ? { mood: activeMood } : {}),
+      ...(activeNote.trim() ? { note: activeNote.trim() } : {}),
+    });
+    setSavedFeedback("Günün özeti kaydedildi. İyi dinlenmeler! 🌙");
   };
 
   return (
@@ -134,45 +90,34 @@ export function Test2Screen() {
             setSelectedDateKey(dateKey);
             setSavedFeedback(null);
           }}
-          scenarioId={scenarioId}
-          onSelectScenario={id => {
-            setScenarioId(id);
-            setSavedFeedback(null);
-          }}
-          summary={summary}
         />
 
-        <SleepRhythmCard sleep={summary.sleep} onShiftBedtime={handleShiftBedtime} onShiftWake={handleShiftWake} />
+        <DailyHeroCard summary={summary} />
 
-        <TimeAllocationCard
-          macroBuckets={summary.macroBuckets}
-          byModule={summary.byModule}
+        <DailyHighlightsCard
+          highlights={summary.highlights}
           totalFocusMinutes={summary.totalFocusMinutes}
-          plannedTotalMinutes={summary.plannedTotalMinutes}
-          calibrationNote={summary.calibrationNote}
         />
 
-        <PlanExecutionCard
-          plans={summary.plans}
+        <DailyRhythmCard sleep={summary.sleep} />
+
+        <CarryoverActionCard
+          unfinishedPlans={summary.unfinishedPlans}
+          allPlansCount={summary.totalPlansCount}
           completedPlansCount={summary.completedPlansCount}
-          totalFocusMinutes={summary.totalFocusMinutes}
-          extraActivitiesCount={summary.extraActivitiesCount}
           carriedIds={carriedIds}
-          onCarryOverPlan={handleCarryOverPlan}
           onCarryOverAll={handleCarryOverAll}
         />
 
         <EveningReflectionCard
           mood={activeMood}
           onSelectMood={val => {
-            setMoodByKey(prev => ({ ...prev, [stateScopeKey]: val }));
+            setMoodByKey(prev => ({ ...prev, [selectedDateKey]: val }));
             setSavedFeedback(null);
           }}
-          selectedTags={activeTags}
-          onToggleTag={handleToggleTag}
           note={activeNote}
           onChangeNote={text => {
-            setNoteByKey(prev => ({ ...prev, [stateScopeKey]: text }));
+            setNoteByKey(prev => ({ ...prev, [selectedDateKey]: text }));
             setSavedFeedback(null);
           }}
           dayClosed={summary.dayClosed}
@@ -186,7 +131,7 @@ export function Test2Screen() {
 
 const styles = themedStyles(() => ({
   stack: {
-    gap: mobileTheme.spacing.lg,
+    gap: mobileTheme.spacing.md,
     paddingBottom: mobileTheme.spacing.xl,
   },
 }));
