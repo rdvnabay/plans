@@ -1,6 +1,6 @@
-import { Redirect } from "expo-router";
+import { Screen } from "@/components/Screen";
 
-/** Plan oluşturma akışı Bugün ekranındaki + paneline taşındı. */
-export default function Test2Redirect() {
-  return <Redirect href="/" />;
+/** Boş test alanı; içerik sonraki geliştirmelerde eklenecek. */
+export default function Test2Screen() {
+  return <Screen />;
 }
