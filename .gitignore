@@ -30,8 +30,9 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Claude Code worktrees live inside the repository; keep tools from scanning them
+# Worktrees live inside the repository; keep tools from scanning them
 .claude/worktrees/
+.worktrees/
 
 # IDE
 .vscode/settings.json

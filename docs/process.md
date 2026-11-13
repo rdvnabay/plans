@@ -55,7 +55,7 @@ Etiketler: tür (`feature`, `bug`, `tech`, `docs`), alan (`area:api`, `area:mobi
 | Alan | Yerel kapı (commit öncesi) |
 |---|---|
 | api | `apps/api` içinde `dotnet build PersonalHub.slnx -c Release` (yeni uyarı yok) ve `dotnet format whitespace\|style PersonalHub.slnx --verify-no-changes` |
-| mobile | `pnpm --filter @personalhub/mobile lint` ve `type-check` |
+| mobile | `pnpm --filter @personalhub/mobile type-check` (staged dosyalarda ESLint `--fix` + Prettier `pre-commit` hook'unda çalışır; tam lint `pnpm --filter @personalhub/mobile lint`) |
 | packages | `pnpm --filter <paket> type-check`; `typescript-config` değişince `pnpm --filter "...^@personalhub/typescript-config" type-check` |
 | docs ve repo ayarı | `pnpm format:check` (Markdown hariç) |
 

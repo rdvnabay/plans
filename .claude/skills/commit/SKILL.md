@@ -29,7 +29,7 @@ Değişen yoldan türet (git.md §3): `apps/api/Modules/<Modül>/<Modül>.*` iç
 | Alan | Komut |
 |---|---|
 | api | `apps/api` içinde `dotnet build PersonalHub.slnx -c Release` (yeni uyarı yok), `dotnet format whitespace PersonalHub.slnx --verify-no-changes`, `dotnet format style PersonalHub.slnx --verify-no-changes` |
-| mobile | `pnpm --filter @personalhub/mobile lint` ve `pnpm --filter @personalhub/mobile type-check` (lint birkaç dakika sürer; arka planda çalıştırılabilir) |
+| mobile | `pnpm --filter @personalhub/mobile type-check` (worktree önbelleği `pretype-check` ile otomatik tohumlanır; staged dosyaların ESLint `--fix` ve Prettier kontrolü `git commit` sırasında `pre-commit` hook'unda çalışır — ayrıca tüm repoda `lint` çalıştırılmaz) |
 | packages | `pnpm --filter <paket> type-check`; `typescript-config` için `pnpm --filter "...^@personalhub/typescript-config" type-check` |
 | docs, repo ayarı | `pnpm format:check` (Markdown hariç) |
 

@@ -44,14 +44,27 @@ const AREAS = [
       /^apps\/mobile\/(?!node_modules\/).+\.(ts|tsx|js|json)$/,
       /^packages\/[^/]+\/(?!node_modules\/).+\.(ts|tsx|json)$/,
     ],
-    ready: root => existsSync(resolve(root, "node_modules", ".bin", IS_WINDOWS ? "turbo.cmd" : "turbo")),
+    ready: root => {
+      const initScript = resolve(root, "scripts", "init-worktree.mjs");
+      if (existsSync(initScript)) {
+        spawnSync("node", [initScript], { cwd: root, encoding: "utf8" });
+      }
+      return existsSync(resolve(root, "node_modules", ".bin", IS_WINDOWS ? "turbo.cmd" : "turbo"));
+    },
     // pnpm Windows'ta .cmd kabuğudur; kabuksuz başlatılamaz.
-    run: root =>
-      spawnSync("pnpm", ["turbo", "run", "type-check", "--filter=!@personalhub/api", "--output-logs=errors-only"], {
-        cwd: root,
-        encoding: "utf8",
-        shell: IS_WINDOWS,
-      }),
+    // Yalnız apps/mobile değiştiyse turbo grafını atlayıp doğrudan mobil type-check çalıştırılır.
+    run: (root, files) =>
+      files.every(file => file.startsWith("apps/mobile/"))
+        ? spawnSync("pnpm", ["--filter", "@personalhub/mobile", "type-check"], {
+            cwd: root,
+            encoding: "utf8",
+            shell: IS_WINDOWS,
+          })
+        : spawnSync("pnpm", ["turbo", "run", "type-check", "--filter=!@personalhub/api", "--output-logs=errors-only"], {
+            cwd: root,
+            encoding: "utf8",
+            shell: IS_WINDOWS,
+          }),
     errorLine: line => /error TS\d+/.test(line),
     nonCodeError: () => false,
   },
@@ -122,7 +135,7 @@ for (const area of AREAS) {
     continue;
   }
 
-  const result = area.run(root);
+  const result = area.run(root, files);
   if (result.error || result.status === null) {
     console.error(`quality-gate: ${area.label} tamamlanamadı (${result.error?.message ?? result.signal}); atlandı.`);
     continue;

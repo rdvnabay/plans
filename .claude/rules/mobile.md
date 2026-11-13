@@ -14,7 +14,7 @@ Bu alanda değişiklik yapmadan önce aşağıdaki standartları oku ve uygula. 
 
 Yeni ekran veya alan ekranı: `mobile-screen` skill'i. M veya L boyutlu yeni akış: önce `ux-designer` ajanıyla tasarım notu, onaydan sonra kod.
 
-Commit öncesi: `pnpm --filter @personalhub/mobile lint` ve `type-check`; staged diff `mobile-reviewer` ajanına (`commit` skill'i).
+Commit öncesi: `pnpm --filter @personalhub/mobile type-check` (staged dosyalarda ESLint `--fix` ve Prettier `pre-commit` hook'unda otomatik çalışır; yeni worktree'de `pnpm install` yerine `node scripts/init-worktree.mjs` kullanılır); staged diff `mobile-reviewer` ajanına (`commit` skill'i).
 
 @../../docs/standards/typescript.md
 @../../docs/standards/mobile.md
