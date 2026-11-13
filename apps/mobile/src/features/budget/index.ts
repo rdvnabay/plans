@@ -1,6 +1,7 @@
 export {
   budgetKeys,
   formatMoney,
+  netBalance,
   parseAmount,
   useBudgetEntries,
   useCreateBudgetEntry,

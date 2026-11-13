@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { BudgetEntryPayload } from "@personalhub/api-client";
+import type { BudgetEntryDto, BudgetEntryPayload } from "@personalhub/api-client";
 import { mobileApi } from "@/api/client";
 import { monthRange, useRefreshAfterSave } from "@/features/modules";
 
@@ -36,6 +36,11 @@ const moneyFormatter = new Intl.NumberFormat("tr-TR", { style: "currency", curre
 
 export function formatMoney(value: number): string {
   return moneyFormatter.format(value);
+}
+
+/** Gelir eksi gider; negatif olabilir. */
+export function netBalance(entries: readonly Pick<BudgetEntryDto, "type" | "amount">[]): number {
+  return entries.reduce((total, entry) => total + (entry.type === 1 ? entry.amount : -entry.amount), 0);
 }
 
 /** "1.250,5" veya "1250.5" → 1250.5; geçersizse NaN. */

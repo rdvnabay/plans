@@ -13,7 +13,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { useMonthSelection } from "@/features/modules";
-import { formatMoney, useBudgetEntries, useCreateBudgetEntry, useDeleteBudgetEntry } from "./api";
+import { formatMoney, netBalance, useBudgetEntries, useCreateBudgetEntry, useDeleteBudgetEntry } from "./api";
 import { BudgetBottomNav, type BudgetTab } from "./BudgetBottomNav";
 import { BudgetRecordHub, getCategoryIcon } from "./BudgetRecordHub";
 import {
@@ -101,7 +101,7 @@ export function BudgetScreen() {
 
   const totalIncome = incomeEntries.reduce((acc, e) => acc + e.amount, 0);
   const totalExpense = expenseEntries.reduce((acc, e) => acc + e.amount, 0);
-  const netBalance = totalIncome - totalExpense;
+  const net = netBalance(sortedEntries);
 
   // Son 7 günün günlük harcama dağılımı
   const spendingByDay = sortedEntries
@@ -296,10 +296,10 @@ export function BudgetScreen() {
                   <Text
                     style={[
                       styles.netBalanceValue,
-                      { color: netBalance >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger },
+                      { color: net >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger },
                     ]}
                   >
-                    {formatMoney(netBalance)}
+                    {formatMoney(net)}
                   </Text>
                 </View>
                 <View style={styles.summaryDivider} />
