@@ -18,7 +18,7 @@ type CountdownHeroProps = {
 export function ExamCountdownHeroCard({
   examName = "YKS (TYT & AYT)",
   daysLeft = null,
-  targetRank = "İlk 10.000",
+  targetRank = "Hedef (API desteği yok)",
   examDate = null,
   totalDays = 365,
   onPress,
@@ -46,7 +46,7 @@ export function ExamCountdownHeroCard({
         </View>
 
         <View style={styles.targetBadge}>
-          <Ionicons name="trophy-outline" size={12} color={mobileTheme.colors.accent} />
+          <Ionicons name="warning-outline" size={12} color={mobileTheme.colors.warning} />
           <Text style={styles.targetText}>{targetRank}</Text>
         </View>
       </View>
@@ -61,7 +61,8 @@ export function ExamCountdownHeroCard({
             </View>
             {progressPercent > 0 ? (
               <Text style={styles.studyNote}>
-                Hazırlık sürecinin <Text style={styles.studyNoteBold}>%{progressPercent}</Text>&apos;lik kısmı geride kaldı.
+                Hazırlık sürecinin <Text style={styles.studyNoteBold}>%{progressPercent}</Text>&apos;lik kısmı geride
+                kaldı.
               </Text>
             ) : null}
           </View>

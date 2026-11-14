@@ -8,11 +8,7 @@ import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Sheet } from "@/components/ui/Sheet";
 import { useRecordSportSession } from "@/features/sports/api";
-import {
-  useWorkoutRoutines,
-  type WorkoutExercise,
-  type WorkoutRoutine,
-} from "@/features/sports/workoutRoutines";
+import { useWorkoutRoutines, type WorkoutExercise, type WorkoutRoutine } from "@/features/sports/workoutRoutines";
 import { useMobilePreferences } from "@/state/MobilePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -31,15 +27,7 @@ const EXERCISES: readonly ExerciseType[] = [
 
 const REST_PRESETS = [30, 45, 60, 90, 120] as const;
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"] as const;
-const WEEKDAY_FULL_NAMES = [
-  "Pazartesi",
-  "Salı",
-  "Çarşamba",
-  "Perşembe",
-  "Cuma",
-  "Cumartesi",
-  "Pazar",
-] as const;
+const WEEKDAY_FULL_NAMES = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"] as const;
 
 type CompletedSet = {
   setNumber: number;
@@ -217,10 +205,7 @@ export function SportWorkoutTracker() {
   // Günlüğe Kaydet
   const handleSaveToJournal = () => {
     const totalReps = completedSets.reduce((acc, s) => acc + s.actualReps, 0);
-    const estimatedMinutes = Math.max(
-      5,
-      Math.round((completedSets.length * defaultRestSeconds + totalReps * 3) / 60)
-    );
+    const estimatedMinutes = Math.max(5, Math.round((completedSets.length * defaultRestSeconds + totalReps * 3) / 60));
 
     recordSession.mutate(
       {
@@ -262,6 +247,14 @@ export function SportWorkoutTracker() {
       {/* ======================= MOD A: PROGRAM YÖNETİMİ ======================= */}
       {mainMode === "routine" ? (
         <>
+          {/* API Senkronizasyon Bilgisi */}
+          <View style={styles.apiWarningBox}>
+            <Ionicons name="information-circle-outline" size={18} color={mobileTheme.colors.warning} />
+            <Text style={styles.apiWarningText}>
+              Antrenman programları yerel cihazınızda saklanmaktadır. Henüz API senkronizasyon desteği bulunmamaktadır.
+            </Text>
+          </View>
+
           {/* Haftalık Gün Seçici */}
           <Card>
             <View style={styles.cardHeader}>
@@ -301,12 +294,7 @@ export function SportWorkoutTracker() {
                       {label}
                     </Text>
                     {hasRoutines ? (
-                      <View
-                        style={[
-                          styles.dayDot,
-                          isSelected ? styles.dayDotSelected : styles.dayDotActive,
-                        ]}
-                      />
+                      <View style={[styles.dayDot, isSelected ? styles.dayDotSelected : styles.dayDotActive]} />
                     ) : (
                       <View style={styles.dayDotPlaceholder} />
                     )}
@@ -428,12 +416,7 @@ export function SportWorkoutTracker() {
                   onPress={() => {
                     const firstEx = routine.exercises[0];
                     if (firstEx) {
-                      startLiveWorkout(
-                        firstEx.name,
-                        firstEx.targetSets,
-                        firstEx.targetReps,
-                        firstEx.restSeconds
-                      );
+                      startLiveWorkout(firstEx.name, firstEx.targetSets, firstEx.targetReps, firstEx.restSeconds);
                     }
                   }}
                 />
@@ -600,14 +583,7 @@ export function SportWorkoutTracker() {
 
               <Button
                 label={`${activeExerciseName} Antrenmanını Başlat`}
-                onPress={() =>
-                  startLiveWorkout(
-                    activeExerciseName,
-                    totalSets,
-                    currentTargetReps,
-                    defaultRestSeconds
-                  )
-                }
+                onPress={() => startLiveWorkout(activeExerciseName, totalSets, currentTargetReps, defaultRestSeconds)}
               />
             </Card>
           ) : null}
@@ -724,14 +700,8 @@ export function SportWorkoutTracker() {
                   onPress={() => setIsTimerRunning(prev => !prev)}
                   style={styles.timerPlayBtn}
                 >
-                  <Ionicons
-                    name={isTimerRunning ? "pause" : "play"}
-                    size={22}
-                    color={mobileTheme.colors.onPrimary}
-                  />
-                  <Text style={styles.timerPlayText}>
-                    {isTimerRunning ? "Duraklat" : "Devam Et"}
-                  </Text>
+                  <Ionicons name={isTimerRunning ? "pause" : "play"} size={22} color={mobileTheme.colors.onPrimary} />
+                  <Text style={styles.timerPlayText}>{isTimerRunning ? "Duraklat" : "Devam Et"}</Text>
                 </Pressable>
 
                 <Pressable
@@ -747,9 +717,7 @@ export function SportWorkoutTracker() {
               {/* Dinlenme esnasında sıradaki çalışma için hedef ayarlama */}
               <View style={styles.nextTargetPreview}>
                 <View style={styles.nextTargetHeader}>
-                  <Text style={styles.nextTargetLabel}>
-                    Sıradaki Set ({currentSet}. Set) İçin Hedef:
-                  </Text>
+                  <Text style={styles.nextTargetLabel}>Sıradaki Set ({currentSet}. Set) İçin Hedef:</Text>
                   <Text style={styles.nextTargetValue}>{currentTargetReps} Tekrar</Text>
                 </View>
                 <View style={styles.stepperContainerCenter}>
@@ -780,11 +748,7 @@ export function SportWorkoutTracker() {
                 </View>
               </View>
 
-              <Button
-                label="Dinlenmeyi Bitir & Sete Başla"
-                variant="secondary"
-                onPress={handleSkipRest}
-              />
+              <Button label="Dinlenmeyi Bitir & Sete Başla" variant="secondary" onPress={handleSkipRest} />
             </Card>
           ) : null}
 
@@ -818,11 +782,7 @@ export function SportWorkoutTracker() {
                 onPress={handleSaveToJournal}
               />
 
-              <Button
-                label="Yeni Bir Antrenman Başlat"
-                variant="secondary"
-                onPress={handleResetWorkout}
-              />
+              <Button label="Yeni Bir Antrenman Başlat" variant="secondary" onPress={handleResetWorkout} />
             </Card>
           ) : null}
 
@@ -901,9 +861,7 @@ function RoutineEditor({ routine, onSave, onCancel }: RoutineEditorProps) {
   const [exercises, setExercises] = useState<WorkoutExercise[]>(routine.exercises);
 
   const toggleDay = (day: number) => {
-    setWeekdays(prev =>
-      prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day].sort((a, b) => a - b)
-    );
+    setWeekdays(prev => (prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day].sort((a, b) => a - b)));
   };
 
   const handleAddExercise = () => {
@@ -945,14 +903,7 @@ function RoutineEditor({ routine, onSave, onCancel }: RoutineEditorProps) {
         <View style={editorStyles.daysRow}>
           {WEEKDAYS.map((label, idx) => {
             const isSelected = weekdays.includes(idx);
-            return (
-              <Chip
-                key={label}
-                label={label}
-                selected={isSelected}
-                onPress={() => toggleDay(idx)}
-              />
-            );
+            return <Chip key={label} label={label} selected={isSelected} onPress={() => toggleDay(idx)} />;
           })}
         </View>
       </View>
@@ -1089,6 +1040,23 @@ function RoutineEditor({ routine, onSave, onCancel }: RoutineEditorProps) {
 const styles = themedStyles(() => ({
   container: {
     gap: 12,
+  },
+  apiWarningBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: `${mobileTheme.colors.warning}15`,
+    borderWidth: 1,
+    borderColor: `${mobileTheme.colors.warning}30`,
+  },
+  apiWarningText: {
+    flex: 1,
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textSecondary,
+    lineHeight: 18,
   },
   cardHeader: {
     flexDirection: "row",

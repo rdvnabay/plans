@@ -103,7 +103,7 @@ export function IslamQuranJuzProgressCard({
         <View style={styles.footerItem}>
           <Ionicons name="sparkles-outline" size={14} color={mobileTheme.colors.textMuted} />
           <Text style={styles.footerText}>
-            Hatim: <Text style={styles.footerValue}>~42 gün</Text>
+            Hatim: <Text style={styles.footerValue}>{progress?.currentKhatmNumber ?? 1}. hatim</Text>
           </Text>
         </View>
       </View>

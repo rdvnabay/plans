@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -10,14 +10,13 @@ type BookAnnualChallengeCardProps = {
 };
 
 export function BookAnnualChallengeCard({
-  completedBooks = 18,
-  totalGoalBooks = 25,
-  year = 2026,
+  completedBooks = 0,
+  totalGoalBooks = 0,
+  year = new Date().getFullYear(),
 }: BookAnnualChallengeCardProps) {
-  const percent = Math.min(Math.round((completedBooks / Math.max(totalGoalBooks, 1)) * 100), 100);
+  const hasGoal = totalGoalBooks > 0;
+  const percent = hasGoal ? Math.min(Math.round((completedBooks / totalGoalBooks) * 100), 100) : 0;
   const remaining = Math.max(0, totalGoalBooks - completedBooks);
-  // Yılın 11. ayındayız (Kasım), hedefe göre oran
-  const isAhead = completedBooks >= (totalGoalBooks / 12) * 11;
 
   return (
     <Card style={styles.card}>
@@ -33,15 +32,9 @@ export function BookAnnualChallengeCard({
           </View>
         </View>
 
-        <View style={[styles.badge, isAhead ? styles.badgeSuccess : styles.badgeNormal]}>
-          <Ionicons
-            name={isAhead ? "trending-up" : "hourglass-outline"}
-            size={13}
-            color={isAhead ? mobileTheme.colors.success : mobileTheme.colors.textSecondary}
-          />
-          <Text style={[styles.badgeText, isAhead && styles.badgeTextSuccess]}>
-            {isAhead ? "2 Kitap Öndesin" : "Hedefe Doğru"}
-          </Text>
+        <View style={[styles.badge, styles.badgeNormal]}>
+          <Ionicons name="alert-circle-outline" size={13} color={mobileTheme.colors.warning} />
+          <Text style={[styles.badgeText, { color: mobileTheme.colors.warning }]}>Hedef API Desteği Yok</Text>
         </View>
       </View>
 
@@ -50,41 +43,51 @@ export function BookAnnualChallengeCard({
         <View style={styles.largeMetricBlock}>
           <Text style={styles.mainNumber}>
             {completedBooks}
-            <Text style={styles.mainUnit}> / {totalGoalBooks} kitap</Text>
+            {hasGoal ? (
+              <Text style={styles.mainUnit}> / {totalGoalBooks} kitap</Text>
+            ) : (
+              <Text style={styles.mainUnit}> biten kitap</Text>
+            )}
           </Text>
           <Text style={styles.metricDescription}>
-            {remaining === 0
-              ? `${year} hedefine ulaşıldı! 🏆`
-              : `Yıl sonuna kadar ${remaining} kitap daha hedefe ulaştırır`}
+            {hasGoal
+              ? remaining === 0
+                ? `${year} hedefine ulaşıldı! 🏆`
+                : `Yıl sonuna kadar ${remaining} kitap daha hedefe ulaştırır`
+              : "Yıllık okuma hedefi belirleme uç noktası API üzerinde henüz aktif değil."}
           </Text>
         </View>
 
-        <View style={styles.percentPill}>
-          <Text style={styles.percentValue}>%{percent}</Text>
-          <Text style={styles.percentLabel}>tamamlandı</Text>
-        </View>
+        {hasGoal ? (
+          <View style={styles.percentPill}>
+            <Text style={styles.percentValue}>%{percent}</Text>
+            <Text style={styles.percentLabel}>tamamlandı</Text>
+          </View>
+        ) : null}
       </View>
 
       {/* İlerleme Çubuğu */}
-      <View style={styles.progressContainer}>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${percent}%` }]} />
+      {hasGoal ? (
+        <View style={styles.progressContainer}>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${percent}%` }]} />
+          </View>
         </View>
-      </View>
+      ) : null}
 
       {/* Alt Mikro İstatistikler */}
       <View style={styles.footerRow}>
         <View style={styles.footerItem}>
           <Ionicons name="book-outline" size={14} color={mobileTheme.colors.textMuted} />
           <Text style={styles.footerText}>
-            Ortalama: <Text style={styles.footerValue}>1.6 kitap/ay</Text>
+            Tamamlanan: <Text style={styles.footerValue}>{completedBooks} kitap</Text>
           </Text>
         </View>
         <View style={styles.footerDivider} />
         <View style={styles.footerItem}>
-          <Ionicons name="calendar-outline" size={14} color={mobileTheme.colors.textMuted} />
+          <Ionicons name="information-circle-outline" size={14} color={mobileTheme.colors.warning} />
           <Text style={styles.footerText}>
-            Kalan Süre: <Text style={styles.footerValue}>54 gün</Text>
+            Hedef API: <Text style={styles.footerNotice}>Sunucu desteği yok</Text>
           </Text>
         </View>
       </View>
@@ -116,7 +119,7 @@ const styles = themedStyles(() => ({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: `${mobileTheme.colors.accent}18`,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -128,31 +131,26 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    marginTop: 1,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-  },
-  badgeSuccess: {
-    backgroundColor: `${mobileTheme.colors.success}1A`,
+    borderWidth: 1,
   },
   badgeNormal: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderColor: mobileTheme.colors.border,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
     fontSize: 11,
     fontWeight: "600",
     color: mobileTheme.colors.textSecondary,
-  },
-  badgeTextSuccess: {
-    color: mobileTheme.colors.success,
   },
   metricRow: {
     flexDirection: "row",
@@ -161,64 +159,61 @@ const styles = themedStyles(() => ({
   },
   largeMetricBlock: {
     flex: 1,
+    gap: 4,
   },
   mainNumber: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: "800",
     color: mobileTheme.colors.text,
     letterSpacing: -0.5,
   },
   mainUnit: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 15,
+    fontWeight: "600",
     color: mobileTheme.colors.textMuted,
   },
   metricDescription: {
     ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-    marginTop: 2,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
   },
   percentPill: {
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: "flex-end",
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileTheme.colors.border,
+    paddingVertical: 6,
+    borderRadius: mobileTheme.radius.lg,
   },
   percentValue: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "800",
-    color: mobileTheme.colors.accent,
+    color: mobileTheme.colors.primary,
   },
   percentLabel: {
-    ...mobileTheme.type.caption,
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
-    textTransform: "uppercase",
+    fontWeight: "500",
   },
   progressContainer: {
-    gap: 6,
+    gap: 8,
   },
   track: {
     height: 10,
     borderRadius: 5,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     overflow: "hidden",
   },
   fill: {
     height: "100%",
+    backgroundColor: mobileTheme.colors.primary,
     borderRadius: 5,
-    backgroundColor: mobileTheme.colors.accent,
   },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
   },
   footerItem: {
@@ -227,13 +222,17 @@ const styles = themedStyles(() => ({
     gap: 5,
   },
   footerText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "600",
+    fontWeight: "700",
     color: mobileTheme.colors.text,
+  },
+  footerNotice: {
+    fontSize: 11,
+    color: mobileTheme.colors.warning,
+    fontWeight: "600",
   },
   footerDivider: {
     width: 1,

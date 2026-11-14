@@ -1,90 +1,79 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+import type { LanguageProfileDto } from "@personalhub/api-client";
 import { Card } from "@/components/ui/Card";
+import { SKILLS, type Practice } from "@/features/language/practice";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type SkillProgress = {
-  key: string;
-  name: string;
-  percent: number;
-  icon: keyof typeof Ionicons.glyphMap;
+type LangCefrLevelProgressCardProps = {
+  profile?: LanguageProfileDto;
+  practices?: readonly Practice[];
 };
 
-const SKILLS: SkillProgress[] = [
-  { key: "reading", name: "Okuma", percent: 80, icon: "book-outline" },
-  { key: "listening", name: "Dinleme", percent: 75, icon: "headset-outline" },
-  { key: "writing", name: "Yazma", percent: 62, icon: "create-outline" },
-  { key: "speaking", name: "Konuşma", percent: 55, icon: "mic-outline" },
-];
-
 /**
- * CEFR dil seviyesi ilerlemesi ve 4 temel beceri dengesi kartı.
+ * CEFR dil seviyesi ve 4 temel beceri dağılımı kartı (gerçek API verisiyle).
  */
-export function LangCefrLevelProgressCard() {
-  const overallPercent = 68;
+export function LangCefrLevelProgressCard({ profile, practices = [] }: LangCefrLevelProgressCardProps) {
+  const currentLevel = profile?.currentLevel || "A1";
+  const targetLevel = "Hedef (API desteği yok)";
+
+  const totals = practices.reduce(
+    (acc, p) => {
+      acc[p.skill] += p.minutes;
+      return acc;
+    },
+    { reading: 0, writing: 0, listening: 0, speaking: 0 }
+  );
+  const totalMinutes = Object.values(totals).reduce((sum, v) => sum + v, 0);
 
   return (
     <Card style={styles.card}>
-      {/* Üst Başlık & Mevcut Seviye */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
             <Ionicons name="ribbon-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View>
-            <Text style={styles.cardTitle}>CEFR Seviye Seyri</Text>
-            <Text style={styles.cardSubtitle}>Avrupa Ortak Dil Çerçevesi</Text>
+            <Text style={styles.cardTitle}>CEFR Seviye & Beceri Dağılımı</Text>
+            <Text style={styles.cardSubtitle}>Toplam pratik payları</Text>
           </View>
         </View>
 
         <View style={styles.levelBadge}>
-          <Text style={styles.currentLevel}>B1</Text>
+          <Text style={styles.currentLevel}>{currentLevel}</Text>
           <Ionicons name="arrow-forward" size={10} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.nextLevel}>B2</Text>
+          <Text style={styles.nextLevel}>{targetLevel}</Text>
         </View>
       </View>
 
-      {/* Genel İlerleme Çubuğu */}
-      <View style={styles.overallSection}>
-        <View style={styles.overallLabels}>
-          <Text style={styles.overallTitle}>B2 Yolculuğu</Text>
-          <Text style={styles.overallPercentText}>%{overallPercent}</Text>
-        </View>
-        <View style={styles.overallTrack}>
-          <View style={[styles.overallFill, { width: `${overallPercent}%` }]} />
-        </View>
-      </View>
-
-      {/* 4 Beceri Dağılım Çubukları */}
       <View style={styles.skillsGrid}>
-        {SKILLS.map(skill => (
-          <View key={skill.key} style={styles.skillRow}>
-            <View style={styles.skillHeader}>
-              <View style={styles.skillTitleGroup}>
-                <Ionicons name={skill.icon} size={13} color={mobileTheme.colors.textMuted} />
-                <Text style={styles.skillName}>{skill.name}</Text>
+        {SKILLS.map(skill => {
+          const mins = totals[skill.key];
+          const percent = totalMinutes > 0 ? Math.round((mins / totalMinutes) * 100) : 0;
+          return (
+            <View key={skill.key} style={styles.skillRow}>
+              <View style={styles.skillHeader}>
+                <View style={styles.skillTitleGroup}>
+                  <Ionicons name={skill.icon} size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.skillName}>{skill.label}</Text>
+                </View>
+                <Text style={styles.skillPercent}>
+                  {mins} dk (%{percent})
+                </Text>
               </View>
-              <Text style={styles.skillPercent}>%{skill.percent}</Text>
+              <View style={styles.skillTrack}>
+                <View style={[styles.skillFill, { width: `${percent}%` }]} />
+              </View>
             </View>
-            <View style={styles.skillTrack}>
-              <View
-                style={[
-                  styles.skillFill,
-                  { width: `${skill.percent}%` },
-                  skill.percent < 60 && styles.skillFillWarning,
-                ]}
-              />
-            </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
 
-      {/* Alt Bilgi & Hedef */}
       <View style={styles.footerRow}>
         <View style={styles.tipBox}>
-          <Ionicons name="bulb-outline" size={14} color={mobileTheme.colors.accent} />
+          <Ionicons name="warning-outline" size={14} color={mobileTheme.colors.warning} />
           <Text style={styles.tipText}>
-            En çok <Text style={styles.tipBold}>Konuşma</Text> pratiğine ihtiyacın var (B2 için ~16 saat kaldı).
+            Otomatik CEFR seviye ilerleme yüzdesi henüz sunucu (API) verisiyle beslenmiyor.
           </Text>
         </View>
       </View>
@@ -143,36 +132,6 @@ const styles = themedStyles(() => ({
     fontSize: 12,
     color: mobileTheme.colors.primary,
   },
-  overallSection: {
-    gap: 6,
-  },
-  overallLabels: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  overallTitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
-  },
-  overallPercentText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    color: mobileTheme.colors.primary,
-  },
-  overallTrack: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    overflow: "hidden",
-  },
-  overallFill: {
-    height: "100%",
-    borderRadius: 4,
-    backgroundColor: mobileTheme.colors.primary,
-  },
   skillsGrid: {
     gap: 8,
   },
@@ -209,10 +168,7 @@ const styles = themedStyles(() => ({
   skillFill: {
     height: "100%",
     borderRadius: 3,
-    backgroundColor: mobileTheme.colors.success,
-  },
-  skillFillWarning: {
-    backgroundColor: mobileTheme.colors.accent,
+    backgroundColor: mobileTheme.colors.primary,
   },
   footerRow: {
     paddingTop: 8,
@@ -229,9 +185,5 @@ const styles = themedStyles(() => ({
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
     flex: 1,
-  },
-  tipBold: {
-    color: mobileTheme.colors.text,
-    fontWeight: "600",
   },
 }));

@@ -14,13 +14,15 @@ export function SportsInsightCard() {
         <View style={styles.textContainer}>
           <View style={styles.tagRow}>
             <Text style={styles.badgeText}>GÜNÜN FİTNESS İPUCU</Text>
-            <Text style={styles.sourceText}>Fizyoloji & Toparlanma</Text>
+            <View style={styles.apiNoticeBadge}>
+              <Text style={styles.apiNoticeText}>API desteği yok</Text>
+            </View>
           </View>
 
           <Text style={styles.title}>Aktif Dinlenmenin Gücü</Text>
           <Text style={styles.body}>
             Yoğun bacak veya ağırlık çalışması sonrası tamamen hareketsiz kalmak yerine 15-20 dakikalık hafif yürüyüş ve
-            bol su tüketmek, kas içi laktat temizliğini %30 hızlandırır.
+            bol su tüketmek, kas içi laktat temizliğini hızlandırır.
           </Text>
         </View>
       </View>
@@ -67,10 +69,18 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.accent,
     letterSpacing: 0.5,
   },
-  sourceText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
+  apiNoticeBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: `${mobileTheme.colors.warning}15`,
+    borderWidth: 1,
+    borderColor: `${mobileTheme.colors.warning}30`,
+  },
+  apiNoticeText: {
+    fontSize: 9,
+    fontWeight: "700",
+    color: mobileTheme.colors.warning,
   },
   title: {
     ...mobileTheme.type.body,
@@ -80,9 +90,9 @@ const styles = themedStyles(() => ({
     marginTop: 2,
   },
   body: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.body,
     fontSize: 12,
-    lineHeight: 18,
     color: mobileTheme.colors.textSecondary,
+    lineHeight: 18,
   },
 }));

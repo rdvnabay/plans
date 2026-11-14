@@ -129,9 +129,9 @@ export function TestScreen() {
       <View style={styles.listContainer}>
         {events.length === 0 ? (
           <EmptyState
-            icon="calendar-outline"
-            title="Etkinlik Bulunamadı"
-            message="Bu filtreye uygun yaklaşan bir olay bulunmuyor."
+            icon="warning-outline"
+            title="Bu Alan Henüz API'den Beslenmiyor"
+            message="Ajanda etkinlikleri (fatura, ödev ve sınav takvimi) için sunucu uç noktası henüz aktif değil."
           />
         ) : viewMode === "grouped" ? (
           // Alanlara göre gruplu görünüm

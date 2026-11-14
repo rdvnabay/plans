@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -10,90 +10,52 @@ type BookStreakCalendarCardProps = {
 };
 
 export function BookStreakCalendarCard({
-  currentStreak = 12,
-  bestStreak = 24,
-  monthlyReadDays = 21,
+  currentStreak = 0,
+  bestStreak = 0,
+  monthlyReadDays = 0,
 }: BookStreakCalendarCardProps) {
-  const daysOfWeek = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
-  // 4 hafta x 7 gün = 28 günlük mock okuma yoğunluğu (0: boş, 1: hafif, 2: tam hedef)
-  const matrixData = [
-    [2, 2, 1, 2, 2, 0, 1],
-    [2, 2, 2, 1, 2, 2, 0],
-    [2, 2, 2, 2, 1, 2, 2],
-    [2, 2, 2, 2, 2, 2, 2],
-  ];
-
   return (
     <Card style={styles.card}>
       {/* Üst Kısım */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
-            <Ionicons name="flame" size={18} color={mobileTheme.colors.primary} />
+            <Ionicons name="flame" size={18} color={mobileTheme.colors.warning} />
           </View>
           <View>
             <Text style={styles.cardTitle}>Okuma Zinciri & Seri</Text>
-            <Text style={styles.cardSubtitle}>Son 4 haftalık devamlılığın</Text>
+            <Text style={styles.cardSubtitle}>Devamlılık ve seri takibi</Text>
           </View>
         </View>
 
-        <View style={styles.streakBadge}>
-          <Text style={styles.streakFire}>🔥</Text>
-          <Text style={styles.streakCount}>{currentStreak} Gün</Text>
+        <View style={styles.warningBadge}>
+          <Text style={styles.warningBadgeText}>API Desteği Yok</Text>
         </View>
       </View>
 
-      {/* 28 Günlük Matris */}
-      <View style={styles.matrixContainer}>
-        {/* Gün Başlıkları */}
-        <View style={styles.daysRow}>
-          {daysOfWeek.map((day, idx) => (
-            <Text key={idx} style={styles.dayLabel}>
-              {day}
-            </Text>
-          ))}
-        </View>
-
-        {/* 4 Satır (Haftalar) */}
-        {matrixData.map((week, wIdx) => (
-          <View key={wIdx} style={styles.weekRow}>
-            {week.map((val, dIdx) => (
-              <View
-                key={dIdx}
-                style={[
-                  styles.dot,
-                  val === 0 && styles.dotEmpty,
-                  val === 1 && styles.dotLight,
-                  val === 2 && styles.dotActive,
-                ]}
-              />
-            ))}
-          </View>
-        ))}
+      <View style={styles.noticeBox}>
+        <Ionicons name="information-circle-outline" size={20} color={mobileTheme.colors.warning} />
+        <Text style={styles.noticeText}>
+          Okuma serisi (streak) ve 28 günlük alışkanlık takvimi için sunucu (API) tarafında henüz bir uç nokta
+          bulunmamaktadır.
+        </Text>
       </View>
 
       {/* Alt Göstergeler / İpuçları */}
       <View style={styles.footerRow}>
         <View style={styles.statBox}>
           <Text style={styles.statLabel}>Bu Ay Aktif</Text>
-          <Text style={styles.statValue}>{monthlyReadDays} Gün</Text>
+          <Text style={styles.statValue}>{monthlyReadDays > 0 ? `${monthlyReadDays} Gün` : "—"}</Text>
+        </View>
+        <View style={styles.footerDivider} />
+        <View style={styles.statBox}>
+          <Text style={styles.statLabel}>Mevcut Seri</Text>
+          <Text style={styles.statValue}>{currentStreak > 0 ? `${currentStreak} Gün` : "—"}</Text>
         </View>
         <View style={styles.footerDivider} />
         <View style={styles.statBox}>
           <Text style={styles.statLabel}>En Uzun Seri</Text>
-          <Text style={styles.statValue}>{bestStreak} Gün</Text>
-        </View>
-        <View style={styles.footerDivider} />
-        {/* Lejant */}
-        <View style={styles.legendContainer}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendBox, styles.dotEmpty]} />
-            <Text style={styles.legendText}>Okunmadı</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendBox, styles.dotActive]} />
-            <Text style={styles.legendText}>Okundu</Text>
-          </View>
+          <Text style={styles.statValue}>{bestStreak > 0 ? `${bestStreak} Gün` : "—"}</Text>
         </View>
       </View>
     </Card>
@@ -124,7 +86,7 @@ const styles = themedStyles(() => ({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
+    backgroundColor: `${mobileTheme.colors.warning}15`,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -136,107 +98,62 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    marginTop: 1,
   },
-  streakBadge: {
+  warningBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: `${mobileTheme.colors.warning}15`,
+    borderWidth: 1,
+    borderColor: `${mobileTheme.colors.warning}30`,
+  },
+  warningBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: mobileTheme.colors.warning,
+  },
+  noticeBox: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: `${mobileTheme.colors.primary}18`,
+    gap: 10,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
   },
-  streakFire: {
-    fontSize: 14,
-  },
-  streakCount: {
+  noticeText: {
+    flex: 1,
     ...mobileTheme.type.caption,
-    fontSize: 13,
-    fontWeight: "800",
-    color: mobileTheme.colors.primary,
-  },
-  matrixContainer: {
-    gap: 6,
-    paddingVertical: 4,
-  },
-  daysRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 4,
-    marginBottom: 4,
-  },
-  dayLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    width: 28,
-    textAlign: "center",
-    color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
-  },
-  weekRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 4,
-  },
-  dot: {
-    width: 28,
-    height: 20,
-    borderRadius: 6,
-  },
-  dotEmpty: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  dotLight: {
-    backgroundColor: `${mobileTheme.colors.primary}4D`,
-  },
-  dotActive: {
-    backgroundColor: mobileTheme.colors.primary,
+    fontSize: 12,
+    color: mobileTheme.colors.textSecondary,
+    lineHeight: 18,
   },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
   },
   statBox: {
+    flex: 1,
+    alignItems: "center",
     gap: 2,
   },
   statLabel: {
-    ...mobileTheme.type.caption,
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   statValue: {
-    ...mobileTheme.type.body,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
     color: mobileTheme.colors.text,
   },
   footerDivider: {
     width: 1,
-    height: 18,
+    height: 20,
     backgroundColor: mobileTheme.colors.border,
-  },
-  legendContainer: {
-    gap: 4,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  legendBox: {
-    width: 8,
-    height: 8,
-    borderRadius: 2,
-  },
-  legendText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    color: mobileTheme.colors.textMuted,
   },
 }));

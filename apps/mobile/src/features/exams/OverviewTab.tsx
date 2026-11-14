@@ -46,13 +46,13 @@ const topicAccuracy = (progress?: ExamProgressDto) =>
 
 /** Sınavın tek bakışlık özeti: kalan gün, hedefe uzaklık, günlük tempo ve sıradaki adım. */
 export function OverviewTab(props: OverviewTabProps) {
-  const { examType, goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onOpenTopics } = props;
+  const { examType, goal: _goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onOpenTopics } = props;
 
   const todayKey = toDateKey(new Date());
   const trend = useMemo(() => summarizeMockTrend(mocks), [mocks]);
-  const examDate = goal?.examDate ?? nextOfficialExamDate(examType, todayKey)?.date ?? null;
+  const examDate = nextOfficialExamDate(examType, todayKey)?.date ?? null;
   const daysLeft = examDate ? Math.max(0, daysBetweenKeys(todayKey, examDate)) : null;
-  const targetRank = goal?.targetNet ? `${formatNet(goal.targetNet)} Net` : "İlk 10.000";
+  const targetRank = "Hedef (API desteği yok)";
   const formattedExamDate = examDate
     ? fromDateKey(examDate).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
     : null;

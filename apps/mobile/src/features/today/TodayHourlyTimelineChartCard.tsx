@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   buildDayFeed,
@@ -20,70 +19,6 @@ import { Card } from "@/components/ui/Card";
 import { canDeleteActivity, metaFor } from "@/features/activity";
 import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
-
-type HourlyBlock = {
-  id: string;
-  timeRange: string;
-  title: string;
-  area: string;
-  durationMinutes: number;
-  status: "past" | "current" | "future";
-  isDone: boolean;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-const INITIAL_HOURLY: HourlyBlock[] = [
-  {
-    id: "h1",
-    timeRange: "08:00 - 08:45",
-    title: "Sabah Rutini, Esneme & Kahvaltı",
-    area: "Sağlık",
-    durationMinutes: 45,
-    status: "past",
-    isDone: true,
-    icon: "sunny-outline",
-  },
-  {
-    id: "h2",
-    timeRange: "09:30 - 11:00",
-    title: "TYT Matematik Problem Çözümü",
-    area: "Sınav",
-    durationMinutes: 90,
-    status: "current",
-    isDone: false,
-    icon: "school-outline",
-  },
-  {
-    id: "h3",
-    timeRange: "12:30 - 13:15",
-    title: "Öğle Molası & Açık Hava Yürüyüşü",
-    area: "Spor",
-    durationMinutes: 45,
-    status: "future",
-    isDone: false,
-    icon: "walk-outline",
-  },
-  {
-    id: "h4",
-    timeRange: "14:30 - 16:00",
-    title: "İngilizce B2 Kelime & Dinleme Pratiği",
-    area: "Dil",
-    durationMinutes: 90,
-    status: "future",
-    isDone: false,
-    icon: "chatbubble-ellipses-outline",
-  },
-  {
-    id: "h5",
-    timeRange: "21:00 - 22:00",
-    title: "Kitap Okuma & Gün Sonu Analizi",
-    area: "Kitap",
-    durationMinutes: 60,
-    status: "future",
-    isDone: false,
-    icon: "book-outline",
-  },
-];
 
 function getBlockMeta(block: PlanBlock): { icon: keyof typeof Ionicons.glyphMap; area: string } {
   if (block.link?.module) {
@@ -250,112 +185,6 @@ export function TodayHourlyTimelineChartCard({
   onPlan,
   onDeleteActivity,
 }: TodayHourlyTimelineChartCardProps = {}) {
-  const [mockBlocks, setMockBlocks] = useState<HourlyBlock[]>(INITIAL_HOURLY);
-
-  const isControlled = feed !== undefined || controlledBlocks !== undefined;
-
-  // Prototip mod (Test 3)
-  if (!isControlled) {
-    const toggleDone = (id: string) => {
-      setMockBlocks(prev => prev.map(b => (b.id === id ? { ...b, isDone: !b.isDone } : b)));
-    };
-
-    const doneCount = mockBlocks.filter(b => b.isDone).length;
-
-    return (
-      <Card style={styles.card}>
-        <View style={styles.headerRow}>
-          <View style={styles.titleGroup}>
-            <View style={styles.iconBadge}>
-              <Ionicons name="time" size={18} color={mobileTheme.colors.primary} />
-            </View>
-            <View>
-              <Text style={styles.cardTitle}>Saatlik Akış Çizelgesi</Text>
-              <Text style={styles.cardSubtitle}>Canlı zaman çizgisi ve bloklar</Text>
-            </View>
-          </View>
-
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>
-              {doneCount}/{mockBlocks.length} Blok Bitti
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.timelineContainer}>
-          {mockBlocks.map(block => {
-            const isCurrent = block.status === "current";
-
-            return (
-              <View key={block.id} style={styles.itemWrapper}>
-                <View style={styles.timeAxisCol}>
-                  <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>
-                    {block.timeRange.split(" - ")[0]}
-                  </Text>
-                  <View style={styles.verticalLine} />
-                </View>
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${block.title}, ${block.timeRange}, ${block.isDone ? "tamamlandı" : "bekliyor"}`}
-                  onPress={() => toggleDone(block.id)}
-                  style={[styles.blockCard, isCurrent && styles.blockCardCurrent, block.isDone && styles.blockCardDone]}
-                >
-                  <View style={styles.blockHeader}>
-                    <View style={styles.areaBadge}>
-                      <Ionicons name={block.icon} size={12} color={mobileTheme.colors.primary} />
-                      <Text style={styles.areaBadgeText}>{block.area}</Text>
-                    </View>
-
-                    <View style={styles.headerRight}>
-                      {isCurrent && (
-                        <View style={styles.liveIndicator}>
-                          <View style={styles.liveDot} />
-                          <Text style={styles.liveText}>ŞU AN</Text>
-                        </View>
-                      )}
-                      <View style={styles.durationBadge}>
-                        <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
-                        <Text style={styles.durationText}>{block.durationMinutes} dk</Text>
-                      </View>
-                    </View>
-                  </View>
-
-                  <View style={styles.blockBody}>
-                    <Text
-                      style={[
-                        styles.blockTitle,
-                        block.isDone && styles.blockTitleDone,
-                        isCurrent && styles.blockTitleCurrent,
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {block.title}
-                    </Text>
-
-                    <View style={styles.checkWrap}>
-                      <Ionicons
-                        name={block.isDone ? "checkmark-circle" : "ellipse-outline"}
-                        size={20}
-                        color={
-                          block.isDone
-                            ? mobileTheme.colors.success
-                            : isCurrent
-                              ? mobileTheme.colors.primary
-                              : mobileTheme.colors.textMuted
-                        }
-                      />
-                    </View>
-                  </View>
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
-      </Card>
-    );
-  }
-
   // Kontrollü mod (Gerçek Today verileri)
   const activeFeed: DayFeed = feed ?? buildDayFeed(controlledBlocks ?? [], [], nowMinutes ?? 0);
   const totalCount = activeFeed.summary.plans + activeFeed.summary.extras;

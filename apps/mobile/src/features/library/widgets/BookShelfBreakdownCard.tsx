@@ -1,7 +1,14 @@
+import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
+import type { BookDetailDto } from "@personalhub/api-client";
 import { Card } from "@/components/ui/Card";
+import { BOOK_STATUS } from "@/features/library/api";
 import { mobileTheme, themedStyles } from "@/theme";
+
+type BookShelfBreakdownCardProps = {
+  books?: readonly BookDetailDto[];
+};
 
 type ShelfItem = {
   id: string;
@@ -11,13 +18,39 @@ type ShelfItem = {
   color: string;
 };
 
-export function BookShelfBreakdownCard() {
-  const shelves: ShelfItem[] = [
-    { id: "1", name: "Okunuyor", count: 3, icon: "book-outline", color: mobileTheme.colors.primary },
-    { id: "2", name: "Okunacak (İstek)", count: 26, icon: "bookmark-outline", color: mobileTheme.colors.accent },
-    { id: "3", name: "Okundu (Bitenler)", count: 14, icon: "checkmark-circle-outline", color: mobileTheme.colors.success },
-    { id: "4", name: "Yarıda Bırakılan", count: 1, icon: "pause-circle-outline", color: mobileTheme.colors.textSecondary },
-  ];
+export function BookShelfBreakdownCard({ books = [] }: BookShelfBreakdownCardProps) {
+  const shelves: ShelfItem[] = useMemo(() => {
+    let reading = 0;
+    let planned = 0;
+    let done = 0;
+    let paused = 0;
+
+    for (const b of books) {
+      if (b.status === BOOK_STATUS.reading) reading++;
+      else if (b.status === BOOK_STATUS.planned) planned++;
+      else if (b.status === BOOK_STATUS.done) done++;
+      else if (b.status === BOOK_STATUS.paused) paused++;
+    }
+
+    return [
+      { id: "1", name: "Okunuyor", count: reading, icon: "book-outline", color: mobileTheme.colors.primary },
+      { id: "2", name: "Okunacak (İstek)", count: planned, icon: "bookmark-outline", color: mobileTheme.colors.accent },
+      {
+        id: "3",
+        name: "Okundu (Bitenler)",
+        count: done,
+        icon: "checkmark-circle-outline",
+        color: mobileTheme.colors.success,
+      },
+      {
+        id: "4",
+        name: "Ara Verilen",
+        count: paused,
+        icon: "pause-circle-outline",
+        color: mobileTheme.colors.textSecondary,
+      },
+    ];
+  }, [books]);
 
   const totalBooks = shelves.reduce((acc, curr) => acc + curr.count, 0);
 
@@ -41,30 +74,33 @@ export function BookShelfBreakdownCard() {
       </View>
 
       {/* Çok Segmentli Yatay Çubuk */}
-      <View style={styles.barContainer}>
-        <View style={styles.multiBar}>
-          {shelves.map(shelf => {
-            const pct = (shelf.count / totalBooks) * 100;
-            return (
-              <View
-                key={shelf.id}
-                style={[
-                  styles.barSegment,
-                  {
-                    flex: Math.max(pct, 3),
-                    backgroundColor: shelf.color,
-                  },
-                ]}
-              />
-            );
-          })}
+      {totalBooks > 0 ? (
+        <View style={styles.barContainer}>
+          <View style={styles.multiBar}>
+            {shelves.map(shelf => {
+              const pct = (shelf.count / totalBooks) * 100;
+              if (shelf.count === 0) return null;
+              return (
+                <View
+                  key={shelf.id}
+                  style={[
+                    styles.barSegment,
+                    {
+                      flex: Math.max(pct, 3),
+                      backgroundColor: shelf.color,
+                    },
+                  ]}
+                />
+              );
+            })}
+          </View>
         </View>
-      </View>
+      ) : null}
 
       {/* Raflar Listesi */}
       <View style={styles.shelfList}>
         {shelves.map(shelf => {
-          const pct = Math.round((shelf.count / totalBooks) * 100);
+          const pct = totalBooks > 0 ? Math.round((shelf.count / totalBooks) * 100) : 0;
           return (
             <View key={shelf.id} style={styles.shelfRow}>
               <View style={styles.shelfLeft}>
@@ -121,30 +157,31 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    marginTop: 1,
   },
   totalBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   totalText: {
-    ...mobileTheme.type.caption,
     fontSize: 12,
     fontWeight: "700",
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.textSecondary,
   },
   barContainer: {
-    gap: 4,
+    paddingTop: 4,
   },
   multiBar: {
-    height: 12,
-    borderRadius: 6,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     flexDirection: "row",
     overflow: "hidden",
-    backgroundColor: mobileTheme.colors.surfaceRaised,
     gap: 2,
   },
   barSegment: {
@@ -152,8 +189,7 @@ const styles = themedStyles(() => ({
     borderRadius: 2,
   },
   shelfList: {
-    gap: 10,
-    paddingTop: 4,
+    gap: 12,
   },
   shelfRow: {
     flexDirection: "row",
@@ -172,8 +208,9 @@ const styles = themedStyles(() => ({
   },
   shelfName: {
     ...mobileTheme.type.body,
-    fontSize: 13,
+    fontSize: 14,
     color: mobileTheme.colors.text,
+    fontWeight: "500",
   },
   shelfRight: {
     flexDirection: "row",
@@ -190,7 +227,7 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    width: 32,
+    minWidth: 32,
     textAlign: "right",
   },
 }));

@@ -15,14 +15,7 @@ type SportsVolumeBreakdownCardProps = {
   branches?: BranchVolume[];
 };
 
-export function SportsVolumeBreakdownCard({
-  branches = [
-    { id: "1", name: "Fitness / Ağırlık", minutes: 90, icon: "barbell-outline", color: mobileTheme.colors.primary },
-    { id: "2", name: "Koşu & Kardiyo", minutes: 55, icon: "speedometer-outline", color: mobileTheme.colors.accent },
-    { id: "3", name: "Yürüyüş", minutes: 30, icon: "walk-outline", color: mobileTheme.colors.success },
-    { id: "4", name: "Esneme / Yoga", minutes: 20, icon: "body-outline", color: mobileTheme.colors.textSecondary },
-  ],
-}: SportsVolumeBreakdownCardProps) {
+export function SportsVolumeBreakdownCard({ branches = [] }: SportsVolumeBreakdownCardProps) {
   const totalMinutes = branches.reduce((acc, curr) => acc + curr.minutes, 0);
 
   return (
@@ -39,52 +32,69 @@ export function SportsVolumeBreakdownCard({
           </View>
         </View>
 
-        <View style={styles.totalBadge}>
-          <Text style={styles.totalText}>{totalMinutes} dk</Text>
-        </View>
+        {totalMinutes > 0 ? (
+          <View style={styles.totalBadge}>
+            <Text style={styles.totalText}>{totalMinutes} dk</Text>
+          </View>
+        ) : (
+          <View style={styles.warningBadge}>
+            <Text style={styles.warningBadgeText}>API Desteği Yok</Text>
+          </View>
+        )}
       </View>
 
-      {/* Çok Segmentli Yatay Çubuk */}
-      <View style={styles.barContainer}>
-        <View style={styles.multiBar}>
-          {branches.map(branch => {
-            const pct = totalMinutes > 0 ? (branch.minutes / totalMinutes) * 100 : 0;
-            return (
-              <View
-                key={branch.id}
-                style={[
-                  styles.barSegment,
-                  {
-                    flex: Math.max(pct, 2),
-                    backgroundColor: branch.color,
-                  },
-                ]}
-              />
-            );
-          })}
+      {branches.length === 0 ? (
+        <View style={styles.noticeBox}>
+          <Ionicons name="information-circle-outline" size={20} color={mobileTheme.colors.warning} />
+          <Text style={styles.noticeText}>
+            Haftalık branş dağılımı analizi için sunucu (API) tarafında toplu metrik uç noktası henüz aktif değildir.
+          </Text>
         </View>
-      </View>
-
-      {/* Branş Listesi / Ayrıntı */}
-      <View style={styles.branchList}>
-        {branches.map(branch => {
-          const pct = totalMinutes > 0 ? Math.round((branch.minutes / totalMinutes) * 100) : 0;
-          return (
-            <View key={branch.id} style={styles.branchRow}>
-              <View style={styles.branchLeft}>
-                <View style={[styles.branchDot, { backgroundColor: branch.color }]} />
-                <Ionicons name={branch.icon} size={15} color={mobileTheme.colors.textSecondary} />
-                <Text style={styles.branchName}>{branch.name}</Text>
-              </View>
-
-              <View style={styles.branchRight}>
-                <Text style={styles.branchMinutes}>{branch.minutes} dk</Text>
-                <Text style={styles.branchPct}>%{pct}</Text>
-              </View>
+      ) : (
+        <>
+          {/* Çok Segmentli Yatay Çubuk */}
+          <View style={styles.barContainer}>
+            <View style={styles.multiBar}>
+              {branches.map(branch => {
+                const pct = totalMinutes > 0 ? (branch.minutes / totalMinutes) * 100 : 0;
+                return (
+                  <View
+                    key={branch.id}
+                    style={[
+                      styles.barSegment,
+                      {
+                        flex: Math.max(pct, 2),
+                        backgroundColor: branch.color,
+                      },
+                    ]}
+                  />
+                );
+              })}
             </View>
-          );
-        })}
-      </View>
+          </View>
+
+          {/* Branş Listesi / Ayrıntı */}
+          <View style={styles.branchList}>
+            {branches.map(branch => {
+              const pct = totalMinutes > 0 ? Math.round((branch.minutes / totalMinutes) * 100) : 0;
+              return (
+                <View key={branch.id} style={styles.branchRow}>
+                  <View style={styles.branchLeft}>
+                    <View style={[styles.branchDot, { backgroundColor: branch.color }]} />
+                    <Ionicons name={branch.icon} size={15} color={mobileTheme.colors.textSecondary} />
+                    <Text style={styles.branchName}>{branch.name}</Text>
+                  </View>
+
+                  <View style={styles.branchRight}>
+                    <Text style={styles.branchMinutes}>{branch.minutes} dk</Text>
+                    <Text style={styles.branchPct}>%{pct}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      )}
     </Card>
   );
 }
@@ -125,30 +135,59 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    marginTop: 1,
   },
   totalBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   totalText: {
-    ...mobileTheme.type.caption,
     fontSize: 12,
     fontWeight: "700",
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.textSecondary,
+  },
+  warningBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: `${mobileTheme.colors.warning}15`,
+    borderWidth: 1,
+    borderColor: `${mobileTheme.colors.warning}30`,
+  },
+  warningBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: mobileTheme.colors.warning,
+  },
+  noticeBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+  },
+  noticeText: {
+    flex: 1,
+    ...mobileTheme.type.caption,
+    fontSize: 12,
+    color: mobileTheme.colors.textSecondary,
+    lineHeight: 18,
   },
   barContainer: {
-    gap: 4,
+    paddingTop: 4,
   },
   multiBar: {
-    height: 12,
-    borderRadius: 6,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     flexDirection: "row",
     overflow: "hidden",
-    backgroundColor: mobileTheme.colors.surfaceRaised,
     gap: 2,
   },
   barSegment: {
@@ -156,8 +195,7 @@ const styles = themedStyles(() => ({
     borderRadius: 2,
   },
   branchList: {
-    gap: 10,
-    paddingTop: 4,
+    gap: 12,
   },
   branchRow: {
     flexDirection: "row",
@@ -176,8 +214,9 @@ const styles = themedStyles(() => ({
   },
   branchName: {
     ...mobileTheme.type.body,
-    fontSize: 13,
+    fontSize: 14,
     color: mobileTheme.colors.text,
+    fontWeight: "500",
   },
   branchRight: {
     flexDirection: "row",
@@ -194,7 +233,7 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    width: 32,
+    minWidth: 32,
     textAlign: "right",
   },
 }));

@@ -1,90 +1,86 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { toDateKey } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { dayKeyOf } from "@/features/modules";
+import type { Practice } from "@/features/language/practice";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type LangDailyGoalCardProps = {
-  initialMinutes?: number;
-  goalMinutes?: number;
-  streakDays?: number;
+  practices?: readonly Practice[];
+  onAddPractice?: () => void;
 };
 
 /**
- * Günlük dil çalışma süresi hedefi, seri takibi ve hızlı süre ekleme kartı.
+ * Günlük dil çalışma özeti ve beceri kırılımı kartı (gerçek API pratik verisiyle).
  */
-export function LangDailyGoalCard({ initialMinutes = 14, goalMinutes = 20, streakDays = 12 }: LangDailyGoalCardProps) {
-  const [minutes, setMinutes] = useState(initialMinutes);
-  const percent = Math.min(Math.round((minutes / goalMinutes) * 100), 100);
-  const isCompleted = minutes >= goalMinutes;
+export function LangDailyGoalCard({ practices = [], onAddPractice }: LangDailyGoalCardProps) {
+  const todayKey = toDateKey(new Date());
+  const todayPractices = practices.filter(p => dayKeyOf(p.createdAt) === todayKey);
+  const minutes = todayPractices.reduce((sum, p) => sum + p.minutes, 0);
 
-  const handleAddFiveMinutes = () => {
-    setMinutes(prev => prev + 5);
-  };
+  const skillTotals = todayPractices.reduce(
+    (acc, p) => {
+      acc[p.skill] += p.minutes;
+      return acc;
+    },
+    { reading: 0, writing: 0, listening: 0, speaking: 0 }
+  );
+
+  const activeDaysCount = new Set(practices.map(p => dayKeyOf(p.createdAt))).size;
 
   return (
     <Card style={styles.card}>
-      {/* Üst Başlık & Seri Rozeti */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
             <Ionicons name="flame" size={18} color={mobileTheme.colors.accent} />
           </View>
           <View>
-            <Text style={styles.cardTitle}>Günlük Dil Hedefi</Text>
-            <Text style={styles.cardSubtitle}>{streakDays} gündür kesintisiz pratiktesin</Text>
+            <Text style={styles.cardTitle}>Bugünkü Dil Pratiği</Text>
+            <Text style={styles.cardSubtitle}>
+              {activeDaysCount > 0 ? `Toplam ${activeDaysCount} aktif pratik günü` : "Henüz pratik kaydı yok"}
+            </Text>
           </View>
-        </View>
-
-        <View style={styles.streakBadge}>
-          <Ionicons name="sparkles" size={12} color={mobileTheme.colors.primary} />
-          <Text style={styles.streakText}>🔥 {streakDays} Gün</Text>
         </View>
       </View>
 
-      {/* İlerleme ve Süre Göstergesi */}
       <View style={styles.progressRow}>
         <View style={styles.timeInfo}>
           <View style={styles.valueRow}>
             <Text style={styles.minutesValue}>{minutes}</Text>
-            <Text style={styles.goalValue}>/ {goalMinutes} dk</Text>
+            <Text style={styles.goalValue}>dk bugün</Text>
           </View>
-          <Text style={styles.statusLabel}>
-            {isCompleted ? "Günlük hedef tamamlandı! 🎉" : `${goalMinutes - minutes} dk daha pratik yap`}
-          </Text>
+          <Text style={styles.statusLabel}>Günlük hedef süresi henüz sunucu (API) üzerinden beslenmiyor.</Text>
         </View>
 
-        <Pressable
-          accessibilityLabel="5 dakika çalışma ekle"
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.addBtn, pressed && styles.btnPressed]}
-          onPress={handleAddFiveMinutes}
-        >
-          <Ionicons name="add" size={16} color={mobileTheme.colors.surface} />
-          <Text style={styles.addBtnText}>+5 Dk</Text>
-        </Pressable>
+        {onAddPractice ? (
+          <Pressable
+            accessibilityLabel="Pratik kaydet"
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.addBtn, pressed && styles.btnPressed]}
+            onPress={onAddPractice}
+          >
+            <Ionicons name="add" size={16} color={mobileTheme.colors.surface} />
+            <Text style={styles.addBtnText}>Kaydet</Text>
+          </Pressable>
+        ) : null}
       </View>
 
-      {/* İlerleme Çubuğu */}
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${percent}%` }, isCompleted && styles.fillCompleted]} />
-      </View>
-
-      {/* Alt Beceri Kırılımı */}
       <View style={styles.footerRow}>
         <View style={styles.skillItem}>
           <Ionicons name="headset-outline" size={12} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.skillText}>Dinleme: 6 dk</Text>
+          <Text style={styles.skillText}>Dinleme: {skillTotals.listening} dk</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.skillItem}>
           <Ionicons name="mic-outline" size={12} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.skillText}>Konuşma: 4 dk</Text>
+          <Text style={styles.skillText}>Konuşma: {skillTotals.speaking} dk</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.skillItem}>
           <Ionicons name="book-outline" size={12} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.skillText}>Okuma: 4 dk</Text>
+          <Text style={styles.skillText}>Okuma: {skillTotals.reading} dk</Text>
         </View>
       </View>
     </Card>
@@ -123,26 +119,14 @@ const styles = themedStyles(() => ({
     fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
-  streakBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: mobileTheme.radius.full,
-  },
-  streakText: {
-    ...mobileTheme.type.label,
-    fontSize: 11,
-    color: mobileTheme.colors.primary,
-  },
   progressRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 12,
   },
   timeInfo: {
+    flex: 1,
     gap: 2,
   },
   valueRow: {
@@ -184,20 +168,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.label,
     fontSize: 12,
     color: mobileTheme.colors.surface,
-  },
-  track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: 4,
-    backgroundColor: mobileTheme.colors.accent,
-  },
-  fillCompleted: {
-    backgroundColor: mobileTheme.colors.success,
   },
   footerRow: {
     flexDirection: "row",

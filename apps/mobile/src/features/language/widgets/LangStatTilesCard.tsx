@@ -1,6 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
+import { formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { dayKeyOf } from "@/features/modules";
+import { weekSkills, type Practice } from "@/features/language/practice";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type StatItem = {
@@ -13,16 +16,24 @@ type StatItem = {
   lightBg: string;
 };
 
+type LangStatTilesCardProps = {
+  practices?: readonly Practice[];
+};
+
 /**
  * Üçlü hızlı bakış (glanceable) dil öğrenme KPI metrik karoları.
  */
-export function LangStatTilesCard() {
+export function LangStatTilesCard({ practices = [] }: LangStatTilesCardProps) {
+  const totalMinutes = practices.reduce((sum, p) => sum + p.minutes, 0);
+  const week = weekSkills(practices, toDateKey(new Date()));
+  const activeDays = new Set(practices.map(p => dayKeyOf(p.createdAt))).size;
+
   const stats: StatItem[] = [
     {
       id: "hours",
       label: "Toplam Pratik",
-      value: "42.5 Sa",
-      subValue: "Bu hafta 4.2 sa",
+      value: totalMinutes > 0 ? formatDurationCompact(totalMinutes) : "0 dk",
+      subValue: `Bu hafta ${formatDurationCompact(week.total)}`,
       icon: "time-outline",
       color: mobileTheme.colors.primary,
       lightBg: mobileTheme.colors.primarySoft,
@@ -30,17 +41,17 @@ export function LangStatTilesCard() {
     {
       id: "vocab",
       label: "Kelime Haznesi",
-      value: "1.4K",
-      subValue: "+32 bu hafta",
-      icon: "layers-outline",
-      color: mobileTheme.colors.accent,
+      value: "—",
+      subValue: "API desteği yok",
+      icon: "warning-outline",
+      color: mobileTheme.colors.warning,
       lightBg: mobileTheme.colors.surfaceRaised,
     },
     {
       id: "streak",
-      label: "Günlük Seri",
-      value: "12 Gün",
-      subValue: "En iyi: 28 gün",
+      label: "Aktif Gün",
+      value: `${activeDays} Gün`,
+      subValue: `Bu hafta ${week.days} gün`,
       icon: "flame-outline",
       color: mobileTheme.colors.primary,
       lightBg: mobileTheme.colors.primarySoft,

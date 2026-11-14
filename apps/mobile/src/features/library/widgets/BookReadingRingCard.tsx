@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -15,9 +15,9 @@ type BookReadingRingCardProps = {
  * Apple Books & Kindle esintili günlük okuma hedefi halkası ve mikro ilerleme kartı.
  */
 export function BookReadingRingCard({
-  dailyPagesRead = 24,
+  dailyPagesRead = 0,
   dailyPagesGoal = 30,
-  dailyMinutesRead = 36,
+  dailyMinutesRead = 0,
   dailyMinutesGoal = 40,
 }: BookReadingRingCardProps) {
   const [viewMode, setViewMode] = useState<"pages" | "time">("pages");
@@ -27,7 +27,7 @@ export function BookReadingRingCard({
   const unit = viewMode === "pages" ? "sayfa" : "dk";
   const percent = Math.min(Math.round((current / Math.max(goal, 1)) * 100), 100);
   const remaining = Math.max(0, goal - current);
-  const isCompleted = current >= goal;
+  const isCompleted = current >= goal && goal > 0;
 
   return (
     <Card style={styles.card}>
@@ -65,7 +65,10 @@ export function BookReadingRingCard({
         <View style={styles.largeMetricBlock}>
           <Text style={styles.mainNumber}>
             {current}
-            <Text style={styles.mainUnit}> / {goal} {unit}</Text>
+            <Text style={styles.mainUnit}>
+              {" "}
+              / {goal} {unit}
+            </Text>
           </Text>
           <Text style={styles.metricDescription}>
             {isCompleted ? "Günün hedefi tamamlandı! 🎉" : `Hedefe ulaşmak için ${remaining} ${unit} kaldı`}
@@ -86,12 +89,7 @@ export function BookReadingRingCard({
         <View style={styles.ticksRow}>
           {[25, 50, 75, 100].map(tick => (
             <View key={tick} style={styles.tickItem}>
-              <View
-                style={[
-                  styles.tickDot,
-                  percent >= tick ? styles.tickDotActive : styles.tickDotInactive,
-                ]}
-              />
+              <View style={[styles.tickDot, percent >= tick ? styles.tickDotActive : styles.tickDotInactive]} />
               <Text style={styles.tickText}>%{tick}</Text>
             </View>
           ))}
@@ -101,23 +99,23 @@ export function BookReadingRingCard({
       {/* Alt Mikro Bilgi */}
       <View style={styles.footerRow}>
         <View style={styles.footerItem}>
-          <Ionicons name="flame-outline" size={14} color={mobileTheme.colors.textMuted} />
+          <Ionicons name="document-text-outline" size={14} color={mobileTheme.colors.textMuted} />
           <Text style={styles.footerText}>
-            Seri: <Text style={styles.footerValue}>12 gün</Text>
-          </Text>
-        </View>
-        <View style={styles.footerDivider} />
-        <View style={styles.footerItem}>
-          <Ionicons name="speedometer-outline" size={14} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.footerText}>
-            Hız: <Text style={styles.footerValue}>1.8 dk/sf</Text>
+            Bugün: <Text style={styles.footerValue}>{dailyPagesRead} sf</Text>
           </Text>
         </View>
         <View style={styles.footerDivider} />
         <View style={styles.footerItem}>
           <Ionicons name="time-outline" size={14} color={mobileTheme.colors.textMuted} />
           <Text style={styles.footerText}>
-            Bugün: <Text style={styles.footerValue}>{dailyMinutesRead} dk</Text>
+            Süre: <Text style={styles.footerValue}>{dailyMinutesRead} dk</Text>
+          </Text>
+        </View>
+        <View style={styles.footerDivider} />
+        <View style={styles.footerItem}>
+          <Ionicons name="information-circle-outline" size={14} color={mobileTheme.colors.warning} />
+          <Text style={styles.footerText}>
+            Seri/Hız: <Text style={styles.footerNotice}>API desteği yok</Text>
           </Text>
         </View>
       </View>
@@ -161,25 +159,27 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    marginTop: 1,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-  },
-  badgeSuccess: {
-    backgroundColor: `${mobileTheme.colors.success}1A`,
+    borderWidth: 1,
   },
   badgeNormal: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderColor: mobileTheme.colors.border,
+  },
+  badgeSuccess: {
+    backgroundColor: `${mobileTheme.colors.success}15`,
+    borderColor: `${mobileTheme.colors.success}40`,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
     fontSize: 11,
     fontWeight: "600",
     color: mobileTheme.colors.textSecondary,
@@ -194,57 +194,54 @@ const styles = themedStyles(() => ({
   },
   largeMetricBlock: {
     flex: 1,
+    gap: 4,
   },
   mainNumber: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: "800",
     color: mobileTheme.colors.text,
     letterSpacing: -0.5,
   },
   mainUnit: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 15,
+    fontWeight: "600",
     color: mobileTheme.colors.textMuted,
   },
   metricDescription: {
     ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-    marginTop: 2,
+    fontSize: 12,
+    color: mobileTheme.colors.textMuted,
   },
   percentPill: {
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: "flex-end",
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileTheme.colors.border,
+    paddingVertical: 6,
+    borderRadius: mobileTheme.radius.lg,
   },
   percentValue: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "800",
     color: mobileTheme.colors.primary,
   },
   percentLabel: {
-    ...mobileTheme.type.caption,
     fontSize: 10,
     color: mobileTheme.colors.textMuted,
-    textTransform: "uppercase",
+    fontWeight: "500",
   },
   progressContainer: {
-    gap: 6,
+    gap: 8,
   },
   track: {
     height: 10,
     borderRadius: 5,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     overflow: "hidden",
   },
   fill: {
     height: "100%",
-    borderRadius: 5,
     backgroundColor: mobileTheme.colors.primary,
+    borderRadius: 5,
   },
   ticksRow: {
     flexDirection: "row",
@@ -253,7 +250,7 @@ const styles = themedStyles(() => ({
   },
   tickItem: {
     alignItems: "center",
-    gap: 3,
+    gap: 2,
   },
   tickDot: {
     width: 4,
@@ -267,16 +264,16 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.border,
   },
   tickText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
+    fontSize: 9,
     color: mobileTheme.colors.textMuted,
+    fontWeight: "500",
   },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
   },
   footerItem: {
@@ -285,13 +282,17 @@ const styles = themedStyles(() => ({
     gap: 5,
   },
   footerText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "600",
+    fontWeight: "700",
     color: mobileTheme.colors.text,
+  },
+  footerNotice: {
+    fontSize: 11,
+    color: mobileTheme.colors.warning,
+    fontWeight: "600",
   },
   footerDivider: {
     width: 1,

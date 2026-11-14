@@ -226,6 +226,12 @@ function LibraryReadingTab({ data, onSelectBook, onOpenProgressPicker, onOpenAdd
 
   const readingBooks = useMemo(() => data.books.filter(b => b.status === BOOK_STATUS.reading), [data.books]);
   const pagesToday = useMemo(() => pagesOn(todayKey, data.books), [todayKey, data.books]);
+  const minutesToday = useMemo(() => {
+    return data.books.reduce((acc, book) => {
+      const todaySessions = book.readingSessions.filter(s => dayKeyOf(s.createdAt) === todayKey);
+      return acc + todaySessions.reduce((sum, s) => sum + s.durationMinutes, 0);
+    }, 0);
+  }, [data.books, todayKey]);
 
   const handleSelectReadingBook = useCallback(
     (selected: { id: string }) => {
@@ -303,7 +309,7 @@ function LibraryReadingTab({ data, onSelectBook, onOpenProgressPicker, onOpenAdd
           <Text style={styles.sectionHint}>Günlük okuma ritmin</Text>
         </View>
 
-        <BookReadingRingCard dailyPagesRead={pagesToday || 24} dailyPagesGoal={30} dailyMinutesRead={36} />
+        <BookReadingRingCard dailyPagesRead={pagesToday} dailyPagesGoal={30} dailyMinutesRead={minutesToday} />
       </View>
     </View>
   );
@@ -581,11 +587,11 @@ function LibraryGoalsTab({ data }: LibraryGoalsTabProps) {
 
   return (
     <View style={styles.tabContent}>
-      {/* 2026 Yıllık Okuma Hedefi */}
-      <BookAnnualChallengeCard completedBooks={completedBooksCount} totalGoalBooks={25} year={2026} />
+      {/* Yıllık Okuma Hedefi */}
+      <BookAnnualChallengeCard completedBooks={completedBooksCount} year={new Date().getFullYear()} />
 
-      {/* Okuma Zinciri & 28 Günlük Alışkanlık Matrisi */}
-      <BookStreakCalendarCard currentStreak={12} bestStreak={24} monthlyReadDays={21} />
+      {/* Okuma Zinciri & Alışkanlık Matrisi (API Uyarısı) */}
+      <BookStreakCalendarCard />
     </View>
   );
 }
@@ -594,17 +600,17 @@ function LibraryGoalsTab({ data }: LibraryGoalsTabProps) {
 // 4. SEKME: ANALİZ (GRAFİKLER, KPI KAROLARI & RAF DAĞILIMI)
 // ---------------------------------------------------------------------------
 
-function LibraryAnalyticsTab({ data: _data }: { data: LibrarySummaryDto }) {
+function LibraryAnalyticsTab({ data }: { data: LibrarySummaryDto }) {
   return (
     <View style={styles.tabContent}>
       {/* Haftalık Okuma Hacmi Grafiği */}
-      <BookWeeklyPagesChartCard />
+      <BookWeeklyPagesChartCard books={data.books} />
 
       {/* Kompakt Kitap KPI Karoları */}
-      <BookStatTilesCard />
+      <BookStatTilesCard books={data.books} />
 
       {/* Raf & Kütüphane Dağılımı */}
-      <BookShelfBreakdownCard />
+      <BookShelfBreakdownCard books={data.books} />
     </View>
   );
 }
