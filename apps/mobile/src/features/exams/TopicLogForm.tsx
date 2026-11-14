@@ -320,7 +320,7 @@ export function TopicLogForm({ examType, topic, carryOver, plan, onSaved }: Topi
                 {total > 0 ? (
                   <>
                     <Text style={styles.zenFooterMeta}>
-                      {total} Soru · %{formatAccuracy(correct, incorrect)} Doğruluk
+                      {total} Soru · {formatAccuracy(correct, incorrect)} Doğruluk
                     </Text>
                     {incorrect > 0 ? (
                       <Text style={styles.zenFooterFormula}>

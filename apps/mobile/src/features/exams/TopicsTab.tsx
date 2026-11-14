@@ -2,22 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
 import type { ExamProgressDto, ExamSubject } from "@personalhub/api-client";
-import {
-  accuracyOf,
-  classifyTopic,
-  formatAccuracy,
-  getDisplayTopicName,
-  getTopicGroupName,
-  TOPIC_STATUS_LABELS,
-  type ExamKind,
-  type TopicStatus,
-} from "@personalhub/shared";
+import { accuracyOf, formatAccuracy, getDisplayTopicName, getTopicGroupName, type ExamKind } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { QueryState } from "@/components/ui/QueryState";
 import { useExamCurriculum, useExamSummary } from "@/features/exams/api";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
-import { topicStatusColor } from "@/features/exams/topicStatus";
 import { mobileTheme, themedStyles } from "@/theme";
 
 export type TopicsTabProps = {
@@ -79,12 +69,7 @@ export function TopicsTab({ examType, onLogTopic, onSubjectChange }: TopicsTabPr
             </View>
 
             {search ? (
-              <SearchResults
-                subjects={subjects}
-                search={search}
-                progress={progress}
-                onLogTopic={onLogTopic}
-              />
+              <SearchResults subjects={subjects} search={search} progress={progress} onLogTopic={onLogTopic} />
             ) : (
               <>
                 <View style={styles.subjectGrid}>
@@ -169,11 +154,10 @@ type SubjectTopicsProps = {
 
 function SubjectTopics({ subject, progress, onLogTopic }: SubjectTopicsProps) {
   const stats = subjectStats(subject, progress);
-  const topics = subject.topics.map(topic => ({ topic, status: classifyTopic(progress.get(topic.id)) }));
-  const groups = new Map<string, typeof topics>();
-  for (const item of topics) {
-    const group = getTopicGroupName(subject.name, item.topic.name) ?? "";
-    groups.set(group, [...(groups.get(group) ?? []), item]);
+  const groups = new Map<string, (typeof subject.topics)[number][]>();
+  for (const topic of subject.topics) {
+    const group = getTopicGroupName(subject.name, topic.name) ?? "";
+    groups.set(group, [...(groups.get(group) ?? []), topic]);
   }
 
   return (
@@ -195,17 +179,16 @@ function SubjectTopics({ subject, progress, onLogTopic }: SubjectTopicsProps) {
         />
       </Card>
 
-      {topics.length === 0 ? (
+      {subject.topics.length === 0 ? (
         <Text style={styles.muted}>Bu derste konu yok.</Text>
       ) : (
-        [...groups.entries()].map(([group, items]) => (
+        [...groups.entries()].map(([group, topics]) => (
           <View key={group || "default"} style={styles.group}>
             {group ? <Text style={styles.groupTitle}>{group}</Text> : null}
-            {items.map(({ topic, status }) => (
+            {topics.map(topic => (
               <TopicFocusCard
                 key={topic.id}
                 name={group ? getDisplayTopicName(topic.name) : topic.name}
-                status={status}
                 progress={progress.get(topic.id)}
                 onPress={
                   onLogTopic
@@ -245,12 +228,9 @@ function SearchResults({
           key={topic.id}
           name={topic.name}
           caption={subject.name}
-          status={classifyTopic(progress.get(topic.id))}
           progress={progress.get(topic.id)}
           onPress={
-            onLogTopic
-              ? () => onLogTopic({ id: topic.id, name: topic.name, subjectName: subject.name })
-              : undefined
+            onLogTopic ? () => onLogTopic({ id: topic.id, name: topic.name, subjectName: subject.name }) : undefined
           }
         />
       ))}
@@ -259,19 +239,17 @@ function SearchResults({
 }
 
 /**
- * 5. Odak Kartı: Konu başlığı, durum rozeti, konu doğruluğu,
+ * 5. Odak Kartı: Konu başlığı, konu doğruluğu,
  * doğru/yanlış/boş alt bilgilendirmesi ve doğrudan hızlı çalışma/soru kaydetme eylemi.
  */
 function TopicFocusCard({
   name,
   caption,
-  status,
   progress,
   onPress,
 }: {
   name: string;
   caption?: string;
-  status: TopicStatus;
   progress?: ExamProgressDto;
   onPress?: () => void;
 }) {
@@ -285,31 +263,23 @@ function TopicFocusCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}${caption ? `, ${caption}` : ""}: ${TOPIC_STATUS_LABELS[status]}`}
+      accessibilityLabel={`${name}${caption ? `, ${caption}` : ""}`}
       accessibilityHint={onPress ? "Bu konu için çalışma veya soru kaydetmek için dokun" : undefined}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.focusCard, pressed && onPress && styles.pressed]}
     >
-      {/* Üst Satır: Konu Adı & Durum Rozeti & Hızlı Kayıt Aksiyonu */}
+      {/* Üst Satır: Konu Adı & Hızlı Kayıt Aksiyonu */}
       <View style={styles.focusCardHeader}>
         <View style={styles.flex1}>
           <Text style={styles.topicName}>{name}</Text>
           {caption ? <Text style={styles.muted}>{caption}</Text> : null}
         </View>
-        <View style={styles.badgeRow}>
-          <View style={[styles.statusBadge, { backgroundColor: `${topicStatusColor[status]}20` }]}>
-            <View style={[styles.statusDot, { backgroundColor: topicStatusColor[status] }]} />
-            <Text style={[styles.statusBadgeText, { color: topicStatusColor[status] }]}>
-              {TOPIC_STATUS_LABELS[status]}
-            </Text>
+        {onPress ? (
+          <View style={styles.quickAddIcon}>
+            <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
           </View>
-          {onPress ? (
-            <View style={styles.quickAddIcon}>
-              <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
-            </View>
-          ) : null}
-        </View>
+        ) : null}
       </View>
 
       {/* Alt Bilgilendirme: Doğruluk & Doğru / Yanlış / Boş / Net */}
@@ -319,7 +289,7 @@ function TopicFocusCard({
             {/* Doğruluk Metriği */}
             <View style={styles.accuracyWrap}>
               <Text style={styles.accuracyLabel}>Doğruluk</Text>
-              <Text style={styles.accuracyValue}>%{accuracyStr}</Text>
+              <Text style={styles.accuracyValue}>{accuracyStr}</Text>
             </View>
 
             <View style={styles.dividerVertical} />
@@ -416,11 +386,6 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
     gap: 8,
   },
-  badgeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
   quickAddIcon: {
     width: 26,
     height: 26,
@@ -433,23 +398,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.bodyStrong,
     fontSize: 15,
     color: mobileTheme.colors.text,
-  },
-  statusBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: mobileTheme.radius.full,
-  },
-  statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-  },
-  statusBadgeText: {
-    ...mobileTheme.type.label,
-    fontSize: 11,
   },
   focusCardFooter: {
     flexDirection: "row",
