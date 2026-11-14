@@ -28,6 +28,7 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IExamRepository, ExamRepository>();
+        services.AddScoped<IExamGoalRepository, ExamGoalRepository>();
         services.AddScoped<IMockExamRepository, MockExamRepository>();
         services.AddScoped<IExamCurriculumRepository, ExamCurriculumRepository>();
         services.AddScoped<IExamStudySessionReader, ExamStudySessionReader>();

@@ -6,6 +6,7 @@ public static class ExamsEndpoints
 {
     public const string CurriculumRoute = "GetExamCurriculum";
     public const string MockExamsRoute = "GetMockExams";
+    public const string GoalsRoute = "GetExamGoals";
 
     public static IEndpointRouteBuilder MapExamsEndpoints(this IEndpointRouteBuilder endpoints)
     {

@@ -4,14 +4,19 @@ using PersonalHub.BuildingBlocks.Application;
 using PersonalHub.Modules.Exams.Application.Abstractions;
 using PersonalHub.Modules.Exams.Application.Commands.AddSubject;
 using PersonalHub.Modules.Exams.Application.Commands.AddTopic;
+using PersonalHub.Modules.Exams.Application.Commands.CreateGoal;
 using PersonalHub.Modules.Exams.Application.Commands.CreateMockExam;
+using PersonalHub.Modules.Exams.Application.Commands.DeleteGoal;
 using PersonalHub.Modules.Exams.Application.Commands.DeleteSubject;
 using PersonalHub.Modules.Exams.Application.Commands.DeleteTopic;
+using PersonalHub.Modules.Exams.Application.Commands.UpdateGoal;
 using PersonalHub.Modules.Exams.Application.Commands.UpdateSubject;
 using PersonalHub.Modules.Exams.Application.Commands.UpdateTopic;
 using PersonalHub.Modules.Exams.Application.Contracts;
+using PersonalHub.Modules.Exams.Application.Internal;
 using PersonalHub.Modules.Exams.Application.Queries.GetAnalytics;
 using PersonalHub.Modules.Exams.Application.Queries.GetCurriculum;
+using PersonalHub.Modules.Exams.Application.Queries.GetGoals;
 using PersonalHub.Modules.Exams.Application.Queries.GetMockExams;
 using PersonalHub.Modules.Exams.Application.Queries.GetSummary;
 using PersonalHub.Modules.Exams.Application.Validation;
@@ -30,9 +35,16 @@ public static class DependencyInjection
         services.AddScoped<IValidator<UpdateExamTopicCommand>, UpdateExamTopicCommandValidator>();
         services.AddScoped<IValidator<CreateMockExamInput>, CreateMockExamInputValidator>();
         services.AddScoped<IValidator<CreateMockExamCommand>, CreateMockExamCommandValidator>();
+        services.AddScoped<IValidator<CreateExamGoalCommand>, CreateExamGoalCommandValidator>();
+        services.AddScoped<IValidator<UpdateExamGoalCommand>, UpdateExamGoalCommandValidator>();
+        services.AddScoped<IValidator<DeleteExamGoalCommand>, DeleteExamGoalCommandValidator>();
+
+        services.AddScoped<ExamGoalScopeResolver>();
+        services.AddScoped<ExamGoalProgressLoader>();
 
         services.AddQueryHandler<GetExamCurriculumQuery, IReadOnlyList<ExamSubjectDto>, GetExamCurriculumQueryHandler>();
         services.AddQueryHandler<GetMockExamsQuery, IReadOnlyList<MockExamDto>, GetMockExamsQueryHandler>();
+        services.AddQueryHandler<GetExamGoalsQuery, IReadOnlyList<ExamGoalDto>, GetExamGoalsQueryHandler>();
         services.AddQueryHandler<GetExamSummaryQuery, ExamSummaryResponse, GetExamSummaryQueryHandler>();
         services.AddQueryHandler<GetExamAnalyticsQuery, ExamAnalyticsResponse, GetExamAnalyticsQueryHandler>();
 
@@ -43,6 +55,9 @@ public static class DependencyInjection
         services.AddCommandHandler<UpdateExamTopicCommand, ExamTopicResponse, UpdateExamTopicCommandHandler>();
         services.AddCommandHandler<DeleteExamTopicCommand, DeleteExamTopicCommandHandler>();
         services.AddCommandHandler<CreateMockExamCommand, MockExamDto, CreateMockExamCommandHandler>();
+        services.AddCommandHandler<CreateExamGoalCommand, ExamGoalDto, CreateExamGoalCommandHandler>();
+        services.AddCommandHandler<UpdateExamGoalCommand, ExamGoalDto, UpdateExamGoalCommandHandler>();
+        services.AddCommandHandler<DeleteExamGoalCommand, DeleteExamGoalCommandHandler>();
 
         services.AddScoped<IExamStudyInsightsApi, ExamStudyInsightsApi>();
         return services;
