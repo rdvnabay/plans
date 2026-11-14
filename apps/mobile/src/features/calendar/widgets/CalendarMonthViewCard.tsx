@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { useDayPlans } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -60,6 +60,7 @@ function getDotType(block: PlanBlock): DotType {
 
 export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: CalendarMonthViewCardProps) {
   const todayKey = useMemo(() => logicalDayKey(new Date()), []);
+  const tomorrowKey = useMemo(() => addDaysToKey(todayKey, 1), [todayKey]);
 
   const [prevDateKey, setPrevDateKey] = useState(selectedDateKey);
   const [viewMonth, setViewMonth] = useState<ViewMonth>(() => {
@@ -90,18 +91,20 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
     setViewMonth(prev => shiftViewMonth(prev, 1));
   };
 
-  const isViewingToday = useMemo(() => {
-    const today = new Date();
-    return selectedDateKey === todayKey && currentMonth === today.getMonth() && currentYear === today.getFullYear();
-  }, [selectedDateKey, todayKey, currentMonth, currentYear]);
+  const isViewingTomorrow = useMemo(() => {
+    const tomorrow = fromDateKey(tomorrowKey);
+    return (
+      selectedDateKey === tomorrowKey && currentMonth === tomorrow.getMonth() && currentYear === tomorrow.getFullYear()
+    );
+  }, [selectedDateKey, tomorrowKey, currentMonth, currentYear]);
 
-  const handleJumpToToday = () => {
-    const today = new Date();
+  const handleJumpToTomorrow = () => {
+    const tomorrow = fromDateKey(tomorrowKey);
     setViewMonth({
-      year: today.getFullYear(),
-      month: today.getMonth(),
+      year: tomorrow.getFullYear(),
+      month: tomorrow.getMonth(),
     });
-    onSelectDate(todayKey);
+    onSelectDate(tomorrowKey);
   };
 
   // Ay görünümü için hücreler
@@ -145,24 +148,24 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
         </View>
 
         <View style={styles.navButtons}>
-          {/* Bugün Butonu */}
+          {/* Yarın Butonu */}
           <Pressable
             hitSlop={8}
-            onPress={handleJumpToToday}
+            onPress={handleJumpToTomorrow}
             style={({ pressed }) => [
               styles.todayBtn,
-              !isViewingToday && styles.todayBtnActive,
+              !isViewingTomorrow && styles.todayBtnActive,
               pressed && styles.pressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Bugünün tarihine git"
+            accessibilityLabel="Yarının tarihine git"
           >
             <Ionicons
-              name="today-outline"
+              name="calendar-outline"
               size={13}
-              color={isViewingToday ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
+              color={isViewingTomorrow ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
             />
-            <Text style={[styles.todayBtnText, !isViewingToday && styles.todayBtnTextActive]}>Bugün</Text>
+            <Text style={[styles.todayBtnText, !isViewingTomorrow && styles.todayBtnTextActive]}>Yarın</Text>
           </Pressable>
 
           {/* Önceki / Sonraki Okları */}
