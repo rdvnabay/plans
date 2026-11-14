@@ -53,7 +53,7 @@ const styles = themedStyles(() => ({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 16,
+    padding: mobileTheme.spacing.md,
     borderRadius: mobileTheme.radius.lg,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -74,16 +74,14 @@ const styles = themedStyles(() => ({
   },
   info: {
     flex: 1,
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
   },
   cardTitle: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
-    fontSize: 16,
   },
   cardDesc: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-    lineHeight: 18,
   },
 }));
