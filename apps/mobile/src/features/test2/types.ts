@@ -1,144 +1,281 @@
+import type { Ionicons } from "@expo/vector-icons";
 import { mobileTheme } from "@/theme";
 
-export type PrototypeId = "compass" | "notebook" | "bento" | "towers" | "rhythm";
-export type StudentScenarioId = "in_class" | "between_classes" | "after_school" | "free_day";
-export type CourseTone = "primary" | "accent" | "success" | "warning" | "danger";
+export type IconName = keyof typeof Ionicons.glyphMap;
 
-export type PrototypeSpec = {
-  id: PrototypeId;
+export type SportsPrototypeId = "compass" | "matrix" | "bento" | "towers" | "studio";
+
+export type BranchTone = "primary" | "accent" | "success" | "warning" | "danger";
+
+export type SportBranchSpec = {
+  name: string;
+  icon: IconName;
+  category: string;
+  hasDistance: boolean;
+  defaultSessionMinutes: number;
+  defaultWeeklyGoalMinutes: number;
+  defaultWeeklyDistanceKm: number | null;
+  tone: BranchTone;
+};
+
+export type BranchProgramGoal = {
+  branch: string;
+  selected: boolean;
+  weekdays: number[];
+  sessionMinutes: number;
+  weeklyGoalMinutes: number;
+  weeklyDistanceGoalKm: number | null;
+  completedWeekdays: number[];
+  completedMinutes: number;
+  completedDistanceKm: number;
+};
+
+export type SportsPrototypeSpec = {
+  id: SportsPrototypeId;
   shortLabel: string;
   title: string;
-  studentQuestion: string;
+  userQuestion: string;
   uxPrinciple: string;
 };
 
-export type ScenarioSpec = {
-  id: StudentScenarioId;
-  label: string;
-  clockLabel: string;
+export type SharedSportsPrototypeProps = {
+  activeBranches: readonly BranchProgramGoal[];
+  allBranches: readonly BranchProgramGoal[];
+  selectedDayIndex: number;
+  onSelectDay: (dayIndex: number) => void;
+  onOpenBranchSelector: () => void;
+  onOpenPlanGoalModal: (branchName: string) => void;
+  onToggleTodaySession: (branchName: string, dayIndex?: number) => void;
+  onQuickToggleWeekday: (branchName: string, dayIndex: number) => void;
 };
 
-export type ProtoLessonSlot = {
-  id: string;
-  periodIndex: number;
-  courseName: string;
-  startTime: string;
-  endTime: string;
-  room: string;
-  teacher: string;
-  tone: CourseTone;
-  status: "past" | "current" | "next" | "upcoming";
-  remainingMinutes?: number;
-  startsInMinutes?: number;
-  progressRatio?: number;
-  breakAfterMinutes?: number;
-};
+export const WEEKDAY_SHORT_LABELS: readonly string[] = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+export const WEEKDAY_FULL_LABELS: readonly string[] = [
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar",
+];
 
-export type ProtoHomeworkItem = {
-  id: string;
-  courseName: string;
-  title: string;
-  dueLabel: string;
-  dueTime: string;
-  isUrgent: boolean;
-  tone: CourseTone;
-  dayIndex: number;
-};
-
-export type ProtoExamItem = {
-  id: string;
-  courseName: string;
-  examTypeLabel: string;
-  dateLabel: string;
-  timeLabel: string;
-  room: string;
-  daysLeft: number;
-  tone: CourseTone;
-  dayIndex: number;
-};
-
-export type ProtoGradeItem = {
-  id: string;
-  courseName: string;
-  examTypeLabel: string;
-  dateLabel: string;
-  score: number;
-  maxScore: number;
-  feedback: string;
-};
-
-export type ProtoWeekDay = {
-  dayIndex: number;
-  shortName: string;
-  fullName: string;
-  dateNum: string;
-  isToday: boolean;
-  lessons: readonly ProtoLessonSlot[];
-};
-
-export type StudentScenarioData = {
-  id: StudentScenarioId;
-  statusBannerTitle: string;
-  statusBannerSubtitle: string;
-  todayLessons: readonly ProtoLessonSlot[];
-  tomorrowLessons: readonly ProtoLessonSlot[];
-  weekDays: readonly [ProtoWeekDay, ...ProtoWeekDay[]];
-  homeworkList: readonly ProtoHomeworkItem[];
-  upcomingExams: readonly ProtoExamItem[];
-  recentGrades: readonly ProtoGradeItem[];
-};
-
-export const PROTOTYPE_SPECS: readonly [PrototypeSpec, ...PrototypeSpec[]] = [
+/** Sistemde tanımlı 10 spor dalı (`features/sports/branches.ts` ile birebir uyumlu). */
+export const SYSTEM_SPORT_BRANCHES: readonly [SportBranchSpec, ...SportBranchSpec[]] = [
   {
-    id: "compass",
-    shortLabel: "1 · Kampüs Pusulası",
-    title: "Kampüs Pusulası (Canlı Odak & Akıllı Sıra)",
-    studentQuestion: "Şu an hangi dersteyim, sırada ne var ve bugün ne yetiştirmeliyim?",
-    uxPrinciple:
-      "3 saniye kuralı: Canlı ders/teneffüs ilerlemesini, yatay ders adımlarını ve acil teslimleri tek bakışta sunar.",
+    name: "Yürüyüş",
+    icon: "walk-outline",
+    category: "Kardiyo · Açık Hava",
+    hasDistance: true,
+    defaultSessionMinutes: 30,
+    defaultWeeklyGoalMinutes: 120,
+    defaultWeeklyDistanceKm: 12,
+    tone: "success",
   },
   {
-    id: "notebook",
-    shortLabel: "2 · Ders Defteri",
-    title: "Günlük Ders Defteri (Birleşik Zaman Çizgisi)",
-    studentQuestion: "Bugün ve yarın derslerim, boşluklarım ve teslimlerim saat kaçta?",
+    name: "Koşu",
+    icon: "speedometer-outline",
+    category: "Kardiyo · Tempo",
+    hasDistance: true,
+    defaultSessionMinutes: 35,
+    defaultWeeklyGoalMinutes: 105,
+    defaultWeeklyDistanceKm: 15,
+    tone: "primary",
+  },
+  {
+    name: "Fitness / Ağırlık",
+    icon: "barbell-outline",
+    category: "Kuvvet · Salon",
+    hasDistance: false,
+    defaultSessionMinutes: 45,
+    defaultWeeklyGoalMinutes: 135,
+    defaultWeeklyDistanceKm: null,
+    tone: "accent",
+  },
+  {
+    name: "Bisiklet",
+    icon: "bicycle-outline",
+    category: "Dayanıklılık · Yol",
+    hasDistance: true,
+    defaultSessionMinutes: 45,
+    defaultWeeklyGoalMinutes: 90,
+    defaultWeeklyDistanceKm: 30,
+    tone: "warning",
+  },
+  {
+    name: "Yüzme",
+    icon: "water-outline",
+    category: "Tam Vücut · Havuz",
+    hasDistance: true,
+    defaultSessionMinutes: 40,
+    defaultWeeklyGoalMinutes: 80,
+    defaultWeeklyDistanceKm: 3,
+    tone: "primary",
+  },
+  {
+    name: "İp Atlama",
+    icon: "pulse-outline",
+    category: "Kondisyon · HIIT",
+    hasDistance: false,
+    defaultSessionMinutes: 20,
+    defaultWeeklyGoalMinutes: 60,
+    defaultWeeklyDistanceKm: null,
+    tone: "danger",
+  },
+  {
+    name: "Yoga / Esneme",
+    icon: "body-outline",
+    category: "Esneklik · Mobilite",
+    hasDistance: false,
+    defaultSessionMinutes: 25,
+    defaultWeeklyGoalMinutes: 75,
+    defaultWeeklyDistanceKm: null,
+    tone: "accent",
+  },
+  {
+    name: "Dövüş Sanatları",
+    icon: "hand-left-outline",
+    category: "Çeviklik · Teknik",
+    hasDistance: false,
+    defaultSessionMinutes: 50,
+    defaultWeeklyGoalMinutes: 100,
+    defaultWeeklyDistanceKm: null,
+    tone: "danger",
+  },
+  {
+    name: "Basketbol",
+    icon: "basketball-outline",
+    category: "Takım · Salon",
+    hasDistance: false,
+    defaultSessionMinutes: 60,
+    defaultWeeklyGoalMinutes: 120,
+    defaultWeeklyDistanceKm: null,
+    tone: "warning",
+  },
+  {
+    name: "Futbol",
+    icon: "football-outline",
+    category: "Takım · Saha",
+    hasDistance: false,
+    defaultSessionMinutes: 60,
+    defaultWeeklyGoalMinutes: 60,
+    defaultWeeklyDistanceKm: null,
+    tone: "success",
+  },
+];
+
+export const SPORTS_PROTOTYPE_SPECS: readonly [SportsPrototypeSpec, ...SportsPrototypeSpec[]] = [
+  {
+    id: "compass",
+    shortLabel: "1 · Koç Pusulası",
+    title: "Koç Pusulası (Günlük Odak & Branş Hedefleri)",
+    userQuestion: "Bugün hangi spor dalında antrenmanım var ve seçtiğim dallarda hedefimin neresindeyim?",
     uxPrinciple:
-      "Dersleri, teneffüs boşluklarını ve ödev teslim saatlerini ayrı kartlar yerine tek bir dikey gün akışında birleştirir.",
+      "Üstte bugünün planlı antrenmanını tek dokunuşla tamamlama kartı, ortada ilgilenilen spor dalları çubuğu, altta branş bazlı program ve hedef kartları sunar.",
+  },
+  {
+    id: "matrix",
+    shortLabel: "2 · Program Matrisi",
+    title: "Haftalık Program Matrisi (Pzt–Paz Ritim & Hedef)",
+    userQuestion: "Haftanın hangi günü hangi sporu yapacağım ve günlük/haftalık programımı nasıl dengelerim?",
+    uxPrinciple:
+      "Pazartesi–Pazar gün şeridinde seçili günün spor planlarını gösterir; altta ilgilenilen her dalın haftalık gün dağılımını ve hedefini yönetir.",
   },
   {
     id: "bento",
-    shortLabel: "3 · Bento Masa",
-    title: "Bento Öğrenci Masası (Kuşbakışı Izgara)",
-    studentQuestion: "Kaydırma yapmadan tüm akademik durumumu tek ekranda nasıl görürüm?",
+    shortLabel: "3 · Bento Spor Panosu",
+    title: "Bento Spor Panosu (Kuşbakışı Hedef & Branş Izgarası)",
+    userQuestion: "Kaydırma yapmadan tüm haftalık hedefimi ve seçtiğim spor dallarını tek ekranda nasıl görürüm?",
     uxPrinciple:
-      "2 sütunlu modüler Bento kutuları ve sekmeli alt kart ile ders, ödev, sınav ve notları tek ekrana sığdırır.",
+      "Üstte 2 sütunlu toplam süre/gün/mesafe Bento kutuları, altta seçili spor dallarını 2 sütunlu kompakt hedef ve program kartları halinde dizer.",
   },
   {
     id: "towers",
-    shortLabel: "4 · Odak Kuleleri",
-    title: "Odak & Eylem Kuleleri (3 Adımlı Sakin Akış)",
-    studentQuestion: "Biten derslerin kalabalığı olmadan sırasıyla ne yapmalıyım?",
+    shortLabel: "4 · Adım Kuleleri",
+    title: "Adım Kuleleri (1-Dallarım · 2-Bugün · 3-Hedefler)",
+    userQuestion: "Spor dallarımı seçip, bugünkü antrenmanımı yapıp haftalık hedeflerimi sırayla nasıl yönetirim?",
     uxPrinciple:
-      "Geçmiş dersleri tek satırda katlar; ekranı 1-Ders, 2-Ödev, 3-Sınav ve Notlar olarak numaralı eylem basamaklarına böler.",
+      "Ekranı 1-İlgilendiğim Spor Dalları, 2-Bugünün Planlı Antrenmanları ve 3-Haftalık Program & Hedefler olarak 3 net adıma böler.",
   },
   {
-    id: "rhythm",
-    shortLabel: "5 · Haftalık Ritim",
-    title: "Haftalık Ritim & Nabız (Panoramik Gün Şeridi)",
-    studentQuestion: "Bu hafta hangi gün ne yoğunluğum var, seçtiğim günde beni ne bekliyor?",
+    id: "studio",
+    shortLabel: "5 · Branş Stüdyosu",
+    title: "Branş Stüdyosu (Kart Üstü Gün Seçimi & Hedef Koyma)",
+    userQuestion: "Her spor dalının haftalık günlerini ve hedeflerini kartın içinden ayrılmadan nasıl düzenlerim?",
     uxPrinciple:
-      "Üstte ders/sınav işaretli Pzt–Paz gün şeridiyle özet ekranından ayrılmadan tüm haftanın ders ve teslimlerini gezdirir.",
+      "Seçili her spor dalı için etkileşimli Pzt–Paz gün düğmelerini ve hedef göstergesini doğrudan kart üzerinde sunar.",
   },
 ];
 
-export const SCENARIO_SPECS: readonly ScenarioSpec[] = [
-  { id: "in_class", label: "Ders Anı", clockLabel: "Salı 10:22" },
-  { id: "between_classes", label: "Teneffüs", clockLabel: "Salı 09:50" },
-  { id: "after_school", label: "Okul Sonrası", clockLabel: "Salı 17:30" },
-  { id: "free_day", label: "Boş Gün", clockLabel: "Cumartesi 11:00" },
-];
+export function buildInitialBranchConfigs(): BranchProgramGoal[] {
+  return SYSTEM_SPORT_BRANCHES.map(spec => {
+    if (spec.name === "Koşu") {
+      return {
+        branch: spec.name,
+        selected: true,
+        weekdays: [0, 2, 4],
+        sessionMinutes: 35,
+        weeklyGoalMinutes: 105,
+        weeklyDistanceGoalKm: 15,
+        completedWeekdays: [0, 2],
+        completedMinutes: 70,
+        completedDistanceKm: 10,
+      };
+    }
+    if (spec.name === "Fitness / Ağırlık") {
+      return {
+        branch: spec.name,
+        selected: true,
+        weekdays: [1, 3, 5],
+        sessionMinutes: 45,
+        weeklyGoalMinutes: 135,
+        weeklyDistanceGoalKm: null,
+        completedWeekdays: [1],
+        completedMinutes: 45,
+        completedDistanceKm: 0,
+      };
+    }
+    if (spec.name === "Yürüyüş") {
+      return {
+        branch: spec.name,
+        selected: true,
+        weekdays: [0, 1, 2, 3, 4],
+        sessionMinutes: 30,
+        weeklyGoalMinutes: 150,
+        weeklyDistanceGoalKm: 12,
+        completedWeekdays: [0, 1, 2],
+        completedMinutes: 90,
+        completedDistanceKm: 7.5,
+      };
+    }
+    return {
+      branch: spec.name,
+      selected: false,
+      weekdays: [1, 4],
+      sessionMinutes: spec.defaultSessionMinutes,
+      weeklyGoalMinutes: spec.defaultWeeklyGoalMinutes,
+      weeklyDistanceGoalKm: spec.defaultWeeklyDistanceKm,
+      completedWeekdays: [],
+      completedMinutes: 0,
+      completedDistanceKm: 0,
+    };
+  });
+}
 
-export function resolveToneColor(tone: CourseTone): string {
+export function getBranchSpec(branchName: string): SportBranchSpec {
+  return SYSTEM_SPORT_BRANCHES.find(item => item.name === branchName) ?? SYSTEM_SPORT_BRANCHES[0];
+}
+
+export function describeWeekdaysShort(weekdays: readonly number[]): string {
+  const sorted = [...new Set(weekdays)].sort((a, b) => a - b);
+  if (sorted.length === 0) return "Gün seçilmedi";
+  if (sorted.length === 7) return "Her gün";
+  if (sorted.join(",") === "0,1,2,3,4") return "Hafta içi";
+  if (sorted.join(",") === "5,6") return "Hafta sonu";
+  return sorted.map(index => WEEKDAY_SHORT_LABELS[index] ?? "").join(" · ");
+}
+
+export function resolveBranchToneColor(tone: BranchTone): string {
   switch (tone) {
     case "accent":
       return mobileTheme.colors.accent;
@@ -153,10 +290,43 @@ export function resolveToneColor(tone: CourseTone): string {
   }
 }
 
-export function resolveScoreColor(score: number, maxScore: number): string {
-  const ratio = maxScore > 0 ? (score / maxScore) * 100 : score;
-  if (ratio >= 85) return mobileTheme.colors.success;
-  if (ratio >= 70) return mobileTheme.colors.primary;
-  if (ratio >= 50) return mobileTheme.colors.warning;
-  return mobileTheme.colors.danger;
+export function calculatePortfolioTotals(branches: readonly BranchProgramGoal[]): {
+  totalGoalMinutes: number;
+  totalCompletedMinutes: number;
+  totalPlannedSessions: number;
+  totalCompletedSessions: number;
+  totalDistanceGoalKm: number;
+  totalCompletedDistanceKm: number;
+  overallProgressRatio: number;
+} {
+  let totalGoalMinutes = 0;
+  let totalCompletedMinutes = 0;
+  let totalPlannedSessions = 0;
+  let totalCompletedSessions = 0;
+  let totalDistanceGoalKm = 0;
+  let totalCompletedDistanceKm = 0;
+
+  for (const item of branches) {
+    if (!item.selected) continue;
+    totalGoalMinutes += item.weeklyGoalMinutes;
+    totalCompletedMinutes += item.completedMinutes;
+    totalPlannedSessions += item.weekdays.length;
+    totalCompletedSessions += item.completedWeekdays.length;
+    if (item.weeklyDistanceGoalKm) {
+      totalDistanceGoalKm += item.weeklyDistanceGoalKm;
+      totalCompletedDistanceKm += item.completedDistanceKm;
+    }
+  }
+
+  const overallProgressRatio = totalGoalMinutes > 0 ? Math.min(1, totalCompletedMinutes / totalGoalMinutes) : 0;
+
+  return {
+    totalGoalMinutes,
+    totalCompletedMinutes,
+    totalPlannedSessions,
+    totalCompletedSessions,
+    totalDistanceGoalKm,
+    totalCompletedDistanceKm: Math.round(totalCompletedDistanceKm * 10) / 10,
+    overallProgressRatio,
+  };
 }
