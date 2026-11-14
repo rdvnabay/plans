@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalHub.BuildingBlocks.Infrastructure;
 using PersonalHub.BuildingBlocks.Infrastructure.Data.Interceptors;
-using PersonalHub.Domain.Abstractions;
 using PersonalHub.Modules.Islam.Application.Abstractions;
 using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 using PersonalHub.Modules.Islam.Infrastructure.Repositories;
@@ -28,7 +27,6 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IIslamRepository, IslamRepository>();
-        services.AddScoped<IIslamCategoryRepository, IslamCategoryRepository>();
         services.AddScoped<IIslamActivityRepository, SqlIslamActivityApi>();
         services.AddScoped<IPrayerTrackingRepository, PrayerTrackingRepository>();
         services.AddScoped<IQuranReadingProgressRepository, QuranReadingProgressRepository>();

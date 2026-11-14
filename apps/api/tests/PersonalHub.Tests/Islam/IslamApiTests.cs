@@ -71,43 +71,6 @@ public sealed class IslamApiTests : IDisposable
         Assert.True((await JsonAsync(invalidQuranRange)).TryGetProperty("errors", out _));
     }
 
-    [Fact]
-    public async Task InvalidSessionRequestReturnsValidationProblem()
-    {
-        var token = await RegisterAsync("islam-oturum@example.com");
-
-        using var response = await SendAsync(
-            token,
-            HttpMethod.Post,
-            "/api/v1/islam/sessions",
-            new
-            {
-                topicId = Guid.Empty,
-                topicTitle = "",
-                durationMinutes = 0,
-                notes = new string('x', 2001),
-                referenceSource = new string('x', 501)
-            });
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await JsonAsync(response);
-        Assert.True(problem.TryGetProperty("errors", out _));
-    }
-
-    [Fact]
-    public async Task TopicManagementRequiresAdministratorRole()
-    {
-        var token = await RegisterAsync("islam-kullanici@example.com");
-
-        using var create = await SendAsync(
-            token,
-            HttpMethod.Post,
-            $"/api/v1/islam/categories/{Guid.NewGuid()}/topics",
-            new { title = "Test", description = "Test topic", order = 1 });
-
-        Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
-    }
-
     private async Task<string> RegisterAsync(string email)
     {
         using var response = await client.PostAsJsonAsync(
