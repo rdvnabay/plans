@@ -54,6 +54,8 @@ export interface TodayHourlyTimelineChartCardProps {
   nowMinutes?: number;
   currentId?: string;
   showFreeSlots?: boolean;
+  /** Birleşik kart içinde gömülü kullanıldığında dış Card ve tekrarlı başlık satırını gizler. */
+  embedded?: boolean;
   onToggleDone?: (block: PlanBlock) => void;
   onPressBlock?: (block: PlanBlock) => void;
   onPressFreeSlot?: (startMinutes: number, durationMinutes: number) => void;
@@ -185,6 +187,7 @@ export function TodayHourlyTimelineChartCard({
   nowMinutes,
   currentId,
   showFreeSlots = true,
+  embedded = false,
   onToggleDone,
   onPressBlock,
   onPressFreeSlot,
@@ -204,230 +207,358 @@ export function TodayHourlyTimelineChartCard({
         ? `${activeFeed.summary.extras} aktivite kaydı`
         : "Zaman blokları";
 
-  return (
-    <Card style={styles.card}>
-      <View style={styles.headerRow}>
-        <View style={styles.titleGroup}>
-          <View style={styles.iconBadge}>
-            <Ionicons name="time" size={18} color={mobileTheme.colors.primary} />
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Saatlik Çizelge</Text>
-            <Text style={styles.cardSubtitle}>{planSummarySubtitle}</Text>
-          </View>
-        </View>
+  const body = !hasItems ? (
+    <View style={styles.emptyContainer}>
+      <Ionicons name="calendar-clear-outline" size={26} color={mobileTheme.colors.textMuted} />
+      <Text style={styles.emptyText}>Bu gün için henüz plan veya aktivite bulunmuyor.</Text>
+      {onPlan ? (
+        <Pressable
+          style={styles.emptyPlanBtn}
+          onPress={onPlan}
+          accessibilityRole="button"
+          accessibilityLabel="Plan ekle"
+        >
+          <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.primary} />
+          <Text style={styles.emptyPlanBtnText}>Plan Ekle</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  ) : (
+    <View style={styles.timelineContainer}>
+      {timelineEntries.map((item, index) => {
+        if (item.kind === "free") {
+          const startLabel = formatClock(item.startMinutes);
+          const rangeLabel =
+            item.endMinutes !== null
+              ? `${startLabel} - ${formatClock(item.endMinutes)} · ${formatDuration(item.durationMinutes)}`
+              : `${startLabel} sonrası müsait`;
 
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>
-            {doneCount}/{totalCount} Bitti
-          </Text>
-        </View>
-      </View>
+          return (
+            <View key={item.id} style={styles.itemWrapper}>
+              <View style={styles.timeAxisCol}>
+                <Text style={[styles.timeLabel, item.isNow && styles.timeLabelCurrent]}>{startLabel}</Text>
+                <View style={styles.verticalLine} />
+              </View>
 
-      {!hasItems ? (
-        <View style={styles.emptyContainer}>
-          <Ionicons name="calendar-clear-outline" size={26} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.emptyText}>Bu gün için henüz plan veya aktivite bulunmuyor.</Text>
-          {onPlan ? (
-            <Pressable
-              style={styles.emptyPlanBtn}
-              onPress={onPlan}
-              accessibilityRole="button"
-              accessibilityLabel="Plan ekle"
-            >
-              <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.emptyPlanBtnText}>Plan Ekle</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : (
-        <View style={styles.timelineContainer}>
-          {timelineEntries.map((item, index) => {
-            if (item.kind === "free") {
-              const startLabel = formatClock(item.startMinutes);
-              const rangeLabel =
-                item.endMinutes !== null
-                  ? `${startLabel} - ${formatClock(item.endMinutes)} · ${formatDuration(item.durationMinutes)}`
-                  : `${startLabel} sonrası müsait`;
-
-              return (
-                <View key={item.id} style={styles.itemWrapper}>
-                  <View style={styles.timeAxisCol}>
-                    <Text style={[styles.timeLabel, item.isNow && styles.timeLabelCurrent]}>{startLabel}</Text>
-                    <View style={styles.verticalLine} />
+              <View style={styles.rightColumnWrap}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.isNow ? "Şu an boş vakit" : "Boş vakit"}, ${rangeLabel}, plan ekle`}
+                  onPress={() => {
+                    if (onPressFreeSlot) {
+                      onPressFreeSlot(item.startMinutes, item.suggestedDuration);
+                    } else {
+                      onPlan?.();
+                    }
+                  }}
+                  style={({ pressed }) => [
+                    styles.freeSlotCard,
+                    item.isNow && styles.freeSlotCardNow,
+                    pressed && styles.freeSlotPressed,
+                  ]}
+                >
+                  <View style={styles.freeSlotLeft}>
+                    <View style={[styles.freeSlotPlusBadge, item.isNow && styles.freeSlotPlusBadgeNow]}>
+                      <Ionicons
+                        name="add"
+                        size={14}
+                        color={item.isNow ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
+                      />
+                    </View>
+                    <View style={styles.freeSlotCopy}>
+                      <Text style={[styles.freeSlotTitle, item.isNow && styles.freeSlotTitleNow]}>
+                        {item.isNow ? "Şu an boş vakit" : "Boş vakit"}
+                      </Text>
+                      <Text style={styles.freeSlotRange}>{rangeLabel}</Text>
+                    </View>
                   </View>
 
-                  <View style={styles.rightColumnWrap}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`${item.isNow ? "Şu an boş vakit" : "Boş vakit"}, ${rangeLabel}, plan ekle`}
-                      onPress={() => {
-                        if (onPressFreeSlot) {
-                          onPressFreeSlot(item.startMinutes, item.suggestedDuration);
-                        } else {
-                          onPlan?.();
-                        }
-                      }}
-                      style={({ pressed }) => [
-                        styles.freeSlotCard,
-                        item.isNow && styles.freeSlotCardNow,
-                        pressed && styles.freeSlotPressed,
-                      ]}
-                    >
-                      <View style={styles.freeSlotLeft}>
-                        <View style={[styles.freeSlotPlusBadge, item.isNow && styles.freeSlotPlusBadgeNow]}>
-                          <Ionicons
-                            name="add"
-                            size={14}
-                            color={item.isNow ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
-                          />
-                        </View>
-                        <View style={styles.freeSlotCopy}>
-                          <Text style={[styles.freeSlotTitle, item.isNow && styles.freeSlotTitleNow]}>
-                            {item.isNow ? "Şu an boş vakit" : "Boş vakit"}
-                          </Text>
-                          <Text style={styles.freeSlotRange}>{rangeLabel}</Text>
-                        </View>
-                      </View>
-
-                      <View style={styles.freeSlotActionPill}>
-                        <Text style={styles.freeSlotActionText}>+ Plan ekle</Text>
-                      </View>
-                    </Pressable>
+                  <View style={styles.freeSlotActionPill}>
+                    <Text style={styles.freeSlotActionText}>+ Plan ekle</Text>
                   </View>
-                </View>
-              );
-            }
+                </Pressable>
+              </View>
+            </View>
+          );
+        }
 
-            if (item.kind === "extra") {
-              const activity = item.activity;
-              const timeLabel = formatTimeOfDay(activity.occurredAt);
-              const meta = metaFor(activity.module);
-              const durationMinutes = Math.round(activity.durationMinutes);
-              const deletable = onDeleteActivity !== undefined && canDeleteActivity(activity);
+        if (item.kind === "extra") {
+          const activity = item.activity;
+          const timeLabel = formatTimeOfDay(activity.occurredAt);
+          const meta = metaFor(activity.module);
+          const durationMinutes = Math.round(activity.durationMinutes);
+          const deletable = onDeleteActivity !== undefined && canDeleteActivity(activity);
 
-              return (
-                <View key={`extra-${activity.module}-${activity.id}-${index}`} style={styles.itemWrapper}>
-                  {/* Sol Zaman ve Çizgi */}
-                  <View style={styles.timeAxisCol}>
-                    <Text style={styles.timeLabel}>{timeLabel}</Text>
-                    <View style={styles.verticalLine} />
+          return (
+            <View key={`extra-${activity.module}-${activity.id}-${index}`} style={styles.itemWrapper}>
+              {/* Sol Zaman ve Çizgi */}
+              <View style={styles.timeAxisCol}>
+                <Text style={styles.timeLabel}>{timeLabel}</Text>
+                <View style={styles.verticalLine} />
+              </View>
+
+              {/* Sağ Blok Kartı */}
+              <View style={styles.rightColumnWrap}>
+                <View style={[styles.blockCard, styles.blockCardDone]}>
+                  <View style={styles.blockHeader}>
+                    <View style={[styles.areaBadge, { backgroundColor: meta.tint }]}>
+                      <Ionicons name={meta.icon} size={12} color={meta.color} />
+                      <Text style={[styles.areaBadgeText, { color: meta.color }]}>{meta.name}</Text>
+                    </View>
+
+                    <View style={styles.headerRight}>
+                      {durationMinutes > 0 ? (
+                        <View style={styles.durationBadge}>
+                          <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+                          <Text style={styles.durationText}>{durationMinutes} dk</Text>
+                        </View>
+                      ) : null}
+
+                      {deletable ? (
+                        <Pressable
+                          hitSlop={8}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${activity.title} kaydını sil`}
+                          onPress={() => onDeleteActivity(activity)}
+                          style={styles.actionBtn}
+                        >
+                          <Ionicons name="trash-outline" size={14} color={mobileTheme.colors.textMuted} />
+                        </Pressable>
+                      ) : null}
+                    </View>
                   </View>
 
-                  {/* Sağ Blok Kartı */}
-                  <View style={styles.rightColumnWrap}>
-                    <View style={[styles.blockCard, styles.blockCardDone]}>
-                      <View style={styles.blockHeader}>
-                        <View style={[styles.areaBadge, { backgroundColor: meta.tint }]}>
-                          <Ionicons name={meta.icon} size={12} color={meta.color} />
-                          <Text style={[styles.areaBadgeText, { color: meta.color }]}>{meta.name}</Text>
-                        </View>
+                  <View style={styles.blockBody}>
+                    <View style={styles.bodyContent}>
+                      <Text style={[styles.blockTitle, styles.blockTitleDone]} numberOfLines={2}>
+                        {activity.title}
+                      </Text>
+                      {activity.detail ? (
+                        <Text numberOfLines={1} style={styles.blockDetail}>
+                          {activity.detail}
+                        </Text>
+                      ) : null}
+                    </View>
 
-                        <View style={styles.headerRight}>
-                          {durationMinutes > 0 ? (
-                            <View style={styles.durationBadge}>
-                              <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
-                              <Text style={styles.durationText}>{durationMinutes} dk</Text>
-                            </View>
-                          ) : null}
-
-                          {deletable ? (
-                            <Pressable
-                              hitSlop={8}
-                              accessibilityRole="button"
-                              accessibilityLabel={`${activity.title} kaydını sil`}
-                              onPress={() => onDeleteActivity(activity)}
-                              style={styles.actionBtn}
-                            >
-                              <Ionicons name="trash-outline" size={14} color={mobileTheme.colors.textMuted} />
-                            </Pressable>
-                          ) : null}
-                        </View>
-                      </View>
-
-                      <View style={styles.blockBody}>
-                        <View style={styles.bodyContent}>
-                          <Text style={[styles.blockTitle, styles.blockTitleDone]} numberOfLines={2}>
-                            {activity.title}
-                          </Text>
-                          {activity.detail ? (
-                            <Text numberOfLines={1} style={styles.blockDetail}>
-                              {activity.detail}
-                            </Text>
-                          ) : null}
-                        </View>
-
-                        <View style={styles.checkWrap}>
-                          <Ionicons name="checkmark-circle" size={22} color={mobileTheme.colors.success} />
-                        </View>
-                      </View>
+                    <View style={styles.checkWrap}>
+                      <Ionicons name="checkmark-circle" size={22} color={mobileTheme.colors.success} />
                     </View>
                   </View>
                 </View>
-              );
-            }
+              </View>
+            </View>
+          );
+        }
 
+        const block = item.block;
+        const isDone = isFeedPlanComplete(item);
+        const isCurrent =
+          currentId === block.id ||
+          (parseClock(block.start) !== null &&
+            parseClock(block.end) !== null &&
+            nowMinutes !== undefined &&
+            nowMinutes >= 0 &&
+            nowMinutes < 24 * 60 &&
+            nowMinutes >= parseClock(block.start)! &&
+            nowMinutes < parseClock(block.end)! &&
+            !isDone);
+
+        const durationMinutes = getBlockMinutes(block) || 30;
+
+        const timeLabel = block.start ?? "—";
+        const timeRangeText =
+          block.start && block.end
+            ? `${block.start} - ${block.end}`
+            : `Gün içinde${block.target ? ` · ${formatTarget(block.target)}` : ""}`;
+
+        const meta = getBlockMeta(block);
+        const courseMeta = courseMetaByBlockId?.get(block.id);
+        const hasAttachedBreak = Boolean(courseMeta && courseMeta.breakDurationMinutes > 0);
+
+        return (
+          <View key={`plan-${block.id}`} style={styles.itemWrapper}>
+            {/* Sol Zaman ve Çizgi */}
+            <View style={styles.timeAxisCol}>
+              <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>{timeLabel}</Text>
+              <View style={styles.verticalLine} />
+            </View>
+
+            {/* Sağ Blok Kartı + Varsa Yapışık Teneffüs/Mola */}
+            <View style={styles.rightColumnWrap}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${block.title}, ${timeRangeText}, ${isDone ? "tamamlandı" : "bekliyor"}`}
+                onPress={() => onPressBlock?.(block)}
+                style={[
+                  styles.blockCard,
+                  isCurrent && styles.blockCardCurrent,
+                  isDone && styles.blockCardDone,
+                  hasAttachedBreak && styles.blockCardWithAttachedBreak,
+                ]}
+              >
+                <View style={styles.blockHeader}>
+                  <View style={styles.areaBadge}>
+                    <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
+                    <Text style={styles.areaBadgeText}>
+                      {courseMeta ? `${courseMeta.periodIndex}. DERS` : meta.area}
+                    </Text>
+                  </View>
+
+                  <View style={styles.headerRight}>
+                    {isCurrent && (
+                      <View style={styles.liveIndicator}>
+                        <View style={styles.liveDot} />
+                        <Text style={styles.liveText}>ŞU AN</Text>
+                      </View>
+                    )}
+                    <View style={styles.durationBadge}>
+                      <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+                      <Text style={styles.durationText}>{durationMinutes} dk</Text>
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.blockBody}>
+                  <View style={styles.bodyContent}>
+                    <Text
+                      style={[
+                        styles.blockTitle,
+                        isDone && styles.blockTitleDone,
+                        isCurrent && styles.blockTitleCurrent,
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {block.title}
+                    </Text>
+                  </View>
+
+                  {!courseMeta ? (
+                    <Pressable
+                      style={styles.checkWrap}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={isDone ? "Tamamlandı" : "Tamamla"}
+                      onPress={() => onToggleDone?.(block)}
+                    >
+                      <Ionicons
+                        name={
+                          isDone
+                            ? "checkmark-circle"
+                            : item.status === "partial"
+                              ? "contrast-outline"
+                              : "ellipse-outline"
+                        }
+                        size={22}
+                        color={
+                          isDone
+                            ? mobileTheme.colors.success
+                            : item.status === "partial"
+                              ? mobileTheme.colors.primary
+                              : isCurrent
+                                ? mobileTheme.colors.primary
+                                : mobileTheme.colors.textMuted
+                        }
+                      />
+                    </Pressable>
+                  ) : (
+                    <View style={styles.checkWrap}>
+                      <Ionicons
+                        name={isDone ? "checkmark-circle" : "ellipse-outline"}
+                        size={22}
+                        color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+                      />
+                    </View>
+                  )}
+                </View>
+
+                {item.activities.length > 0 ? (
+                  <View style={styles.attachedActivitiesRow}>
+                    <Ionicons name="checkmark-done" size={12} color={mobileTheme.colors.success} />
+                    <Text numberOfLines={1} style={styles.attachedActivitiesText}>
+                      {item.activities.map(a => `${a.title}${a.detail ? ` (${a.detail})` : ""}`).join(" · ")}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {block.target || item.progress ? (
+                  <View style={styles.blockFooter}>
+                    <View style={styles.targetBadge}>
+                      <Text style={styles.targetText}>
+                        {item.progress
+                          ? `${item.progress.value}/${item.progress.target.value} ${formatTarget(item.progress.target)}`
+                          : formatTarget(block.target!)}
+                      </Text>
+                    </View>
+                  </View>
+                ) : null}
+              </Pressable>
+
+              {hasAttachedBreak && courseMeta ? (
+                <View
+                  style={[
+                    styles.attachedBreakRow,
+                    courseMeta.isLunchBreakAfter && styles.attachedLunchRow,
+                    isCurrent && styles.attachedBreakRowCurrent,
+                  ]}
+                >
+                  <View style={styles.attachedBreakLeft}>
+                    <Ionicons
+                      name={courseMeta.isLunchBreakAfter ? "restaurant-outline" : "cafe-outline"}
+                      size={14}
+                      color={
+                        courseMeta.isLunchBreakAfter ? mobileTheme.colors.onAccent : mobileTheme.colors.textSecondary
+                      }
+                    />
+                    <Text
+                      style={[styles.attachedBreakTitle, courseMeta.isLunchBreakAfter && styles.attachedLunchTitle]}
+                    >
+                      {courseMeta.isLunchBreakAfter
+                        ? `${courseMeta.breakDurationMinutes} dk Öğle Arası`
+                        : `${courseMeta.breakDurationMinutes} dk Teneffüs`}
+                    </Text>
+                  </View>
+                  <Text style={styles.attachedBreakTime}>
+                    {courseMeta.breakStartTime} - {courseMeta.breakEndTime}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
+
+      {activeFeed.anytime.length > 0 ? (
+        <View style={styles.anytimeSection}>
+          <View style={styles.anytimeHeader}>
+            <Ionicons name="calendar-outline" size={13} color={mobileTheme.colors.textSecondary} />
+            <Text style={styles.anytimeTitle}>Gün içinde</Text>
+          </View>
+          {activeFeed.anytime.map(item => {
             const block = item.block;
             const isDone = isFeedPlanComplete(item);
-            const isCurrent =
-              currentId === block.id ||
-              (parseClock(block.start) !== null &&
-                parseClock(block.end) !== null &&
-                nowMinutes !== undefined &&
-                nowMinutes >= 0 &&
-                nowMinutes < 24 * 60 &&
-                nowMinutes >= parseClock(block.start)! &&
-                nowMinutes < parseClock(block.end)! &&
-                !isDone);
-
             const durationMinutes = getBlockMinutes(block) || 30;
-
-            const timeLabel = block.start ?? "—";
-            const timeRangeText =
-              block.start && block.end
-                ? `${block.start} - ${block.end}`
-                : `Gün içinde${block.target ? ` · ${formatTarget(block.target)}` : ""}`;
-
             const meta = getBlockMeta(block);
-            const courseMeta = courseMetaByBlockId?.get(block.id);
-            const hasAttachedBreak = Boolean(courseMeta && courseMeta.breakDurationMinutes > 0);
 
             return (
-              <View key={`plan-${block.id}`} style={styles.itemWrapper}>
-                {/* Sol Zaman ve Çizgi */}
+              <View key={`anytime-${block.id}`} style={styles.itemWrapper}>
                 <View style={styles.timeAxisCol}>
-                  <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>{timeLabel}</Text>
+                  <Text style={styles.timeLabel}>—</Text>
                   <View style={styles.verticalLine} />
                 </View>
 
-                {/* Sağ Blok Kartı + Varsa Yapışık Teneffüs/Mola */}
                 <View style={styles.rightColumnWrap}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${block.title}, ${timeRangeText}, ${isDone ? "tamamlandı" : "bekliyor"}`}
+                    accessibilityLabel={`${block.title}, ${isDone ? "tamamlandı" : "bekliyor"}`}
                     onPress={() => onPressBlock?.(block)}
-                    style={[
-                      styles.blockCard,
-                      isCurrent && styles.blockCardCurrent,
-                      isDone && styles.blockCardDone,
-                      hasAttachedBreak && styles.blockCardWithAttachedBreak,
-                    ]}
+                    style={[styles.blockCard, isDone && styles.blockCardDone]}
                   >
                     <View style={styles.blockHeader}>
                       <View style={styles.areaBadge}>
                         <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
-                        <Text style={styles.areaBadgeText}>
-                          {courseMeta ? `${courseMeta.periodIndex}. DERS` : meta.area}
-                        </Text>
+                        <Text style={styles.areaBadgeText}>{meta.area}</Text>
                       </View>
-
                       <View style={styles.headerRight}>
-                        {isCurrent && (
-                          <View style={styles.liveIndicator}>
-                            <View style={styles.liveDot} />
-                            <Text style={styles.liveText}>ŞU AN</Text>
-                          </View>
-                        )}
                         <View style={styles.durationBadge}>
                           <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
                           <Text style={styles.durationText}>{durationMinutes} dk</Text>
@@ -437,55 +568,36 @@ export function TodayHourlyTimelineChartCard({
 
                     <View style={styles.blockBody}>
                       <View style={styles.bodyContent}>
-                        <Text
-                          style={[
-                            styles.blockTitle,
-                            isDone && styles.blockTitleDone,
-                            isCurrent && styles.blockTitleCurrent,
-                          ]}
-                          numberOfLines={2}
-                        >
+                        <Text style={[styles.blockTitle, isDone && styles.blockTitleDone]} numberOfLines={2}>
                           {block.title}
                         </Text>
                       </View>
 
-                      {!courseMeta ? (
-                        <Pressable
-                          style={styles.checkWrap}
-                          hitSlop={8}
-                          accessibilityRole="button"
-                          accessibilityLabel={isDone ? "Tamamlandı" : "Tamamla"}
-                          onPress={() => onToggleDone?.(block)}
-                        >
-                          <Ionicons
-                            name={
-                              isDone
-                                ? "checkmark-circle"
-                                : item.status === "partial"
-                                  ? "contrast-outline"
-                                  : "ellipse-outline"
-                            }
-                            size={22}
-                            color={
-                              isDone
-                                ? mobileTheme.colors.success
-                                : item.status === "partial"
-                                  ? mobileTheme.colors.primary
-                                  : isCurrent
-                                    ? mobileTheme.colors.primary
-                                    : mobileTheme.colors.textMuted
-                            }
-                          />
-                        </Pressable>
-                      ) : (
-                        <View style={styles.checkWrap}>
-                          <Ionicons
-                            name={isDone ? "checkmark-circle" : "ellipse-outline"}
-                            size={22}
-                            color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
-                          />
-                        </View>
-                      )}
+                      <Pressable
+                        style={styles.checkWrap}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={isDone ? "Tamamlandı" : "Tamamla"}
+                        onPress={() => onToggleDone?.(block)}
+                      >
+                        <Ionicons
+                          name={
+                            isDone
+                              ? "checkmark-circle"
+                              : item.status === "partial"
+                                ? "contrast-outline"
+                                : "ellipse-outline"
+                          }
+                          size={22}
+                          color={
+                            isDone
+                              ? mobileTheme.colors.success
+                              : item.status === "partial"
+                                ? mobileTheme.colors.primary
+                                : mobileTheme.colors.textMuted
+                          }
+                        />
+                      </Pressable>
                     </View>
 
                     {item.activities.length > 0 ? (
@@ -509,145 +621,40 @@ export function TodayHourlyTimelineChartCard({
                       </View>
                     ) : null}
                   </Pressable>
-
-                  {hasAttachedBreak && courseMeta ? (
-                    <View
-                      style={[
-                        styles.attachedBreakRow,
-                        courseMeta.isLunchBreakAfter && styles.attachedLunchRow,
-                        isCurrent && styles.attachedBreakRowCurrent,
-                      ]}
-                    >
-                      <View style={styles.attachedBreakLeft}>
-                        <Ionicons
-                          name={courseMeta.isLunchBreakAfter ? "restaurant-outline" : "cafe-outline"}
-                          size={14}
-                          color={
-                            courseMeta.isLunchBreakAfter
-                              ? mobileTheme.colors.onAccent
-                              : mobileTheme.colors.textSecondary
-                          }
-                        />
-                        <Text
-                          style={[styles.attachedBreakTitle, courseMeta.isLunchBreakAfter && styles.attachedLunchTitle]}
-                        >
-                          {courseMeta.isLunchBreakAfter
-                            ? `${courseMeta.breakDurationMinutes} dk Öğle Arası`
-                            : `${courseMeta.breakDurationMinutes} dk Teneffüs`}
-                        </Text>
-                      </View>
-                      <Text style={styles.attachedBreakTime}>
-                        {courseMeta.breakStartTime} - {courseMeta.breakEndTime}
-                      </Text>
-                    </View>
-                  ) : null}
                 </View>
               </View>
             );
           })}
-
-          {activeFeed.anytime.length > 0 ? (
-            <View style={styles.anytimeSection}>
-              <View style={styles.anytimeHeader}>
-                <Ionicons name="calendar-outline" size={13} color={mobileTheme.colors.textSecondary} />
-                <Text style={styles.anytimeTitle}>Gün içinde</Text>
-              </View>
-              {activeFeed.anytime.map(item => {
-                const block = item.block;
-                const isDone = isFeedPlanComplete(item);
-                const durationMinutes = getBlockMinutes(block) || 30;
-                const meta = getBlockMeta(block);
-
-                return (
-                  <View key={`anytime-${block.id}`} style={styles.itemWrapper}>
-                    <View style={styles.timeAxisCol}>
-                      <Text style={styles.timeLabel}>—</Text>
-                      <View style={styles.verticalLine} />
-                    </View>
-
-                    <View style={styles.rightColumnWrap}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`${block.title}, ${isDone ? "tamamlandı" : "bekliyor"}`}
-                        onPress={() => onPressBlock?.(block)}
-                        style={[styles.blockCard, isDone && styles.blockCardDone]}
-                      >
-                        <View style={styles.blockHeader}>
-                          <View style={styles.areaBadge}>
-                            <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
-                            <Text style={styles.areaBadgeText}>{meta.area}</Text>
-                          </View>
-                          <View style={styles.headerRight}>
-                            <View style={styles.durationBadge}>
-                              <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
-                              <Text style={styles.durationText}>{durationMinutes} dk</Text>
-                            </View>
-                          </View>
-                        </View>
-
-                        <View style={styles.blockBody}>
-                          <View style={styles.bodyContent}>
-                            <Text style={[styles.blockTitle, isDone && styles.blockTitleDone]} numberOfLines={2}>
-                              {block.title}
-                            </Text>
-                          </View>
-
-                          <Pressable
-                            style={styles.checkWrap}
-                            hitSlop={8}
-                            accessibilityRole="button"
-                            accessibilityLabel={isDone ? "Tamamlandı" : "Tamamla"}
-                            onPress={() => onToggleDone?.(block)}
-                          >
-                            <Ionicons
-                              name={
-                                isDone
-                                  ? "checkmark-circle"
-                                  : item.status === "partial"
-                                    ? "contrast-outline"
-                                    : "ellipse-outline"
-                              }
-                              size={22}
-                              color={
-                                isDone
-                                  ? mobileTheme.colors.success
-                                  : item.status === "partial"
-                                    ? mobileTheme.colors.primary
-                                    : mobileTheme.colors.textMuted
-                              }
-                            />
-                          </Pressable>
-                        </View>
-
-                        {item.activities.length > 0 ? (
-                          <View style={styles.attachedActivitiesRow}>
-                            <Ionicons name="checkmark-done" size={12} color={mobileTheme.colors.success} />
-                            <Text numberOfLines={1} style={styles.attachedActivitiesText}>
-                              {item.activities.map(a => `${a.title}${a.detail ? ` (${a.detail})` : ""}`).join(" · ")}
-                            </Text>
-                          </View>
-                        ) : null}
-
-                        {block.target || item.progress ? (
-                          <View style={styles.blockFooter}>
-                            <View style={styles.targetBadge}>
-                              <Text style={styles.targetText}>
-                                {item.progress
-                                  ? `${item.progress.value}/${item.progress.target.value} ${formatTarget(item.progress.target)}`
-                                  : formatTarget(block.target!)}
-                              </Text>
-                            </View>
-                          </View>
-                        ) : null}
-                      </Pressable>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          ) : null}
         </View>
-      )}
+      ) : null}
+    </View>
+  );
+
+  if (embedded) {
+    return body;
+  }
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.headerRow}>
+        <View style={styles.titleGroup}>
+          <View style={styles.iconBadge}>
+            <Ionicons name="time" size={18} color={mobileTheme.colors.primary} />
+          </View>
+          <View>
+            <Text style={styles.cardTitle}>Saatlik Çizelge</Text>
+            <Text style={styles.cardSubtitle}>{planSummarySubtitle}</Text>
+          </View>
+        </View>
+
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>
+            {doneCount}/{totalCount} Bitti
+          </Text>
+        </View>
+      </View>
+
+      {body}
     </Card>
   );
 }

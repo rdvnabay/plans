@@ -14,22 +14,39 @@ export type MonthCalendarDrawerProps = {
   todayKey: string;
   onSelectDate: (dateKey: string) => void;
   onClose: () => void;
+  /** Birleşik takvim başlığı altında gömülü kullanıldığında dış Card ve tekrarlı üst başlığı gizler. */
+  embedded?: boolean;
+  activeYear?: number;
+  activeMonth?: number;
+  pickingMonth?: boolean;
+  onSelectMonth?: (monthIndex: number) => void;
 };
 
 /**
  * Sağ üst takvim ikonuyla açılan inline aylık takvim paneli:
  * Alttaki gün akışını gizlemeden tarih ve ay/yıl seçimi sağlar; yalnızca yerel önbellekten nokta çizer.
  */
-export function MonthCalendarDrawer({ selectedDateKey, todayKey, onSelectDate, onClose }: MonthCalendarDrawerProps) {
+export function MonthCalendarDrawer({
+  selectedDateKey,
+  todayKey,
+  onSelectDate,
+  onClose,
+  embedded = false,
+  activeYear: controlledYear,
+  activeMonth: controlledMonth,
+  pickingMonth: controlledPickingMonth,
+  onSelectMonth,
+}: MonthCalendarDrawerProps) {
   const selected = fromDateKey(selectedDateKey);
   const selectedYear = selected.getFullYear();
   const selectedMonth = selected.getMonth();
   const [browseCursor, setBrowseCursor] = useState<{ anchorKey: string; year: number; month: number } | null>(null);
-  const [pickingMonth, setPickingMonth] = useState(false);
+  const [internalPickingMonth, setInternalPickingMonth] = useState(false);
 
   const isBrowsing = browseCursor?.anchorKey === selectedDateKey;
-  const activeYear = isBrowsing ? browseCursor.year : selectedYear;
-  const activeMonth = isBrowsing ? browseCursor.month : selectedMonth;
+  const activeYear = controlledYear ?? (isBrowsing ? browseCursor.year : selectedYear);
+  const activeMonth = controlledMonth ?? (isBrowsing ? browseCursor.month : selectedMonth);
+  const pickingMonth = controlledPickingMonth ?? internalPickingMonth;
 
   const setCursor = (
     updater:
@@ -56,14 +73,102 @@ export function MonthCalendarDrawer({ selectedDateKey, todayKey, onSelectDate, o
   const jumpToToday = () => {
     const todayDate = fromDateKey(todayKey);
     setCursor({ year: todayDate.getFullYear(), month: todayDate.getMonth() });
-    setPickingMonth(false);
+    setInternalPickingMonth(false);
     onSelectDate(todayKey);
+    onClose();
   };
 
   const handleSelectMonth = (monthIndex: number) => {
+    if (onSelectMonth) {
+      onSelectMonth(monthIndex);
+      return;
+    }
     setCursor(current => ({ ...current, month: monthIndex }));
-    setPickingMonth(false);
+    setInternalPickingMonth(false);
   };
+
+  const gridContent = pickingMonth ? (
+    <View style={styles.monthGrid}>
+      {MONTHS_SHORT.map((label, monthIndex) => {
+        const active = monthIndex === activeMonth;
+        return (
+          <Pressable
+            key={label}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => handleSelectMonth(monthIndex)}
+            style={({ pressed }) => [styles.monthCell, active && styles.monthCellActive, pressed && styles.pressed]}
+          >
+            <Text style={[styles.monthCellText, active && styles.textSelected]}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  ) : (
+    <View style={styles.gridWrap}>
+      <View style={styles.weekdayRow}>
+        {WEEKDAYS.map(day => (
+          <Text key={day} style={styles.weekdayLabel}>
+            {day}
+          </Text>
+        ))}
+      </View>
+
+      <View style={styles.daysGrid}>
+        {cells.map(cell => {
+          const isSelected = cell.dateKey === selectedDateKey;
+          const isToday = cell.dateKey === todayKey;
+          const progress = getDayPlanProgress(localPlans[cell.dateKey] ?? { activities: [] });
+          const allDone = progress.total > 0 && progress.completed === progress.total;
+          const hasPlans = progress.total > 0;
+
+          return (
+            <Pressable
+              key={cell.dateKey}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={fromDateKey(cell.dateKey).toLocaleDateString("tr-TR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              onPress={() => {
+                onSelectDate(cell.dateKey);
+                onClose();
+              }}
+              style={({ pressed }) => [
+                styles.cell,
+                isToday && !isSelected && styles.cellToday,
+                isSelected && styles.cellSelected,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.cellText,
+                  !cell.inMonth && styles.cellMuted,
+                  isToday && !isSelected && styles.cellTextToday,
+                  isSelected && styles.textSelected,
+                ]}
+              >
+                {cell.dayNumber}
+              </Text>
+              <View
+                style={[
+                  styles.dot,
+                  hasPlans && (isSelected ? styles.dotOnSelected : allDone ? styles.dotDone : styles.dotPlanned),
+                ]}
+              />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  if (embedded) {
+    return gridContent;
+  }
 
   return (
     <Card style={styles.card}>
@@ -72,7 +177,7 @@ export function MonthCalendarDrawer({ selectedDateKey, todayKey, onSelectDate, o
           accessibilityRole="button"
           accessibilityLabel={pickingMonth ? "Gün görünümüne dön" : "Ay ve yıl seç"}
           hitSlop={8}
-          onPress={() => setPickingMonth(value => !value)}
+          onPress={() => setInternalPickingMonth(value => !value)}
           style={({ pressed }) => [styles.titleBtn, pressed && styles.pressed]}
         >
           <Text style={styles.monthTitle}>{monthTitle}</Text>
@@ -124,81 +229,7 @@ export function MonthCalendarDrawer({ selectedDateKey, todayKey, onSelectDate, o
         </View>
       </View>
 
-      {pickingMonth ? (
-        <View style={styles.monthGrid}>
-          {MONTHS_SHORT.map((label, monthIndex) => {
-            const active = monthIndex === activeMonth;
-            return (
-              <Pressable
-                key={label}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => handleSelectMonth(monthIndex)}
-                style={({ pressed }) => [styles.monthCell, active && styles.monthCellActive, pressed && styles.pressed]}
-              >
-                <Text style={[styles.monthCellText, active && styles.textSelected]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : (
-        <View style={styles.gridWrap}>
-          <View style={styles.weekdayRow}>
-            {WEEKDAYS.map(day => (
-              <Text key={day} style={styles.weekdayLabel}>
-                {day}
-              </Text>
-            ))}
-          </View>
-
-          <View style={styles.daysGrid}>
-            {cells.map(cell => {
-              const isSelected = cell.dateKey === selectedDateKey;
-              const isToday = cell.dateKey === todayKey;
-              const progress = getDayPlanProgress(localPlans[cell.dateKey] ?? { activities: [] });
-              const allDone = progress.total > 0 && progress.completed === progress.total;
-              const hasPlans = progress.total > 0;
-
-              return (
-                <Pressable
-                  key={cell.dateKey}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
-                  accessibilityLabel={fromDateKey(cell.dateKey).toLocaleDateString("tr-TR", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                  onPress={() => onSelectDate(cell.dateKey)}
-                  style={({ pressed }) => [
-                    styles.cell,
-                    isToday && !isSelected && styles.cellToday,
-                    isSelected && styles.cellSelected,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.cellText,
-                      !cell.inMonth && styles.cellMuted,
-                      isToday && !isSelected && styles.cellTextToday,
-                      isSelected && styles.textSelected,
-                    ]}
-                  >
-                    {cell.dayNumber}
-                  </Text>
-                  <View
-                    style={[
-                      styles.dot,
-                      hasPlans && (isSelected ? styles.dotOnSelected : allDone ? styles.dotDone : styles.dotPlanned),
-                    ]}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      )}
+      {gridContent}
     </Card>
   );
 }
