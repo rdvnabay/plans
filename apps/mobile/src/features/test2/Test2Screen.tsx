@@ -1,137 +1,191 @@
-import { useState } from "react";
-import { View } from "react-native";
-import {
-  addDaysToKey,
-  buildDayFeed,
-  createEmptyDayPlan,
-  instantOnLogicalDay,
-  logicalDayKey,
-  logicalMinutesOfDay,
-  parseClock,
-} from "@personalhub/shared";
+import { useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
-import { useDayActivities } from "@/features/activity";
-import { buildTodayCourseBlocks, useCoursesOverview } from "@/features/courses";
-import { planActions, useDayPlan } from "@/features/plan";
-import { useNow } from "@/hooks/useNow";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
-import { CarryoverActionCard } from "./CarryoverActionCard";
-import { DailyHeroCard } from "./DailyHeroCard";
-import { DailyHighlightsCard } from "./DailyHighlightsCard";
-import { DailyRhythmCard } from "./DailyRhythmCard";
-import { DailySummaryHeader } from "./DailySummaryHeader";
-import { EveningReflectionCard } from "./EveningReflectionCard";
-import { buildDailySummaryViewModel } from "./dailySummaryBuilder";
+import { BentoDeskPrototype } from "./BentoDeskPrototype";
+import { CampusCompassPrototype } from "./CampusCompassPrototype";
+import { DailyNotebookPrototype } from "./DailyNotebookPrototype";
+import { FocusTowersPrototype } from "./FocusTowersPrototype";
+import { getStudentScenarioData } from "./scenarioData";
+import { PROTOTYPE_SPECS, SCENARIO_SPECS, type PrototypeId, type StudentScenarioId } from "./types";
+import { WeeklyRhythmPrototype } from "./WeeklyRhythmPrototype";
 
 /**
- * Günün Özeti (Daily Summary):
- * Kullanıcının gün içindeki başarılarını, odak sürelerini ve gelişim alanlarını kutlayan,
- * dinlenme ritmini sade biçimde özetleyen ve günü 30 saniyede kapatmasını sağlayan merkez.
+ * Dersler > Özet Sayfası UI/UX Prototip Laboratuvarı:
+ * Üstteki "Kayıtlı Ders / Haftalık Saat" sayaçlarını ve alttaki "Derslerim" listesini barındırmayan,
+ * öğrenci gözünden anlaşılır, sade ve erişilebilir 5 özgün özet sayfası kurgusu.
  */
 export function Test2Screen() {
-  const now = useNow();
-  const todayKey = logicalDayKey(now);
-  const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
-  const [carriedByKey, setCarriedByKey] = useState<Record<string, string[]>>({});
-  const [moodByKey, setMoodByKey] = useState<Record<string, number>>({});
-  const [noteByKey, setNoteByKey] = useState<Record<string, string>>({});
-  const [savedFeedback, setSavedFeedback] = useState<string | null>(null);
+  const [activePrototype, setActivePrototype] = useState<PrototypeId>("compass");
+  const [activeScenario, setActiveScenario] = useState<StudentScenarioId>("in_class");
+  const [completedHomeworkIds, setCompletedHomeworkIds] = useState<string[]>([]);
 
-  const plan = useDayPlan(selectedDateKey) ?? createEmptyDayPlan();
-  const activities = useDayActivities(selectedDateKey);
-  const coursesOverview = useCoursesOverview();
-  const nowMinutes = logicalMinutesOfDay(now);
+  const currentSpec = useMemo(
+    () => PROTOTYPE_SPECS.find(item => item.id === activePrototype) ?? PROTOTYPE_SPECS[0],
+    [activePrototype]
+  );
 
-  const { blocks: courseBlocks } = buildTodayCourseBlocks(coursesOverview.data, selectedDateKey, nowMinutes);
-  const timelineBlocks = [...plan.activities, ...courseBlocks];
-  const feed = buildDayFeed(timelineBlocks, activities.data ?? [], nowMinutes);
+  const scenarioData = useMemo(() => getStudentScenarioData(activeScenario), [activeScenario]);
 
-  const summary = buildDailySummaryViewModel({
-    dateKey: selectedDateKey,
-    plan,
-    activities: activities.data ?? [],
-    feed,
-  });
-
-  const carriedIds = carriedByKey[selectedDateKey] ?? [];
-  const activeMood = moodByKey[selectedDateKey] ?? summary.mood;
-  const activeNote = noteByKey[selectedDateKey] ?? summary.note;
-
-  const handleCarryOverAll = () => {
-    const remainingIds = summary.unfinishedPlans
-      .filter(p => !carriedIds.includes(p.id))
-      .map(p => p.id);
-    if (remainingIds.length === 0) return;
-
-    setCarriedByKey(prev => ({ ...prev, [selectedDateKey]: [...carriedIds, ...remainingIds] }));
-    void planActions.moveBlocks(selectedDateKey, addDaysToKey(selectedDateKey, 1), remainingIds);
-    setSavedFeedback(`${remainingIds.length} plan yarına devredildi.`);
-  };
-
-  const handleSaveSummary = () => {
-    const bedMins = parseClock(summary.sleep.actualBedtime) ?? 23 * 60;
-    const closedAt = instantOnLogicalDay(selectedDateKey, bedMins).toISOString();
-
-    void planActions.setRituals(selectedDateKey, {
-      closedAt,
-      ...(activeMood ? { mood: activeMood } : {}),
-      ...(activeNote.trim() ? { note: activeNote.trim() } : {}),
-    });
-    setSavedFeedback("Günün özeti kaydedildi. İyi dinlenmeler! 🌙");
+  const handleToggleHomework = (id: string) => {
+    setCompletedHomeworkIds(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
   };
 
   return (
     <Screen>
-      <View style={styles.stack}>
-        <DailySummaryHeader
-          todayKey={todayKey}
-          selectedDateKey={selectedDateKey}
-          onSelectDateKey={dateKey => {
-            setSelectedDateKey(dateKey);
-            setSavedFeedback(null);
-          }}
+      <View style={styles.rootStack}>
+        <ScreenHeader
+          title="Dersler · Özet Prototipleri"
+          subtitle="Öğrenci odaklı, sade ve erişilebilir 5 özgün arayüz kurgusu"
         />
 
-        <DailyHeroCard summary={summary} />
+        {/* 1. Prototip Seçici ve Tasarım Rasyoneli Kartı */}
+        <Card style={styles.controlCard}>
+          <View style={styles.sectionLabelRow}>
+            <Ionicons name="layers-outline" size={16} color={mobileTheme.colors.primary} />
+            <Text style={styles.sectionLabelText}>PROTOTİP SEÇİMİ (5 KONSEPT)</Text>
+          </View>
 
-        <DailyHighlightsCard
-          highlights={summary.highlights}
-          totalFocusMinutes={summary.totalFocusMinutes}
-        />
+          <View style={styles.chipWrap}>
+            {PROTOTYPE_SPECS.map(spec => (
+              <Chip
+                key={spec.id}
+                label={spec.shortLabel}
+                selected={spec.id === activePrototype}
+                onPress={() => setActivePrototype(spec.id)}
+              />
+            ))}
+          </View>
 
-        <DailyRhythmCard sleep={summary.sleep} />
+          <View style={styles.specBox}>
+            <Text style={styles.specTitle}>{currentSpec.title}</Text>
+            <View style={styles.questionRow}>
+              <Ionicons name="help-circle-outline" size={16} color={mobileTheme.colors.primary} />
+              <Text style={styles.questionText}>Öğrenci Sorusu: “{currentSpec.studentQuestion}”</Text>
+            </View>
+            <Text style={styles.principleText}>{currentSpec.uxPrinciple}</Text>
+          </View>
 
-        <CarryoverActionCard
-          unfinishedPlans={summary.unfinishedPlans}
-          allPlansCount={summary.totalPlansCount}
-          completedPlansCount={summary.completedPlansCount}
-          carriedIds={carriedIds}
-          onCarryOverAll={handleCarryOverAll}
-        />
+          {/* Öğrenci Anı / Durum Simülatörü */}
+          <View style={styles.scenarioSection}>
+            <View style={styles.sectionLabelRow}>
+              <Ionicons name="time-outline" size={15} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.scenarioLabelText}>ÖĞRENCİ ANI SİMÜLASYONU</Text>
+            </View>
+            <View style={styles.chipWrap}>
+              {SCENARIO_SPECS.map(scenario => (
+                <Chip
+                  key={scenario.id}
+                  label={`${scenario.label} (${scenario.clockLabel})`}
+                  selected={scenario.id === activeScenario}
+                  onPress={() => setActiveScenario(scenario.id)}
+                />
+              ))}
+            </View>
+          </View>
+        </Card>
 
-        <EveningReflectionCard
-          mood={activeMood}
-          onSelectMood={val => {
-            setMoodByKey(prev => ({ ...prev, [selectedDateKey]: val }));
-            setSavedFeedback(null);
-          }}
-          note={activeNote}
-          onChangeNote={text => {
-            setNoteByKey(prev => ({ ...prev, [selectedDateKey]: text }));
-            setSavedFeedback(null);
-          }}
-          dayClosed={summary.dayClosed}
-          savedFeedback={savedFeedback}
-          onSaveSummary={handleSaveSummary}
-        />
+        {/* 2. Aktif Prototip Sahnesi */}
+        {activePrototype === "compass" ? (
+          <CampusCompassPrototype
+            data={scenarioData}
+            completedHomeworkIds={completedHomeworkIds}
+            onToggleHomework={handleToggleHomework}
+          />
+        ) : activePrototype === "notebook" ? (
+          <DailyNotebookPrototype
+            data={scenarioData}
+            completedHomeworkIds={completedHomeworkIds}
+            onToggleHomework={handleToggleHomework}
+          />
+        ) : activePrototype === "bento" ? (
+          <BentoDeskPrototype
+            data={scenarioData}
+            completedHomeworkIds={completedHomeworkIds}
+            onToggleHomework={handleToggleHomework}
+          />
+        ) : activePrototype === "towers" ? (
+          <FocusTowersPrototype
+            data={scenarioData}
+            completedHomeworkIds={completedHomeworkIds}
+            onToggleHomework={handleToggleHomework}
+          />
+        ) : (
+          <WeeklyRhythmPrototype
+            data={scenarioData}
+            completedHomeworkIds={completedHomeworkIds}
+            onToggleHomework={handleToggleHomework}
+          />
+        )}
       </View>
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
-  stack: {
+  rootStack: {
     gap: mobileTheme.spacing.md,
     paddingBottom: mobileTheme.spacing.xl,
+  },
+  controlCard: {
+    gap: 12,
+  },
+  sectionLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  sectionLabelText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "800",
+    color: mobileTheme.colors.primary,
+    letterSpacing: 0.4,
+  },
+  chipWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  specBox: {
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    gap: 6,
+  },
+  specTitle: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+  },
+  questionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  questionText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.primary,
+    flex: 1,
+  },
+  principleText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  scenarioSection: {
+    gap: 8,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  scenarioLabelText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "700",
+    color: mobileTheme.colors.textSecondary,
   },
 }));
