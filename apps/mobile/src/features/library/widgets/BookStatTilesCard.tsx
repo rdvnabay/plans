@@ -14,7 +14,8 @@ type StatItem = {
   value: string;
   unit?: string;
   icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  iconColor: string;
+  lightBg: string;
 };
 
 export function BookStatTilesCard({ books = [] }: BookStatTilesCardProps) {
@@ -48,16 +49,25 @@ export function BookStatTilesCard({ books = [] }: BookStatTilesCardProps) {
         value: String(monthlyPages),
         unit: "sf",
         icon: "book",
-        color: mobileTheme.colors.primary,
+        iconColor: mobileTheme.colors.primaryDeep,
+        lightBg: mobileTheme.colors.primarySoft,
       },
       {
         label: "Biten Kitap",
         value: String(finishedBooks),
         unit: "kitap",
         icon: "checkmark-done-circle",
-        color: mobileTheme.colors.success,
+        iconColor: mobileTheme.colors.success,
+        lightBg: mobileTheme.colors.successSoft,
       },
-      { label: "Toplam Süre", value: totalHours, unit: "saat", icon: "time", color: mobileTheme.colors.accent },
+      {
+        label: "Toplam Süre",
+        value: totalHours,
+        unit: "saat",
+        icon: "time",
+        iconColor: mobileTheme.colors.accentText,
+        lightBg: mobileTheme.colors.accentSoft,
+      },
     ];
   }, [books]);
 
@@ -65,8 +75,8 @@ export function BookStatTilesCard({ books = [] }: BookStatTilesCardProps) {
     <View style={styles.tilesRow}>
       {stats.map(item => (
         <View key={item.label} style={styles.tile}>
-          <View style={[styles.iconWrap, { backgroundColor: `${item.color}18` }]}>
-            <Ionicons name={item.icon} size={16} color={item.color} />
+          <View style={[styles.iconWrap, { backgroundColor: item.lightBg }]}>
+            <Ionicons name={item.icon} size={16} color={item.iconColor} />
           </View>
           <Text style={styles.label}>{item.label}</Text>
           <Text style={styles.value}>
@@ -104,18 +114,14 @@ const styles = themedStyles(() => ({
   },
   label: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   value: {
-    ...mobileTheme.type.body,
-    fontSize: 16,
-    fontWeight: "800",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   unit: {
-    fontSize: 11,
-    fontWeight: "500",
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
 }));

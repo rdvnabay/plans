@@ -546,7 +546,7 @@ function LibraryShelvesTab({ data, onSelectBook, onActionBook, onOpenAddBook, sh
           hitSlop={8}
           style={styles.sortButton}
         >
-          <Ionicons name="swap-vertical" size={15} color={mobileTheme.colors.primary} />
+          <Ionicons name="swap-vertical" size={15} color={mobileTheme.colors.primaryDeep} />
           <Text style={styles.sortButtonText}>{sortLabel}</Text>
         </Pressable>
       </View>
@@ -692,16 +692,12 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   countBadgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "800",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
   },
   sectionTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 18,
-    lineHeight: 22,
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.text,
   },
   sectionHint: {
@@ -737,8 +733,7 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   emptyReadingTitle: {
-    ...mobileTheme.type.body,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   emptyReadingHint: {
@@ -755,9 +750,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   emptyReadingBtnText: {
-    ...mobileTheme.type.caption,
-    fontSize: 13,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.onPrimary,
   },
 
@@ -795,13 +788,11 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   shelfPillText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   shelfPillTextActive: {
-    color: mobileTheme.colors.primary,
-    fontWeight: "700",
+    color: mobileTheme.colors.primaryDeep,
   },
   shelfDot: {
     width: 6,
@@ -822,7 +813,6 @@ const styles = themedStyles(() => ({
   searchInput: {
     flex: 1,
     ...mobileTheme.type.body,
-    fontSize: 14,
     color: mobileTheme.colors.text,
     paddingVertical: 2,
   },
@@ -844,9 +834,8 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 8,
   },
   sortButtonText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
 
   bookList: {

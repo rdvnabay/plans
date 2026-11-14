@@ -254,8 +254,6 @@ const styles = themedStyles(() => ({
   },
   warningText: {
     ...mobileTheme.type.body,
-    fontSize: 14,
-    lineHeight: 20,
     color: mobileTheme.colors.textSecondary,
   },
   confirmButtons: {

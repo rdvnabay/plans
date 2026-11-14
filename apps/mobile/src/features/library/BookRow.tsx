@@ -84,9 +84,7 @@ export function BookRow({ book, onStart, onUpdate, onMore, busy = false, showSta
             onPress={() => onStart(book)}
             style={({ pressed }) => [styles.actionBtn, styles.startAction, pressed && styles.pressed]}
           >
-            <Text style={styles.startActionText}>
-              {book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}
-            </Text>
+            <Text style={styles.startActionText}>{book.status === BOOK_STATUS.paused ? "Devam et" : "Başla"}</Text>
           </Pressable>
         )}
 
@@ -132,17 +130,14 @@ const styles = themedStyles(() => ({
   },
   title: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 15,
     color: mobileTheme.colors.text,
   },
   author: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   meta: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
     marginTop: 2,
   },
@@ -166,7 +161,6 @@ const styles = themedStyles(() => ({
   },
   progressText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
@@ -188,9 +182,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   readingActionText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
   },
@@ -198,9 +190,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   startActionText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   doneBadge: {

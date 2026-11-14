@@ -139,15 +139,12 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   presetText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
   presetTextSelected: {
     color: mobileTheme.colors.primaryDeep,
-    fontWeight: "700",
   },
   pressed: {
     opacity: 0.75,

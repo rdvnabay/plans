@@ -210,7 +210,7 @@ export function BookCurrentReadingCard({
           accessibilityRole="button"
           accessibilityLabel={`${activeBook.title} için ilerleme gir`}
         >
-          <Ionicons name="create-outline" size={14} color={mobileTheme.colors.primary} />
+          <Ionicons name="create-outline" size={14} color={mobileTheme.colors.primaryDeep} />
           <Text style={styles.detailBtnText}>İlerleme Gir</Text>
         </Pressable>
       </View>
@@ -293,9 +293,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   liveText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     letterSpacing: 0.4,
   },
@@ -313,9 +311,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   counterText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
@@ -326,10 +322,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   pctText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "800",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
   },
   viewport: {
@@ -352,15 +346,11 @@ const styles = themedStyles(() => ({
     gap: 3,
   },
   bookTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
-    lineHeight: 21,
   },
   bookAuthor: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   pagesRow: {
@@ -368,21 +358,17 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   pagesNumber: {
-    ...mobileTheme.type.body,
-    fontSize: 15,
-    fontWeight: "800",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
   pagesTotal: {
-    fontSize: 12,
-    fontWeight: "500",
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
   remainingText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
@@ -402,6 +388,7 @@ const styles = themedStyles(() => ({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
@@ -447,7 +434,6 @@ const styles = themedStyles(() => ({
   hintText: {
     flex: 1,
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   detailBtn: {
@@ -461,9 +447,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   detailBtnText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
 }));

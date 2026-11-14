@@ -149,7 +149,7 @@ export function BookRecordHub({
 
                           <View style={styles.actionPill}>
                             <Text style={styles.actionPillText}>+{percent}%</Text>
-                            <Ionicons name="chevron-forward" size={14} color={mobileTheme.colors.primary} />
+                            <Ionicons name="chevron-forward" size={14} color={mobileTheme.colors.primaryDeep} />
                           </View>
                         </Pressable>
                       );
@@ -250,9 +250,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   modeTabText: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   modeTabTextActive: {
     color: mobileTheme.colors.onPrimary,
@@ -276,13 +275,10 @@ const styles = themedStyles(() => ({
   sectionTitle: {
     ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
-    fontWeight: "700",
   },
   sectionCount: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
   },
   cardsList: {
     gap: 8,
@@ -309,12 +305,10 @@ const styles = themedStyles(() => ({
   bookTitle: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   bookAuthor: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 12,
   },
   pageMetaRow: {
     flexDirection: "row",
@@ -325,16 +319,14 @@ const styles = themedStyles(() => ({
   pageText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 11,
   },
   pageHighlight: {
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   remainingText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 11,
   },
   progressBarTrack: {
     height: 4,
@@ -358,10 +350,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   actionPillText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
-    fontSize: 11,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   searchBox: {
     flexDirection: "row",
@@ -375,7 +365,6 @@ const styles = themedStyles(() => ({
   searchInput: {
     flex: 1,
     ...mobileTheme.type.body,
-    fontSize: 13,
     color: mobileTheme.colors.text,
     paddingVertical: 2,
   },
@@ -397,14 +386,12 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   otherBookTitle: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   otherBookAuthor: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 11,
   },
   selectPill: {
     paddingHorizontal: 10,
@@ -413,10 +400,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   selectPillText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontSize: 11,
   },
   emptyContainer: {
     alignItems: "center",
@@ -434,15 +419,13 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   emptyTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   emptySubtitle: {
     ...mobileTheme.type.caption,
     textAlign: "center",
     color: mobileTheme.colors.textMuted,
-    lineHeight: 18,
     maxWidth: 280,
   },
   emptyButton: {
@@ -456,8 +439,7 @@ const styles = themedStyles(() => ({
     marginTop: 6,
   },
   emptyButtonText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
   addFormContainer: {

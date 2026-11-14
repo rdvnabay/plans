@@ -373,13 +373,10 @@ const styles = themedStyles(() => ({
   },
   bookTitle: {
     ...mobileTheme.type.heading,
-    fontSize: 18,
-    fontWeight: "700",
     color: mobileTheme.colors.text,
   },
   bookAuthor: {
     ...mobileTheme.type.caption,
-    fontSize: 13,
     color: mobileTheme.colors.textMuted,
   },
   headerActions: {
@@ -413,9 +410,7 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   bigNumberInput: {
-    fontSize: 40,
-    lineHeight: 46,
-    fontWeight: "800",
+    ...mobileTheme.type.timer,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
     textAlign: "center",
@@ -423,8 +418,7 @@ const styles = themedStyles(() => ({
     padding: 0,
   },
   slashTotal: {
-    fontSize: 15,
-    fontWeight: "500",
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -435,14 +429,11 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   diffPillText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   currentHint: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   progressSection: {
@@ -465,15 +456,12 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   progressPercentText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
   },
   remainingText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -498,14 +486,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   quickPillText: {
-    ...mobileTheme.type.caption,
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   quickPillTextSelected: {
     color: mobileTheme.colors.primaryDeep,
-    fontWeight: "700",
   },
   minimalDeleteBtn: {
     flexDirection: "row",
@@ -516,9 +501,7 @@ const styles = themedStyles(() => ({
   },
   minimalDeleteText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.danger,
-    fontWeight: "500",
   },
   subContainer: {
     gap: 16,
@@ -530,14 +513,11 @@ const styles = themedStyles(() => ({
   },
   subTitle: {
     ...mobileTheme.type.heading,
-    fontSize: 18,
     color: mobileTheme.colors.text,
   },
   warningText: {
     ...mobileTheme.type.body,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
   },
   confirmButtons: {
     gap: 10,

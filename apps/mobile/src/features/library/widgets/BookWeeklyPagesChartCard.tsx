@@ -89,7 +89,8 @@ export function BookWeeklyPagesChartCard({ books = [] }: BookWeeklyPagesChartCar
                     styles.barFill,
                     {
                       height: `${Math.max(heightPct, 6)}%`,
-                      backgroundColor: isHighest ? mobileTheme.colors.primary : `${mobileTheme.colors.primary}80`,
+                      backgroundColor: mobileTheme.colors.primary,
+                      opacity: isHighest ? 1 : 0.5,
                     },
                   ]}
                 />
@@ -137,8 +138,11 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
@@ -152,14 +156,11 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   totalBadge: {
@@ -171,31 +172,28 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   totalText: {
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   chartContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-end",
-    height: 120,
+    minHeight: 132,
     paddingTop: 10,
   },
   columnWrapper: {
     flex: 1,
     alignItems: "center",
     gap: 6,
-    height: "100%",
     justifyContent: "flex-end",
   },
   pageLabel: {
-    fontSize: 10,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   barTrack: {
-    flex: 1,
+    height: 76,
     width: 14,
     backgroundColor: mobileTheme.colors.surfaceSoft,
     borderRadius: 7,
@@ -207,14 +205,15 @@ const styles = themedStyles(() => ({
     borderRadius: 7,
   },
   dayLabel: {
-    fontSize: 11,
-    fontWeight: "500",
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
   footerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
@@ -225,11 +224,11 @@ const styles = themedStyles(() => ({
     gap: 5,
   },
   footerText: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   footerDivider: {
