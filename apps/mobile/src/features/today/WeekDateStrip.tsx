@@ -1,13 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { PanResponder, Pressable, Text, View } from "react-native";
-import { addDaysToKey, fromDateKey, getDayPlanProgress, getWeekDateKeys } from "@personalhub/shared";
+import { Pressable, Text, View } from "react-native";
+import { addDaysToKey, fromDateKey, getWeekDateKeys } from "@personalhub/shared";
 import { useDayPlans } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 import { MonthCalendarDrawer } from "./MonthCalendarDrawer";
-
-const WEEKDAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"] as const;
-const SWIPE_THRESHOLD = 36;
+import { WeekStripPager } from "./WeekStripPager";
 
 export type WeekDateStripProps = {
   selectedDateKey: string;
@@ -31,18 +29,31 @@ export function WeekDateStrip({
   onToggleCalendar,
   embedded = false,
 }: WeekDateStripProps) {
-  const weekKeys = useMemo(() => getWeekDateKeys(selectedDateKey), [selectedDateKey]);
-  const plans = useDayPlans(weekKeys);
-  const selectedDate = fromDateKey(selectedDateKey);
-  const selectedYear = selectedDate.getFullYear();
-  const selectedMonth = selectedDate.getMonth();
-
+  const [weekBrowse, setWeekBrowse] = useState<{ anchorSelectedKey: string; weekAnchorKey: string } | null>(null);
   const [browseCursor, setBrowseCursor] = useState<{ anchorKey: string; year: number; month: number } | null>(null);
   const [pickingMonth, setPickingMonth] = useState(false);
 
-  const isBrowsing = browseCursor?.anchorKey === selectedDateKey;
-  const activeYear = isBrowsing ? browseCursor.year : selectedYear;
-  const activeMonth = isBrowsing ? browseCursor.month : selectedMonth;
+  const activeWeekAnchorKey =
+    weekBrowse?.anchorSelectedKey === selectedDateKey ? weekBrowse.weekAnchorKey : selectedDateKey;
+
+  const weekKeys = useMemo(() => getWeekDateKeys(activeWeekAnchorKey), [activeWeekAnchorKey]);
+  const prevWeekKeys = useMemo(() => getWeekDateKeys(addDaysToKey(activeWeekAnchorKey, -7)), [activeWeekAnchorKey]);
+  const nextWeekKeys = useMemo(() => getWeekDateKeys(addDaysToKey(activeWeekAnchorKey, 7)), [activeWeekAnchorKey]);
+  const adjacentWeekKeys = useMemo(() => [...prevWeekKeys, ...nextWeekKeys], [prevWeekKeys, nextWeekKeys]);
+
+  const currentPlans = useDayPlans(weekKeys);
+  const adjacentPlans = useDayPlans(adjacentWeekKeys, { localOnly: true });
+  const plans = useMemo(() => ({ ...adjacentPlans, ...currentPlans }), [adjacentPlans, currentPlans]);
+
+  const visibleWeekDate = weekKeys.includes(selectedDateKey)
+    ? fromDateKey(selectedDateKey)
+    : fromDateKey(activeWeekAnchorKey);
+  const visibleYear = visibleWeekDate.getFullYear();
+  const visibleMonth = visibleWeekDate.getMonth();
+
+  const isBrowsingMonth = browseCursor?.anchorKey === selectedDateKey;
+  const activeYear = isBrowsingMonth ? browseCursor.year : visibleYear;
+  const activeMonth = isBrowsingMonth ? browseCursor.month : visibleMonth;
 
   const setCursor = (
     updater:
@@ -52,14 +63,33 @@ export function WeekDateStrip({
     setBrowseCursor({ anchorKey: selectedDateKey, year: next.year, month: next.month });
   };
 
-  const monthLabel = (calendarOpen ? new Date(activeYear, activeMonth, 1, 12) : selectedDate).toLocaleDateString(
+  const monthLabel = (calendarOpen ? new Date(activeYear, activeMonth, 1, 12) : visibleWeekDate).toLocaleDateString(
     "tr-TR",
     {
       month: "long",
       year: "numeric",
     }
   );
-  const isSelectedToday = selectedDateKey === todayKey;
+  const isTodayInVisibleWeek = weekKeys.includes(todayKey);
+  const showTodayPill = selectedDateKey !== todayKey || (!calendarOpen && !isTodayInVisibleWeek);
+
+  const shiftWeek = useCallback(
+    (deltaDays: -7 | 7) => {
+      setWeekBrowse({
+        anchorSelectedKey: selectedDateKey,
+        weekAnchorKey: addDaysToKey(activeWeekAnchorKey, deltaDays),
+      });
+    },
+    [activeWeekAnchorKey, selectedDateKey]
+  );
+
+  const handleSelectDay = useCallback(
+    (dateKey: string) => {
+      setWeekBrowse({ anchorSelectedKey: dateKey, weekAnchorKey: dateKey });
+      onSelectDate(dateKey);
+    },
+    [onSelectDate]
+  );
 
   const shiftMonth = (delta: number) => {
     const next = new Date(activeYear, activeMonth + delta, 1, 12);
@@ -70,7 +100,7 @@ export function WeekDateStrip({
     if (calendarOpen) {
       setPickingMonth(false);
     } else {
-      setBrowseCursor({ anchorKey: selectedDateKey, year: selectedYear, month: selectedMonth });
+      setBrowseCursor({ anchorKey: selectedDateKey, year: visibleYear, month: visibleMonth });
       setPickingMonth(false);
     }
     onToggleCalendar();
@@ -87,6 +117,7 @@ export function WeekDateStrip({
   const handleJumpToToday = () => {
     const todayDate = fromDateKey(todayKey);
     setBrowseCursor({ anchorKey: todayKey, year: todayDate.getFullYear(), month: todayDate.getMonth() });
+    setWeekBrowse({ anchorSelectedKey: todayKey, weekAnchorKey: todayKey });
     setPickingMonth(false);
     onSelectDate(todayKey);
     if (calendarOpen) {
@@ -96,7 +127,7 @@ export function WeekDateStrip({
 
   const handleStepBack = () => {
     if (!calendarOpen) {
-      onSelectDate(addDaysToKey(selectedDateKey, -7));
+      shiftWeek(-7);
       return;
     }
     if (pickingMonth) {
@@ -108,7 +139,7 @@ export function WeekDateStrip({
 
   const handleStepForward = () => {
     if (!calendarOpen) {
-      onSelectDate(addDaysToKey(selectedDateKey, 7));
+      shiftWeek(7);
       return;
     }
     if (pickingMonth) {
@@ -118,22 +149,8 @@ export function WeekDateStrip({
     shiftMonth(1);
   };
 
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_event, gesture) =>
-          !calendarOpen && Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.4,
-        onPanResponderRelease: (_event, gesture) => {
-          if (calendarOpen || Math.abs(gesture.dx) < SWIPE_THRESHOLD) return;
-          const delta = gesture.dx < 0 ? 7 : -7;
-          onSelectDate(addDaysToKey(selectedDateKey, delta));
-        },
-      }),
-    [calendarOpen, onSelectDate, selectedDateKey]
-  );
-
   return (
-    <View style={[styles.container, embedded && styles.containerEmbedded]} {...panResponder.panHandlers}>
+    <View style={[styles.container, embedded && styles.containerEmbedded]}>
       <View style={styles.topRow}>
         <Pressable
           accessibilityRole="button"
@@ -153,7 +170,7 @@ export function WeekDateStrip({
         </Pressable>
 
         <View style={styles.controls}>
-          {!isSelectedToday ? (
+          {showTodayPill ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Bugüne dön"
@@ -214,60 +231,24 @@ export function WeekDateStrip({
             setCursor(current => ({ ...current, month: monthIndex }));
             setPickingMonth(false);
           }}
-          onSelectDate={onSelectDate}
+          onSelectDate={handleSelectDay}
           onClose={() => {
             setPickingMonth(false);
             onToggleCalendar();
           }}
         />
       ) : (
-        <View style={styles.daysRow}>
-          {weekKeys.map((dateKey, index) => {
-            const isSelected = dateKey === selectedDateKey;
-            const isToday = dateKey === todayKey;
-            const dayNum = fromDateKey(dateKey).getDate();
-            const progress = getDayPlanProgress(plans[dateKey] ?? { activities: [] });
-            const allDone = progress.total > 0 && progress.completed === progress.total;
-            const hasPlans = progress.total > 0;
-
-            return (
-              <Pressable
-                key={dateKey}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${fromDateKey(dateKey).toLocaleDateString("tr-TR", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}${isToday ? ", Bugün" : ""}${hasPlans ? `, ${progress.completed}/${progress.total} plan` : ""}`}
-                onPress={() => onSelectDate(dateKey)}
-                style={({ pressed }) => [
-                  styles.dayCell,
-                  isToday && !isSelected && styles.dayCellToday,
-                  isSelected && styles.dayCellSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={[styles.weekdayText, isSelected && styles.textSelected]}>{WEEKDAY_SHORT[index]}</Text>
-                <Text
-                  style={[
-                    styles.dayNumText,
-                    isToday && !isSelected && styles.dayNumToday,
-                    isSelected && styles.textSelected,
-                  ]}
-                >
-                  {dayNum}
-                </Text>
-                <View
-                  style={[
-                    styles.dot,
-                    hasPlans && (isSelected ? styles.dotOnSelected : allDone ? styles.dotDone : styles.dotPlanned),
-                  ]}
-                />
-              </Pressable>
-            );
-          })}
-        </View>
+        <WeekStripPager
+          activeWeekAnchorKey={activeWeekAnchorKey}
+          prevWeekKeys={prevWeekKeys}
+          weekKeys={weekKeys}
+          nextWeekKeys={nextWeekKeys}
+          selectedDateKey={selectedDateKey}
+          todayKey={todayKey}
+          plans={plans}
+          onSelectDate={handleSelectDay}
+          onShiftWeek={shiftWeek}
+        />
       )}
     </View>
   );
@@ -337,58 +318,6 @@ const styles = themedStyles(() => ({
   },
   arrowBtnActive: {
     backgroundColor: mobileTheme.colors.primary,
-  },
-  daysRow: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  dayCell: {
-    flex: 1,
-    minHeight: mobileTheme.touchTarget.min + 6,
-    paddingVertical: 6,
-    borderRadius: mobileTheme.radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-  },
-  dayCellToday: {
-    backgroundColor: mobileTheme.colors.primarySoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.primary,
-  },
-  dayCellSelected: {
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  weekdayText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
-  },
-  dayNumText: {
-    ...mobileTheme.type.label,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  dayNumToday: {
-    color: mobileTheme.colors.primaryDeep,
-  },
-  textSelected: {
-    color: mobileTheme.colors.onPrimary,
-  },
-  dot: {
-    width: 5,
-    height: 5,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: "transparent",
-  },
-  dotPlanned: {
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  dotDone: {
-    backgroundColor: mobileTheme.colors.success,
-  },
-  dotOnSelected: {
-    backgroundColor: mobileTheme.colors.onPrimary,
   },
   pressed: {
     opacity: 0.72,
