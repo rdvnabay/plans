@@ -381,33 +381,29 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.heading,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
   },
   badge: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
     borderRadius: mobileTheme.radius.sm,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 24,
+    paddingVertical: mobileTheme.spacing.lg,
     gap: 10,
   },
   emptyText: {
@@ -425,21 +421,20 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   emptyActionBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   sectionsContainer: {
-    gap: 16,
+    gap: mobileTheme.spacing.md,
   },
   moduleSection: {
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
   },
   moduleHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingBottom: 4,
+    gap: mobileTheme.spacing.sm,
+    paddingBottom: mobileTheme.spacing.xs,
   },
   moduleIconBadge: {
     width: 24,
@@ -451,20 +446,18 @@ const styles = themedStyles(() => ({
   moduleName: {
     flex: 1,
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
     color: mobileTheme.colors.text,
   },
   moduleBadge: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.sm,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   moduleBadgeText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   itemsList: {
@@ -475,22 +468,20 @@ const styles = themedStyles(() => ({
     gap: 10,
   },
   timeAxisCol: {
-    width: 44,
+    minWidth: 50,
     alignItems: "center",
   },
   timeLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    marginTop: 4,
+    marginTop: mobileTheme.spacing.xs,
     fontVariant: ["tabular-nums"],
   },
   verticalLine: {
     width: 2,
     flex: 1,
     backgroundColor: mobileTheme.colors.border,
-    marginVertical: 4,
+    marginVertical: mobileTheme.spacing.xs,
   },
   blockCard: {
     flex: 1,
@@ -501,16 +492,14 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     minHeight: 48,
-    marginBottom: 4,
+    marginBottom: mobileTheme.spacing.xs,
   },
   blockCardDone: {
     opacity: 0.7,
     backgroundColor: mobileTheme.colors.surface,
   },
   planBadgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 9,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   blockTitleDone: {
@@ -528,7 +517,7 @@ const styles = themedStyles(() => ({
   headerRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
   },
   durationBadge: {
     flexDirection: "row",
@@ -537,36 +526,33 @@ const styles = themedStyles(() => ({
   },
   durationText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   deleteBtn: {
-    padding: 2,
-    marginLeft: 2,
+    padding: mobileTheme.spacing.xxs,
+    marginLeft: mobileTheme.spacing.xxs,
   },
   blockBody: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
   },
   bodyContent: {
     flex: 1,
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
   },
   blockTitle: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
     color: mobileTheme.colors.text,
   },
   blockDetail: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
   },
   statusWrap: {
     alignItems: "center",
     justifyContent: "center",
-    paddingLeft: 4,
+    paddingLeft: mobileTheme.spacing.xs,
   },
 }));
