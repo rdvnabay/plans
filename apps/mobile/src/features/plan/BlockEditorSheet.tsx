@@ -458,13 +458,11 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   sectionLabel: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   inlineLinkText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   shiftPillsRow: {
@@ -484,8 +482,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   shiftPillText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -510,13 +507,11 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 10,
   },
   footerActionText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   footerDangerText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.danger,
   },
   pressed: {
