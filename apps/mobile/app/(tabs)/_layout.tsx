@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-import { router, Tabs, usePathname } from "expo-router";
+import { useEffect, useState } from "react";
+import { TopTabs, type MaterialTopTabBarProps } from "expo-router/js-top-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { AccessibilityInfo } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TabBarScreenProvider, useBottomTabSwipe } from "@/components/Screen";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
+import { TabBarScreenProvider } from "@/components/Screen";
 import { useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -17,24 +16,56 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   areas: ["apps", "apps-outline"],
 };
 
-const VISIBLE_TAB_HREFS = ["/", "/test", "/areas", "/test2", "/test3"] as const;
-type VisibleTabHref = (typeof VISIBLE_TAB_HREFS)[number];
+function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: MaterialTopTabBarProps) {
+  return (
+    <View
+      style={[
+        styles.bar,
+        {
+          minHeight: 74 + insets.bottom,
+          paddingBottom: insets.bottom + 8,
+        },
+      ]}
+    >
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key] ?? {};
+        if (options?.hidden) return null;
 
-function MainTabSwipeBridge() {
-  const pathname = usePathname();
-  const handleSelectTab = useCallback((href: string) => {
-    router.navigate(href as VisibleTabHref);
-  }, []);
+        const isFocused = state.index === index;
+        const icons = tabIcons[route.name];
+        const label = options?.title ?? route.name;
 
-  useBottomTabSwipe<string>(VISIBLE_TAB_HREFS, pathname, handleSelectTab);
-  return null;
+        const onPress = () => {
+          if (!isFocused) {
+            navigateToTab(route.key);
+          }
+        };
+
+        const color = isFocused ? mobileTheme.colors.primary : mobileTheme.colors.textMuted;
+        const iconName = icons ? (isFocused ? icons[0] : icons[1]) : "ellipse";
+
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isFocused }}
+            accessibilityLabel={label}
+            onPress={onPress}
+            style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}
+          >
+            <Ionicons name={iconName} size={24} color={color} />
+            <Text style={[styles.label, { color }]}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 }
 
 /** Alt gezinme: Akış · Ajanda · Alanlar · test2 · test3. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
-  const insets = useSafeAreaInsets();
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -53,44 +84,43 @@ export default function TabLayout() {
 
   return (
     <TabBarScreenProvider value>
-      <MainTabSwipeBridge />
-      <Tabs
-        safeAreaInsets={{ bottom: insets.bottom }}
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          animation: reduceMotion ? "none" : "shift",
-          sceneStyle: { backgroundColor: mobileTheme.colors.background },
-          tabBarActiveTintColor: mobileTheme.colors.primary,
-          tabBarInactiveTintColor: mobileTheme.colors.textMuted,
-          tabBarLabelStyle: styles.label,
-          tabBarStyle: [styles.bar, { height: 74 + insets.bottom, paddingBottom: insets.bottom + 8 }],
-          tabBarIcon: ({ color, focused }) => {
-            const icons = tabIcons[route.name];
-            // Sekme renkleri tema token'larından gelen metinlerdir; ColorValue tipi null ve sayıyı da kapsar.
-            const tint = typeof color === "string" ? color : undefined;
-            return icons ? <Ionicons name={focused ? icons[0] : icons[1]} size={24} color={tint} /> : null;
-          },
-        })}
+      <TopTabs
+        tabBarPosition="bottom"
+        tabBar={props => <CustomBottomTabBar {...props} />}
+        screenOptions={{
+          swipeEnabled: !reduceMotion,
+          animationEnabled: !reduceMotion,
+        }}
       >
-        <Tabs.Screen name="index" options={{ title: "Akış" }} />
-        <Tabs.Screen name="calendar" options={{ href: null }} />
-        <Tabs.Screen name="test" options={{ title: "Ajanda" }} />
-        <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
-        <Tabs.Screen name="test2" options={{ title: "test2" }} />
-        <Tabs.Screen name="test3" options={{ title: "test3" }} />
-        <Tabs.Screen name="add" options={{ href: null }} />
-      </Tabs>
+        <TopTabs.Screen name="index" options={{ title: "Akış" }} />
+        <TopTabs.Screen name="test" options={{ title: "Ajanda" }} />
+        <TopTabs.Screen name="areas" options={{ title: "Alanlar" }} />
+        <TopTabs.Screen name="test2" options={{ title: "test2" }} />
+        <TopTabs.Screen name="test3" options={{ title: "test3" }} />
+      </TopTabs>
     </TabBarScreenProvider>
   );
 }
 
 const styles = themedStyles(() => ({
   bar: {
+    flexDirection: "row",
+    alignItems: "center",
     paddingTop: 8,
     backgroundColor: mobileTheme.colors.surface,
     borderTopColor: mobileTheme.colors.border,
     borderTopWidth: 1,
     elevation: 12,
+  },
+  tabButton: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: mobileTheme.touchTarget.min,
+    gap: 2,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   label: { fontSize: 12, fontWeight: "600", marginTop: 2 },
 }));
