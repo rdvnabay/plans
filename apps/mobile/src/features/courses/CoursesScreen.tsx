@@ -362,17 +362,11 @@ export function CoursesScreen() {
                 <View style={styles.contentCol}>
                   {activeTab === "overview" && (
                     <CoursesOverviewTab
-                      courses={data.courses}
                       slots={serverSlots ?? []}
                       settings={settings}
                       homeworkList={homeworkList}
                       examDates={examDates}
                       onNavigateTab={setActiveTab}
-                      onAddCourse={() => {
-                        setActiveTab("courses");
-                        setEditingCourse(null);
-                        setCourseCreateOpen(true);
-                      }}
                       onAddHomework={() => {
                         setEditingHomework(null);
                         setHomeworkEditorOpen(true);
