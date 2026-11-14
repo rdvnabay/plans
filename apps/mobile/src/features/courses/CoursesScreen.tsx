@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, RefreshControl, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CourseDto } from "@personalhub/api-client";
 import {
   DEFAULT_COURSE_SETTINGS,
@@ -9,8 +9,10 @@ import {
   logicalMinutesOfDay,
   type CourseSettingsData,
 } from "@personalhub/shared";
-import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
+import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { getMutationError, QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
@@ -42,6 +44,8 @@ import { CourseManagementTab } from "./CourseManagementTab";
 import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
 import { CoursesOverviewTab } from "./CoursesOverviewTab";
 import { CoursesTimeline } from "./CoursesTimeline";
+
+const COURSE_TABS: readonly CourseTab[] = ["overview", "timetable", "courses", "homework", "exams"];
 
 const DAY_TABS: readonly { dayOfWeek: number; short: string; full: string }[] = [
   { dayOfWeek: 0, short: "Pzt", full: "Pazartesi" },
@@ -340,17 +344,11 @@ export function CoursesScreen() {
   return (
     <TabBarScreenProvider value>
       <View style={styles.root}>
-        <Screen
-          refreshControl={
-            <RefreshControl
-              refreshing={overviewQuery.isRefetching}
-              onRefresh={() => void overviewQuery.refetch()}
-              tintColor={mobileTheme.colors.primary}
-              colors={[mobileTheme.colors.primary]}
-            />
-          }
-        >
-          <ScreenHeader showBack title="Dersler" />
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <OfflineBanner />
+          <View style={styles.headerWrapper}>
+            <ScreenHeader showBack title="Dersler" />
+          </View>
 
           <QueryState query={overviewQuery}>
             {data => {
@@ -359,104 +357,126 @@ export function CoursesScreen() {
               const homeworkList = homeworkPreferencesQuery.data?.homeworkList ?? [];
 
               return (
-                <View style={styles.contentCol}>
-                  {activeTab === "overview" && (
-                    <CoursesOverviewTab
-                      slots={serverSlots ?? []}
-                      settings={settings}
-                      homeworkList={homeworkList}
-                      examDates={examDates}
-                      onNavigateTab={setActiveTab}
-                      onAddHomework={() => {
-                        setEditingHomework(null);
-                        setHomeworkEditorOpen(true);
-                      }}
-                      onAddExam={() => {
-                        setEditingExam(null);
-                        setExamEditorOpen(true);
-                      }}
-                      onToggleHomeworkComplete={id => void handleToggleHomeworkComplete(id)}
-                    />
-                  )}
+                <View style={styles.workspace}>
+                  <TabPager tabs={COURSE_TABS} activeTab={activeTab} onSelectTab={setActiveTab}>
+                    {tab => (
+                      <ScrollView
+                        contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                        refreshControl={
+                          tab === "overview" ? (
+                            <RefreshControl
+                              refreshing={overviewQuery.isRefetching}
+                              onRefresh={() => void overviewQuery.refetch()}
+                              tintColor={mobileTheme.colors.primary}
+                              colors={[mobileTheme.colors.primary]}
+                            />
+                          ) : undefined
+                        }
+                      >
+                        {tab === "overview" && (
+                          <CoursesOverviewTab
+                            slots={serverSlots ?? []}
+                            settings={settings}
+                            homeworkList={homeworkList}
+                            examDates={examDates}
+                            onNavigateTab={setActiveTab}
+                            onAddHomework={() => {
+                              setEditingHomework(null);
+                              setHomeworkEditorOpen(true);
+                            }}
+                            onAddExam={() => {
+                              setEditingExam(null);
+                              setExamEditorOpen(true);
+                            }}
+                            onToggleHomeworkComplete={id => void handleToggleHomeworkComplete(id)}
+                          />
+                        )}
 
-                  {activeTab === "courses" && (
-                    <CourseManagementTab
-                      courses={data.courses}
-                      slots={serverSlots ?? []}
-                      onAddCourse={() => {
-                        setEditingCourse(null);
-                        setCourseCreateOpen(true);
-                      }}
-                      onEditCourse={course => {
-                        setEditingCourse(course);
-                        setCourseCreateOpen(true);
-                      }}
-                      onDeleteCourse={course => handleDeleteCourseWithConfirm(course)}
-                    />
-                  )}
+                        {tab === "timetable" && (
+                          <>
+                            <View style={styles.dayBar}>
+                              {DAY_TABS.map(dTab => {
+                                const active = dTab.dayOfWeek === selectedDay;
+                                const isToday = dTab.dayOfWeek === todayDayOfWeek;
+                                return (
+                                  <Pressable
+                                    key={dTab.dayOfWeek}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected: active }}
+                                    accessibilityLabel={`${dTab.full}${isToday ? " (Bugün)" : ""}`}
+                                    onPress={() => setSelectedDay(dTab.dayOfWeek)}
+                                    style={[styles.dayChip, active && styles.dayChipActive]}
+                                  >
+                                    <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>
+                                      {dTab.short}
+                                    </Text>
+                                    {isToday && <View style={[styles.todayDot, active && styles.todayDotActive]} />}
+                                  </Pressable>
+                                );
+                              })}
+                            </View>
 
-                  {activeTab === "timetable" && (
-                    <>
-                      <View style={styles.dayBar}>
-                        {DAY_TABS.map(tab => {
-                          const active = tab.dayOfWeek === selectedDay;
-                          const isToday = tab.dayOfWeek === todayDayOfWeek;
-                          return (
-                            <Pressable
-                              key={tab.dayOfWeek}
-                              accessibilityRole="button"
-                              accessibilityState={{ selected: active }}
-                              accessibilityLabel={`${tab.full}${isToday ? " (Bugün)" : ""}`}
-                              onPress={() => setSelectedDay(tab.dayOfWeek)}
-                              style={[styles.dayChip, active && styles.dayChipActive]}
-                            >
-                              <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>{tab.short}</Text>
-                              {isToday && <View style={[styles.todayDot, active && styles.todayDotActive]} />}
-                            </Pressable>
-                          );
-                        })}
-                      </View>
+                            <CoursesTimeline
+                              slots={slots}
+                              nowMinutes={selectedDay === todayDayOfWeek ? nowMinutes : undefined}
+                              lessonDurationMinutes={settings.lessonDurationMinutes}
+                              onStartFocus={() => setEditorPeriodIndex(slots[0]?.periodIndex ?? 1)}
+                              onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
+                            />
+                          </>
+                        )}
 
-                      <CoursesTimeline
-                        slots={slots}
-                        nowMinutes={selectedDay === todayDayOfWeek ? nowMinutes : undefined}
-                        lessonDurationMinutes={settings.lessonDurationMinutes}
-                        onStartFocus={() => setEditorPeriodIndex(slots[0]?.periodIndex ?? 1)}
-                        onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
-                      />
-                    </>
-                  )}
+                        {tab === "courses" && (
+                          <CourseManagementTab
+                            courses={data.courses}
+                            slots={serverSlots ?? []}
+                            onAddCourse={() => {
+                              setEditingCourse(null);
+                              setCourseCreateOpen(true);
+                            }}
+                            onEditCourse={course => {
+                              setEditingCourse(course);
+                              setCourseCreateOpen(true);
+                            }}
+                            onDeleteCourse={course => handleDeleteCourseWithConfirm(course)}
+                          />
+                        )}
 
-                  {activeTab === "homework" && (
-                    <CourseHomeworkTab
-                      homeworkList={homeworkList}
-                      onAddHomework={() => {
-                        setEditingHomework(null);
-                        setHomeworkEditorOpen(true);
-                      }}
-                      onEditHomework={hw => {
-                        setEditingHomework(hw);
-                        setHomeworkEditorOpen(true);
-                      }}
-                      onDeleteHomework={id => void handleDeleteHomework(id)}
-                      onToggleComplete={id => void handleToggleHomeworkComplete(id)}
-                    />
-                  )}
+                        {tab === "homework" && (
+                          <CourseHomeworkTab
+                            homeworkList={homeworkList}
+                            onAddHomework={() => {
+                              setEditingHomework(null);
+                              setHomeworkEditorOpen(true);
+                            }}
+                            onEditHomework={hw => {
+                              setEditingHomework(hw);
+                              setHomeworkEditorOpen(true);
+                            }}
+                            onDeleteHomework={id => void handleDeleteHomework(id)}
+                            onToggleComplete={id => void handleToggleHomeworkComplete(id)}
+                          />
+                        )}
 
-                  {activeTab === "exams" && (
-                    <CourseExamsTab
-                      examDates={examDates}
-                      onAddExam={() => {
-                        setEditingExam(null);
-                        setExamEditorOpen(true);
-                      }}
-                      onEditExam={exam => {
-                        setEditingExam(exam);
-                        setExamEditorOpen(true);
-                      }}
-                      onDeleteExam={id => void handleDeleteExamDate(id)}
-                    />
-                  )}
+                        {tab === "exams" && (
+                          <CourseExamsTab
+                            examDates={examDates}
+                            onAddExam={() => {
+                              setEditingExam(null);
+                              setExamEditorOpen(true);
+                            }}
+                            onEditExam={exam => {
+                              setEditingExam(exam);
+                              setExamEditorOpen(true);
+                            }}
+                            onDeleteExam={id => void handleDeleteExamDate(id)}
+                          />
+                        )}
+                      </ScrollView>
+                    )}
+                  </TabPager>
 
                   <CourseEditorModal
                     key={`${editingSlot?.periodIndex ?? "none"}-${editingSlot?.assignment?.id ?? "empty"}`}
@@ -508,9 +528,7 @@ export function CoursesScreen() {
           </QueryState>
 
           <UndoToast toast={toast} onDismiss={dismissToast} />
-          {/* FAB için alt kaydırma payı */}
-          <View style={{ height: 72 }} />
-        </Screen>
+        </SafeAreaView>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         {showFab && (
@@ -530,7 +548,11 @@ export function CoursesScreen() {
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16 },
+  workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 16 },
   contentCol: { gap: 14 },
   dayBar: { flexDirection: "row", gap: 6 },
   dayChip: {

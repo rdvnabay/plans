@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
-import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { ScrollView, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -18,7 +19,9 @@ import {
   IslamStatTilesCard,
   IslamTasbihCounterCard,
 } from "@/features/islam/widgets";
-import { themedStyles } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
+
+const ISLAM_TABS: readonly IslamTab[] = ["prayer", "quran", "dhikr", "spiritual"];
 
 /**
  * İslami Gelişim Ekranı (İbadet Odası / Hub):
@@ -39,41 +42,52 @@ export function IslamScreen() {
   return (
     <TabBarScreenProvider value>
       <View style={styles.root}>
-        <Screen>
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
           {/* Header Bar */}
-          <ScreenHeader showBack title="İslami gelişim" />
+          <View style={styles.headerWrapper}>
+            <ScreenHeader showBack title="İslami gelişim" />
+          </View>
 
-          {tab === "prayer" && (
-            <View style={styles.tabContent}>
-              <IslamPrayerCountdownCard />
-              <IslamDailyPrayersRingCard />
-            </View>
-          )}
+          <View style={styles.workspace}>
+            <TabPager tabs={ISLAM_TABS} activeTab={tab} onSelectTab={setTab}>
+              {currentTab => (
+                <ScrollView
+                  contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                >
+                  {currentTab === "prayer" && (
+                    <View style={styles.tabContent}>
+                      <IslamPrayerCountdownCard />
+                      <IslamDailyPrayersRingCard />
+                    </View>
+                  )}
 
-          {tab === "quran" && (
-            <View style={styles.tabContent}>
-              <IslamQuranJuzProgressCard />
-            </View>
-          )}
+                  {currentTab === "quran" && (
+                    <View style={styles.tabContent}>
+                      <IslamQuranJuzProgressCard />
+                    </View>
+                  )}
 
-          {tab === "dhikr" && (
-            <View style={styles.tabContent}>
-              <IslamTasbihCounterCard />
-            </View>
-          )}
+                  {currentTab === "dhikr" && (
+                    <View style={styles.tabContent}>
+                      <IslamTasbihCounterCard />
+                    </View>
+                  )}
 
-          {tab === "spiritual" && (
-            <View style={styles.tabContent}>
-              <IslamDailyAyahCard />
-              <IslamEsmaDuaCard />
-              <IslamHijriCalendarCard />
-              <IslamStatTilesCard />
-            </View>
-          )}
-
-          {/* FAB için alt kaydırma payı */}
-          <View style={{ height: 72 }} />
-        </Screen>
+                  {currentTab === "spiritual" && (
+                    <View style={styles.tabContent}>
+                      <IslamDailyAyahCard />
+                      <IslamEsmaDuaCard />
+                      <IslamHijriCalendarCard />
+                      <IslamStatTilesCard />
+                    </View>
+                  )}
+                </ScrollView>
+              )}
+            </TabPager>
+          </View>
+        </SafeAreaView>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         <FloatingActionButton
@@ -103,9 +117,12 @@ export function IslamScreen() {
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16 },
+  workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 16 },
   tabContent: {
     gap: 16,
-    paddingBottom: 32,
   },
 }));

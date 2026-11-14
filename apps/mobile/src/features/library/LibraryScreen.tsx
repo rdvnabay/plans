@@ -1,10 +1,11 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BookDetailDto, LibrarySummaryDto } from "@personalhub/api-client";
 import { toDateKey } from "@personalhub/shared";
-import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
@@ -51,6 +52,8 @@ import { mobileTheme, themedStyles } from "@/theme";
  * 3. Hedefler (goals): Yıllık Okuma Hedefi, 28 Günlük Seri Matrisi -> FAB: Okuma hedefi belirle
  * 4. Analiz (analytics): Haftalık Okuma Grafiği, KPI Karoları, Raf Dağılımı, Okuma Hızı -> FAB: Gizli
  */
+const LIBRARY_TABS: readonly LibraryTab[] = ["reading", "shelves", "goals", "analytics"];
+
 export function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const summary = useLibrarySummary();
@@ -92,42 +95,47 @@ export function LibraryScreen() {
   return (
     <TabBarScreenProvider value>
       <View style={styles.root}>
-        <Screen>
-          {/* Header Bar */}
-          <ScreenHeader showBack title="Kitaplar" />
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <View style={styles.headerWrapper}>
+            <ScreenHeader showBack title="Kitaplar" />
+          </View>
 
           <QueryState query={summary} loadingText="Kitapların yükleniyor…">
-            {data => {
-              if (tab === "reading") {
-                return (
-                  <LibraryReadingTab
-                    data={data}
-                    onSelectBook={setSelectedBook}
-                    onOpenProgressPicker={() => setProgressPickerOpen(true)}
-                    onOpenAddBook={() => setAddBookOpen(true)}
-                  />
-                );
-              }
-              if (tab === "shelves") {
-                return (
-                  <LibraryShelvesTab
-                    data={data}
-                    onSelectBook={setSelectedBook}
-                    onActionBook={setActionBook}
-                    onOpenAddBook={() => setAddBookOpen(true)}
-                    showToast={setToast}
-                  />
-                );
-              }
-              if (tab === "goals") {
-                return <LibraryGoalsTab data={data} />;
-              }
-              return <LibraryAnalyticsTab data={data} />;
-            }}
+            {data => (
+              <View style={styles.workspace}>
+                <TabPager tabs={LIBRARY_TABS} activeTab={tab} onSelectTab={setTab}>
+                  {currentTab => (
+                    <ScrollView
+                      contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                      keyboardShouldPersistTaps="handled"
+                      showsVerticalScrollIndicator={false}
+                    >
+                      {currentTab === "reading" && (
+                        <LibraryReadingTab
+                          data={data}
+                          onSelectBook={setSelectedBook}
+                          onOpenProgressPicker={() => setProgressPickerOpen(true)}
+                          onOpenAddBook={() => setAddBookOpen(true)}
+                        />
+                      )}
+                      {currentTab === "shelves" && (
+                        <LibraryShelvesTab
+                          data={data}
+                          onSelectBook={setSelectedBook}
+                          onActionBook={setActionBook}
+                          onOpenAddBook={() => setAddBookOpen(true)}
+                          showToast={setToast}
+                        />
+                      )}
+                      {currentTab === "goals" && <LibraryGoalsTab data={data} />}
+                      {currentTab === "analytics" && <LibraryAnalyticsTab data={data} />}
+                    </ScrollView>
+                  )}
+                </TabPager>
+              </View>
+            )}
           </QueryState>
-          {/* FAB için alt kaydırma payı (yalnız FAB gösterilen sekmelerde) */}
-          {tab !== "analytics" ? <View style={{ height: 72 }} /> : null}
-        </Screen>
+        </SafeAreaView>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu - Analiz sekmesinde gösterilmez */}
         {tab !== "analytics" && (
@@ -653,10 +661,13 @@ function pagesOn(dateKey: string, books: readonly BookDetailDto[]): number {
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16 },
+  workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 20 },
   tabContent: {
     gap: 20,
-    paddingBottom: 40,
   },
 
   // Bölüm Başlıkları ve Gruplama

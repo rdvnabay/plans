@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SportSessionDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { MiniBarChart } from "@/components/MiniBarChart";
-import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
@@ -62,6 +63,8 @@ type LogPanel =
  * Bağlamsal alt menü (Özet, Program, (+) Ekle, Rekorlar, Analiz) ile
  * tüm spor operasyonlarını tek bir merkezi eylem hub'ı etrafında toplar.
  */
+const SPORTS_TABS: readonly SportsTab[] = ["overview", "workout", "goals", "records", "analytics"];
+
 export function SportsScreen() {
   const insets = useSafeAreaInsets();
   const summary = useSportsSummary();
@@ -80,11 +83,10 @@ export function SportsScreen() {
   const showFab = tab === "goals" || tab === "records";
 
   return (
-    <View style={styles.root}>
-      <TabBarScreenProvider value>
-        <View style={styles.workspace}>
-          <Screen>
-            {/* Header Bar */}
+    <TabBarScreenProvider value>
+      <View style={styles.root}>
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <View style={styles.headerWrapper}>
             <ScreenHeader
               showBack
               title="Spor"
@@ -97,164 +99,182 @@ export function SportsScreen() {
                 />
               }
             />
+          </View>
 
-            <QueryState query={summary} loadingText="Antrenmanların yükleniyor…">
-              {data => {
-                const todayKey = toDateKey(new Date());
-                const days = currentWeek(data.recentActivityHeatmap, todayKey);
-                const activeDays = days.filter(day => day.minutes > 0).length;
+          <QueryState query={summary} loadingText="Antrenmanların yükleniyor…">
+            {data => {
+              const todayKey = toDateKey(new Date());
+              const days = currentWeek(data.recentActivityHeatmap, todayKey);
+              const activeDays = days.filter(day => day.minutes > 0).length;
 
-                return (
-                  <View style={styles.mainContent}>
-                    {tab === "overview" ? (
-                      <>
-                        {/* 1. Hızlı Başlatıcı / Şablonlar */}
-                        <SportsQuickStartCard
-                          onSelectTemplate={(branch, duration) =>
-                            setLogPanel({
-                              mode: "form",
-                              template: {
-                                branch,
-                                durationMinutes: duration,
-                                distanceKm: 0,
-                              },
-                            })
-                          }
-                        />
+              return (
+                <View style={styles.workspace}>
+                  <TabPager tabs={SPORTS_TABS} activeTab={tab} onSelectTab={setTab}>
+                    {currentTab => (
+                      <ScrollView
+                        contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                      >
+                        {currentTab === "overview" && (
+                          <View style={styles.mainContent}>
+                            {/* 1. Hızlı Başlatıcı / Şablonlar */}
+                            <SportsQuickStartCard
+                              onSelectTemplate={(branch, duration) =>
+                                setLogPanel({
+                                  mode: "form",
+                                  template: {
+                                    branch,
+                                    durationMinutes: duration,
+                                    distanceKm: 0,
+                                  },
+                                })
+                              }
+                            />
 
-                        {/* 2. Bugün Yaptıkların */}
-                        <TodaySessionsList sessions={data.recentSessions} />
-                      </>
-                    ) : tab === "workout" ? (
-                      <SportWorkoutTracker />
-                    ) : tab === "goals" ? (
-                      <>
-                        {/* 1. Hedef Halkası & İlerleme */}
-                        <SportsGoalRingCard
-                          currentMinutes={data.currentWeekMinutes}
-                          goalMinutes={weeklyGoal}
-                          completedDays={activeDays}
-                          totalDays={7}
-                          onEditGoal={() => setGoalOpen(true)}
-                        />
+                            {/* 2. Bugün Yaptıkların */}
+                            <TodaySessionsList sessions={data.recentSessions} />
+                          </View>
+                        )}
 
-                        {/* 2. Hedef Temposu & Başarı Analizi */}
-                        <SportsGoalsBreakdownCard
-                          goalMinutes={weeklyGoal}
-                          currentMinutes={data.currentWeekMinutes}
-                          activeDays={activeDays}
-                          totalDays={7}
-                          onEditGoal={() => setGoalOpen(true)}
-                        />
-                      </>
-                    ) : tab === "records" ? (
-                      <>
-                        {/* Performans & Kişisel Rekorlar */}
-                        <SportsPersonalRecordsCard records={data.personalRecords} />
-                        <SportsRecoveryHeatmapCard />
-                        <SportsVolumeBreakdownCard />
-                      </>
-                    ) : (
-                      <>
-                        {/* Dönem Analizi & Grafikler */}
-                        <StatsSection />
-                      </>
+                        {currentTab === "workout" && (
+                          <View style={styles.mainContent}>
+                            <SportWorkoutTracker />
+                          </View>
+                        )}
+
+                        {currentTab === "goals" && (
+                          <View style={styles.mainContent}>
+                            {/* 1. Hedef Halkası & İlerleme */}
+                            <SportsGoalRingCard
+                              currentMinutes={data.currentWeekMinutes}
+                              goalMinutes={weeklyGoal}
+                              completedDays={activeDays}
+                              totalDays={7}
+                              onEditGoal={() => setGoalOpen(true)}
+                            />
+
+                            {/* 2. Hedef Temposu & Başarı Analizi */}
+                            <SportsGoalsBreakdownCard
+                              goalMinutes={weeklyGoal}
+                              currentMinutes={data.currentWeekMinutes}
+                              activeDays={activeDays}
+                              totalDays={7}
+                              onEditGoal={() => setGoalOpen(true)}
+                            />
+                          </View>
+                        )}
+
+                        {currentTab === "records" && (
+                          <View style={styles.mainContent}>
+                            {/* Performans & Kişisel Rekorlar */}
+                            <SportsPersonalRecordsCard records={data.personalRecords} />
+                            <SportsRecoveryHeatmapCard />
+                            <SportsVolumeBreakdownCard />
+                          </View>
+                        )}
+
+                        {currentTab === "analytics" && (
+                          <View style={styles.mainContent}>
+                            {/* Dönem Analizi & Grafikler */}
+                            <StatsSection />
+                          </View>
+                        )}
+                      </ScrollView>
                     )}
-                  </View>
-                );
-              }}
-            </QueryState>
-            {/* FAB gösterildiğinde alt kaydırma payı */}
-            {showFab ? <View style={{ height: 72 }} /> : null}
-          </Screen>
+                  </TabPager>
+                </View>
+              );
+            }}
+          </QueryState>
+        </SafeAreaView>
 
-          {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu: yalnız Hedefler ve Rekorlar sekmelerinde */}
-          {showFab ? (
-            <FloatingActionButton
-              label="Antrenman Kaydet"
-              hint="Yeni antrenman kaydeder veya şablon başlatır"
-              onPress={() => setLogPanel({ mode: "hub" })}
-              bottomOffset={68 + insets.bottom + 16}
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu: yalnız Hedefler ve Rekorlar sekmelerinde */}
+        {showFab ? (
+          <FloatingActionButton
+            label="Antrenman Kaydet"
+            hint="Yeni antrenman kaydeder veya şablon başlatır"
+            onPress={() => setLogPanel({ mode: "hub" })}
+            bottomOffset={68 + insets.bottom + 16}
+          />
+        ) : null}
+
+        {/* Bağlamsal Alt Gezinme Çubuğu */}
+        <SportsBottomNav activeTab={tab} onSelectTab={setTab} />
+
+        {/* Merkezi Eylem Hub'ı & Kayıt Paneli */}
+        <Sheet
+          visible={logPanel !== null}
+          title={
+            logPanel?.mode === "hub"
+              ? "Antrenman Kaydet"
+              : logPanel?.mode === "repeat"
+                ? "Bugünkü kaydı güncelle"
+                : logPanel?.dateKey
+                  ? "Planlı antrenmanı kaydet"
+                  : logPanel?.template
+                    ? `${logPanel.template.branch} antrenmanı`
+                    : "Yeni antrenman"
+          }
+          onClose={() => setLogPanel(null)}
+        >
+          {logPanel?.mode === "hub" ? (
+            <SportRecordHub
+              recentSessions={summary.data?.recentSessions ?? []}
+              onSelectTemplate={template => setLogPanel({ mode: "form", template })}
+              onCustomLog={() => setLogPanel({ mode: "form" })}
+              onRepeatSession={session => setLogPanel({ mode: "repeat", repeat: session })}
+            />
+          ) : logPanel?.mode === "repeat" ? (
+            <SportRepeatForm
+              session={logPanel.repeat}
+              onSaved={(session, previous) => {
+                setLogPanel(null);
+                setToast({
+                  id: `${session.id}-${session.durationMinutes}`,
+                  message: `${session.branch} · bugün toplam ${formatDuration(session.durationMinutes)}.`,
+                  onUndo: () =>
+                    updateSession.mutate({
+                      id: previous.id,
+                      payload: {
+                        branch: previous.branch,
+                        durationMinutes: previous.durationMinutes,
+                        distanceKm: previous.distanceKm,
+                        caloriesBurned: previous.caloriesBurned,
+                        notes: previous.notes,
+                        sessionDate: previous.sessionDate,
+                      },
+                    }),
+                });
+              }}
+            />
+          ) : logPanel?.mode === "form" ? (
+            <SportLogForm
+              template={logPanel.template}
+              initialDateKey={logPanel.dateKey}
+              onSaved={session => {
+                setLogPanel(null);
+                setToast({
+                  id: session.id,
+                  message: `${session.branch} · ${formatDuration(session.durationMinutes)} kaydedildi.`,
+                  onUndo: () => removeSession.mutate(session.id),
+                });
+              }}
             />
           ) : null}
+        </Sheet>
 
-          {/* Bağlamsal Alt Gezinme Çubuğu */}
-          <SportsBottomNav activeTab={tab} onSelectTab={setTab} />
+        {/* Haftalık Hedef Belirleme Paneli */}
+        <Sheet visible={goalOpen} title="Haftalık hareket hedefi" onClose={() => setGoalOpen(false)}>
+          {goalOpen ? <WeeklyGoalForm onDone={() => setGoalOpen(false)} /> : null}
+        </Sheet>
 
-          {/* Merkezi Eylem Hub'ı & Kayıt Paneli */}
-          <Sheet
-            visible={logPanel !== null}
-            title={
-              logPanel?.mode === "hub"
-                ? "Antrenman Kaydet"
-                : logPanel?.mode === "repeat"
-                  ? "Bugünkü kaydı güncelle"
-                  : logPanel?.dateKey
-                    ? "Planlı antrenmanı kaydet"
-                    : logPanel?.template
-                      ? `${logPanel.template.branch} antrenmanı`
-                      : "Yeni antrenman"
-            }
-            onClose={() => setLogPanel(null)}
-          >
-            {logPanel?.mode === "hub" ? (
-              <SportRecordHub
-                recentSessions={summary.data?.recentSessions ?? []}
-                onSelectTemplate={template => setLogPanel({ mode: "form", template })}
-                onCustomLog={() => setLogPanel({ mode: "form" })}
-                onRepeatSession={session => setLogPanel({ mode: "repeat", repeat: session })}
-              />
-            ) : logPanel?.mode === "repeat" ? (
-              <SportRepeatForm
-                session={logPanel.repeat}
-                onSaved={(session, previous) => {
-                  setLogPanel(null);
-                  setToast({
-                    id: `${session.id}-${session.durationMinutes}`,
-                    message: `${session.branch} · bugün toplam ${formatDuration(session.durationMinutes)}.`,
-                    onUndo: () =>
-                      updateSession.mutate({
-                        id: previous.id,
-                        payload: {
-                          branch: previous.branch,
-                          durationMinutes: previous.durationMinutes,
-                          distanceKm: previous.distanceKm,
-                          caloriesBurned: previous.caloriesBurned,
-                          notes: previous.notes,
-                          sessionDate: previous.sessionDate,
-                        },
-                      }),
-                  });
-                }}
-              />
-            ) : logPanel?.mode === "form" ? (
-              <SportLogForm
-                template={logPanel.template}
-                initialDateKey={logPanel.dateKey}
-                onSaved={session => {
-                  setLogPanel(null);
-                  setToast({
-                    id: session.id,
-                    message: `${session.branch} · ${formatDuration(session.durationMinutes)} kaydedildi.`,
-                    onUndo: () => removeSession.mutate(session.id),
-                  });
-                }}
-              />
-            ) : null}
-          </Sheet>
+        {/* İlgilenilen Spor Dalları Paneli */}
+        <BranchManageSheet visible={branchesOpen} onClose={() => setBranchesOpen(false)} />
 
-          {/* Haftalık Hedef Belirleme Paneli */}
-          <Sheet visible={goalOpen} title="Haftalık hareket hedefi" onClose={() => setGoalOpen(false)}>
-            {goalOpen ? <WeeklyGoalForm onDone={() => setGoalOpen(false)} /> : null}
-          </Sheet>
-
-          {/* İlgilenilen Spor Dalları Paneli */}
-          <BranchManageSheet visible={branchesOpen} onClose={() => setBranchesOpen(false)} />
-        </View>
-      </TabBarScreenProvider>
-
-      <UndoToast toast={toast} onDismiss={dismissToast} />
-    </View>
+        <UndoToast toast={toast} onDismiss={dismissToast} />
+      </View>
+    </TabBarScreenProvider>
   );
 }
 
@@ -388,10 +408,12 @@ function WeeklyGoalForm({ onDone }: { onDone: () => void }) {
 
 const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16 },
   workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 20 },
   mainContent: {
     gap: 20,
-    paddingBottom: 24,
   },
 
   todayCard: {
