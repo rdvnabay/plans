@@ -5,7 +5,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type CourseTab = "overview" | "timetable" | "homework" | "exams";
+export type CourseTab = "overview" | "timetable" | "courses" | "homework" | "exams";
 
 type CoursesBottomNavProps = {
   activeTab: CourseTab;
@@ -21,6 +21,7 @@ type TabItem = {
 const navTabs: TabItem[] = [
   { key: "overview", label: "Özet", icons: ["school", "school-outline"] },
   { key: "timetable", label: "Program", icons: ["calendar", "calendar-outline"] },
+  { key: "courses", label: "Derslerim", icons: ["book", "book-outline"] },
   { key: "homework", label: "Ödevler", icons: ["document-text", "document-text-outline"] },
   { key: "exams", label: "Sınavlar", icons: ["alarm", "alarm-outline"] },
 ];
