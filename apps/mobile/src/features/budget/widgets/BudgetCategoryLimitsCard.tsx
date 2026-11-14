@@ -82,6 +82,5 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-    lineHeight: 18,
   },
 }));
