@@ -1,7 +1,9 @@
-import { Tabs } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { router, Tabs, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { AccessibilityInfo } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TabBarScreenProvider } from "@/components/Screen";
+import { TabBarScreenProvider, useBottomTabSwipe } from "@/components/Screen";
 import { useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -14,18 +16,48 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   areas: ["apps", "apps-outline"],
 };
 
+const VISIBLE_TAB_HREFS = ["/", "/test", "/areas", "/test2"] as const;
+type VisibleTabHref = (typeof VISIBLE_TAB_HREFS)[number];
+
+function MainTabSwipeBridge() {
+  const pathname = usePathname();
+  const handleSelectTab = useCallback((href: string) => {
+    router.navigate(href as VisibleTabHref);
+  }, []);
+
+  useBottomTabSwipe<string>(VISIBLE_TAB_HREFS, pathname, handleSelectTab);
+  return null;
+}
+
 /** Alt gezinme: Akış · Ajanda · Alanlar · test2. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
   const insets = useSafeAreaInsets();
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(enabled => {
+      if (active) setReduceMotion(Boolean(enabled));
+    });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", enabled => {
+      setReduceMotion(Boolean(enabled));
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
 
   return (
     <TabBarScreenProvider value>
+      <MainTabSwipeBridge />
       <Tabs
         safeAreaInsets={{ bottom: insets.bottom }}
         screenOptions={({ route }) => ({
           headerShown: false,
+          animation: reduceMotion ? "none" : "shift",
           sceneStyle: { backgroundColor: mobileTheme.colors.background },
           tabBarActiveTintColor: mobileTheme.colors.primary,
           tabBarInactiveTintColor: mobileTheme.colors.textMuted,
