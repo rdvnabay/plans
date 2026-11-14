@@ -19,6 +19,8 @@ import { Card } from "@/components/ui/Card";
 import { canDeleteActivity, metaFor } from "@/features/activity";
 import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
+import { TimelineLiveBlockFooter } from "./TimelineLiveBlockFooter";
+import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 function getBlockMeta(block: PlanBlock): { icon: keyof typeof Ionicons.glyphMap; area: string } {
   if (block.link?.module) {
@@ -53,11 +55,13 @@ export interface TodayHourlyTimelineChartCardProps {
   courseMetaByBlockId?: ReadonlyMap<string, TodayCourseBreakMeta>;
   nowMinutes?: number;
   currentId?: string;
+  liveFocus?: TodayLiveFocusController;
   showFreeSlots?: boolean;
   /** Birleşik kart içinde gömülü kullanıldığında dış Card ve tekrarlı başlık satırını gizler. */
   embedded?: boolean;
   onToggleDone?: (block: PlanBlock) => void;
   onPressBlock?: (block: PlanBlock) => void;
+  onOpenSession?: (block: PlanBlock) => void;
   onPressFreeSlot?: (startMinutes: number, durationMinutes: number) => void;
   onPlan?: () => void;
   onDeleteActivity?: (activity: DayActivity) => void;
@@ -186,10 +190,12 @@ export function TodayHourlyTimelineChartCard({
   courseMetaByBlockId,
   nowMinutes,
   currentId,
+  liveFocus,
   showFreeSlots = true,
   embedded = false,
   onToggleDone,
   onPressBlock,
+  onOpenSession,
   onPressFreeSlot,
   onPlan,
   onDeleteActivity,
@@ -411,6 +417,11 @@ export function TodayHourlyTimelineChartCard({
                         <Text style={styles.liveText}>ŞU AN</Text>
                       </View>
                     )}
+                    {!isCurrent && !isDone && liveFocus?.next?.id === block.id ? (
+                      <View style={styles.nextBadge}>
+                        <Text style={styles.nextBadgeText}>SIRADA</Text>
+                      </View>
+                    ) : null}
                     <View style={styles.durationBadge}>
                       <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
                       <Text style={styles.durationText}>{durationMinutes} dk</Text>
@@ -490,6 +501,19 @@ export function TodayHourlyTimelineChartCard({
                       </Text>
                     </View>
                   </View>
+                ) : null}
+
+                {isCurrent && !isDone && liveFocus && !courseMeta ? (
+                  <TimelineLiveBlockFooter
+                    block={block}
+                    dateKey={liveFocus.todayKey}
+                    timer={liveFocus.timer}
+                    onPause={liveFocus.onPause}
+                    onResume={liveFocus.onResume}
+                    onFinish={liveFocus.onFinish}
+                    onExtend={liveFocus.onExtend}
+                    onOpenSession={onOpenSession}
+                  />
                 ) : null}
               </Pressable>
 
@@ -941,6 +965,17 @@ const styles = themedStyles(() => ({
     fontSize: 9,
     fontWeight: "800",
     color: mobileTheme.colors.onPrimary,
+  },
+  nextBadge: {
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  nextBadgeText: {
+    ...mobileTheme.type.caption,
+    fontWeight: "800",
+    color: mobileTheme.colors.primaryDeep,
   },
   blockBody: {
     flexDirection: "row",

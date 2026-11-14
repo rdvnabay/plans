@@ -1,3 +1,4 @@
+import type { PlanBlock } from "@personalhub/shared";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
@@ -6,6 +7,7 @@ import { ModuleActivityList } from "@/features/activity";
 import { mobileTheme, themedStyles } from "@/theme";
 import { TodayHourlyTimelineChartCard } from "./TodayHourlyTimelineChartCard";
 import type { DayFlowController, DayView } from "./useDayFlow";
+import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 const views: readonly {
   value: DayView;
@@ -23,6 +25,10 @@ export type DayFlowSectionProps = {
   title?: string;
   /** Bugün ekranındaki aktif odak bloğu kimliği. */
   currentId?: string;
+  /** Bugün'ün canlı odak kontrolcüsü (akış içi blokta ilerleme ve aksiyonlar için). */
+  liveFocus?: TodayLiveFocusController;
+  /** Odak yöntemi / süreç panelini açar. */
+  onOpenSession?: (block: PlanBlock) => void;
   /** Birleşik planlayıcı kartının alt gövdesi olarak gömülü çalıştığında dış çerçeveyi kaldırır. */
   embedded?: boolean;
 };
@@ -31,7 +37,14 @@ export type DayFlowSectionProps = {
  * Takvim şeridiyle birleşik çalışan "Gün akışı" bölümü:
  * Ara kontrol şeridinde gün bağlamı, ilerleme rozeti ve etiketli görünüm seçiciyi (Saatlik | Alanlar) sunar.
  */
-export function DayFlowSection({ flow, title = "Günün akışı", currentId, embedded = false }: DayFlowSectionProps) {
+export function DayFlowSection({
+  flow,
+  title = "Günün akışı",
+  currentId,
+  liveFocus,
+  onOpenSession,
+  embedded = false,
+}: DayFlowSectionProps) {
   const {
     isToday,
     isPast,
@@ -176,9 +189,11 @@ export function DayFlowSection({ flow, title = "Günün akışı", currentId, em
             courseMetaByBlockId={courseMetaByBlockId}
             nowMinutes={nowMinutes}
             currentId={isToday ? currentId : undefined}
+            liveFocus={isToday ? liveFocus : undefined}
             showFreeSlots={canPlan}
             onToggleDone={complete}
             onPressBlock={openBlock}
+            onOpenSession={onOpenSession}
             onPressFreeSlot={canPlan ? openPlanForDate : undefined}
             onPlan={canPlan ? openPlanForDate : undefined}
           />
