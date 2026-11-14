@@ -133,7 +133,7 @@ Scope, değişikliğin **hangi uygulamada ve hangi modülde** olduğunu söyler 
 | GIT-08 | O | Dal adı `<type>/<app>-<modül>-<kısa-açıklama>`, kebab-case (ör. `fix/mobile-auth-token-refresh`). |
 | GIT-09 | Y | main korumalıdır; PR **merge commit** ile birleşir. Dal commit'leri hash'leriyle main'e girer, böylece atomik geçmiş ve `.git-blame-ignore-revs` korunur. Squash ve rebase merge kullanılmaz. PR başlığı Conventional Commit header'ıdır. |
 | GIT-10 | O | Hotfix yayınlanan etiketten açılan dalda yapılır; `fix` commit'i main'e de alınır, mesaj aynen korunur. |
-| GIT-11 | Y | Her iş, güncel main'den açılan ayrı bir worktree ve dalda yapılır; main'e doğrudan commit atılmaz. Ortak bir checkout'ta yalnız kendi dosyaların commit edilir (`git commit -- <yollar>`). |
+| GIT-11 | Y | Her iş, güncel main'den açılan ayrı bir worktree ve dalda yapılır; main'e doğrudan commit atılmaz. Worktree'ler ana reponun kardeş dizini altında (`../plans-wt/<kısa-ad>`) açılır; repo içinde alt dizin kullanılmaz. Yeni worktree'de `pnpm install` yerine `pnpm worktree:init` (`node scripts/init-worktree.mjs`) kullanılır. PR birleştikten sonra dosya kalabalığını önlemek için ilgili worktree (`git worktree remove`) ve yerel dal gecikmeden silinir. Ortak bir checkout'ta yalnız kendi dosyaların commit edilir (`git commit -- <yollar>`). |
 | GIT-12 | Y | Her PR bir issue'ya bağlanır (`Closes #n`); issue'su olmayan iş için önce issue açılır. |
 
 ## 7. Otomasyon (AUT)
