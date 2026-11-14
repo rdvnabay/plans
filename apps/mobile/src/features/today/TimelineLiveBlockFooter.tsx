@@ -125,8 +125,7 @@ const styles = themedStyles(() => ({
     gap: mobileTheme.spacing.sm,
   },
   statusText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
   },
@@ -140,8 +139,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   modeLinkText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   actionsRow: {
@@ -165,8 +163,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.success,
   },
   btnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   btnDoneText: {

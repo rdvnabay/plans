@@ -304,8 +304,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   todayPillText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   arrowBtn: {

@@ -270,8 +270,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   todayText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   navBtn: {
@@ -291,9 +290,8 @@ const styles = themedStyles(() => ({
   weekdayLabel: {
     flex: 1,
     textAlign: "center",
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
   },
   daysGrid: {
     flexDirection: "row",

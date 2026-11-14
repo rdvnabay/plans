@@ -182,11 +182,10 @@ const styles = themedStyles(() => ({
   dotActive: { backgroundColor: mobileTheme.colors.success },
   dotWarn: { backgroundColor: mobileTheme.colors.warning },
   textCol: { flex: 1, gap: mobileTheme.spacing.xs },
-  title: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.text },
+  title: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   countdown: {
     ...mobileTheme.type.label,
-    fontWeight: "700",
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },

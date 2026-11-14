@@ -114,14 +114,12 @@ const styles = themedStyles(() => ({
     gap: mobileTheme.spacing.sm,
   },
   phaseBadge: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     letterSpacing: 0.5,
   },
   bigTimer: {
     ...mobileTheme.type.display,
-    fontWeight: "800",
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -149,6 +147,6 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  actionText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.text },
+  actionText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   pressed: { opacity: 0.8 },
 }));

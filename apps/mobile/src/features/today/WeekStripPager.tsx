@@ -305,9 +305,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   weekdayText: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
   },
   dayNumText: {
     ...mobileTheme.type.label,
