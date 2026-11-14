@@ -10,7 +10,8 @@ type RecordItem = {
   value: string;
   subtitle: string;
   icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  iconColor: string;
+  lightBg: string;
 };
 
 type SportsPersonalRecordsCardProps = {
@@ -24,7 +25,8 @@ export function SportsPersonalRecordsCard({ records }: SportsPersonalRecordsCard
     value: `${r.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} ${r.unit}`,
     subtitle: `${r.branch} · ${r.achievedAt.slice(0, 10)}`,
     icon: (idx % 2 === 0 ? "trophy" : "flame") as keyof typeof Ionicons.glyphMap,
-    color: idx % 2 === 0 ? mobileTheme.colors.accent : mobileTheme.colors.primary,
+    iconColor: idx % 2 === 0 ? mobileTheme.colors.accentText : mobileTheme.colors.primaryDeep,
+    lightBg: idx % 2 === 0 ? mobileTheme.colors.accentSoft : mobileTheme.colors.primarySoft,
   }));
 
   return (
@@ -33,9 +35,9 @@ export function SportsPersonalRecordsCard({ records }: SportsPersonalRecordsCard
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
-            <Ionicons name="trophy-outline" size={18} color={mobileTheme.colors.accent} />
+            <Ionicons name="trophy-outline" size={18} color={mobileTheme.colors.accentText} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Kişisel Rekorlar & Başarılar</Text>
             <Text style={styles.cardSubtitle}>En yüksek performans kayıtların</Text>
           </View>
@@ -57,8 +59,8 @@ export function SportsPersonalRecordsCard({ records }: SportsPersonalRecordsCard
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollList}>
           {items.map(item => (
             <View key={item.id} style={styles.recordCard}>
-              <View style={[styles.cardIconWrap, { backgroundColor: `${item.color}18` }]}>
-                <Ionicons name={item.icon} size={16} color={item.color} />
+              <View style={[styles.cardIconWrap, { backgroundColor: item.lightBg }]}>
+                <Ionicons name={item.icon} size={16} color={item.iconColor} />
               </View>
               <Text style={styles.itemTitle}>{item.title}</Text>
               <Text style={styles.itemValue}>{item.value}</Text>
@@ -85,34 +87,37 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: `${mobileTheme.colors.accent}18`,
+    backgroundColor: mobileTheme.colors.accentSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   scrollHint: {
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   emptyContainer: {
@@ -121,15 +126,13 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   emptyTitle: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
   },
   emptyText: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-    lineHeight: 18,
     paddingHorizontal: 16,
   },
   scrollList: {
@@ -154,19 +157,15 @@ const styles = themedStyles(() => ({
     marginBottom: 2,
   },
   itemTitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   itemValue: {
-    ...mobileTheme.type.body,
-    fontSize: 15,
-    fontWeight: "800",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   itemSubtitle: {
-    fontSize: 10,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
 }));

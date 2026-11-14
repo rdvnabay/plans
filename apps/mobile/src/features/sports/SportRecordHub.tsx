@@ -142,7 +142,7 @@ export function SportRecordHub({
       {todayTotals.length > 0 ? (
         <View style={styles.todayBlock}>
           <View style={styles.sectionHeader}>
-            <Ionicons name="time" size={14} color={mobileTheme.colors.accent} />
+            <Ionicons name="time" size={14} color={mobileTheme.colors.accentText} />
             <Text style={styles.sectionTitle}>Bugün Yaptıkların (Süre Ekle)</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.todayRow}>
@@ -155,7 +155,7 @@ export function SportRecordHub({
                 style={({ pressed }) => [styles.todayChip, pressed && styles.pressed]}
               >
                 <View style={styles.todayChipIcon}>
-                  <Ionicons name={iconFor(item.branch)} size={18} color={mobileTheme.colors.primary} />
+                  <Ionicons name={iconFor(item.branch)} size={18} color={mobileTheme.colors.primaryDeep} />
                 </View>
                 <View style={styles.todayChipCopy}>
                   <Text numberOfLines={1} style={styles.todayChipBranch}>
@@ -192,7 +192,7 @@ export function SportRecordHub({
               >
                 <View style={styles.templateHeader}>
                   <View style={styles.templateIconWrap}>
-                    <Ionicons name={iconFor(tpl.branch)} size={22} color={mobileTheme.colors.primary} />
+                    <Ionicons name={iconFor(tpl.branch)} size={22} color={mobileTheme.colors.primaryDeep} />
                   </View>
                   <Text style={styles.templateDuration}>{tpl.durationMinutes} dk</Text>
                 </View>
@@ -270,16 +270,15 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   modeTabText: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   modeTabTextActive: {
     color: mobileTheme.colors.onPrimary,
   },
   todayBlock: { gap: 8 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  sectionTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.textMuted, fontSize: 12 },
+  sectionTitle: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted },
   todayRow: { gap: 8, paddingVertical: 2 },
   todayChip: {
     flexDirection: "row",
@@ -302,9 +301,9 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   todayChipCopy: { flex: 1, gap: 1 },
-  todayChipBranch: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 13 },
-  todayChipMinutes: { ...mobileTheme.type.caption, color: mobileTheme.colors.primary, fontSize: 11 },
-  heading: { ...mobileTheme.type.label, color: mobileTheme.colors.textMuted, fontSize: 12 },
+  todayChipBranch: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  todayChipMinutes: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep },
+  heading: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted },
   templateSection: { gap: 10 },
   templateGrid: {
     flexDirection: "row",
@@ -334,17 +333,15 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   templateDuration: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
     backgroundColor: mobileTheme.colors.primarySoft,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
-    fontSize: 11,
   },
-  templateTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 13 },
-  templateHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontSize: 11 },
+  templateTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  templateHint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   customSection: { gap: 10 },
   branchesList: { gap: 6 },
   branchRow: {
@@ -367,7 +364,7 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  branchTitle: { flex: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 14 },
+  branchTitle: { flex: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   fullCustomBtn: {
     minHeight: 46,
     flexDirection: "row",
@@ -381,6 +378,6 @@ const styles = themedStyles(() => ({
     borderStyle: "dashed",
     backgroundColor: mobileTheme.colors.surface,
   },
-  fullCustomBtnText: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.primary, fontSize: 13 },
+  fullCustomBtnText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   pressed: { opacity: 0.7 },
 }));

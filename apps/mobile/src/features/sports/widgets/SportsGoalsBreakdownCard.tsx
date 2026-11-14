@@ -39,7 +39,7 @@ export function SportsGoalsBreakdownCard({
           <View style={styles.iconBadge}>
             <Ionicons name="locate-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Hedef Temposu & Başarı</Text>
             <Text style={styles.cardSubtitle}>Haftalık ilerleme ritmin</Text>
           </View>
@@ -53,7 +53,7 @@ export function SportsGoalsBreakdownCard({
             accessibilityLabel="Hedefi düzenle"
             style={styles.editBtn}
           >
-            <Ionicons name="create-outline" size={14} color={mobileTheme.colors.primary} />
+            <Ionicons name="create-outline" size={14} color={mobileTheme.colors.primaryDeep} />
             <Text style={styles.editBtnText}>Düzenle</Text>
           </Pressable>
         )}
@@ -70,27 +70,21 @@ export function SportsGoalsBreakdownCard({
             />
             <Text style={styles.metricLabel}>Günlük Tempo</Text>
           </View>
-          <Text style={styles.metricValue}>
-            {isGoalReached ? "Başarıldı" : `${dailyTargetPace} dk`}
-          </Text>
+          <Text style={styles.metricValue}>{isGoalReached ? "Başarıldı" : `${dailyTargetPace} dk`}</Text>
           <Text style={styles.metricDesc}>
-            {isGoalReached
-              ? "Haftalık hedef tamamlandı! 🏆"
-              : `Hedef için günde ortalama`}
+            {isGoalReached ? "Haftalık hedef tamamlandı! 🏆" : `Hedef için günde ortalama`}
           </Text>
         </View>
 
         <View style={styles.metricBox}>
           <View style={styles.metricHeader}>
-            <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.accent} />
+            <Ionicons name="calendar-outline" size={16} color={mobileTheme.colors.accentText} />
             <Text style={styles.metricLabel}>Aktif Günler</Text>
           </View>
           <Text style={styles.metricValue}>
             {activeDays} <Text style={styles.metricUnit}>/ {totalDays} gün</Text>
           </Text>
-          <Text style={styles.metricDesc}>
-            {activeDays >= 3 ? "Düzenli antrenman ritmi" : "Daha fazla gün ekle"}
-          </Text>
+          <Text style={styles.metricDesc}>{activeDays >= 3 ? "Düzenli antrenman ritmi" : "Daha fazla gün ekle"}</Text>
         </View>
       </View>
 
@@ -102,9 +96,7 @@ export function SportsGoalsBreakdownCard({
           color={whoReached ? mobileTheme.colors.success : mobileTheme.colors.primary}
         />
         <View style={styles.bannerContent}>
-          <Text style={styles.bannerTitle}>
-            {whoReached ? "DSÖ Önerisi Karşılandı" : "DSÖ Sağlık Eşiği (150 dk)"}
-          </Text>
+          <Text style={styles.bannerTitle}>{whoReached ? "DSÖ Önerisi Karşılandı" : "DSÖ Sağlık Eşiği (150 dk)"}</Text>
           <Text style={styles.bannerText}>
             {whoReached
               ? "Dünya Sağlık Örgütü'nün haftalık 150 dk orta yoğunluklu hareket kriterini aştın."
@@ -130,11 +122,18 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -145,9 +144,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
@@ -165,9 +162,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   editBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   metricsGrid: {
     flexDirection: "row",
@@ -186,24 +182,20 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   metricLabel: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
-    fontWeight: "600",
   },
   metricValue: {
-    fontSize: 20,
-    fontWeight: "800",
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
   metricUnit: {
-    fontSize: 13,
-    fontWeight: "500",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textMuted,
   },
   metricDesc: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   banner: {
@@ -217,7 +209,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceSoft,
   },
   bannerSuccess: {
-    backgroundColor: `${mobileTheme.colors.success}1A`,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   bannerContent: {
     flex: 1,
@@ -225,12 +217,10 @@ const styles = themedStyles(() => ({
   },
   bannerTitle: {
     ...mobileTheme.type.label,
-    fontWeight: "700",
     color: mobileTheme.colors.text,
   },
   bannerText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-    lineHeight: 16,
   },
 }));
