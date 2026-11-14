@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomTabSwipe } from "@/components/Screen";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -25,8 +26,11 @@ const navTabs: TabItem[] = [
   { key: "spiritual", label: "Maneviyat", icons: ["moon", "moon-outline"] },
 ];
 
+const tabOrder: readonly IslamTab[] = navTabs.map(item => item.key);
+
 export function IslamBottomNav({ activeTab, onSelectTab }: IslamBottomNavProps) {
   const insets = useSafeAreaInsets();
+  useBottomTabSwipe(tabOrder, activeTab, onSelectTab);
 
   const renderTab = (item: TabItem) => {
     const focused = activeTab === item.key;
