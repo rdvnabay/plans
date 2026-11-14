@@ -21,11 +21,7 @@ export function ThemePicker() {
   return (
     <View style={styles.container}>
       <SegmentedControl options={modes} value={mode} onChange={setMode} />
-      {themeId === "monoLight" || themeId === "monoDark" ? (
-        <Text style={styles.hint}>
-          Bu tema kendi sabit {themeId === "monoDark" ? "koyu" : "açık"} görünümünü kullanır.
-        </Text>
-      ) : mode === "system" ? (
+      {mode === "system" ? (
         <Text style={styles.hint}>
           Telefonun açık/koyu ayarını izler; şu an {resolvedMode === "dark" ? "koyu" : "açık"}.
         </Text>
@@ -88,17 +84,17 @@ function ColorSwatches({ colors }: { colors: NativeColorScheme }) {
 }
 
 const styles = themedStyles(() => ({
-  container: { gap: 14 },
+  container: { gap: mobileTheme.spacing.md },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    gap: 10,
+    gap: mobileTheme.spacing.sm,
   },
   option: {
     width: "48.3%",
-    minHeight: 64,
+    minHeight: 68,
     justifyContent: "space-between",
     padding: 12,
     borderRadius: mobileTheme.radius.md,
@@ -124,9 +120,9 @@ const styles = themedStyles(() => ({
   swatchDot: {
     width: 14,
     height: 14,
-    borderRadius: 7,
+    borderRadius: mobileTheme.radius.full,
   },
   swatchOverlap: {
-    marginLeft: -4,
+    marginLeft: -mobileTheme.spacing.xs,
   },
 }));
