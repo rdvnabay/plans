@@ -6,7 +6,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type ExamTab = "overview" | "topics" | "mocks" | "analysis";
+export type ExamTab = "overview" | "topics" | "goals" | "mocks" | "analysis";
 
 type ExamBottomNavProps = {
   activeTab: ExamTab;
@@ -22,6 +22,7 @@ type TabItem = {
 const navTabs: TabItem[] = [
   { key: "overview", label: "Özet", icons: ["compass", "compass-outline"] },
   { key: "topics", label: "Konular", icons: ["book", "book-outline"] },
+  { key: "goals", label: "Hedefler", icons: ["flag", "flag-outline"] },
   { key: "mocks", label: "Deneme", icons: ["trophy", "trophy-outline"] },
   { key: "analysis", label: "Analiz", icons: ["stats-chart", "stats-chart-outline"] },
 ];

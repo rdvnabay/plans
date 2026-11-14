@@ -7,6 +7,7 @@ type CountdownHeroProps = {
   examName?: string;
   daysLeft?: number | null;
   targetRank?: string;
+  hasTarget?: boolean;
   examDate?: string | null;
   totalDays?: number;
   onPress?: () => void;
@@ -18,7 +19,8 @@ type CountdownHeroProps = {
 export function ExamCountdownHeroCard({
   examName = "YKS (TYT & AYT)",
   daysLeft = null,
-  targetRank = "Hedef (API desteği yok)",
+  targetRank = "Net hedefi belirle",
+  hasTarget = false,
   examDate = null,
   totalDays = 365,
   onPress,
@@ -45,9 +47,13 @@ export function ExamCountdownHeroCard({
           </View>
         </View>
 
-        <View style={styles.targetBadge}>
-          <Ionicons name="warning-outline" size={12} color={mobileTheme.colors.warning} />
-          <Text style={styles.targetText}>{targetRank}</Text>
+        <View style={[styles.targetBadge, hasTarget && styles.targetBadgeActive]}>
+          <Ionicons
+            name={hasTarget ? "flag" : "flag-outline"}
+            size={12}
+            color={hasTarget ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary}
+          />
+          <Text style={[styles.targetText, hasTarget && styles.targetTextActive]}>{targetRank}</Text>
         </View>
       </View>
 
@@ -87,14 +93,16 @@ export function ExamCountdownHeroCard({
     </Card>
   );
 
+  const accessibleTarget = targetRank.startsWith("Hedef") ? targetRank : `Hedef: ${targetRank}`;
+
   if (onPress) {
     return (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
           hasDate
-            ? `${examName}: ${daysLeft} gün kaldı. Hedef: ${targetRank}`
-            : `${examName}: Sınav tarihi henüz açıklanmadı. Hedef: ${targetRank}`
+            ? `${examName}: ${daysLeft} gün kaldı. ${accessibleTarget}`
+            : `${examName}: Sınav tarihi henüz açıklanmadı. ${accessibleTarget}`
         }
         accessibilityHint="Hedef ve sınav tarihini düzenle"
         onPress={onPress}
@@ -156,10 +164,17 @@ const styles = themedStyles(() => ({
     paddingVertical: 4,
     borderRadius: mobileTheme.radius.full,
   },
+  targetBadgeActive: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   targetText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  targetTextActive: {
     ...mobileTheme.type.label,
-    fontSize: 11,
-    color: mobileTheme.colors.accent,
+    fontSize: 12,
+    color: mobileTheme.colors.primaryDeep,
   },
   countdownSection: {
     gap: 2,

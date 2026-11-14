@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import type { ExamProgressDto, ExamSubject, MockExamDto } from "@personalhub/api-client";
+import type { ExamGoalDto, ExamProgressDto, ExamSubject, MockExamDto } from "@personalhub/api-client";
 import {
   accuracyOf,
   classifyTopic,
@@ -9,6 +9,7 @@ import {
   EXAM_DEFINITIONS,
   formatAccuracy,
   formatDurationCompact,
+  formatExamGoalValue,
   fromDateKey,
   nextOfficialExamDate,
   summarizeMockTrend,
@@ -22,7 +23,6 @@ import { Chip } from "@/components/ui/Chip";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { formatNet } from "@/features/exams/api";
-import type { ExamGoal } from "@/features/exams/examPreferences";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { recentTopics } from "@/features/exams/TopicPicker";
 import { topicStatusColor } from "@/features/exams/topicStatus";
@@ -31,7 +31,7 @@ import { mobileTheme, themedStyles } from "@/theme";
 
 type OverviewTabProps = {
   examType: ExamKind;
-  goal: ExamGoal | undefined;
+  targetNetGoal: ExamGoalDto | null;
   subjects: ExamSubject[];
   topicProgress: ExamProgressDto[];
   sessions: StudySession[];
@@ -46,13 +46,16 @@ const topicAccuracy = (progress?: ExamProgressDto) =>
 
 /** Sınavın tek bakışlık özeti: kalan gün, hedefe uzaklık, günlük tempo ve sıradaki adım. */
 export function OverviewTab(props: OverviewTabProps) {
-  const { examType, goal: _goal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onOpenTopics } = props;
+  const { examType, targetNetGoal, subjects, topicProgress, sessions, mocks, onEditGoal, onStudy, onOpenTopics } =
+    props;
 
   const todayKey = toDateKey(new Date());
   const trend = useMemo(() => summarizeMockTrend(mocks), [mocks]);
   const examDate = nextOfficialExamDate(examType, todayKey)?.date ?? null;
   const daysLeft = examDate ? Math.max(0, daysBetweenKeys(todayKey, examDate)) : null;
-  const targetRank = "Hedef (API desteği yok)";
+  const targetRank = targetNetGoal
+    ? `Hedef: ${formatExamGoalValue(targetNetGoal.targetValue, "net")}`
+    : "Net hedefi belirle";
   const formattedExamDate = examDate
     ? fromDateKey(examDate).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
     : null;
@@ -134,6 +137,7 @@ export function OverviewTab(props: OverviewTabProps) {
         examName={EXAM_DEFINITIONS[examType].title}
         daysLeft={daysLeft}
         targetRank={targetRank}
+        hasTarget={Boolean(targetNetGoal)}
         examDate={formattedExamDate}
         onPress={onEditGoal}
       />
