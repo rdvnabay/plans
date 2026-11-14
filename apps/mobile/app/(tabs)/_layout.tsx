@@ -13,10 +13,11 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   index: ["sunny", "sunny-outline"],
   test: ["flask", "flask-outline"],
   test2: ["add-circle", "add-circle-outline"],
+  test3: ["school", "school-outline"],
   areas: ["apps", "apps-outline"],
 };
 
-const VISIBLE_TAB_HREFS = ["/", "/test", "/areas", "/test2"] as const;
+const VISIBLE_TAB_HREFS = ["/", "/test", "/areas", "/test2", "/test3"] as const;
 type VisibleTabHref = (typeof VISIBLE_TAB_HREFS)[number];
 
 function MainTabSwipeBridge() {
@@ -29,7 +30,7 @@ function MainTabSwipeBridge() {
   return null;
 }
 
-/** Alt gezinme: Akış · Ajanda · Alanlar · test2. */
+/** Alt gezinme: Akış · Ajanda · Alanlar · test2 · test3. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -76,6 +77,7 @@ export default function TabLayout() {
         <Tabs.Screen name="test" options={{ title: "Ajanda" }} />
         <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
         <Tabs.Screen name="test2" options={{ title: "test2" }} />
+        <Tabs.Screen name="test3" options={{ title: "test3" }} />
         <Tabs.Screen name="add" options={{ href: null }} />
       </Tabs>
     </TabBarScreenProvider>
