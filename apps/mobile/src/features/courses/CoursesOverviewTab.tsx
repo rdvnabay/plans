@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
-import type { CourseDto, CourseSlotDto } from "@personalhub/api-client";
+import { Text, View } from "react-native";
+import type { CourseSlotDto } from "@personalhub/api-client";
 import {
   generateCoursePeriodSlots,
   logicalDayKey,
@@ -11,7 +11,6 @@ import {
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StatRow, StatTile } from "@/components/ui/StatTile";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 import { resolveCourseColor, toCourseDayOfWeekFromDateKey } from "./api";
@@ -20,19 +19,17 @@ import type { CourseHomework } from "./courseHomeworkPreferences";
 import type { CourseTab } from "./CoursesBottomNav";
 
 type CoursesOverviewTabProps = {
-  courses: readonly CourseDto[];
   slots: readonly CourseSlotDto[];
   settings: CourseSettingsData;
   homeworkList: readonly CourseHomework[];
   examDates: readonly CourseExamDate[];
   onNavigateTab: (tab: CourseTab) => void;
-  onAddCourse?: () => void;
   onAddHomework: () => void;
   onAddExam: () => void;
   onToggleHomeworkComplete: (id: string) => void;
 };
 
-export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: CoursesOverviewTabProps) {
+export function CoursesOverviewTab({ slots, settings, onNavigateTab }: CoursesOverviewTabProps) {
   const now = useNow();
   const todayDayOfWeek = toCourseDayOfWeekFromDateKey(logicalDayKey(now));
   const nowMinutes = logicalMinutesOfDay(now);
@@ -88,28 +85,9 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: 
     };
   }, [todaySlots, nowMinutes]);
 
-  // Ders başına haftalık saat sayıları
-  const courseWeeklyHoursMap = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const slot of slots) {
-      if (slot.courseId) {
-        map.set(slot.courseId, (map.get(slot.courseId) ?? 0) + 1);
-      }
-    }
-    return map;
-  }, [slots]);
-
-  const totalWeeklyHours = slots.length;
-
   return (
     <View style={styles.container}>
-      {/* 1. Özet Sayaçları */}
-      <StatRow>
-        <StatTile label="Kayıtlı Ders" value={String(courses.length)} />
-        <StatTile label="Haftalık Saat" value={String(totalWeeklyHours)} />
-      </StatRow>
-
-      {/* 2. Günün Ders Durumu & Canlı Akış Kartı */}
+      {/* 1. Günün Ders Durumu & Canlı Akış Kartı */}
       <Card style={styles.heroCard}>
         <SectionHeader title="Bugünün Dersleri" actionLabel="Tüm Program" onAction={() => onNavigateTab("timetable")} />
 
@@ -218,7 +196,7 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: 
         )}
       </Card>
 
-      {/* 3. Yaklaşan Ödevler Kartı */}
+      {/* 2. Yaklaşan Ödevler Kartı */}
       <Card>
         <SectionHeader title="Yaklaşan Ödevler" actionLabel="Tüm Ödevler" onAction={() => onNavigateTab("homework")} />
         <View style={styles.emptyInlineBox}>
@@ -227,7 +205,7 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: 
         </View>
       </Card>
 
-      {/* 4. Yaklaşan Sınavlar Kartı */}
+      {/* 3. Yaklaşan Sınavlar Kartı */}
       <Card>
         <SectionHeader title="Yaklaşan Sınavlar" actionLabel="Tüm Sınavlar" onAction={() => onNavigateTab("exams")} />
         <View style={styles.emptyInlineBox}>
@@ -236,7 +214,7 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: 
         </View>
       </Card>
 
-      {/* 5. Sonuçlar ve Notlar Kartı */}
+      {/* 4. Sonuçlar ve Notlar Kartı */}
       <Card>
         <SectionHeader
           title="Sınav & Quiz Sonuçları"
@@ -247,54 +225,6 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: 
           <Ionicons name="warning-outline" size={26} color={mobileTheme.colors.warning} />
           <Text style={styles.emptyInlineText}>Sınav ve quiz sonuçları henüz sunucu (API) verisiyle beslenmiyor.</Text>
         </View>
-      </Card>
-
-      {/* 5. Tanımlı Dersler ve Haftalık Yük Kartı */}
-      <Card>
-        <SectionHeader title="Derslerim" actionLabel="Tümünü Yönet" onAction={() => onNavigateTab("courses")} />
-
-        {courses.length === 0 ? (
-          <View style={styles.emptyInlineBox}>
-            <Ionicons name="book-outline" size={26} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.emptyInlineText}>Henüz ders tanımlamadın.</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Dersler sekmesine git"
-              onPress={() => onNavigateTab("courses")}
-              style={styles.inlineAddBtn}
-            >
-              <Text style={styles.inlineAddBtnText}>Dersleri Yönet</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.coursesGrid}>
-            {courses.map(course => {
-              const weeklyHours = courseWeeklyHoursMap.get(course.id) ?? 0;
-              const color = resolveCourseColor(course.color);
-
-              return (
-                <Pressable
-                  key={course.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${course.name} dersini yönetmek için dersler sekmesine git`}
-                  onPress={() => onNavigateTab("courses")}
-                  style={styles.courseChipCard}
-                >
-                  <View style={[styles.courseColorIndicator, { backgroundColor: color }]} />
-                  <View style={styles.courseChipInfo}>
-                    <Text numberOfLines={1} style={styles.courseChipTitle}>
-                      {course.name}
-                    </Text>
-                    <Text numberOfLines={1} style={styles.courseChipSubtitle}>
-                      {weeklyHours > 0 ? `${weeklyHours} saat/hf` : "Programa eklenmedi"}
-                      {course.room ? ` · ${course.room}` : ""}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
       </Card>
     </View>
   );
@@ -455,7 +385,6 @@ const styles = themedStyles(() => ({
   },
   slotTimeSub: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   slotColorBadge: {
@@ -494,130 +423,5 @@ const styles = themedStyles(() => ({
     fontSize: 13,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-  },
-  inlineAddBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: mobileTheme.radius.sm,
-    backgroundColor: `${mobileTheme.colors.primary}15`,
-  },
-  inlineAddBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
-  },
-  itemsList: {
-    gap: 10,
-  },
-  itemRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    gap: 10,
-  },
-  checkboxTouch: {
-    minHeight: 40,
-    minWidth: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkboxCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: mobileTheme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  itemMainCol: {
-    flex: 1,
-    gap: 2,
-  },
-  itemTitle: {
-    ...mobileTheme.type.body,
-    fontWeight: "600",
-    color: mobileTheme.colors.text,
-  },
-  itemSubRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  itemCourseBadge: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.primary,
-  },
-  itemDot: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  itemDateText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  daysLeftPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: mobileTheme.radius.sm,
-    borderWidth: 1,
-  },
-  daysLeftText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  examIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: mobileTheme.colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  examTypeBadge: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.textSecondary,
-  },
-  coursesGrid: {
-    gap: 8,
-  },
-  courseChipCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    gap: 10,
-  },
-  courseColorIndicator: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  courseChipInfo: {
-    flex: 1,
-    gap: 1,
-  },
-  courseChipTitle: {
-    ...mobileTheme.type.body,
-    fontWeight: "600",
-    color: mobileTheme.colors.text,
-  },
-  courseChipSubtitle: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
   },
 }));
