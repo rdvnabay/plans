@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { CreateMockExamInput } from "@personalhub/api-client";
+import type { CreateExamGoalInput, CreateMockExamInput, UpdateExamGoalInput } from "@personalhub/api-client";
 import { calculateExamNet, EXAM_DEFINITIONS, EXAM_KINDS, fromDateKey, type ExamKind } from "@personalhub/shared";
 import { mobileApi } from "@/api/client";
 import { useRefreshAfterSave, type StatsPeriod } from "@/features/modules";
@@ -14,6 +14,8 @@ export const examKeys = {
   summary: (type: ExamType) => ["exams", "summary", type] as const,
   analytics: (type: ExamType, period: StatsPeriod) => ["exams", "analytics", type, period] as const,
   mocks: (type: ExamType) => ["exams", "mocks", type] as const,
+  goalsRoot: ["exams", "goals"] as const,
+  goals: (type: ExamType) => ["exams", "goals", type] as const,
   sessions: ["exams", "sessions"] as const,
 };
 
@@ -103,6 +105,38 @@ export function useCreateMockExam() {
   return useMutation({
     mutationFn: async (input: CreateMockExamInput) => (await mobileApi.createMockExam(input)).data,
     onSuccess: () => refresh([examKeys.all]),
+  });
+}
+
+export function useExamGoals(type: ExamType) {
+  return useQuery({
+    queryKey: examKeys.goals(type),
+    queryFn: async () => (await mobileApi.getExamGoals(type)).data,
+  });
+}
+
+export function useCreateExamGoal() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: async (input: CreateExamGoalInput) => (await mobileApi.createExamGoal(input)).data,
+    onSuccess: (_goal, input) => refresh([examKeys.goals(input.examType)]),
+  });
+}
+
+export function useUpdateExamGoal() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: async ({ goalId, input }: { goalId: string; input: UpdateExamGoalInput }) =>
+      (await mobileApi.updateExamGoal(goalId, input)).data,
+    onSuccess: goal => refresh([examKeys.goals(goal.examType)]),
+  });
+}
+
+export function useDeleteExamGoal() {
+  const refresh = useRefreshAfterSave();
+  return useMutation({
+    mutationFn: (goalId: string) => mobileApi.deleteExamGoal(goalId),
+    onSuccess: () => refresh([examKeys.goalsRoot]),
   });
 }
 

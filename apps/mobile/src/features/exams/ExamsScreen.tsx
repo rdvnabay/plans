@@ -1,9 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { router, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { ExamGoalDto, ExamGoalPeriod } from "@personalhub/api-client";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
+import { MobileApiError } from "@/api/client";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
@@ -13,11 +15,15 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { AnalysisTab } from "@/features/exams/AnalysisTab";
 import {
+  useCreateExamGoal,
+  useDeleteExamGoal,
   useDeleteExamSession,
   useExamCurriculum,
+  useExamGoals,
   useExamSessions,
   useExamSummary,
   useMockExams,
+  useUpdateExamGoal,
 } from "@/features/exams/api";
 import { ExamBottomNav, type ExamTab } from "@/features/exams/ExamBottomNav";
 import { ExamPicker } from "@/features/exams/ExamPicker";
@@ -27,7 +33,8 @@ import {
   withExams,
   type ExamPreferences,
 } from "@/features/exams/examPreferences";
-import { GoalForm } from "@/features/exams/GoalForm";
+import { GoalForm, type GoalFormSubmit, type GoalPreset } from "@/features/exams/GoalForm";
+import { GoalsTab } from "@/features/exams/GoalsTab";
 import { MockExamsTab } from "@/features/exams/MockExamsTab";
 import { OverviewTab } from "@/features/exams/OverviewTab";
 import { TopicLogForm, type LogCarryOver, type TopicTarget } from "@/features/exams/TopicLogForm";
@@ -119,36 +126,146 @@ function ExamOnboarding({ preferences }: { preferences: ExamPreferences }) {
 
 type WorkspaceProps = { preferences: ExamPreferences; examType: ExamKind; showToast: ShowToast };
 
+const NET_PERIOD_PRIORITY: ExamGoalPeriod[] = ["overall", "monthly", "weekly", "daily"];
+
+function findExamNetGoal(goals: ExamGoalDto[]): ExamGoalDto | null {
+  const candidates = goals.filter(item => item.scope === "exam" && item.metric === "net");
+  for (const period of NET_PERIOD_PRIORITY) {
+    const match = candidates.find(item => item.period === period);
+    if (match) return match;
+  }
+  return null;
+}
+
 function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   const insets = useSafeAreaInsets();
   const update = useUpdateExamPreferences();
   const removeSession = useDeleteExamSession();
+  const createGoal = useCreateExamGoal();
+  const updateGoal = useUpdateExamGoal();
+  const deleteGoal = useDeleteExamGoal();
   const [tab, setTab] = useState<Tab>("overview");
   const [logPanel, setLogPanel] = useState<LogPanel>(null);
   const [topicsSubjectId, setTopicsSubjectId] = useState<string | null>(null);
-  const [goalOpen, setGoalOpen] = useState(false);
+  const [goalModal, setGoalModal] = useState<{ goal?: ExamGoalDto | null; preset?: GoalPreset | null } | null>(null);
+  const [goalError, setGoalError] = useState<string | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
   const curriculum = useExamCurriculum(examType);
   const summary = useExamSummary(examType);
   const mocks = useMockExams(examType);
   const sessions = useExamSessions();
+  const goalsQuery = useExamGoals(examType);
 
   const topicIds = new Set(curriculum.data?.flatMap(subject => subject.topics.map(topic => topic.id)) ?? []);
   const examSessions = (sessions.data ?? []).filter(session => topicIds.has(session.subjectId));
-  const goal = preferences.goals[examType];
+  const examNetGoal = useMemo(() => findExamNetGoal(goalsQuery.data ?? []), [goalsQuery.data]);
   const definition = EXAM_DEFINITIONS[examType];
 
   const openLog = (topic: TopicTarget) => setLogPanel({ mode: "form", topic });
-  const openPicker = (
-    initialMode: "study" | "mock" = "study",
-    hideModeTabs = false,
-    initialSubjectId?: string
-  ) =>
+  const openPicker = (initialMode: "study" | "mock" = "study", hideModeTabs = false, initialSubjectId?: string) =>
     setLogPanel({ mode: "pick", initialMode, hideModeTabs, initialSubjectId });
 
-  const showFab = tab === "topics" || tab === "mocks";
+  const openGoalModal = (goal?: ExamGoalDto | null, preset?: GoalPreset | null) => {
+    setGoalError(null);
+    setGoalModal({ goal: goal ?? null, preset: preset ?? null });
+  };
+
+  const handleSaveGoal = (payload: GoalFormSubmit) => {
+    setGoalError(null);
+    const targetId = goalModal?.goal?.id ?? payload.existingGoalId;
+    if (targetId) {
+      updateGoal.mutate(
+        {
+          goalId: targetId,
+          input: {
+            period: payload.period,
+            metric: payload.metric,
+            scope: payload.scope,
+            subjectId: payload.subjectId,
+            topicId: payload.topicId,
+            targetValue: payload.targetValue,
+          },
+        },
+        {
+          onSuccess: () => {
+            setGoalModal(null);
+            showToast({ id: `goal-${Date.now()}`, message: "Hedefin güncellendi." });
+          },
+          onError: error => {
+            setGoalError(error instanceof MobileApiError ? error.message : "Hedef güncellenemedi.");
+          },
+        }
+      );
+      return;
+    }
+
+    createGoal.mutate(
+      {
+        examType,
+        period: payload.period,
+        metric: payload.metric,
+        scope: payload.scope,
+        subjectId: payload.subjectId,
+        topicId: payload.topicId,
+        targetValue: payload.targetValue,
+      },
+      {
+        onSuccess: () => {
+          setGoalModal(null);
+          showToast({ id: `goal-${Date.now()}`, message: "Hedefin kaydedildi." });
+        },
+        onError: error => {
+          setGoalError(error instanceof MobileApiError ? error.message : "Hedef kaydedilemedi.");
+        },
+      }
+    );
+  };
+
+  const handleDeleteGoal = (goal: ExamGoalDto) => {
+    deleteGoal.mutate(goal.id, {
+      onSuccess: () => {
+        showToast({
+          id: `del-goal-${goal.id}`,
+          message: "Hedef silindi.",
+          onUndo: () => {
+            createGoal.mutate(
+              {
+                examType: goal.examType,
+                period: goal.period,
+                metric: goal.metric,
+                scope: goal.scope,
+                subjectId: goal.subjectId,
+                topicId: goal.topicId,
+                targetValue: goal.targetValue,
+              },
+              {
+                onError: error => {
+                  showToast({
+                    id: `undo-goal-err-${Date.now()}`,
+                    message: error instanceof MobileApiError ? error.message : "Hedef geri yüklenemedi.",
+                  });
+                },
+              }
+            );
+          },
+        });
+      },
+      onError: error => {
+        showToast({
+          id: `del-goal-err-${Date.now()}`,
+          message: error instanceof MobileApiError ? error.message : "Hedef silinemedi.",
+        });
+      },
+    });
+  };
+
+  const showFab = tab === "topics" || tab === "goals" || tab === "mocks";
 
   const handleFabPress = () => {
+    if (tab === "goals") {
+      openGoalModal();
+      return;
+    }
     if (tab === "mocks") {
       router.push(`/exam-mock?type=${examType}` as Href);
       return;
@@ -159,9 +276,11 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   };
 
   const fabConfig =
-    tab === "mocks"
-      ? { label: "Deneme Sınavı Ekle", hint: "Yeni deneme sınavı kaydı başlatır" }
-      : { label: "Çalışma Kaydet", hint: "Konu çalışması ve soru çözümü kaydeder" };
+    tab === "goals"
+      ? { label: "Hedef Ekle", hint: "Yeni sınav hedefi oluşturur" }
+      : tab === "mocks"
+        ? { label: "Deneme Sınavı Ekle", hint: "Yeni deneme sınavı kaydı başlatır" }
+        : { label: "Çalışma Kaydet", hint: "Konu çalışması ve soru çözümü kaydeder" };
 
   return (
     <TabBarScreenProvider value>
@@ -180,25 +299,31 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
               {subjects => (
                 <OverviewTab
                   examType={examType}
-                  goal={goal}
+                  targetNetGoal={examNetGoal}
                   subjects={subjects}
                   topicProgress={summary.data?.topicProgresses ?? []}
                   sessions={examSessions}
                   mocks={mocks.data ?? []}
-                  onEditGoal={() => setGoalOpen(true)}
+                  onEditGoal={() =>
+                    openGoalModal(examNetGoal, examNetGoal ? null : { metric: "net", period: "overall", scope: "exam" })
+                  }
                   onStudy={openLog}
                   onOpenTopics={() => setTab("topics")}
                 />
               )}
             </QueryState>
           ) : tab === "topics" ? (
-            <TopicsTab
-              examType={examType}
-              onLogTopic={openLog}
-              onSubjectChange={setTopicsSubjectId}
+            <TopicsTab examType={examType} onLogTopic={openLog} onSubjectChange={setTopicsSubjectId} />
+          ) : tab === "goals" ? (
+            <GoalsTab
+              goalsQuery={goalsQuery}
+              deletingGoalId={deleteGoal.isPending ? deleteGoal.variables : null}
+              onAddGoal={preset => openGoalModal(null, preset)}
+              onEditGoal={item => openGoalModal(item)}
+              onDeleteGoal={handleDeleteGoal}
             />
           ) : tab === "mocks" ? (
-            <MockExamsTab examType={examType} targetNet={goal?.targetNet ?? null} />
+            <MockExamsTab examType={examType} targetNet={examNetGoal?.targetValue ?? null} />
           ) : (
             <AnalysisTab
               examType={examType}
@@ -211,7 +336,7 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
           {showFab ? <View style={{ height: 72 }} /> : null}
         </Screen>
 
-        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu: yalnız Konular ve Deneme sekmelerinde */}
+        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         {showFab ? (
           <FloatingActionButton
             label={fabConfig.label}
@@ -268,23 +393,23 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
           ) : null}
         </Sheet>
 
-        <Sheet visible={goalOpen} title={`${definition.label} hedefi`} onClose={() => setGoalOpen(false)}>
-          {goalOpen ? (
+        <Sheet
+          visible={goalModal !== null}
+          title={goalModal?.goal ? "Hedefi düzenle" : `${definition.label} hedefi`}
+          onClose={() => setGoalModal(null)}
+        >
+          {goalModal ? (
             <GoalForm
-              examType={examType}
-              goal={goal}
-              saving={update.isPending}
-              onSave={next =>
-                update.mutate(
-                  { ...preferences, goals: { ...preferences.goals, [examType]: next } },
-                  {
-                    onSuccess: () => {
-                      setGoalOpen(false);
-                      showToast({ id: `goal-${Date.now()}`, message: "Hedefin kaydedildi." });
-                    },
-                  }
-                )
+              key={
+                goalModal.goal?.id ?? `${goalModal.preset?.metric ?? "new"}-${goalModal.preset?.period ?? "default"}`
               }
+              subjects={curriculum.data ?? []}
+              existingGoals={goalsQuery.data ?? []}
+              initialGoal={goalModal.goal}
+              initialPreset={goalModal.preset}
+              saving={createGoal.isPending || updateGoal.isPending}
+              errorMessage={goalError}
+              onSave={handleSaveGoal}
             />
           ) : null}
         </Sheet>
