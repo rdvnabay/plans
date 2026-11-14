@@ -749,12 +749,22 @@ export function useDayPlan(dateKey: string | null): DayPlanData | null {
 const EMPTY_DAY_PLAN: DayPlanData = createEmptyDayPlan();
 const BULK_REMOTE_PULL_DEBOUNCE_MS = 250;
 
+export type UseDayPlansOptions = {
+  /** Yalnız yerel önbellek ve tekrarlayan kurallardan oku; uzak gün senkronizasyonu başlatma. */
+  localOnly?: boolean;
+};
+
 /** Birden çok günün planı (ör. hafta şeridi, haftalık özet, aylık takvim). Yüklenmeyen günler boş plan sayılır. */
-export function useDayPlans(dateKeys: readonly string[]): Record<string, DayPlanData> {
+export function useDayPlans(dateKeys: readonly string[], options?: UseDayPlansOptions): Record<string, DayPlanData> {
   const joinedKeys = dateKeys.join("|");
+  const localOnly = options?.localOnly ?? false;
   useEffect(() => {
     const keys = joinedKeys ? joinedKeys.split("|") : [];
     if (keys.length === 0) return;
+    if (localOnly) {
+      void ensureDayPlansLoaded(keys, { skipRemotePull: true });
+      return;
+    }
     if (keys.length <= 7) {
       void ensureDayPlansLoaded(keys);
       return;
@@ -764,7 +774,7 @@ export function useDayPlans(dateKeys: readonly string[]): Record<string, DayPlan
       keys.forEach(key => void pullDay(key));
     }, BULK_REMOTE_PULL_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [joinedKeys]);
+  }, [joinedKeys, localOnly]);
   const storeVersion = useSyncExternalStore(
     subscribe,
     () => version,

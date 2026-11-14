@@ -1,4 +1,7 @@
-import { CalendarScreen } from "@/features/calendar/CalendarScreen";
-import { withTheme } from "@/state/ThemePreferences";
+import { Redirect, useLocalSearchParams } from "expo-router";
 
-export default withTheme(CalendarScreen);
+/** Eski Takvim sekmesi kaldırıldı; doğrudan ya da derin bağlantıyla gelinirse birleşik Akış ekranına döner. */
+export default function CalendarRedirect() {
+  const { dateKey } = useLocalSearchParams<{ dateKey?: string }>();
+  return <Redirect href={typeof dateKey === "string" ? { pathname: "/", params: { dateKey } } : "/"} />;
+}

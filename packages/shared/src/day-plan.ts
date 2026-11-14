@@ -353,6 +353,49 @@ export function getWeekDateKeys(dateKey: string): string[] {
   return Array.from({ length: 7 }, (_, index) => addDaysToKey(monday, index));
 }
 
+export type MonthGridCell = {
+  dateKey: string;
+  dayNumber: number;
+  inMonth: boolean;
+};
+
+/** Pazartesi başlangıçlı aylık takvim hücresi listesi (5 veya 6 tam hafta). */
+export function getMonthGridCells(year: number, monthIndex: number): MonthGridCell[] {
+  const firstDay = new Date(year, monthIndex, 1, 12);
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, monthIndex + 1, 0, 12).getDate();
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  const gridStartKey = addDaysToKey(toDateKey(firstDay), -startOffset);
+  return Array.from({ length: totalCells }, (_, index) => {
+    const dateKey = addDaysToKey(gridStartKey, index);
+    const cellDate = fromDateKey(dateKey);
+    return {
+      dateKey,
+      dayNumber: cellDate.getDate(),
+      inMonth: cellDate.getFullYear() === year && cellDate.getMonth() === monthIndex,
+    };
+  });
+}
+
+export type DayPlanProgress = {
+  total: number;
+  completed: number;
+  plannedMinutes: number;
+};
+
+/** Günün plan özetini hesaplar. */
+export function getDayPlanProgress(plan: { activities: readonly PlanBlock[] }): DayPlanProgress {
+  let completed = 0;
+  for (const block of plan.activities) {
+    if (block.done) completed += 1;
+  }
+  return {
+    total: plan.activities.length,
+    completed,
+    plannedMinutes: getPlannedMinutes(plan.activities),
+  };
+}
+
 const linkModules: readonly PlanLink["module"][] = ["library", "exams", "sports", "language"];
 const targetUnits: readonly PlanTargetUnit[] = ["pages", "questions", "words"];
 
