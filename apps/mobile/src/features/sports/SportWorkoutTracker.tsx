@@ -1875,7 +1875,7 @@ const editorStyles = themedStyles(() => ({
     paddingHorizontal: 8,
     paddingVertical: 6,
     color: mobileTheme.colors.text,
-    minHeight: 42,
+    minHeight: mobileTheme.touchTarget.min,
   },
   deleteExBtn: {
     padding: 6,
