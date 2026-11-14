@@ -156,6 +156,6 @@ function AddPlanSheetBody({ defaultDay, onClose, onAddPlan }: Omit<TytAddPlanShe
 const styles = themedStyles(() => ({
   root: { gap: mobileTheme.spacing.md },
   block: { gap: 8 },
-  label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontWeight: "600" },
+  label: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 }));
