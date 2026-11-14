@@ -26,7 +26,7 @@ export function BookAnnualChallengeCard({
           <View style={styles.iconBadge}>
             <Ionicons name="trophy" size={18} color={mobileTheme.colors.accentText} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>{year} Okuma Hedefi</Text>
             <Text style={styles.cardSubtitle}>Yıllık kitap yolculuğu</Text>
           </View>
@@ -107,16 +107,21 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
   },
   titleGroup: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 160,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -138,6 +143,7 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    maxWidth: "100%",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
@@ -148,6 +154,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   badgeText: {
+    flexShrink: 1,
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },

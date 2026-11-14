@@ -37,7 +37,7 @@ export function BookReadingRingCard({
           <View style={styles.iconBadge}>
             <Ionicons name="book" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Günlük Okuma Hedefi</Text>
             <Text style={styles.cardSubtitle}>Günün okuma ritmi</Text>
           </View>
@@ -46,6 +46,7 @@ export function BookReadingRingCard({
         <Pressable
           style={[styles.badge, isCompleted ? styles.badgeSuccess : styles.badgeNormal]}
           onPress={() => setViewMode(prev => (prev === "pages" ? "time" : "pages"))}
+          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel="Hedef modunu değiştir"
         >
@@ -135,16 +136,21 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
   },
   titleGroup: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 160,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -166,6 +172,7 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    maxWidth: "100%",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
@@ -180,6 +187,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.success,
   },
   badgeText: {
+    flexShrink: 1,
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },

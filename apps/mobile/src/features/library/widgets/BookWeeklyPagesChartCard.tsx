@@ -64,7 +64,7 @@ export function BookWeeklyPagesChartCard({ books = [] }: BookWeeklyPagesChartCar
           <View style={styles.iconBadge}>
             <Ionicons name="bar-chart-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Haftalık Okuma Hacmi</Text>
             <Text style={styles.cardSubtitle}>Son 7 günün sayfa temposu</Text>
           </View>
@@ -136,16 +136,21 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
   },
   titleGroup: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 160,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,

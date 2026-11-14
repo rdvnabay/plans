@@ -22,7 +22,7 @@ export function BookStreakCalendarCard({
           <View style={styles.iconBadge}>
             <Ionicons name="flame" size={18} color={mobileTheme.colors.warning} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Okuma Zinciri & Seri</Text>
             <Text style={styles.cardSubtitle}>Devamlılık ve seri takibi</Text>
           </View>
@@ -74,16 +74,21 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
   },
   titleGroup: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 160,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
