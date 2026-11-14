@@ -26,13 +26,13 @@ type CoursesOverviewTabProps = {
   homeworkList: readonly CourseHomework[];
   examDates: readonly CourseExamDate[];
   onNavigateTab: (tab: CourseTab) => void;
-  onAddCourse: () => void;
+  onAddCourse?: () => void;
   onAddHomework: () => void;
   onAddExam: () => void;
   onToggleHomeworkComplete: (id: string) => void;
 };
 
-export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab, onAddCourse }: CoursesOverviewTabProps) {
+export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab }: CoursesOverviewTabProps) {
   const now = useNow();
   const todayDayOfWeek = toCourseDayOfWeekFromDateKey(logicalDayKey(now));
   const nowMinutes = logicalMinutesOfDay(now);
@@ -251,7 +251,7 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab, on
 
       {/* 5. Tanımlı Dersler ve Haftalık Yük Kartı */}
       <Card>
-        <SectionHeader title="Derslerim" actionLabel="+ Ders Ekle" onAction={onAddCourse} />
+        <SectionHeader title="Derslerim" actionLabel="Tümünü Yönet" onAction={() => onNavigateTab("courses")} />
 
         {courses.length === 0 ? (
           <View style={styles.emptyInlineBox}>
@@ -259,11 +259,11 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab, on
             <Text style={styles.emptyInlineText}>Henüz ders tanımlamadın.</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="İlk dersini ekle"
-              onPress={onAddCourse}
+              accessibilityLabel="Dersler sekmesine git"
+              onPress={() => onNavigateTab("courses")}
               style={styles.inlineAddBtn}
             >
-              <Text style={styles.inlineAddBtnText}>Ders Ekle</Text>
+              <Text style={styles.inlineAddBtnText}>Dersleri Yönet</Text>
             </Pressable>
           </View>
         ) : (
@@ -273,7 +273,13 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab, on
               const color = resolveCourseColor(course.color);
 
               return (
-                <View key={course.id} style={styles.courseChipCard}>
+                <Pressable
+                  key={course.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${course.name} dersini yönetmek için dersler sekmesine git`}
+                  onPress={() => onNavigateTab("courses")}
+                  style={styles.courseChipCard}
+                >
                   <View style={[styles.courseColorIndicator, { backgroundColor: color }]} />
                   <View style={styles.courseChipInfo}>
                     <Text numberOfLines={1} style={styles.courseChipTitle}>
@@ -284,7 +290,7 @@ export function CoursesOverviewTab({ courses, slots, settings, onNavigateTab, on
                       {course.room ? ` · ${course.room}` : ""}
                     </Text>
                   </View>
-                </View>
+                </Pressable>
               );
             })}
           </View>

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, RefreshControl, Text, View } from "react-native";
+import { Alert, Pressable, RefreshControl, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { CourseDto } from "@personalhub/api-client";
 import {
   DEFAULT_COURSE_SETTINGS,
   generateCoursePeriodSlots,
@@ -37,6 +38,7 @@ import {
   type CourseHomework,
 } from "./courseHomeworkPreferences";
 import { CourseHomeworkTab } from "./CourseHomeworkTab";
+import { CourseManagementTab } from "./CourseManagementTab";
 import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
 import { CoursesOverviewTab } from "./CoursesOverviewTab";
 import { CoursesTimeline } from "./CoursesTimeline";
@@ -76,6 +78,7 @@ export function CoursesScreen() {
   const [homeworkEditorOpen, setHomeworkEditorOpen] = useState(false);
   const [editingHomework, setEditingHomework] = useState<CourseHomework | null>(null);
   const [courseCreateOpen, setCourseCreateOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<CourseDto | null>(null);
   const [editorPeriodIndex, setEditorPeriodIndex] = useState<number | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
 
@@ -151,18 +154,58 @@ export function CoursesScreen() {
     }
   };
 
-  const handleCreateCourseOnly = async (draft: {
+  const handleSaveCourse = async (draft: {
+    id?: string;
     name: string;
     teacher?: string;
     room?: string;
     color: CourseColorKey;
   }) => {
     try {
-      await createCourseMutation.mutateAsync(draft);
-      setToast({ id: `course-create-${Date.now()}`, message: `"${draft.name}" dersi tanımlandı.` });
+      if (draft.id) {
+        await updateCourseMutation.mutateAsync({
+          id: draft.id,
+          payload: {
+            name: draft.name,
+            teacher: draft.teacher ?? null,
+            room: draft.room ?? null,
+            color: draft.color,
+          },
+        });
+        setToast({ id: `course-upd-${Date.now()}`, message: `"${draft.name}" dersi güncellendi.` });
+      } else {
+        await createCourseMutation.mutateAsync({
+          name: draft.name,
+          teacher: draft.teacher,
+          room: draft.room,
+          color: draft.color,
+        });
+        setToast({ id: `course-create-${Date.now()}`, message: `"${draft.name}" dersi tanımlandı.` });
+      }
+      setEditingCourse(null);
     } catch (error) {
-      setToast({ id: `course-create-err-${Date.now()}`, message: getMutationError(error, "Ders eklenemedi.") });
+      setToast({
+        id: `course-err-${Date.now()}`,
+        message: getMutationError(error, draft.id ? "Ders güncellenemedi." : "Ders eklenemedi."),
+      });
     }
+  };
+
+  const handleDeleteCourseWithConfirm = (course: CourseDto) => {
+    Alert.alert(
+      "Dersi Sil",
+      `"${course.name}" dersini ve haftalık programdaki tüm saatlerini silmek istediğinize emin misiniz?`,
+      [
+        { text: "Vazgeç", style: "cancel" },
+        {
+          text: "Sil",
+          style: "destructive",
+          onPress: () => {
+            void handleDeleteCourse(course.id);
+          },
+        },
+      ]
+    );
   };
 
   const handleRemoveFromSlot = async (slotId: string) => {
@@ -264,6 +307,11 @@ export function CoursesScreen() {
     deleteCourseMutation.isPending;
 
   const handleFabPress = () => {
+    if (activeTab === "courses") {
+      setEditingCourse(null);
+      setCourseCreateOpen(true);
+      return;
+    }
     if (activeTab === "homework") {
       setEditingHomework(null);
       setHomeworkEditorOpen(true);
@@ -274,17 +322,20 @@ export function CoursesScreen() {
       setExamEditorOpen(true);
       return;
     }
+    setEditingCourse(null);
     setCourseCreateOpen(true);
   };
 
   const fabConfig =
-    activeTab === "homework"
-      ? { label: "Ödev Ekle", hint: "Yeni ders ödevi veya proje ekleme formunu açar" }
-      : activeTab === "exams"
-        ? { label: "Sınav / Not Ekle", hint: "Yeni sınav, quiz veya not ekleme formunu açar" }
-        : { label: "Ders Ekle", hint: "Yeni ders tanımlama formunu açar" };
+    activeTab === "courses"
+      ? { label: "Ders Ekle", hint: "Yeni ders tanımlama formunu açar" }
+      : activeTab === "homework"
+        ? { label: "Ödev Ekle", hint: "Yeni ders ödevi veya proje ekleme formunu açar" }
+        : activeTab === "exams"
+          ? { label: "Sınav / Not Ekle", hint: "Yeni sınav, quiz veya not ekleme formunu açar" }
+          : { label: "Ders Ekle", hint: "Yeni ders tanımlama formunu açar" };
 
-  const showFab = activeTab === "overview" || activeTab === "timetable";
+  const showFab = activeTab === "courses" || activeTab === "timetable";
 
   return (
     <TabBarScreenProvider value>
@@ -317,7 +368,11 @@ export function CoursesScreen() {
                       homeworkList={homeworkList}
                       examDates={examDates}
                       onNavigateTab={setActiveTab}
-                      onAddCourse={() => setCourseCreateOpen(true)}
+                      onAddCourse={() => {
+                        setActiveTab("courses");
+                        setEditingCourse(null);
+                        setCourseCreateOpen(true);
+                      }}
                       onAddHomework={() => {
                         setEditingHomework(null);
                         setHomeworkEditorOpen(true);
@@ -327,6 +382,22 @@ export function CoursesScreen() {
                         setExamEditorOpen(true);
                       }}
                       onToggleHomeworkComplete={id => void handleToggleHomeworkComplete(id)}
+                    />
+                  )}
+
+                  {activeTab === "courses" && (
+                    <CourseManagementTab
+                      courses={data.courses}
+                      slots={serverSlots ?? []}
+                      onAddCourse={() => {
+                        setEditingCourse(null);
+                        setCourseCreateOpen(true);
+                      }}
+                      onEditCourse={course => {
+                        setEditingCourse(course);
+                        setCourseCreateOpen(true);
+                      }}
+                      onDeleteCourse={course => handleDeleteCourseWithConfirm(course)}
                     />
                   )}
 
@@ -408,8 +479,12 @@ export function CoursesScreen() {
 
                   <CourseCreateSheet
                     visible={courseCreateOpen}
-                    onClose={() => setCourseCreateOpen(false)}
-                    onSave={draft => void handleCreateCourseOnly(draft)}
+                    editingCourse={editingCourse}
+                    onClose={() => {
+                      setCourseCreateOpen(false);
+                      setEditingCourse(null);
+                    }}
+                    onSave={draft => void handleSaveCourse(draft)}
                   />
 
                   <CourseHomeworkEditorSheet
