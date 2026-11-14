@@ -215,6 +215,8 @@ export interface ModuleActivityListProps {
   summary: DayActivitySummary;
   plans?: readonly PlanBlock[];
   courseMetaByBlockId?: ReadonlyMap<string, TodayCourseBreakMeta>;
+  /** Birleşik kart içinde gömülü kullanıldığında dış Card ve tekrarlı başlık satırını gizler. */
+  embedded?: boolean;
   onToggleDone?: (block: PlanBlock) => void;
   onPressBlock?: (block: PlanBlock) => void;
   onDelete?: (item: DayActivity) => void;
@@ -229,6 +231,7 @@ export function ModuleActivityList({
   summary,
   plans = [],
   courseMetaByBlockId,
+  embedded = false,
   onToggleDone,
   onPressBlock,
   onDelete,
@@ -259,6 +262,76 @@ export function ModuleActivityList({
   const totalTimeText = totalMinutes > 0 ? ` · ${formatDuration(totalMinutes)}` : "";
   const badgeText = totalCount === 0 ? "Kayıt / Plan Yok" : `${totalCount} Öğe${totalTimeText}`;
 
+  const body =
+    totalCount === 0 ? (
+      <View style={styles.emptyContainer}>
+        <Ionicons name="apps-outline" size={26} color={mobileTheme.colors.textMuted} />
+        <Text style={styles.emptyText}>Bu gün için henüz alan aktivitesi veya planı bulunmuyor.</Text>
+        {onOpenModules ? (
+          <Pressable
+            style={styles.emptyActionBtn}
+            onPress={onOpenModules}
+            accessibilityRole="button"
+            accessibilityLabel="Alanları aç"
+          >
+            <Ionicons name="apps" size={15} color={mobileTheme.colors.primary} />
+            <Text style={styles.emptyActionBtnText}>Alanları Aç</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    ) : (
+      <View style={styles.sectionsContainer}>
+        {sortedModuleKeys.map(modKey => {
+          const meta = metaFor(modKey as DayActivityModule);
+          const items = summary.items.filter(item => item.module === modKey);
+          const modPlans = plans.filter(b => moduleOfBlock(b, courseMetaByBlockId?.has(b.id) ?? false) === modKey);
+          const modCount = items.length + modPlans.length;
+          const modMinutes =
+            items.reduce((sum, a) => sum + a.durationMinutes, 0) +
+            modPlans.reduce((sum, b) => sum + (getBlockMinutes(b) || 0), 0);
+
+          return (
+            <View key={modKey} style={styles.moduleSection}>
+              <View style={styles.moduleHeaderRow}>
+                <View style={[styles.moduleIconBadge, { backgroundColor: meta.tint }]}>
+                  <Ionicons name={meta.icon} size={14} color={meta.color} />
+                </View>
+                <Text style={styles.moduleName} accessibilityRole="header">
+                  {meta.name}
+                </Text>
+                {modCount > 0 ? (
+                  <View style={styles.moduleBadge}>
+                    <Text style={styles.moduleBadgeText}>
+                      {modCount} öğe{modMinutes > 0 ? ` · ${formatDuration(modMinutes)}` : ""}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+
+              <View style={styles.itemsList}>
+                {modPlans.map(block => (
+                  <ModulePlanItem
+                    key={`plan-${block.id}`}
+                    block={block}
+                    courseMeta={courseMetaByBlockId?.get(block.id)}
+                    onPress={onPressBlock}
+                    onToggleDone={onToggleDone}
+                  />
+                ))}
+                {items.map(item => (
+                  <ModuleActivityItem key={`activity-${item.id}`} item={item} {...rowHandlers} />
+                ))}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    );
+
+  if (embedded) {
+    return body;
+  }
+
   return (
     <Card style={styles.card}>
       {/* Üst Başlık Satırı */}
@@ -278,71 +351,7 @@ export function ModuleActivityList({
         </View>
       </View>
 
-      {/* İçerik veya Boş Durum */}
-      {totalCount === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Ionicons name="apps-outline" size={26} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.emptyText}>Bu gün için henüz alan aktivitesi veya planı bulunmuyor.</Text>
-          {onOpenModules ? (
-            <Pressable
-              style={styles.emptyActionBtn}
-              onPress={onOpenModules}
-              accessibilityRole="button"
-              accessibilityLabel="Alanları aç"
-            >
-              <Ionicons name="apps" size={15} color={mobileTheme.colors.primary} />
-              <Text style={styles.emptyActionBtnText}>Alanları Aç</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : (
-        <View style={styles.sectionsContainer}>
-          {sortedModuleKeys.map(modKey => {
-            const meta = metaFor(modKey as DayActivityModule);
-            const items = summary.items.filter(item => item.module === modKey);
-            const modPlans = plans.filter(b => moduleOfBlock(b, courseMetaByBlockId?.has(b.id) ?? false) === modKey);
-            const modCount = items.length + modPlans.length;
-            const modMinutes =
-              items.reduce((sum, a) => sum + a.durationMinutes, 0) +
-              modPlans.reduce((sum, b) => sum + (getBlockMinutes(b) || 0), 0);
-
-            return (
-              <View key={modKey} style={styles.moduleSection}>
-                <View style={styles.moduleHeaderRow}>
-                  <View style={[styles.moduleIconBadge, { backgroundColor: meta.tint }]}>
-                    <Ionicons name={meta.icon} size={14} color={meta.color} />
-                  </View>
-                  <Text style={styles.moduleName} accessibilityRole="header">
-                    {meta.name}
-                  </Text>
-                  {modCount > 0 ? (
-                    <View style={styles.moduleBadge}>
-                      <Text style={styles.moduleBadgeText}>
-                        {modCount} öğe{modMinutes > 0 ? ` · ${formatDuration(modMinutes)}` : ""}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-
-                <View style={styles.itemsList}>
-                  {modPlans.map(block => (
-                    <ModulePlanItem
-                      key={`plan-${block.id}`}
-                      block={block}
-                      courseMeta={courseMetaByBlockId?.get(block.id)}
-                      onPress={onPressBlock}
-                      onToggleDone={onToggleDone}
-                    />
-                  ))}
-                  {items.map(item => (
-                    <ModuleActivityItem key={`activity-${item.id}`} item={item} {...rowHandlers} />
-                  ))}
-                </View>
-              </View>
-            );
-          })}
-        </View>
-      )}
+      {body}
     </Card>
   );
 }
