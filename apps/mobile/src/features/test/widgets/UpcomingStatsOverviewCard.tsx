@@ -35,7 +35,7 @@ export function UpcomingStatsOverviewCard({ counts }: UpcomingStatsOverviewCardP
         {/* Faturalar */}
         <View style={styles.statItem}>
           <View style={styles.iconBadgeBill}>
-            <Ionicons name="receipt-outline" size={16} color={mobileTheme.colors.accent} />
+            <Ionicons name="receipt-outline" size={16} color={mobileTheme.colors.accentText} />
           </View>
           <View>
             <Text style={styles.statValue}>{counts.bill}</Text>
@@ -90,47 +90,46 @@ const styles = themedStyles(() => ({
   statItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
   },
   statValue: {
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
   },
   statLabel: {
-    fontSize: 10,
-    fontWeight: "500",
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   iconBadgePending: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: `${mobileTheme.colors.primary}15`,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
   iconBadgeBill: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: `${mobileTheme.colors.accent}15`,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.accentSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   iconBadgeAcademic: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: `${mobileTheme.colors.primary}15`,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
   iconBadgeCompleted: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: `${mobileTheme.colors.success}15`,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.successSoft,
     alignItems: "center",
     justifyContent: "center",
   },

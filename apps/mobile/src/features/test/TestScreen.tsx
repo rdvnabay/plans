@@ -180,8 +180,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 2,
   },
   listSectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   viewModeToggle: {
@@ -196,7 +195,7 @@ const styles = themedStyles(() => ({
   modeButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: mobileTheme.spacing.xs,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
@@ -206,13 +205,12 @@ const styles = themedStyles(() => ({
     ...mobileTheme.shadow.card,
   },
   modeButtonText: {
-    fontSize: 11,
-    fontWeight: "500",
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   modeButtonTextActive: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
   listContainer: {
     paddingBottom: 28,
@@ -224,46 +222,45 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 8,
-    paddingHorizontal: 2,
+    marginBottom: mobileTheme.spacing.sm,
+    paddingHorizontal: mobileTheme.spacing.xxs,
   },
   groupTitleGroup: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
     flex: 1,
   },
   groupIconCircle: {
     width: 26,
     height: 26,
-    borderRadius: 13,
-    backgroundColor: `${mobileTheme.colors.primary}15`,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
   groupTitle: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   groupSubtitle: {
-    fontSize: 10,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
   groupCountBadge: {
     paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingVertical: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   groupCountText: {
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   groupItemsContainer: {
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
   },
 }));
