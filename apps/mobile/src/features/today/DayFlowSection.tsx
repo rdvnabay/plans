@@ -42,7 +42,6 @@ export function DayFlowSection({ flow, title = "Gün akışı", currentId }: Day
     setView,
     complete,
     openBlock,
-    deleteActivity,
     openPlanForDate,
   } = flow;
 
@@ -61,7 +60,6 @@ export function DayFlowSection({ flow, title = "Gün akışı", currentId }: Day
           courseMetaByBlockId={courseMetaByBlockId}
           onToggleDone={complete}
           onPressBlock={openBlock}
-          onDelete={deleteActivity}
           onOpenModules={() => router.push("/areas")}
         />
       ) : planLoaded && !hasEntries ? (
@@ -88,7 +86,6 @@ export function DayFlowSection({ flow, title = "Gün akışı", currentId }: Day
           onPressBlock={openBlock}
           onPressFreeSlot={canPlan ? openPlanForDate : undefined}
           onPlan={canPlan ? openPlanForDate : undefined}
-          onDeleteActivity={deleteActivity}
         />
       )}
     </View>

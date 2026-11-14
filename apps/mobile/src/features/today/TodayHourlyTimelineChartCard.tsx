@@ -197,6 +197,12 @@ export function TodayHourlyTimelineChartCard({
   const doneCount = activeFeed.summary.completedPlans + activeFeed.summary.extras;
   const hasItems = activeFeed.timeline.length > 0 || activeFeed.anytime.length > 0;
   const timelineEntries = buildTimelineEntries(activeFeed.timeline, courseMetaByBlockId, nowMinutes, showFreeSlots);
+  const planSummarySubtitle =
+    activeFeed.summary.plans > 0
+      ? `${activeFeed.summary.plans} plan${activeFeed.summary.extras > 0 ? ` · ${activeFeed.summary.extras} kayıt` : ""}`
+      : activeFeed.summary.extras > 0
+        ? `${activeFeed.summary.extras} aktivite kaydı`
+        : "Zaman blokları";
 
   return (
     <Card style={styles.card}>
@@ -206,8 +212,8 @@ export function TodayHourlyTimelineChartCard({
             <Ionicons name="time" size={18} color={mobileTheme.colors.primary} />
           </View>
           <View>
-            <Text style={styles.cardTitle}>Saatlik Akış Çizelgesi</Text>
-            <Text style={styles.cardSubtitle}>Canlı zaman çizgisi ve planlar</Text>
+            <Text style={styles.cardTitle}>Saatlik Çizelge</Text>
+            <Text style={styles.cardSubtitle}>{planSummarySubtitle}</Text>
           </View>
         </View>
 

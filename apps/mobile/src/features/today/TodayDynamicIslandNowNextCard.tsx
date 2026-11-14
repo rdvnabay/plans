@@ -219,34 +219,7 @@ export function TodayDynamicIslandNowNextCard({
               <Text style={styles.prepPillText}>{next.target ? formatTarget(next.target) : next.category}</Text>
             </View>
           </View>
-        ) : anytime ? (
-          <View style={styles.nextBar}>
-            <View style={styles.nextIconBox}>
-              <Text style={styles.nextTag}>GÜN İÇİNDE</Text>
-            </View>
-
-            <View style={styles.nextInfo}>
-              <Text style={styles.nextTime}>Saatsiz Plan</Text>
-              <Text style={styles.nextTitle} numberOfLines={1}>
-                {anytime.title}
-              </Text>
-            </View>
-
-            <View style={styles.prepPill}>
-              <Text style={styles.prepPillText}>{anytime.category}</Text>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.nextBar}>
-            <View style={styles.nextIconBox}>
-              <Text style={styles.nextTag}>GÜN</Text>
-            </View>
-            <View style={styles.nextInfo}>
-              <Text style={styles.nextTime}>Son Blok</Text>
-              <Text style={styles.nextTitle}>Günün son planındasın</Text>
-            </View>
-          </View>
-        )}
+        ) : null}
       </Card>
     );
   }
@@ -270,33 +243,33 @@ export function TodayDynamicIslandNowNextCard({
 
         <View style={styles.nowHeroCard}>
           <View style={styles.nowBadgeRow}>
-            <View style={[styles.liveIndicator, { backgroundColor: mobileTheme.colors.primary }]} />
-            <Text style={[styles.liveText, { color: mobileTheme.colors.primary }]}>SIRADAKİ ODAK</Text>
+            <View style={styles.timeBadge}>
+              <Ionicons name="time-outline" size={12} color={mobileTheme.colors.primaryDeep} />
+              <Text style={styles.timeBadgeText}>
+                {next.start} - {next.end}
+              </Text>
+            </View>
             <View style={styles.spacer} />
             <Text style={styles.timerCountdown}>{formatDuration(startsIn)} sonra</Text>
           </View>
 
           <Text style={styles.nowTaskTitle}>{next.title}</Text>
-          <View style={styles.nowMetaRow}>
-            <View style={styles.metaItem}>
-              <Ionicons name="time-outline" size={13} color={mobileTheme.colors.textMuted} />
-              <Text style={styles.metaItemText}>
-                {next.start} - {next.end}
-              </Text>
+          {next.category || next.target ? (
+            <View style={styles.nowMetaRow}>
+              {next.category ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{next.category}</Text>
+                </View>
+              ) : null}
+              {next.target ? (
+                <View style={styles.metaItem}>
+                  <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.metaItemText}>{formatTarget(next.target)}</Text>
+                </View>
+              ) : null}
             </View>
-            {next.category ? (
-              <View style={styles.metaItem}>
-                <Ionicons name="pricetag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                <Text style={styles.metaItemText}>{next.category}</Text>
-              </View>
-            ) : null}
-            {next.target ? (
-              <View style={styles.metaItem}>
-                <Ionicons name="flag-outline" size={13} color={mobileTheme.colors.textMuted} />
-                <Text style={styles.metaItemText}>{formatTarget(next.target)}</Text>
-              </View>
-            ) : null}
-          </View>
+          ) : null}
 
           <View style={styles.actionRow}>
             <Pressable
@@ -320,23 +293,6 @@ export function TodayDynamicIslandNowNextCard({
             </Pressable>
           </View>
         </View>
-
-        {anytime ? (
-          <View style={styles.nextBar}>
-            <View style={styles.nextIconBox}>
-              <Text style={styles.nextTag}>GÜN İÇİNDE</Text>
-            </View>
-            <View style={styles.nextInfo}>
-              <Text style={styles.nextTime}>Saatsiz Görev</Text>
-              <Text style={styles.nextTitle} numberOfLines={1}>
-                {anytime.title}
-              </Text>
-            </View>
-            <View style={styles.prepPill}>
-              <Text style={styles.prepPillText}>{anytime.category}</Text>
-            </View>
-          </View>
-        ) : null}
       </Card>
     );
   }
@@ -511,6 +467,20 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 8,
+  },
+  timeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.full,
+  },
+  timeBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: mobileTheme.colors.primaryDeep,
   },
   liveIndicator: {
     width: 8,

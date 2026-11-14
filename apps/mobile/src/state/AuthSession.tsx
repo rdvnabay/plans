@@ -17,7 +17,6 @@ import { clearExamPreferences } from "@/features/exams/examPreferences";
 import { clearAllMockDrafts } from "@/features/exams/mockDraft";
 import { clearLibraryPreferences } from "@/features/library/libraryPreferences";
 import { clearPlanStore, refreshPlansFromServer } from "@/features/plan/planStore";
-import { clearRecentLogs } from "@/features/quick-add/recentLogs";
 import { clearSportsPreferences } from "@/features/sports/api";
 import { focusTimerActions } from "@/features/today/focusTimerStore";
 import { clearAccountScopedMobilePreferences } from "@/state/mobilePreferencesStorage";
@@ -45,7 +44,6 @@ const isSignedIn = (status: AuthStatus) => status === "user";
  */
 async function clearDeviceRecords(): Promise<void> {
   await Promise.all([
-    clearRecentLogs(),
     clearCourseExamPreferences(),
     clearCourseHomeworkPreferences(),
     clearExamPreferences(),
