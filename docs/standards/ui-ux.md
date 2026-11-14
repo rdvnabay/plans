@@ -34,19 +34,21 @@ Bu kurallar PR incelemesinde denetlenir; istisna PR açıklamasında gerekçelen
 
 ## 4. Renk ve tema
 
-- Renkler yalnız aktif temadan okunur: `themedStyles` fabrikası içinde `mobileTheme.colors` (kaynak `nativeThemes[tema][mod]`). Bileşende ham hex ve `nativeColors`'a doğrudan erişim yasaktır, çünkü tema değişince güncellenmez (ESLint kuralı #116).
-- Sistem / Açık / Koyu seçimi; varsayılan **Sistem**.
+- Renkler yalnız aktif temadan okunur: `themedStyles` fabrikası içinde `mobileTheme.colors` (kaynak `nativeThemes[tema][mod]`). Bileşende ham hex, ham `rgb(...)`/`rgba(...)` ve ad-hoc şeffaflık birleştirmesi (`${color}18`) yasaktır; yumuşak zeminler (`primarySoft`, `accentSoft`, `successSoft`, `warningSoft`, `infoSoft`, `dangerSoft`, `onPrimaryOverlay`) ve kart üzeri vurgu metni (`accentText`) kullanılır. `nativeColors`'a doğrudan erişim yasaktır.
+- Sistem / Açık / Koyu seçimi; varsayılan tema **Kobalt** (`cobalt`), varsayılan mod **Sistem** (`system`). Her temanın açık ve koyu sürümü bulunur.
 - Kontrast: metin ≥ 4.5:1, büyük metin (≥18sp kalın / ≥24sp) ve UI bileşen sınırları ≥ 3:1. Yeni metin/yüzey çiftinin oranı hesaplanır ve PR’da belirtilir; mevcut `apps/mobile/src/__tests__/tokens-contrast.test.ts` korunur ancak testler yerelde veya otomatik iş akışlarında çalıştırılmaz.
 - Renk tek başına anlam taşımaz (tamamlandı = ikon + üstü çizili; hata = ikon + metin).
-- Koyu temada saf siyah yok (#111614), yükseklik daha açık yüzeyle ifade edilir; doygun renkler açılmış tonlarla.
-- Modül ve ders renkleri iki tema için ayrı ton setiyle tanımlanır.
+- Koyu temada saf siyah yok (yüzeyler koyu grafit/arduvaz katmanlarla ayrılır); doygun renkler açılmış tonlarla, `primaryDeep` iki modda da yüzey/arka plan kontrastını koruyacak şekilde tanımlanır.
+- Modül ve ders renkleri her temanın açık ve koyu sürümü için ayrı ton setiyle tanımlanır.
 
 ## 5. Tipografi
 
-- Ölçek: `nativeTypography` (display 32, title 24, heading 18, body 15, label 13, caption 12).
-- **12sp altı metin yasak** (yalnız `maxFontSizeMultiplier` sınırlı sayısal rozetlerde istisna).
+- Yazı tipi: paketli **Plus Jakarta Sans** (`nativeFontFamilies`: Regular 400, Medium 500, SemiBold 600, Bold 700, ExtraBold 800); sistem fontuna düşülmez.
+- Sabit 11 rollü ölçek (`nativeTypography`): `timer` (40/46), `display` (32/38), `title` (24/30), `titleSm` (20/26), `heading` (18/24), `subheading` (16/22), `body` (15/22), `bodyStrong` (15/22), `label` (13/18), `caption` (12/16), `captionStrong` (12/16).
+- Bileşen stillerinde ham `fontSize`, `fontWeight` veya `fontFamily` yazılmaz; yalnız `...mobileTheme.type.<rol>` kullanılır ve rol yayıldıktan sonra boyut/kalınlık ezilmez.
+- **12sp altı metin yasak** (en küçük okunabilir boyut `caption` / `captionStrong` = 12sp).
 - `allowFontScaling` kapatılmaz. Her ekran Android'de 200% font ölçeğinde denenir; sabit yükseklikli kapsayıcı yerine `minHeight`.
-- Sayılar (süre, sayaç) için tabular rakamlar (`fontVariant: ["tabular-nums"]`).
+- Sayılar (süre, sayaç, yüzde, net, tutar) için tabular rakamlar (`fontVariant: ["tabular-nums"]`).
 
 ## 6. Dokunma ve geri bildirim
 
