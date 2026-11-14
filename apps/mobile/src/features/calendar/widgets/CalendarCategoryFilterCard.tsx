@@ -49,14 +49,14 @@ const styles = themedStyles(() => ({
   container: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    gap: 6,
   },
   pill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 20,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
@@ -68,7 +68,7 @@ const styles = themedStyles(() => ({
   },
   pillText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: mobileTheme.colors.textSecondary,
   },

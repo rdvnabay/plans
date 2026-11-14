@@ -5,12 +5,7 @@ import { addDaysToKey, fromDateKey, logicalDayKey, type PlanBlock } from "@perso
 import { Screen } from "@/components/Screen";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import {
-  CalendarAgendaStreamCard,
-  CalendarCategoryFilterCard,
-  CalendarMonthViewCard,
-  type CalendarDomain,
-} from "@/features/calendar/widgets";
+import { CalendarAgendaStreamCard, CalendarMonthViewCard, type CalendarDomain } from "@/features/calendar/widgets";
 import { BlockEditorSheet, planActions, usePlanCompletionFeedback, type BlockEditorTarget } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
 import { themedStyles } from "@/theme";
@@ -88,14 +83,12 @@ export function CalendarScreen() {
           {/* 1. İnteraktif Aylık Takvim Görünümü */}
           <CalendarMonthViewCard selectedDateKey={selectedDateKey} onSelectDate={setSelectedDateKey} />
 
-          {/* 2. Alan / Kategori Filtresi */}
-          <CalendarCategoryFilterCard selectedDomain={selectedDomain} onSelectDomain={setSelectedDomain} />
-
-          {/* 3. Günün Akışı (Saatli Akış & Gün İçi Görevler) */}
+          {/* 2. Günün Akışı (Saatli Akış, Kategori Filtresi & Gün İçi Görevler) */}
           <CalendarAgendaStreamCard
             dateKey={selectedDateKey}
             dateLabel={formattedDateLabel}
             filterDomain={selectedDomain}
+            onSelectDomain={setSelectedDomain}
             onSelectBlock={block => setEditorTarget({ mode: "edit", dateKey: selectedDateKey, block })}
             onToggleDone={handleToggleDone}
             onAddBlock={handleAddBlock}

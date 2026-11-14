@@ -4,7 +4,10 @@ import { Pressable, Text, View } from "react-native";
 import { formatDuration, getBlockMinutes, parseClock, type DayActivity, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { useDayActivities } from "@/features/activity";
-import type { CalendarDomain } from "@/features/calendar/widgets/CalendarCategoryFilterCard";
+import {
+  CalendarCategoryFilterCard,
+  type CalendarDomain,
+} from "@/features/calendar/widgets/CalendarCategoryFilterCard";
 import { useDayPlan } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -12,6 +15,7 @@ type CalendarAgendaStreamCardProps = {
   dateKey: string;
   dateLabel: string;
   filterDomain: CalendarDomain;
+  onSelectDomain?: (domain: CalendarDomain) => void;
   onSelectBlock?: (block: PlanBlock) => void;
   onToggleDone?: (block: PlanBlock) => void;
   onAddBlock?: () => void;
@@ -102,10 +106,26 @@ function formatBlockTime(block: PlanBlock): string {
   return "Gün içi";
 }
 
+function formatActivityModule(mod: string): string {
+  switch (mod) {
+    case "exams":
+      return "Sınav";
+    case "sports":
+      return "Spor";
+    case "library":
+      return "Kitap";
+    case "tech":
+      return "Çalışma";
+    default:
+      return mod ? mod.charAt(0).toUpperCase() + mod.slice(1) : "Aktivite";
+  }
+}
+
 export function CalendarAgendaStreamCard({
   dateKey,
   dateLabel,
   filterDomain,
+  onSelectDomain,
   onSelectBlock,
   onToggleDone,
   onAddBlock,
@@ -147,42 +167,16 @@ export function CalendarAgendaStreamCard({
 
   return (
     <Card style={styles.card}>
-      {/* Başlık Satırı */}
-      <View style={styles.headerRow}>
-        <View style={styles.titleGroup}>
-          <View style={styles.iconBadge}>
-            <Ionicons name="time-outline" size={18} color={mobileTheme.colors.primary} />
-          </View>
-          <View style={styles.headerTextGroup}>
-            <Text style={styles.cardTitle}>Günün Akışı</Text>
-            <Text style={styles.cardSubtitle}>{dateLabel}</Text>
-          </View>
-        </View>
-
-        <View style={styles.headerRightActions}>
-          {/* Gün Değiştirme Okları */}
-          {onPrevDay && onNextDay && (
-            <View style={styles.dayShiftGroup}>
-              <Pressable
-                hitSlop={6}
-                onPress={onPrevDay}
-                style={({ pressed }) => [styles.arrowBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Önceki gün"
-              >
-                <Ionicons name="chevron-back" size={14} color={mobileTheme.colors.textMuted} />
-              </Pressable>
-              <Pressable
-                hitSlop={6}
-                onPress={onNextDay}
-                style={({ pressed }) => [styles.arrowBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Sonraki gün"
-              >
-                <Ionicons name="chevron-forward" size={14} color={mobileTheme.colors.textMuted} />
-              </Pressable>
+      {/* Başlık, Tarih Navigasyonu ve Filtre Bölümü */}
+      <View style={styles.headerBlock}>
+        {/* Üst Satır: Başlık & Tamamlanma Rozeti */}
+        <View style={styles.headerTopRow}>
+          <View style={styles.titleGroup}>
+            <View style={styles.iconBadge}>
+              <Ionicons name="time-outline" size={18} color={mobileTheme.colors.primary} />
             </View>
-          )}
+            <Text style={styles.cardTitle}>Günün Akışı</Text>
+          </View>
 
           {/* Tamamlanma Rozeti */}
           {totalCount > 0 && (
@@ -196,6 +190,43 @@ export function CalendarAgendaStreamCard({
             </View>
           )}
         </View>
+
+        {/* Alt Satır: Seçili Tarih & Gün Değiştirme Butonları */}
+        <View style={styles.dateNavRow}>
+          <Text style={styles.cardSubtitle} numberOfLines={1}>
+            {dateLabel}
+          </Text>
+
+          {onPrevDay && onNextDay && (
+            <View style={styles.dayShiftGroup}>
+              <Pressable
+                hitSlop={8}
+                onPress={onPrevDay}
+                style={({ pressed }) => [styles.arrowBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Önceki gün"
+              >
+                <Ionicons name="chevron-back" size={15} color={mobileTheme.colors.textMuted} />
+              </Pressable>
+              <Pressable
+                hitSlop={8}
+                onPress={onNextDay}
+                style={({ pressed }) => [styles.arrowBtn, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Sonraki gün"
+              >
+                <Ionicons name="chevron-forward" size={15} color={mobileTheme.colors.textMuted} />
+              </Pressable>
+            </View>
+          )}
+        </View>
+
+        {/* Alan / Kategori Filtresi */}
+        {onSelectDomain && (
+          <View style={styles.filterRow}>
+            <CalendarCategoryFilterCard selectedDomain={filterDomain} onSelectDomain={onSelectDomain} />
+          </View>
+        )}
       </View>
 
       {totalItemCount === 0 ? (
@@ -403,7 +434,7 @@ export function CalendarAgendaStreamCard({
                         {act.title}
                       </Text>
                       <Text style={styles.activityMeta}>
-                        {act.module.toUpperCase()} · {formatDuration(act.durationMinutes)}
+                        {formatActivityModule(act.module)} · {formatDuration(act.durationMinutes)}
                         {act.amount ? ` · ${act.amount.value} ${act.amount.unit}` : ""}
                       </Text>
                     </View>
@@ -436,7 +467,10 @@ const styles = themedStyles(() => ({
     padding: 16,
     gap: 16,
   },
-  headerRow: {
+  headerBlock: {
+    gap: 10,
+  },
+  headerTopRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -445,10 +479,6 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    flex: 1,
-  },
-  headerTextGroup: {
-    flex: 1,
   },
   iconBadge: {
     width: 36,
@@ -463,15 +493,22 @@ const styles = themedStyles(() => ({
     fontSize: 16,
     color: mobileTheme.colors.text,
   },
-  cardSubtitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    color: mobileTheme.colors.textSecondary,
-  },
-  headerRightActions: {
+  dateNavRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    justifyContent: "space-between",
+    paddingTop: 2,
+  },
+  cardSubtitle: {
+    ...mobileTheme.type.body,
+    fontSize: 13,
+    fontWeight: "600",
+    color: mobileTheme.colors.textSecondary,
+    flex: 1,
+    marginRight: 8,
+  },
+  filterRow: {
+    paddingTop: 4,
   },
   dayShiftGroup: {
     flexDirection: "row",
@@ -484,8 +521,8 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   arrowBtn: {
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
@@ -597,12 +634,9 @@ const styles = themedStyles(() => ({
     borderRadius: 3,
   },
   sectionTitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
+    fontSize: 13,
     color: mobileTheme.colors.textSecondary,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   sectionBadge: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
