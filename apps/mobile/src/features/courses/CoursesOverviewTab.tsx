@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { CourseSlotDto } from "@personalhub/api-client";
 import {
+  daysBetweenKeys,
   generateCoursePeriodSlots,
   logicalDayKey,
   logicalMinutesOfDay,
@@ -10,12 +11,12 @@ import {
   type CourseSettingsData,
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 import { resolveCourseColor, toCourseDayOfWeekFromDateKey } from "./api";
 import type { CourseExamDate } from "./courseExamPreferences";
 import type { CourseHomework } from "./courseHomeworkPreferences";
+import { CourseExamCountdownRow, CourseGradeResultRow, CourseHomeworkChecklistRow } from "./CourseOverviewTowerRows";
 import type { CourseTab } from "./CoursesBottomNav";
 
 type CoursesOverviewTabProps = {
@@ -23,172 +24,194 @@ type CoursesOverviewTabProps = {
   settings: CourseSettingsData;
   homeworkList: readonly CourseHomework[];
   examDates: readonly CourseExamDate[];
-  onNavigateTab: (tab: CourseTab) => void;
-  onAddHomework: () => void;
-  onAddExam: () => void;
+  onNavigateTab?: (tab: CourseTab) => void;
+  onAddHomework?: () => void;
+  onAddExam?: () => void;
   onToggleHomeworkComplete: (id: string) => void;
 };
 
-export function CoursesOverviewTab({ slots, settings, onNavigateTab }: CoursesOverviewTabProps) {
+type TodayLessonItem = {
+  periodIndex: number;
+  courseName: string;
+  startTime: string;
+  endTime: string;
+  room: string | null;
+  teacher: string | null;
+  color: string | undefined;
+  status: "past" | "current" | "next" | "upcoming";
+  remainingMinutes?: number;
+  startsInMinutes?: number;
+};
+
+export function CoursesOverviewTab({
+  slots,
+  settings,
+  homeworkList,
+  examDates,
+  onToggleHomeworkComplete,
+}: CoursesOverviewTabProps) {
+  const [showPastLessons, setShowPastLessons] = useState(false);
   const now = useNow();
-  const todayDayOfWeek = toCourseDayOfWeekFromDateKey(logicalDayKey(now));
+  const todayKey = logicalDayKey(now);
+  const todayDayOfWeek = toCourseDayOfWeekFromDateKey(todayKey);
   const nowMinutes = logicalMinutesOfDay(now);
 
-  // Bugünkü ders slotları
-  const todaySlots = useMemo(() => {
+  const todayLessons = useMemo((): readonly TodayLessonItem[] => {
     const periodSlots = generateCoursePeriodSlots(settings, todayDayOfWeek, slots as CourseSlotDto[]);
-    return periodSlots.filter(s => s.assignment !== null);
-  }, [settings, todayDayOfWeek, slots]);
-
-  // Şu anki veya sıradaki dersi bul
-  const currentOrNextStatus = useMemo(() => {
-    if (todaySlots.length === 0) return null;
-
-    const currentSlot = todaySlots.find(s => {
-      const startMin = parseClock(s.startTime);
-      const endMin = parseClock(s.endTime);
-      return startMin !== null && endMin !== null && nowMinutes >= startMin && nowMinutes < endMin;
-    });
-
-    if (currentSlot) {
-      const endMin = parseClock(currentSlot.endTime) ?? nowMinutes;
-      const minutesRemaining = Math.max(0, endMin - nowMinutes);
-      return {
-        type: "current" as const,
-        slot: currentSlot,
-        note: `${minutesRemaining} dk kaldı (Bitiş: ${currentSlot.endTime})`,
-      };
-    }
-
-    const nextSlot = todaySlots.find(s => {
+    const assigned = periodSlots.filter(s => s.assignment !== null);
+    const nextSlotPeriod = assigned.find(s => {
       const startMin = parseClock(s.startTime);
       return startMin !== null && startMin > nowMinutes;
-    });
+    })?.periodIndex;
 
-    if (nextSlot) {
-      const startMin = parseClock(nextSlot.startTime) ?? nowMinutes;
-      const minutesUntil = Math.max(0, startMin - nowMinutes);
-      const hoursUntil = Math.floor(minutesUntil / 60);
-      const minsRem = minutesUntil % 60;
-      const timeStr = hoursUntil > 0 ? `${hoursUntil} sa ${minsRem} dk sonra` : `${minsRem} dk sonra`;
+    return assigned.map(slot => {
+      const startMin = parseClock(slot.startTime);
+      const endMin = parseClock(slot.endTime);
+      let status: TodayLessonItem["status"] = "upcoming";
+      let remainingMinutes: number | undefined;
+      let startsInMinutes: number | undefined;
+
+      if (endMin !== null && nowMinutes >= endMin) {
+        status = "past";
+      } else if (startMin !== null && endMin !== null && nowMinutes >= startMin && nowMinutes < endMin) {
+        status = "current";
+        remainingMinutes = Math.max(0, endMin - nowMinutes);
+      } else if (slot.periodIndex === nextSlotPeriod && startMin !== null) {
+        status = "next";
+        startsInMinutes = Math.max(0, startMin - nowMinutes);
+      }
+
       return {
-        type: "next" as const,
-        slot: nextSlot,
-        note: `${timeStr} başlıyor (${nextSlot.startTime})`,
+        periodIndex: slot.periodIndex,
+        courseName: slot.assignment?.courseName ?? "Ders",
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        room: slot.assignment?.room ?? null,
+        teacher: slot.assignment?.teacher ?? null,
+        color: slot.assignment?.color,
+        status,
+        remainingMinutes,
+        startsInMinutes,
       };
+    });
+  }, [settings, todayDayOfWeek, slots, nowMinutes]);
+
+  const statusBannerTitle = useMemo((): string => {
+    if (todayLessons.length === 0) return "Bugün ders programın boş";
+
+    const currentLesson = todayLessons.find(l => l.status === "current");
+    if (currentLesson) {
+      return `Şu an ${currentLesson.courseName} dersindesin · ${currentLesson.remainingMinutes ?? 0} dk kaldı`;
     }
 
-    return {
-      type: "finished" as const,
-      slot: null,
-      note: "Bugünkü tüm dersler tamamlandı",
-    };
-  }, [todaySlots, nowMinutes]);
+    const nextLesson = todayLessons.find(l => l.status === "next");
+    if (nextLesson) {
+      const mins = nextLesson.startsInMinutes ?? 0;
+      const hours = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      const timeStr = hours > 0 ? `${hours} sa ${remMins} dk sonra` : `${remMins} dk sonra`;
+      const hasPast = todayLessons.some(l => l.status === "past");
+      return hasPast
+        ? `Teneffüstesin · ${timeStr} ${nextLesson.courseName} başlıyor`
+        : `İlk ders ${timeStr} başlıyor (${nextLesson.startTime} · ${nextLesson.courseName})`;
+    }
+
+    return `Bugünkü ${todayLessons.length} dersin tamamlandı`;
+  }, [todayLessons]);
+
+  const pastLessons = useMemo(() => todayLessons.filter(l => l.status === "past"), [todayLessons]);
+  const remainingLessons = useMemo(() => todayLessons.filter(l => l.status !== "past"), [todayLessons]);
+  const visibleLessons = showPastLessons ? todayLessons : remainingLessons;
+
+  const upcomingExams = useMemo(
+    () =>
+      [...examDates]
+        .filter(e => e.score === undefined && daysBetweenKeys(todayKey, e.dateKey) >= 0)
+        .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+        .slice(0, 3),
+    [examDates, todayKey]
+  );
+
+  const recentGrades = useMemo(
+    () =>
+      [...examDates]
+        .filter(e => e.score !== undefined)
+        .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
+        .slice(0, 3),
+    [examDates]
+  );
 
   return (
-    <View style={styles.container}>
-      {/* 1. Günün Ders Durumu & Canlı Akış Kartı */}
-      <Card style={styles.heroCard}>
-        <SectionHeader title="Bugünün Dersleri" actionLabel="Tüm Program" onAction={() => onNavigateTab("timetable")} />
-
-        {currentOrNextStatus?.type === "current" && currentOrNextStatus.slot && (
-          <View style={styles.activeLessonBanner}>
-            <View style={styles.pulseIndicator}>
-              <View style={styles.pulseDot} />
-              <Text style={styles.pulseText}>ŞU AN DERSTESİN</Text>
-            </View>
-            <View style={styles.activeLessonContent}>
-              <View
-                style={[
-                  styles.courseColorBar,
-                  { backgroundColor: resolveCourseColor(currentOrNextStatus.slot.assignment?.color) },
-                ]}
-              />
-              <View style={styles.activeLessonDetails}>
-                <Text style={styles.activeLessonTitle}>{currentOrNextStatus.slot.assignment?.courseName}</Text>
-                <Text style={styles.activeLessonSubtitle}>
-                  {currentOrNextStatus.slot.periodIndex}. Ders · {currentOrNextStatus.note}
-                </Text>
-                {(currentOrNextStatus.slot.assignment?.room || currentOrNextStatus.slot.assignment?.teacher) && (
-                  <View style={styles.metaRow}>
-                    {currentOrNextStatus.slot.assignment?.room && (
-                      <View style={styles.metaBadge}>
-                        <Ionicons name="location-outline" size={13} color={mobileTheme.colors.textSecondary} />
-                        <Text style={styles.metaBadgeText}>{currentOrNextStatus.slot.assignment.room}</Text>
-                      </View>
-                    )}
-                    {currentOrNextStatus.slot.assignment?.teacher && (
-                      <View style={styles.metaBadge}>
-                        <Ionicons name="person-outline" size={13} color={mobileTheme.colors.textSecondary} />
-                        <Text style={styles.metaBadgeText}>{currentOrNextStatus.slot.assignment.teacher}</Text>
-                      </View>
-                    )}
-                  </View>
-                )}
-              </View>
-            </View>
+    <View style={styles.stack}>
+      {/* Kule 1: Bugünün Kalan Dersleri */}
+      <Card style={styles.towerCard}>
+        <View style={styles.towerHeader}>
+          <View style={styles.stepCircle}>
+            <Text style={styles.stepCircleText}>1</Text>
           </View>
-        )}
+          <View style={styles.towerTitleCol}>
+            <Text style={styles.towerTitle}>Bugünün Kalan Dersleri</Text>
+            <Text style={styles.towerSub}>{statusBannerTitle}</Text>
+          </View>
+        </View>
 
-        {currentOrNextStatus?.type === "next" && currentOrNextStatus.slot && (
-          <View style={styles.nextLessonBanner}>
-            <View style={styles.nextLessonHeader}>
-              <Ionicons name="time-outline" size={16} color={mobileTheme.colors.primary} />
-              <Text style={styles.nextLessonTag}>SIRADAKİ DERS: {currentOrNextStatus.note}</Text>
-            </View>
-            <Text style={styles.nextLessonTitle}>{currentOrNextStatus.slot.assignment?.courseName}</Text>
-            <Text style={styles.nextLessonMeta}>
-              {currentOrNextStatus.slot.periodIndex}. Ders · {currentOrNextStatus.slot.startTime} -{" "}
-              {currentOrNextStatus.slot.endTime}
-              {currentOrNextStatus.slot.assignment?.room ? ` · ${currentOrNextStatus.slot.assignment.room}` : ""}
+        {pastLessons.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showPastLessons }}
+            accessibilityLabel={
+              showPastLessons ? "Tamamlanan dersleri gizle" : `Tamamlanan ${pastLessons.length} dersi göster`
+            }
+            onPress={() => setShowPastLessons(prev => !prev)}
+            style={({ pressed }) => [styles.pastToggleBtn, pressed && styles.pressed]}
+          >
+            <Ionicons name="checkmark-done-outline" size={16} color={mobileTheme.colors.success} />
+            <Text style={styles.pastToggleText}>
+              {showPastLessons
+                ? `Tamamlanan ${pastLessons.length} dersi gizle`
+                : `Tamamlanan ${pastLessons.length} ders gizlendi (Göster)`}
             </Text>
-          </View>
-        )}
+            <Ionicons
+              name={showPastLessons ? "chevron-up" : "chevron-down"}
+              size={16}
+              color={mobileTheme.colors.textSecondary}
+            />
+          </Pressable>
+        ) : null}
 
-        {todaySlots.length === 0 ? (
-          <View style={styles.emptyDayBox}>
-            <Ionicons name="sunny-outline" size={32} color={mobileTheme.colors.textMuted} />
-            <Text style={styles.emptyDayTitle}>Bugün dersin bulunmuyor</Text>
-            <Text style={styles.emptyDaySubtitle}>
-              Bugün için planlanmış bir ders saati yok. Dinlenme, tekrar veya ödevlerine vakit ayırabilirsin.
+        {visibleLessons.length === 0 ? (
+          <View style={styles.calmEmptyBox}>
+            <Ionicons
+              name={todayLessons.length === 0 ? "sunny-outline" : "checkmark-circle-outline"}
+              size={24}
+              color={todayLessons.length === 0 ? mobileTheme.colors.textSecondary : mobileTheme.colors.success}
+            />
+            <Text style={styles.calmEmptyText}>
+              {todayLessons.length === 0
+                ? "Bugün için planlanmış ders saati yok. Şimdi 2. adımdaki ödev teslimlerine geçebilirsin."
+                : "Bugün için kalan ders saati yok. Şimdi 2. adımdaki ödev teslimlerine geçebilirsin."}
             </Text>
           </View>
         ) : (
-          <View style={styles.todaySlotsList}>
-            {todaySlots.map(slot => {
-              const endMin = parseClock(slot.endTime);
-              const isCurrent =
-                currentOrNextStatus?.type === "current" && currentOrNextStatus.slot?.periodIndex === slot.periodIndex;
-              const isPast = endMin !== null && nowMinutes >= endMin;
-              const color = resolveCourseColor(slot.assignment?.color);
+          <View style={styles.listCol}>
+            {visibleLessons.map(lesson => {
+              const isCurrent = lesson.status === "current";
+              const metaParts = [`${lesson.startTime}–${lesson.endTime}`, lesson.room, lesson.teacher].filter(Boolean);
 
               return (
-                <View
-                  key={slot.periodIndex}
-                  style={[styles.slotItem, isCurrent && styles.slotItemCurrent, isPast && styles.slotItemPast]}
-                >
-                  <View style={styles.slotTimeCol}>
-                    <Text style={[styles.slotTimeText, isPast && styles.textMuted]}>{slot.startTime}</Text>
-                    <Text style={styles.slotTimeSub}>{slot.endTime}</Text>
-                  </View>
-                  <View style={[styles.slotColorBadge, { backgroundColor: color }]} />
-                  <View style={styles.slotInfoCol}>
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.slotCourseName,
-                        isCurrent && styles.slotCourseNameCurrent,
-                        isPast && styles.textMuted,
-                      ]}
-                    >
-                      {slot.assignment?.courseName}
+                <View key={lesson.periodIndex} style={[styles.lessonRow, isCurrent && styles.lessonRowCurrent]}>
+                  <View style={[styles.lessonBar, { backgroundColor: resolveCourseColor(lesson.color) }]} />
+                  <View style={styles.lessonInfo}>
+                    <Text style={styles.lessonTitle}>
+                      {lesson.periodIndex}. Ders · {lesson.courseName}
                     </Text>
-                    <Text numberOfLines={1} style={styles.slotMetaText}>
-                      {slot.periodIndex}. Ders
-                      {slot.assignment?.room ? ` · ${slot.assignment.room}` : ""}
-                      {slot.assignment?.teacher ? ` · ${slot.assignment.teacher}` : ""}
-                    </Text>
+                    <Text style={styles.lessonMeta}>{metaParts.join(" · ")}</Text>
                   </View>
+                  {isCurrent ? (
+                    <View style={styles.nowBadge}>
+                      <Text style={styles.nowBadgeText}>Şimdi</Text>
+                    </View>
+                  ) : null}
                 </View>
               );
             })}
@@ -196,232 +219,135 @@ export function CoursesOverviewTab({ slots, settings, onNavigateTab }: CoursesOv
         )}
       </Card>
 
-      {/* 2. Yaklaşan Ödevler Kartı */}
-      <Card>
-        <SectionHeader title="Yaklaşan Ödevler" actionLabel="Tüm Ödevler" onAction={() => onNavigateTab("homework")} />
-        <View style={styles.emptyInlineBox}>
-          <Ionicons name="warning-outline" size={26} color={mobileTheme.colors.warning} />
-          <Text style={styles.emptyInlineText}>Ödev ve teslim takibi henüz sunucu (API) verisiyle beslenmiyor.</Text>
+      {/* Kule 2: Teslim Edilecek Ödevler */}
+      <Card style={styles.towerCard}>
+        <View style={styles.towerHeader}>
+          <View style={styles.stepCircle}>
+            <Text style={styles.stepCircleText}>2</Text>
+          </View>
+          <View style={styles.towerTitleCol}>
+            <Text style={styles.towerTitle}>Teslim Edilecek Ödevler</Text>
+            <Text style={styles.towerSub}>Tamamladığın ödeve dokunarak listeden düşür</Text>
+          </View>
         </View>
+
+        {homeworkList.length === 0 ? (
+          <View style={styles.calmEmptyBox}>
+            <Ionicons name="warning-outline" size={24} color={mobileTheme.colors.warning} />
+            <Text style={styles.calmEmptyText}>Ödev ve teslim takibi henüz sunucu (API) verisiyle beslenmiyor.</Text>
+          </View>
+        ) : (
+          <View style={styles.listCol}>
+            {homeworkList.map(hw => (
+              <CourseHomeworkChecklistRow
+                key={hw.id}
+                item={hw}
+                todayKey={todayKey}
+                onToggle={onToggleHomeworkComplete}
+              />
+            ))}
+          </View>
+        )}
       </Card>
 
-      {/* 3. Yaklaşan Sınavlar Kartı */}
-      <Card>
-        <SectionHeader title="Yaklaşan Sınavlar" actionLabel="Tüm Sınavlar" onAction={() => onNavigateTab("exams")} />
-        <View style={styles.emptyInlineBox}>
-          <Ionicons name="warning-outline" size={26} color={mobileTheme.colors.warning} />
-          <Text style={styles.emptyInlineText}>Ders sınav takvimi henüz sunucu (API) verisiyle beslenmiyor.</Text>
+      {/* Kule 3: Sınav Hazırlığı & Not Karnesi */}
+      <Card style={styles.towerCard}>
+        <View style={styles.towerHeader}>
+          <View style={styles.stepCircle}>
+            <Text style={styles.stepCircleText}>3</Text>
+          </View>
+          <View style={styles.towerTitleCol}>
+            <Text style={styles.towerTitle}>Sınav Hazırlığı & Not Karnesi</Text>
+            <Text style={styles.towerSub}>Yaklaşan sınavların ve son açıklanan puanların</Text>
+          </View>
         </View>
-      </Card>
 
-      {/* 4. Sonuçlar ve Notlar Kartı */}
-      <Card>
-        <SectionHeader
-          title="Sınav & Quiz Sonuçları"
-          actionLabel="Tüm Notlar"
-          onAction={() => onNavigateTab("exams")}
-        />
-        <View style={styles.emptyInlineBox}>
-          <Ionicons name="warning-outline" size={26} color={mobileTheme.colors.warning} />
-          <Text style={styles.emptyInlineText}>Sınav ve quiz sonuçları henüz sunucu (API) verisiyle beslenmiyor.</Text>
-        </View>
+        {upcomingExams.length === 0 && recentGrades.length === 0 ? (
+          <View style={styles.calmEmptyBox}>
+            <Ionicons name="warning-outline" size={24} color={mobileTheme.colors.warning} />
+            <Text style={styles.calmEmptyText}>
+              Ders sınav takvimi ve sınav/quiz sonuçları henüz sunucu (API) verisiyle beslenmiyor.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.listCol}>
+            {upcomingExams.map(exam => (
+              <CourseExamCountdownRow key={exam.id} exam={exam} todayKey={todayKey} />
+            ))}
+            {recentGrades.map(grade => (
+              <CourseGradeResultRow key={grade.id} exam={grade} />
+            ))}
+          </View>
+        )}
       </Card>
     </View>
   );
 }
 
 const styles = themedStyles(() => ({
-  container: {
-    gap: 16,
+  stack: { gap: mobileTheme.spacing.md },
+  towerCard: { gap: 12 },
+  towerHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  stepCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: mobileTheme.colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  heroCard: {
-    padding: 16,
+  stepCircleText: {
+    ...mobileTheme.type.label,
+    fontWeight: "800",
+    color: mobileTheme.colors.onPrimary,
+    fontVariant: ["tabular-nums"],
   },
-  activeLessonBanner: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.primary,
-    padding: 12,
-    gap: 8,
-  },
-  pulseIndicator: {
+  towerTitleCol: { flex: 1, gap: 2 },
+  towerTitle: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
+  towerSub: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  pastToggleBtn: {
+    minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
-  pulseDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+  pressed: { opacity: 0.75 },
+  pastToggleText: { ...mobileTheme.type.caption, fontWeight: "600", color: mobileTheme.colors.textSecondary, flex: 1 },
+  calmEmptyBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  calmEmptyText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, flex: 1 },
+  listCol: { gap: 8 },
+  lessonRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  lessonRowCurrent: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primarySoft },
+  lessonBar: { width: 4, height: 34, borderRadius: 2 },
+  lessonInfo: { flex: 1, gap: 2 },
+  lessonTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  lessonMeta: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  nowBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.sm,
     backgroundColor: mobileTheme.colors.primary,
   },
-  pulseText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
-    color: mobileTheme.colors.primary,
-    letterSpacing: 0.6,
-  },
-  activeLessonContent: {
-    flexDirection: "row",
-    gap: 10,
-    alignItems: "center",
-  },
-  courseColorBar: {
-    width: 4,
-    height: 38,
-    borderRadius: 2,
-  },
-  activeLessonDetails: {
-    flex: 1,
-    gap: 2,
-  },
-  activeLessonTitle: {
-    ...mobileTheme.type.heading,
-    fontSize: 17,
-    fontWeight: "700",
-    color: mobileTheme.colors.text,
-  },
-  activeLessonSubtitle: {
-    ...mobileTheme.type.body,
-    fontSize: 13,
-    color: mobileTheme.colors.textSecondary,
-  },
-  metaRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 4,
-  },
-  metaBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: mobileTheme.colors.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: mobileTheme.radius.sm,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  metaBadgeText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-  },
-  nextLessonBanner: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    padding: 12,
-    gap: 4,
-  },
-  nextLessonHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  nextLessonTag: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
-  },
-  nextLessonTitle: {
-    ...mobileTheme.type.heading,
-    fontSize: 16,
-    color: mobileTheme.colors.text,
-  },
-  nextLessonMeta: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  emptyDayBox: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  emptyDayTitle: {
-    ...mobileTheme.type.heading,
-    fontSize: 15,
-    color: mobileTheme.colors.text,
-  },
-  emptyDaySubtitle: {
-    ...mobileTheme.type.body,
-    fontSize: 13,
-    color: mobileTheme.colors.textMuted,
-    textAlign: "center",
-  },
-  todaySlotsList: {
-    gap: 8,
-    marginTop: 6,
-  },
-  slotItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    gap: 10,
-  },
-  slotItemCurrent: {
-    borderColor: mobileTheme.colors.primary,
-    backgroundColor: `${mobileTheme.colors.primary}0D`,
-  },
-  slotItemPast: {
-    opacity: 0.6,
-  },
-  slotTimeCol: {
-    width: 48,
-    alignItems: "flex-start",
-  },
-  slotTimeText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.text,
-  },
-  slotTimeSub: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  slotColorBadge: {
-    width: 4,
-    height: 28,
-    borderRadius: 2,
-  },
-  slotInfoCol: {
-    flex: 1,
-    gap: 2,
-  },
-  slotCourseName: {
-    ...mobileTheme.type.body,
-    fontWeight: "600",
-    color: mobileTheme.colors.text,
-  },
-  slotCourseNameCurrent: {
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
-  },
-  slotMetaText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  textMuted: {
-    color: mobileTheme.colors.textMuted,
-  },
-  emptyInlineBox: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 18,
-    gap: 8,
-  },
-  emptyInlineText: {
-    ...mobileTheme.type.body,
-    fontSize: 13,
-    color: mobileTheme.colors.textMuted,
-    textAlign: "center",
-  },
+  nowBadgeText: { ...mobileTheme.type.caption, fontWeight: "800", color: mobileTheme.colors.onPrimary },
 }));
