@@ -41,7 +41,7 @@ export function BudgetStatTilesCard({
       subValue: incomeCount > 0 ? `${incomeCount} gelir kaydı` : "Kayıt yok",
       icon: "arrow-down-circle-outline",
       color: mobileTheme.colors.success,
-      lightBg: mobileTheme.colors.surfaceRaised,
+      lightBg: mobileTheme.colors.successSoft,
     },
     {
       id: "expense",
@@ -50,7 +50,7 @@ export function BudgetStatTilesCard({
       subValue: expenseCount > 0 ? `${expenseCount} harcama kaydı` : "Kayıt yok",
       icon: "arrow-up-circle-outline",
       color: mobileTheme.colors.danger,
-      lightBg: mobileTheme.colors.surfaceRaised,
+      lightBg: mobileTheme.colors.dangerSoft,
     },
     {
       id: "savings",
@@ -59,7 +59,7 @@ export function BudgetStatTilesCard({
       subValue: totalIncome > 0 ? `%${savingsRate} tasarruf oranı` : "Gelir bekleniyor",
       icon: "wallet-outline",
       color: netSavings >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger,
-      lightBg: mobileTheme.colors.surfaceRaised,
+      lightBg: netSavings >= 0 ? mobileTheme.colors.successSoft : mobileTheme.colors.dangerSoft,
     },
   ];
 
@@ -100,18 +100,14 @@ const styles = themedStyles(() => ({
   },
   tileLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   tileValue: {
     ...mobileTheme.type.label,
-    fontSize: 13,
-    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   tileSub: {
     ...mobileTheme.type.caption,
-    fontSize: 9,
     color: mobileTheme.colors.textMuted,
   },
 }));

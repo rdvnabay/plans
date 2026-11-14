@@ -521,7 +521,6 @@ const styles = themedStyles(() => ({
   monthTitleText: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   summaryCard: {
     gap: 14,
@@ -531,14 +530,11 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   netBalanceLabel: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 13,
   },
   netBalanceValue: {
-    fontSize: 28,
-    fontWeight: "800",
-    letterSpacing: -0.5,
+    ...mobileTheme.type.display,
   },
   summaryDivider: {
     height: 1,
@@ -561,11 +557,9 @@ const styles = themedStyles(() => ({
   summaryColLabel: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 12,
   },
   summaryColValue: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
   },
   colDivider: {
     width: 1,
@@ -591,7 +585,7 @@ const styles = themedStyles(() => ({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -599,7 +593,7 @@ const styles = themedStyles(() => ({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.dangerSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -608,31 +602,24 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   heroTitle: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 13,
   },
   heroSubtitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
   },
   incomeHeroAmount: {
-    fontSize: 32,
-    fontWeight: "800",
+    ...mobileTheme.type.display,
     color: mobileTheme.colors.success,
-    letterSpacing: -0.5,
   },
   expenseHeroAmount: {
-    fontSize: 32,
-    fontWeight: "800",
+    ...mobileTheme.type.display,
     color: mobileTheme.colors.danger,
-    letterSpacing: -0.5,
   },
   cardHelperText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
   },
   quickPresetsGrid: {
     flexDirection: "row",
@@ -655,15 +642,11 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   quickPresetName: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontSize: 12,
   },
   quickPresetAmount: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    fontSize: 13,
+    ...mobileTheme.type.label,
   },
   pressed: {
     opacity: 0.7,
@@ -671,7 +654,6 @@ const styles = themedStyles(() => ({
   headerCount: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
   },
   emptyContainer: {
     alignItems: "center",
@@ -682,15 +664,12 @@ const styles = themedStyles(() => ({
   emptyTitle: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
-    fontSize: 15,
   },
   emptyDescription: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
     paddingHorizontal: 24,
-    fontSize: 13,
-    lineHeight: 18,
   },
   trailingActionRow: {
     flexDirection: "row",
@@ -699,15 +678,14 @@ const styles = themedStyles(() => ({
   },
   entryAmountText: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
   },
   incomeText: {
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.success,
-    fontWeight: "700",
   },
   expenseText: {
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.danger,
-    fontWeight: "700",
   },
   mutedText: {
     ...mobileTheme.type.caption,

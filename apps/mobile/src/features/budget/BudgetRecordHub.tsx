@@ -96,8 +96,8 @@ export function BudgetRecordHub({
     const isExpense = mode === "expense";
     const type = isExpense ? 2 : 1;
     const catName = isExpense
-      ? EXPENSE_CATEGORIES.find(c => c.id === category)?.name ?? "Gider"
-      : INCOME_CATEGORIES.find(c => c.id === incomeSource)?.name ?? "Gelir";
+      ? (EXPENSE_CATEGORIES.find(c => c.id === category)?.name ?? "Gider")
+      : (INCOME_CATEGORIES.find(c => c.id === incomeSource)?.name ?? "Gelir");
 
     create.mutate(
       {
@@ -312,9 +312,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.success,
   },
   modeTabText: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   modeTabTextActive: {
     color: mobileTheme.colors.onPrimary,
@@ -333,13 +332,11 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   currencySymbol: {
-    fontSize: 28,
-    fontWeight: "800",
+    ...mobileTheme.type.title,
     color: mobileTheme.colors.primary,
   },
   amountInput: {
-    fontSize: 32,
-    fontWeight: "800",
+    ...mobileTheme.type.display,
     color: mobileTheme.colors.text,
     minWidth: 100,
     textAlign: "left",
@@ -360,10 +357,8 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   presetChipText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 12,
   },
   sectionGroup: {
     gap: 8,
@@ -371,8 +366,6 @@ const styles = themedStyles(() => ({
   sectionTitle: {
     ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
-    fontWeight: "700",
   },
   categoryRow: {
     gap: 8,
@@ -394,14 +387,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   categoryChipText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
   },
   categoryChipTextActive: {
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
   noteInput: {
     ...mobileTheme.type.body,
@@ -410,7 +400,6 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   templatesGrid: {
     flexDirection: "row",
@@ -430,16 +419,12 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   templateName: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontSize: 12,
   },
   templateAmount: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
-    fontSize: 12,
   },
   pressed: {
     opacity: 0.75,
