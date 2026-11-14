@@ -108,7 +108,7 @@ const styles = themedStyles(() => ({
   bar: {
     flexDirection: "row",
     alignItems: "center",
-    paddingTop: 8,
+    paddingTop: mobileTheme.spacing.sm,
     backgroundColor: mobileTheme.colors.surface,
     borderTopColor: mobileTheme.colors.border,
     borderTopWidth: 1,
@@ -119,10 +119,10 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
     minHeight: mobileTheme.touchTarget.min,
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
   },
   pressed: {
     opacity: 0.7,
   },
-  label: { fontSize: 12, fontWeight: "600", marginTop: 2 },
+  label: { ...mobileTheme.type.captionStrong, marginTop: mobileTheme.spacing.xxs },
 }));

@@ -88,8 +88,10 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
     flexDirection: "row",
@@ -110,7 +112,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   levelBadge: {
@@ -123,13 +124,11 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   currentLevel: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   nextLevel: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   skillsGrid: {
@@ -150,12 +149,10 @@ const styles = themedStyles(() => ({
   },
   skillName: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.text,
   },
   skillPercent: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -182,7 +179,6 @@ const styles = themedStyles(() => ({
   },
   tipText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     flex: 1,
   },

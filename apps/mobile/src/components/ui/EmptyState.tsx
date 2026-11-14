@@ -36,7 +36,7 @@ const styles = themedStyles(() => ({
   container: {
     alignItems: "center",
     gap: 6,
-    paddingVertical: 24,
+    paddingVertical: mobileTheme.spacing.lg,
     paddingHorizontal: 20,
     borderRadius: mobileTheme.radius.lg,
     borderWidth: 1,
@@ -49,8 +49,8 @@ const styles = themedStyles(() => ({
     height: 48,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 4,
-    borderRadius: 16,
+    marginBottom: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, textAlign: "center" },
@@ -58,7 +58,7 @@ const styles = themedStyles(() => ({
   action: {
     minHeight: mobileTheme.touchTarget.min,
     justifyContent: "center",
-    marginTop: 8,
+    marginTop: mobileTheme.spacing.sm,
     paddingHorizontal: 20,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primary,

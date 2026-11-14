@@ -50,7 +50,7 @@ export function ProfileScreen() {
   const notifPref = useNotificationPreferences().data;
   const notifPerm = useNotificationPermission().data;
   const notificationsOn = Boolean(notifPref?.enabled && notifPerm === "granted");
-  const themeName = nativeThemes[themeId]?.name ?? "Kil";
+  const themeName = nativeThemes[themeId]?.name ?? nativeThemes.cobalt.name;
   const modeLabel = mode === "system" ? "Sistem" : mode === "dark" ? "Koyu" : "Açık";
 
   const [activeSheet, setActiveSheet] = useState<SettingSheetKey | null>(null);
@@ -265,22 +265,22 @@ export function ProfileScreen() {
 }
 
 const styles = themedStyles(() => ({
-  sheetContent: { gap: 14, paddingBottom: 16 },
+  sheetContent: { gap: mobileTheme.spacing.md, paddingBottom: mobileTheme.spacing.md },
   caption: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   fieldLabel: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  timeZoneSection: { gap: 10, paddingTop: 8 },
-  timeZoneCopy: { gap: 2 },
+  timeZoneSection: { gap: mobileTheme.spacing.sm, paddingTop: mobileTheme.spacing.sm },
+  timeZoneCopy: { gap: mobileTheme.spacing.xxs },
   messageBanner: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
     paddingVertical: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: mobileTheme.spacing.md,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   message: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
-  about: { alignItems: "center", gap: 4, paddingVertical: 8 },
-  version: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontWeight: "600" },
+  about: { alignItems: "center", gap: mobileTheme.spacing.xs, paddingVertical: mobileTheme.spacing.sm },
+  version: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
 }));

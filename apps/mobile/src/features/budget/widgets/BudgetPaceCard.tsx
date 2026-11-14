@@ -116,7 +116,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   statusBadge: {
@@ -128,15 +127,13 @@ const styles = themedStyles(() => ({
     borderRadius: 6,
   },
   badgeSuccess: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   badgeWarning: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.warningSoft,
   },
   statusText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
   },
   textSuccess: {
     color: mobileTheme.colors.success,
@@ -157,8 +154,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
   },
   metricValue: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   track: {
@@ -183,16 +179,14 @@ const styles = themedStyles(() => ({
   },
   footerSubText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   footerPaceText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   paceBold: {
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
 }));

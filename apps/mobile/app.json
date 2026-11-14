@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#19171C",
+    "backgroundColor": "#0D1117",
     "icon": "./assets/icon.png",
     "plugins": [
       "expo-router",
@@ -19,9 +19,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#F8F6F2",
+          "backgroundColor": "#F3F6FB",
           "dark": {
-            "backgroundColor": "#19171C"
+            "backgroundColor": "#0D1117"
           }
         }
       ]
@@ -31,11 +31,11 @@
     },
     "android": {
       "package": "com.personalhub.app",
-      "backgroundColor": "#19171C",
+      "backgroundColor": "#0D1117",
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#29242D"
+        "backgroundColor": "#161B22"
       },
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
     },

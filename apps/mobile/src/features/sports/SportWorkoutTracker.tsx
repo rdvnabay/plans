@@ -1247,16 +1247,14 @@ const styles = themedStyles(() => ({
     gap: 8,
     padding: 12,
     borderRadius: mobileTheme.radius.md,
-    backgroundColor: `${mobileTheme.colors.warning}15`,
+    backgroundColor: mobileTheme.colors.warningSoft,
     borderWidth: 1,
-    borderColor: `${mobileTheme.colors.warning}30`,
+    borderColor: mobileTheme.colors.warning,
   },
   apiWarningText: {
     flex: 1,
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
-    lineHeight: 18,
   },
   cardHeader: {
     flexDirection: "row",
@@ -1265,8 +1263,7 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: "600",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
     flex: 1,
   },
@@ -1277,9 +1274,8 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   badgeText: {
-    fontSize: 11,
-    color: mobileTheme.colors.primary,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   daySelectorRow: {
     flexDirection: "row",
@@ -1303,17 +1299,14 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   dayButtonText: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
   },
   dayButtonTextSelected: {
     color: mobileTheme.colors.onPrimary,
-    fontWeight: "700",
   },
   dayButtonTextToday: {
-    color: mobileTheme.colors.primary,
-    fontWeight: "700",
+    color: mobileTheme.colors.primaryDeep,
   },
   dayDot: {
     width: 4,
@@ -1339,8 +1332,7 @@ const styles = themedStyles(() => ({
     paddingTop: 4,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   addRoutineBtn: {
@@ -1353,9 +1345,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   addRoutineText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   routineCard: {
     gap: 12,
@@ -1372,8 +1363,7 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   routineTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   routineActions: {
@@ -1412,17 +1402,15 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   exerciseNumberText: {
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   exerciseName: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   exerciseMeta: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   startExerciseBtn: {
@@ -1437,8 +1425,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   startExerciseBtnText: {
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
   emptyDayCard: {
@@ -1448,13 +1435,12 @@ const styles = themedStyles(() => ({
     textAlign: "center",
   },
   emptyDayTitle: {
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
   emptyDayDesc: {
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
     paddingHorizontal: 16,
@@ -1477,18 +1463,16 @@ const styles = themedStyles(() => ({
     marginBottom: 8,
   },
   settingLabel: {
-    fontSize: 14,
-    fontWeight: "500",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   settingHint: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   settingValueHighlight: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.primaryDeep,
   },
   stepperContainer: {
     flexDirection: "row",
@@ -1510,8 +1494,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   stepperValue: {
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
     minWidth: 32,
     textAlign: "center",
@@ -1541,9 +1524,8 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   statusPillText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
     letterSpacing: 0.5,
   },
   statusPillRest: {
@@ -1556,14 +1538,12 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   statusPillRestText: {
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.warning,
     letterSpacing: 0.5,
   },
   progressCounter: {
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   targetDisplaySection: {
@@ -1572,9 +1552,8 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   targetHeading: {
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
-    fontWeight: "500",
   },
   bigTargetRow: {
     flexDirection: "row",
@@ -1596,15 +1575,12 @@ const styles = themedStyles(() => ({
     minWidth: 90,
   },
   targetNumber: {
-    fontSize: 44,
-    fontWeight: "800",
+    ...mobileTheme.type.timer,
     color: mobileTheme.colors.text,
-    lineHeight: 50,
   },
   targetUnit: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.primaryDeep,
   },
   recordAttemptRow: {
     flexDirection: "row",
@@ -1613,9 +1589,8 @@ const styles = themedStyles(() => ({
     marginTop: 6,
   },
   recordPrompt: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "500",
   },
   quickRecordChip: {
     paddingHorizontal: 10,
@@ -1634,9 +1609,8 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   quickRecordText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   timerDisplayContainer: {
     alignItems: "center",
@@ -1644,10 +1618,10 @@ const styles = themedStyles(() => ({
     paddingVertical: 4,
   },
   timerValue: {
-    fontSize: 48,
-    fontWeight: "800",
+    ...mobileTheme.type.timer,
     color: mobileTheme.colors.text,
     letterSpacing: 2,
+    fontVariant: ["tabular-nums"],
   },
   timerProgressBar: {
     width: "100%",
@@ -1670,8 +1644,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   timerModifierText: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   timerPlayBtn: {
@@ -1685,8 +1658,7 @@ const styles = themedStyles(() => ({
     minHeight: mobileTheme.touchTarget.min,
   },
   timerPlayText: {
-    fontSize: 14,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.onPrimary,
   },
   nextTargetPreview: {
@@ -1701,14 +1673,12 @@ const styles = themedStyles(() => ({
     alignItems: "center",
   },
   nextTargetLabel: {
-    fontSize: 13,
-    fontWeight: "500",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
   },
   nextTargetValue: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.primaryDeep,
   },
   finishedCard: {
     alignItems: "center",
@@ -1725,13 +1695,12 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   finishedTitle: {
-    fontSize: 18,
-    fontWeight: "700",
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
   finishedSubtitle: {
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
     paddingHorizontal: 16,
@@ -1753,12 +1722,12 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   statsSummaryNumber: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.titleSm,
+    color: mobileTheme.colors.primaryDeep,
+    fontVariant: ["tabular-nums"],
   },
   statsSummaryLabel: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     marginTop: 2,
   },
@@ -1770,9 +1739,8 @@ const styles = themedStyles(() => ({
     paddingVertical: 4,
   },
   undoText: {
-    fontSize: 12,
-    color: mobileTheme.colors.primary,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   completedSetsList: {
     gap: 8,
@@ -1801,24 +1769,22 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   setNumberText: {
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   setRowTitle: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   setRowMeta: {
-    fontSize: 11,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   setRowRight: {
     alignItems: "flex-end",
   },
   setRestDurationText: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   footerActions: {
@@ -1832,7 +1798,7 @@ const styles = themedStyles(() => ({
     padding: 8,
   },
   cancelWorkoutText: {
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textMuted,
   },
 }));
@@ -1846,18 +1812,17 @@ const editorStyles = themedStyles(() => ({
     gap: 8,
   },
   fieldLabel: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   textInput: {
+    ...mobileTheme.type.body,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
     color: mobileTheme.colors.text,
     minHeight: mobileTheme.touchTarget.min,
   },
@@ -1879,9 +1844,8 @@ const editorStyles = themedStyles(() => ({
     paddingVertical: 4,
   },
   addExText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   exerciseItemBox: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -1897,22 +1861,21 @@ const editorStyles = themedStyles(() => ({
     gap: 8,
   },
   exerciseItemNumber: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
     minWidth: 18,
   },
   exerciseNameInput: {
     flex: 1,
+    ...mobileTheme.type.body,
     backgroundColor: mobileTheme.colors.surface,
     borderRadius: mobileTheme.radius.sm,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    fontSize: 13,
     color: mobileTheme.colors.text,
-    minHeight: 36,
+    minHeight: mobileTheme.touchTarget.min,
   },
   deleteExBtn: {
     padding: 6,
@@ -1928,8 +1891,7 @@ const editorStyles = themedStyles(() => ({
     gap: 4,
   },
   valLabel: {
-    fontSize: 11,
-    fontWeight: "500",
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   miniStepper: {
@@ -1947,8 +1909,7 @@ const editorStyles = themedStyles(() => ({
     justifyContent: "center",
   },
   valText: {
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     minWidth: 26,
     textAlign: "center",

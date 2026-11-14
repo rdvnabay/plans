@@ -107,7 +107,7 @@ export function ExamRecordHub({
           {recent.length > 0 && !search ? (
             <View style={styles.recentBlock}>
               <View style={styles.sectionHeader}>
-                <Ionicons name="flash" size={14} color={mobileTheme.colors.accent} />
+                <Ionicons name="flash" size={14} color={mobileTheme.colors.accentText} />
                 <Text style={styles.sectionTitle}>Son Çalıştıkların</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
@@ -220,7 +220,7 @@ export function ExamRecordHub({
               style={({ pressed }) => [styles.draftBanner, pressed && styles.pressed]}
             >
               <View style={styles.draftIconBox}>
-                <Ionicons name="time" size={20} color={mobileTheme.colors.accent} />
+                <Ionicons name="time" size={20} color={mobileTheme.colors.accentText} />
               </View>
               <View style={styles.draftCopy}>
                 <Text style={styles.draftTitle}>Yarıda Kalan Deneme Taslağı</Text>
@@ -233,7 +233,7 @@ export function ExamRecordHub({
                   · Kaldığın adımdan devam et
                 </Text>
               </View>
-              <Ionicons name="arrow-forward" size={18} color={mobileTheme.colors.accent} />
+              <Ionicons name="arrow-forward" size={18} color={mobileTheme.colors.accentText} />
             </Pressable>
           ) : null}
 
@@ -326,9 +326,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   modeTabText: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   modeTabTextActive: {
     color: mobileTheme.colors.onPrimary,
@@ -336,7 +335,7 @@ const styles = themedStyles(() => ({
   container: { gap: 14 },
   recentBlock: { gap: 8 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  sectionTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.textMuted, fontSize: 12 },
+  sectionTitle: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted },
   recentRow: { gap: 8, paddingVertical: 2 },
   recentChip: {
     paddingVertical: 8,
@@ -348,8 +347,8 @@ const styles = themedStyles(() => ({
     minWidth: 110,
     maxWidth: 160,
   },
-  recentChipSubject: { ...mobileTheme.type.caption, color: mobileTheme.colors.primary, fontSize: 11 },
-  recentChipName: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 13, marginTop: 2 },
+  recentChipSubject: { ...mobileTheme.type.caption, color: mobileTheme.colors.primary },
+  recentChipName: { ...mobileTheme.type.label, color: mobileTheme.colors.text, marginTop: 2 },
   searchBar: {
     minHeight: 46,
     flexDirection: "row",
@@ -382,11 +381,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   subjectChipActive: {
-    backgroundColor: mobileTheme.colors.text,
-    borderColor: mobileTheme.colors.text,
+    backgroundColor: mobileTheme.colors.primary,
+    borderColor: mobileTheme.colors.primary,
   },
-  subjectChipText: { ...mobileTheme.type.body, color: mobileTheme.colors.textMuted, fontSize: 13 },
-  subjectChipTextActive: { color: mobileTheme.colors.background, fontWeight: "600" },
+  subjectChipText: { ...mobileTheme.type.label, color: mobileTheme.colors.textMuted },
+  subjectChipTextActive: { color: mobileTheme.colors.onPrimary },
   topicList: { gap: 6 },
   topicRow: {
     minHeight: 52,
@@ -401,8 +400,8 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   topicInfo: { flex: 1, gap: 2, marginRight: 8 },
-  topicName: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 14 },
-  topicSubject: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontSize: 11 },
+  topicName: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  topicSubject: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   topicArrow: { opacity: 0.5 },
   emptyText: {
     ...mobileTheme.type.caption,
@@ -411,7 +410,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 20,
   },
   mockContainer: { gap: 12 },
-  mockSectionHeading: { ...mobileTheme.type.label, color: mobileTheme.colors.textMuted, fontSize: 12, marginTop: 4 },
+  mockSectionHeading: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted, marginTop: 4 },
   draftBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -431,8 +430,8 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   draftCopy: { flex: 1, gap: 2 },
-  draftTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 13 },
-  draftDesc: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontSize: 11 },
+  draftTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  draftDesc: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   mockCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -452,17 +451,15 @@ const styles = themedStyles(() => ({
   },
   mockCopy: { flex: 1, gap: 2 },
   mockTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mockTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text, fontSize: 15 },
+  mockTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   badgeLabel: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
-    fontSize: 10,
-    fontWeight: "700",
     backgroundColor: mobileTheme.colors.primarySoft,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
   },
-  mockDesc: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontSize: 12 },
+  mockDesc: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   pressed: { opacity: 0.7 },
 }));

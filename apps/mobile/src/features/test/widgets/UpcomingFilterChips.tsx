@@ -48,7 +48,7 @@ export function UpcomingFilterChips({ selected, onSelect, counts }: UpcomingFilt
             <Ionicons
               name={item.icon}
               size={14}
-              color={isActive ? mobileTheme.colors.surface : mobileTheme.colors.textMuted}
+              color={isActive ? mobileTheme.colors.onPrimary : mobileTheme.colors.textMuted}
             />
             <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{item.label}</Text>
             {item.count > 0 && (
@@ -68,8 +68,8 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 8,
-    paddingVertical: 2,
+    gap: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xxs,
     marginBottom: mobileTheme.spacing.md,
   },
   chip: {
@@ -88,28 +88,27 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   chipText: {
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   chipTextActive: {
-    color: mobileTheme.colors.surface,
+    color: mobileTheme.colors.onPrimary,
   },
   countBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingVertical: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   countBadgeActive: {
-    backgroundColor: "rgba(255,255,255,0.25)",
+    backgroundColor: mobileTheme.colors.onPrimaryOverlay,
   },
   countText: {
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
+    fontVariant: ["tabular-nums"],
   },
   countTextActive: {
-    color: mobileTheme.colors.surface,
+    color: mobileTheme.colors.onPrimary,
   },
 }));

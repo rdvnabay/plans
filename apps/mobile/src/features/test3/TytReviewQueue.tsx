@@ -96,15 +96,15 @@ export function TytReviewQueue({ reviews, onAdvanceReview, onPlanReview }: TytRe
 
 const styles = themedStyles(() => ({
   root: { gap: mobileTheme.spacing.sm },
-  dueCount: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep, fontWeight: "600" },
+  dueCount: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primaryDeep },
   reviewList: { gap: 10 },
   reviewCard: { gap: mobileTheme.spacing.sm },
   reviewTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   subjectChip: { borderRadius: mobileTheme.radius.full, paddingHorizontal: 8, paddingVertical: 2 },
-  subjectChipText: { ...mobileTheme.type.caption, fontWeight: "700" },
+  subjectChipText: { ...mobileTheme.type.captionStrong },
   reviewTopic: { flex: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   duePill: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  duePillActive: { color: mobileTheme.colors.warning, fontWeight: "700" },
+  duePillActive: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.warning },
   reviewNote: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },
   intervalsRow: { flexDirection: "row", gap: 6 },
   intervalDot: {
@@ -117,7 +117,7 @@ const styles = themedStyles(() => ({
   intervalPassed: { backgroundColor: mobileTheme.colors.primarySoft },
   intervalCurrent: { backgroundColor: mobileTheme.colors.primary },
   intervalText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  intervalTextCurrent: { color: mobileTheme.colors.onPrimary, fontWeight: "700" },
+  intervalTextCurrent: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.onPrimary },
   reviewActions: { flexDirection: "row", gap: 10 },
   reviewBtnPrimary: {
     flex: 1,
@@ -130,7 +130,7 @@ const styles = themedStyles(() => ({
     gap: 6,
     paddingHorizontal: 12,
   },
-  reviewBtnPrimaryText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary, fontWeight: "700" },
+  reviewBtnPrimaryText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
   reviewBtnSecondary: {
     flex: 1,
     minHeight: mobileTheme.touchTarget.min,
@@ -141,6 +141,6 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 12,
   },
   reviewBtnDisabled: { opacity: 0.55 },
-  reviewBtnSecondaryText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep, fontWeight: "600" },
+  reviewBtnSecondaryText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
   pressed: { opacity: 0.8 },
 }));

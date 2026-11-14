@@ -365,7 +365,7 @@ const styles = themedStyles(() => ({
   dayFuture: { opacity: 0.4 },
   valueRow: { minHeight: 16, flexDirection: "row", alignItems: "center", gap: 1 },
   value: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  valueReached: { color: mobileTheme.colors.success, fontWeight: "700" },
+  valueReached: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.success },
   track: {
     width: "100%",
     height: 72,
@@ -379,7 +379,7 @@ const styles = themedStyles(() => ({
   fillReached: { backgroundColor: mobileTheme.colors.success },
   targetLine: { position: "absolute", left: 0, right: 0, height: 2, backgroundColor: mobileTheme.colors.primaryDeep },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  selectedText: { color: mobileTheme.colors.text, fontWeight: "700" },
+  selectedText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendLine: { width: 18, height: 2, backgroundColor: mobileTheme.colors.primaryDeep },

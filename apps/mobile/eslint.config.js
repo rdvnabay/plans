@@ -55,6 +55,52 @@ const featureBoundaryRules = featureModules.map(sourceFeature => {
   };
 });
 
+const colorSyntaxRules = [
+  {
+    selector: "Literal[value=/^#(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i]",
+    message: "Ham hex renk kullanma; @personalhub/ui-tokens/native token'larını kullan.",
+  },
+  {
+    selector: "Literal[value=/rgba?\\s*\\(|hsla?\\s*\\(/i]",
+    message: "Ham rgb/rgba/hsl renk kullanma; mobileTheme.colors.*Soft veya onPrimaryOverlay token'larını kullan.",
+  },
+  {
+    selector: "TemplateElement[value.raw=/rgba?\\s*\\(|hsla?\\s*\\(/i]",
+    message: "Ham rgb/rgba/hsl renk kullanma; mobileTheme.colors.*Soft veya onPrimaryOverlay token'larını kullan.",
+  },
+  {
+    selector:
+      "TemplateLiteral[expressions.length=1][quasis.0.value.raw=''][quasis.1.value.raw=/^[\\da-f]{2}$/i][expressions.0.property.name=/^(colors|color|primary|primaryDeep|accent|accentText|success|warning|info|danger|border|surface|text|textMuted|textSecondary|iconColor)$/]",
+    message: "Renk token'ına hex alfa ekleme (`${color}18`); semantic *Soft token'ını veya opacity kullan.",
+  },
+  {
+    selector:
+      "TemplateLiteral[expressions.length=1][quasis.0.value.raw=''][quasis.1.value.raw=/^[\\da-f]{2}$/i][expressions.0.name=/color/i]",
+    message: "Renk değişkenine hex alfa ekleme (`${color}18`); semantic *Soft token'ını kullan.",
+  },
+];
+
+const styleStandardLockRules = [
+  {
+    selector: "Property[key.name=/^(fontSize|fontWeight|fontFamily|lineHeight)$/]",
+    message:
+      "Ham fontSize, fontWeight, fontFamily veya lineHeight yazma; yalnızca mobileTheme.type.<rol> kullan (docs/standards/ui-ux.md §5).",
+  },
+  {
+    selector: "Property[key.value=/^(fontSize|fontWeight|fontFamily|lineHeight)$/]",
+    message:
+      "Ham fontSize, fontWeight, fontFamily veya lineHeight yazma; yalnızca mobileTheme.type.<rol> kullan (docs/standards/ui-ux.md §5).",
+  },
+  {
+    selector: "MemberExpression[object.name='StyleSheet'][property.name='create']",
+    message: "Bileşende StyleSheet.create yerine themedStyles(() => ({ ... })) kullan (MOB-05).",
+  },
+  {
+    selector: "Identifier[name='nativeColors']",
+    message: "nativeColors doğrudan kullanılmaz; tema uyumu için themedStyles içinde mobileTheme.colors kullan.",
+  },
+];
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -71,13 +117,14 @@ module.exports = defineConfig([
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "Literal[value=/^#(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i]",
-          message: "Ham hex renk kullanma; @personalhub/ui-tokens/native token'larını kullan.",
-        },
-      ],
+      "no-restricted-syntax": ["error", ...colorSyntaxRules],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}", "app/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "src/theme.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...colorSyntaxRules, ...styleStandardLockRules],
     },
   },
   {

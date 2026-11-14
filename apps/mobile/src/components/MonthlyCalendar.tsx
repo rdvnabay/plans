@@ -95,8 +95,8 @@ export function MonthlyCalendar({
 
 const styles = themedStyles(() => ({
   card: {
-    gap: 4,
-    padding: 8,
+    gap: mobileTheme.spacing.xs,
+    padding: mobileTheme.spacing.sm,
     paddingBottom: 12,
     borderRadius: mobileTheme.radius.lg,
     borderWidth: 1,
@@ -118,15 +118,15 @@ const styles = themedStyles(() => ({
     aspectRatio: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.sm,
   },
   today: { borderWidth: 1.5, borderColor: mobileTheme.colors.primary },
   selectedDay: { backgroundColor: mobileTheme.colors.primaryDeep },
   dayNumber: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  activeText: { color: mobileTheme.colors.text, fontWeight: "700" },
+  activeText: { ...mobileTheme.type.label, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
   selectedText: { color: mobileTheme.colors.onPrimary },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "transparent" },
+  dot: { width: 5, height: 5, borderRadius: mobileTheme.radius.full, backgroundColor: "transparent" },
   dotVisible: { backgroundColor: mobileTheme.colors.primary },
-  selectedDot: { backgroundColor: mobileTheme.colors.accent },
+  selectedDot: { backgroundColor: mobileTheme.colors.onPrimary },
 }));

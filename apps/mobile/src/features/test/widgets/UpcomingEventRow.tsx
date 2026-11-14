@@ -38,7 +38,7 @@ export function UpcomingEventRow({ item, onToggleComplete }: UpcomingEventRowPro
           accessibilityState={{ checked: isCompleted }}
           accessibilityLabel={isCompleted ? "Tamamlandı olarak işaretlendi" : "Tamamla"}
         >
-          {isCompleted && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.surface} />}
+          {isCompleted && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onPrimary} />}
         </Pressable>
 
         {/* İkon Rozeti */}
@@ -92,7 +92,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    marginBottom: 8,
+    marginBottom: mobileTheme.spacing.sm,
   },
   cardCompleted: {
     opacity: 0.6,
@@ -105,7 +105,7 @@ const styles = themedStyles(() => ({
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 6,
+    borderRadius: mobileTheme.radius.xxs,
     borderWidth: 1.5,
     borderColor: mobileTheme.colors.textMuted,
     alignItems: "center",
@@ -118,7 +118,7 @@ const styles = themedStyles(() => ({
   iconCircle: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
@@ -128,7 +128,7 @@ const styles = themedStyles(() => ({
   },
   textContainer: {
     flex: 1,
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
   },
   titleRow: {
     flexDirection: "row",
@@ -136,8 +136,7 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   title: {
-    fontSize: 14,
-    fontWeight: "600",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   titleCompleted: {
@@ -147,55 +146,54 @@ const styles = themedStyles(() => ({
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: mobileTheme.spacing.xs,
   },
   metaText: {
-    fontSize: 11,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
   metaDot: {
-    fontSize: 10,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   subtitle: {
-    fontSize: 11,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     flex: 1,
   },
   rightSection: {
     alignItems: "flex-end",
-    gap: 4,
+    gap: mobileTheme.spacing.xs,
   },
   urgencyBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.sm,
   },
   urgencyCritical: {
-    backgroundColor: `${mobileTheme.colors.danger}15`,
+    backgroundColor: mobileTheme.colors.dangerSoft,
   },
   urgencyWarning: {
-    backgroundColor: `${mobileTheme.colors.accent}15`,
+    backgroundColor: mobileTheme.colors.accentSoft,
   },
   urgencyNormal: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   urgencyText: {
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
   },
   urgencyTextCritical: {
     color: mobileTheme.colors.danger,
   },
   urgencyTextWarning: {
-    color: mobileTheme.colors.accent,
+    color: mobileTheme.colors.accentText,
   },
   urgencyTextNormal: {
     color: mobileTheme.colors.textSecondary,
   },
   amountText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: mobileTheme.colors.accent,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.accentText,
+    fontVariant: ["tabular-nums"],
   },
 }));

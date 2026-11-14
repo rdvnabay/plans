@@ -45,7 +45,7 @@ export function LangStatTilesCard({ practices = [] }: LangStatTilesCardProps) {
       subValue: "API desteği yok",
       icon: "warning-outline",
       color: mobileTheme.colors.warning,
-      lightBg: mobileTheme.colors.surfaceRaised,
+      lightBg: mobileTheme.colors.warningSoft,
     },
     {
       id: "streak",
@@ -99,18 +99,15 @@ const styles = themedStyles(() => ({
   },
   valueText: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 15,
     color: mobileTheme.colors.text,
   },
   labelText: {
-    ...mobileTheme.type.label,
-    fontSize: 10,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },
   subText: {
     ...mobileTheme.type.caption,
-    fontSize: 9,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },

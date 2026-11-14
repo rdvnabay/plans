@@ -189,12 +189,10 @@ const styles = themedStyles(() => ({
   summaryNumber: {
     ...mobileTheme.type.title,
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
   summaryLabel: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
-    fontWeight: "600",
   },
   summaryDivider: {
     width: 1,
@@ -251,7 +249,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 3,
   },
   metaBadgeSuccess: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
@@ -260,12 +258,11 @@ const styles = themedStyles(() => ({
   },
   metaText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
   },
   metaTextSuccess: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.success,
-    fontWeight: "600",
   },
   metaTextNeutral: {
     color: mobileTheme.colors.textMuted,
@@ -305,8 +302,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   emptyTitle: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
@@ -314,7 +310,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
-    lineHeight: 18,
     marginBottom: 4,
   },
 }));

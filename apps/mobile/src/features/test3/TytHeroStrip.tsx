@@ -140,7 +140,7 @@ const styles = themedStyles(() => ({
   goalPillText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep },
   metaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   metaText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, flex: 1 },
-  metaHighlight: { ...mobileTheme.type.caption, color: mobileTheme.colors.primaryDeep, fontWeight: "600" },
+  metaHighlight: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primaryDeep },
   rhythmWrap: {
     paddingTop: mobileTheme.spacing.sm,
     borderTopWidth: 1,
@@ -154,7 +154,7 @@ const styles = themedStyles(() => ({
     fontVariant: ["tabular-nums"],
   },
   rhythmBadge: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  rhythmBadgeDone: { color: mobileTheme.colors.success, fontWeight: "600" },
+  rhythmBadgeDone: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.success },
   daysRow: { flexDirection: "row", gap: 6 },
   dayPill: {
     flex: 1,
@@ -168,7 +168,7 @@ const styles = themedStyles(() => ({
   },
   dayPillActive: { backgroundColor: mobileTheme.colors.primarySoft },
   dayText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  dayTextActive: { color: mobileTheme.colors.primaryDeep, fontWeight: "700" },
+  dayTextActive: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primaryDeep },
   dayDot: {
     width: 6,
     height: 6,

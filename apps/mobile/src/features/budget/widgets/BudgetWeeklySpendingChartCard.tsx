@@ -99,7 +99,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   totalBadge: {
@@ -109,8 +108,7 @@ const styles = themedStyles(() => ({
     borderRadius: 8,
   },
   totalText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
@@ -118,7 +116,7 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "flex-end",
     justifyContent: "space-between",
-    height: 120,
+    minHeight: 120,
     paddingTop: 16,
   },
   barColumn: {
@@ -127,9 +125,9 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   amountLabel: {
-    fontSize: 9,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    minHeight: 12,
+    minHeight: 16,
   },
   barTrack: {
     width: 14,
@@ -146,7 +144,6 @@ const styles = themedStyles(() => ({
   },
   dayLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   emptyContainer: {

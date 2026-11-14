@@ -222,7 +222,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   dayText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  dayTextSelected: { color: mobileTheme.colors.onPrimary, fontWeight: "700" },
+  dayTextSelected: { color: mobileTheme.colors.onPrimary },
   presetRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   summaryBanner: {
     padding: 12,
@@ -231,6 +231,6 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  summaryText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.text, textAlign: "center" },
+  summaryText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text, textAlign: "center" },
   pressed: { opacity: 0.8 },
 }));

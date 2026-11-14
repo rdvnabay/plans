@@ -37,7 +37,7 @@ export function BookReadingRingCard({
           <View style={styles.iconBadge}>
             <Ionicons name="book" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Günlük Okuma Hedefi</Text>
             <Text style={styles.cardSubtitle}>Günün okuma ritmi</Text>
           </View>
@@ -46,6 +46,7 @@ export function BookReadingRingCard({
         <Pressable
           style={[styles.badge, isCompleted ? styles.badgeSuccess : styles.badgeNormal]}
           onPress={() => setViewMode(prev => (prev === "pages" ? "time" : "pages"))}
+          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel="Hedef modunu değiştir"
         >
@@ -135,13 +136,21 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 160,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -152,20 +161,18 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    maxWidth: "100%",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
@@ -176,12 +183,12 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   badgeSuccess: {
-    backgroundColor: `${mobileTheme.colors.success}15`,
-    borderColor: `${mobileTheme.colors.success}40`,
+    backgroundColor: mobileTheme.colors.successSoft,
+    borderColor: mobileTheme.colors.success,
   },
   badgeText: {
-    fontSize: 11,
-    fontWeight: "600",
+    flexShrink: 1,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   badgeTextSuccess: {
@@ -197,19 +204,15 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   mainNumber: {
-    fontSize: 28,
-    fontWeight: "800",
+    ...mobileTheme.type.title,
     color: mobileTheme.colors.text,
-    letterSpacing: -0.5,
   },
   mainUnit: {
-    fontSize: 15,
-    fontWeight: "600",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.textMuted,
   },
   metricDescription: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   percentPill: {
@@ -220,14 +223,12 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.lg,
   },
   percentValue: {
-    fontSize: 18,
-    fontWeight: "800",
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.primary,
   },
   percentLabel: {
-    fontSize: 10,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "500",
   },
   progressContainer: {
     gap: 8,
@@ -264,14 +265,15 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.border,
   },
   tickText: {
-    fontSize: 9,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "500",
   },
   footerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: mobileTheme.colors.border,
@@ -282,17 +284,16 @@ const styles = themedStyles(() => ({
     gap: 5,
   },
   footerText: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   footerNotice: {
-    fontSize: 11,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.warning,
-    fontWeight: "600",
   },
   footerDivider: {
     width: 1,

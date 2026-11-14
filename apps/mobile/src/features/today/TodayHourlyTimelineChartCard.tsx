@@ -530,7 +530,7 @@ export function TodayHourlyTimelineChartCard({
                       name={courseMeta.isLunchBreakAfter ? "restaurant-outline" : "cafe-outline"}
                       size={14}
                       color={
-                        courseMeta.isLunchBreakAfter ? mobileTheme.colors.onAccent : mobileTheme.colors.textSecondary
+                        courseMeta.isLunchBreakAfter ? mobileTheme.colors.accentText : mobileTheme.colors.textSecondary
                       }
                     />
                     <Text
@@ -708,13 +708,11 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.heading,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
   },
   badge: {
@@ -726,9 +724,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   timelineContainer: {
@@ -739,19 +735,16 @@ const styles = themedStyles(() => ({
     gap: 10,
   },
   timeAxisCol: {
-    width: 44,
+    minWidth: 50,
     alignItems: "center",
   },
   timeLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     marginTop: 4,
   },
   timeLabelCurrent: {
     color: mobileTheme.colors.primary,
-    fontWeight: "800",
   },
   verticalLine: {
     width: 2,
@@ -764,7 +757,7 @@ const styles = themedStyles(() => ({
     marginBottom: 6,
   },
   freeSlotCard: {
-    minHeight: 46,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -806,8 +799,7 @@ const styles = themedStyles(() => ({
     gap: 1,
   },
   freeSlotTitle: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   freeSlotTitleNow: {
@@ -815,7 +807,6 @@ const styles = themedStyles(() => ({
   },
   freeSlotRange: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -828,9 +819,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   freeSlotActionText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   blockCard: {
@@ -873,16 +862,14 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   attachedBreakTitle: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   attachedLunchTitle: {
-    color: mobileTheme.colors.onAccent,
+    color: mobileTheme.colors.accentText,
   },
   attachedBreakTime: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -909,9 +896,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
   },
   areaBadgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 9,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   headerRight: {
@@ -939,9 +924,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
   },
   durationText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -961,9 +944,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.onPrimary,
   },
   liveText: {
-    ...mobileTheme.type.caption,
-    fontSize: 9,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
   nextBadge: {
@@ -973,8 +954,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   nextBadgeText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   blockBody: {
@@ -988,8 +968,7 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   blockTitle: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
     flex: 1,
   },
@@ -1019,9 +998,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
   },
   targetText: {
-    ...mobileTheme.type.caption,
-    fontSize: 9,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   attachedActivitiesRow: {
@@ -1032,13 +1009,11 @@ const styles = themedStyles(() => ({
   },
   attachedActivitiesText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
     flex: 1,
   },
   blockDetail: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
   },
   anytimeSection: {
@@ -1053,9 +1028,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 2,
   },
   anytimeTitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   emptyContainer: {
@@ -1081,8 +1054,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surface,
   },
   emptyPlanBtnText: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
 }));

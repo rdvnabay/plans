@@ -26,7 +26,7 @@ export function SportsVolumeBreakdownCard({ branches = [] }: SportsVolumeBreakdo
           <View style={styles.iconBadge}>
             <Ionicons name="pie-chart-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Branş Dağılımı</Text>
             <Text style={styles.cardSubtitle}>Haftalık süre ve efor dengesi</Text>
           </View>
@@ -113,11 +113,18 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -128,14 +135,11 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   totalBadge: {
@@ -147,21 +151,19 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   totalText: {
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   warningBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: `${mobileTheme.colors.warning}15`,
+    backgroundColor: mobileTheme.colors.warningSoft,
     borderWidth: 1,
-    borderColor: `${mobileTheme.colors.warning}30`,
+    borderColor: mobileTheme.colors.warning,
   },
   warningBadgeText: {
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.warning,
   },
   noticeBox: {
@@ -175,9 +177,7 @@ const styles = themedStyles(() => ({
   noticeText: {
     flex: 1,
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
-    lineHeight: 18,
   },
   barContainer: {
     paddingTop: 4,
@@ -201,8 +201,11 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   branchLeft: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -213,10 +216,9 @@ const styles = themedStyles(() => ({
     borderRadius: 4,
   },
   branchName: {
+    flexShrink: 1,
     ...mobileTheme.type.body,
-    fontSize: 14,
     color: mobileTheme.colors.text,
-    fontWeight: "500",
   },
   branchRight: {
     flexDirection: "row",
@@ -224,16 +226,13 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   branchMinutes: {
-    ...mobileTheme.type.caption,
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   branchPct: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    minWidth: 32,
+    minWidth: 36,
     textAlign: "right",
   },
 }));

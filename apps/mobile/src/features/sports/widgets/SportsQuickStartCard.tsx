@@ -11,7 +11,8 @@ type QuickTemplate = {
   durationMinutes: number;
   category: string;
   icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  iconColor: string;
+  lightBg: string;
 };
 
 type SportsQuickStartCardProps = {
@@ -29,7 +30,8 @@ export function SportsQuickStartCard({ onSelectTemplate }: SportsQuickStartCardP
       durationMinutes: 30,
       category: "Düşük Yoğunluk • Park",
       icon: "walk",
-      color: mobileTheme.colors.success,
+      iconColor: mobileTheme.colors.success,
+      lightBg: mobileTheme.colors.successSoft,
     },
     {
       id: "2",
@@ -38,7 +40,8 @@ export function SportsQuickStartCard({ onSelectTemplate }: SportsQuickStartCardP
       durationMinutes: 45,
       category: "Ağırlık • Spor Salonu",
       icon: "barbell",
-      color: mobileTheme.colors.primary,
+      iconColor: mobileTheme.colors.primaryDeep,
+      lightBg: mobileTheme.colors.primarySoft,
     },
     {
       id: "3",
@@ -47,7 +50,8 @@ export function SportsQuickStartCard({ onSelectTemplate }: SportsQuickStartCardP
       durationMinutes: 15,
       category: "Mobilite • Ev / Mat",
       icon: "body",
-      color: mobileTheme.colors.accent,
+      iconColor: mobileTheme.colors.accentText,
+      lightBg: mobileTheme.colors.accentSoft,
     },
   ];
 
@@ -66,7 +70,7 @@ export function SportsQuickStartCard({ onSelectTemplate }: SportsQuickStartCardP
           <View style={styles.iconBadge}>
             <Ionicons name="flash-outline" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Hızlı Başlatıcı</Text>
             <Text style={styles.cardSubtitle}>Favori veya planlı şablonlar</Text>
           </View>
@@ -87,8 +91,8 @@ export function SportsQuickStartCard({ onSelectTemplate }: SportsQuickStartCardP
               accessibilityRole="button"
               accessibilityLabel={`${tmpl.title} başlat`}
             >
-              <View style={[styles.templateIconWrap, { backgroundColor: `${tmpl.color}18` }]}>
-                <Ionicons name={tmpl.icon} size={18} color={tmpl.color} />
+              <View style={[styles.templateIconWrap, { backgroundColor: tmpl.lightBg }]}>
+                <Ionicons name={tmpl.icon} size={18} color={tmpl.iconColor} />
               </View>
 
               <View style={styles.templateInfo}>
@@ -100,7 +104,7 @@ export function SportsQuickStartCard({ onSelectTemplate }: SportsQuickStartCardP
                 <Ionicons
                   name={isSelected ? "checkmark" : "play"}
                   size={14}
-                  color={isSelected ? mobileTheme.colors.onPrimary : mobileTheme.colors.primary}
+                  color={isSelected ? mobileTheme.colors.onPrimary : mobileTheme.colors.primaryDeep}
                 />
                 <Text style={[styles.startBtnText, isSelected && styles.startBtnTextActive]}>
                   {isSelected ? "Seçildi" : "Başlat"}
@@ -128,11 +132,18 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -143,9 +154,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
@@ -168,7 +177,7 @@ const styles = themedStyles(() => ({
   },
   templateItemSelected: {
     borderColor: mobileTheme.colors.primary,
-    backgroundColor: `${mobileTheme.colors.primary}0D`,
+    backgroundColor: mobileTheme.colors.primarySoft,
   },
   templateIconWrap: {
     width: 36,
@@ -179,17 +188,15 @@ const styles = themedStyles(() => ({
   },
   templateInfo: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   templateTitle: {
-    ...mobileTheme.type.body,
-    fontSize: 13,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   templateCategory: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   startBtn: {
@@ -199,16 +206,14 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: mobileTheme.radius.md,
-    backgroundColor: `${mobileTheme.colors.primary}18`,
+    backgroundColor: mobileTheme.colors.primarySoft,
   },
   startBtnActive: {
     backgroundColor: mobileTheme.colors.primary,
   },
   startBtnText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   startBtnTextActive: {
     color: mobileTheme.colors.onPrimary,

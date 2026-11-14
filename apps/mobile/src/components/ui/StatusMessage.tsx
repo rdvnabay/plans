@@ -21,12 +21,12 @@ const styles = themedStyles(() => ({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: mobileTheme.spacing.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: mobileTheme.radius.sm,
   },
-  success: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  success: { backgroundColor: mobileTheme.colors.successSoft },
   error: { backgroundColor: mobileTheme.colors.dangerSoft },
   text: { flex: 1, ...mobileTheme.type.label },
 }));

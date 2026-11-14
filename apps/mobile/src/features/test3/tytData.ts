@@ -140,9 +140,9 @@ export function getErrorCauseMeta(cause: TytErrorCause): (typeof ERROR_CAUSE_LIS
 /** Resolves dynamic theme foreground and soft background colors without module-level caching. */
 export function resolveToneColors(tone: TytToneKey): { color: string; softBg: string } {
   const { colors } = mobileTheme;
-  if (tone === "accent") return { color: colors.accent, softBg: colors.accentSoft };
-  if (tone === "success") return { color: colors.success, softBg: colors.primarySoft };
-  if (tone === "warning") return { color: colors.warning, softBg: colors.accentSoft };
+  if (tone === "accent") return { color: colors.accentText, softBg: colors.accentSoft };
+  if (tone === "success") return { color: colors.success, softBg: colors.successSoft };
+  if (tone === "warning") return { color: colors.warning, softBg: colors.warningSoft };
   return { color: colors.primaryDeep, softBg: colors.primarySoft };
 }
 

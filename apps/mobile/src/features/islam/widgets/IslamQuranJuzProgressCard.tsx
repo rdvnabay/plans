@@ -140,9 +140,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
@@ -154,12 +152,10 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: `${mobileTheme.colors.primary}18`,
+    backgroundColor: mobileTheme.colors.primarySoft,
   },
   juzBadgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   metricRow: {
@@ -171,14 +167,12 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   mainNumber: {
-    fontSize: 32,
-    fontWeight: "800",
+    ...mobileTheme.type.display,
     color: mobileTheme.colors.text,
     letterSpacing: -0.5,
   },
   mainUnit: {
-    fontSize: 16,
-    fontWeight: "500",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.textMuted,
   },
   metricDescription: {
@@ -187,7 +181,7 @@ const styles = themedStyles(() => ({
     marginTop: 2,
   },
   boldText: {
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   percentPill: {
@@ -201,13 +195,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   percentValue: {
-    fontSize: 20,
-    fontWeight: "800",
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.primary,
   },
   percentLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textTransform: "uppercase",
   },
@@ -227,8 +219,10 @@ const styles = themedStyles(() => ({
   },
   footerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 6,
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: mobileTheme.colors.border,
@@ -240,11 +234,10 @@ const styles = themedStyles(() => ({
   },
   footerText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   footerDivider: {

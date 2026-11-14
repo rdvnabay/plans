@@ -189,7 +189,13 @@ export function CourseEditorModal({
                   active && styles.colorCircleActive,
                 ]}
               >
-                {active && <Ionicons name="checkmark" size={18} color={mobileTheme.colors.onPrimary} />}
+                {active && (
+                  <Ionicons
+                    name="checkmark"
+                    size={18}
+                    color={colorKey === "accent" ? mobileTheme.colors.onAccent : mobileTheme.colors.onPrimary}
+                  />
+                )}
               </Pressable>
             );
           })}
@@ -267,12 +273,11 @@ export function CourseEditorModal({
 
 const styles = themedStyles(() => ({
   timeMeta: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
-  sectionLabel: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textMuted },
+  sectionLabel: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted },
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   templateChip: {
     flexDirection: "row",
@@ -288,12 +293,12 @@ const styles = themedStyles(() => ({
   },
   templateChipActive: { backgroundColor: mobileTheme.colors.primarySoft, borderColor: mobileTheme.colors.primary },
   chipDot: { width: 8, height: 8, borderRadius: 4 },
-  templateChipText: { ...mobileTheme.type.caption, fontWeight: "600", color: mobileTheme.colors.textSecondary },
-  templateChipTextActive: { color: mobileTheme.colors.primary, fontWeight: "700" },
+  templateChipText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
+  templateChipTextActive: { color: mobileTheme.colors.primary },
   fieldGroup: { gap: 6 },
   halfField: { flex: 1 },
   rowInputs: { flexDirection: "row", gap: 10 },
-  label: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.text },
+  label: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   input: {
     minHeight: mobileTheme.touchTarget.min,
     backgroundColor: mobileTheme.colors.surface,
@@ -335,7 +340,7 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.danger,
   },
-  deleteBtnText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.danger },
+  deleteBtnText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.danger },
   cancelBtn: {
     minHeight: mobileTheme.touchTarget.min,
     paddingHorizontal: 16,
@@ -346,5 +351,5 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  cancelBtnText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.text },
+  cancelBtnText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
 }));

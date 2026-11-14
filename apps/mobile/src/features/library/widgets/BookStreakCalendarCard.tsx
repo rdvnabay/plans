@@ -22,7 +22,7 @@ export function BookStreakCalendarCard({
           <View style={styles.iconBadge}>
             <Ionicons name="flame" size={18} color={mobileTheme.colors.warning} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Okuma Zinciri & Seri</Text>
             <Text style={styles.cardSubtitle}>Devamlılık ve seri takibi</Text>
           </View>
@@ -74,44 +74,48 @@ const styles = themedStyles(() => ({
   },
   headerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 160,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: `${mobileTheme.colors.warning}15`,
+    backgroundColor: mobileTheme.colors.warningSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   warningBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: `${mobileTheme.colors.warning}15`,
+    backgroundColor: mobileTheme.colors.warningSoft,
     borderWidth: 1,
-    borderColor: `${mobileTheme.colors.warning}30`,
+    borderColor: mobileTheme.colors.warning,
   },
   warningBadgeText: {
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.warning,
   },
   noticeBox: {
@@ -125,9 +129,7 @@ const styles = themedStyles(() => ({
   noticeText: {
     flex: 1,
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
-    lineHeight: 18,
   },
   footerRow: {
     flexDirection: "row",
@@ -143,12 +145,11 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   statLabel: {
-    fontSize: 11,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   statValue: {
-    fontSize: 14,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   footerDivider: {

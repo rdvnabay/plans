@@ -149,10 +149,10 @@ const styles = themedStyles(() => ({
   contextCopy: { flex: 1, gap: 2 },
   author: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   contextText: { ...mobileTheme.type.body, color: mobileTheme.colors.text },
-  strong: { fontWeight: "700", fontVariant: ["tabular-nums"] },
+  strong: { ...mobileTheme.type.bodyStrong, fontVariant: ["tabular-nums"] },
   contextMuted: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   field: { gap: 8 },
   label: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  optional: { fontWeight: "500", color: mobileTheme.colors.textMuted },
+  optional: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 }));

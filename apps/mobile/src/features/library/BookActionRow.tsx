@@ -83,13 +83,11 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   title: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   author: {
     ...mobileTheme.type.caption,
-    fontSize: 13,
     color: mobileTheme.colors.textMuted,
   },
   badgeRow: {
@@ -111,13 +109,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   badgeDone: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderColor: mobileTheme.colors.success,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   badgeTextReading: {
@@ -128,7 +124,6 @@ const styles = themedStyles(() => ({
   },
   metaText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
@@ -149,13 +144,11 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   dangerIconWrap: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.dangerSoft,
   },
   rowTitle: {
     flex: 1,
-    ...mobileTheme.type.body,
-    fontSize: 15,
-    fontWeight: "600",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   dangerTitle: {

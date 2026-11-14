@@ -233,8 +233,6 @@ const styles = themedStyles(() => ({
   },
   titleText: {
     ...mobileTheme.type.label,
-    fontSize: 14,
-    fontWeight: "700",
     color: mobileTheme.colors.text,
     flexShrink: 1,
   },
@@ -251,13 +249,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primarySoft,
   },
   statusBadgeDone: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderColor: mobileTheme.colors.success,
   },
   statusBadgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   statusBadgeTextActive: {
@@ -288,14 +284,11 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   viewOptionText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   viewOptionTextSelected: {
     color: mobileTheme.colors.primaryDeep,
-    fontWeight: "700",
   },
   body: {
     padding: 14,
@@ -317,9 +310,7 @@ const styles = themedStyles(() => ({
     marginBottom: 2,
   },
   emptyTitle: {
-    ...mobileTheme.type.label,
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
@@ -327,7 +318,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
-    lineHeight: 18,
   },
   emptyActionBtn: {
     minHeight: 40,
@@ -342,8 +332,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   emptyActionText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   pressed: {

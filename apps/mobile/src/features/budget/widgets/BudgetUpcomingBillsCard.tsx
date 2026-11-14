@@ -71,7 +71,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   emptyContainer: {
@@ -90,6 +89,5 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-    lineHeight: 18,
   },
 }));

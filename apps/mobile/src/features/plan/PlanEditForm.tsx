@@ -432,8 +432,7 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   sectionTitle: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   chipRow: {
@@ -495,8 +494,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   changeBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   pickerWrap: {
@@ -518,8 +516,7 @@ const styles = themedStyles(() => ({
   },
   targetLabel: {
     flex: 1,
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   stepperGroup: {
@@ -546,8 +543,7 @@ const styles = themedStyles(() => ({
     fontVariant: ["tabular-nums"],
   },
   stepDeltaText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -559,13 +555,11 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   addTargetText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   toggleTimeText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   timeControlCard: {

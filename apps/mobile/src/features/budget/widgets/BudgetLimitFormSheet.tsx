@@ -163,8 +163,7 @@ const styles = themedStyles(() => ({
     gap: 14,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textMuted,
     marginTop: 4,
   },
@@ -188,13 +187,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   categoryChipText: {
-    fontSize: 13,
-    fontWeight: "500",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   categoryChipTextActive: {
     color: mobileTheme.colors.onPrimary,
-    fontWeight: "700",
   },
   currentInfoBox: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -210,17 +207,15 @@ const styles = themedStyles(() => ({
     alignItems: "center",
   },
   currentInfoLabel: {
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
   },
   currentInfoValue: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.danger,
   },
   currentInfoLimit: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.primary,
   },
   inputWrapper: {
@@ -231,17 +226,15 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     paddingHorizontal: 14,
-    height: 52,
+    minHeight: 52,
   },
   input: {
     flex: 1,
-    fontSize: 20,
-    fontWeight: "700",
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.text,
   },
   currencySymbol: {
-    fontSize: 18,
-    fontWeight: "700",
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.textMuted,
   },
   presetsRow: {
@@ -258,8 +251,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   presetText: {
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   actionRow: {

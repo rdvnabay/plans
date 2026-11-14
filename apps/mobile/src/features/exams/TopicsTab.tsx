@@ -396,7 +396,6 @@ const styles = themedStyles(() => ({
   },
   topicName: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 15,
     color: mobileTheme.colors.text,
   },
   focusCardFooter: {
@@ -420,12 +419,10 @@ const styles = themedStyles(() => ({
   },
   accuracyLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   accuracyValue: {
     ...mobileTheme.type.label,
-    fontSize: 13,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -446,26 +443,22 @@ const styles = themedStyles(() => ({
     gap: 3,
   },
   dybCorrect: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.success,
     fontVariant: ["tabular-nums"],
   },
   dybIncorrect: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.danger,
     fontVariant: ["tabular-nums"],
   },
   dybEmpty: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
   dybNet: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },

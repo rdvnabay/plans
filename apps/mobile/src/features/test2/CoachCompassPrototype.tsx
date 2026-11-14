@@ -159,7 +159,7 @@ const styles = themedStyles(() => ({
   heroCard: { gap: 14 },
   heroTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   heroBadge: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroBadgeText: { ...mobileTheme.type.caption, fontWeight: "800", color: mobileTheme.colors.primary },
+  heroBadgeText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   branchManagePill: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
@@ -169,7 +169,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
-  branchManageText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  branchManageText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   focusBox: {
     padding: 14,
     borderRadius: mobileTheme.radius.md,
@@ -202,7 +202,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
     backgroundColor: mobileTheme.colors.primary,
   },
-  primaryActionText: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.onPrimary },
+  primaryActionText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
   secondaryActionBtn: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
@@ -215,7 +215,7 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  secondaryActionText: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.text },
+  secondaryActionText: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   restDayBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -226,10 +226,9 @@ const styles = themedStyles(() => ({
   },
   portfolioProgress: { gap: 6 },
   portfolioHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  portfolioLabel: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
+  portfolioLabel: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   portfolioValue: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -245,7 +244,7 @@ const styles = themedStyles(() => ({
     gap: 4,
     paddingHorizontal: 10,
   },
-  addBranchText: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.primary },
+  addBranchText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   listCol: { gap: 10 },
   pressed: { opacity: 0.8 },
 }));

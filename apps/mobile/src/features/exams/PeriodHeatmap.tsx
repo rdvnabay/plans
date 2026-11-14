@@ -167,7 +167,7 @@ const styles = themedStyles(() => ({
   selected: { borderColor: mobileTheme.colors.primaryDeep },
   fill: { ...StyleSheet.absoluteFill, backgroundColor: mobileTheme.colors.primary },
   dayNumber: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  dayActive: { color: mobileTheme.colors.text, fontWeight: "700" },
+  dayActive: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   dayStrong: { color: mobileTheme.colors.onPrimary },
   mark: {
     position: "absolute",

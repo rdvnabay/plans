@@ -52,16 +52,13 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTag: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     letterSpacing: 0.8,
     color: mobileTheme.colors.primary,
   },
   surahInfo: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
-    fontWeight: "500",
   },
   warningBox: {
     alignItems: "center",
@@ -74,6 +71,5 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
-    lineHeight: 18,
   },
 }));

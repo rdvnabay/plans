@@ -199,8 +199,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   stepCircleText: {
-    ...mobileTheme.type.label,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
     fontVariant: ["tabular-nums"],
   },
@@ -221,8 +220,7 @@ const styles = themedStyles(() => ({
   },
   activeBranchName: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   activeBranchDays: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
@@ -238,7 +236,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
     backgroundColor: mobileTheme.colors.surface,
   },
-  selectBranchesText: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.primary },
+  selectBranchesText: { ...mobileTheme.type.label, color: mobileTheme.colors.primary },
   doneToggleBtn: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
@@ -250,7 +248,7 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  doneToggleText: { ...mobileTheme.type.caption, fontWeight: "600", color: mobileTheme.colors.textSecondary, flex: 1 },
+  doneToggleText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, flex: 1 },
   calmBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -290,11 +288,11 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   todayActionBtnDone: {
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.success,
   },
-  todayActionText: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.onPrimary },
+  todayActionText: { ...mobileTheme.type.label, color: mobileTheme.colors.onPrimary },
   todayActionTextDone: { color: mobileTheme.colors.success },
   pressed: { opacity: 0.8 },
 }));

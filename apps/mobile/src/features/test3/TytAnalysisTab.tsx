@@ -205,9 +205,8 @@ const styles = themedStyles(() => ({
   barsRow: { flexDirection: "row", alignItems: "flex-end", gap: 10, paddingTop: 6 },
   barCol: { flex: 1, alignItems: "center", gap: 6 },
   barValue: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
-    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   barTrack: {

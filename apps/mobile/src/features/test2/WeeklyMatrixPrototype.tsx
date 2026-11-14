@@ -205,7 +205,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
-  actionPillText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  actionPillText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   weekStrip: { flexDirection: "row", gap: 6 },
   dayCell: {
     flex: 1,
@@ -223,7 +223,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
     borderColor: mobileTheme.colors.primary,
   },
-  dayCellLabel: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.text },
+  dayCellLabel: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   dayCellCount: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
@@ -240,7 +240,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
     gap: 10,
   },
-  dayDetailHeading: { ...mobileTheme.type.label, fontWeight: "700", color: mobileTheme.colors.text },
+  dayDetailHeading: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   emptyText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   dayPlanRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   iconCircle: {
@@ -264,11 +264,11 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   toggleBtnDone: {
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.success,
   },
-  toggleBtnText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.onPrimary },
+  toggleBtnText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.onPrimary },
   toggleBtnTextDone: { color: mobileTheme.colors.success },
   matrixList: { gap: 10 },
   matrixRow: {
@@ -282,8 +282,7 @@ const styles = themedStyles(() => ({
   matrixRowTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   matrixBranchName: { flex: 1, ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   matrixGoalText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
@@ -303,9 +302,9 @@ const styles = themedStyles(() => ({
   },
   miniDayDone: {
     borderColor: mobileTheme.colors.success,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   miniDayText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  miniDayTextActive: { fontWeight: "700", color: mobileTheme.colors.text },
+  miniDayTextActive: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   pressed: { opacity: 0.8 },
 }));

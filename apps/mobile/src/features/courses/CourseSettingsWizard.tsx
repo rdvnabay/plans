@@ -234,7 +234,7 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  metricLabel: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textMuted },
+  metricLabel: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted },
   stepperRow: {
     flexDirection: "row",
     alignItems: "center",

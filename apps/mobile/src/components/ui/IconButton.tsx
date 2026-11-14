@@ -40,7 +40,7 @@ const styles = themedStyles(() => ({
     height: mobileTheme.touchTarget.min,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 16,
+    borderRadius: mobileTheme.radius.md,
   },
   outlined: {
     backgroundColor: mobileTheme.colors.surface,

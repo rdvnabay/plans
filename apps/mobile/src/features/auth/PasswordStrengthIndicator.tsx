@@ -48,15 +48,11 @@ export function PasswordStrengthIndicator({ password }: { password: string }) {
             size={15}
             color={isMinLengthMet ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
           />
-          <Text style={[styles.ruleText, isMinLengthMet && styles.ruleMet]}>
-            En az {PASSWORD_MIN_LENGTH} karakter
-          </Text>
+          <Text style={[styles.ruleText, isMinLengthMet && styles.ruleMet]}>En az {PASSWORD_MIN_LENGTH} karakter</Text>
         </View>
 
         {hasInput ? (
-          <Text style={[styles.strengthText, { color: getStrengthTextColor() }]}>
-            {strength.label}
-          </Text>
+          <Text style={[styles.strengthText, { color: getStrengthTextColor() }]}>{strength.label}</Text>
         ) : null}
       </View>
 
@@ -71,9 +67,9 @@ export function PasswordStrengthIndicator({ password }: { password: string }) {
 
 const styles = themedStyles(() => ({
   container: {
-    gap: 8,
-    marginTop: 2,
-    marginBottom: 4,
+    gap: mobileTheme.spacing.sm,
+    marginTop: mobileTheme.spacing.xxs,
+    marginBottom: mobileTheme.spacing.xs,
   },
   topRow: {
     flexDirection: "row",
@@ -93,8 +89,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
   },
   strengthText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
   },
   meterTrack: {
     flexDirection: "row",
@@ -104,6 +99,6 @@ const styles = themedStyles(() => ({
   meterSegment: {
     flex: 1,
     height: 4,
-    borderRadius: 2,
+    borderRadius: mobileTheme.radius.xxs,
   },
 }));

@@ -35,7 +35,7 @@ export function SportsGoalRingCard({
           <View style={styles.iconBadge}>
             <Ionicons name="flame" size={18} color={mobileTheme.colors.primary} />
           </View>
-          <View>
+          <View style={styles.titleTextGroup}>
             <Text style={styles.cardTitle}>Haftalık Hedef Durumu</Text>
             <Text style={styles.cardSubtitle}>Pazartesi – Pazar döngüsü</Text>
           </View>
@@ -144,11 +144,18 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  titleTextGroup: {
+    flex: 1,
+    minWidth: 0,
   },
   iconBadge: {
     width: 36,
@@ -159,9 +166,7 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
@@ -178,15 +183,13 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   badgeSuccess: {
-    backgroundColor: `${mobileTheme.colors.success}1A`,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   badgeNormal: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   badgeTextSuccess: {
@@ -196,19 +199,19 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "flex-end",
     justifyContent: "space-between",
+    gap: 12,
   },
   largeMetricBlock: {
     flex: 1,
+    minWidth: 0,
   },
   mainNumber: {
-    fontSize: 34,
-    fontWeight: "800",
+    ...mobileTheme.type.display,
     color: mobileTheme.colors.text,
     letterSpacing: -0.5,
   },
   mainUnit: {
-    fontSize: 18,
-    fontWeight: "500",
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.textMuted,
   },
   metricDescription: {
@@ -227,13 +230,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   percentValue: {
-    fontSize: 20,
-    fontWeight: "800",
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.primary,
   },
   percentLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
     textTransform: "uppercase",
   },
@@ -273,13 +274,14 @@ const styles = themedStyles(() => ({
   },
   tickText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   footerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: mobileTheme.colors.border,
@@ -291,11 +293,10 @@ const styles = themedStyles(() => ({
   },
   footerText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   footerValue: {
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   footerDivider: {

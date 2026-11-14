@@ -147,8 +147,7 @@ const styles = themedStyles(() => ({
     gap: 14,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textMuted,
     marginTop: 4,
   },
@@ -160,23 +159,20 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
     paddingHorizontal: 14,
-    height: 52,
+    minHeight: 52,
   },
   textInput: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: "500",
+    ...mobileTheme.type.body,
     color: mobileTheme.colors.text,
   },
   amountInput: {
     flex: 1,
-    fontSize: 20,
-    fontWeight: "700",
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.text,
   },
   currencySymbol: {
-    fontSize: 16,
-    fontWeight: "600",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.textMuted,
   },
   iconScroll: {
@@ -199,13 +195,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   iconChipText: {
-    fontSize: 13,
-    fontWeight: "500",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   iconChipTextActive: {
     color: mobileTheme.colors.onPrimary,
-    fontWeight: "700",
   },
   actionRow: {
     marginTop: 10,

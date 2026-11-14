@@ -21,11 +21,11 @@ function hash(text: string): number {
 
 const sizes = {
   // Küçük kapak (44×64) 12sp başlığa yer bırakmaz; adın baş harfi büyük gösterilir, ad yanındaki satırda yazar.
-  sm: { width: 44, height: 64, title: 20, radius: 6 },
+  sm: { width: 44, height: 64, typeKey: "titleSm", radius: "sm" },
   // Alt panel kapağı (64×88) Kitap.dc arayüzündeki büyük harfli kapak ölçüsü.
-  sheet: { width: 64, height: 88, title: 26, radius: 6 },
-  md: { width: 72, height: 106, title: 12, radius: 8 },
-  lg: { width: 96, height: 142, title: 14, radius: 10 },
+  sheet: { width: 64, height: 88, typeKey: "title", radius: "sm" },
+  md: { width: 72, height: 106, typeKey: "captionStrong", radius: "sm" },
+  lg: { width: 96, height: 142, typeKey: "label", radius: "md" },
 } as const;
 
 type BookCoverProps = { title: string; author?: string; size?: keyof typeof sizes };
@@ -48,7 +48,7 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
         {
           width: dimension.width,
           height: dimension.height,
-          borderRadius: dimension.radius,
+          borderRadius: mobileTheme.radius[dimension.radius],
           backgroundColor: palette.background,
         },
       ]}
@@ -58,7 +58,7 @@ export function BookCover({ title, author, size = "md" }: BookCoverProps) {
         numberOfLines={isCompact ? 1 : 4}
         // Kapak sabit boyutlu bir süs olduğu için yazı ölçeği sınırlıdır; metin yine de 12sp altına inmez.
         maxFontSizeMultiplier={1.2}
-        style={[styles.title, { color: palette.text, fontSize: dimension.title, lineHeight: dimension.title * 1.2 }]}
+        style={[mobileTheme.type[dimension.typeKey], { color: palette.text }]}
       >
         {isCompact ? initialOf(title) : title}
       </Text>
@@ -86,6 +86,5 @@ const styles = themedStyles(() => ({
     ...mobileTheme.shadow.card,
   },
   spine: { position: "absolute", left: 3, top: 0, bottom: 0, width: 2, opacity: 0.35 },
-  title: { fontWeight: "800" },
-  author: { ...mobileTheme.type.caption, fontWeight: "600", opacity: 0.85 },
+  author: { ...mobileTheme.type.captionStrong, opacity: 0.85 },
 }));

@@ -52,19 +52,16 @@ const styles = themedStyles(() => ({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: `${mobileTheme.colors.warning}18`,
+    backgroundColor: mobileTheme.colors.warningSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 15,
-    fontWeight: "700",
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
-    lineHeight: 18,
   },
 }));

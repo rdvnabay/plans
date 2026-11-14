@@ -400,15 +400,12 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   shelfPillText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
   shelfPillTextActive: {
     color: mobileTheme.colors.primaryDeep,
-    fontWeight: "700",
   },
   shelfDot: {
     width: 6,
@@ -431,7 +428,6 @@ const styles = themedStyles(() => ({
     flex: 1,
     minHeight: 42,
     ...mobileTheme.type.body,
-    fontSize: 14,
     color: mobileTheme.colors.text,
   },
   resultBar: {
@@ -448,9 +444,7 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   sortText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   list: {
@@ -467,7 +461,6 @@ const styles = themedStyles(() => ({
   muted: {
     flex: 1,
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   pressed: {

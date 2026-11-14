@@ -850,8 +850,7 @@ const styles = themedStyles(() => ({
     width: 40,
   },
   backBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   stepIndicator: {
@@ -861,8 +860,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   stepIndicatorText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   progressTrack: {
@@ -880,8 +878,7 @@ const styles = themedStyles(() => ({
     paddingTop: 2,
   },
   headerTitle: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 17,
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.text,
   },
   headerSubtitle: {
@@ -916,7 +913,7 @@ const styles = themedStyles(() => ({
   categoryIconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: mobileTheme.radius.xs,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -953,8 +950,7 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   listSectionTitle: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   optionList: {
@@ -977,13 +973,13 @@ const styles = themedStyles(() => ({
   selectionRowIcon: {
     width: 32,
     height: 32,
-    borderRadius: 8,
+    borderRadius: mobileTheme.radius.xs,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   flagIcon: {
-    fontSize: 18,
+    ...mobileTheme.type.heading,
   },
   selectionRowInfo: {
     flex: 1,
@@ -1025,8 +1021,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
   },
   bookRowAction: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     paddingHorizontal: 4,
   },
@@ -1082,7 +1077,7 @@ const styles = themedStyles(() => ({
   chosenPlanIcon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: mobileTheme.radius.sm,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.surface,
@@ -1093,7 +1088,6 @@ const styles = themedStyles(() => ({
   },
   chosenPlanTitle: {
     ...mobileTheme.type.label,
-    fontWeight: "700",
     color: mobileTheme.colors.text,
   },
   chosenPlanMeta: {
@@ -1101,8 +1095,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
   },
   changeActionText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
 
@@ -1111,8 +1104,7 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   fieldLabel: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   fieldHint: {
@@ -1191,8 +1183,7 @@ const styles = themedStyles(() => ({
   },
   summaryBadgeText: {
     flex: 1,
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
 

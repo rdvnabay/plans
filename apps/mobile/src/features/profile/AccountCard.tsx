@@ -130,11 +130,11 @@ export function SessionCard() {
 }
 
 const styles = themedStyles(() => ({
-  heroRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  heroRow: { flexDirection: "row", alignItems: "center", gap: mobileTheme.spacing.md },
   avatar: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: mobileTheme.radius.full,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: mobileTheme.colors.primarySoft,
@@ -144,30 +144,35 @@ const styles = themedStyles(() => ({
   avatarText: {
     ...mobileTheme.type.title,
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
-  identityCopy: { flex: 1, gap: 4 },
-  name: { ...mobileTheme.type.bodyStrong, fontSize: 16, color: mobileTheme.colors.text },
+  identityCopy: { flex: 1, gap: mobileTheme.spacing.xs },
+  name: { ...mobileTheme.type.subheading, color: mobileTheme.colors.text },
   caption: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  badgeRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 },
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
+    flexWrap: "wrap",
+    marginTop: mobileTheme.spacing.xxs,
+  },
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    gap: mobileTheme.spacing.xs,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  badgeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontWeight: "500" },
+  badgeText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   badgeSuccess: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderColor: mobileTheme.colors.success,
   },
   badgeSuccessText: {
     color: mobileTheme.colors.success,
   },
-  sessionActions: { gap: 10 },
+  sessionActions: { gap: mobileTheme.spacing.sm },
 }));

@@ -1,9 +1,9 @@
 import type { Ionicons } from "@expo/vector-icons";
 import type { Href } from "expo-router";
-import { nativeThemes } from "@personalhub/ui-tokens/native";
+import { nativeThemes, type NativeModuleColorKey } from "@personalhub/ui-tokens/native";
 import { mobileTheme } from "@/theme";
 
-export type ModuleKey = keyof typeof nativeThemes.clay.moduleColors.light;
+export type ModuleKey = NativeModuleColorKey;
 
 export type ModuleEntry = {
   key: ModuleKey;
@@ -81,8 +81,8 @@ const entries: readonly ModuleEntryData[] = [
 ];
 
 /**
- * Modül kimlik renkleri (açık temada koyu ikon + açık zemin). Koyu temada ikisi yer değiştirir: zemin koyu,
- * ikon açık olur; kontrast oranı aynı kalır ve açık döşemeler koyu ekranda parlamaz.
+ * Modül kimlik renkleri: açık modda açık zemin üzerinde koyu ikon, koyu modda ise derinleşen zemin üzerinde açık ikon
+ * kullanılır; kontrast oranı korunur ve açık döşemeler koyu ekranda parlamaz.
  */
 export const moduleCatalog: readonly ModuleEntry[] = entries.map(entry => ({
   ...entry,

@@ -571,7 +571,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
     borderColor: mobileTheme.colors.primary,
   },
-  dayChipText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
+  dayChipText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   dayChipTextActive: { color: mobileTheme.colors.onPrimary },
   todayDot: {
     width: 4,

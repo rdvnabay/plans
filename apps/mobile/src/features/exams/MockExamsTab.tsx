@@ -334,10 +334,8 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   heroOverline: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
+    ...mobileTheme.type.captionStrong,
     letterSpacing: 0.8,
-    fontWeight: "700",
     color: mobileTheme.colors.textMuted,
   },
   heroTitleRow: {
@@ -348,8 +346,6 @@ const styles = themedStyles(() => ({
   },
   heroBigNet: {
     ...mobileTheme.type.display,
-    fontSize: 32,
-    lineHeight: 38,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
@@ -370,11 +366,10 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   gapBadgeSuccess: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   gapBadgeText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   heroProgressWrap: {
@@ -394,7 +389,6 @@ const styles = themedStyles(() => ({
   },
   kpiLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   kpiValueRow: {
@@ -403,8 +397,7 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   kpiValue: {
-    ...mobileTheme.type.heading,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -422,15 +415,13 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
   },
   deltaPillUp: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   deltaPillDown: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.dangerSoft,
   },
   deltaText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     fontVariant: ["tabular-nums"],
   },
 
@@ -458,14 +449,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   scopePillText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
   },
   scopePillTextActive: {
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
 
   // Trend Kartı
@@ -480,12 +468,10 @@ const styles = themedStyles(() => ({
   },
   cardSectionTitle: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 15,
     color: mobileTheme.colors.text,
   },
   cardSectionSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   targetRefBadge: {
@@ -505,7 +491,6 @@ const styles = themedStyles(() => ({
   },
   targetRefText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
 
@@ -567,13 +552,11 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   timelineTitle: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   timelineDateText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     marginTop: 1,
   },
@@ -581,14 +564,12 @@ const styles = themedStyles(() => ({
     alignItems: "flex-end",
   },
   timelineNetValue: {
-    ...mobileTheme.type.heading,
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
   timelineNetSub: {
     ...mobileTheme.type.caption,
-    fontSize: 9,
     letterSpacing: 0.6,
     color: mobileTheme.colors.textMuted,
   },
@@ -616,24 +597,20 @@ const styles = themedStyles(() => ({
   },
   reviewTopicText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.primary,
   },
   dybCorrect: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.success,
     fontVariant: ["tabular-nums"],
   },
   dybIncorrect: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.danger,
     fontVariant: ["tabular-nums"],
   },
   dybEmpty: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -644,9 +621,7 @@ const styles = themedStyles(() => ({
     marginBottom: -4,
   },
   listSectionHeading: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     letterSpacing: 0.6,
     textTransform: "uppercase",
     color: mobileTheme.colors.textSecondary,
@@ -667,12 +642,10 @@ const styles = themedStyles(() => ({
   },
   detailDateText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   detailBigNet: {
     ...mobileTheme.type.heading,
-    fontSize: 18,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
@@ -682,18 +655,15 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   insightTitle: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   insightText: {
-    ...mobileTheme.type.body,
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
   detailSubheading: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
     color: mobileTheme.colors.text,
     marginTop: 4,
   },
@@ -707,13 +677,11 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   detailSubjectName: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   detailSubjectStats: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   subjectProgressWrap: {
@@ -721,7 +689,6 @@ const styles = themedStyles(() => ({
   },
   detailSubjectNet: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
@@ -730,13 +697,11 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   reviewTopicsTitle: {
-    ...mobileTheme.type.bodyStrong,
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.danger,
   },
   reviewTopicsContent: {
-    ...mobileTheme.type.body,
-    fontSize: 12,
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
 }));
