@@ -1,18 +1,14 @@
 import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { addDaysToKey, fromDateKey, getWeekDateKeys, logicalDayKey, type PlanBlock } from "@personalhub/shared";
+import { fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { useDayPlans } from "@/features/plan";
 import { mobileTheme, themedStyles } from "@/theme";
 
-export type CalendarViewMode = "month" | "week";
-
 type CalendarMonthViewCardProps = {
   selectedDateKey: string;
   onSelectDate: (dateKey: string) => void;
-  viewMode?: CalendarViewMode;
-  onToggleViewMode?: () => void;
 };
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -62,23 +58,8 @@ function getDotType(block: PlanBlock): DotType {
   return "warning";
 }
 
-export function CalendarMonthViewCard({
-  selectedDateKey,
-  onSelectDate,
-  viewMode: controlledViewMode,
-  onToggleViewMode,
-}: CalendarMonthViewCardProps) {
+export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: CalendarMonthViewCardProps) {
   const todayKey = useMemo(() => logicalDayKey(new Date()), []);
-  const [internalViewMode, setInternalViewMode] = useState<CalendarViewMode>("month");
-  const isWeekMode = (controlledViewMode ?? internalViewMode) === "week";
-
-  const handleToggleMode = () => {
-    if (onToggleViewMode) {
-      onToggleViewMode();
-    } else {
-      setInternalViewMode(prev => (prev === "month" ? "week" : "month"));
-    }
-  };
 
   const [prevDateKey, setPrevDateKey] = useState(selectedDateKey);
   const [viewMonth, setViewMonth] = useState<ViewMonth>(() => {
@@ -102,21 +83,11 @@ export function CalendarMonthViewCard({
   const { year: currentYear, month: currentMonth } = viewMonth;
 
   const handlePrev = () => {
-    if (isWeekMode) {
-      const prevWeekDateKey = addDaysToKey(selectedDateKey, -7);
-      onSelectDate(prevWeekDateKey);
-    } else {
-      setViewMonth(prev => shiftViewMonth(prev, -1));
-    }
+    setViewMonth(prev => shiftViewMonth(prev, -1));
   };
 
   const handleNext = () => {
-    if (isWeekMode) {
-      const nextWeekDateKey = addDaysToKey(selectedDateKey, 7);
-      onSelectDate(nextWeekDateKey);
-    } else {
-      setViewMonth(prev => shiftViewMonth(prev, 1));
-    }
+    setViewMonth(prev => shiftViewMonth(prev, 1));
   };
 
   const isViewingToday = useMemo(() => {
@@ -161,23 +132,7 @@ export function CalendarMonthViewCard({
     return { monthCells: cells, monthDateKeys: dateKeys };
   }, [currentYear, currentMonth]);
 
-  // Hafta görünümü için hücreler (Pazartesi - Pazar)
-  const { weekCells, weekDateKeys } = useMemo(() => {
-    const keys = getWeekDateKeys(selectedDateKey);
-    const cells: CalendarDayCell[] = keys.map(k => {
-      const d = fromDateKey(k);
-      return {
-        dayNumber: d.getDate(),
-        dateKey: k,
-        isCurrentMonth: d.getMonth() === currentMonth,
-      };
-    });
-    return { weekCells: cells, weekDateKeys: keys };
-  }, [selectedDateKey, currentMonth]);
-
-  const activeDateKeys = isWeekMode ? weekDateKeys : monthDateKeys;
-  const activePlans = useDayPlans(activeDateKeys);
-  const displayedCells = isWeekMode ? weekCells : monthCells;
+  const activePlans = useDayPlans(monthDateKeys);
 
   return (
     <Card style={styles.card}>
@@ -187,26 +142,9 @@ export function CalendarMonthViewCard({
           <Text style={styles.monthTitle}>
             {MONTH_NAMES[currentMonth]} {currentYear}
           </Text>
-          {isWeekMode && <Text style={styles.modeSubtitle}>Haftalık Görünüm</Text>}
         </View>
 
         <View style={styles.navButtons}>
-          {/* Görünüm Modu Değiştirici (Ay / Hafta) */}
-          <Pressable
-            hitSlop={8}
-            onPress={handleToggleMode}
-            style={({ pressed }) => [styles.modeBtn, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={isWeekMode ? "Aylık takvimi aç" : "Haftalık görünüme daralt"}
-          >
-            <Ionicons
-              name={isWeekMode ? "calendar-outline" : "reorder-two-outline"}
-              size={15}
-              color={mobileTheme.colors.primary}
-            />
-            <Text style={styles.modeBtnText}>{isWeekMode ? "Ay" : "Hafta"}</Text>
-          </Pressable>
-
           {/* Bugün Butonu */}
           <Pressable
             hitSlop={8}
@@ -233,7 +171,7 @@ export function CalendarMonthViewCard({
             onPress={handlePrev}
             style={({ pressed }) => [styles.navBtn, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={isWeekMode ? "Önceki hafta" : "Önceki ay"}
+            accessibilityLabel="Önceki ay"
           >
             <Ionicons name="chevron-back" size={18} color={mobileTheme.colors.text} />
           </Pressable>
@@ -242,7 +180,7 @@ export function CalendarMonthViewCard({
             onPress={handleNext}
             style={({ pressed }) => [styles.navBtn, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={isWeekMode ? "Sonraki hafta" : "Sonraki ay"}
+            accessibilityLabel="Sonraki ay"
           >
             <Ionicons name="chevron-forward" size={18} color={mobileTheme.colors.text} />
           </Pressable>
@@ -260,7 +198,7 @@ export function CalendarMonthViewCard({
 
       {/* Gün Izgarası */}
       <View style={styles.grid}>
-        {displayedCells.map((cell, index) => {
+        {monthCells.map((cell, index) => {
           if (!cell) {
             return <View key={`empty-${index}`} style={styles.emptyCell} />;
           }
@@ -339,83 +277,62 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   titleGroup: {
-    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   monthTitle: {
     ...mobileTheme.type.heading,
-    fontSize: 18,
+    fontSize: 16,
     color: mobileTheme.colors.text,
-  },
-  modeSubtitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    color: mobileTheme.colors.primary,
-    fontWeight: "600",
-    marginTop: 2,
   },
   navButtons: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  modeBtn: {
-    height: 34,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  modeBtnText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
-    color: mobileTheme.colors.primary,
-    fontSize: 12,
-  },
   todayBtn: {
-    height: 34,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   todayBtnActive: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
     borderColor: mobileTheme.colors.primary,
-    borderWidth: 1,
   },
   todayBtnText: {
     ...mobileTheme.type.caption,
+    fontSize: 11,
     fontWeight: "600",
     color: mobileTheme.colors.textMuted,
-    fontSize: 12,
   },
   todayBtnTextActive: {
     color: mobileTheme.colors.primary,
   },
   navBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    width: 30,
+    height: 30,
+    borderRadius: mobileTheme.radius.sm,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.65,
   },
   weekdaysRow: {
     flexDirection: "row",
-    justifyContent: "space-around",
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
+    justifyContent: "space-between",
+    paddingVertical: 4,
   },
   weekdayText: {
     ...mobileTheme.type.caption,
+    fontSize: 11,
     fontWeight: "700",
     color: mobileTheme.colors.textMuted,
     width: 38,
@@ -424,8 +341,8 @@ const styles = themedStyles(() => ({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-around",
-    rowGap: 4,
+    justifyContent: "space-between",
+    rowGap: 8,
   },
   emptyCell: {
     width: 38,
@@ -434,13 +351,14 @@ const styles = themedStyles(() => ({
   dayCell: {
     width: 38,
     height: 44,
+    borderRadius: mobileTheme.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 10,
-    gap: 2,
+    gap: 3,
+    backgroundColor: "transparent",
   },
   dayCellToday: {
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: mobileTheme.colors.primary,
   },
   dayCellSelected: {
@@ -448,28 +366,27 @@ const styles = themedStyles(() => ({
   },
   dayText: {
     ...mobileTheme.type.body,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "600",
     color: mobileTheme.colors.text,
   },
   dayTextOtherMonth: {
     color: mobileTheme.colors.textMuted,
-    opacity: 0.6,
+    opacity: 0.4,
   },
   dayTextToday: {
     color: mobileTheme.colors.primary,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   dayTextSelected: {
     color: mobileTheme.colors.onPrimary,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   dotsRow: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
+    gap: 2.5,
     height: 4,
+    alignItems: "center",
   },
   dot: {
     width: 4,

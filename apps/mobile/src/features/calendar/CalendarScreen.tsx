@@ -3,13 +3,13 @@ import { View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { addDaysToKey, fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
+import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import {
   CalendarAgendaStreamCard,
   CalendarCategoryFilterCard,
   CalendarMonthViewCard,
   type CalendarDomain,
-  type CalendarViewMode,
 } from "@/features/calendar/widgets";
 import { BlockEditorSheet, planActions, usePlanCompletionFeedback, type BlockEditorTarget } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
@@ -19,10 +19,9 @@ export function CalendarScreen() {
   const todayKey = useMemo(() => logicalDayKey(new Date()), []);
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [selectedDomain, setSelectedDomain] = useState<CalendarDomain>("all");
-  const [viewMode, setViewMode] = useState<CalendarViewMode>("month");
   const [editorTarget, setEditorTarget] = useState<BlockEditorTarget | null>(null);
 
-  const { setActiveDateKey } = useQuickAdd();
+  const { setActiveDateKey, openQuickAdd } = useQuickAdd();
 
   useFocusEffect(
     useCallback(() => {
@@ -74,8 +73,9 @@ export function CalendarScreen() {
     setSelectedDateKey(prev => addDaysToKey(prev, 1));
   };
 
+  // Plan ekleme operasyonu Bugün sayfasındaki sağ alttaki + butonunun açtığı tekil popup'ı kullanır
   const handleAddBlock = () => {
-    setEditorTarget({ mode: "create", dateKey: selectedDateKey, start: null });
+    openQuickAdd({ dateKey: selectedDateKey });
   };
 
   return (
@@ -85,18 +85,13 @@ export function CalendarScreen() {
         <ScreenHeader eyebrow={eyebrowLabel} title="Takvim" subtitle="Aylık takvim ve gün akışı" />
 
         <View style={styles.content}>
-          {/* 1. İnteraktif Aylık / Haftalık Hibrit Takvim Görünümü */}
-          <CalendarMonthViewCard
-            selectedDateKey={selectedDateKey}
-            onSelectDate={setSelectedDateKey}
-            viewMode={viewMode}
-            onToggleViewMode={() => setViewMode(prev => (prev === "month" ? "week" : "month"))}
-          />
+          {/* 1. İnteraktif Aylık Takvim Görünümü */}
+          <CalendarMonthViewCard selectedDateKey={selectedDateKey} onSelectDate={setSelectedDateKey} />
 
           {/* 2. Alan / Kategori Filtresi */}
           <CalendarCategoryFilterCard selectedDomain={selectedDomain} onSelectDomain={setSelectedDomain} />
 
-          {/* 3. Günün Ajandası & Etkinlik Akışı */}
+          {/* 3. Günün Akışı (Saatli Akış & Gün İçi Görevler) */}
           <CalendarAgendaStreamCard
             dateKey={selectedDateKey}
             dateLabel={formattedDateLabel}
@@ -109,9 +104,19 @@ export function CalendarScreen() {
           />
         </View>
 
-        {/* Plan / Etkinlik Ekleme ve Düzenleme Paneli */}
+        {/* Mevcut Planı Düzenleme Paneli */}
         <BlockEditorSheet target={editorTarget} onClose={() => setEditorTarget(null)} />
+        {/* FAB için alt kaydırma payı */}
+        <View style={styles.bottomSpacer} />
       </Screen>
+
+      {/* Başparmak hizasında yüzen hızlı plan ekle (FAB) butonu - Bugün sayfasıyla tekleştirilmiş */}
+      <FloatingActionButton
+        label="Plan ekle"
+        hint="Seçili tarihe yeni bir plan ekler"
+        onPress={handleAddBlock}
+        bottomOffset={20}
+      />
     </View>
   );
 }
@@ -119,9 +124,13 @@ export function CalendarScreen() {
 const styles = themedStyles(() => ({
   root: {
     flex: 1,
+    position: "relative",
   },
   content: {
     paddingBottom: 24,
     gap: 16,
+  },
+  bottomSpacer: {
+    height: 72,
   },
 }));

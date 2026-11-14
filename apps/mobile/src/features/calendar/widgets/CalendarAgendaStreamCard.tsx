@@ -1,13 +1,7 @@
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import {
-  formatDuration,
-  getBlockMinutes,
-  parseClock,
-  type DayActivity,
-  type PlanBlock,
-} from "@personalhub/shared";
+import { formatDuration, getBlockMinutes, parseClock, type DayActivity, type PlanBlock } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { useDayActivities } from "@/features/activity";
 import type { CalendarDomain } from "@/features/calendar/widgets/CalendarCategoryFilterCard";
@@ -200,6 +194,20 @@ export function CalendarAgendaStreamCard({
                 {completedCount}/{totalCount} Tamamlandı
               </Text>
             </View>
+          )}
+
+          {/* Kayıt varken üstte hızlı Plan Ekle butonu */}
+          {totalItemCount > 0 && onAddBlock && (
+            <Pressable
+              hitSlop={6}
+              onPress={onAddBlock}
+              style={({ pressed }) => [styles.headerAddBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Bu güne yeni plan ekle"
+            >
+              <Ionicons name="add" size={15} color={mobileTheme.colors.onPrimary} />
+              <Text style={styles.headerAddBtnText}>Ekle</Text>
+            </Pressable>
           )}
         </View>
       </View>
@@ -418,6 +426,19 @@ export function CalendarAgendaStreamCard({
               </View>
             </View>
           )}
+
+          {/* Listenin Altında Yeni Plan Ekleme Aksiyonu */}
+          {onAddBlock && (
+            <Pressable
+              onPress={onAddBlock}
+              style={({ pressed }) => [styles.bottomAddBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Bu güne yeni plan ekle"
+            >
+              <Ionicons name="add-circle-outline" size={18} color={mobileTheme.colors.primary} />
+              <Text style={styles.bottomAddBtnText}>Bu Güne Yeni Plan Ekle</Text>
+            </Pressable>
+          )}
         </View>
       )}
     </Card>
@@ -510,6 +531,21 @@ const styles = themedStyles(() => ({
   countTextSuccess: {
     color: mobileTheme.colors.success,
   },
+  headerAddBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: mobileTheme.radius.sm,
+    gap: 3,
+  },
+  headerAddBtnText: {
+    ...mobileTheme.type.caption,
+    fontSize: 11,
+    fontWeight: "700",
+    color: mobileTheme.colors.onPrimary,
+  },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
@@ -547,6 +583,25 @@ const styles = themedStyles(() => ({
     fontSize: 13,
     fontWeight: "700",
     color: mobileTheme.colors.onPrimary,
+  },
+  bottomAddBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    borderStyle: "dashed",
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    marginTop: 4,
+  },
+  bottomAddBtnText: {
+    ...mobileTheme.type.body,
+    fontSize: 13,
+    fontWeight: "600",
+    color: mobileTheme.colors.primary,
   },
   streamContainer: {
     gap: 18,
