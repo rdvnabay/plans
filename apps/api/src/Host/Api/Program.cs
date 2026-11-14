@@ -124,7 +124,8 @@ if (app.Environment.IsDevelopment())
         options
             .WithTitle("PersonalHub API")
             .WithNonce()
-            .DisableDefaultFonts())
+            .DisableDefaultFonts()
+            .SortTagsAlphabetically())
         .AllowAnonymous();
 }
 
