@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { fromDateKey, logicalDayKey } from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, logicalDayKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
+import { Chip } from "@/components/ui/Chip";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { UndoToast } from "@/components/ui/UndoToast";
@@ -13,9 +14,36 @@ import { useQuickAdd } from "@/features/quick-add";
 import { DayFlowSection, useDayFlow } from "@/features/today";
 import { mobileTheme, themedStyles } from "@/theme";
 
+type HorizonPreset = {
+  id: string;
+  label: string;
+  dateKey: string;
+};
+
+function buildHorizonPresets(todayKey: string): HorizonPreset[] {
+  const tomorrowKey = addDaysToKey(todayKey, 1);
+  const afterTomorrowKey = addDaysToKey(todayKey, 2);
+  const afterTomorrowName = fromDateKey(afterTomorrowKey).toLocaleDateString("tr-TR", { weekday: "long" });
+
+  const dayOfWeek = fromDateKey(todayKey).getDay(); // 0: Pazar, 6: Cumartesi
+  const nextWeekKey = addDaysToKey(todayKey, 7);
+
+  const presets: HorizonPreset[] = [
+    { id: "tomorrow", label: "Yarın", dateKey: tomorrowKey },
+    { id: "after-tomorrow", label: afterTomorrowName, dateKey: afterTomorrowKey },
+  ];
+  // Pazartesi–Çarşamba günlerinde yaklaşan Cumartesi henüz ilk iki çipte yer almadığından "Hafta sonu" kısayolu eklenir
+  if (dayOfWeek >= 1 && dayOfWeek <= 3) {
+    presets.push({ id: "weekend", label: "Hafta sonu", dateKey: addDaysToKey(todayKey, 6 - dayOfWeek) });
+  }
+  presets.push({ id: "next-week", label: "Haftaya", dateKey: nextWeekKey });
+  return presets;
+}
+
 export function CalendarScreen() {
   const initialTodayKey = useMemo(() => logicalDayKey(new Date()), []);
-  const [selectedDateKey, setSelectedDateKey] = useState(initialTodayKey);
+  const tomorrowKey = useMemo(() => addDaysToKey(initialTodayKey, 1), [initialTodayKey]);
+  const [selectedDateKey, setSelectedDateKey] = useState(tomorrowKey);
   const flow = useDayFlow(selectedDateKey);
 
   const { setActiveDateKey, openQuickAdd } = useQuickAdd();
@@ -30,14 +58,22 @@ export function CalendarScreen() {
   );
 
   const selectedDate = useMemo(() => fromDateKey(selectedDateKey), [selectedDateKey]);
+  const horizonPresets = useMemo(() => buildHorizonPresets(flow.todayKey), [flow.todayKey]);
+  const currentTomorrowKey = useMemo(() => addDaysToKey(flow.todayKey, 1), [flow.todayKey]);
 
   const sectionTitle = useMemo(() => {
     const base = selectedDate.toLocaleDateString("tr-TR", {
       day: "numeric",
       month: "long",
     });
-    return flow.isToday ? `Gün akışı · Bugün` : `Gün akışı · ${base}`;
-  }, [selectedDate, flow.isToday]);
+    if (flow.isToday) {
+      return `Gün akışı · Bugün · ${base}`;
+    }
+    if (selectedDateKey === currentTomorrowKey) {
+      return `Gün akışı · Yarın · ${base}`;
+    }
+    return `Gün akışı · ${base}`;
+  }, [selectedDate, selectedDateKey, flow.isToday, currentTomorrowKey]);
 
   const eyebrowLabel = useMemo(
     () =>
@@ -56,11 +92,23 @@ export function CalendarScreen() {
     <View style={styles.root}>
       <Screen>
         {/* Header Bar */}
-        <ScreenHeader eyebrow={eyebrowLabel} title="Takvim" subtitle="Aylık takvim ve gün akışı" />
+        <ScreenHeader eyebrow={eyebrowLabel} title="Takvim" subtitle="İleri tarih planlama ve gün akışı" />
 
         <View style={styles.content}>
           {/* 1. İnteraktif Aylık Takvim Görünümü */}
           <CalendarMonthViewCard selectedDateKey={selectedDateKey} onSelectDate={setSelectedDateKey} />
+
+          {/* 2. Hızlı İleri Tarih Kısayol Çipleri */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizonRow}>
+            {horizonPresets.map(preset => (
+              <Chip
+                key={preset.id}
+                label={preset.label}
+                selected={selectedDateKey === preset.dateKey}
+                onPress={() => setSelectedDateKey(preset.dateKey)}
+              />
+            ))}
+          </ScrollView>
 
           {flow.activitiesQuery.isError ? (
             <Pressable
@@ -73,7 +121,7 @@ export function CalendarScreen() {
             </Pressable>
           ) : null}
 
-          {/* 2. Günün Akışı (Bugün ekranıyla birebir aynı arayüz ve seçenekler) */}
+          {/* 3. Seçili Günün Akışı (Bugün ekranıyla birebir aynı arayüz ve seçenekler) */}
           <DayFlowSection flow={flow} title={sectionTitle} />
         </View>
 
@@ -109,6 +157,11 @@ const styles = themedStyles(() => ({
   content: {
     paddingBottom: 24,
     gap: 16,
+  },
+  horizonRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
