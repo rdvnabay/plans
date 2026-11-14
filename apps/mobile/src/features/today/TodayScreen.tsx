@@ -2,36 +2,23 @@ import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, RefreshControl, Text, View } from "react-native";
-import {
-  addDaysToKey,
-  formatDuration,
-  fromDateKey,
-  getCurrentAndNextBlock,
-  getFocusTimerView,
-  getRecentlyEndedBlock,
-  getWeekDateKeys,
-  isDateKey,
-  toDateKey,
-  type PlanBlock,
-} from "@personalhub/shared";
+import { addDaysToKey, fromDateKey, getWeekDateKeys, isDateKey, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { UndoToast } from "@/components/ui/UndoToast";
 import { useNotificationPreferences } from "@/features/notifications";
-import { BlockEditorSheet, SyncIssueNotice, planActions, refreshPlansFromServer } from "@/features/plan";
+import { BlockEditorSheet, SyncIssueNotice, refreshPlansFromServer } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
 import { DayFlowSection } from "@/features/today/DayFlowSection";
-import { TodayDynamicIslandNowNextCard } from "@/features/today/TodayDynamicIslandNowNextCard";
+import { TodayDockedSessionBar } from "@/features/today/TodayDockedSessionBar";
+import { TodaySessionSheet } from "@/features/today/TodaySessionSheet";
 import { WeekDateStrip } from "@/features/today/WeekDateStrip";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
-import { createEndedPlanActions } from "@/features/today/endedPlanActions";
-import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useDayFlow } from "@/features/today/useDayFlow";
+import { useTodayLiveFocus } from "@/features/today/useTodayLiveFocus";
 import { mobileTheme, themedStyles } from "@/theme";
-
-const FINISHED_FOCUS_LINGER_MINUTES = 60;
 
 function greetingFor(hour: number): string {
   if (hour < 5) return "İyi geceler";
@@ -65,6 +52,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
     dateKey: validRequested,
   }));
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [sessionBlockId, setSessionBlockId] = useState<string | null>(null);
 
   const selectedDateKey = picked.forRequest === validRequested ? picked.dateKey : validRequested;
 
@@ -74,23 +62,19 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
     todayKey,
     isToday,
     now,
-    nowMinutes,
     blocks,
-    completedIds,
     activitiesQuery: activities,
     coursesOverview,
     editor,
     setEditor,
     toast,
-    showToast,
     dismissToast,
-    complete,
     moveToTomorrow,
     handleEditorLogged,
     playCompletionFeedback,
   } = flow;
 
-  const timer = useFocusTimer();
+  const live = useTodayLiveFocus(flow);
   const notificationPreferences = useNotificationPreferences();
   const calendarWeek = getWeekDateKeys(toDateKey(now));
   const { openQuickAdd, setActiveDateKey } = useQuickAdd();
@@ -112,46 +96,10 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
     [todayKey, validRequested]
   );
 
-  // Kayıtla karşılanan plan odak kartında tamamlanmış sayılır.
-  const focusBlocks = blocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block));
-  const { current, next, anytime } = getCurrentAndNextBlock(focusBlocks, nowMinutes);
-  const endedFocus = getRecentlyEndedBlock(focusBlocks, nowMinutes, FINISHED_FOCUS_LINGER_MINUTES);
-  const timerBlock =
-    timer?.dateKey === todayKey
-      ? blocks.find(block => block.id === timer.blockId && !block.done && !completedIds.has(block.id))
-      : undefined;
-  const timerView = timerBlock ? getFocusTimerView(timerBlock, todayKey, timer, now.getTime()) : null;
-  const runningFocus = timerBlock && timerView && !timerView.finished ? timerBlock : current;
-  const finishedTimerBlock = timerBlock && timerView?.finished ? timerBlock : undefined;
-  const focus = runningFocus ?? finishedTimerBlock ?? endedFocus;
-
-  const finish = (block: PlanBlock, minutes: number) => {
-    const rawBlock = blocks.find(item => item.id === block.id) ?? block;
-    if (rawBlock.link && !rawBlock.done && !completedIds.has(rawBlock.id)) {
-      setEditor({
-        mode: "edit",
-        dateKey: todayKey,
-        block: rawBlock,
-        isCompleted: completedIds.has(rawBlock.id),
-        initialTab: "log",
-        focusMinutes: minutes,
-      });
-      return;
-    }
-    if (!rawBlock.done && !completedIds.has(rawBlock.id)) {
-      playCompletionFeedback();
-      void planActions.setDone(todayKey, rawBlock.id, true);
-    }
-    const tracked = timer?.dateKey === todayKey && timer.blockId === rawBlock.id;
-    if (tracked) focusTimerActions.clear();
-    showToast({
-      id: `focus-${rawBlock.id}`,
-      message: tracked
-        ? `“${rawBlock.title}” bitti · ${formatDuration(minutes)} odak.`
-        : `“${rawBlock.title}” tamamlandı.`,
-    });
-  };
-  const endedPlan = createEndedPlanActions(todayKey, focus, timer, showToast);
+  const sessionBlock =
+    sessionBlockId === null
+      ? null
+      : ([live.focus, live.next, live.anytime, ...blocks].find(item => item?.id === sessionBlockId) ?? null);
 
   const selectedDate = fromDateKey(dateKey);
 
@@ -184,25 +132,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
         ) : null}
 
-        {isToday ? (
-          <TodayDynamicIslandNowNextCard
-            current={focus}
-            next={next}
-            anytime={anytime}
-            nowMinutes={nowMinutes}
-            hasBlocks={blocks.length > 0}
-            dateKey={todayKey}
-            timer={timer}
-            onPause={block => focusTimerActions.pause(todayKey, block.id)}
-            onResume={focusTimerActions.resume}
-            onFinish={finish}
-            onExtend={endedPlan.extend}
-            onComplete={complete}
-            onOpenPlan={() => setCalendarOpen(value => !value)}
-            onPlanTomorrow={() => handleSelectDate(addDaysToKey(todayKey, 1))}
-          />
-        ) : null}
-
         <View style={styles.unifiedPlannerCard}>
           <WeekDateStrip
             embedded
@@ -212,19 +141,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
             onSelectDate={handleSelectDate}
             onToggleCalendar={() => setCalendarOpen(value => !value)}
           />
-
-          {!isToday && timer?.dateKey === todayKey && timer.pausedAt === null ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Bugün devam eden odak sayacına dön"
-              onPress={() => handleSelectDate(todayKey)}
-              style={({ pressed }) => [styles.timerNoticeBanner, pressed && styles.pressed]}
-            >
-              <View style={styles.timerNoticeDot} />
-              <Text style={styles.timerNoticeText}>Bugün odak sayacı devam ediyor · Bugün&apos;e dön</Text>
-              <Ionicons name="arrow-forward" size={14} color={mobileTheme.colors.primaryDeep} />
-            </Pressable>
-          ) : null}
 
           {activities.isError ? (
             <Pressable accessibilityRole="button" onPress={() => void activities.refetch()} style={styles.notice}>
@@ -237,7 +153,9 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
             embedded
             flow={flow}
             title={flowSectionTitle(dateKey, todayKey)}
-            currentId={isToday ? runningFocus?.id : undefined}
+            currentId={isToday ? live.runningFocusId : undefined}
+            liveFocus={isToday ? live : undefined}
+            onOpenSession={block => setSessionBlockId(block.id)}
           />
         </View>
 
@@ -249,9 +167,11 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           onLogged={handleEditorLogged}
         />
 
+        <TodaySessionSheet block={sessionBlock} live={live} onClose={() => setSessionBlockId(null)} />
+
         <UndoToast toast={toast} onDismiss={dismissToast} />
-        {/* FAB için alt kaydırma payı */}
-        <View style={styles.bottomSpacer} />
+        {/* Alt çubuk ve FAB için kaydırma payı */}
+        <View style={live.hasDockContent ? styles.bottomSpacerWithDock : styles.bottomSpacer} />
       </Screen>
 
       {/* Başparmak hizasında yüzen hızlı ekle (FAB) butonu */}
@@ -259,8 +179,15 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         label="Hızlı ekle"
         hint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
         onPress={() => openQuickAdd()}
-        bottomOffset={20}
+        bottomOffset={
+          live.hasDockContent
+            ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl
+            : mobileTheme.spacing.md + mobileTheme.spacing.xs
+        }
       />
+
+      {/* Alt menüye boşluksuz yapışık Spotify tarzı canlı süreç ve sıradaki plan çubuğu */}
+      <TodayDockedSessionBar live={live} onOpenSheet={block => setSessionBlockId(block.id)} />
     </View>
   );
 }
@@ -288,33 +215,10 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  timerNoticeBanner: {
-    minHeight: 40,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
-  },
-  timerNoticeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  timerNoticeText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
-    color: mobileTheme.colors.primaryDeep,
-    flex: 1,
-  },
-  pressed: {
-    opacity: 0.72,
-  },
   bottomSpacer: {
     height: 72,
+  },
+  bottomSpacerWithDock: {
+    height: mobileTheme.touchTarget.min * 3,
   },
 }));
