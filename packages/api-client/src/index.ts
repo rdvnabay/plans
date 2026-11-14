@@ -295,26 +295,6 @@ export interface GoalListResponse {
   completedGoals: number;
 }
 
-export interface ExportSessionDto {
-  id: string;
-  moduleKey: string;
-  moduleName: string;
-  subjectName: string;
-  durationMinutes: number;
-  correctCount: number | null;
-  incorrectCount: number | null;
-  totalCount: number | null;
-  netScore: number | null;
-  notes: string | null;
-  createdAt: string;
-}
-
-export interface ExportSummaryDto {
-  totalSessions: number;
-  totalMinutes: number;
-  sessions: ExportSessionDto[];
-}
-
 export interface ExamSummaryResponse {
   examType: number;
   totalMinutes: number;
