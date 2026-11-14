@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { LanguageProfileDto } from "@personalhub/api-client";
 import { formatDuration, formatDurationCompact, toDateKey } from "@personalhub/shared";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -93,6 +94,8 @@ function StartLanguage() {
   );
 }
 
+const LANGUAGE_TABS: readonly LanguageTab[] = ["overview", "vocab", "practice", "analytics"];
+
 function LanguageContent({
   profiles,
   onSaved,
@@ -112,76 +115,87 @@ function LanguageContent({
   return (
     <TabBarScreenProvider value>
       <View style={styles.workspace}>
-        <Screen>
-          <ScreenHeader showBack title="Dil öğrenme" />
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <View style={styles.headerWrapper}>
+            <ScreenHeader showBack title="Dil öğrenme" />
 
-          {/* Dil değiştirici: her dil bir çip, sonda "Düzenle" */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.switcher}
-            contentContainerStyle={styles.chips}
-          >
-            {profiles.map(item => (
-              <Chip
-                key={item.id}
-                label={`${item.flag || "🌐"} ${item.languageName} · ${item.currentLevel || "A1"}`}
-                selected={item.languageCode === profile.languageCode}
-                onPress={() => setSelectedCode(item.languageCode)}
-              />
-            ))}
-            <Chip icon="options-outline" label="Düzenle" onPress={() => setManaging(true)} />
-          </ScrollView>
+            {/* Dil değiştirici: her dil bir çip, sonda "Düzenle" */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.switcher}
+              contentContainerStyle={styles.chips}
+            >
+              {profiles.map(item => (
+                <Chip
+                  key={item.id}
+                  label={`${item.flag || "🌐"} ${item.languageName} · ${item.currentLevel || "A1"}`}
+                  selected={item.languageCode === profile.languageCode}
+                  onPress={() => setSelectedCode(item.languageCode)}
+                />
+              ))}
+              <Chip icon="options-outline" label="Düzenle" onPress={() => setManaging(true)} />
+            </ScrollView>
+          </View>
 
-          {/* Sekme İçerikleri */}
-          {tab === "overview" && (
-            <View style={styles.tabContent}>
-              <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
-                {data => (
-                  <>
-                    <LangDailyGoalCard practices={data} onAddPractice={() => setRecordHubOpen(true)} />
-                    <WeekBalance profile={profile} practices={data} />
-                    <SkillTiles onPick={() => setRecordHubOpen(true)} />
-                    <RecentPractices practices={data} onAdd={() => setRecordHubOpen(true)} />
-                  </>
-                )}
-              </QueryState>
-            </View>
-          )}
+          <View style={styles.workspace}>
+            <TabPager tabs={LANGUAGE_TABS} activeTab={tab} onSelectTab={setTab}>
+              {currentTab => (
+                <ScrollView
+                  contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                >
+                  {currentTab === "overview" && (
+                    <View style={styles.tabContent}>
+                      <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
+                        {data => (
+                          <>
+                            <LangDailyGoalCard practices={data} onAddPractice={() => setRecordHubOpen(true)} />
+                            <WeekBalance profile={profile} practices={data} />
+                            <SkillTiles onPick={() => setRecordHubOpen(true)} />
+                            <RecentPractices practices={data} onAdd={() => setRecordHubOpen(true)} />
+                          </>
+                        )}
+                      </QueryState>
+                    </View>
+                  )}
 
-          {tab === "vocab" && (
-            <View style={styles.tabContent}>
-              <LangSrsReviewQueueCard />
-              <LangFlashcardPreviewCard />
-              <LangVocabularyVaultCard />
-            </View>
-          )}
+                  {currentTab === "vocab" && (
+                    <View style={styles.tabContent}>
+                      <LangSrsReviewQueueCard />
+                      <LangFlashcardPreviewCard />
+                      <LangVocabularyVaultCard />
+                    </View>
+                  )}
 
-          {tab === "practice" && (
-            <View style={styles.tabContent}>
-              <LangQuickQuizCard />
-              <LangSpeakingPronunciationCard />
-              <LangDailyPhraseCard />
-              <LangGrammarBiteCard />
-            </View>
-          )}
+                  {currentTab === "practice" && (
+                    <View style={styles.tabContent}>
+                      <LangQuickQuizCard />
+                      <LangSpeakingPronunciationCard />
+                      <LangDailyPhraseCard />
+                      <LangGrammarBiteCard />
+                    </View>
+                  )}
 
-          {tab === "analytics" && (
-            <View style={styles.tabContent}>
-              <QueryState query={practices} loadingText="Analiz hazırlanıyor…">
-                {data => (
-                  <>
-                    <LangStatTilesCard practices={data} />
-                    <LangWeeklyStudyHoursCard practices={data} />
-                    <LangCefrLevelProgressCard profile={profile} practices={data} />
-                  </>
-                )}
-              </QueryState>
-            </View>
-          )}
-          {/* FAB için alt kaydırma payı */}
-          <View style={{ height: 72 }} />
-        </Screen>
+                  {currentTab === "analytics" && (
+                    <View style={styles.tabContent}>
+                      <QueryState query={practices} loadingText="Analiz hazırlanıyor…">
+                        {data => (
+                          <>
+                            <LangStatTilesCard practices={data} />
+                            <LangWeeklyStudyHoursCard practices={data} />
+                            <LangCefrLevelProgressCard profile={profile} practices={data} />
+                          </>
+                        )}
+                      </QueryState>
+                    </View>
+                  )}
+                </ScrollView>
+              )}
+            </TabPager>
+          </View>
+        </SafeAreaView>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         <FloatingActionButton
@@ -357,13 +371,16 @@ function RecentPractices({ practices, onAdd }: { practices: Practice[]; onAdd: (
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
-  workspace: { flex: 1 },
+  root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16, gap: 12 },
+  workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 16 },
   switcher: { flexGrow: 0, marginHorizontal: -20 },
   chips: { alignItems: "center", gap: 8, paddingHorizontal: 20 },
   intro: { gap: 4 },
   introTitle: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
-  tabContent: { gap: 16, paddingBottom: 32 },
+  tabContent: { gap: 16 },
   weekHeader: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
   weekCopy: { flex: 1, gap: 2 },
   eyebrow: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary },

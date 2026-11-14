@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomTabSwipe } from "@/components/Screen";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -26,11 +25,8 @@ const navTabs: TabItem[] = [
   { key: "analytics", label: "Analiz", icons: ["bar-chart", "bar-chart-outline"] },
 ];
 
-const tabOrder: readonly LanguageTab[] = navTabs.map(item => item.key);
-
 export function LanguageBottomNav({ activeTab, onSelectTab }: LanguageBottomNavProps) {
   const insets = useSafeAreaInsets();
-  useBottomTabSwipe(tabOrder, activeTab, onSelectTab);
 
   const renderTab = (item: TabItem) => {
     const focused = activeTab === item.key;
