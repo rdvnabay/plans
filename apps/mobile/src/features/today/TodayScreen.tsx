@@ -23,7 +23,6 @@ import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, SyncIssueNotice, planActions, refreshPlansFromServer } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
 import { DayFlowSection } from "@/features/today/DayFlowSection";
-import { MonthCalendarDrawer } from "@/features/today/MonthCalendarDrawer";
 import { TodayDynamicIslandNowNextCard } from "@/features/today/TodayDynamicIslandNowNextCard";
 import { WeekDateStrip } from "@/features/today/WeekDateStrip";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
@@ -204,48 +203,43 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           />
         ) : null}
 
-        <WeekDateStrip
-          selectedDateKey={dateKey}
-          todayKey={todayKey}
-          calendarOpen={calendarOpen}
-          onSelectDate={handleSelectDate}
-          onToggleCalendar={() => setCalendarOpen(value => !value)}
-        />
-
-        {calendarOpen ? (
-          <MonthCalendarDrawer
+        <View style={styles.unifiedPlannerCard}>
+          <WeekDateStrip
+            embedded
             selectedDateKey={dateKey}
             todayKey={todayKey}
+            calendarOpen={calendarOpen}
             onSelectDate={handleSelectDate}
-            onClose={() => setCalendarOpen(false)}
+            onToggleCalendar={() => setCalendarOpen(value => !value)}
           />
-        ) : null}
 
-        {!isToday && timer?.dateKey === todayKey && timer.pausedAt === null ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Bugün devam eden odak sayacına dön"
-            onPress={() => handleSelectDate(todayKey)}
-            style={({ pressed }) => [styles.timerNoticeBanner, pressed && styles.pressed]}
-          >
-            <View style={styles.timerNoticeDot} />
-            <Text style={styles.timerNoticeText}>Bugün odak sayacı devam ediyor · Bugün&apos;e dön</Text>
-            <Ionicons name="arrow-forward" size={14} color={mobileTheme.colors.primaryDeep} />
-          </Pressable>
-        ) : null}
+          {!isToday && timer?.dateKey === todayKey && timer.pausedAt === null ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Bugün devam eden odak sayacına dön"
+              onPress={() => handleSelectDate(todayKey)}
+              style={({ pressed }) => [styles.timerNoticeBanner, pressed && styles.pressed]}
+            >
+              <View style={styles.timerNoticeDot} />
+              <Text style={styles.timerNoticeText}>Bugün odak sayacı devam ediyor · Bugün&apos;e dön</Text>
+              <Ionicons name="arrow-forward" size={14} color={mobileTheme.colors.primaryDeep} />
+            </Pressable>
+          ) : null}
 
-        {activities.isError ? (
-          <Pressable accessibilityRole="button" onPress={() => void activities.refetch()} style={styles.notice}>
-            <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
-            <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
-          </Pressable>
-        ) : null}
+          {activities.isError ? (
+            <Pressable accessibilityRole="button" onPress={() => void activities.refetch()} style={styles.notice}>
+              <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
+            </Pressable>
+          ) : null}
 
-        <DayFlowSection
-          flow={flow}
-          title={flowSectionTitle(dateKey, todayKey)}
-          currentId={isToday ? runningFocus?.id : undefined}
-        />
+          <DayFlowSection
+            embedded
+            flow={flow}
+            title={flowSectionTitle(dateKey, todayKey)}
+            currentId={isToday ? runningFocus?.id : undefined}
+          />
+        </View>
 
         <BlockEditorSheet
           target={editor}
@@ -276,13 +270,21 @@ const styles = themedStyles(() => ({
     flex: 1,
     position: "relative",
   },
+  unifiedPlannerCard: {
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    overflow: "hidden",
+  },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 12,
-    borderRadius: mobileTheme.radius.md,
+    paddingHorizontal: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
@@ -293,10 +295,9 @@ const styles = themedStyles(() => ({
     gap: 8,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: mobileTheme.colors.border,
   },
   timerNoticeDot: {
     width: 8,
