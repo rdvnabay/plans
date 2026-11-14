@@ -24,6 +24,11 @@ export function ProgressBar({ value, color, trackColor, label }: ProgressBarProp
 }
 
 const styles = themedStyles(() => ({
-  track: { height: 8, overflow: "hidden", borderRadius: 4, backgroundColor: mobileTheme.colors.surfaceRaised },
-  fill: { height: "100%", borderRadius: 4 },
+  track: {
+    height: 8,
+    overflow: "hidden",
+    borderRadius: mobileTheme.radius.xxs,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  fill: { height: "100%", borderRadius: mobileTheme.radius.xxs },
 }));

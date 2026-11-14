@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { AppState, Platform, StyleSheet, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { nativeFontFamilies } from "@personalhub/ui-tokens/native";
 import { QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { connectOnlineManagerToNetInfo } from "@/api/onlineStatus";
 import { createQueryClient } from "@/api/queryClient";
@@ -12,9 +15,10 @@ import { AuthSessionProvider, useAuth } from "@/state/AuthSession";
 import { MobilePreferencesProvider } from "@/state/MobilePreferences";
 import { OnboardingProvider, useOnboarding } from "@/state/Onboarding";
 import { ThemePreferencesProvider, useThemePreferences } from "@/state/ThemePreferences";
-import { mobileTheme } from "@/theme";
+import { mobileTheme, themedStyles } from "@/theme";
 
 connectOnlineManagerToNetInfo();
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /** Uygulama öne geldiğinde sorguları tazele (TanStack Query'nin pencere odağı karşılığı). */
 function useAppFocusRefetch() {
@@ -27,6 +31,14 @@ function useAppFocusRefetch() {
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  const [fontsLoaded, fontError] = useFonts({
+    [nativeFontFamilies.regular]: require("../assets/fonts/PlusJakartaSans-Regular.ttf"),
+    [nativeFontFamilies.medium]: require("../assets/fonts/PlusJakartaSans-Medium.ttf"),
+    [nativeFontFamilies.semiBold]: require("../assets/fonts/PlusJakartaSans-SemiBold.ttf"),
+    [nativeFontFamilies.bold]: require("../assets/fonts/PlusJakartaSans-Bold.ttf"),
+    [nativeFontFamilies.extraBold]: require("../assets/fonts/PlusJakartaSans-ExtraBold.ttf"),
+  });
+  const fontsReady = fontsLoaded || Boolean(fontError);
   useAppFocusRefetch();
 
   return (
@@ -36,7 +48,7 @@ export default function RootLayout() {
           <AuthSessionProvider>
             <MobilePreferencesProvider>
               <OnboardingProvider>
-                <ThemedStack />
+                <ThemedStack fontsReady={fontsReady} />
               </OnboardingProvider>
             </MobilePreferencesProvider>
           </AuthSessionProvider>
@@ -50,27 +62,37 @@ export default function RootLayout() {
  * Yığın, durum çubuğu ve Hızlı ekle temaya abonedir; tema değişince yeni renklerle çizilir.
  * Oturum yoksa yalnız giriş ekranı erişilebilir (Stack.Protected); oturum açılınca ana sekmelere geçilir.
  */
-function ThemedStack() {
-  const { resolvedMode } = useThemePreferences();
+function ThemedStack({ fontsReady }: { fontsReady: boolean }) {
+  const { resolvedMode, themeKey } = useThemePreferences();
   const { status } = useAuth();
   const { ready: onboardingReady, required: onboardingRequired } = useOnboarding();
 
   const navTheme = useMemo(() => {
+    void themeKey;
     const base = resolvedMode === "dark" ? DarkTheme : DefaultTheme;
     return {
       ...base,
       colors: {
         ...base.colors,
+        primary: mobileTheme.colors.primary,
         background: mobileTheme.colors.background,
         card: mobileTheme.colors.surface,
         border: mobileTheme.colors.border,
         text: mobileTheme.colors.text,
       },
     };
-  }, [resolvedMode]);
+  }, [resolvedMode, themeKey]);
 
-  // Kayıtlı oturum SecureStore'dan okunana kadar hiçbir ekran çizilmez (giriş ekranı bir an bile yanıp sönmez).
-  if (status === "loading" || !onboardingReady) return null;
+  const appReady = fontsReady && status !== "loading" && onboardingReady;
+
+  useEffect(() => {
+    if (appReady) {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [appReady]);
+
+  // Kayıtlı oturum SecureStore'dan ve yazı tipleri bellekten okunana kadar hiçbir ekran çizilmez.
+  if (!appReady) return null;
   const signedIn = status === "user";
 
   return (
@@ -114,6 +136,6 @@ function ThemedStack() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
-});
+}));

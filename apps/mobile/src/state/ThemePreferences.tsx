@@ -30,25 +30,31 @@ type ThemePreferences = {
 const storageKey = "personalhub.mobile.theme.v1";
 const ThemeContext = createContext<ThemePreferences | null>(null);
 
+const DEFAULT_THEME_ID: ThemeId = "cobalt";
+const DEFAULT_MODE: ThemeMode = "system";
+
 export function parseThemePreferences(raw: string | null): { themeId: ThemeId; mode: ThemeMode } {
   try {
     const parsed = raw ? (JSON.parse(raw) as { themeId?: unknown; mode?: unknown }) : {};
-    const themeId = THEME_IDS.includes(parsed.themeId as ThemeId) ? (parsed.themeId as ThemeId) : "volt";
-    const mode = parsed.mode === "light" || parsed.mode === "dark" || parsed.mode === "system" ? parsed.mode : "dark";
+    if (parsed.themeId === "monoLight") return { themeId: "monochrome", mode: "light" };
+    if (parsed.themeId === "monoDark") return { themeId: "monochrome", mode: "dark" };
+    const themeId = THEME_IDS.includes(parsed.themeId as ThemeId) ? (parsed.themeId as ThemeId) : DEFAULT_THEME_ID;
+    const mode =
+      parsed.mode === "light" || parsed.mode === "dark" || parsed.mode === "system" ? parsed.mode : DEFAULT_MODE;
     return { themeId, mode };
   } catch {
-    return { themeId: "volt", mode: "dark" };
+    return { themeId: DEFAULT_THEME_ID, mode: DEFAULT_MODE };
   }
 }
 
 /**
- * Tema tercihi: palet (Kil, Okyanus…) ve mod (Sistem/Açık/Koyu). Tercih cihazda saklanır; kaydedilmiş tercih
+ * Tema tercihi: palet (Kobalt, Zümrüt, Kil…) ve mod (Sistem/Açık/Koyu). Tercih cihazda saklanır; kaydedilmiş tercih
  * okunana kadar içerik çizilmez, böylece açılışta yanlış temanın görünüp değişmesi (flaş) olmaz.
  */
 export function ThemePreferencesProvider({ children }: PropsWithChildren) {
   const system = useColorScheme();
-  const [themeId, setThemeIdState] = useState<ThemeId>("volt");
-  const [mode, setModeState] = useState<ThemeMode>("dark");
+  const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [mode, setModeState] = useState<ThemeMode>(DEFAULT_MODE);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -69,16 +75,7 @@ export function ThemePreferencesProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const resolvedMode: ColorMode =
-    themeId === "monoLight"
-      ? "light"
-      : themeId === "monoDark"
-        ? "dark"
-        : mode === "system"
-          ? system === "dark"
-            ? "dark"
-            : "light"
-          : mode;
+  const resolvedMode: ColorMode = mode === "system" ? (system === "dark" ? "dark" : "light") : mode;
   // Aktif paleti çizimden önce ayarla: alt bileşenler bu çizimde yeni renkleri okur.
   applyTheme(themeId, resolvedMode);
   const themeKey = activeThemeKey();

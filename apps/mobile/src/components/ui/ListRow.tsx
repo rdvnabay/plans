@@ -65,9 +65,15 @@ export function ListRow({
 }
 
 const styles = themedStyles(() => ({
-  row: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  iconTile: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: 14 },
-  copy: { flex: 1, gap: 2 },
+  row: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: mobileTheme.spacing.sm },
+  iconTile: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: mobileTheme.radius.sm,
+  },
+  copy: { flex: 1, gap: mobileTheme.spacing.xxs },
   title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   pressed: { opacity: 0.7 },

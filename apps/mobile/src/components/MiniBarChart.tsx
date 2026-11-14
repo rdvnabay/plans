@@ -48,14 +48,19 @@ export function MiniBarChart({ items, formatValue = value => `${value}` }: MiniB
 }
 
 const styles = themedStyles(() => ({
-  container: { gap: 8 },
+  container: { gap: mobileTheme.spacing.sm },
   maxLabel: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   chart: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
   column: { flex: 1, alignItems: "center", gap: 6 },
   track: { width: "100%", height: 96, justifyContent: "flex-end" },
-  bar: { width: "100%", borderRadius: 6, backgroundColor: mobileTheme.colors.primary },
+  bar: { width: "100%", borderRadius: mobileTheme.radius.xxs, backgroundColor: mobileTheme.colors.primary },
   barEmpty: { backgroundColor: mobileTheme.colors.border },
   barPeak: { backgroundColor: mobileTheme.colors.primaryDeep },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  empty: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, paddingVertical: 16, textAlign: "center" },
+  empty: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+    paddingVertical: mobileTheme.spacing.md,
+    textAlign: "center",
+  },
 }));

@@ -1,6 +1,8 @@
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from "react-native";
 import {
   motion,
+  nativeRadius,
+  nativeSpacing,
   nativeThemes,
   nativeTypography,
   touchTarget,
@@ -15,9 +17,9 @@ export type ColorMode = "light" | "dark";
  * `themedStyles` ile tanımlanan stiller bir sonraki çizimde yeni paleti kullanır.
  */
 let active: { id: ThemeId; mode: ColorMode; colors: NativeColorScheme } = {
-  id: "volt",
-  mode: "dark",
-  colors: nativeThemes.volt.dark,
+  id: "cobalt",
+  mode: "light",
+  colors: nativeThemes.cobalt.light,
 };
 
 function shadowsFor(colors: NativeColorScheme, mode: ColorMode) {
@@ -65,8 +67,8 @@ export const mobileTheme = {
   get themeId(): ThemeId {
     return active.id;
   },
-  spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 40 },
-  radius: { sm: 12, md: 18, lg: 24, xl: 30, full: 999 },
+  spacing: nativeSpacing,
+  radius: nativeRadius,
   type: nativeTypography,
   touchTarget,
   motion,

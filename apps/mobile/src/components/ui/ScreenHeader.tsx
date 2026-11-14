@@ -59,11 +59,7 @@ export function ScreenHeader({
           <Text accessibilityRole="header" numberOfLines={1} style={titleStyle}>
             {title}
           </Text>
-          <Ionicons
-            name="chevron-down"
-            size={isInline ? 18 : 20}
-            color={mobileTheme.colors.textSecondary}
-          />
+          <Ionicons name="chevron-down" size={isInline ? 18 : 20} color={mobileTheme.colors.textSecondary} />
         </Pressable>
       );
     }
@@ -80,12 +76,7 @@ export function ScreenHeader({
         <View style={styles.inlineLeft}>
           {showBack ? (
             <View style={styles.inlineBack}>
-              <IconButton
-                icon="arrow-back"
-                label="Geri"
-                variant="plain"
-                onPress={handleBack}
-              />
+              <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={handleBack} />
             </View>
           ) : null}
           <View style={styles.inlineCopy}>
@@ -107,12 +98,7 @@ export function ScreenHeader({
     <View style={styles.largeContainer}>
       {showBack ? (
         <View style={styles.largeBack}>
-          <IconButton
-            icon="arrow-back"
-            label="Geri"
-            variant="plain"
-            onPress={handleBack}
-          />
+          <IconButton icon="arrow-back" label="Geri" variant="plain" onPress={handleBack} />
         </View>
       ) : null}
       <View style={styles.largeRow}>
@@ -162,10 +148,9 @@ const styles = themedStyles(() => ({
     gap: 2,
   },
   inlineEyebrow: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     textTransform: "capitalize",
-    fontWeight: "600",
   },
   inlineTitle: {
     ...mobileTheme.type.heading,
@@ -182,7 +167,7 @@ const styles = themedStyles(() => ({
   },
   largeBack: {
     marginLeft: -10,
-    marginBottom: -4,
+    marginBottom: -mobileTheme.spacing.xs,
   },
   largeRow: {
     flexDirection: "row",
@@ -192,7 +177,7 @@ const styles = themedStyles(() => ({
   },
   largeCopy: {
     flex: 1,
-    gap: 2,
+    gap: mobileTheme.spacing.xxs,
   },
   largeEyebrow: {
     ...mobileTheme.type.label,
@@ -202,7 +187,6 @@ const styles = themedStyles(() => ({
   largeTitle: {
     ...mobileTheme.type.title,
     color: mobileTheme.colors.text,
-    letterSpacing: -0.5,
   },
   largeSubtitle: {
     ...mobileTheme.type.body,

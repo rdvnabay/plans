@@ -73,23 +73,23 @@ export function WeekBars({
 }
 
 const styles = themedStyles(() => ({
-  week: { flexDirection: "row", gap: 8 },
-  day: { flex: 1, alignItems: "center", gap: 4 },
+  week: { flexDirection: "row", gap: mobileTheme.spacing.sm },
+  day: { flex: 1, alignItems: "center", gap: mobileTheme.spacing.xs },
   future: { opacity: 0.4 },
   valueRow: { minHeight: 16, flexDirection: "row", alignItems: "center", gap: 1 },
   value: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  valueReached: { color: mobileTheme.colors.success, fontWeight: "700" },
+  valueReached: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.success, fontVariant: ["tabular-nums"] },
   track: {
     width: "100%",
     height: 64,
     justifyContent: "flex-end",
     overflow: "hidden",
-    borderRadius: 8,
+    borderRadius: mobileTheme.radius.xs,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   trackSelected: { borderWidth: 2, borderColor: mobileTheme.colors.primaryDeep },
   fill: { width: "100%", backgroundColor: mobileTheme.colors.primary },
   fillReached: { backgroundColor: mobileTheme.colors.success },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  selectedText: { color: mobileTheme.colors.text, fontWeight: "700" },
+  selectedText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
 }));
