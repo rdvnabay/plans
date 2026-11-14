@@ -196,7 +196,7 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
         ))}
       </View>
 
-      {/* Gün Izgarası */}
+      {/* Gün Izgarası - Tam 7 eşit sütun */}
       <View style={styles.grid}>
         {monthCells.map((cell, index) => {
           if (!cell) {
@@ -216,49 +216,50 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
           }
 
           return (
-            <Pressable
-              key={cell.dateKey}
-              onPress={() => onSelectDate(cell.dateKey)}
-              style={[
-                styles.dayCell,
-                isSelected && styles.dayCellSelected,
-                isToday && !isSelected && styles.dayCellToday,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={`${cell.dayNumber} ${MONTH_NAMES[currentMonth]}`}
-            >
-              <Text
+            <View key={cell.dateKey} style={styles.cellWrapper}>
+              <Pressable
+                onPress={() => onSelectDate(cell.dateKey)}
                 style={[
-                  styles.dayText,
-                  !cell.isCurrentMonth && styles.dayTextOtherMonth,
-                  isSelected && styles.dayTextSelected,
-                  isToday && !isSelected && styles.dayTextToday,
+                  styles.dayCell,
+                  isSelected && styles.dayCellSelected,
+                  isToday && !isSelected && styles.dayCellToday,
                 ]}
+                accessibilityRole="button"
+                accessibilityLabel={`${cell.dayNumber} ${MONTH_NAMES[currentMonth]}`}
               >
-                {cell.dayNumber}
-              </Text>
+                <Text
+                  style={[
+                    styles.dayText,
+                    !cell.isCurrentMonth && styles.dayTextOtherMonth,
+                    isSelected && styles.dayTextSelected,
+                    isToday && !isSelected && styles.dayTextToday,
+                  ]}
+                >
+                  {cell.dayNumber}
+                </Text>
 
-              {/* Aktivite Noktaları */}
-              <View style={styles.dotsRow}>
-                {dots.slice(0, 3).map((dotType, dotIdx) => {
-                  const dotColor =
-                    dotType === "primary"
-                      ? mobileTheme.colors.primary
-                      : dotType === "success"
-                        ? mobileTheme.colors.success
-                        : dotType === "accent"
-                          ? mobileTheme.colors.accent
-                          : mobileTheme.colors.warning;
+                {/* Aktivite Noktaları */}
+                <View style={styles.dotsRow}>
+                  {dots.slice(0, 3).map((dotType, dotIdx) => {
+                    const dotColor =
+                      dotType === "primary"
+                        ? mobileTheme.colors.primary
+                        : dotType === "success"
+                          ? mobileTheme.colors.success
+                          : dotType === "accent"
+                            ? mobileTheme.colors.accent
+                            : mobileTheme.colors.warning;
 
-                  return (
-                    <View
-                      key={`dot-${dotIdx}`}
-                      style={[styles.dot, { backgroundColor: isSelected ? mobileTheme.colors.onPrimary : dotColor }]}
-                    />
-                  );
-                })}
-              </View>
-            </Pressable>
+                    return (
+                      <View
+                        key={`dot-${dotIdx}`}
+                        style={[styles.dot, { backgroundColor: isSelected ? mobileTheme.colors.onPrimary : dotColor }]}
+                      />
+                    );
+                  })}
+                </View>
+              </Pressable>
+            </View>
           );
         })}
       </View>
@@ -268,8 +269,8 @@ export function CalendarMonthViewCard({ selectedDateKey, onSelectDate }: Calenda
 
 const styles = themedStyles(() => ({
   card: {
-    padding: 16,
-    gap: 12,
+    padding: 14,
+    gap: 10,
   },
   headerRow: {
     flexDirection: "row",
@@ -327,7 +328,6 @@ const styles = themedStyles(() => ({
   },
   weekdaysRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     paddingVertical: 4,
   },
   weekdayText: {
@@ -335,26 +335,31 @@ const styles = themedStyles(() => ({
     fontSize: 11,
     fontWeight: "700",
     color: mobileTheme.colors.textMuted,
-    width: 38,
+    width: "14.2857%",
     textAlign: "center",
   },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 8,
+    rowGap: 2,
   },
-  emptyCell: {
-    width: 38,
-    height: 44,
-  },
-  dayCell: {
-    width: 38,
-    height: 44,
-    borderRadius: mobileTheme.radius.md,
+  cellWrapper: {
+    width: "14.2857%",
     alignItems: "center",
     justifyContent: "center",
-    gap: 3,
+    paddingVertical: 2,
+  },
+  emptyCell: {
+    width: "14.2857%",
+    height: 38,
+  },
+  dayCell: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
     backgroundColor: "transparent",
   },
   dayCellToday: {
@@ -384,13 +389,14 @@ const styles = themedStyles(() => ({
   },
   dotsRow: {
     flexDirection: "row",
-    gap: 2.5,
-    height: 4,
+    gap: 2,
+    height: 3,
     alignItems: "center",
+    marginTop: 1,
   },
   dot: {
-    width: 4,
-    height: 4,
+    width: 3.5,
+    height: 3.5,
     borderRadius: 2,
   },
 }));
