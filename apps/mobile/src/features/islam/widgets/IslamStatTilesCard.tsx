@@ -57,8 +57,8 @@ export function IslamStatTilesCard() {
       value: `${currentJuz}. Cüz`,
       subValue: `${lastPage} / ${totalPages} sf`,
       icon: "book-outline",
-      color: mobileTheme.colors.accent,
-      lightBg: mobileTheme.colors.surfaceRaised,
+      color: mobileTheme.colors.accentText,
+      lightBg: mobileTheme.colors.accentSoft,
     },
     {
       id: "dhikr",
@@ -67,7 +67,7 @@ export function IslamStatTilesCard() {
       subValue: "API desteği yok",
       icon: "warning-outline",
       color: mobileTheme.colors.warning,
-      lightBg: mobileTheme.colors.surfaceRaised,
+      lightBg: mobileTheme.colors.warningSoft,
     },
   ];
 
@@ -112,18 +112,15 @@ const styles = themedStyles(() => ({
   },
   valueText: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 15,
     color: mobileTheme.colors.text,
   },
   labelText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },
   subText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },

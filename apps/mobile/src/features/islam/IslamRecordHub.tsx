@@ -238,9 +238,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   modeTabText: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   modeTabTextActive: {
     color: mobileTheme.colors.onPrimary,
@@ -261,8 +260,6 @@ const styles = themedStyles(() => ({
   sectionTitle: {
     ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
-    fontWeight: "700",
   },
   prayersGrid: {
     flexDirection: "row",
@@ -288,7 +285,6 @@ const styles = themedStyles(() => ({
   prayerChipText: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   prayerChipTextDone: {
     color: mobileTheme.colors.primary,
@@ -311,9 +307,8 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   qadaChipName: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   qadaActionBadge: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -322,10 +317,8 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
   },
   qadaActionText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
-    fontSize: 11,
   },
   quranContent: {
     gap: 16,
@@ -354,12 +347,10 @@ const styles = themedStyles(() => ({
   quranTitle: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   quranSubtitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-    fontSize: 12,
   },
   presetsRow: {
     flexDirection: "row",
@@ -381,14 +372,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   presetChipText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontSize: 12,
   },
   presetChipTextActive: {
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
   pressed: {
     opacity: 0.75,

@@ -253,7 +253,7 @@ function ReadingForm({ date, todayKey, onChangeDate, entry, currentJuzEnd }: Rea
           </View>
 
           <View style={styles.summaryBox}>
-            <Ionicons name="sparkles" size={15} color={mobileTheme.colors.accent} />
+            <Ionicons name="sparkles" size={15} color={mobileTheme.colors.accentText} />
             <Text style={styles.summary} accessibilityLiveRegion="polite">
               Bu kayıtta {Math.max(0, page - startPage)} sayfa
             </Text>
@@ -345,35 +345,30 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     marginTop: 1,
   },
   percentPill: {
     alignItems: "flex-end",
-    backgroundColor: `${mobileTheme.colors.primary}12`,
+    backgroundColor: mobileTheme.colors.primarySoft,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: `${mobileTheme.colors.primary}26`,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
   percentValue: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
   percentLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textTransform: "uppercase",
   },
@@ -381,16 +376,12 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   juzMainTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 18,
-    fontWeight: "800",
+    ...mobileTheme.type.heading,
     color: mobileTheme.colors.text,
   },
   overviewMeta: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textSecondary,
-    lineHeight: 18,
   },
   progressStack: {
     gap: 12,
@@ -407,16 +398,12 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   juzProgressLabel: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
   },
   juzProgressPercent: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    color: mobileTheme.colors.accent,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.accentText,
     fontVariant: ["tabular-nums"],
   },
   stepperBox: {
@@ -433,7 +420,6 @@ const styles = themedStyles(() => ({
   },
   summary: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 14,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
@@ -453,13 +439,11 @@ const styles = themedStyles(() => ({
   },
   weekTitleText: {
     ...mobileTheme.type.bodyStrong,
-    fontSize: 15,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
   weekSubtitleText: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
   },
@@ -468,7 +452,6 @@ const styles = themedStyles(() => ({
   },
   muted: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
   },
   confirmRow: {
@@ -478,8 +461,7 @@ const styles = themedStyles(() => ({
   },
   confirmText: {
     flex: 1,
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
 }));

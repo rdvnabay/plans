@@ -54,11 +54,7 @@ export function PrayerDayZenSection({ day, canEdit, onToggle }: PrayerDayZenSect
                 <View>
                   <Text style={styles.prayerTitle}>{prayer.title}</Text>
                   <Text style={styles.prayerSubtitle}>
-                    {allDone
-                      ? "Tümü eda edildi"
-                      : isFardDone
-                        ? "Farz kılındı"
-                        : "Henüz kılınmadı"}
+                    {allDone ? "Tümü eda edildi" : isFardDone ? "Farz kılındı" : "Henüz kılınmadı"}
                   </Text>
                 </View>
               </View>
@@ -142,13 +138,11 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
   },
   progressTitle: {
-    ...mobileTheme.type.caption,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "600",
   },
   progressScore: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
   },
@@ -185,9 +179,10 @@ const styles = themedStyles(() => ({
     gap: 10,
   },
   ring: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    minWidth: 38,
+    height: 38,
+    paddingHorizontal: 4,
+    borderRadius: 19,
     borderWidth: 2,
     borderColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surface,
@@ -203,9 +198,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primaryDeep,
   },
   ringText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   ringTextAllDone: {
@@ -217,7 +210,6 @@ const styles = themedStyles(() => ({
   },
   prayerSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   peaceBadge: {
@@ -230,9 +222,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   peaceText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   zenPillsRow: {
@@ -269,16 +259,16 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
   },
   zenPillFardText: {
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
   zenPillTextDone: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
-    fontWeight: "600",
   },
   zenPillFardTextDone: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
-    fontWeight: "700",
   },
   pressed: {
     opacity: 0.7,

@@ -133,14 +133,11 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
   },
   cardTitle: {
-    ...mobileTheme.type.title,
-    fontSize: 16,
-    fontWeight: "700",
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     marginTop: 1,
   },
@@ -153,15 +150,13 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   badgeSuccess: {
-    backgroundColor: `${mobileTheme.colors.success}1A`,
+    backgroundColor: mobileTheme.colors.successSoft,
   },
   badgeNormal: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   badgeText: {
-    ...mobileTheme.type.caption,
-    fontSize: 12,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
@@ -187,8 +182,8 @@ const styles = themedStyles(() => ({
     gap: 5,
   },
   prayerColDone: {
-    borderColor: `${mobileTheme.colors.primary}4D`,
-    backgroundColor: `${mobileTheme.colors.primary}0D`,
+    borderColor: mobileTheme.colors.primary,
+    backgroundColor: mobileTheme.colors.primarySoft,
   },
   checkCircle: {
     width: 28,
@@ -205,18 +200,14 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   prayerName: {
-    ...mobileTheme.type.caption,
-    fontSize: 13,
-    fontWeight: "600",
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
   prayerNameDone: {
-    fontWeight: "700",
     color: mobileTheme.colors.primary,
   },
   prayerTime: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
