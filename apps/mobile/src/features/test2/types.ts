@@ -278,7 +278,7 @@ export function describeWeekdaysShort(weekdays: readonly number[]): string {
 export function resolveBranchToneColor(tone: BranchTone): string {
   switch (tone) {
     case "accent":
-      return mobileTheme.colors.accent;
+      return mobileTheme.colors.accentText;
     case "success":
       return mobileTheme.colors.success;
     case "warning":

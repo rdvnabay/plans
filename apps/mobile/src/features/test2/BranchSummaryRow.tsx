@@ -152,8 +152,8 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   dayBadgePlanned: { backgroundColor: mobileTheme.colors.primarySoft },
-  dayBadgeDone: { backgroundColor: mobileTheme.colors.surface },
-  dayBadgeText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  dayBadgeDone: { backgroundColor: mobileTheme.colors.successSoft },
+  dayBadgeText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   dayBadgeTextDone: { color: mobileTheme.colors.success },
   programText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   editPill: {
@@ -167,7 +167,7 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  editPillText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  editPillText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   goalSection: { gap: 6 },
   goalMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   goalMetricText: {
@@ -177,8 +177,7 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
   percentText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -195,13 +194,12 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   completeBtnDone: {
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.success,
   },
   completeBtnText: {
     ...mobileTheme.type.label,
-    fontWeight: "700",
     color: mobileTheme.colors.onPrimary,
   },
   completeBtnTextDone: {

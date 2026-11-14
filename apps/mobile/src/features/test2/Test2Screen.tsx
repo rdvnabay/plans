@@ -225,8 +225,7 @@ const styles = themedStyles(() => ({
   controlCard: { gap: 12 },
   sectionLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   sectionLabelText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     letterSpacing: 0.4,
   },
@@ -240,7 +239,7 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   specTitle: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  questionText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  questionText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   principleText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   quickBarSection: {
     gap: 8,
@@ -249,7 +248,7 @@ const styles = themedStyles(() => ({
     borderTopColor: mobileTheme.colors.border,
   },
   quickBarHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  quickBarTitle: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
+  quickBarTitle: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   manageBranchesBtn: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
@@ -259,6 +258,6 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
-  manageBranchesText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  manageBranchesText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   pressed: { opacity: 0.8 },
 }));

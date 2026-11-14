@@ -49,7 +49,7 @@ export function BentoArenaPrototype({
         >
           <Card style={styles.bentoBoxFill}>
             <View style={styles.bentoIconRow}>
-              <Ionicons name="grid-outline" size={18} color={mobileTheme.colors.accent} />
+              <Ionicons name="grid-outline" size={18} color={mobileTheme.colors.accentText} />
               <Text style={styles.bentoLabel}>SEÇİLİ DALLAR</Text>
             </View>
             <Text style={styles.bentoBigValue}>
@@ -173,16 +173,15 @@ const styles = themedStyles(() => ({
   bentoPressable: { flexBasis: "47%", flexGrow: 1 },
   bentoBoxFill: { flex: 1, gap: 8, padding: 14 },
   bentoIconRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  bentoLabel: { ...mobileTheme.type.caption, fontWeight: "800", color: mobileTheme.colors.textSecondary },
+  bentoLabel: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   bentoBigValue: {
     ...mobileTheme.type.heading,
-    fontWeight: "800",
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
-  bentoUnit: { ...mobileTheme.type.caption, fontWeight: "600", color: mobileTheme.colors.textSecondary },
+  bentoUnit: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   bentoSubText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  bentoActionHint: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  bentoActionHint: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   branchTile: { flexBasis: "47%", flexGrow: 1, gap: 8, padding: 14 },
   tileHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   tileIcon: {
@@ -205,8 +204,7 @@ const styles = themedStyles(() => ({
   tileDaysText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   tileProgressWrap: { gap: 4 },
   tileGoalText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
@@ -221,11 +219,11 @@ const styles = themedStyles(() => ({
     paddingHorizontal: 8,
   },
   tileQuickBtnDone: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.successSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.success,
   },
-  tileQuickBtnText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.primary },
+  tileQuickBtnText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
   tileQuickBtnTextDone: { color: mobileTheme.colors.success },
   addTilePressable: {
     flexBasis: "47%",
@@ -243,7 +241,6 @@ const styles = themedStyles(() => ({
   },
   addTileTitle: {
     ...mobileTheme.type.label,
-    fontWeight: "700",
     color: mobileTheme.colors.primary,
     textAlign: "center",
   },
