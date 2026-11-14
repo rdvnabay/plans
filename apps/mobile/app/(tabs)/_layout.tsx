@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TopTabs, type MaterialTopTabBarProps } from "expo-router/js-top-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { AccessibilityInfo, Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { TabBarScreenProvider } from "@/components/Screen";
 import { useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -66,6 +66,7 @@ function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: Mater
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
+  const { width } = useWindowDimensions();
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -87,16 +88,17 @@ export default function TabLayout() {
       <TopTabs
         tabBarPosition="bottom"
         tabBar={props => <CustomBottomTabBar {...props} />}
+        initialLayout={{ width }}
         screenOptions={{
-          swipeEnabled: !reduceMotion,
+          swipeEnabled: true,
           animationEnabled: !reduceMotion,
         }}
       >
-        <TopTabs.Screen name="index" options={{ title: "Akış" }} />
-        <TopTabs.Screen name="test" options={{ title: "Ajanda" }} />
-        <TopTabs.Screen name="areas" options={{ title: "Alanlar" }} />
-        <TopTabs.Screen name="test2" options={{ title: "test2" }} />
-        <TopTabs.Screen name="test3" options={{ title: "test3" }} />
+        <TopTabs.Screen name="index" options={{ title: "Akış", swipeEnabled: true }} />
+        <TopTabs.Screen name="test" options={{ title: "Ajanda", swipeEnabled: true }} />
+        <TopTabs.Screen name="areas" options={{ title: "Alanlar", swipeEnabled: true }} />
+        <TopTabs.Screen name="test2" options={{ title: "test2", swipeEnabled: true }} />
+        <TopTabs.Screen name="test3" options={{ title: "test3", swipeEnabled: true }} />
       </TopTabs>
     </TabBarScreenProvider>
   );

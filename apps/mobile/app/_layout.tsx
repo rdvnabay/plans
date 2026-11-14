@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AppState, Platform, StyleSheet, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClientProvider, focusManager } from "@tanstack/react-query";
@@ -29,17 +30,19 @@ export default function RootLayout() {
   useAppFocusRefetch();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemePreferencesProvider>
-        <AuthSessionProvider>
-          <MobilePreferencesProvider>
-            <OnboardingProvider>
-              <ThemedStack />
-            </OnboardingProvider>
-          </MobilePreferencesProvider>
-        </AuthSessionProvider>
-      </ThemePreferencesProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <QueryClientProvider client={queryClient}>
+        <ThemePreferencesProvider>
+          <AuthSessionProvider>
+            <MobilePreferencesProvider>
+              <OnboardingProvider>
+                <ThemedStack />
+              </OnboardingProvider>
+            </MobilePreferencesProvider>
+          </AuthSessionProvider>
+        </ThemePreferencesProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 
