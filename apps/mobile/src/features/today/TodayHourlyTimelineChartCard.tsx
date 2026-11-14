@@ -53,6 +53,7 @@ export interface TodayHourlyTimelineChartCardProps {
   courseMetaByBlockId?: ReadonlyMap<string, TodayCourseBreakMeta>;
   nowMinutes?: number;
   currentId?: string;
+  showFreeSlots?: boolean;
   onToggleDone?: (block: PlanBlock) => void;
   onPressBlock?: (block: PlanBlock) => void;
   onPressFreeSlot?: (startMinutes: number, durationMinutes: number) => void;
@@ -78,11 +79,15 @@ type TimelineRenderEntry = DayFeedItem | FreeTimeSlot;
 function buildTimelineEntries(
   timeline: readonly DayFeedItem[],
   courseMetaByBlockId: ReadonlyMap<string, TodayCourseBreakMeta> | undefined,
-  nowMinutes: number | undefined
+  nowMinutes: number | undefined,
+  showFreeSlots: boolean
 ): TimelineRenderEntry[] {
+  if (!showFreeSlots) return [...timeline];
   const entries: TimelineRenderEntry[] = [];
   const effectiveNow =
-    nowMinutes !== undefined ? Math.min(23 * 60 + 55, Math.ceil(Math.max(0, nowMinutes) / 5) * 5) : null;
+    nowMinutes !== undefined && nowMinutes >= 0 && nowMinutes < 24 * 60
+      ? Math.min(23 * 60 + 55, Math.ceil(nowMinutes / 5) * 5)
+      : null;
 
   let prevEnd: number | null = null;
 
@@ -179,6 +184,7 @@ export function TodayHourlyTimelineChartCard({
   courseMetaByBlockId,
   nowMinutes,
   currentId,
+  showFreeSlots = true,
   onToggleDone,
   onPressBlock,
   onPressFreeSlot,
@@ -190,7 +196,7 @@ export function TodayHourlyTimelineChartCard({
   const totalCount = activeFeed.summary.plans + activeFeed.summary.extras;
   const doneCount = activeFeed.summary.completedPlans + activeFeed.summary.extras;
   const hasItems = activeFeed.timeline.length > 0 || activeFeed.anytime.length > 0;
-  const timelineEntries = buildTimelineEntries(activeFeed.timeline, courseMetaByBlockId, nowMinutes);
+  const timelineEntries = buildTimelineEntries(activeFeed.timeline, courseMetaByBlockId, nowMinutes, showFreeSlots);
 
   return (
     <Card style={styles.card}>
@@ -201,7 +207,7 @@ export function TodayHourlyTimelineChartCard({
           </View>
           <View>
             <Text style={styles.cardTitle}>Saatlik Akış Çizelgesi</Text>
-            <Text style={styles.cardSubtitle}>Canlı zaman çizgisi ve bloklar</Text>
+            <Text style={styles.cardSubtitle}>Canlı zaman çizgisi ve planlar</Text>
           </View>
         </View>
 
@@ -215,7 +221,7 @@ export function TodayHourlyTimelineChartCard({
       {!hasItems ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="calendar-clear-outline" size={26} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.emptyText}>Bugün için henüz plan veya aktivite bulunmuyor.</Text>
+          <Text style={styles.emptyText}>Bu gün için henüz plan veya aktivite bulunmuyor.</Text>
           {onPlan ? (
             <Pressable
               style={styles.emptyPlanBtn}
@@ -362,6 +368,8 @@ export function TodayHourlyTimelineChartCard({
               (parseClock(block.start) !== null &&
                 parseClock(block.end) !== null &&
                 nowMinutes !== undefined &&
+                nowMinutes >= 0 &&
+                nowMinutes < 24 * 60 &&
                 nowMinutes >= parseClock(block.start)! &&
                 nowMinutes < parseClock(block.end)! &&
                 !isDone);

@@ -1,20 +1,22 @@
 import { useCallback, useMemo, useState } from "react";
-import { View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { addDaysToKey, fromDateKey, logicalDayKey, type PlanBlock } from "@personalhub/shared";
+import { fromDateKey, logicalDayKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { CalendarAgendaStreamCard, CalendarMonthViewCard, type CalendarDomain } from "@/features/calendar/widgets";
-import { BlockEditorSheet, planActions, usePlanCompletionFeedback, type BlockEditorTarget } from "@/features/plan";
-import { useQuickAdd } from "@/features/quick-add/QuickAddProvider";
-import { themedStyles } from "@/theme";
+import { UndoToast } from "@/components/ui/UndoToast";
+import { CalendarMonthViewCard } from "@/features/calendar/widgets";
+import { BlockEditorSheet } from "@/features/plan";
+import { useQuickAdd } from "@/features/quick-add";
+import { DayFlowSection, useDayFlow } from "@/features/today";
+import { mobileTheme, themedStyles } from "@/theme";
 
 export function CalendarScreen() {
-  const todayKey = useMemo(() => logicalDayKey(new Date()), []);
-  const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
-  const [selectedDomain, setSelectedDomain] = useState<CalendarDomain>("all");
-  const [editorTarget, setEditorTarget] = useState<BlockEditorTarget | null>(null);
+  const initialTodayKey = useMemo(() => logicalDayKey(new Date()), []);
+  const [selectedDateKey, setSelectedDateKey] = useState(initialTodayKey);
+  const flow = useDayFlow(selectedDateKey);
 
   const { setActiveDateKey, openQuickAdd } = useQuickAdd();
 
@@ -27,22 +29,15 @@ export function CalendarScreen() {
     }, [selectedDateKey, setActiveDateKey])
   );
 
-  const playCompletionFeedback = usePlanCompletionFeedback();
-
   const selectedDate = useMemo(() => fromDateKey(selectedDateKey), [selectedDateKey]);
-  const isToday = selectedDateKey === todayKey;
 
-  const formattedDateLabel = useMemo(() => {
+  const sectionTitle = useMemo(() => {
     const base = selectedDate.toLocaleDateString("tr-TR", {
-      weekday: "long",
       day: "numeric",
       month: "long",
     });
-    if (isToday) {
-      return `Bugün · ${base}`;
-    }
-    return base;
-  }, [selectedDate, isToday]);
+    return flow.isToday ? `Gün akışı · Bugün` : `Gün akışı · ${base}`;
+  }, [selectedDate, flow.isToday]);
 
   const eyebrowLabel = useMemo(
     () =>
@@ -53,22 +48,6 @@ export function CalendarScreen() {
     [selectedDate]
   );
 
-  const handleToggleDone = (block: PlanBlock) => {
-    if (!block.done) {
-      playCompletionFeedback();
-    }
-    void planActions.toggleDone(selectedDateKey, block.id);
-  };
-
-  const handlePrevDay = () => {
-    setSelectedDateKey(prev => addDaysToKey(prev, -1));
-  };
-
-  const handleNextDay = () => {
-    setSelectedDateKey(prev => addDaysToKey(prev, 1));
-  };
-
-  // Plan ekleme operasyonu Bugün sayfasındaki sağ alttaki + butonunun açtığı tekil popup'ı kullanır
   const handleAddBlock = () => {
     openQuickAdd({ dateKey: selectedDateKey });
   };
@@ -83,33 +62,41 @@ export function CalendarScreen() {
           {/* 1. İnteraktif Aylık Takvim Görünümü */}
           <CalendarMonthViewCard selectedDateKey={selectedDateKey} onSelectDate={setSelectedDateKey} />
 
-          {/* 2. Günün Akışı (Saatli Akış, Kategori Filtresi & Gün İçi Görevler) */}
-          <CalendarAgendaStreamCard
-            dateKey={selectedDateKey}
-            dateLabel={formattedDateLabel}
-            filterDomain={selectedDomain}
-            onSelectDomain={setSelectedDomain}
-            onSelectBlock={block => setEditorTarget({ mode: "edit", dateKey: selectedDateKey, block })}
-            onToggleDone={handleToggleDone}
-            onAddBlock={handleAddBlock}
-            onPrevDay={handlePrevDay}
-            onNextDay={handleNextDay}
-          />
+          {flow.activitiesQuery.isError ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void flow.activitiesQuery.refetch()}
+              style={styles.notice}
+            >
+              <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
+            </Pressable>
+          ) : null}
+
+          {/* 2. Günün Akışı (Bugün ekranıyla birebir aynı arayüz ve seçenekler) */}
+          <DayFlowSection flow={flow} title={sectionTitle} />
         </View>
 
-        {/* Mevcut Planı Düzenleme Paneli */}
-        <BlockEditorSheet target={editorTarget} onClose={() => setEditorTarget(null)} />
+        <BlockEditorSheet
+          target={flow.editor}
+          onClose={() => flow.setEditor(null)}
+          onMoveToTomorrow={flow.moveToTomorrow}
+          onCompletionFeedback={flow.playCompletionFeedback}
+          onLogged={flow.handleEditorLogged}
+        />
+        <UndoToast toast={flow.toast} onDismiss={flow.dismissToast} />
         {/* FAB için alt kaydırma payı */}
         <View style={styles.bottomSpacer} />
       </Screen>
 
-      {/* Başparmak hizasında yüzen hızlı plan ekle (FAB) butonu - Bugün sayfasıyla tekleştirilmiş */}
-      <FloatingActionButton
-        label="Plan ekle"
-        hint="Seçili tarihe yeni bir plan ekler"
-        onPress={handleAddBlock}
-        bottomOffset={20}
-      />
+      {!flow.isPast ? (
+        <FloatingActionButton
+          label="Plan ekle"
+          hint="Seçili tarihe yeni bir plan ekler"
+          onPress={handleAddBlock}
+          bottomOffset={20}
+        />
+      ) : null}
     </View>
   );
 }
@@ -122,6 +109,20 @@ const styles = themedStyles(() => ({
   content: {
     paddingBottom: 24,
     gap: 16,
+  },
+  notice: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  noticeText: {
+    flex: 1,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
   },
   bottomSpacer: {
     height: 72,
