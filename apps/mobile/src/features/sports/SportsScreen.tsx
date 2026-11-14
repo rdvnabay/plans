@@ -44,7 +44,6 @@ import {
 import {
   SportsGoalRingCard,
   SportsGoalsBreakdownCard,
-  SportsInsightCard,
   SportsPersonalRecordsCard,
   SportsQuickStartCard,
   SportsRecoveryHeatmapCard,
@@ -125,9 +124,6 @@ export function SportsScreen() {
 
                         {/* 2. Bugün Yaptıkların */}
                         <TodaySessionsList sessions={data.recentSessions} />
-
-                        {/* 3. Spor Koçu / Akıllı İçgörü */}
-                        <SportsInsightCard />
                       </>
                     ) : tab === "workout" ? (
                       <SportWorkoutTracker />
