@@ -1,13 +1,15 @@
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { Card } from "@/components/ui/Card";
 import { SegmentedControl } from "@/components/ui/Chip";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { IconButton } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
+import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -30,6 +32,8 @@ const scopes = [
   { value: "1", label: "Kişisel" },
   { value: "2", label: "Aile" },
 ] as const;
+
+const BUDGET_TABS: readonly BudgetTab[] = ["overview", "income", "expense", "bills", "limits", "analytics"];
 
 function formatEntryDate(dateStr: string): string {
   try {
@@ -133,292 +137,306 @@ export function BudgetScreen() {
   return (
     <TabBarScreenProvider value>
       <View style={styles.root}>
-        <Screen>
-          <ScreenHeader showBack title="Bütçe & Harcama" subtitle={`${monthLabel} ayı gelir ve gider yönetimi`} />
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <OfflineBanner />
+          <View style={styles.headerWrapper}>
+            <ScreenHeader showBack title="Bütçe & Harcama" subtitle={`${monthLabel} ayı gelir ve gider yönetimi`} />
 
-          {/* Kapsam & Ay Seçimi Kontrol Barı */}
-          <View style={styles.headerControls}>
-            <SegmentedControl options={scopes} value={scope} onChange={setScope} />
-            <View style={styles.monthSelector}>
-              <IconButton
-                icon="chevron-back"
-                label="Önceki ay"
-                variant="plain"
-                onPress={() => selection.setMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1, 12))}
-              />
-              <View style={styles.monthTitleWrapper}>
-                <Ionicons name="calendar-outline" size={15} color={mobileTheme.colors.primary} />
-                <Text style={styles.monthTitleText}>{monthLabel}</Text>
+            {/* Kapsam & Ay Seçimi Kontrol Barı */}
+            <View style={styles.headerControls}>
+              <SegmentedControl options={scopes} value={scope} onChange={setScope} />
+              <View style={styles.monthSelector}>
+                <IconButton
+                  icon="chevron-back"
+                  label="Önceki ay"
+                  variant="plain"
+                  onPress={() => selection.setMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1, 12))}
+                />
+                <View style={styles.monthTitleWrapper}>
+                  <Ionicons name="calendar-outline" size={15} color={mobileTheme.colors.primary} />
+                  <Text style={styles.monthTitleText}>{monthLabel}</Text>
+                </View>
+                <IconButton
+                  icon="chevron-forward"
+                  label="Sonraki ay"
+                  variant="plain"
+                  onPress={() => selection.setMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1, 12))}
+                />
               </View>
-              <IconButton
-                icon="chevron-forward"
-                label="Sonraki ay"
-                variant="plain"
-                onPress={() => selection.setMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1, 12))}
-              />
             </View>
           </View>
 
-          {/* 1. ÖZET SEKME */}
-          {activeTab === "overview" && (
-            <View style={styles.tabContent}>
-              {/* Net Bakiye & Harcama Özeti */}
-              <Card style={styles.summaryCard}>
-                <View style={styles.netBalanceHeader}>
-                  <Text style={styles.netBalanceLabel}>Net Bakiye (Kalan)</Text>
-                  <Text
-                    style={[
-                      styles.netBalanceValue,
-                      { color: netBalance >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger },
-                    ]}
-                  >
-                    {formatMoney(netBalance)}
-                  </Text>
-                </View>
-                <View style={styles.summaryDivider} />
-                <View style={styles.summaryColumns}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Gelirler sekmesine geç"
-                    onPress={() => setActiveTab("income")}
-                    style={styles.summaryCol}
-                  >
-                    <View style={styles.summaryLabelRow}>
-                      <Ionicons name="arrow-down-circle" size={14} color={mobileTheme.colors.success} />
-                      <Text style={styles.summaryColLabel}>Toplam Gelir</Text>
-                    </View>
-                    <Text style={[styles.summaryColValue, { color: mobileTheme.colors.success }]}>
-                      +{formatMoney(totalIncome)}
-                    </Text>
-                  </Pressable>
-                  <View style={styles.colDivider} />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Giderler sekmesine geç"
-                    onPress={() => setActiveTab("expense")}
-                    style={styles.summaryCol}
-                  >
-                    <View style={styles.summaryLabelRow}>
-                      <Ionicons name="arrow-up-circle" size={14} color={mobileTheme.colors.danger} />
-                      <Text style={styles.summaryColLabel}>Toplam Gider</Text>
-                    </View>
-                    <Text style={[styles.summaryColValue, { color: mobileTheme.colors.danger }]}>
-                      −{formatMoney(totalExpense)}
-                    </Text>
-                  </Pressable>
-                </View>
-              </Card>
-
-              <BudgetPaceCard spentAmount={totalExpense} totalBudget={totalIncome} />
-              <BudgetShoppingListCard />
-
-              {/* Son Hareketler */}
-              <Card>
-                <SectionHeader
-                  title="Son Hareketler"
-                  actionLabel={entriesQuery.data && entriesQuery.data.length > 5 ? "Tümünü Gör" : undefined}
-                  onAction={() => setActiveTab("expense")}
-                />
-                {recentEntries.length === 0 ? (
-                  <Text style={styles.mutedText}>Bu ay henüz kaydedilmiş bir gelir veya harcama bulunmuyor.</Text>
-                ) : (
-                  recentEntries.map(entry => {
-                    const isIncome = entry.type === 1;
-                    return (
-                      <ListRow
-                        key={entry.id}
-                        icon={getCategoryIcon(entry.category, entry.type)}
-                        iconColor={isIncome ? mobileTheme.colors.success : mobileTheme.colors.danger}
-                        iconTint={mobileTheme.colors.surfaceRaised}
-                        title={entry.category}
-                        subtitle={`${formatEntryDate(entry.entryDate)}${entry.description ? ` · ${entry.description}` : ""}`}
-                        trailing={
-                          <View style={styles.trailingActionRow}>
-                            <Text style={[styles.entryAmountText, isIncome ? styles.incomeText : styles.expenseText]}>
-                              {isIncome ? "+" : "−"}
-                              {formatMoney(entry.amount)}
-                            </Text>
-                            <IconButton
-                              icon="trash-outline"
-                              label={`${entry.category} kaydını sil`}
-                              variant="plain"
-                              onPress={() => handleDeleteEntry(entry.id, entry.category, entry.amount, entry.type)}
-                            />
+          <TabPager tabs={BUDGET_TABS} activeTab={activeTab} onSelectTab={setActiveTab}>
+            {tab => (
+              <ScrollView
+                contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {/* 1. ÖZET SEKME */}
+                {tab === "overview" && (
+                  <View style={styles.tabContent}>
+                    {/* Net Bakiye & Harcama Özeti */}
+                    <Card style={styles.summaryCard}>
+                      <View style={styles.netBalanceHeader}>
+                        <Text style={styles.netBalanceLabel}>Net Bakiye (Kalan)</Text>
+                        <Text
+                          style={[
+                            styles.netBalanceValue,
+                            { color: netBalance >= 0 ? mobileTheme.colors.success : mobileTheme.colors.danger },
+                          ]}
+                        >
+                          {formatMoney(netBalance)}
+                        </Text>
+                      </View>
+                      <View style={styles.summaryDivider} />
+                      <View style={styles.summaryColumns}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel="Gelirler sekmesine geç"
+                          onPress={() => setActiveTab("income")}
+                          style={styles.summaryCol}
+                        >
+                          <View style={styles.summaryLabelRow}>
+                            <Ionicons name="arrow-down-circle" size={14} color={mobileTheme.colors.success} />
+                            <Text style={styles.summaryColLabel}>Toplam Gelir</Text>
                           </View>
+                          <Text style={[styles.summaryColValue, { color: mobileTheme.colors.success }]}>
+                            +{formatMoney(totalIncome)}
+                          </Text>
+                        </Pressable>
+                        <View style={styles.colDivider} />
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel="Giderler sekmesine geç"
+                          onPress={() => setActiveTab("expense")}
+                          style={styles.summaryCol}
+                        >
+                          <View style={styles.summaryLabelRow}>
+                            <Ionicons name="arrow-up-circle" size={14} color={mobileTheme.colors.danger} />
+                            <Text style={styles.summaryColLabel}>Toplam Gider</Text>
+                          </View>
+                          <Text style={[styles.summaryColValue, { color: mobileTheme.colors.danger }]}>
+                            −{formatMoney(totalExpense)}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </Card>
+
+                    <BudgetPaceCard spentAmount={totalExpense} totalBudget={totalIncome} />
+                    <BudgetShoppingListCard />
+
+                    {/* Son Hareketler */}
+                    <Card>
+                      <SectionHeader
+                        title="Son Hareketler"
+                        actionLabel={entriesQuery.data && entriesQuery.data.length > 5 ? "Tümünü Gör" : undefined}
+                        onAction={() => setActiveTab("expense")}
+                      />
+                      {recentEntries.length === 0 ? (
+                        <Text style={styles.mutedText}>Bu ay henüz kaydedilmiş bir gelir veya harcama bulunmuyor.</Text>
+                      ) : (
+                        recentEntries.map(entry => {
+                          const isIncome = entry.type === 1;
+                          return (
+                            <ListRow
+                              key={entry.id}
+                              icon={getCategoryIcon(entry.category, entry.type)}
+                              iconColor={isIncome ? mobileTheme.colors.success : mobileTheme.colors.danger}
+                              iconTint={mobileTheme.colors.surfaceRaised}
+                              title={entry.category}
+                              subtitle={`${formatEntryDate(entry.entryDate)}${entry.description ? ` · ${entry.description}` : ""}`}
+                              trailing={
+                                <View style={styles.trailingActionRow}>
+                                  <Text
+                                    style={[styles.entryAmountText, isIncome ? styles.incomeText : styles.expenseText]}
+                                  >
+                                    {isIncome ? "+" : "−"}
+                                    {formatMoney(entry.amount)}
+                                  </Text>
+                                  <IconButton
+                                    icon="trash-outline"
+                                    label={`${entry.category} kaydını sil`}
+                                    variant="plain"
+                                    onPress={() =>
+                                      handleDeleteEntry(entry.id, entry.category, entry.amount, entry.type)
+                                    }
+                                  />
+                                </View>
+                              }
+                            />
+                          );
+                        })
+                      )}
+                    </Card>
+                  </View>
+                )}
+
+                {/* 2. GELİR SEKME */}
+                {tab === "income" && (
+                  <View style={styles.tabContent}>
+                    {/* Gelir Özeti Kartı */}
+                    <Card style={styles.incomeHeroCard}>
+                      <View style={styles.heroHeader}>
+                        <View style={styles.heroIconBadgeIncome}>
+                          <Ionicons name="arrow-down-circle" size={22} color={mobileTheme.colors.success} />
+                        </View>
+                        <View style={styles.heroCopy}>
+                          <Text style={styles.heroTitle}>Aylık Toplam Gelir</Text>
+                          <Text style={styles.heroSubtitle}>
+                            {incomeEntries.length === 0
+                              ? "Kayıtlı gelir hareketi yok"
+                              : `${incomeEntries.length} adet gelir kaydı`}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.incomeHeroAmount}>+{formatMoney(totalIncome)}</Text>
+                    </Card>
+
+                    {/* Gelir Kalemleri Listesi */}
+                    <Card>
+                      <SectionHeader
+                        title="Gelir Kayıtları"
+                        trailing={
+                          incomeEntries.length > 0 ? (
+                            <Text style={styles.headerCount}>{incomeEntries.length} kayıt</Text>
+                          ) : undefined
                         }
                       />
-                    );
-                  })
-                )}
-              </Card>
-            </View>
-          )}
-
-          {/* 2. GELİR SEKME */}
-          {activeTab === "income" && (
-            <View style={styles.tabContent}>
-              {/* Gelir Özeti Kartı */}
-              <Card style={styles.incomeHeroCard}>
-                <View style={styles.heroHeader}>
-                  <View style={styles.heroIconBadgeIncome}>
-                    <Ionicons name="arrow-down-circle" size={22} color={mobileTheme.colors.success} />
-                  </View>
-                  <View style={styles.heroCopy}>
-                    <Text style={styles.heroTitle}>Aylık Toplam Gelir</Text>
-                    <Text style={styles.heroSubtitle}>
-                      {incomeEntries.length === 0
-                        ? "Kayıtlı gelir hareketi yok"
-                        : `${incomeEntries.length} adet gelir kaydı`}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.incomeHeroAmount}>+{formatMoney(totalIncome)}</Text>
-              </Card>
-
-              {/* Gelir Kalemleri Listesi */}
-              <Card>
-                <SectionHeader
-                  title="Gelir Kayıtları"
-                  trailing={
-                    incomeEntries.length > 0 ? (
-                      <Text style={styles.headerCount}>{incomeEntries.length} kayıt</Text>
-                    ) : undefined
-                  }
-                />
-                {incomeEntries.length === 0 ? (
-                  <View style={styles.emptyContainer}>
-                    <Ionicons name="cash-outline" size={40} color={mobileTheme.colors.textMuted} />
-                    <Text style={styles.emptyTitle}>Henüz gelir kaydı yok</Text>
-                    <Text style={styles.emptyDescription}>
-                      Bu ay için sağ alttaki + butonuna dokunarak gelir ekleyebilirsin.
-                    </Text>
-                  </View>
-                ) : (
-                  incomeEntries.map(entry => (
-                    <ListRow
-                      key={entry.id}
-                      icon={getCategoryIcon(entry.category, 1)}
-                      iconColor={mobileTheme.colors.success}
-                      iconTint={mobileTheme.colors.surfaceRaised}
-                      title={entry.category}
-                      subtitle={`${formatEntryDate(entry.entryDate)}${entry.description ? ` · ${entry.description}` : ""}`}
-                      trailing={
-                        <View style={styles.trailingActionRow}>
-                          <Text style={styles.incomeText}>+{formatMoney(entry.amount)}</Text>
-                          <IconButton
-                            icon="trash-outline"
-                            label={`${entry.category} kaydını sil`}
-                            variant="plain"
-                            onPress={() => handleDeleteEntry(entry.id, entry.category, entry.amount, 1)}
-                          />
+                      {incomeEntries.length === 0 ? (
+                        <View style={styles.emptyContainer}>
+                          <Ionicons name="cash-outline" size={40} color={mobileTheme.colors.textMuted} />
+                          <Text style={styles.emptyTitle}>Henüz gelir kaydı yok</Text>
+                          <Text style={styles.emptyDescription}>
+                            Bu ay için sağ alttaki + butonuna dokunarak gelir ekleyebilirsin.
+                          </Text>
                         </View>
-                      }
-                    />
-                  ))
-                )}
-              </Card>
-            </View>
-          )}
-
-          {/* 3. GİDER SEKME */}
-          {activeTab === "expense" && (
-            <View style={styles.tabContent}>
-              {/* Gider Özeti Kartı */}
-              <Card style={styles.expenseHeroCard}>
-                <View style={styles.heroHeader}>
-                  <View style={styles.heroIconBadgeExpense}>
-                    <Ionicons name="arrow-up-circle" size={22} color={mobileTheme.colors.danger} />
-                  </View>
-                  <View style={styles.heroCopy}>
-                    <Text style={styles.heroTitle}>Aylık Toplam Harcama</Text>
-                    <Text style={styles.heroSubtitle}>
-                      {expenseEntries.length === 0
-                        ? "Kayıtlı harcama yok"
-                        : `${expenseEntries.length} adet harcama kaydı`}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.expenseHeroAmount}>−{formatMoney(totalExpense)}</Text>
-              </Card>
-
-              {/* Harcama Kalemleri Listesi */}
-              <Card>
-                <SectionHeader
-                  title="Harcama Kayıtları"
-                  trailing={
-                    expenseEntries.length > 0 ? (
-                      <Text style={styles.headerCount}>{expenseEntries.length} kayıt</Text>
-                    ) : undefined
-                  }
-                />
-                {expenseEntries.length === 0 ? (
-                  <View style={styles.emptyContainer}>
-                    <Ionicons name="card-outline" size={40} color={mobileTheme.colors.textMuted} />
-                    <Text style={styles.emptyTitle}>Henüz harcama kaydı yok</Text>
-                    <Text style={styles.emptyDescription}>
-                      Bu ay için sağ alttaki + butonuna dokunarak harcama ekleyebilirsin.
-                    </Text>
-                  </View>
-                ) : (
-                  expenseEntries.map(entry => (
-                    <ListRow
-                      key={entry.id}
-                      icon={getCategoryIcon(entry.category, 2)}
-                      iconColor={mobileTheme.colors.danger}
-                      iconTint={mobileTheme.colors.surfaceRaised}
-                      title={entry.category}
-                      subtitle={`${formatEntryDate(entry.entryDate)}${entry.description ? ` · ${entry.description}` : ""}`}
-                      trailing={
-                        <View style={styles.trailingActionRow}>
-                          <Text style={styles.expenseText}>−{formatMoney(entry.amount)}</Text>
-                          <IconButton
-                            icon="trash-outline"
-                            label={`${entry.category} kaydını sil`}
-                            variant="plain"
-                            onPress={() => handleDeleteEntry(entry.id, entry.category, entry.amount, 2)}
+                      ) : (
+                        incomeEntries.map(entry => (
+                          <ListRow
+                            key={entry.id}
+                            icon={getCategoryIcon(entry.category, 1)}
+                            iconColor={mobileTheme.colors.success}
+                            iconTint={mobileTheme.colors.surfaceRaised}
+                            title={entry.category}
+                            subtitle={`${formatEntryDate(entry.entryDate)}${entry.description ? ` · ${entry.description}` : ""}`}
+                            trailing={
+                              <View style={styles.trailingActionRow}>
+                                <Text style={styles.incomeText}>+{formatMoney(entry.amount)}</Text>
+                                <IconButton
+                                  icon="trash-outline"
+                                  label={`${entry.category} kaydını sil`}
+                                  variant="plain"
+                                  onPress={() => handleDeleteEntry(entry.id, entry.category, entry.amount, 1)}
+                                />
+                              </View>
+                            }
                           />
-                        </View>
-                      }
-                    />
-                  ))
+                        ))
+                      )}
+                    </Card>
+                  </View>
                 )}
-              </Card>
-            </View>
-          )}
 
-          {/* 4. FATURALAR SEKME */}
-          {activeTab === "bills" && (
-            <View style={styles.tabContent}>
-              <BudgetUpcomingBillsCard
-                title="Aylık Faturalar & Abonelikler"
-                subtitle="Düzenli ödemeler, abonelik takibi ve son ödeme tarihleri"
-              />
-            </View>
-          )}
+                {/* 3. GİDER SEKME */}
+                {tab === "expense" && (
+                  <View style={styles.tabContent}>
+                    {/* Gider Özeti Kartı */}
+                    <Card style={styles.expenseHeroCard}>
+                      <View style={styles.heroHeader}>
+                        <View style={styles.heroIconBadgeExpense}>
+                          <Ionicons name="arrow-up-circle" size={22} color={mobileTheme.colors.danger} />
+                        </View>
+                        <View style={styles.heroCopy}>
+                          <Text style={styles.heroTitle}>Aylık Toplam Harcama</Text>
+                          <Text style={styles.heroSubtitle}>
+                            {expenseEntries.length === 0
+                              ? "Kayıtlı harcama yok"
+                              : `${expenseEntries.length} adet harcama kaydı`}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.expenseHeroAmount}>−{formatMoney(totalExpense)}</Text>
+                    </Card>
 
-          {/* 5. LİMİTLER SEKME */}
-          {activeTab === "limits" && (
-            <View style={styles.tabContent}>
-              <BudgetCategoryLimitsCard />
-            </View>
-          )}
+                    {/* Harcama Kalemleri Listesi */}
+                    <Card>
+                      <SectionHeader
+                        title="Harcama Kayıtları"
+                        trailing={
+                          expenseEntries.length > 0 ? (
+                            <Text style={styles.headerCount}>{expenseEntries.length} kayıt</Text>
+                          ) : undefined
+                        }
+                      />
+                      {expenseEntries.length === 0 ? (
+                        <View style={styles.emptyContainer}>
+                          <Ionicons name="card-outline" size={40} color={mobileTheme.colors.textMuted} />
+                          <Text style={styles.emptyTitle}>Henüz harcama kaydı yok</Text>
+                          <Text style={styles.emptyDescription}>
+                            Bu ay için sağ alttaki + butonuna dokunarak harcama ekleyebilirsin.
+                          </Text>
+                        </View>
+                      ) : (
+                        expenseEntries.map(entry => (
+                          <ListRow
+                            key={entry.id}
+                            icon={getCategoryIcon(entry.category, 2)}
+                            iconColor={mobileTheme.colors.danger}
+                            iconTint={mobileTheme.colors.surfaceRaised}
+                            title={entry.category}
+                            subtitle={`${formatEntryDate(entry.entryDate)}${entry.description ? ` · ${entry.description}` : ""}`}
+                            trailing={
+                              <View style={styles.trailingActionRow}>
+                                <Text style={styles.expenseText}>−{formatMoney(entry.amount)}</Text>
+                                <IconButton
+                                  icon="trash-outline"
+                                  label={`${entry.category} kaydını sil`}
+                                  variant="plain"
+                                  onPress={() => handleDeleteEntry(entry.id, entry.category, entry.amount, 2)}
+                                />
+                              </View>
+                            }
+                          />
+                        ))
+                      )}
+                    </Card>
+                  </View>
+                )}
 
-          {/* 6. ANALİZ SEKME */}
-          {activeTab === "analytics" && (
-            <View style={styles.tabContent}>
-              <BudgetStatTilesCard
-                totalIncome={totalIncome}
-                totalExpense={totalExpense}
-                incomeCount={incomeEntries.length}
-                expenseCount={expenseEntries.length}
-              />
-              <BudgetWeeklySpendingChartCard data={last7DaysChartData} />
-            </View>
-          )}
+                {/* 4. FATURALAR SEKME */}
+                {tab === "bills" && (
+                  <View style={styles.tabContent}>
+                    <BudgetUpcomingBillsCard
+                      title="Aylık Faturalar & Abonelikler"
+                      subtitle="Düzenli ödemeler, abonelik takibi ve son ödeme tarihleri"
+                    />
+                  </View>
+                )}
 
-          {/* FAB için alt kaydırma payı */}
-          <View style={{ height: 72 }} />
-        </Screen>
+                {/* 5. LİMİTLER SEKME */}
+                {tab === "limits" && (
+                  <View style={styles.tabContent}>
+                    <BudgetCategoryLimitsCard />
+                  </View>
+                )}
+
+                {/* 6. ANALİZ SEKME */}
+                {tab === "analytics" && (
+                  <View style={styles.tabContent}>
+                    <BudgetStatTilesCard
+                      totalIncome={totalIncome}
+                      totalExpense={totalExpense}
+                      incomeCount={incomeEntries.length}
+                      expenseCount={expenseEntries.length}
+                    />
+                    <BudgetWeeklySpendingChartCard data={last7DaysChartData} />
+                  </View>
+                )}
+              </ScrollView>
+            )}
+          </TabPager>
+        </SafeAreaView>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         {showFab && (
@@ -472,7 +490,10 @@ export function BudgetScreen() {
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16, gap: 16 },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 16 },
   tabContent: {
     gap: 16,
     paddingBottom: 32,

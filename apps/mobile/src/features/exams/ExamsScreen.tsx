@@ -1,14 +1,16 @@
 import { useCallback, useMemo, useState } from "react";
 import { router, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ExamGoalDto, ExamGoalPeriod } from "@personalhub/api-client";
 import { EXAM_DEFINITIONS, type ExamKind } from "@personalhub/shared";
 import { MobileApiError } from "@/api/client";
 import { Screen, TabBarScreenProvider } from "@/components/Screen";
+import { TabPager } from "@/components/TabPager";
 import { Button } from "@/components/ui/Button";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
+import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { QueryState } from "@/components/ui/QueryState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { Sheet } from "@/components/ui/Sheet";
@@ -43,6 +45,7 @@ import { TopicsTab } from "@/features/exams/TopicsTab";
 import { mobileTheme, themedStyles } from "@/theme";
 
 type Tab = ExamTab;
+const EXAM_TABS: readonly ExamTab[] = ["overview", "topics", "goals", "mocks", "analysis"];
 
 /** Kayıt paneli: konu seçimi ya da seçili konunun formu. */
 type LogPanel =
@@ -285,56 +288,74 @@ function ExamWorkspace({ preferences, examType, showToast }: WorkspaceProps) {
   return (
     <TabBarScreenProvider value>
       <View style={styles.workspace}>
-        <Screen>
-          <ScreenHeader
-            showBack
-            eyebrow="Sınav hazırlığı"
-            title={definition.label}
-            onTitlePress={() => setManageOpen(true)}
-            titlePressHint="Sınav değiştir veya ekle"
-          />
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <OfflineBanner />
+          <View style={styles.headerWrapper}>
+            <ScreenHeader
+              showBack
+              eyebrow="Sınav hazırlığı"
+              title={definition.label}
+              onTitlePress={() => setManageOpen(true)}
+              titlePressHint="Sınav değiştir veya ekle"
+            />
+          </View>
 
-          {tab === "overview" ? (
-            <QueryState query={curriculum} loadingText="Özet hazırlanıyor…">
-              {subjects => (
-                <OverviewTab
-                  examType={examType}
-                  targetNetGoal={examNetGoal}
-                  subjects={subjects}
-                  topicProgress={summary.data?.topicProgresses ?? []}
-                  sessions={examSessions}
-                  mocks={mocks.data ?? []}
-                  onEditGoal={() =>
-                    openGoalModal(examNetGoal, examNetGoal ? null : { metric: "net", period: "overall", scope: "exam" })
-                  }
-                  onStudy={openLog}
-                  onOpenTopics={() => setTab("topics")}
-                />
-              )}
-            </QueryState>
-          ) : tab === "topics" ? (
-            <TopicsTab examType={examType} onLogTopic={openLog} onSubjectChange={setTopicsSubjectId} />
-          ) : tab === "goals" ? (
-            <GoalsTab
-              goalsQuery={goalsQuery}
-              deletingGoalId={deleteGoal.isPending ? deleteGoal.variables : null}
-              onAddGoal={preset => openGoalModal(null, preset)}
-              onEditGoal={item => openGoalModal(item)}
-              onDeleteGoal={handleDeleteGoal}
-            />
-          ) : tab === "mocks" ? (
-            <MockExamsTab examType={examType} targetNet={examNetGoal?.targetValue ?? null} />
-          ) : (
-            <AnalysisTab
-              examType={examType}
-              subjects={curriculum.data ?? []}
-              sessions={examSessions}
-              mocks={mocks.data ?? []}
-            />
-          )}
-          {/* FAB gösterildiğinde alt kaydırma payı */}
-          {showFab ? <View style={{ height: 72 }} /> : null}
-        </Screen>
+          <TabPager tabs={EXAM_TABS} activeTab={tab} onSelectTab={setTab}>
+            {currentTab => (
+              <ScrollView
+                contentContainerStyle={[styles.tabScrollContent, { paddingBottom: 88 }]}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {currentTab === "overview" && (
+                  <QueryState query={curriculum} loadingText="Özet hazırlanıyor…">
+                    {subjects => (
+                      <OverviewTab
+                        examType={examType}
+                        targetNetGoal={examNetGoal}
+                        subjects={subjects}
+                        topicProgress={summary.data?.topicProgresses ?? []}
+                        sessions={examSessions}
+                        mocks={mocks.data ?? []}
+                        onEditGoal={() =>
+                          openGoalModal(
+                            examNetGoal,
+                            examNetGoal ? null : { metric: "net", period: "overall", scope: "exam" }
+                          )
+                        }
+                        onStudy={openLog}
+                        onOpenTopics={() => setTab("topics")}
+                      />
+                    )}
+                  </QueryState>
+                )}
+                {currentTab === "topics" && (
+                  <TopicsTab examType={examType} onLogTopic={openLog} onSubjectChange={setTopicsSubjectId} />
+                )}
+                {currentTab === "goals" && (
+                  <GoalsTab
+                    goalsQuery={goalsQuery}
+                    deletingGoalId={deleteGoal.isPending ? deleteGoal.variables : null}
+                    onAddGoal={preset => openGoalModal(null, preset)}
+                    onEditGoal={item => openGoalModal(item)}
+                    onDeleteGoal={handleDeleteGoal}
+                  />
+                )}
+                {currentTab === "mocks" && (
+                  <MockExamsTab examType={examType} targetNet={examNetGoal?.targetValue ?? null} />
+                )}
+                {currentTab === "analysis" && (
+                  <AnalysisTab
+                    examType={examType}
+                    subjects={curriculum.data ?? []}
+                    sessions={examSessions}
+                    mocks={mocks.data ?? []}
+                  />
+                )}
+              </ScrollView>
+            )}
+          </TabPager>
+        </SafeAreaView>
 
         {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         {showFab ? (
@@ -509,6 +530,9 @@ function ManageExams({ preferences, onDone }: { preferences: ExamPreferences; on
 const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: mobileTheme.colors.background },
   workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  safeArea: { flex: 1, backgroundColor: mobileTheme.colors.background },
+  headerWrapper: { paddingHorizontal: 20, paddingTop: 16 },
+  tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 20 },
   pressed: { opacity: 0.7 },
   manage: { gap: 10 },
   examOption: {
