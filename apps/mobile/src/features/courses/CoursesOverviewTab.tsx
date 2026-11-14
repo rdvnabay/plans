@@ -298,7 +298,6 @@ const styles = themedStyles(() => ({
   },
   stepCircleText: {
     ...mobileTheme.type.label,
-    fontWeight: "800",
     color: mobileTheme.colors.onPrimary,
     fontVariant: ["tabular-nums"],
   },
@@ -317,7 +316,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   pressed: { opacity: 0.75 },
-  pastToggleText: { ...mobileTheme.type.caption, fontWeight: "600", color: mobileTheme.colors.textSecondary, flex: 1 },
+  pastToggleText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary, flex: 1 },
   calmEmptyBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -349,5 +348,5 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
     backgroundColor: mobileTheme.colors.primary,
   },
-  nowBadgeText: { ...mobileTheme.type.caption, fontWeight: "800", color: mobileTheme.colors.onPrimary },
+  nowBadgeText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.onPrimary },
 }));

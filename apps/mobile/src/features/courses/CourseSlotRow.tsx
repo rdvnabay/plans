@@ -123,28 +123,23 @@ const styles = themedStyles(() => ({
     gap: 12,
   },
   timeCol: {
-    width: 48,
+    minWidth: 50,
     alignItems: "flex-end",
     paddingTop: 8,
   },
   timeStart: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
-    lineHeight: 16,
   },
   timeCurrent: {
     color: mobileTheme.colors.primary,
-    fontWeight: "800",
   },
   timeEnd: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
     marginTop: 2,
-    lineHeight: 14,
   },
   verticalLine: {
     width: 2,
@@ -211,9 +206,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   periodPillText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   liveTag: {
@@ -232,9 +225,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.onPrimary,
   },
   liveText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
   focusActionBtn: {
@@ -248,9 +239,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
   },
   focusActionText: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
   courseDetails: {
@@ -277,8 +266,7 @@ const styles = themedStyles(() => ({
     paddingVertical: 2,
   },
   emptyText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   breakRow: {
@@ -299,12 +287,11 @@ const styles = themedStyles(() => ({
   },
   breakText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
   breakTextLunch: {
-    color: mobileTheme.colors.onAccent,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.accentText,
   },
 }));

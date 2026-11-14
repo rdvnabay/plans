@@ -156,7 +156,7 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.border,
   },
   duePillUrgent: { backgroundColor: mobileTheme.colors.dangerSoft, borderColor: mobileTheme.colors.danger },
-  duePillText: { ...mobileTheme.type.caption, fontWeight: "700", color: mobileTheme.colors.textSecondary },
+  duePillText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   duePillTextUrgent: { color: mobileTheme.colors.danger },
   examRow: {
     flexDirection: "row",
@@ -175,8 +175,7 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surface,
   },
   examBadgeText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "800",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.danger,
     fontVariant: ["tabular-nums"],
   },
@@ -190,5 +189,5 @@ const styles = themedStyles(() => ({
   },
   gradeTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   gradeTitleGroup: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
-  scoreText: { ...mobileTheme.type.label, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  scoreText: { ...mobileTheme.type.label, fontVariant: ["tabular-nums"] },
 }));

@@ -130,8 +130,7 @@ const styles = themedStyles(() => ({
     gap: 6,
   },
   label: {
-    ...mobileTheme.type.caption,
-    fontWeight: "700",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   input: {
