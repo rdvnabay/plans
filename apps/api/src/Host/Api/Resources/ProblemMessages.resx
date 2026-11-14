@@ -240,6 +240,18 @@
   <data name="Exams.Topic.NotFound.Detail" xml:space="preserve">
     <value>İstenen sınav konusu bulunamadı.</value>
   </data>
+  <data name="Exams.Goal.NotFound.Title" xml:space="preserve">
+    <value>Hedef bulunamadı.</value>
+  </data>
+  <data name="Exams.Goal.NotFound.Detail" xml:space="preserve">
+    <value>İstenen sınav hedefi bulunamadı.</value>
+  </data>
+  <data name="Exams.Goal.AlreadyExists.Title" xml:space="preserve">
+    <value>Aynı hedef zaten var.</value>
+  </data>
+  <data name="Exams.Goal.AlreadyExists.Detail" xml:space="preserve">
+    <value>Aynı kapsam, tür ve dönem için zaten aktif bir hedefin var.</value>
+  </data>
   <data name="Tech.Phase.NotFound.Title" xml:space="preserve">
     <value>Teknoloji aşaması bulunamadı.</value>
   </data>

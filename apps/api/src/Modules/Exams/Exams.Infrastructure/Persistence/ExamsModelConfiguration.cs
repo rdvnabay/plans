@@ -12,6 +12,7 @@ public sealed class ExamsModelConfiguration : IModuleModelConfiguration
         configurationBuilder.Properties<ExamTopicId>().HaveConversion<ExamTopicIdConverter>();
         configurationBuilder.Properties<MockExamId>().HaveConversion<MockExamIdConverter>();
         configurationBuilder.Properties<MockExamResultId>().HaveConversion<MockExamResultIdConverter>();
+        configurationBuilder.Properties<ExamGoalId>().HaveConversion<ExamGoalIdConverter>();
     }
 
     public void Configure(ModelBuilder modelBuilder)

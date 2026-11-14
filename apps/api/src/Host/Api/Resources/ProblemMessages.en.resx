@@ -240,6 +240,18 @@
   <data name="Exams.Topic.NotFound.Detail" xml:space="preserve">
     <value>The requested exam topic could not be found.</value>
   </data>
+  <data name="Exams.Goal.NotFound.Title" xml:space="preserve">
+    <value>Exam goal not found.</value>
+  </data>
+  <data name="Exams.Goal.NotFound.Detail" xml:space="preserve">
+    <value>The requested exam goal could not be found.</value>
+  </data>
+  <data name="Exams.Goal.AlreadyExists.Title" xml:space="preserve">
+    <value>Exam goal already exists.</value>
+  </data>
+  <data name="Exams.Goal.AlreadyExists.Detail" xml:space="preserve">
+    <value>A goal with the same scope, metric, and period already exists.</value>
+  </data>
   <data name="Tech.Phase.NotFound.Title" xml:space="preserve">
     <value>Technology phase not found.</value>
   </data>

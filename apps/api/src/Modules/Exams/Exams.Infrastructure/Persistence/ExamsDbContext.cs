@@ -9,6 +9,7 @@ internal sealed class ExamsDbContext(DbContextOptions<ExamsDbContext> options) :
     internal DbSet<ExamTopic> ExamTopics => Set<ExamTopic>();
     internal DbSet<MockExam> MockExams => Set<MockExam>();
     internal DbSet<MockExamResult> MockExamResults => Set<MockExamResult>();
+    internal DbSet<ExamGoal> ExamGoals => Set<ExamGoal>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -17,6 +18,7 @@ internal sealed class ExamsDbContext(DbContextOptions<ExamsDbContext> options) :
         configurationBuilder.Properties<ExamTopicId>().HaveConversion<ExamTopicIdConverter>();
         configurationBuilder.Properties<MockExamId>().HaveConversion<MockExamIdConverter>();
         configurationBuilder.Properties<MockExamResultId>().HaveConversion<MockExamResultIdConverter>();
+        configurationBuilder.Properties<ExamGoalId>().HaveConversion<ExamGoalIdConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
