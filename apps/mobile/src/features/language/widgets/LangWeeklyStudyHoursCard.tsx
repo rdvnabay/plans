@@ -72,7 +72,7 @@ export function LangWeeklyStudyHoursCard({ practices = [] }: LangWeeklyStudyHour
 
       <View style={styles.footerRow}>
         <View style={styles.footerItem}>
-          <Ionicons name="trophy-outline" size={13} color={mobileTheme.colors.accent} />
+          <Ionicons name="trophy-outline" size={13} color={mobileTheme.colors.accentText} />
           <Text style={styles.footerText}>
             {highestDay ? (
               <>
@@ -120,7 +120,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   totalBadge: {
@@ -130,15 +129,14 @@ const styles = themedStyles(() => ({
     borderRadius: 8,
   },
   totalText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   chartContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-end",
-    height: 110,
+    minHeight: 110,
     paddingTop: 10,
     paddingBottom: 4,
   },
@@ -149,7 +147,6 @@ const styles = themedStyles(() => ({
   },
   barValue: {
     ...mobileTheme.type.caption,
-    fontSize: 9,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
@@ -171,13 +168,11 @@ const styles = themedStyles(() => ({
   },
   dayLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
-    fontWeight: "500",
   },
   dayLabelActive: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontWeight: "700",
   },
   footerRow: {
     paddingTop: 8,
@@ -191,11 +186,10 @@ const styles = themedStyles(() => ({
   },
   footerText: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   footerBold: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontWeight: "600",
   },
 }));

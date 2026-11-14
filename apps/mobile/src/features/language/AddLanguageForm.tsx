@@ -109,7 +109,7 @@ const styles = themedStyles(() => ({
   optionSelected: { borderColor: mobileTheme.colors.primary, backgroundColor: mobileTheme.colors.primarySoft },
   optionAdded: { opacity: 0.55 },
   pressed: { opacity: 0.8 },
-  flag: { fontSize: 20 },
+  flag: { ...mobileTheme.type.titleSm },
   name: { flex: 1, ...mobileTheme.type.label, color: mobileTheme.colors.text },
   nameSelected: { color: mobileTheme.colors.primaryDeep },
   field: { gap: 8 },

@@ -34,7 +34,7 @@ export function LangDailyGoalCard({ practices = [], onAddPractice }: LangDailyGo
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
           <View style={styles.iconBadge}>
-            <Ionicons name="flame" size={18} color={mobileTheme.colors.accent} />
+            <Ionicons name="flame" size={18} color={mobileTheme.colors.accentText} />
           </View>
           <View>
             <Text style={styles.cardTitle}>Bugünkü Dil Pratiği</Text>
@@ -61,7 +61,7 @@ export function LangDailyGoalCard({ practices = [], onAddPractice }: LangDailyGo
             style={({ pressed }) => [styles.addBtn, pressed && styles.btnPressed]}
             onPress={onAddPractice}
           >
-            <Ionicons name="add" size={16} color={mobileTheme.colors.surface} />
+            <Ionicons name="add" size={16} color={mobileTheme.colors.onPrimary} />
             <Text style={styles.addBtnText}>Kaydet</Text>
           </Pressable>
         ) : null}
@@ -116,7 +116,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   progressRow: {
@@ -135,21 +134,17 @@ const styles = themedStyles(() => ({
     gap: 4,
   },
   minutesValue: {
-    ...mobileTheme.type.heading,
-    fontSize: 26,
-    lineHeight: 30,
+    ...mobileTheme.type.title,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
   },
   goalValue: {
-    ...mobileTheme.type.caption,
-    fontSize: 13,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
   statusLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   addBtn: {
@@ -165,14 +160,15 @@ const styles = themedStyles(() => ({
     opacity: 0.75,
   },
   addBtnText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
-    color: mobileTheme.colors.surface,
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.onPrimary,
   },
   footerRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 6,
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: mobileTheme.colors.border,
@@ -184,7 +180,6 @@ const styles = themedStyles(() => ({
   },
   skillText: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   divider: {

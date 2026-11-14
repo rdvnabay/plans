@@ -234,9 +234,8 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primary,
   },
   modeTabText: {
-    ...mobileTheme.type.bodyStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
   },
   modeTabTextActive: {
     color: mobileTheme.colors.onPrimary,
@@ -251,8 +250,6 @@ const styles = themedStyles(() => ({
   sectionTitle: {
     ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-    fontSize: 13,
-    fontWeight: "700",
   },
   langRow: {
     gap: 8,
@@ -271,16 +268,14 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   langFlag: {
-    fontSize: 16,
+    ...mobileTheme.type.subheading,
   },
   langName: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
   langNameActive: {
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
   skillsGrid: {
     flexDirection: "row",
@@ -306,7 +301,6 @@ const styles = themedStyles(() => ({
   skillLabel: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   skillLabelActive: {
     color: mobileTheme.colors.primary,
@@ -331,14 +325,11 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primary,
   },
   presetChipText: {
-    ...mobileTheme.type.caption,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontSize: 12,
   },
   presetChipTextActive: {
     color: mobileTheme.colors.primary,
-    fontWeight: "700",
   },
   notesInput: {
     ...mobileTheme.type.body,
@@ -347,7 +338,6 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     color: mobileTheme.colors.text,
-    fontSize: 14,
   },
   addLangContainer: {
     paddingTop: 4,

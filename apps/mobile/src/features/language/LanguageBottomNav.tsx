@@ -54,7 +54,7 @@ export function LanguageBottomNav({ activeTab, onSelectTab }: LanguageBottomNavP
       style={[
         styles.bar,
         {
-          height: 68 + insets.bottom,
+          minHeight: 68 + insets.bottom,
           paddingBottom: insets.bottom + 6,
         },
       ]}
@@ -85,7 +85,6 @@ const styles = themedStyles(() => ({
     opacity: 0.7,
   },
   label: {
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.caption,
   },
 }));
