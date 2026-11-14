@@ -151,7 +151,6 @@ const styles = themedStyles(() => ({
   },
   cardSubtitle: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   targetBadge: {
@@ -172,8 +171,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
   },
   targetTextActive: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primaryDeep,
   },
   countdownSection: {
@@ -185,26 +183,22 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   daysNumber: {
-    ...mobileTheme.type.heading,
-    fontSize: 32,
-    lineHeight: 38,
+    ...mobileTheme.type.display,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },
   daysLabel: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     letterSpacing: 0.8,
     color: mobileTheme.colors.textMuted,
   },
   studyNote: {
     ...mobileTheme.type.caption,
-    fontSize: 11,
     color: mobileTheme.colors.textMuted,
   },
   studyNoteBold: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
-    fontWeight: "600",
   },
   track: {
     height: 8,
@@ -227,15 +221,11 @@ const styles = themedStyles(() => ({
     gap: 8,
   },
   pendingTitle: {
-    ...mobileTheme.type.heading,
-    fontSize: 20,
-    lineHeight: 26,
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.text,
   },
   pendingNote: {
     ...mobileTheme.type.caption,
-    fontSize: 12,
     color: mobileTheme.colors.textMuted,
-    lineHeight: 18,
   },
 }));

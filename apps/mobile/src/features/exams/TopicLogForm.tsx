@@ -416,8 +416,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.sm,
   },
   subjectBadgeText: {
-    ...mobileTheme.type.label,
-    fontSize: 12,
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
   planTargetText: {
@@ -454,16 +453,12 @@ const styles = themedStyles(() => ({
     gap: 3,
   },
   zenColTitle: {
-    ...mobileTheme.type.caption,
-    fontSize: 10,
+    ...mobileTheme.type.captionStrong,
     letterSpacing: 0.6,
-    fontWeight: "700",
     color: mobileTheme.colors.textMuted,
   },
   zenInput: {
-    ...mobileTheme.type.display,
-    fontSize: 20,
-    lineHeight: 24,
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
     textAlign: "center",
@@ -502,14 +497,11 @@ const styles = themedStyles(() => ({
     gap: 1,
   },
   zenFooterMeta: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "600",
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
   },
   zenFooterFormula: {
     ...mobileTheme.type.caption,
-    fontSize: 10,
     color: mobileTheme.colors.textMuted,
   },
   zenFooterRight: {
@@ -517,13 +509,11 @@ const styles = themedStyles(() => ({
   },
   zenFooterNetLabel: {
     ...mobileTheme.type.caption,
-    fontSize: 9,
     letterSpacing: 0.8,
     color: mobileTheme.colors.textMuted,
   },
   zenFooterNetValue: {
     ...mobileTheme.type.heading,
-    fontSize: 17,
     color: mobileTheme.colors.primary,
     fontVariant: ["tabular-nums"],
   },

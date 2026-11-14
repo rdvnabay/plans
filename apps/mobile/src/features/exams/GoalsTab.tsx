@@ -266,7 +266,7 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
-  percentPillDone: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  percentPillDone: { backgroundColor: mobileTheme.colors.successSoft },
   percentText: { ...mobileTheme.type.label, color: mobileTheme.colors.primaryDeep, fontVariant: ["tabular-nums"] },
   percentTextDone: { color: mobileTheme.colors.success },
   footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
@@ -282,5 +282,5 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
-  statusDone: { color: mobileTheme.colors.success, fontWeight: "600" },
+  statusDone: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.success },
 }));

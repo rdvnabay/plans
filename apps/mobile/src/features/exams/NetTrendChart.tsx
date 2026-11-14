@@ -62,7 +62,7 @@ const styles = themedStyles(() => ({
   chart: { height: 140, flexDirection: "row", alignItems: "flex-end", gap: 6 },
   column: { flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 4 },
   value: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  valueLast: { color: mobileTheme.colors.text, fontWeight: "700" },
+  valueLast: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
   bar: { width: "100%", borderRadius: 6, backgroundColor: mobileTheme.colors.accent },
   barLast: { backgroundColor: mobileTheme.colors.primary },
   targetLine: {
