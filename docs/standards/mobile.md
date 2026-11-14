@@ -17,7 +17,7 @@ _`apps/mobile` (İvme) · Expo + React Native · Ortak TypeScript kuralları [ty
 | Tarih ve saat | `Intl` + `packages/shared` hesapları; ek tarih kütüphanesi yok | Mevcut |
 | Kimlik | JWT (15 dk) + dönen refresh token; refresh SecureStore'da; Google ile giriş ([../guides/auth.md](../guides/auth.md)) | Mevcut |
 | Bildirim | `expo-notifications` yerel; kanallar `reminders` ve `habits` (`digest` özet bildirimiyle eklenecek); exact alarm yalnız kullanıcı saat verdiğinde | Mevcut |
-| Tasarım sistemi | `themedStyles` + `@personalhub/ui-tokens/native`, `@expo/vector-icons`; UI kiti yok | Mevcut |
+| Tasarım sistemi | `themedStyles` + `@personalhub/ui-tokens/native` (Plus Jakarta Sans, 11 sabit tipografi rolü, çift modlu paletler), `@expo/vector-icons`; UI kiti yok | Mevcut |
 | Animasyon | Reanimated 4 + Gesture Handler; "hareketi azalt" ayarına saygı | Mevcut |
 | Hata izleme | Sentry (`@sentry/react-native`) | Yayın aşamasında |
 | Ürün analitiği | Kendi API'mize anonim asgari olay seti, açık rıza; üçüncü taraf SDK yok | Yayın aşamasında |
@@ -53,7 +53,7 @@ apps/mobile/
 | MOB-02 | Y | Yeni alan ekranı `src/features/<alan>/` (ekran + `api.ts`) altındadır. Alan ekranı deseni: geri + başlık → 2–3 özet sayaç → bölüm seçici (Kaydet/Çalış/Oku · Geçmiş · İstatistik) → klavyesiz form (adımlayıcı, hazır değer çipleri) → sonuç mesajı. |
 | MOB-03 | Y | Özellikler birbirinin iç dosyasını import etmez; ortak ihtiyaç `components/`, `hooks/` veya `packages/shared`'a taşınır. |
 | MOB-04 | K | Veri çekme TanStack Query ile; `useEffect` içinde `fetch` + `setState` yok. Kayıttan sonra ilgili sorgular (alanın verisi, Bugün özeti) invalidate edilir. |
-| MOB-05 | Y | Stiller `themedStyles(() => ({ … }))` ile yazılır; `StyleSheet.create` ve ham hex/px yok, yalnız `@personalhub/ui-tokens/native` token'ları. Renkler modül seviyesinde sabitlenmez (tema değişince güncellenmez). Yeni renk token'ı tüm temalara (`nativeThemes`) eklenir. Satır içi stil yalnız dinamik değer için. |
+| MOB-05 | Y | Stiller `themedStyles(() => ({ … }))` ile yazılır; bileşenlerde `StyleSheet.create`, `nativeColors`, ham hex, `rgb`/`rgba`/`hsl` ve renk dizesine hex-alfa ekleme (`${color}18`) yasaktır (`apps/mobile/eslint.config.js` ile kilitlidir). Renkler modül seviyesinde sabitlenmez; yumuşak zeminler (`*Soft`, `onPrimaryOverlay`) ve kart üzeri vurgu metni (`accentText`) tüm `nativeThemes` temalarından okunur. Ham `fontSize`, `fontWeight`, `fontFamily` ve `lineHeight` yazılmaz; yalnız `mobileTheme.type.<rol>` (Plus Jakarta Sans, ≥12sp) kullanılır. Yeni renk token'ı tüm temalara (`nativeThemes`) eklenir. Satır içi stil yalnız dinamik değer için. |
 | MOB-06 | Y | Platformdan bağımsız iş mantığı (ayrıştırıcı, skor, tarih ve kapasite hesabı) `packages/shared`'dadır; ekranda hesap yapılmaz. |
 | MOB-07 | Y | Bileşen yaklaşık 200 satırı geçmez; dosya başına tek ana bileşen. |
 | MOB-08 | Y | Kullanıcıya eyleme dönük Türkçe hata mesajı, teknik ayrıntı Sentry'ye; boş `catch {}` yalnız gerekçe yorumuyla. API hatasının metni `code` + `params` ile `src/api/errorMessages.ts` kataloğundan üretilir; sunucu `detail`/`title` yalnız yedektir ve katalog dil anahtarlıdır (`src/i18n/locale.ts`, API-20). |
