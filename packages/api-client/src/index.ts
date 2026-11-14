@@ -656,21 +656,6 @@ export interface RecordQuranReadingPayload {
   lastPage: number;
 }
 
-export interface CreateIslamSessionPayload {
-  topicId: string;
-  topicTitle: string;
-  durationMinutes: number;
-  notes?: string;
-  referenceSource?: string;
-}
-
-export interface CreateIslamNotePayload {
-  topicId: string;
-  title: string;
-  content: string;
-  referenceSource?: string;
-}
-
 export interface TechResourceDto {
   id: string;
   topicId: string;
