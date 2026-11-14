@@ -35,7 +35,6 @@ public static class DependencyInjection
         services.AddScoped<IBookReadingSessionStore>(provider => provider.GetRequiredService<StudySessionRepository>());
         services.AddScoped<IStudySessionGoalProgressReader>(provider => provider.GetRequiredService<StudySessionRepository>());
         services.AddScoped<IStudySessionDashboardReader>(provider => provider.GetRequiredService<StudySessionRepository>());
-        services.AddScoped<IStudySessionExportReader>(provider => provider.GetRequiredService<StudySessionRepository>());
         services.AddScoped<IStudySessionTimeZoneProvider, StudySessionTimeZoneProvider>();
         services.AddScoped<IStudySessionsUnitOfWork, StudySessionsUnitOfWork>();
         services.AddSingleton<IModuleModelConfiguration, StudySessionModelConfiguration>();

@@ -19,8 +19,7 @@ public class StudySessionRepository :
     IStudySessionActivityWriter,
     IBookReadingSessionStore,
     IStudySessionGoalProgressReader,
-    IStudySessionDashboardReader,
-    IStudySessionExportReader
+    IStudySessionDashboardReader
 {
     private readonly StudySessionsDbContext _context;
 
@@ -402,19 +401,6 @@ public class StudySessionRepository :
             trendSessions.Select(ToContract).ToArray(),
             activityInstants,
             currentWeekMinutes);
-    }
-
-    public async Task<IReadOnlyList<StudySessionRecord>> GetExportSessionsAsync(
-        string userId,
-        CancellationToken cancellationToken = default)
-    {
-        var sessions = await ReadSet
-            .AsNoTracking()
-            .Where(session => session.UserId == userId)
-            .OrderByDescending(session => session.CreatedAt)
-            .ToListAsync(cancellationToken);
-
-        return sessions.Select(ToContract).ToArray();
     }
 
     private static StudySessionRecord ToContract(StudySession session) => new(

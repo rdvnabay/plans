@@ -13,7 +13,6 @@ This project is the stable cross-module boundary for activity data. It intention
 | Tech.Infrastructure | `IStudySessionActivityReader`, `IStudySessionActivityWriter` | Read and add technology activity |
 | Goals.Application | `IStudySessionGoalProgressReader` | Read the minimal session facts used by goal progress calculations |
 | Host.Api dashboard | `IStudySessionDashboardReader` | Read dashboard aggregates, recent activity, and trend records |
-| Host.Api export | `IStudySessionExportReader` | Read activity records for export |
 | Languages.Infrastructure | `IStudySessionActivityReader`, `IStudySessionActivityWriter` | Read and write language activity |
 
 ## Persistence and transaction ownership
