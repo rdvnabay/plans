@@ -269,7 +269,7 @@ export function ModuleActivityList({
           </View>
           <View>
             <Text style={styles.cardTitle}>Alanlara Göre Dağılım</Text>
-            <Text style={styles.cardSubtitle}>Bugünün alan aktiviteleri ve planları</Text>
+            <Text style={styles.cardSubtitle}>Günün alan aktiviteleri ve planları</Text>
           </View>
         </View>
 
@@ -282,7 +282,7 @@ export function ModuleActivityList({
       {totalCount === 0 ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="apps-outline" size={26} color={mobileTheme.colors.textMuted} />
-          <Text style={styles.emptyText}>Bugün henüz alan aktivitesi veya planı bulunmuyor.</Text>
+          <Text style={styles.emptyText}>Bu gün için henüz alan aktivitesi veya planı bulunmuyor.</Text>
           {onOpenModules ? (
             <Pressable
               style={styles.emptyActionBtn}
