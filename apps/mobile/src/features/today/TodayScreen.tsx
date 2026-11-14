@@ -316,14 +316,7 @@ export function TodayScreen() {
                   isCompleted: completedIds.has(rawBlock.id),
                 });
               }}
-              onPressFreeSlot={(startMinutes, durationMinutes) =>
-                setEditor({
-                  mode: "create",
-                  dateKey: todayKey,
-                  start: startMinutes,
-                  duration: durationMinutes,
-                })
-              }
+              onPressFreeSlot={() => openQuickAdd({ dateKey: todayKey })}
               onPlan={() => openQuickAdd("plan")}
               onDeleteActivity={deleteActivity}
             />

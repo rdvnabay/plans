@@ -21,19 +21,17 @@ import { getKindMeta, kindOf } from "@/features/plan/planKinds";
 import { planActions, useDayPlan } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";
 
-export type BlockEditorTarget =
-  | { mode: "create"; dateKey: string; start: number | null; duration?: number }
-  | {
-      mode: "edit";
-      dateKey: string;
-      block: PlanBlock;
-      /** Kayıtla karşılanmış planlarda başlangıçta tamamlandı görünmesi için. */
-      isCompleted?: boolean;
-      /** Açılışta doğrudan ilerleme kaydı görünümünü göstermek için (`"log"`). */
-      initialTab?: "edit" | "log";
-      /** Odak sayacından gelindiyse odakta geçen dakika. */
-      focusMinutes?: number;
-    };
+export type BlockEditorTarget = {
+  mode: "edit";
+  dateKey: string;
+  block: PlanBlock;
+  /** Kayıtla karşılanmış planlarda başlangıçta tamamlandı görünmesi için. */
+  isCompleted?: boolean;
+  /** Açılışta doğrudan ilerleme kaydı görünümünü göstermek için (`"log"`). */
+  initialTab?: "edit" | "log";
+  /** Odak sayacından gelindiyse odakta geçen dakika. */
+  focusMinutes?: number;
+};
 
 type BlockEditorSheetProps = {
   target: BlockEditorTarget | null;
@@ -97,21 +95,6 @@ export function BlockEditorSheet({
 }: BlockEditorSheetProps) {
   const plan = useDayPlan(target?.dateKey ?? null) ?? createEmptyDayPlan();
   if (!target) return <Sheet visible={false} title="" onClose={onClose} />;
-
-  if (target.mode === "create") {
-    return (
-      <Sheet visible title="Plan ekle" onClose={onClose}>
-        <PlanEditForm
-          key={`create-${target.dateKey}-${target.start}`}
-          dateKey={target.dateKey}
-          defaultStart={target.start}
-          defaultDuration={target.duration ?? 30}
-          existingBlocks={plan.activities}
-          onSaved={onClose}
-        />
-      </Sheet>
-    );
-  }
 
   return (
     <EditBlockSheetContent

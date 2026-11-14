@@ -195,20 +195,6 @@ export function CalendarAgendaStreamCard({
               </Text>
             </View>
           )}
-
-          {/* Kayıt varken üstte hızlı Plan Ekle butonu */}
-          {totalItemCount > 0 && onAddBlock && (
-            <Pressable
-              hitSlop={6}
-              onPress={onAddBlock}
-              style={({ pressed }) => [styles.headerAddBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Bu güne yeni plan ekle"
-            >
-              <Ionicons name="add" size={15} color={mobileTheme.colors.onPrimary} />
-              <Text style={styles.headerAddBtnText}>Ekle</Text>
-            </Pressable>
-          )}
         </View>
       </View>
 
@@ -530,21 +516,6 @@ const styles = themedStyles(() => ({
   },
   countTextSuccess: {
     color: mobileTheme.colors.success,
-  },
-  headerAddBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: mobileTheme.colors.primary,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: mobileTheme.radius.sm,
-    gap: 3,
-  },
-  headerAddBtnText: {
-    ...mobileTheme.type.caption,
-    fontSize: 11,
-    fontWeight: "700",
-    color: mobileTheme.colors.onPrimary,
   },
   emptyState: {
     alignItems: "center",
