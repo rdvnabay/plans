@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, TextInput, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
+import { NumberStepper } from "@/components/ui/NumberStepper";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Sheet } from "@/components/ui/Sheet";
 import { useRecordSportSession } from "@/features/sports/api";
@@ -23,9 +24,11 @@ const EXERCISES: readonly ExerciseType[] = [
   { id: "pullup", label: "Barfiks", icon: "body" },
   { id: "weights", label: "Ağırlık", icon: "barbell" },
   { id: "dips", label: "Dips", icon: "flash" },
+  { id: "plank", label: "Plank", icon: "timer-outline" },
 ] as const;
 
 const REST_PRESETS = [30, 45, 60, 90, 120] as const;
+const PLANK_DURATION_PRESETS = [30, 45, 60, 90, 120, 180] as const;
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"] as const;
 const WEEKDAY_FULL_NAMES = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"] as const;
 
@@ -60,6 +63,11 @@ export function SportWorkoutTracker() {
   const [activeExerciseName, setActiveExerciseName] = useState<string>("Şınav");
   const [totalSets, setTotalSets] = useState(4);
   const [defaultRestSeconds, setDefaultRestSeconds] = useState(60);
+  const [plankTargetSeconds, setPlankTargetSeconds] = useState(60);
+  const [plankActiveTotalSeconds, setPlankActiveTotalSeconds] = useState(60);
+  const [remainingPlankSeconds, setRemainingPlankSeconds] = useState(60);
+  const [completedPlankSeconds, setCompletedPlankSeconds] = useState(0);
+  const isPlank = activeExerciseName === "Plank";
 
   // Canlı Antrenman Durumu
   const [phase, setPhase] = useState<WorkoutPhase>("idle");
@@ -101,7 +109,23 @@ export function SportWorkoutTracker() {
             clearCurrentTimer();
             setIsTimerRunning(false);
             triggerCompletionHaptic();
+            AccessibilityInfo.announceForAccessibility("Dinlenme süresi bitti, çalışma seti başladı.");
             setPhase("work");
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else if (phase === "work" && isPlank && isTimerRunning) {
+      timerRef.current = setInterval(() => {
+        setRemainingPlankSeconds(prev => {
+          if (prev <= 1) {
+            clearCurrentTimer();
+            setIsTimerRunning(false);
+            triggerCompletionHaptic();
+            AccessibilityInfo.announceForAccessibility("Plank süresi tamamlandı.");
+            setCompletedPlankSeconds(plankActiveTotalSeconds);
+            setPhase("finished");
             return 0;
           }
           return prev - 1;
@@ -112,7 +136,22 @@ export function SportWorkoutTracker() {
     }
 
     return () => clearCurrentTimer();
-  }, [phase, isTimerRunning, clearCurrentTimer, triggerCompletionHaptic]);
+  }, [phase, isPlank, isTimerRunning, plankActiveTotalSeconds, clearCurrentTimer, triggerCompletionHaptic]);
+
+  // Süre Bazlı Plank Antrenmanını Başlat
+  const startPlankWorkout = (durationSecs: number) => {
+    const safeDuration = Math.max(5, Math.min(3600, Math.round(durationSecs)));
+    triggerTick();
+    setActiveExerciseName("Plank");
+    setPlankTargetSeconds(safeDuration);
+    setPlankActiveTotalSeconds(safeDuration);
+    setRemainingPlankSeconds(safeDuration);
+    setCompletedPlankSeconds(0);
+    setCompletedSets([]);
+    setIsTimerRunning(true);
+    setPhase("work");
+    setMainMode("live");
+  };
 
   // Canlı Antrenmanı Başlat
   const startLiveWorkout = (
@@ -121,6 +160,10 @@ export function SportWorkoutTracker() {
     targetRepsCount: number,
     restSecs: number
   ) => {
+    if (exerciseName.trim().toLowerCase() === "plank") {
+      startPlankWorkout(restSecs > 0 ? restSecs : plankTargetSeconds);
+      return;
+    }
     triggerTick();
     setActiveExerciseName(exerciseName);
     setTotalSets(targetSetsCount);
@@ -129,6 +172,7 @@ export function SportWorkoutTracker() {
     setCompletedSets([]);
     setCurrentSet(1);
     setRemainingRest(restSecs);
+    setIsTimerRunning(false);
     setPhase("work");
     setMainMode("live");
   };
@@ -139,7 +183,31 @@ export function SportWorkoutTracker() {
     setPhase("idle");
     setCurrentSet(1);
     setCompletedSets([]);
+    setCompletedPlankSeconds(0);
+    setRemainingPlankSeconds(plankTargetSeconds);
     setIsTimerRunning(false);
+  };
+
+  // Plank Süresi Ekle / Azalt
+  const handleAdjustPlankTime = (deltaSeconds: number) => {
+    triggerTick();
+    setRemainingPlankSeconds(prev => {
+      const next = Math.max(5, prev + deltaSeconds);
+      setPlankActiveTotalSeconds(total => Math.max(next, total + deltaSeconds, 5));
+      return next;
+    });
+  };
+
+  // Plank Antrenmanını Tamamla
+  const handleCompletePlank = () => {
+    clearCurrentTimer();
+    setIsTimerRunning(false);
+    triggerCompletionHaptic();
+    const elapsed = plankActiveTotalSeconds - remainingPlankSeconds;
+    const finalSeconds = elapsed > 0 ? elapsed : plankActiveTotalSeconds;
+    setCompletedPlankSeconds(finalSeconds);
+    AccessibilityInfo.announceForAccessibility("Plank antrenmanı tamamlandı.");
+    setPhase("finished");
   };
 
   // Seti Tamamla ve Dinlenmeye Geç
@@ -204,6 +272,27 @@ export function SportWorkoutTracker() {
 
   // Günlüğe Kaydet
   const handleSaveToJournal = () => {
+    if (isPlank) {
+      const recordedSeconds = completedPlankSeconds > 0 ? completedPlankSeconds : plankTargetSeconds;
+      const estimatedMinutes = Math.max(1, Math.round(recordedSeconds / 60));
+
+      recordSession.mutate(
+        {
+          branch: activeExerciseName,
+          durationMinutes: estimatedMinutes,
+          notes: `Plank: ${formatSeconds(recordedSeconds)} (${recordedSeconds} sn) tamamlandı.`,
+          sessionDate: new Date().toISOString(),
+        },
+        {
+          onSuccess: () => {
+            triggerCompletionHaptic();
+            handleResetWorkout();
+          },
+        }
+      );
+      return;
+    }
+
     const totalReps = completedSets.reduce((acc, s) => acc + s.actualReps, 0);
     const estimatedMinutes = Math.max(5, Math.round((completedSets.length * defaultRestSeconds + totalReps * 3) / 60));
 
@@ -505,156 +594,246 @@ export function SportWorkoutTracker() {
           {phase === "idle" ? (
             <Card>
               <View style={styles.cardHeader}>
-                <Ionicons name="settings-outline" size={20} color={mobileTheme.colors.primary} />
-                <Text style={styles.cardTitle}>Set ve Dinlenme Planı</Text>
+                <Ionicons
+                  name={isPlank ? "timer-outline" : "settings-outline"}
+                  size={20}
+                  color={mobileTheme.colors.primary}
+                />
+                <Text style={styles.cardTitle}>{isPlank ? "Plank Süre Planı" : "Set ve Dinlenme Planı"}</Text>
               </View>
 
-              {/* Toplam Set Sayısı */}
-              <View style={styles.settingRow}>
-                <View>
-                  <Text style={styles.settingLabel}>Hedef Set Sayısı</Text>
-                  <Text style={styles.settingHint}>Yapılacak toplam set</Text>
-                </View>
-                <View style={styles.stepperContainer}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Set azalt"
-                    onPress={() => setTotalSets(prev => Math.max(1, prev - 1))}
-                    style={styles.stepperButton}
-                  >
-                    <Ionicons name="remove" size={18} color={mobileTheme.colors.text} />
-                  </Pressable>
-                  <Text style={styles.stepperValue}>{totalSets}</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Set artır"
-                    onPress={() => setTotalSets(prev => Math.min(20, prev + 1))}
-                    style={styles.stepperButton}
-                  >
-                    <Ionicons name="add" size={18} color={mobileTheme.colors.text} />
-                  </Pressable>
-                </View>
-              </View>
+              {isPlank ? (
+                <>
+                  <NumberStepper
+                    label="Hedef Plank Süresi"
+                    unit="sn"
+                    value={plankTargetSeconds}
+                    onChange={setPlankTargetSeconds}
+                    step={5}
+                    min={5}
+                    max={3600}
+                    presets={PLANK_DURATION_PRESETS}
+                    hint={`Toplam süre: ${formatSeconds(plankTargetSeconds)}`}
+                  />
 
-              {/* Başlangıç Hedef Tekrar */}
-              <View style={styles.settingRow}>
-                <View>
-                  <Text style={styles.settingLabel}>Set Başı Hedef Tekrar</Text>
-                  <Text style={styles.settingHint}>İlk setin hedefi</Text>
-                </View>
-                <View style={styles.stepperContainer}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Hedef tekrar azalt"
-                    onPress={() => setCurrentTargetReps(prev => Math.max(1, prev - 1))}
-                    style={styles.stepperButton}
-                  >
-                    <Ionicons name="remove" size={18} color={mobileTheme.colors.text} />
-                  </Pressable>
-                  <Text style={styles.stepperValue}>{currentTargetReps}</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Hedef tekrar artır"
-                    onPress={() => setCurrentTargetReps(prev => Math.min(100, prev + 1))}
-                    style={styles.stepperButton}
-                  >
-                    <Ionicons name="add" size={18} color={mobileTheme.colors.text} />
-                  </Pressable>
-                </View>
-              </View>
+                  <Button
+                    label={`Plank Antrenmanını Başlat (${formatSeconds(plankTargetSeconds)})`}
+                    onPress={() => startPlankWorkout(plankTargetSeconds)}
+                  />
+                </>
+              ) : (
+                <>
+                  {/* Toplam Set Sayısı */}
+                  <View style={styles.settingRow}>
+                    <View>
+                      <Text style={styles.settingLabel}>Hedef Set Sayısı</Text>
+                      <Text style={styles.settingHint}>Yapılacak toplam set</Text>
+                    </View>
+                    <View style={styles.stepperContainer}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Set azalt"
+                        onPress={() => setTotalSets(prev => Math.max(1, prev - 1))}
+                        style={styles.stepperButton}
+                      >
+                        <Ionicons name="remove" size={18} color={mobileTheme.colors.text} />
+                      </Pressable>
+                      <Text style={styles.stepperValue}>{totalSets}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Set artır"
+                        onPress={() => setTotalSets(prev => Math.min(20, prev + 1))}
+                        style={styles.stepperButton}
+                      >
+                        <Ionicons name="add" size={18} color={mobileTheme.colors.text} />
+                      </Pressable>
+                    </View>
+                  </View>
 
-              {/* Dinlenme Süresi Seçimi */}
-              <View style={styles.restConfigSection}>
-                <View style={styles.settingRowHeader}>
-                  <Text style={styles.settingLabel}>Set Arası Dinlenme</Text>
-                  <Text style={styles.settingValueHighlight}>{defaultRestSeconds} sn</Text>
-                </View>
-                <View style={styles.chipRow}>
-                  {REST_PRESETS.map(preset => (
-                    <Chip
-                      key={preset}
-                      label={`${preset} sn`}
-                      selected={defaultRestSeconds === preset}
-                      onPress={() => setDefaultRestSeconds(preset)}
-                    />
-                  ))}
-                </View>
-              </View>
+                  {/* Başlangıç Hedef Tekrar */}
+                  <View style={styles.settingRow}>
+                    <View>
+                      <Text style={styles.settingLabel}>Set Başı Hedef Tekrar</Text>
+                      <Text style={styles.settingHint}>İlk setin hedefi</Text>
+                    </View>
+                    <View style={styles.stepperContainer}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Hedef tekrar azalt"
+                        onPress={() => setCurrentTargetReps(prev => Math.max(1, prev - 1))}
+                        style={styles.stepperButton}
+                      >
+                        <Ionicons name="remove" size={18} color={mobileTheme.colors.text} />
+                      </Pressable>
+                      <Text style={styles.stepperValue}>{currentTargetReps}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Hedef tekrar artır"
+                        onPress={() => setCurrentTargetReps(prev => Math.min(100, prev + 1))}
+                        style={styles.stepperButton}
+                      >
+                        <Ionicons name="add" size={18} color={mobileTheme.colors.text} />
+                      </Pressable>
+                    </View>
+                  </View>
 
-              <Button
-                label={`${activeExerciseName} Antrenmanını Başlat`}
-                onPress={() => startLiveWorkout(activeExerciseName, totalSets, currentTargetReps, defaultRestSeconds)}
-              />
+                  {/* Dinlenme Süresi Seçimi */}
+                  <View style={styles.restConfigSection}>
+                    <View style={styles.settingRowHeader}>
+                      <Text style={styles.settingLabel}>Set Arası Dinlenme</Text>
+                      <Text style={styles.settingValueHighlight}>{defaultRestSeconds} sn</Text>
+                    </View>
+                    <View style={styles.chipRow}>
+                      {REST_PRESETS.map(preset => (
+                        <Chip
+                          key={preset}
+                          label={`${preset} sn`}
+                          selected={defaultRestSeconds === preset}
+                          onPress={() => setDefaultRestSeconds(preset)}
+                        />
+                      ))}
+                    </View>
+                  </View>
+
+                  <Button
+                    label={`${activeExerciseName} Antrenmanını Başlat`}
+                    onPress={() =>
+                      startLiveWorkout(activeExerciseName, totalSets, currentTargetReps, defaultRestSeconds)
+                    }
+                  />
+                </>
+              )}
             </Card>
           ) : null}
 
           {/* 3. Çalışma Evresi (phase === 'work') */}
           {phase === "work" ? (
             <Card style={styles.activeCard}>
-              <View style={styles.setPhaseHeader}>
-                <View style={styles.statusPillActive}>
-                  <Ionicons name="barbell" size={14} color={mobileTheme.colors.primary} />
-                  <Text style={styles.statusPillText}>ÇALIŞMA SETİ</Text>
-                </View>
-                <Text style={styles.progressCounter}>
-                  Set {currentSet} / {totalSets}
-                </Text>
-              </View>
-
-              {/* Büyük Hedef Tekrar Sayısı ve Anlık Değiştirme */}
-              <View style={styles.targetDisplaySection}>
-                <Text style={styles.targetHeading}>Mevcut Set Hedefi</Text>
-                <View style={styles.bigTargetRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Hedefi 1 azalt"
-                    onPress={() => handleAdjustNextTarget(-1)}
-                    style={styles.bigStepperBtn}
-                  >
-                    <Ionicons name="remove" size={26} color={mobileTheme.colors.text} />
-                  </Pressable>
-
-                  <View style={styles.targetNumberBox}>
-                    <Text style={styles.targetNumber}>{currentTargetReps}</Text>
-                    <Text style={styles.targetUnit}>Tekrar</Text>
+              {isPlank ? (
+                <>
+                  <View style={styles.setPhaseHeader}>
+                    <View style={styles.statusPillActive}>
+                      <Ionicons name="timer-outline" size={14} color={mobileTheme.colors.primary} />
+                      <Text style={styles.statusPillText}>PLANK SÜRESİ</Text>
+                    </View>
+                    <Text style={styles.progressCounter}>Hedef: {formatSeconds(plankActiveTotalSeconds)}</Text>
                   </View>
 
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Hedefi 1 artır"
-                    onPress={() => handleAdjustNextTarget(1)}
-                    style={styles.bigStepperBtn}
-                  >
-                    <Ionicons name="add" size={26} color={mobileTheme.colors.text} />
-                  </Pressable>
-                </View>
+                  <View style={styles.timerDisplayContainer}>
+                    <Text style={styles.timerValue}>{formatSeconds(remainingPlankSeconds)}</Text>
+                    <View style={styles.timerProgressBar}>
+                      <ProgressBar
+                        value={plankActiveTotalSeconds > 0 ? remainingPlankSeconds / plankActiveTotalSeconds : 0}
+                        color={mobileTheme.colors.primary}
+                        label="Kalan plank süresi"
+                      />
+                    </View>
+                  </View>
 
-                {/* Hızlı Rekor Girişimi Çipleri */}
-                <View style={styles.recordAttemptRow}>
-                  <Text style={styles.recordPrompt}>Rekor Girişimi:</Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Hedefe 2 tekrar ekle"
-                    onPress={() => handleAdjustNextTarget(2)}
-                    style={styles.quickRecordChip}
-                  >
-                    <Text style={styles.quickRecordText}>+2 Rekor</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Hedefe 5 tekrar ekle"
-                    onPress={() => handleAdjustNextTarget(5)}
-                    style={styles.quickRecordChip}
-                  >
-                    <Text style={styles.quickRecordText}>+5 Rekor 🔥</Text>
-                  </Pressable>
-                </View>
-              </View>
+                  <View style={styles.timerControlsRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="15 saniye azalt"
+                      onPress={() => handleAdjustPlankTime(-15)}
+                      style={styles.timerModifierBtn}
+                    >
+                      <Text style={styles.timerModifierText}>-15s</Text>
+                    </Pressable>
 
-              <Button
-                label={`Seti Tamamla (${currentTargetReps} Tekrar) & Dinlen`}
-                onPress={() => handleCompleteSet(currentTargetReps)}
-              />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={isTimerRunning ? "Sayacı duraklat" : "Sayaca devam et"}
+                      onPress={() => setIsTimerRunning(prev => !prev)}
+                      style={styles.timerPlayBtn}
+                    >
+                      <Ionicons
+                        name={isTimerRunning ? "pause" : "play"}
+                        size={22}
+                        color={mobileTheme.colors.onPrimary}
+                      />
+                      <Text style={styles.timerPlayText}>{isTimerRunning ? "Duraklat" : "Devam Et"}</Text>
+                    </Pressable>
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="15 saniye artır"
+                      onPress={() => handleAdjustPlankTime(15)}
+                      style={styles.timerModifierBtn}
+                    >
+                      <Text style={styles.timerModifierText}>+15s</Text>
+                    </Pressable>
+                  </View>
+
+                  <Button label="Plankı Tamamla" onPress={handleCompletePlank} />
+                </>
+              ) : (
+                <>
+                  <View style={styles.setPhaseHeader}>
+                    <View style={styles.statusPillActive}>
+                      <Ionicons name="barbell" size={14} color={mobileTheme.colors.primary} />
+                      <Text style={styles.statusPillText}>ÇALIŞMA SETİ</Text>
+                    </View>
+                    <Text style={styles.progressCounter}>
+                      Set {currentSet} / {totalSets}
+                    </Text>
+                  </View>
+
+                  {/* Büyük Hedef Tekrar Sayısı ve Anlık Değiştirme */}
+                  <View style={styles.targetDisplaySection}>
+                    <Text style={styles.targetHeading}>Mevcut Set Hedefi</Text>
+                    <View style={styles.bigTargetRow}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Hedefi 1 azalt"
+                        onPress={() => handleAdjustNextTarget(-1)}
+                        style={styles.bigStepperBtn}
+                      >
+                        <Ionicons name="remove" size={26} color={mobileTheme.colors.text} />
+                      </Pressable>
+
+                      <View style={styles.targetNumberBox}>
+                        <Text style={styles.targetNumber}>{currentTargetReps}</Text>
+                        <Text style={styles.targetUnit}>Tekrar</Text>
+                      </View>
+
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Hedefi 1 artır"
+                        onPress={() => handleAdjustNextTarget(1)}
+                        style={styles.bigStepperBtn}
+                      >
+                        <Ionicons name="add" size={26} color={mobileTheme.colors.text} />
+                      </Pressable>
+                    </View>
+
+                    {/* Hızlı Rekor Girişimi Çipleri */}
+                    <View style={styles.recordAttemptRow}>
+                      <Text style={styles.recordPrompt}>Rekor Girişimi:</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Hedefe 2 tekrar ekle"
+                        onPress={() => handleAdjustNextTarget(2)}
+                        style={styles.quickRecordChip}
+                      >
+                        <Text style={styles.quickRecordText}>+2 Rekor</Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Hedefe 5 tekrar ekle"
+                        onPress={() => handleAdjustNextTarget(5)}
+                        style={styles.quickRecordChip}
+                      >
+                        <Text style={styles.quickRecordText}>+5 Rekor 🔥</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+
+                  <Button
+                    label={`Seti Tamamla (${currentTargetReps} Tekrar) & Dinlen`}
+                    onPress={() => handleCompleteSet(currentTargetReps)}
+                  />
+                </>
+              )}
             </Card>
           ) : null}
 
@@ -760,20 +939,41 @@ export function SportWorkoutTracker() {
               </View>
               <Text style={styles.finishedTitle}>Tebrikler! Antrenman Tamamlandı</Text>
               <Text style={styles.finishedSubtitle}>
-                {activeExerciseName} için belirlenen tüm {totalSets} seti başarıyla tamamladın.
+                {isPlank
+                  ? "Plank antrenmanını başarıyla tamamladın."
+                  : `${activeExerciseName} için belirlenen tüm ${totalSets} seti başarıyla tamamladın.`}
               </Text>
 
               <View style={styles.statsSummaryGrid}>
-                <View style={styles.statsSummaryBox}>
-                  <Text style={styles.statsSummaryNumber}>
-                    {completedSets.reduce((acc, s) => acc + s.actualReps, 0)}
-                  </Text>
-                  <Text style={styles.statsSummaryLabel}>Toplam Tekrar</Text>
-                </View>
-                <View style={styles.statsSummaryBox}>
-                  <Text style={styles.statsSummaryNumber}>{completedSets.length}</Text>
-                  <Text style={styles.statsSummaryLabel}>Tamamlanan Set</Text>
-                </View>
+                {isPlank ? (
+                  <>
+                    <View style={styles.statsSummaryBox}>
+                      <Text style={styles.statsSummaryNumber}>
+                        {formatSeconds(completedPlankSeconds > 0 ? completedPlankSeconds : plankTargetSeconds)}
+                      </Text>
+                      <Text style={styles.statsSummaryLabel}>Tamamlanan Süre</Text>
+                    </View>
+                    <View style={styles.statsSummaryBox}>
+                      <Text style={styles.statsSummaryNumber}>
+                        {completedPlankSeconds > 0 ? completedPlankSeconds : plankTargetSeconds} sn
+                      </Text>
+                      <Text style={styles.statsSummaryLabel}>Toplam Saniye</Text>
+                    </View>
+                  </>
+                ) : (
+                  <>
+                    <View style={styles.statsSummaryBox}>
+                      <Text style={styles.statsSummaryNumber}>
+                        {completedSets.reduce((acc, s) => acc + s.actualReps, 0)}
+                      </Text>
+                      <Text style={styles.statsSummaryLabel}>Toplam Tekrar</Text>
+                    </View>
+                    <View style={styles.statsSummaryBox}>
+                      <Text style={styles.statsSummaryNumber}>{completedSets.length}</Text>
+                      <Text style={styles.statsSummaryLabel}>Tamamlanan Set</Text>
+                    </View>
+                  </>
+                )}
               </View>
 
               <Button
