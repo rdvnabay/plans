@@ -40,6 +40,8 @@ const tr = {
   "StudySessions.StudySession.NotFound": "Çalışma oturumu bulunamadı.",
   "Exams.Subject.NotFound": "Sınav dersi bulunamadı.",
   "Exams.Topic.NotFound": "Sınav konusu bulunamadı.",
+  "Exams.Goal.NotFound": "Sınav hedefi bulunamadı.",
+  "Exams.Goal.AlreadyExists": "Bu tür, kapsam ve dönem için zaten bir hedef var.",
   "Courses.Course.NotFound": "Ders bulunamadı.",
   "Courses.Slot.NotFound": "Ders yuvası bulunamadı.",
   "Courses.Slot.PeriodOutOfRange": "Seçilen ders saati günlük toplam ders sayısını aşıyor.",

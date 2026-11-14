@@ -6,8 +6,10 @@ import type {
   BudgetEntryPayload,
   CreateLanguageProfilePayload,
   CreateSportSessionPayload,
+  CreateExamGoalInput,
   CreateMockExamInput,
   DashboardSummaryDto,
+  ExamGoalDto,
   GoalListResponse,
   CreateGoalRequest,
   GoalDto,
@@ -16,6 +18,7 @@ import type {
   IslamSummaryDto,
   MockExamDto,
   ExamAnalyticsResponse,
+  UpdateExamGoalInput,
   LanguageProfileDto,
   LibrarySummaryDto,
   PrayerTrackingDayDto,
@@ -224,6 +227,18 @@ export const mobileApi = {
   },
   createMockExam(payload: CreateMockExamInput): Promise<{ data: MockExamDto }> {
     return request("/api/v1/exams/mock-exams", { method: "POST", body: JSON.stringify(payload) });
+  },
+  getExamGoals(examType: string): Promise<{ data: ExamGoalDto[] }> {
+    return request(`/api/v1/exams/${examType}/goals`);
+  },
+  createExamGoal(payload: CreateExamGoalInput): Promise<{ data: ExamGoalDto }> {
+    return request("/api/v1/exams/goals", { method: "POST", body: JSON.stringify(payload) });
+  },
+  updateExamGoal(goalId: string, payload: UpdateExamGoalInput): Promise<{ data: ExamGoalDto }> {
+    return request(`/api/v1/exams/goals/${goalId}`, { method: "PUT", body: JSON.stringify(payload) });
+  },
+  deleteExamGoal(goalId: string): Promise<void> {
+    return request(`/api/v1/exams/goals/${goalId}`, { method: "DELETE" });
   },
   /** `date` ("YYYY-AA-GG") verilirse yalnız o günün kayıtları, eskiden yeniye. */
   getStudySessions(date?: string): Promise<{ data: StudySession[] }> {
