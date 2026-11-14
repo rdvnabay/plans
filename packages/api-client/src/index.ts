@@ -793,3 +793,44 @@ export interface UpsertCourseSlotPayload {
   dayOfWeek: number;
   periodIndex: number;
 }
+
+export type ExamGoalPeriod = "daily" | "weekly" | "monthly" | "overall";
+export type ExamGoalMetric = "questions" | "durationMinutes" | "net";
+export type ExamGoalScope = "exam" | "subject" | "topic";
+
+export interface ExamGoalDto {
+  id: string;
+  examType: "tyt" | "ayt" | "kpss" | "lgs";
+  period: ExamGoalPeriod;
+  metric: ExamGoalMetric;
+  scope: ExamGoalScope;
+  subjectId: string | null;
+  subjectName: string | null;
+  topicId: string | null;
+  topicName: string | null;
+  targetValue: number;
+  currentValue: number;
+  progressPercent: number;
+  isCompleted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateExamGoalInput {
+  examType: "tyt" | "ayt" | "kpss" | "lgs";
+  period: ExamGoalPeriod;
+  metric: ExamGoalMetric;
+  scope: ExamGoalScope;
+  subjectId?: string | null;
+  topicId?: string | null;
+  targetValue: number;
+}
+
+export interface UpdateExamGoalInput {
+  period: ExamGoalPeriod;
+  metric: ExamGoalMetric;
+  scope: ExamGoalScope;
+  subjectId?: string | null;
+  topicId?: string | null;
+  targetValue: number;
+}
