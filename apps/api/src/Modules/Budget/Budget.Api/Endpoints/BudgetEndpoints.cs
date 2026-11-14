@@ -10,7 +10,8 @@ public static class BudgetEndpoints
 
     public static IEndpointRouteBuilder MapBudgetEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/api/v1/budget/entries");
+        var group = endpoints.MapGroup("/api/v1/budget/entries")
+            .WithTags("Budget");
         group.AddEndpointFilter<RequestValidationEndpointFilter>();
         group.MapEndpoints(typeof(BudgetEndpoints).Assembly);
 

@@ -11,6 +11,7 @@ public static class CoursesEndpoints
     public static IEndpointRouteBuilder MapCoursesEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/courses")
+            .WithTags("Courses")
             .RequireAuthorization();
         group.AddEndpointFilter<RequestValidationEndpointFilter>();
         group.MapEndpoints(typeof(CoursesEndpoints).Assembly);

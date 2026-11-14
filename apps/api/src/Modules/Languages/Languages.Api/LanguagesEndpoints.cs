@@ -6,7 +6,8 @@ public static class LanguagesEndpoints
 
     public static IEndpointRouteBuilder MapLanguagesEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var languages = endpoints.MapGroup(BaseRoute);
+        var languages = endpoints.MapGroup(BaseRoute)
+            .WithTags("Languages");
         languages.AddEndpointFilter<RequestValidationEndpointFilter>();
         languages.MapEndpoints(typeof(LanguagesEndpoints).Assembly);
 

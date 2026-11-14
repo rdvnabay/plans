@@ -8,7 +8,8 @@ public static class HealthEndpoints
 
     public static IEndpointRouteBuilder MapHealthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var health = endpoints.MapGroup(BaseRoute);
+        var health = endpoints.MapGroup(BaseRoute)
+            .WithTags("Health");
         health.AddEndpointFilter<RequestValidationEndpointFilter>();
         health.MapEndpoints(typeof(HealthEndpoints).Assembly);
 

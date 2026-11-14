@@ -6,7 +6,8 @@ public static class BooksEndpoints
 
     public static IEndpointRouteBuilder MapBooksEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var books = endpoints.MapGroup(BaseRoute);
+        var books = endpoints.MapGroup(BaseRoute)
+            .WithTags("Books");
         books.AddEndpointFilter<RequestValidationEndpointFilter>();
         books.MapEndpoints(typeof(BooksEndpoints).Assembly);
         return endpoints;

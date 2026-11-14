@@ -6,7 +6,8 @@ public static class StudySessionsEndpoints
 
     public static IEndpointRouteBuilder MapStudySessionsEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var sessions = endpoints.MapGroup(BaseRoute);
+        var sessions = endpoints.MapGroup(BaseRoute)
+            .WithTags("StudySessions");
         sessions.AddEndpointFilter<RequestValidationEndpointFilter>();
         sessions.MapEndpoints(typeof(StudySessionsEndpoints).Assembly);
 
