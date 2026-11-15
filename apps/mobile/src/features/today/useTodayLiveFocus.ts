@@ -7,7 +7,6 @@ import {
   getRecentlyEndedBlock,
   isFeedPlanComplete,
   logicalMinutesOfDay,
-  type CustomFocusDurations,
   type FocusMode,
   type FocusTimerState,
   type PlanBlock,
@@ -36,7 +35,7 @@ export type TodayLiveFocusController = {
   onExtend: ((block: PlanBlock) => void) | undefined;
   onMoveToTomorrow: (block: PlanBlock) => void;
   onComplete: (block: PlanBlock) => void;
-  onStartSession: (block: PlanBlock, mode: FocusMode, custom?: Partial<CustomFocusDurations>) => void;
+  onStartSession: (block: PlanBlock, mode: FocusMode) => void;
 };
 
 /**
@@ -139,10 +138,10 @@ export function useTodayLiveFocus(flow: DayFlowController): TodayLiveFocusContro
 
   const endedPlan = createEndedPlanActions(todayKey, focus, timer, showToast);
 
-  const startSession = (block: PlanBlock, mode: FocusMode, custom?: Partial<CustomFocusDurations>) => {
+  const startSession = (block: PlanBlock, mode: FocusMode) => {
     const ownView = getFocusTimerView(block, todayKey, timer, Date.now());
     const accumulated = ownView?.mode ? focusedMinutes(ownView) * 60 : 0;
-    focusTimerActions.startSession(todayKey, block.id, mode, accumulated, custom);
+    focusTimerActions.startSession(todayKey, block.id, mode, accumulated);
     showToast({
       id: `session-${block.id}-${mode}`,
       message: `“${block.title}” için odak seansı başlatıldı.`,

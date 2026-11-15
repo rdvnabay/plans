@@ -1,117 +1,50 @@
-import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Modal, PixelRatio, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  formatDuration,
-  getBlockMinutes,
-  logicalMinutesOfDay,
-  parseClock,
-  recommendedFocusModeForMinutes,
-  type PlanBlock,
-} from "@personalhub/shared";
-import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
+import { Pressable, Text, View } from "react-native";
+import { formatDuration, type PlanBlock } from "@personalhub/shared";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { Sheet } from "@/components/ui/Sheet";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
-import { CircularFocusRing } from "./CircularFocusRing";
 import { FocusModePicker } from "./FocusModePicker";
-import { FocusTransportPanel } from "./FocusTransportPanel";
-import { computeFocusDisplay, formatFocusModeSummary, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
+import { computeFocusDisplay, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 type TodaySessionSheetProps = {
   block: PlanBlock | null;
   live: TodayLiveFocusController;
-  toast?: UndoToastState | null;
-  onDismissToast?: () => void;
   onClose: () => void;
-  onEditBlock?: (block: PlanBlock) => void;
 };
 
-/** Tam ekran dairesel sayaçlı Odak ve Süreç Kontrolü görünümü; kapalıyken zamanlayıcı tetiklemez. */
-export function TodaySessionSheet({
-  block,
-  live,
-  toast,
-  onDismissToast,
-  onClose,
-  onEditBlock,
-}: TodaySessionSheetProps) {
-  if (!block) return null;
-  return (
-    <TodaySessionSheetContent
-      block={block}
-      live={live}
-      toast={toast}
-      onDismissToast={onDismissToast}
-      onClose={onClose}
-      onEditBlock={onEditBlock}
-    />
-  );
-}
-
-function TodaySessionSheetContent({
-  block,
-  live,
-  toast,
-  onDismissToast,
-  onClose,
-  onEditBlock,
-}: Omit<TodaySessionSheetProps, "block"> & { block: PlanBlock }) {
+/** Alt çubuktan veya akış içi bloktan açılan Spotify "Now Playing" tarzı odak ve süreç kontrol paneli. */
+export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetProps) {
   const now = useNow(1000);
-  const { width, height } = useWindowDimensions();
-  const largeTextMode = PixelRatio.getFontScale() >= 1.2;
-  const [modePickerState, setModePickerState] = useState<{ blockId: string; open: boolean } | null>(null);
-
-  const modePickerOpen = Boolean(modePickerState?.blockId === block.id && modePickerState.open);
-  const openModePicker = () => setModePickerState({ blockId: block.id, open: true });
-  const closeModePicker = () => setModePickerState(null);
+  if (!block) return null;
 
   const { todayKey, timer, onPause, onResume, onExtend, onMoveToTomorrow, onFinish, onStartSession } = live;
   const view = computeFocusDisplay(block, todayKey, timer, now.getTime(), now);
   const artwork = getBlockArtworkMeta(block);
-  const planMinutes = getBlockMinutes(block);
-  const recommendedMode = recommendedFocusModeForMinutes(planMinutes || 25) ?? "pomodoro25";
   const targetText = formatPlanTargetText(block);
 
-  const startMin = parseClock(block.start);
-  const nowMinutes = logicalMinutesOfDay(now);
-  const isScheduledPending = Boolean(startMin !== null && !view.isSession && !view.isFinished && nowMinutes < startMin);
-  const isAnytimePending = Boolean(!block.start && !view.isSession && !view.isFinished);
-  const isPendingStart = isScheduledPending || isAnytimePending;
-
-  const ringSize = Math.min(288, Math.round(width * 0.72), Math.max(220, Math.round(height * 0.34)));
-
-  const statusEyebrow = view.isBreak
-    ? "MOLA ZAMANI"
+  const phaseBadge = view.isBreak
+    ? "MOLA AŞAMASI"
     : view.isPaused
       ? "DURAKLATILDI"
       : view.isFinished
         ? "SÜRE DOLDU"
-        : isScheduledPending
-          ? "SIRADAKİ PLAN"
-          : isAnytimePending
-            ? "GÜN İÇİNDE PLAN"
-            : "ŞU AN ODAKTA";
+        : view.isSession
+          ? "AKTİF ODAK SEANSI"
+          : block.start && block.end
+            ? `${block.start} - ${block.end}`
+            : "GÜN İÇİNDE PLAN";
 
-  const ringLabel = view.isBreak
-    ? "mola kalan"
-    : view.isCountUp
-      ? "geçen süre"
-      : isScheduledPending
-        ? "planlanan süre"
-        : isAnytimePending
-          ? "önerilen odak"
-          : "kalan süre";
-
-  const displayProgress = isPendingStart ? 0 : view.progress;
-  const displayCountdown =
-    isAnytimePending && !block.end ? (recommendedMode === "pomodoro50" ? "50 dk" : "25 dk") : view.countdownText;
-  const ringElapsedText = isPendingStart
-    ? "Henüz başlamadı"
-    : view.elapsedMinutes > 0
-      ? `${formatDuration(view.elapsedMinutes)} geçti`
-      : "Yeni başladı";
+  const stageStyle = view.isBreak
+    ? styles.heroBreak
+    : view.isPaused || view.isFinished
+      ? styles.heroWarn
+      : view.isSession
+        ? styles.heroActive
+        : styles.heroIdle;
 
   const accentColor = view.isBreak
     ? mobileTheme.colors.success
@@ -119,260 +52,327 @@ function TodaySessionSheetContent({
       ? mobileTheme.colors.warning
       : mobileTheme.colors.primary;
 
-  const metaLine = [
+  const subtitleParts = [
+    block.link?.label && block.link.label !== block.title ? block.link.label : null,
     block.start && block.end ? `${block.start} – ${block.end}` : null,
-    planMinutes > 0 ? `${planMinutes} dk` : "Gün içinde",
-    targetText,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
 
-  const primaryAction = view.isFinished ? "complete" : isPendingStart ? "start" : view.isPaused ? "resume" : "pause";
-  const canExtend = Boolean(onExtend && block.end && !view.isSession && !view.isBreak && !isPendingStart);
-  const modeSummary = formatFocusModeSummary(view.activeMode, timer);
+  const canPlayPause = !view.isFinished && Boolean(block.start || view.isSession);
 
-  const handleCloseScreen = () => {
-    closeModePicker();
-    onClose();
-  };
-
-  const handleBackRequest = () => {
-    if (modePickerOpen) {
-      closeModePicker();
-      return;
-    }
-    onClose();
-  };
-
-  const ringReadout = (
-    <View style={styles.ringInner}>
-      <Text style={styles.ringCaption}>{ringLabel}</Text>
-      <Text style={styles.ringCountdown}>{displayCountdown}</Text>
-      <Text style={styles.ringElapsed}>{ringElapsedText}</Text>
+  const sheetHeader = (
+    <View style={styles.sheetHeader}>
+      <View style={styles.areaChip}>
+        <Ionicons name={artwork.icon} size={14} color={mobileTheme.colors.textSecondary} />
+        <Text style={styles.areaChipText} numberOfLines={1}>
+          {artwork.areaLabel}
+        </Text>
+      </View>
+      <Text accessibilityRole="header" style={styles.sheetHeaderTitle} numberOfLines={1}>
+        ODAK & SÜREÇ KONTROLÜ
+      </Text>
+      <IconButton icon="chevron-down" label="Paneli küçült" variant="plain" onPress={onClose} />
     </View>
   );
 
   return (
-    <Modal
-      visible={Boolean(block)}
-      animationType="slide"
-      onRequestClose={handleBackRequest}
-      statusBarTranslucent
-      navigationBarTranslucent
-    >
-      <View style={styles.screen}>
-        <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
-          <View style={styles.header}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Odak ekranını küçült"
-              hitSlop={4}
-              onPress={handleCloseScreen}
-              style={({ pressed }) => [styles.headerCircleBtn, pressed && styles.pressed]}
-            >
-              <Ionicons name="chevron-down" size={22} color={mobileTheme.colors.text} />
-            </Pressable>
-
-            <View style={styles.headerCenter}>
-              <Text style={styles.headerEyebrow}>{statusEyebrow}</Text>
-              <Text accessibilityRole="header" numberOfLines={1} style={styles.headerArea}>
-                {artwork.areaLabel}
-              </Text>
+    <Sheet visible={Boolean(block)} header={sheetHeader} onClose={onClose}>
+      <View style={styles.root}>
+        <View style={[styles.heroCard, stageStyle]}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.phasePill}>
+              <View style={[styles.phaseDot, { backgroundColor: accentColor }]} />
+              <Text style={styles.phaseText}>{phaseBadge}</Text>
             </View>
-
-            {onEditBlock ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Planı düzenle"
-                hitSlop={4}
-                onPress={() => {
-                  closeModePicker();
-                  onEditBlock(block);
-                }}
-                style={({ pressed }) => [styles.headerCircleBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name="create-outline" size={18} color={mobileTheme.colors.textSecondary} />
-              </Pressable>
-            ) : (
-              <View style={styles.headerSpacer} />
-            )}
+            {targetText ? (
+              <View style={styles.targetPill}>
+                <Text style={styles.targetText}>{targetText}</Text>
+              </View>
+            ) : null}
           </View>
 
-          <ScrollView
-            style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.ringSection}>
-              {largeTextMode ? (
-                <>
-                  <CircularFocusRing
-                    size={Math.min(136, Math.round(width * 0.36))}
-                    strokeWidth={10}
-                    progress={displayProgress}
-                    trackColor={mobileTheme.colors.surfaceRaised}
-                    progressColor={accentColor}
-                  >
-                    <Text style={styles.ringPercent}>{Math.round(displayProgress * 100)}%</Text>
-                  </CircularFocusRing>
-                  {ringReadout}
-                </>
-              ) : (
-                <CircularFocusRing
-                  size={ringSize}
-                  strokeWidth={12}
-                  progress={displayProgress}
-                  trackColor={mobileTheme.colors.surfaceRaised}
-                  progressColor={accentColor}
-                >
-                  {ringReadout}
-                </CircularFocusRing>
-              )}
-            </View>
+          <View style={styles.artworkTile}>
+            <Ionicons name={artwork.icon} size={28} color={accentColor} />
+          </View>
 
-            <View style={styles.metaSection}>
-              <Text numberOfLines={2} style={styles.title}>
-                {block.title}
+          <Text style={styles.bigTimer}>{view.countdownText}</Text>
+
+          <View style={styles.trackMeta}>
+            <Text style={styles.title} numberOfLines={2}>
+              {block.title}
+            </Text>
+            {subtitleParts.length > 0 ? (
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {subtitleParts.join(" · ")}
               </Text>
-              <Text style={styles.metaSubtitle}>{metaLine}</Text>
+            ) : null}
+          </View>
+
+          <View style={styles.progressSection}>
+            <View style={styles.progressTrack}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${Math.round(view.progress * 100)}%`, backgroundColor: accentColor },
+                ]}
+              />
             </View>
+            <View style={styles.progressLabels}>
+              <Text style={styles.progressTime}>
+                {view.elapsedMinutes > 0 ? `${formatDuration(view.elapsedMinutes)} geçti` : "Yeni başladı"}
+              </Text>
+              <Text style={styles.progressTime}>{view.isFinished ? "Süre doldu" : view.compactTimeText}</Text>
+            </View>
+          </View>
+        </View>
 
-            <FocusTransportPanel
-              block={block}
-              primaryAction={primaryAction}
-              canExtend={canExtend}
-              elapsedMinutes={view.elapsedMinutes}
-              accentColor={accentColor}
-              modeSummary={modeSummary}
-              onExtend={onExtend}
-              onPause={onPause}
-              onResume={onResume}
-              onStartRecommended={target => onStartSession(target, recommendedMode)}
-              onMoveToTomorrow={onMoveToTomorrow}
-              onFinish={onFinish}
-              onCloseAfterAction={handleCloseScreen}
-              onOpenModePicker={openModePicker}
-            />
-          </ScrollView>
-        </SafeAreaView>
+        <View style={styles.transportRow}>
+          {onExtend && block.end ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Süreyi 15 dakika uzat"
+              onPress={() => onExtend(block)}
+              style={({ pressed }) => [styles.secondaryControl, pressed && styles.pressed]}
+            >
+              <View style={styles.secondaryCircle}>
+                <Ionicons name="add-outline" size={22} color={mobileTheme.colors.text} />
+              </View>
+              <Text style={styles.controlCaption}>+15 dk</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.controlSpacer} />
+          )}
 
-        {toast && onDismissToast ? <UndoToast toast={toast} onDismiss={onDismissToast} /> : null}
+          {canPlayPause ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={view.isPaused ? "Odağı devam ettir" : "Odağı duraklat"}
+              onPress={() => (view.isPaused ? onResume() : onPause(block))}
+              style={({ pressed }) => [
+                styles.primaryCircle,
+                { backgroundColor: accentColor },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Ionicons name={view.isPaused ? "play" : "pause"} size={28} color={mobileTheme.colors.onPrimary} />
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${block.title} planını tamamla`}
+              onPress={() => {
+                onFinish(block, view.elapsedMinutes);
+                onClose();
+              }}
+              style={({ pressed }) => [styles.primaryCircle, styles.primaryComplete, pressed && styles.pressed]}
+            >
+              <Ionicons name="checkmark" size={28} color={mobileTheme.colors.onPrimary} />
+            </Pressable>
+          )}
 
-        {modePickerOpen ? (
-          <FocusModePicker
-            block={block}
-            todayKey={todayKey}
-            activeMode={view.activeMode}
-            timer={timer}
-            onApplyMode={onStartSession}
-            onClose={closeModePicker}
-          />
-        ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Yarına taşı"
+            onPress={() => {
+              onMoveToTomorrow(block);
+              onClose();
+            }}
+            style={({ pressed }) => [styles.secondaryControl, pressed && styles.pressed]}
+          >
+            <View style={styles.secondaryCircle}>
+              <Ionicons name="arrow-forward-outline" size={20} color={mobileTheme.colors.text} />
+            </View>
+            <Text style={styles.controlCaption}>Yarına taşı</Text>
+          </Pressable>
+        </View>
+
+        <Button
+          label="Planı Tamamla"
+          onPress={() => {
+            onFinish(block, view.elapsedMinutes);
+            onClose();
+          }}
+        />
+
+        <FocusModePicker block={block} activeMode={view.activeMode} onSelectMode={onStartSession} />
       </View>
-    </Modal>
+    </Sheet>
   );
 }
 
 const styles = themedStyles(() => ({
-  screen: {
-    flex: 1,
-    position: "relative",
-    backgroundColor: mobileTheme.colors.background,
-  },
-  safeArea: {
-    flex: 1,
-    position: "relative",
-  },
-  header: {
+  sheetHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: mobileTheme.spacing.lg,
-    paddingTop: mobileTheme.spacing.sm,
-    paddingBottom: mobileTheme.spacing.xs,
-    gap: mobileTheme.spacing.sm,
-  },
-  headerCircleBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-    gap: mobileTheme.spacing.xxs,
-  },
-  headerEyebrow: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.textMuted,
-    letterSpacing: 1,
-  },
-  headerArea: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.text,
-  },
-  headerSpacer: {
-    width: 44,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: mobileTheme.spacing.lg,
-    paddingTop: mobileTheme.spacing.md,
-    paddingBottom: mobileTheme.spacing.lg,
-    gap: mobileTheme.spacing.lg,
-  },
-  ringSection: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingTop: mobileTheme.spacing.xs,
-    gap: mobileTheme.spacing.md,
-  },
-  ringPercent: {
-    ...mobileTheme.type.subheading,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  ringInner: {
-    alignItems: "center",
+    minHeight: mobileTheme.touchTarget.min,
     gap: mobileTheme.spacing.xs,
   },
-  ringCaption: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
+  areaChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    maxWidth: 96,
+  },
+  areaChipText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.textSecondary,
+  },
+  sheetHeaderTitle: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.textSecondary,
+    letterSpacing: 0.6,
+    flex: 1,
     textAlign: "center",
   },
-  ringCountdown: {
+  root: { gap: mobileTheme.spacing.md, paddingBottom: mobileTheme.spacing.md },
+  heroCard: {
+    padding: mobileTheme.spacing.lg,
+    borderRadius: mobileTheme.radius.xl,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    alignItems: "center",
+    gap: mobileTheme.spacing.sm,
+  },
+  heroActive: { backgroundColor: mobileTheme.colors.primarySoft },
+  heroBreak: { backgroundColor: mobileTheme.colors.successSoft },
+  heroWarn: { backgroundColor: mobileTheme.colors.warningSoft },
+  heroIdle: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  heroTopRow: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: mobileTheme.spacing.sm,
+  },
+  phasePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  phaseDot: {
+    width: mobileTheme.spacing.sm,
+    height: mobileTheme.spacing.sm,
+    borderRadius: mobileTheme.radius.full,
+  },
+  phaseText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.text,
+    letterSpacing: 0.4,
+  },
+  targetPill: {
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  targetText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
+  artworkTile: {
+    width: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
+    height: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
+    marginTop: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: mobileTheme.colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    ...mobileTheme.shadow.card,
+  },
+  bigTimer: {
     ...mobileTheme.type.timer,
     color: mobileTheme.colors.text,
     fontVariant: ["tabular-nums"],
-    textAlign: "center",
   },
-  ringElapsed: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-    fontVariant: ["tabular-nums"],
-    textAlign: "center",
-  },
-  metaSection: {
+  trackMeta: {
+    width: "100%",
     alignItems: "center",
-    gap: mobileTheme.spacing.xs + 2,
+    gap: mobileTheme.spacing.xs / 2,
   },
   title: {
-    ...mobileTheme.type.title,
+    ...mobileTheme.type.titleSm,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
-  metaSubtitle: {
+  subtitle: {
     ...mobileTheme.type.body,
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
+  },
+  progressSection: {
+    width: "100%",
+    gap: mobileTheme.spacing.xs,
+    marginTop: mobileTheme.spacing.xs,
+  },
+  progressTrack: {
+    width: "100%",
+    height: mobileTheme.spacing.xs + 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surface,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: mobileTheme.radius.full,
+  },
+  progressLabels: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  progressTime: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
-  pressed: { opacity: 0.84 },
+  transportRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: mobileTheme.spacing.xl,
+    paddingVertical: mobileTheme.spacing.xs,
+  },
+  secondaryControl: {
+    minWidth: mobileTheme.touchTarget.min + mobileTheme.spacing.md,
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
+  },
+  controlSpacer: {
+    minWidth: mobileTheme.touchTarget.min + mobileTheme.spacing.md,
+  },
+  secondaryCircle: {
+    width: mobileTheme.touchTarget.min,
+    height: mobileTheme.touchTarget.min,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  controlCaption: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.textSecondary,
+  },
+  primaryCircle: {
+    width: mobileTheme.touchTarget.min + mobileTheme.spacing.md,
+    height: mobileTheme.touchTarget.min + mobileTheme.spacing.md,
+    borderRadius: mobileTheme.radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    ...mobileTheme.shadow.raised,
+  },
+  primaryComplete: {
+    backgroundColor: mobileTheme.colors.success,
+  },
+  pressed: { opacity: 0.85 },
 }));
