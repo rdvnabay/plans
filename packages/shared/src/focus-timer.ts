@@ -15,8 +15,24 @@ export type FocusTimerState = {
   session?: FocusSessionState;
 };
 
-export type FocusMode = "pomodoro25" | "pomodoro40" | "pomodoro50" | "flowtime" | "free";
+export type FocusMode = "pomodoro25" | "pomodoro40" | "pomodoro50" | "custom" | "flowtime" | "free";
 export type FocusPhase = "focus" | "break";
+
+export type CustomFocusDurations = {
+  /** Odak süresi (dk); en az 1, en fazla 180. */
+  focusMinutes: number;
+  /** Mola süresi (dk); 0 (mola yok) – 60 arası. */
+  breakMinutes: number;
+};
+
+export const DEFAULT_CUSTOM_FOCUS: CustomFocusDurations = {
+  focusMinutes: 35,
+  breakMinutes: 5,
+};
+
+const MIN_CUSTOM_FOCUS_MINUTES = 1;
+const MAX_CUSTOM_FOCUS_MINUTES = 180;
+const MAX_CUSTOM_BREAK_MINUTES = 60;
 
 export type FocusSessionState = {
   mode: FocusMode;
@@ -25,7 +41,7 @@ export type FocusSessionState = {
   startedAt: number;
   /** Serbest odakta null; diğer aşamalarda saniye cinsinden süre. */
   durationSeconds: number | null;
-  /** Sabit modlarda preset, Flowtime'da odak süresinin beşte biri. */
+  /** Sabit modlarda preset, Özel'de seçilen mola, Flowtime'da odak süresinin beşte biri. */
   breakDurationSeconds: number;
   /** Önceki odak aşamalarından biriken süre. */
   focusedSeconds: number;
@@ -91,6 +107,18 @@ function getSessionTimerView(state: FocusTimerState, nowMs: number): FocusTimerV
   const elapsedSeconds = Math.max(0, Math.floor((nowMs - session.startedAt - pausedMs) / 1000));
 
   if (session.phase === "focus" && session.durationSeconds !== null && elapsedSeconds >= session.durationSeconds) {
+    if (session.breakDurationSeconds <= 0) {
+      return {
+        totalSeconds: session.durationSeconds,
+        elapsedSeconds: session.durationSeconds,
+        remainingSeconds: 0,
+        paused,
+        finished: true,
+        phase: "focus",
+        mode: session.mode,
+        focusedSeconds: session.focusedSeconds + session.durationSeconds,
+      };
+    }
     const breakElapsed = elapsedSeconds - session.durationSeconds;
     const remainingSeconds = Math.max(0, session.breakDurationSeconds - breakElapsed);
     return {
@@ -133,17 +161,43 @@ function getSessionTimerView(state: FocusTimerState, nowMs: number): FocusTimerV
   };
 }
 
+/** Özel odak/mola sürelerini güvenli aralığa (odak 1–180 dk, mola 0–60 dk) sabitler. */
+export function clampCustomFocusDurations(input?: Partial<CustomFocusDurations>): CustomFocusDurations {
+  const rawFocus = input?.focusMinutes;
+  const rawBreak = input?.breakMinutes;
+  const focusMinutes =
+    typeof rawFocus === "number" && Number.isFinite(rawFocus)
+      ? Math.min(MAX_CUSTOM_FOCUS_MINUTES, Math.max(MIN_CUSTOM_FOCUS_MINUTES, Math.round(rawFocus)))
+      : DEFAULT_CUSTOM_FOCUS.focusMinutes;
+  const breakMinutes =
+    typeof rawBreak === "number" && Number.isFinite(rawBreak)
+      ? Math.min(MAX_CUSTOM_BREAK_MINUTES, Math.max(0, Math.round(rawBreak)))
+      : DEFAULT_CUSTOM_FOCUS.breakMinutes;
+  return { focusMinutes, breakMinutes };
+}
+
+/** Verilen plan süresine (dk) en uygun sabit Pomodoro yöntemini önerir. */
+export function recommendedFocusModeForMinutes(planMinutes: number): "pomodoro25" | "pomodoro50" | null {
+  if (!Number.isFinite(planMinutes) || planMinutes <= 0) return null;
+  if (planMinutes >= 60) return "pomodoro50";
+  if (planMinutes >= 25) return "pomodoro25";
+  return null;
+}
+
 export function startFocusSession(
   dateKey: string,
   blockId: string,
   mode: FocusMode,
   nowMs: number,
-  focusedSeconds = 0
+  focusedSeconds = 0,
+  custom?: Partial<CustomFocusDurations>
 ): FocusTimerState {
+  const safeCustom = clampCustomFocusDurations(custom);
   const durations: Record<FocusMode, { focus: number | null; rest: number }> = {
     pomodoro25: { focus: 25 * 60, rest: 5 * 60 },
     pomodoro40: { focus: 40 * 60, rest: 10 * 60 },
     pomodoro50: { focus: 50 * 60, rest: 10 * 60 },
+    custom: { focus: safeCustom.focusMinutes * 60, rest: safeCustom.breakMinutes * 60 },
     flowtime: { focus: null, rest: 0 },
     free: { focus: null, rest: 0 },
   };
@@ -174,9 +228,10 @@ export function startFocusBreak(
   const view = getSessionTimerView(state, nowMs);
   const focusSeconds = Math.max(0, view.focusedSeconds ?? 0);
   if (focusSeconds <= session.focusedSeconds) return null;
+  const fallbackBreakSeconds = session.breakDurationSeconds > 0 ? session.breakDurationSeconds : 5 * 60;
   const durationSeconds =
     userSelectedBreakSeconds ??
-    (session.mode === "flowtime" ? Math.round((focusSeconds - session.focusedSeconds) / 5) : 5 * 60);
+    (session.mode === "flowtime" ? Math.round((focusSeconds - session.focusedSeconds) / 5) : fallbackBreakSeconds);
   return {
     ...state,
     pausedAt: null,
@@ -257,7 +312,7 @@ export function normalizeFocusTimer(value: unknown): FocusTimerState | null {
   let session: FocusSessionState | undefined;
   if (sessionRaw && typeof sessionRaw === "object") {
     const item = sessionRaw as Record<string, unknown>;
-    const modes: readonly FocusMode[] = ["pomodoro25", "pomodoro40", "pomodoro50", "flowtime", "free"];
+    const modes: readonly FocusMode[] = ["pomodoro25", "pomodoro40", "pomodoro50", "custom", "flowtime", "free"];
     if (
       modes.includes(item.mode as FocusMode) &&
       (item.phase === "focus" || item.phase === "break") &&
@@ -265,6 +320,7 @@ export function normalizeFocusTimer(value: unknown): FocusTimerState | null {
       Number.isFinite(item.startedAt) &&
       (item.durationSeconds === null ||
         (typeof item.durationSeconds === "number" && Number.isFinite(item.durationSeconds))) &&
+      (item.mode !== "custom" || (typeof item.durationSeconds === "number" && item.durationSeconds > 0)) &&
       typeof item.breakDurationSeconds === "number" &&
       Number.isFinite(item.breakDurationSeconds) &&
       typeof item.focusedSeconds === "number" &&
