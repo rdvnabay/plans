@@ -106,12 +106,15 @@ export function useBottomTabSwipe<T extends string>(
 type ScreenProps = PropsWithChildren<{
   scrollable?: boolean;
   refreshControl?: ReactElement<RefreshControlProps>;
+  /** Yatay iç boşluğu özelleştirir (ör. kenardan kenara akış ekranı için `0`). Varsayılan tema boşluğudur. */
+  horizontalPadding?: number;
 }>;
 
-export function Screen({ children, scrollable = true, refreshControl }: ScreenProps) {
+export function Screen({ children, scrollable = true, refreshControl, horizontalPadding }: ScreenProps) {
   const { insideTabBar, swipeByDelta, hasSwipeHandler } = useContext(TabBarScreenContext);
   const insets = useSafeAreaInsets();
   const bottomPadding = { paddingBottom: CONTENT_BOTTOM + (insideTabBar ? 0 : insets.bottom) };
+  const paddingOverride = horizontalPadding !== undefined ? { paddingHorizontal: horizontalPadding } : undefined;
 
   const panResponder = useMemo(
     () =>
@@ -147,7 +150,7 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
       <OfflineBanner />
       {scrollable ? (
         <ScrollView
-          contentContainerStyle={[styles.content, bottomPadding]}
+          contentContainerStyle={[styles.content, paddingOverride, bottomPadding]}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
@@ -155,7 +158,7 @@ export function Screen({ children, scrollable = true, refreshControl }: ScreenPr
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, bottomPadding]}>{children}</View>
+        <View style={[styles.content, paddingOverride, bottomPadding]}>{children}</View>
       )}
     </SafeAreaView>
   );
