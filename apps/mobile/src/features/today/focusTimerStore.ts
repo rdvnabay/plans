@@ -6,6 +6,7 @@ import {
   resumeFocusTimer,
   startFocusBreak,
   startFocusSession,
+  type CustomFocusDurations,
   type FocusMode,
   type FocusTimerState,
 } from "@personalhub/shared";
@@ -103,8 +104,13 @@ export const focusTimerActions = {
   },
   /** Plan bitirildiğinde ya da çıkışta sayaç durumu silinir. */
   clear: () => set(null),
-  startSession: (dateKey: string, blockId: string, mode: FocusMode, focusedSeconds = 0) =>
-    set(startFocusSession(dateKey, blockId, mode, Date.now(), focusedSeconds)),
+  startSession: (
+    dateKey: string,
+    blockId: string,
+    mode: FocusMode,
+    focusedSeconds = 0,
+    custom?: Partial<CustomFocusDurations>
+  ) => set(startFocusSession(dateKey, blockId, mode, Date.now(), focusedSeconds, custom)),
   startBreak: (userSelectedBreakSeconds?: number) => {
     if (!state) return;
     const next = startFocusBreak(state, Date.now(), userSelectedBreakSeconds);
