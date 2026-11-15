@@ -147,7 +147,7 @@ export function DayFlowSection({
       </View>
 
       {/* Akış Gövdesi */}
-      <View style={styles.body}>
+      <View style={[styles.body, embedded && styles.bodyEmbedded]}>
         {view === "modules" ? (
           <ModuleActivityList
             embedded
@@ -205,9 +205,10 @@ export function DayFlowSection({
 
 const styles = themedStyles(() => ({
   section: {
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.background,
   },
   standaloneCard: {
+    backgroundColor: mobileTheme.colors.surface,
     borderRadius: mobileTheme.radius.lg,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
@@ -218,11 +219,11 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.background,
   },
   contextGroup: {
     flexDirection: "row",
@@ -292,6 +293,10 @@ const styles = themedStyles(() => ({
   },
   body: {
     padding: 14,
+  },
+  bodyEmbedded: {
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
   },
   emptyWrap: {
     alignItems: "center",

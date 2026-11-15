@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/Card";
 import { canDeleteActivity, metaFor } from "@/features/activity";
 import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
-import { TimelineLiveBlockFooter } from "./TimelineLiveBlockFooter";
+import { TimelineActiveFocusCard } from "./TimelineActiveFocusCard";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 function getBlockMeta(block: PlanBlock): { icon: keyof typeof Ionicons.glyphMap; area: string } {
@@ -381,141 +381,149 @@ export function TodayHourlyTimelineChartCard({
         const courseMeta = courseMetaByBlockId?.get(block.id);
         const hasAttachedBreak = Boolean(courseMeta && courseMeta.breakDurationMinutes > 0);
 
+        const isLiveFocusCard = Boolean(isCurrent && !isDone && !courseMeta);
+
         return (
           <View key={`plan-${block.id}`} style={styles.itemWrapper}>
             {/* Sol Zaman ve Çizgi */}
             <View style={styles.timeAxisCol}>
-              <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>{timeLabel}</Text>
+              <Text
+                style={[
+                  styles.timeLabel,
+                  isCurrent && styles.timeLabelCurrent,
+                  isLiveFocusCard && styles.timeLabelLiveFocus,
+                ]}
+              >
+                {timeLabel}
+              </Text>
               <View style={styles.verticalLine} />
             </View>
 
             {/* Sağ Blok Kartı + Varsa Yapışık Teneffüs/Mola */}
             <View style={styles.rightColumnWrap}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${block.title}, ${timeRangeText}, ${isDone ? "tamamlandı" : "bekliyor"}`}
-                onPress={() => onPressBlock?.(block)}
-                style={[
-                  styles.blockCard,
-                  isCurrent && styles.blockCardCurrent,
-                  isDone && styles.blockCardDone,
-                  hasAttachedBreak && styles.blockCardWithAttachedBreak,
-                ]}
-              >
-                <View style={styles.blockHeader}>
-                  <View style={styles.areaBadge}>
-                    <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
-                    <Text style={styles.areaBadgeText}>
-                      {courseMeta ? `${courseMeta.periodIndex}. DERS` : meta.area}
-                    </Text>
-                  </View>
-
-                  <View style={styles.headerRight}>
-                    {isCurrent && (
-                      <View style={styles.liveIndicator}>
-                        <View style={styles.liveDot} />
-                        <Text style={styles.liveText}>ŞU AN</Text>
-                      </View>
-                    )}
-                    {!isCurrent && !isDone && liveFocus?.next?.id === block.id ? (
-                      <View style={styles.nextBadge}>
-                        <Text style={styles.nextBadgeText}>SIRADA</Text>
-                      </View>
-                    ) : null}
-                    <View style={styles.durationBadge}>
-                      <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
-                      <Text style={styles.durationText}>{durationMinutes} dk</Text>
-                    </View>
-                  </View>
-                </View>
-
-                <View style={styles.blockBody}>
-                  <View style={styles.bodyContent}>
-                    <Text
-                      style={[
-                        styles.blockTitle,
-                        isDone && styles.blockTitleDone,
-                        isCurrent && styles.blockTitleCurrent,
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {block.title}
-                    </Text>
-                  </View>
-
-                  {!courseMeta ? (
-                    <Pressable
-                      style={styles.checkWrap}
-                      hitSlop={8}
-                      accessibilityRole="button"
-                      accessibilityLabel={isDone ? "Tamamlandı" : "Tamamla"}
-                      onPress={() => onToggleDone?.(block)}
-                    >
-                      <Ionicons
-                        name={
-                          isDone
-                            ? "checkmark-circle"
-                            : item.status === "partial"
-                              ? "contrast-outline"
-                              : "ellipse-outline"
-                        }
-                        size={22}
-                        color={
-                          isDone
-                            ? mobileTheme.colors.success
-                            : item.status === "partial"
-                              ? mobileTheme.colors.primary
-                              : isCurrent
-                                ? mobileTheme.colors.primary
-                                : mobileTheme.colors.textMuted
-                        }
-                      />
-                    </Pressable>
-                  ) : (
-                    <View style={styles.checkWrap}>
-                      <Ionicons
-                        name={isDone ? "checkmark-circle" : "ellipse-outline"}
-                        size={22}
-                        color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
-                      />
-                    </View>
-                  )}
-                </View>
-
-                {item.activities.length > 0 ? (
-                  <View style={styles.attachedActivitiesRow}>
-                    <Ionicons name="checkmark-done" size={12} color={mobileTheme.colors.success} />
-                    <Text numberOfLines={1} style={styles.attachedActivitiesText}>
-                      {item.activities.map(a => `${a.title}${a.detail ? ` (${a.detail})` : ""}`).join(" · ")}
-                    </Text>
-                  </View>
-                ) : null}
-
-                {block.target || item.progress ? (
-                  <View style={styles.blockFooter}>
-                    <View style={styles.targetBadge}>
-                      <Text style={styles.targetText}>
-                        {item.progress
-                          ? `${item.progress.value}/${item.progress.target.value} ${formatTarget(item.progress.target)}`
-                          : formatTarget(block.target!)}
+              {isLiveFocusCard ? (
+                <TimelineActiveFocusCard
+                  block={block}
+                  dateKey={liveFocus?.todayKey ?? ""}
+                  timer={liveFocus?.timer}
+                  durationMinutes={durationMinutes}
+                  onPress={() => (onOpenSession ? onOpenSession(block) : onPressBlock?.(block))}
+                  onLongPress={onPressBlock ? () => onPressBlock(block) : undefined}
+                />
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${block.title}, ${timeRangeText}, ${isDone ? "tamamlandı" : "bekliyor"}`}
+                  onPress={() => onPressBlock?.(block)}
+                  style={[
+                    styles.blockCard,
+                    isCurrent && styles.blockCardCurrent,
+                    isDone && styles.blockCardDone,
+                    hasAttachedBreak && styles.blockCardWithAttachedBreak,
+                  ]}
+                >
+                  <View style={styles.blockHeader}>
+                    <View style={styles.areaBadge}>
+                      <Ionicons name={meta.icon} size={12} color={mobileTheme.colors.primary} />
+                      <Text style={styles.areaBadgeText}>
+                        {courseMeta ? `${courseMeta.periodIndex}. DERS` : meta.area}
                       </Text>
                     </View>
-                  </View>
-                ) : null}
 
-                {isCurrent && !isDone && liveFocus && !courseMeta ? (
-                  <TimelineLiveBlockFooter
-                    block={block}
-                    dateKey={liveFocus.todayKey}
-                    timer={liveFocus.timer}
-                    onPause={liveFocus.onPause}
-                    onResume={liveFocus.onResume}
-                    onFinish={liveFocus.onFinish}
-                    onExtend={liveFocus.onExtend}
-                    onOpenSession={onOpenSession}
-                  />
-                ) : null}
-              </Pressable>
+                    <View style={styles.headerRight}>
+                      {isCurrent && (
+                        <View style={styles.liveIndicator}>
+                          <View style={styles.liveDot} />
+                          <Text style={styles.liveText}>ŞU AN</Text>
+                        </View>
+                      )}
+                      {!isCurrent && !isDone && liveFocus?.next?.id === block.id ? (
+                        <View style={styles.nextBadge}>
+                          <Text style={styles.nextBadgeText}>SIRADA</Text>
+                        </View>
+                      ) : null}
+                      <View style={styles.durationBadge}>
+                        <Ionicons name="time-outline" size={11} color={mobileTheme.colors.textMuted} />
+                        <Text style={styles.durationText}>{durationMinutes} dk</Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.blockBody}>
+                    <View style={styles.bodyContent}>
+                      <Text
+                        style={[
+                          styles.blockTitle,
+                          isDone && styles.blockTitleDone,
+                          isCurrent && styles.blockTitleCurrent,
+                        ]}
+                        numberOfLines={2}
+                      >
+                        {block.title}
+                      </Text>
+                    </View>
+
+                    {!courseMeta ? (
+                      <Pressable
+                        style={styles.checkWrap}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={isDone ? "Tamamlandı" : "Tamamla"}
+                        onPress={() => onToggleDone?.(block)}
+                      >
+                        <Ionicons
+                          name={
+                            isDone
+                              ? "checkmark-circle"
+                              : item.status === "partial"
+                                ? "contrast-outline"
+                                : "ellipse-outline"
+                          }
+                          size={22}
+                          color={
+                            isDone
+                              ? mobileTheme.colors.success
+                              : item.status === "partial"
+                                ? mobileTheme.colors.primary
+                                : isCurrent
+                                  ? mobileTheme.colors.primary
+                                  : mobileTheme.colors.textMuted
+                          }
+                        />
+                      </Pressable>
+                    ) : (
+                      <View style={styles.checkWrap}>
+                        <Ionicons
+                          name={isDone ? "checkmark-circle" : "ellipse-outline"}
+                          size={22}
+                          color={isDone ? mobileTheme.colors.success : mobileTheme.colors.textMuted}
+                        />
+                      </View>
+                    )}
+                  </View>
+
+                  {item.activities.length > 0 ? (
+                    <View style={styles.attachedActivitiesRow}>
+                      <Ionicons name="checkmark-done" size={12} color={mobileTheme.colors.success} />
+                      <Text numberOfLines={1} style={styles.attachedActivitiesText}>
+                        {item.activities.map(a => `${a.title}${a.detail ? ` (${a.detail})` : ""}`).join(" · ")}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {block.target || item.progress ? (
+                    <View style={styles.blockFooter}>
+                      <View style={styles.targetBadge}>
+                        <Text style={styles.targetText}>
+                          {item.progress
+                            ? `${item.progress.value}/${item.progress.target.value} ${formatTarget(item.progress.target)}`
+                            : formatTarget(block.target!)}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : null}
+                </Pressable>
+              )}
 
               {hasAttachedBreak && courseMeta ? (
                 <View
@@ -732,19 +740,23 @@ const styles = themedStyles(() => ({
   },
   itemWrapper: {
     flexDirection: "row",
-    gap: 10,
+    gap: mobileTheme.spacing.sm,
   },
   timeAxisCol: {
-    minWidth: 50,
+    minWidth: 44,
     alignItems: "center",
   },
   timeLabel: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
     marginTop: 4,
+    fontVariant: ["tabular-nums"],
   },
   timeLabelCurrent: {
     color: mobileTheme.colors.primary,
+  },
+  timeLabelLiveFocus: {
+    marginTop: mobileTheme.spacing.md,
   },
   verticalLine: {
     width: 2,
