@@ -181,7 +181,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         onPress={() => openQuickAdd()}
         bottomOffset={
           live.hasDockContent
-            ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl
+            ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl + mobileTheme.spacing.sm
             : mobileTheme.spacing.md + mobileTheme.spacing.xs
         }
       />

@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import {
   focusedMinutes,
   formatCountdown,
@@ -8,6 +9,35 @@ import {
   type FocusTimerState,
   type PlanBlock,
 } from "@personalhub/shared";
+
+export type BlockArtworkMeta = {
+  icon: keyof typeof Ionicons.glyphMap;
+  areaLabel: string;
+};
+
+const MODULE_ARTWORK: Record<string, BlockArtworkMeta> = {
+  library: { icon: "book-outline", areaLabel: "Kitap" },
+  exams: { icon: "school-outline", areaLabel: "Sınav" },
+  sports: { icon: "fitness-outline", areaLabel: "Spor" },
+  language: { icon: "language-outline", areaLabel: "Dil" },
+};
+
+/** Plan bloğunun bağlı olduğu alan veya kategoriye göre kapak ikonu ve etiketi döndürür. */
+export function getBlockArtworkMeta(block: PlanBlock): BlockArtworkMeta {
+  const mod = block.link?.module;
+  if (mod && MODULE_ARTWORK[mod]) return MODULE_ARTWORK[mod];
+  return { icon: "sparkles-outline", areaLabel: block.category || "Odak" };
+}
+
+/** Plan bloğunun miktar hedefini okunabilir Türkçe metne çevirir. */
+export function formatPlanTargetText(block: PlanBlock): string | null {
+  if (!block.target) return null;
+  const { unit, value } = block.target;
+  if (unit === "pages") return `${value} sayfa`;
+  if (unit === "questions") return `${value} soru`;
+  if (unit === "words") return `${value} kelime`;
+  return null;
+}
 
 export type ComputedFocusDisplay = {
   isPaused: boolean;
