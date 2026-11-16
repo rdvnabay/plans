@@ -308,20 +308,20 @@ export function isDateKey(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && toDateKey(fromDateKey(value)) === value;
 }
 
-/** Bu saatten önce (gece 00:00–04:00) yapılanlar önceki güne sayılır; geç yatanın günü yarıda bölünmez. */
-export const LOGICAL_DAY_BOUNDARY_HOUR = 4;
+/** Gün sınır saati (00:00). Gece yarısından itibaren yeni takvim gününe geçilir. */
+export const LOGICAL_DAY_BOUNDARY_HOUR = 0;
 
 /** Kullanıcının yaşadığı gün: gece yarısından sınır saatine kadar önceki takvim günü. */
 export function logicalDayKey(date: Date, boundaryHour = LOGICAL_DAY_BOUNDARY_HOUR): string {
   const shifted = new Date(date);
-  if (shifted.getHours() < boundaryHour) shifted.setDate(shifted.getDate() - 1);
+  if (boundaryHour > 0 && shifted.getHours() < boundaryHour) shifted.setDate(shifted.getDate() - 1);
   return toDateKey(shifted);
 }
 
 /** Mantıksal gün içindeki dakika: sınır saatinden önceki saatler önceki günün devamıdır (01:30 → 25:30). */
 export function logicalMinutesOfDay(date: Date, boundaryHour = LOGICAL_DAY_BOUNDARY_HOUR): number {
   const minutes = date.getHours() * 60 + date.getMinutes();
-  return date.getHours() < boundaryHour ? minutes + MINUTES_PER_DAY : minutes;
+  return boundaryHour > 0 && date.getHours() < boundaryHour ? minutes + MINUTES_PER_DAY : minutes;
 }
 
 /** Tarih bugünün takvim günü mü? Kayıt anı "şimdi" yerine bu günün öğleni olarak gönderilecekse false döner. */
@@ -332,7 +332,7 @@ export function isCalendarToday(dateKey: string, now: Date = new Date()): boolea
 /** Mantıksal günün bir saatini (dakika) gerçek ana çevirir; sınır saatinden önceki saatler ertesi takvim günündedir. */
 export function instantOnLogicalDay(dateKey: string, minutes: number, boundaryHour = LOGICAL_DAY_BOUNDARY_HOUR): Date {
   const date = fromDateKey(dateKey);
-  if (minutes < boundaryHour * 60) date.setDate(date.getDate() + 1);
+  if (boundaryHour > 0 && minutes < boundaryHour * 60) date.setDate(date.getDate() + 1);
   date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
   return date;
 }
