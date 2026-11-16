@@ -1142,6 +1142,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
               <View style={styles.customDurationField}>
                 <TextInput
                   accessibilityLabel="Özel süre dakika"
+                  autoFocus
                   value={customDurationText}
                   onChangeText={setCustomDurationText}
                   placeholder="Örn: 90"

@@ -1,5 +1,15 @@
-import type { PropsWithChildren, ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
+import {
+  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "@/components/ui/IconButton";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -15,6 +25,34 @@ type SheetProps = PropsWithChildren<{
 /** Alttan açılan panel: başparmak bölgesinde düzenleme ve hızlı formlar için. */
 export function Sheet({ visible, title = "", onClose, header, showClose = true, children }: SheetProps) {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, e => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+      setKeyboardHeight(0);
+    };
+  }, [visible]);
+
+  const activeKeyboardHeight = visible ? keyboardHeight : 0;
+  const isKeyboardOpen = activeKeyboardHeight > 0;
+  const topOffset = Math.max(insets.top, 24) + 56;
+  const sheetMaxHeight = isKeyboardOpen ? Math.max(200, windowHeight - activeKeyboardHeight - topOffset) : "75%";
+
   return (
     <Modal
       visible={visible}
@@ -31,14 +69,15 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
           onPress={onClose}
           style={styles.scrim}
         />
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.avoider}>
+        <View style={[styles.avoider, { paddingBottom: isKeyboardOpen ? activeKeyboardHeight : 0 }]}>
           <View
             accessibilityViewIsModal
             style={[
               styles.sheet,
               {
-                marginTop: Math.max(insets.top, 24) + 56,
-                paddingBottom: Math.max(insets.bottom, 12),
+                marginTop: topOffset,
+                maxHeight: sheetMaxHeight,
+                paddingBottom: isKeyboardOpen ? 12 : Math.max(insets.bottom, 12),
               },
             ]}
           >
@@ -50,21 +89,21 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
                 <Text accessibilityRole="header" style={styles.title}>
                   {title}
                 </Text>
-                {showClose ? (
-                  <IconButton icon="close" label="Kapat" variant="plain" onPress={onClose} />
-                ) : null}
+                {showClose ? <IconButton icon="close" label="Kapat" variant="plain" onPress={onClose} /> : null}
               </View>
             )}
             <ScrollView
               style={styles.scroll}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              automaticallyAdjustKeyboardInsets
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.content}
             >
               {children}
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </View>
     </Modal>
   );
@@ -73,13 +112,10 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
 const styles = themedStyles(() => ({
   root: { flex: 1, justifyContent: "flex-end" },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: mobileTheme.colors.scrim },
-  // KAV must occupy the available window height so Android can resize it when the keyboard opens.
-  // The sheet then stays above the keyboard and its content remains scrollable.
   avoider: { flex: 1, justifyContent: "flex-end" },
   scroll: { flexShrink: 1 },
   sheet: {
     flexShrink: 1,
-    maxHeight: "75%",
     paddingHorizontal: 18,
     paddingTop: 8,
     borderTopLeftRadius: mobileTheme.radius.xl,
