@@ -106,6 +106,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   return (
     <View style={styles.container}>
       <Screen
+        horizontalPadding={0}
         refreshControl={
           <RefreshControl
             refreshing={activities.isRefetching || coursesOverview.isRefetching}
@@ -117,20 +118,22 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           />
         }
       >
-        <ScreenHeader
-          eyebrow={selectedDate.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
-          title={headerTitleFor(dateKey, todayKey, now.getHours())}
-          trailing={<IconButton icon="person-outline" label="Profil" onPress={() => router.push("/profile")} />}
-        />
+        <View style={styles.topInset}>
+          <ScreenHeader
+            eyebrow={selectedDate.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
+            title={headerTitleFor(dateKey, todayKey, now.getHours())}
+            trailing={<IconButton icon="person-outline" label="Profil" onPress={() => router.push("/profile")} />}
+          />
 
-        <SyncIssueNotice />
+          <SyncIssueNotice />
 
-        {isToday &&
-        now.getDay() === 0 &&
-        notificationPreferences.isSuccess &&
-        notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
-          <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
-        ) : null}
+          {isToday &&
+          now.getDay() === 0 &&
+          notificationPreferences.isSuccess &&
+          notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
+            <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
+          ) : null}
+        </View>
 
         <View style={styles.unifiedPlannerCard}>
           <WeekDateStrip
@@ -197,19 +200,19 @@ const styles = themedStyles(() => ({
     flex: 1,
     position: "relative",
   },
+  topInset: {
+    paddingHorizontal: mobileTheme.spacing.md,
+    gap: mobileTheme.spacing.md,
+  },
   unifiedPlannerCard: {
-    borderRadius: mobileTheme.radius.lg,
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    overflow: "hidden",
+    backgroundColor: mobileTheme.colors.background,
   },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     borderBottomWidth: 1,
     borderBottomColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.surfaceRaised,
