@@ -20,6 +20,7 @@ import { useDeletePractice, useLanguagePractices, useLanguageProfiles } from "@/
 import { LanguageBottomNav, type LanguageTab } from "@/features/language/LanguageBottomNav";
 import { LanguageRecordHub } from "@/features/language/LanguageRecordHub";
 import { ManageLanguageForm } from "@/features/language/ManageLanguageForm";
+import { TodayAreaPlanWidget } from "@/features/plan";
 import { leastPracticed, recentDays, SKILLS, skillMeta, weekSkills, type Practice } from "@/features/language/practice";
 import {
   LangCefrLevelProgressCard,
@@ -148,6 +149,8 @@ function LanguageContent({
                 >
                   {currentTab === "overview" && (
                     <View style={styles.tabContent}>
+                      {/* Günün Planı Odak Kartı (Dil Öğrenme) */}
+                      <TodayAreaPlanWidget module="language" />
                       <QueryState query={practices} loadingText="Pratiklerin yükleniyor…">
                         {data => (
                           <>

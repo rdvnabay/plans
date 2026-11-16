@@ -22,6 +22,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { TodayAreaPlanWidget } from "@/features/plan";
 import { formatNet } from "@/features/exams/api";
 import type { TopicTarget } from "@/features/exams/TopicLogForm";
 import { recentTopics } from "@/features/exams/TopicPicker";
@@ -141,6 +142,9 @@ export function OverviewTab(props: OverviewTabProps) {
         examDate={formattedExamDate}
         onPress={onEditGoal}
       />
+
+      {/* Günün Planı Odak Kartı (Sınav Hazırlığı) */}
+      <TodayAreaPlanWidget module="exams" />
 
       {/* 2. Gerçek Günlük ve Genel KPI Şeridi */}
       <View style={styles.kpiRow}>

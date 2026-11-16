@@ -27,6 +27,7 @@ import {
 import { BookRecordHub } from "@/features/library/BookRecordHub";
 import { BookRow } from "@/features/library/BookRow";
 import { LibraryBottomNav, type LibraryTab } from "@/features/library/LibraryBottomNav";
+import { TodayAreaPlanWidget } from "@/features/plan";
 import { useLibraryPreferences, useUpdateLibraryPreferences } from "@/features/library/libraryPreferences";
 import { ReadingBookSheet } from "@/features/library/ReadingBookSheet";
 import { defaultReadingGoals } from "@/features/library/readingGoals";
@@ -265,6 +266,9 @@ function LibraryReadingTab({ data, onSelectBook, onOpenProgressPicker, onOpenAdd
 
   return (
     <View style={styles.tabContent}>
+      {/* Günün Planı Odak Kartı (Kitaplar) */}
+      <TodayAreaPlanWidget module="library" />
+
       {/* 1. ŞU AN OKUNAN (Tek Kart İçinde Çoklu Kitap Geçişli Hero Bölümü) */}
       <View style={styles.sectionGroup}>
         <View style={styles.sectionHeaderRow}>
