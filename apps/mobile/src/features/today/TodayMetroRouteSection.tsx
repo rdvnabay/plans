@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import {
   formatClock,
+  formatDuration,
   formatTarget,
   formatTimeOfDay,
   getBlockMinutes,
@@ -13,11 +15,21 @@ import {
   type PlanBlock,
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
-import { metaFor } from "@/features/activity";
+import { ModuleActivityList, metaFor } from "@/features/activity";
 import { INITIAL_FLOW_ACTIVITIES } from "@/features/test4/mockData";
 import { mobileTheme, themedStyles } from "@/theme";
-import type { DayFlowController } from "./useDayFlow";
+import type { DayFlowController, DayView } from "./useDayFlow";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
+
+const views: readonly {
+  value: DayView;
+  label: string;
+  ariaLabel: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { value: "feed", label: "Saatlik", ariaLabel: "Saatlik akış görünümü", icon: "time-outline" },
+  { value: "modules", label: "Alanlar", ariaLabel: "Alanlara göre görünüm", icon: "grid-outline" },
+];
 
 export type MetroCategory = "sports" | "book" | "study" | "code" | "routine" | "prayer" | "break";
 
@@ -353,10 +365,26 @@ export function TodayMetroRouteSection({
     return [];
   }, [apiStations, useDemoFallback, demoState]);
 
-  const completedCount = useMemo(() => stations.filter(s => s.isCompleted).length, [stations]);
-  const currentAct = useMemo(() => {
-    return stations.find(s => s.isCurrent) ?? stations.find(s => !s.isCompleted) ?? stations[0];
-  }, [stations]);
+  const { view, setView, feed, daySummary, modulePlanBlocks, courseMetaByBlockId } = flow;
+
+  const totalFeedCount = feed.summary.plans + feed.summary.extras;
+  const doneFeedCount = feed.summary.completedPlans + feed.summary.extras;
+  const allFeedDone = totalFeedCount > 0 && doneFeedCount === totalFeedCount;
+
+  const totalModuleCount = daySummary.items.length + modulePlanBlocks.length;
+  const totalPlanMinutes = modulePlanBlocks.reduce((sum, block) => sum + (getBlockMinutes(block) || 0), 0);
+  const totalModuleMinutes = daySummary.totalMinutes + totalPlanMinutes;
+
+  const statusText =
+    view === "modules"
+      ? totalModuleCount > 0
+        ? `${totalModuleCount} öğe${totalModuleMinutes > 0 ? ` · ${formatDuration(totalModuleMinutes)}` : ""}`
+        : "Kayıt yok"
+      : totalFeedCount > 0
+        ? `${doneFeedCount}/${totalFeedCount} Bitti`
+        : "Plan yok";
+
+  const hasStatusItems = view === "modules" ? totalModuleCount > 0 : totalFeedCount > 0;
 
   const handleToggleStation = (station: MetroStationItem) => {
     if (station.rawBlock) {
@@ -372,10 +400,83 @@ export function TodayMetroRouteSection({
     }
   };
 
-  // 2. API'de kayıt bulunmadığında gösterilecek boş durum
-  if (flow.planLoaded && stations.length === 0) {
-    return (
-      <View style={styles.container}>
+  return (
+    <View style={styles.container}>
+      {/* Üst Kontrol Şeridi: Başlık + İlerleme Rozeti + Sağ Üstte Saatlik / Alanlar Görünüm Seçici */}
+      <View style={styles.controlBar}>
+        <View style={styles.contextGroup}>
+          <Text numberOfLines={1} style={styles.titleText}>
+            {title ?? (flow.isToday ? "Günün akışı" : "Gün akışı")}
+          </Text>
+          <View
+            style={[
+              styles.statusBadge,
+              hasStatusItems && (allFeedDone && view === "feed" ? styles.statusBadgeDone : styles.statusBadgeActive),
+            ]}
+          >
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.statusBadgeText,
+                hasStatusItems &&
+                  (allFeedDone && view === "feed" ? styles.statusBadgeTextDone : styles.statusBadgeTextActive),
+              ]}
+            >
+              {statusText}
+            </Text>
+          </View>
+        </View>
+
+        <View accessibilityRole="tablist" style={styles.viewSwitch}>
+          {views.map(option => {
+            const selected = option.value === view;
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="tab"
+                accessibilityLabel={option.ariaLabel}
+                accessibilityState={{ selected }}
+                hitSlop={{ top: 6, bottom: 6 }}
+                onPress={() => setView(option.value)}
+                style={({ pressed }) => [
+                  styles.viewOption,
+                  selected && styles.viewOptionSelected,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Ionicons
+                  name={option.icon}
+                  size={14}
+                  color={selected ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary}
+                />
+                <Text
+                  textBreakStrategy="simple"
+                  numberOfLines={1}
+                  style={[styles.viewOptionText, selected && styles.viewOptionTextSelected]}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Alanlara Göre Görünüm */}
+      {view === "modules" ? (
+        <View style={styles.modulesBody}>
+          <ModuleActivityList
+            embedded
+            summary={daySummary}
+            plans={modulePlanBlocks}
+            courseMetaByBlockId={courseMetaByBlockId}
+            onToggleDone={flow.complete}
+            onPressBlock={flow.openBlock}
+            onOpenModules={() => router.push("/areas")}
+          />
+        </View>
+      ) : flow.planLoaded && stations.length === 0 ? (
+        /* Saatlik Akış Boş Durumu */
         <Card style={styles.emptyCard}>
           <View style={styles.emptyIconWrap}>
             <Ionicons name="subway-outline" size={32} color={mobileTheme.colors.primary} />
@@ -413,247 +514,236 @@ export function TodayMetroRouteSection({
             </Pressable>
           </View>
         </Card>
-      </View>
-    );
-  }
+      ) : (
+        /* Saatlik Metro Hattı & İstasyonlar */
+        <View style={styles.metroTrackContainer}>
+          {stations.map((act, index) => {
+            const isLast = index === stations.length - 1;
+            const isExpanded = expandedId === act.id;
+            const isTransfer = act.category === "break";
+            const actTokens = getMetroCategoryToken(act.category);
 
-  return (
-    <View style={styles.container}>
-      {/* 1. Metro Hattı Özet Kartı */}
-      <Card style={styles.headerCard}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerLeft}>
-            <View style={styles.routePill}>
-              <Ionicons name="git-branch-outline" size={14} color={mobileTheme.colors.primary} />
-              <Text style={styles.routePillText}>{flow.isToday ? "M1 BUGÜN HATTI" : "M1 GÜN HATTI"}</Text>
-            </View>
-            <Text style={styles.headerTitle}>{title ?? "Günlük Rota & Duraklar"}</Text>
-          </View>
-
-          <View style={styles.progressCircle}>
-            <Text style={styles.progressCount}>{completedCount}</Text>
-            <Text style={styles.progressTotal}>/{stations.length}</Text>
-          </View>
-        </View>
-
-        {currentAct ? (
-          <View style={styles.nextStationBanner}>
-            <Ionicons name="train-outline" size={16} color={mobileTheme.colors.primary} />
-            <Text style={styles.nextStationText}>
-              {currentAct.isCurrent ? "Şu Anki İstasyon: " : "Sıradaki İstasyon: "}
-              <Text style={styles.nextStationName}>{currentAct.title}</Text> ({currentAct.startTime})
-            </Text>
-          </View>
-        ) : null}
-      </Card>
-
-      {/* 2. Dikey Metro Hattı & İstasyonlar */}
-      <View style={styles.metroTrackContainer}>
-        {stations.map((act, index) => {
-          const isLast = index === stations.length - 1;
-          const isExpanded = expandedId === act.id;
-          const isTransfer = act.category === "break";
-          const actTokens = getMetroCategoryToken(act.category);
-
-          return (
-            <View
-              key={act.id}
-              style={styles.stationRow}
-              onLayout={act.isCurrent ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
-            >
-              {/* Sol: Metro Hattı ve Durak Noktası */}
-              <View style={styles.trackCol}>
-                {/* Sürekli Dikey Bağlantı Çizgisi */}
-                <View
-                  style={[
-                    styles.continuousTrackLine,
-                    index === 0 && styles.continuousTrackLineStart,
-                    isLast && styles.continuousTrackLineEnd,
-                    act.isCompleted ? styles.trackLineDone : styles.trackLinePending,
-                  ]}
-                />
-
-                {/* İstasyon Noktası (Node) - Sağdaki içeriğin tam ortalama noktasında */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${act.title} istasyonu`}
-                  onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
-                  style={[
-                    styles.stationNode,
-                    { borderColor: actTokens.color },
-                    act.isCompleted && styles.stationNodeDone,
-                    act.isCurrent && [styles.stationNodeCurrent, { borderColor: actTokens.color }],
-                    isTransfer && styles.stationNodeTransfer,
-                  ]}
-                >
-                  {act.isCompleted ? (
-                    <Ionicons name="checkmark" size={18} color={mobileTheme.colors.onPrimary} />
-                  ) : (
-                    <Ionicons name={act.icon} size={act.isCurrent ? 22 : 19} color={actTokens.color} />
-                  )}
-                </Pressable>
-              </View>
-
-              {/* Sağ: İstasyon Kartı ve Bilgisi */}
-              <View style={styles.stationContentCol}>
-                <Pressable
-                  onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
-                  style={({ pressed }) => [
-                    styles.stationCard,
-                    act.isCurrent && [styles.stationCardCurrent, { borderColor: actTokens.color }],
-                    act.isCompleted && styles.stationCardDone,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View style={styles.stationTopRow}>
-                    <View style={styles.stationTimeBadge}>
-                      <Text style={[styles.stationTimeText, act.isCurrent && { color: actTokens.color }]}>
-                        {act.startTime}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.stationDuration}>{act.durationMinutes} dk</Text>
-                  </View>
-
-                  <Text
+            return (
+              <View
+                key={act.id}
+                style={styles.stationRow}
+                onLayout={act.isCurrent ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+              >
+                {/* Sol: Metro Hattı ve Durak Noktası */}
+                <View style={styles.trackCol}>
+                  {/* Sürekli Dikey Bağlantı Çizgisi */}
+                  <View
                     style={[
-                      styles.stationTitle,
-                      act.isCompleted && styles.stationTitleDone,
-                      act.isCurrent && styles.stationTitleCurrent,
+                      styles.continuousTrackLine,
+                      index === 0 && styles.continuousTrackLineStart,
+                      isLast && styles.continuousTrackLineEnd,
+                      act.isCompleted ? styles.trackLineDone : styles.trackLinePending,
+                    ]}
+                  />
+
+                  {/* İstasyon Noktası (Node) - Sağdaki içeriğin tam ortalama noktasında */}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${act.title} istasyonu`}
+                    onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
+                    style={[
+                      styles.stationNode,
+                      { borderColor: actTokens.color },
+                      act.isCompleted && styles.stationNodeDone,
+                      act.isCurrent && [styles.stationNodeCurrent, { borderColor: actTokens.color }],
+                      isTransfer && styles.stationNodeTransfer,
                     ]}
                   >
-                    {act.title}
-                  </Text>
+                    {act.isCompleted ? (
+                      <Ionicons name="checkmark" size={18} color={mobileTheme.colors.onPrimary} />
+                    ) : (
+                      <Ionicons name={act.icon} size={act.isCurrent ? 22 : 19} color={actTokens.color} />
+                    )}
+                  </Pressable>
+                </View>
 
-                  {act.targetMetric ? (
-                    <View style={styles.stationMetricRow}>
-                      <Ionicons
-                        name="navigate-outline"
-                        size={13}
-                        color={act.isCurrent ? actTokens.color : mobileTheme.colors.textSecondary}
-                      />
-                      <Text style={styles.stationMetricText}>{act.targetMetric}</Text>
-                    </View>
-                  ) : null}
-
-                  {/* Genişletilmiş Detaylar ve Butonlar */}
-                  {isExpanded ? (
-                    <View style={styles.expandedDetails}>
-                      {act.notes ? <Text style={styles.expandedNotes}>{act.notes}</Text> : null}
-
-                      <View style={styles.expandedBtnRow}>
-                        <Pressable
-                          accessibilityRole="button"
-                          onPress={() => handleToggleStation(act)}
-                          style={[styles.stationActionBtn, act.isCompleted && styles.stationActionBtnDone]}
-                        >
-                          <Ionicons
-                            name={act.isCompleted ? "checkmark-circle" : "checkbox-outline"}
-                            size={16}
-                            color={act.isCompleted ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-                          />
-                          <Text
-                            style={[styles.stationActionBtnText, act.isCompleted && styles.stationActionBtnTextDone]}
-                          >
-                            {act.isCompleted ? "Geri Al" : "İstasyonu Tamamla"}
-                          </Text>
-                        </Pressable>
-
-                        {act.rawBlock && onOpenSession ? (
-                          <Pressable
-                            accessibilityRole="button"
-                            onPress={() => onOpenSession(act.rawBlock!)}
-                            style={styles.sessionBtn}
-                          >
-                            <Ionicons name="play" size={14} color={mobileTheme.colors.primary} />
-                            <Text style={styles.sessionBtnText}>Oturum</Text>
-                          </Pressable>
-                        ) : null}
-
-                        {act.rawBlock ? (
-                          <Pressable
-                            accessibilityRole="button"
-                            onPress={() => flow.openBlock(act.rawBlock!)}
-                            style={styles.editBtn}
-                          >
-                            <Ionicons name="create-outline" size={14} color={mobileTheme.colors.textSecondary} />
-                          </Pressable>
-                        ) : null}
+                {/* Sağ: İstasyon Kartı ve Bilgisi */}
+                <View style={styles.stationContentCol}>
+                  <Pressable
+                    onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
+                    style={({ pressed }) => [
+                      styles.stationCard,
+                      act.isCurrent && [styles.stationCardCurrent, { borderColor: actTokens.color }],
+                      act.isCompleted && styles.stationCardDone,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <View style={styles.stationTopRow}>
+                      <View style={styles.stationTimeBadge}>
+                        <Text style={[styles.stationTimeText, act.isCurrent && { color: actTokens.color }]}>
+                          {act.startTime}
+                        </Text>
                       </View>
+
+                      <Text style={styles.stationDuration}>{act.durationMinutes} dk</Text>
                     </View>
-                  ) : null}
-                </Pressable>
+
+                    <Text
+                      style={[
+                        styles.stationTitle,
+                        act.isCompleted && styles.stationTitleDone,
+                        act.isCurrent && styles.stationTitleCurrent,
+                      ]}
+                    >
+                      {act.title}
+                    </Text>
+
+                    {act.targetMetric ? (
+                      <View style={styles.stationMetricRow}>
+                        <Ionicons
+                          name="navigate-outline"
+                          size={13}
+                          color={act.isCurrent ? actTokens.color : mobileTheme.colors.textSecondary}
+                        />
+                        <Text style={styles.stationMetricText}>{act.targetMetric}</Text>
+                      </View>
+                    ) : null}
+
+                    {/* Genişletilmiş Detaylar ve Butonlar */}
+                    {isExpanded ? (
+                      <View style={styles.expandedDetails}>
+                        {act.notes ? <Text style={styles.expandedNotes}>{act.notes}</Text> : null}
+
+                        <View style={styles.expandedBtnRow}>
+                          <Pressable
+                            accessibilityRole="button"
+                            onPress={() => handleToggleStation(act)}
+                            style={[styles.stationActionBtn, act.isCompleted && styles.stationActionBtnDone]}
+                          >
+                            <Ionicons
+                              name={act.isCompleted ? "checkmark-circle" : "checkbox-outline"}
+                              size={16}
+                              color={act.isCompleted ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+                            />
+                            <Text
+                              style={[styles.stationActionBtnText, act.isCompleted && styles.stationActionBtnTextDone]}
+                            >
+                              {act.isCompleted ? "Geri Al" : "İstasyonu Tamamla"}
+                            </Text>
+                          </Pressable>
+
+                          {act.rawBlock && onOpenSession ? (
+                            <Pressable
+                              accessibilityRole="button"
+                              onPress={() => onOpenSession(act.rawBlock!)}
+                              style={styles.sessionBtn}
+                            >
+                              <Ionicons name="play" size={14} color={mobileTheme.colors.primary} />
+                              <Text style={styles.sessionBtnText}>Oturum</Text>
+                            </Pressable>
+                          ) : null}
+
+                          {act.rawBlock ? (
+                            <Pressable
+                              accessibilityRole="button"
+                              onPress={() => flow.openBlock(act.rawBlock!)}
+                              style={styles.editBtn}
+                            >
+                              <Ionicons name="create-outline" size={14} color={mobileTheme.colors.textSecondary} />
+                            </Pressable>
+                          ) : null}
+                        </View>
+                      </View>
+                    ) : null}
+                  </Pressable>
+                </View>
               </View>
-            </View>
-          );
-        })}
-      </View>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = themedStyles(() => ({
   container: {
-    gap: mobileTheme.spacing.md,
+    gap: mobileTheme.spacing.xs,
   },
-  headerCard: {
-    padding: mobileTheme.spacing.md,
-    gap: mobileTheme.spacing.sm,
-  },
-  headerRow: {
+  controlBar: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingTop: 10,
+    paddingBottom: mobileTheme.spacing.xs,
+    backgroundColor: mobileTheme.colors.background,
   },
-  headerLeft: {
-    gap: 2,
-  },
-  routePill: {
+  contextGroup: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 8,
+    flex: 1,
+    minWidth: 0,
   },
-  routePillText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
-    letterSpacing: 0.5,
-  },
-  headerTitle: {
-    ...mobileTheme.type.heading,
+  titleText: {
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
+    flexShrink: 1,
   },
-  progressCircle: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
-  progressCount: {
-    ...mobileTheme.type.heading,
-    color: mobileTheme.colors.primary,
+  statusBadgeActive: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+    borderColor: mobileTheme.colors.primarySoft,
   },
-  progressTotal: {
-    ...mobileTheme.type.caption,
+  statusBadgeDone: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderColor: mobileTheme.colors.success,
+  },
+  statusBadgeText: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textMuted,
   },
-  nextStationBanner: {
+  statusBadgeTextActive: {
+    color: mobileTheme.colors.primaryDeep,
+  },
+  statusBadgeTextDone: {
+    color: mobileTheme.colors.success,
+  },
+  viewSwitch: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    padding: 8,
-    borderRadius: mobileTheme.radius.sm,
+    padding: 3,
+    borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
-  nextStationText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-    flex: 1,
+  viewOption: {
+    minHeight: 30,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.sm,
   },
-  nextStationName: {
+  viewOptionSelected: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  viewOptionText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.textSecondary,
+  },
+  viewOptionTextSelected: {
+    color: mobileTheme.colors.primaryDeep,
+  },
+  modulesBody: {
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
   },
   metroTrackContainer: {
     paddingVertical: mobileTheme.spacing.xs,
