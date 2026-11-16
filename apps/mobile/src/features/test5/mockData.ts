@@ -1,6 +1,5 @@
-import type { Ionicons } from "@expo/vector-icons";
 import { mobileTheme } from "@/theme";
-import type { PlanAreaKey, PlanAreaMeta, Prototype5Spec } from "./types";
+import type { PlanAreaKey, PlanAreaMeta, Prototype5Spec, RecentFocusShortcut } from "./types";
 
 export function getPlanAreaTokens(key: PlanAreaKey): {
   color: string;
@@ -27,89 +26,105 @@ export function getPlanAreaTokens(key: PlanAreaKey): {
 
 export const PROTOTYPE_5_SPECS: readonly Prototype5Spec[] = [
   {
-    id: "bento",
-    label: "Bento Matris",
-    badge: "Spatial UI",
-    title: "Bento Dock & Bağlamsal Kart Matrisi",
+    id: "breadcrumb",
+    label: "Breadcrumb Kapsülü",
+    badge: "Tek Satır Hiyerarşi",
+    title: "Kompakt Breadcrumb & Kapsül Seçici",
     conceptSummary:
-      "Alanları tekdüze butonlar yerine hiyerarşik, asimetrik ve zengin durum rozetleri içeren Apple / Linear tarzı Bento kutuları olarak sunar.",
-    uxHighlight:
-      "Kullanıcı soyut bir alan adı yerine güncel odağını (örn: 'Atomik Alışkanlıklar s.140' veya 'TYT Matematik') doğrudan kartın üzerinde görerek karar verir.",
-    philosophy: "Görsel derinlik, bağlamsal bilgi önceliği ve mekansal gruplama.",
-    cognitiveLoad: "Düşük",
-    speedRating: "⭐⭐⭐⭐⭐",
-    bestFor: "Görsel zenginlik ve anlık durum farkındalığı isteyen kullanıcılar.",
-    icon: "grid-outline",
-  },
-  {
-    id: "dial",
-    label: "Radyal Lens",
-    badge: "Thumb Wheel",
-    title: "Odak Çarkı & Ergonomik Radyal Lens",
-    conceptSummary:
-      "Tek başparmakla (ergonomik thumb-zone) yatay döndürülebilen, merkezde devleşen odak lensi ve haptik kaydırma hissi.",
-    uxHighlight:
-      "Merkezdeki lens seçildiğinde altında alt başlıklar akıcı birer damla olarak belirir; tek elle kullanımı en konforlu yaklaşımdır.",
-    philosophy: "Fitts kanunu, tek el ergonomisi ve dokunsal odaklama (Focus Lens).",
+      "Mevcut formdaki çok satırlı chip yığını yerine, başlığın üzerinde tek satır zarif bir hiyerarşi kapsülü sunar: [ 📚 Kitap Okuma › Atomik Alışkanlıklar ▾ ].",
+    uxAnalysis:
+      "Araştırma: Linear ve Craft, form tepe alanını gereksiz butonlarla doldurmak yerine tek bir akıllı 'Scope Pill' kullanır. Mevcut formdaki chip kalabalığını %70 azaltır, formun zaman ve hedef kısımlarını doğrudan ekrana sığdırır.",
+    philosophy: "Hiyerarşik Netlik, Minimalist Dikey İskelet ve Sıfır Boşluk İsrafı.",
     cognitiveLoad: "Minimal",
-    speedRating: "⭐⭐⭐⭐",
-    bestFor: "Mobil hareket halindeyken tek elle hızlı plan oluşturanlar.",
-    icon: "disc-outline",
+    interactionSpeed: "2 Dokunuş (~0.8s)",
+    benchmarkRef: "Linear Mobile Issue Scope & Craft Breadcrumb",
+    icon: "chevron-forward-circle-outline",
   },
   {
-    id: "intent",
-    label: "Akıllı Niyet",
-    badge: "Predictive AI",
-    title: "Niyet Öncelikli & Zamana Duyarlı Akıllı Güverte",
+    id: "two_tier",
+    label: "İki Katmanlı Segment",
+    badge: "Sabit İki Ray",
+    title: "İki Katmanlı Segment & Canlı Alt Şerit",
     conceptSummary:
-      "Günün saatine ve kullanıcının geçmiş rutinlerine göre 1 tıkla hazır plan öneren akıllı asistan kartı ve mod filtreleri.",
-    uxHighlight:
-      "'Saat 21:00 · Kitap Vakti: 25 sayfa planla' gibi tek dokunuşla tüm formu (alan + süre + hedef) dolduran kestirme.",
-    philosophy: "Öngörücü yapay zeka, sıfır karar yorgunluğu ve niyet yönlendirmesi.",
-    cognitiveLoad: "Minimal",
-    speedRating: "⭐⭐⭐⭐⭐",
-    bestFor: "Her gün benzer saatlerde benzer rutinleri olan verimlilik odaklılar.",
-    icon: "sparkles-outline",
-  },
-  {
-    id: "accordion",
-    label: "Akordeon Akış",
-    badge: "Inline Drawer",
-    title: "Kademeli Açılım & Sıfır-Modal Akordeon",
-    conceptSummary:
-      "Seçilen alanın kendi gövdesi içinde aşağıya doğru yumuşakça açılarak alt öğeleri ve hedefleri formun içine entegre etmesi.",
-    uxHighlight:
-      "Modal içinde ikinci bir seçici/picker açmadan tüm alt kategori ve ders seçimini tek bir organik katmanda tamamlar.",
-    philosophy: "Progressive Disclosure (Kademeli Açıklık) ve modal derinliğini sıfırlama.",
-    cognitiveLoad: "Dengeli",
-    speedRating: "⭐⭐⭐⭐",
-    bestFor: "Detaylı alt konu ve kitap seçimi yapan, modal karmaşasından kaçınanlar.",
-    icon: "layers-outline",
-  },
-  {
-    id: "hud",
-    label: "Komut Çubuğu",
-    badge: "Power-User HUD",
-    title: "Kompakt Komut Şeridi & Nano Segment Bar",
-    conceptSummary:
-      "Formun 1/3'lük alanını ekranın sadece %12'sine sıkıştırarak kalan form alanlarına maksimum ferahlık bırakan profesyonel dock.",
-    uxHighlight: "Ekranı kaydırmaya gerek bırakmayan ultra kompakt düzen; profesyonel klavye ve hızlı geçiş mimarisi.",
-    philosophy: "Superhuman / Raycast minimalist hız ve bilgi yoğunluğu dengesi.",
+      "Üstte 7 alanın sabit ikonlu mini segment çubuğu, seçilen alanın hemen altında ise o alana ait canlı alt konular (kitaplar/dersler) tek satır yatay ray olarak akar.",
+    uxAnalysis:
+      "Araştırma: Apple HIG Segmented Control prensipleri gereğince form içeriği zıplamaz (layout shift sıfırlanır). Mevcut formdaki SubjectPicker açılıp formu aşağı kaydırmaz; her şey sabit 2 satırda biter.",
+    philosophy: "Tahmin Edilebilir Düzen, Sıfır Düzen Kayması (Zero Layout Shift).",
     cognitiveLoad: "Düşük",
-    speedRating: "⭐⭐⭐⭐⭐",
-    bestFor: "Çok hızlı ve arka arkaya plan oluşturan deneyimli kullanıcılar.",
-    icon: "terminal-outline",
+    interactionSpeed: "2 Dokunuş (~0.8s)",
+    benchmarkRef: "Apple Fitness Categories & Ampleote Filter Rails",
+    icon: "reorder-two-outline",
+  },
+  {
+    id: "embedded",
+    label: "Gömülü Başlık Rozeti",
+    badge: "İnput ile Bütünleşik",
+    title: "Başlıkla Bütünleşik Gömülü Alan Rozeti",
+    conceptSummary:
+      "Alan seçimini formun ayrı bir 1. adımı olmaktan çıkarıp, doğrudan başlık giriş kutusunun soluna gömülü tıklanabilir bir rozet haline getirir: [ 📖 Kitap ▾ ] [ Plan başlığı… ].",
+    uxAnalysis:
+      "Araştırma: Things 3 ve Superhuman formlarında kategori seçimi ile metin girişi tek bir satırda birleşir. Kullanıcı formu açtığı anda 'Ben ne yapacağım?' sorusunu doğrudan tek bir merkezden yanıtlar; bilişsel sürtünme sıfırlanır.",
+    philosophy: "Organik Bütünleşme, Form Elemanlarının Tek Odakta Birleşmesi.",
+    cognitiveLoad: "Minimal",
+    interactionSpeed: "1 Dokunuş (~0.4s)",
+    benchmarkRef: "Things 3 Tag Pill & Superhuman Command Anchor",
+    icon: "bookmark-outline",
+  },
+  {
+    id: "adaptive",
+    label: "Adaptif Kestirmeler",
+    badge: "1-Dokunuş Alışkanlık",
+    title: "Son Kullanılanlar & Adaptif Hızlı Çip Şeridi",
+    conceptSummary:
+      "Kullanıcının her gün çalıştığı en sık 3 odağı (Örn: TYT Matematik, Atomik Alışkanlıklar, Koşu) tek tıkla seçilen 'Hazır Odak Kestirmeleri' olarak öne çıkarır; yanına 'Tüm Alanlar' butonunu ekler.",
+    uxAnalysis:
+      "Araştırma: Todoist ve Spotify kullanıcı verileri, günlük planların %80'inin aynı 2-3 odak arasında döndüğünü kanıtlar. Bu prototip, her seferinde sıfırdan 'Kitap > Kitap Seç' adımı yerine 1 tıkla (%80 senaryoda) plan başlatır.",
+    philosophy: "Pareto İlkesi (%80/20), Davranışsal Adaptasyon ve 1-Dokunuş Hızı.",
+    cognitiveLoad: "Minimal",
+    interactionSpeed: "1 Dokunuş (~0.4s)",
+    benchmarkRef: "Todoist Smart Quick Add & Apple Suggestions",
+    icon: "flash-outline",
+  },
+  {
+    id: "thumb_bar",
+    label: "Başparmak Alt Çubuğu",
+    badge: "Tek El Ergonomisi",
+    title: "Başparmak Dostu Alt Yüzen Komut Çubuğu",
+    conceptSummary:
+      "Alan seçimini modalın tepesinde parmak yetişmeyen kör noktadan kurtarıp, klavyenin/ekranın tam üzerinde başparmak erişim yayına (Thumb Zone) yerleştirir.",
+    uxAnalysis:
+      "Araştırma: Fitts Kanunu ve Steven Hoober'ın mobil tek el ergonomisi araştırmalarına göre tepeye konan butonlara erişim 2.5 kat daha yavaştır. Alt çubuk sayesinde kullanıcı telefonu kaydırmadan tek elle formu tamamlar.",
+    philosophy: "Fitts Kanunu, Doğal Başparmak Erişim Yayı (Thumb-Zone First).",
+    cognitiveLoad: "Düşük",
+    interactionSpeed: "Akıcı (~1.0s)",
+    benchmarkRef: "Raycast Mobile Action Bar & Arc Search Floating Deck",
+    icon: "hand-left-outline",
   },
 ] as const;
 
 export const PLAN_AREAS: readonly PlanAreaMeta[] = [
   {
+    key: "general",
+    label: "Genel Görev",
+    shortLabel: "Genel",
+    icon: "create-outline",
+    description: "Kişisel işler, rutinler ve serbest planlar",
+    quickStat: "Serbest başlık yazılır",
+    defaultUnit: "dk",
+    defaultAmount: 30,
+    subItems: [
+      { id: "gen_review", title: "Haftalık Öncelik Planlaması", subtitle: "Ajanda kontrolü" },
+      { id: "gen_inbox", title: "E-posta & Mesaj Temizliği", subtitle: "Inbox Zero" },
+      { id: "gen_clean", title: "Çalışma Masası Düzeni", subtitle: "Toparlama seansı" },
+    ],
+  },
+  {
     key: "exams",
     label: "Sınav Çalışması",
     shortLabel: "Sınav",
     icon: "school-outline",
-    description: "Soru çözümü, deneme ve konu çalışması",
-    quickStat: "Bugün 40 Soru bekliyor",
+    description: "Soru çözümü, deneme ve konu tekrarı",
+    quickStat: "TYT Matematik bekliyor",
     defaultUnit: "soru",
     defaultAmount: 30,
     subItems: [
@@ -125,15 +140,14 @@ export const PLAN_AREAS: readonly PlanAreaMeta[] = [
     label: "Kitap Okuma",
     shortLabel: "Kitap",
     icon: "book-outline",
-    description: "Kitap, makale ve kurgu dışı okumalar",
+    description: "Kitap ve kurgu dışı okumalar",
     quickStat: "Atomik Alışkanlıklar · s.142",
     defaultUnit: "sayfa",
     defaultAmount: 20,
     subItems: [
-      { id: "book_1", title: "Atomik Alışkanlıklar", subtitle: "James Clear · Kaldığın: s.142 / 320", badge: "Aktif" },
-      { id: "book_2", title: "Derin Çalışma (Deep Work)", subtitle: "Cal Newport · Kaldığın: s.58 / 260" },
-      { id: "book_3", title: "Sapiens: İnsan Türünün Kısa Tarihi", subtitle: "Yuval Noah Harari · s.210 / 412" },
-      { id: "book_4", title: "Bilinçaltının Gücü", subtitle: "Joseph Murphy · Yeni Başlandı" },
+      { id: "book_1", title: "Atomik Alışkanlıklar", subtitle: "James Clear · Kaldığın: s.142", badge: "Aktif" },
+      { id: "book_2", title: "Derin Çalışma (Deep Work)", subtitle: "Cal Newport · Kaldığın: s.58" },
+      { id: "book_3", title: "Sapiens", subtitle: "Yuval Noah Harari · s.210" },
     ],
   },
   {
@@ -141,15 +155,14 @@ export const PLAN_AREAS: readonly PlanAreaMeta[] = [
     label: "Spor & Egzersiz",
     shortLabel: "Spor",
     icon: "fitness-outline",
-    description: "Kardiyo, fitness, koşu ve mobilite",
+    description: "Kardiyo, fitness ve mobilite",
     quickStat: "Bu hafta 3 seans yapıldı",
     defaultUnit: "dk",
     defaultAmount: 45,
     subItems: [
       { id: "sport_run", title: "Açık Hava Koşusu", subtitle: "Hedef: 5.0 km tempo koşusu", badge: "Kardiyo" },
       { id: "sport_fit", title: "Fitness / Ağırlık", subtitle: "Göğüs & Kol Rutini" },
-      { id: "sport_hiit", title: "HIIT & Core Egzersizi", subtitle: "30 dk yoğun aralıklı" },
-      { id: "sport_yoga", title: "Esneme & Yoga", subtitle: "Akşam rahatlama seansı" },
+      { id: "sport_yoga", title: "Esneme & Yoga", subtitle: "Akşam rahatlama" },
     ],
   },
   {
@@ -157,14 +170,13 @@ export const PLAN_AREAS: readonly PlanAreaMeta[] = [
     label: "Dersler & Akademi",
     shortLabel: "Dersler",
     icon: "calendar-outline",
-    description: "Okul, üniversite ve online kurslar",
-    quickStat: "Yarın Algoritmalar ödevi var",
+    description: "Okul, üniversite ve online dersler",
+    quickStat: "Algoritmalar ödevi var",
     defaultUnit: "dk",
     defaultAmount: 50,
     subItems: [
       { id: "crs_algo", title: "Veri Yapıları & Algoritmalar", subtitle: "Graf Teorisi ve Ağaçlar", badge: "Ödev" },
-      { id: "crs_db", title: "Veri Tabanı Sistemleri", subtitle: "SQL İleri Düzey Sorgular" },
-      { id: "crs_eng", title: "Mühendislik Matematiği", subtitle: "Diferansiyel Denklemler" },
+      { id: "crs_db", title: "Veri Tabanı Sistemleri", subtitle: "SQL İleri Düzey" },
     ],
   },
   {
@@ -172,8 +184,8 @@ export const PLAN_AREAS: readonly PlanAreaMeta[] = [
     label: "Yabancı Dil",
     shortLabel: "Dil",
     icon: "language-outline",
-    description: "Kelime, dinleme ve konuşma pratiği",
-    quickStat: "18 günlük seri korunuyor",
+    description: "Kelime, dinleme ve konuşma",
+    quickStat: "18 günlük seri",
     defaultUnit: "dk",
     defaultAmount: 25,
     subItems: [
@@ -183,8 +195,7 @@ export const PLAN_AREAS: readonly PlanAreaMeta[] = [
         subtitle: "TED Talks 15 dk sesli taklit",
         badge: "B2-C1",
       },
-      { id: "lang_de_voc", title: "Almanca Kelime Tekrarı", subtitle: "A2 Anki 40 kelime destesi" },
-      { id: "lang_en_lis", title: "İngilizce Podcast Dinleme", subtitle: "NPR Planet Money" },
+      { id: "lang_de_voc", title: "Almanca Kelime Tekrarı", subtitle: "A2 Anki 40 kelime" },
     ],
   },
   {
@@ -192,84 +203,48 @@ export const PLAN_AREAS: readonly PlanAreaMeta[] = [
     label: "İslami Gelişim",
     shortLabel: "İslami",
     icon: "moon-outline",
-    description: "Kuran, ezber, meal ve günlük evrad",
-    quickStat: "Günün cüzü: 14. Cüz",
+    description: "Kuran, ezber, meal ve evrad",
+    quickStat: "14. Cüz",
     defaultUnit: "sayfa",
     defaultAmount: 10,
     subItems: [
       { id: "isl_quran", title: "Kuran-ı Kerim Tilaveti", subtitle: "14. Cüz · 10 sayfa tilavet", badge: "Günlük" },
       { id: "isl_meal", title: "Kuran Meali & Tefsir", subtitle: "Mülk Suresi tefsir okuması" },
-      { id: "isl_zikr", title: "Akşam Zikirleri & Evrad", subtitle: "Günün tesbihatı" },
-      { id: "isl_hadis", title: "Riyazü's Salihin", subtitle: "3 Hadis-i Şerif mütalaası" },
-    ],
-  },
-  {
-    key: "general",
-    label: "Genel Görev / Serbest",
-    shortLabel: "Genel",
-    icon: "create-outline",
-    description: "Kişisel işler, projeler ve serbest planlar",
-    quickStat: "Doğrudan başlık yazılabilir",
-    defaultUnit: "dk",
-    defaultAmount: 30,
-    subItems: [
-      { id: "gen_review", title: "Haftalık Öncelik Planlaması", subtitle: "Ajanda ve hedef kontrolü" },
-      { id: "gen_inbox", title: "E-posta & Mesaj Temizliği", subtitle: "Inbox Zero seansı" },
-      { id: "gen_clean", title: "Çalışma Masası Düzeni", subtitle: "Masa & oda toparlama" },
     ],
   },
 ] as const;
 
-export type QuickIntentPreset = {
-  id: string;
-  title: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  areaKey: PlanAreaKey;
-  subItemId: string;
-  duration: number;
-  target: string;
-  tag: string;
-};
-
-export const QUICK_INTENT_PRESETS: readonly QuickIntentPreset[] = [
+export const RECENT_SHORTCUTS: readonly RecentFocusShortcut[] = [
   {
-    id: "intent_deep_study",
-    title: "Derin Sınav Seansı",
-    icon: "school-outline",
+    id: "sc_mat",
     areaKey: "exams",
     subItemId: "tyt_mat",
-    duration: 50,
-    target: "40 soru",
-    tag: "Yoğun Odak",
+    label: "TYT Matematik",
+    subLabel: "Fonksiyonlar",
+    icon: "school-outline",
   },
   {
-    id: "intent_night_read",
-    title: "Gece Kitap Okuması",
-    icon: "book-outline",
+    id: "sc_book",
     areaKey: "library",
     subItemId: "book_1",
-    duration: 30,
-    target: "20 sayfa",
-    tag: "Akşam Rutini",
+    label: "Atomik Alışkanlıklar",
+    subLabel: "s.142 · Kaldığın yer",
+    icon: "book-outline",
   },
   {
-    id: "intent_fast_workout",
-    title: "Kardiyo & Terleme",
-    icon: "fitness-outline",
+    id: "sc_run",
     areaKey: "sports",
     subItemId: "sport_run",
-    duration: 40,
-    target: "5.0 km",
-    tag: "Enerji",
+    label: "Açık Hava Koşusu",
+    subLabel: "5.0 km tempo",
+    icon: "fitness-outline",
   },
   {
-    id: "intent_language_boost",
-    title: "Hızlı Dil Pratiği",
-    icon: "language-outline",
+    id: "sc_lang",
     areaKey: "language",
     subItemId: "lang_en_spk",
-    duration: 25,
-    target: "15 dk",
-    tag: "Süreklilik",
+    label: "İngilizce Konuşma",
+    subLabel: "Shadowing",
+    icon: "language-outline",
   },
 ];

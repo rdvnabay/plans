@@ -9,7 +9,7 @@ type Props = {
   onSelect: (next: SelectedPlanAreaState) => void;
 };
 
-export function CommandHudKindPrototype({ selected, onSelect }: Props) {
+export function TwoTierSegmentPrototype({ selected, onSelect }: Props) {
   const currentArea = PLAN_AREAS.find(a => a.key === selected.areaKey) ?? PLAN_AREAS[0];
   const currentTokens = getPlanAreaTokens(currentArea.key);
 
@@ -29,22 +29,15 @@ export function CommandHudKindPrototype({ selected, onSelect }: Props) {
     });
   };
 
-  const handleCustomTitleChange = (text: string) => {
-    onSelect({
-      ...selected,
-      customTitle: text,
-    });
-  };
-
   return (
     <View style={styles.container}>
-      <View style={styles.topRow}>
-        <Text style={styles.sectionTitle}>1/3 · NANO KOMUT ÇUBUĞU (POWER HUD)</Text>
-        <Text style={styles.ratioBadge}>Kompakt %12 Alan</Text>
+      <View style={styles.topHeader}>
+        <Text style={styles.sectionTitle}>1/3 · ÇALIŞMA ALANI & KONU</Text>
+        <Text style={[styles.activeStatus, { color: currentTokens.color }]}>{currentArea.label}</Text>
       </View>
 
-      {/* Ultra Kompakt İkonik Segment Dock */}
-      <View style={styles.dockBar}>
+      {/* 1. ÜST RAY: Sabit Segment Kontrolü */}
+      <View style={styles.tier1Deck}>
         {PLAN_AREAS.map(area => {
           const isSelected = selected.areaKey === area.key;
           const tokens = getPlanAreaTokens(area.key);
@@ -55,7 +48,7 @@ export function CommandHudKindPrototype({ selected, onSelect }: Props) {
               accessibilityLabel={area.label}
               onPress={() => handleSelectArea(area.key)}
               style={({ pressed }) => [
-                styles.dockButton,
+                styles.tier1Btn,
                 isSelected && {
                   backgroundColor: tokens.color,
                 },
@@ -67,30 +60,28 @@ export function CommandHudKindPrototype({ selected, onSelect }: Props) {
                 size={16}
                 color={isSelected ? mobileTheme.colors.onPrimary : mobileTheme.colors.textSecondary}
               />
+              <Text style={[styles.tier1Label, isSelected && styles.tier1LabelActive]} numberOfLines={1}>
+                {area.shortLabel}
+              </Text>
             </Pressable>
           );
         })}
       </View>
 
-      {/* Canlı Durum ve Hızlı Filtre Satırı */}
-      <View style={styles.subHudRow}>
-        <View style={styles.areaIndicator}>
-          <View style={[styles.indicatorDot, { backgroundColor: currentTokens.color }]} />
-          <Text style={[styles.areaName, { color: currentTokens.color }]}>{currentArea.label}</Text>
-        </View>
-
+      {/* 2. ALT RAY: Canlı Alt Konu / Kayıt Rayı */}
+      <View style={styles.tier2Wrapper}>
         {selected.areaKey === "general" ? (
           <View style={styles.inputWrap}>
             <TextInput
               style={styles.textInput}
-              placeholder="Örn: E-posta temizliği, planlama…"
+              placeholder="Planına kısa bir başlık yaz…"
               placeholderTextColor={mobileTheme.colors.textSecondary}
               value={selected.customTitle ?? ""}
-              onChangeText={handleCustomTitleChange}
+              onChangeText={txt => onSelect({ ...selected, customTitle: txt })}
             />
           </View>
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalPills}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tier2Scroll}>
             {currentArea.subItems.map(item => {
               const isSubSelected = selected.subItemId === item.id;
               return (
@@ -99,7 +90,7 @@ export function CommandHudKindPrototype({ selected, onSelect }: Props) {
                   accessibilityRole="button"
                   onPress={() => handleSelectSub(item.id)}
                   style={({ pressed }) => [
-                    styles.nanoPill,
+                    styles.tier2Pill,
                     isSubSelected && {
                       backgroundColor: currentTokens.color,
                       borderColor: currentTokens.color,
@@ -107,17 +98,19 @@ export function CommandHudKindPrototype({ selected, onSelect }: Props) {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.nanoPillText,
-                      isSubSelected && {
-                        color: mobileTheme.colors.onPrimary,
-                        ...mobileTheme.type.captionStrong,
-                      },
-                    ]}
-                  >
-                    {item.title}
-                  </Text>
+                  <Text style={[styles.tier2PillText, isSubSelected && styles.tier2PillTextActive]}>{item.title}</Text>
+                  {item.badge ? (
+                    <View
+                      style={[
+                        styles.tier2Badge,
+                        isSubSelected && { backgroundColor: mobileTheme.colors.onPrimaryOverlay },
+                      ]}
+                    >
+                      <Text style={[styles.tier2BadgeText, isSubSelected && { color: mobileTheme.colors.onPrimary }]}>
+                        {item.badge}
+                      </Text>
+                    </View>
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -130,14 +123,9 @@ export function CommandHudKindPrototype({ selected, onSelect }: Props) {
 
 const styles = themedStyles(() => ({
   container: {
-    gap: 6,
-    padding: 8,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
+    gap: 8,
   },
-  topRow: {
+  topHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -147,76 +135,84 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
     letterSpacing: 0.5,
   },
-  ratioBadge: {
+  activeStatus: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
   },
-  dockBar: {
+  tier1Deck: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
     padding: 3,
-    borderRadius: mobileTheme.radius.sm,
+    borderRadius: mobileTheme.radius.md,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  dockButton: {
+  tier1Btn: {
     flex: 1,
-    height: 32,
+    paddingVertical: 6,
+    alignItems: "center",
     justifyContent: "center",
-    alignItems: "center",
-    borderRadius: mobileTheme.radius.xs,
+    borderRadius: mobileTheme.radius.sm,
+    gap: 2,
   },
-  subHudRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 2,
+  tier1Label: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
   },
-  areaIndicator: {
+  tier1LabelActive: {
+    color: mobileTheme.colors.onPrimary,
+    ...mobileTheme.type.captionStrong,
+  },
+  tier2Wrapper: {
+    minHeight: 38,
+    justifyContent: "center",
+  },
+  tier2Scroll: {
+    gap: 6,
+    alignItems: "center",
+  },
+  tier2Pill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-  },
-  indicatorDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  areaName: {
-    ...mobileTheme.type.captionStrong,
-  },
-  inputWrap: {
-    flex: 1,
-  },
-  textInput: {
-    height: 30,
-    backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radius.xs,
-    paddingHorizontal: 8,
-    color: mobileTheme.colors.text,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    ...mobileTheme.type.caption,
-  },
-  horizontalPills: {
-    gap: 6,
-    paddingRight: 4,
-  },
-  nanoPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  nanoPillText: {
+  tier2PillText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.text,
   },
+  tier2PillTextActive: {
+    color: mobileTheme.colors.onPrimary,
+    ...mobileTheme.type.captionStrong,
+  },
+  tier2Badge: {
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 6,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+  },
+  tier2BadgeText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  inputWrap: {
+    flex: 1,
+  },
+  textInput: {
+    height: 38,
+    backgroundColor: mobileTheme.colors.surface,
+    borderRadius: mobileTheme.radius.sm,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    color: mobileTheme.colors.text,
+    ...mobileTheme.type.body,
+  },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.75,
   },
 }));
