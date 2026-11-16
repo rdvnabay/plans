@@ -44,6 +44,9 @@ export type ComputedFocusDisplay = {
   isFinished: boolean;
   isSession: boolean;
   isBreak: boolean;
+  isCountUp: boolean;
+  isRunning: boolean;
+  isStarted: boolean;
   activeMode: FocusMode | undefined;
   elapsedMinutes: number;
   progress: number;
@@ -71,6 +74,12 @@ export function computeFocusDisplay(
   const isBreak = timerView?.phase === "break";
   const isPaused = timerView ? timerView.paused : false;
   const isFinished = timerView ? timerView.finished : fallbackRemainingMin <= 0;
+  const isCountUp = Boolean(timerView?.countUp);
+  const nowMin = logicalMinutesOfDay(nowDate);
+  const isStarted = isSession || (Boolean(block.start) && nowMin >= startMin);
+  const isRunning = isSession
+    ? !isPaused && !isFinished
+    : Boolean(block.start) && isStarted && !isPaused && !isFinished;
   const elapsedMinutes = timerView ? focusedMinutes(timerView) : fallbackElapsed;
 
   const progress = timerView
@@ -116,6 +125,9 @@ export function computeFocusDisplay(
     isFinished,
     isSession,
     isBreak,
+    isCountUp,
+    isRunning,
+    isStarted,
     activeMode: timerView?.mode,
     elapsedMinutes,
     progress,
