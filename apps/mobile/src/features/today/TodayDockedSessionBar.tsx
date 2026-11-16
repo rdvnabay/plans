@@ -21,7 +21,7 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
 
   const focusView = focus ? computeFocusDisplay(focus, todayKey, timer, now.getTime(), now) : null;
 
-  if (!focus || !focusView) return null;
+  if (!focus || !focusView || focusView.isFinished) return null;
 
   const artwork = getBlockArtworkMeta(focus);
   const targetText = formatPlanTargetText(focus);

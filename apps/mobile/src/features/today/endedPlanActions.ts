@@ -67,7 +67,7 @@ export function createEndedPlanActions(
   };
 
   const canExtend =
-    focus !== undefined && extendedBlockEnd(focus, todayKey, timer, Date.now(), EXTEND_MINUTES) !== null;
+    focus !== undefined ? extendedBlockEnd(focus, todayKey, timer, Date.now(), EXTEND_MINUTES) !== null : true;
   return { extend: canExtend ? extend : undefined, moveToTomorrow };
 }
 

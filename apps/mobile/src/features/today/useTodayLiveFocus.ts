@@ -4,7 +4,6 @@ import {
   formatDuration,
   getCurrentAndNextBlock,
   getFocusTimerView,
-  getRecentlyEndedBlock,
   isFeedPlanComplete,
   logicalMinutesOfDay,
   type FocusMode,
@@ -17,8 +16,6 @@ import { planActions, useDayPlan } from "@/features/plan";
 import { createEndedPlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import type { DayFlowController } from "@/features/today/useDayFlow";
-
-const FINISHED_FOCUS_LINGER_MINUTES = 60;
 
 export type TodayLiveFocusController = {
   todayKey: string;
@@ -78,7 +75,6 @@ export function useTodayLiveFocus(flow: DayFlowController): TodayLiveFocusContro
 
   const focusBlocks = todayAllBlocks.map(block => (todayCompletedIds.has(block.id) ? { ...block, done: true } : block));
   const { current, next, anytime } = getCurrentAndNextBlock(focusBlocks, todayNowMinutes);
-  const endedFocus = getRecentlyEndedBlock(focusBlocks, todayNowMinutes, FINISHED_FOCUS_LINGER_MINUTES);
 
   const timerBlock =
     timer?.dateKey === todayKey
@@ -86,8 +82,7 @@ export function useTodayLiveFocus(flow: DayFlowController): TodayLiveFocusContro
       : undefined;
   const timerView = timerBlock ? getFocusTimerView(timerBlock, todayKey, timer, now.getTime()) : null;
   const runningFocus = timerBlock && timerView && !timerView.finished ? timerBlock : current;
-  const finishedTimerBlock = timerBlock && timerView?.finished ? timerBlock : undefined;
-  const focus = runningFocus ?? finishedTimerBlock ?? endedFocus;
+  const focus = runningFocus;
 
   const finish = (block: PlanBlock, minutes: number) => {
     const rawBlock = todayRawBlocks.find(item => item.id === block.id) ?? block;
