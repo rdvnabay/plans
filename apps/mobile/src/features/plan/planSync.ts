@@ -608,6 +608,8 @@ const typeByModule: Record<PlanLink["module"], PlanContentPayload["type"]> = {
   exams: "study",
   sports: "sport",
   language: "language",
+  courses: "study",
+  islam: "worship",
 };
 const linkModules = Object.keys(typeByModule) as PlanLink["module"][];
 

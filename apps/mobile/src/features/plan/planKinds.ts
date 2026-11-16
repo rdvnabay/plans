@@ -25,6 +25,7 @@ export type PlanKindMeta = {
 
 export const planKinds: readonly PlanKindMeta[] = [
   { kind: "general", label: "Genel", icon: "create-outline" },
+  { kind: "courses", label: "Dersler", icon: "calendar-outline", module: "courses" },
   {
     kind: "library",
     label: "Kitap okuma",
@@ -46,6 +47,7 @@ export const planKinds: readonly PlanKindMeta[] = [
   { kind: "sports", label: "Spor", icon: "fitness-outline", module: "sports" },
   // Dil pratiği süreyle planlanır (okuma, yazma, dinleme, konuşma); kelime hedefi yok.
   { kind: "language", label: "Dil", icon: "language-outline", module: "language" },
+  { kind: "islam", label: "İslami gelişim", icon: "moon-outline", module: "islam" },
 ];
 
 export function getKindMeta(kind: PlanKind): PlanKindMeta {

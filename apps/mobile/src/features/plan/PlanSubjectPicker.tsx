@@ -4,6 +4,7 @@ import { BOOK_STATUS, useLibrarySummary } from "@/features/library";
 import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
 import { useLanguageProfiles } from "@/features/language";
 import { branches, BranchManageSheet, DEFAULT_SELECTED_BRANCHES, useSportsBranchPreferences } from "@/features/sports";
+import { useCoursesOverview } from "@/features/courses";
 import { Chip, SegmentedControl } from "@/components/ui/Chip";
 import type { PlanKind } from "@/features/plan/planKinds";
 import type { PlanLink } from "@personalhub/shared";
@@ -17,6 +18,8 @@ type PickerProps = {
 
 /** Plan türüne göre alandaki kayıtlı öğeyi seçtirir (kitap, ders, branş, dil). */
 export function PlanSubjectPicker({ kind, value, onChange }: PickerProps) {
+  if (kind === "courses") return <CoursePicker value={value} onChange={onChange} />;
+  if (kind === "islam") return <IslamPicker value={value} onChange={onChange} />;
   if (kind === "library") return <BookPicker value={value} onChange={onChange} />;
   if (kind === "exams") return <ExamPicker value={value} onChange={onChange} />;
   if (kind === "language") return <LanguagePicker value={value} onChange={onChange} />;
@@ -153,6 +156,61 @@ function LanguagePicker({ value, onChange }: InnerProps) {
             label={`${profile.flag || "🌐"} ${profile.languageName}`}
             selected={profile.languageCode === value?.refId}
             onPress={() => onChange({ module: "language", refId: profile.languageCode, label: profile.languageName })}
+          />
+        ))}
+      </View>
+    </Field>
+  );
+}
+
+function CoursePicker({ value, onChange }: InnerProps) {
+  const overview = useCoursesOverview();
+  const courses = overview.data?.courses ?? [];
+
+  if (overview.isPending) return <Text style={styles.hint}>Derslerin yükleniyor…</Text>;
+  if (overview.isError) return <Text style={styles.error}>Dersler alınamadı; bağlantını kontrol et.</Text>;
+  if (courses.length === 0) {
+    return <Text style={styles.hint}>Henüz ders eklenmemiş. Dersler ekranından derslerini ekleyebilirsin.</Text>;
+  }
+
+  return (
+    <Field label="Hangi ders?">
+      <View style={styles.chips}>
+        {courses.map(course => (
+          <Chip
+            key={course.id}
+            icon="calendar-outline"
+            label={course.name}
+            selected={course.id === value?.refId}
+            onPress={() => onChange({ module: "courses", refId: course.id, label: course.name })}
+          />
+        ))}
+      </View>
+    </Field>
+  );
+}
+
+const ISLAM_OPTIONS = [
+  { id: "fajr", label: "Sabah namazı", icon: "moon-outline" as const },
+  { id: "dhuhr", label: "Öğle namazı", icon: "sunny-outline" as const },
+  { id: "asr", label: "İkindi namazı", icon: "sunny-outline" as const },
+  { id: "maghrib", label: "Akşam namazı", icon: "partly-sunny-outline" as const },
+  { id: "isha", label: "Yatsı namazı", icon: "moon-outline" as const },
+  { id: "quran", label: "Kur’an-ı Kerîm", icon: "book-outline" as const },
+  { id: "dhikr", label: "Zikir & Dua", icon: "heart-outline" as const },
+] as const;
+
+function IslamPicker({ value, onChange }: InnerProps) {
+  return (
+    <Field label="İbadet veya çalışma seç:">
+      <View style={styles.chips}>
+        {ISLAM_OPTIONS.map(item => (
+          <Chip
+            key={item.id}
+            icon={item.icon}
+            label={item.label}
+            selected={item.id === value?.refId}
+            onPress={() => onChange({ module: "islam", refId: item.id, label: item.label })}
           />
         ))}
       </View>
