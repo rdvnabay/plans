@@ -58,6 +58,7 @@ export type AreaStationGroup = {
   categoryLabel: string;
   icon: keyof typeof Ionicons.glyphMap;
   color: string;
+  soft: string;
   items: MetroStationItem[];
   doneCount: number;
 };
@@ -500,6 +501,7 @@ export function TodayMetroRouteSection({
           categoryLabel: st.categoryLabel,
           icon: st.icon,
           color: tokens.color,
+          soft: tokens.soft,
           items: [],
           doneCount: 0,
         };
@@ -832,7 +834,7 @@ export function TodayMetroRouteSection({
                 <View key={group.category} style={styles.areaGroupCard}>
                   {/* Hat Başlığı */}
                   <View style={styles.areaGroupHeader}>
-                    <View style={[styles.areaGroupIconBadge, { backgroundColor: group.color + "1A" }]}>
+                    <View style={[styles.areaGroupIconBadge, { backgroundColor: group.soft }]}>
                       <Ionicons name={group.icon} size={16} color={group.color} />
                     </View>
                     <Text numberOfLines={1} style={styles.areaGroupTitle}>
@@ -979,10 +981,8 @@ const styles = themedStyles(() => ({
     paddingTop: mobileTheme.spacing.xs,
   },
   areaGroupCard: {
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.background,
     borderRadius: mobileTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
     padding: mobileTheme.spacing.sm,
     gap: mobileTheme.spacing.xs,
   },
@@ -990,10 +990,9 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: mobileTheme.spacing.xs,
+    paddingLeft: 52 + mobileTheme.spacing.xs,
+    paddingRight: mobileTheme.spacing.xs,
     paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
   },
   areaGroupIconBadge: {
     width: 28,
