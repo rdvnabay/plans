@@ -269,9 +269,8 @@ const styles = themedStyles(() => ({
     borderWidth: 0,
     borderBottomWidth: 1,
     borderBottomColor: mobileTheme.colors.border,
-    backgroundColor: mobileTheme.colors.background,
-    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   topRow: {
     flexDirection: "row",

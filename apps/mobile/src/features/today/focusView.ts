@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
-  DEFAULT_CUSTOM_FOCUS,
   focusedMinutes,
   formatCountdown,
   getFocusTimerView,
@@ -17,42 +16,11 @@ export type BlockArtworkMeta = {
 };
 
 const MODULE_ARTWORK: Record<string, BlockArtworkMeta> = {
-  library: { icon: "book-outline", areaLabel: "Kitaplar" },
-  exams: { icon: "school-outline", areaLabel: "Sınavlar" },
-  courses: { icon: "library-outline", areaLabel: "Dersler" },
+  library: { icon: "book-outline", areaLabel: "Kitap" },
+  exams: { icon: "school-outline", areaLabel: "Sınav" },
   sports: { icon: "fitness-outline", areaLabel: "Spor" },
   language: { icon: "language-outline", areaLabel: "Dil" },
-  islam: { icon: "moon-outline", areaLabel: "İbadet" },
-  budget: { icon: "wallet-outline", areaLabel: "Bütçe" },
 };
-
-/** Seçili odak modunu Odak ekranı alt tetikleyici kartı için özetler. */
-export function formatFocusModeSummary(mode: FocusMode | undefined, timer: FocusTimerState | null | undefined): string {
-  switch (mode) {
-    case "pomodoro25":
-      return "25 / 5 · 25 dk odak, 5 dk mola";
-    case "pomodoro40":
-      return "40 / 10 · 40 dk odak, 10 dk mola";
-    case "pomodoro50":
-      return "50 / 10 · 50 dk odak, 10 dk mola";
-    case "free":
-      return "Serbest · Mola yok, sadece süre tutulur";
-    case "flowtime":
-      return "Akış · İleri sayar, 1/5 mola";
-    case "custom": {
-      const session = timer?.session;
-      const focusMin =
-        session?.mode === "custom" && session.durationSeconds
-          ? Math.round(session.durationSeconds / 60)
-          : DEFAULT_CUSTOM_FOCUS.focusMinutes;
-      const breakMin =
-        session?.mode === "custom" ? Math.round(session.breakDurationSeconds / 60) : DEFAULT_CUSTOM_FOCUS.breakMinutes;
-      return `Özel · ${focusMin} dk odak, ${breakMin > 0 ? `${breakMin} dk mola` : "mola yok"}`;
-    }
-    default:
-      return "Plan sayacı · Yöntem seçmek için dokun";
-  }
-}
 
 /** Plan bloğunun bağlı olduğu alan veya kategoriye göre kapak ikonu ve etiketi döndürür. */
 export function getBlockArtworkMeta(block: PlanBlock): BlockArtworkMeta {
@@ -76,24 +44,13 @@ export type ComputedFocusDisplay = {
   isFinished: boolean;
   isSession: boolean;
   isBreak: boolean;
-  isCountUp: boolean;
   activeMode: FocusMode | undefined;
   elapsedMinutes: number;
   progress: number;
   countdownText: string;
   compactTimeText: string;
-  heroValue: string;
-  heroSuffix: string;
-  miniSubtitleText: string;
   statusLabel: string;
 };
-
-function formatMinuteOrSecondValue(seconds: number, useCeil: boolean): string {
-  const safe = Math.max(0, Math.floor(seconds));
-  if (safe > 0 && safe < 60) return `${safe} sn`;
-  const mins = useCeil ? Math.ceil(safe / 60) : Math.floor(safe / 60);
-  return `${Math.max(useCeil && safe > 0 ? 1 : 0, mins)} dk`;
-}
 
 /** Plan bloğu ve odak sayacından tek bir ortak arayüz görünümü türetir. */
 export function computeFocusDisplay(
@@ -112,7 +69,6 @@ export function computeFocusDisplay(
 
   const isSession = Boolean(timerView?.mode);
   const isBreak = timerView?.phase === "break";
-  const isCountUp = Boolean(timerView?.countUp);
   const isPaused = timerView ? timerView.paused : false;
   const isFinished = timerView ? timerView.finished : fallbackRemainingMin <= 0;
   const elapsedMinutes = timerView ? focusedMinutes(timerView) : fallbackElapsed;
@@ -143,36 +99,6 @@ export function computeFocusDisplay(
           ? `${Math.max(1, Math.ceil(timerView.remainingSeconds / 60))} dk`
           : `${fallbackRemainingMin} dk`;
 
-  const heroValue = isFinished
-    ? "0 dk"
-    : timerView
-      ? timerView.countUp
-        ? formatMinuteOrSecondValue(timerView.elapsedSeconds, false)
-        : formatMinuteOrSecondValue(timerView.remainingSeconds, true)
-      : `${fallbackRemainingMin} dk`;
-
-  const heroSuffix = isFinished
-    ? "süre doldu"
-    : isPaused
-      ? isCountUp
-        ? "geçti · duraklatıldı"
-        : "kaldı · duraklatıldı"
-      : isCountUp
-        ? "geçti"
-        : isBreak
-          ? "mola kaldı"
-          : "kaldı";
-
-  const timeRange = block.start && block.end ? `${block.start} – ${block.end}` : null;
-  const miniPrimary = isFinished
-    ? "Süre doldu"
-    : isPaused
-      ? `Duraklatıldı · ${heroValue} ${isCountUp ? "geçti" : "kaldı"}`
-      : isBreak
-        ? `Mola · ${heroValue} kaldı`
-        : `${heroValue} ${isCountUp ? "geçti" : "kaldı"}`;
-  const miniSubtitleText = timeRange ? `${miniPrimary} · ${timeRange}` : miniPrimary;
-
   const statusLabel = isPaused
     ? "Duraklatıldı"
     : isFinished
@@ -190,15 +116,11 @@ export function computeFocusDisplay(
     isFinished,
     isSession,
     isBreak,
-    isCountUp,
     activeMode: timerView?.mode,
     elapsedMinutes,
     progress,
     countdownText,
     compactTimeText,
-    heroValue,
-    heroSuffix,
-    miniSubtitleText,
     statusLabel,
   };
 }
