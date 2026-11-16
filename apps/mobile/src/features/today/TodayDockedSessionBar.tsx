@@ -17,7 +17,7 @@ type TodayDockedSessionBarProps = {
  */
 export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionBarProps) {
   const now = useNow(1000);
-  const { todayKey, timer, focus, next, onPause, onResume } = live;
+  const { todayKey, timer, focus, onPause, onResume } = live;
 
   const focusView = focus ? computeFocusDisplay(focus, todayKey, timer, now.getTime(), now) : null;
 
@@ -35,7 +35,7 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
         ? `${focus.start} - ${focus.end}`
         : "Şimdi";
 
-  const subtitleParts = [phaseLabel, targetText, next ? `Sonra: ${next.title}` : null].filter(Boolean);
+  const subtitleParts = [phaseLabel, targetText].filter(Boolean);
 
   const artworkWrapStyle = focusView.isBreak
     ? styles.artworkBreak
