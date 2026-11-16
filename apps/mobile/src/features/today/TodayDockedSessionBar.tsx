@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import type { PlanBlock } from "@personalhub/shared";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
-import { computeFocusDisplay, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
+import { computeFocusDisplay, formatFocusTitle, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 type TodayDockedSessionBarProps = {
@@ -25,6 +25,7 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
 
   const artwork = getBlockArtworkMeta(focus);
   const targetText = formatPlanTargetText(focus);
+  const displayTitle = formatFocusTitle(focus);
 
   const phaseLabel = focusView.isBreak
     ? "Mola aşaması"
@@ -60,7 +61,7 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
         <View style={styles.barRow}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${focus.title}, ${focusView.compactTimeText}. Süreç kontrol panelini aç`}
+            accessibilityLabel={`${displayTitle}, ${focusView.compactTimeText}. Süreç kontrol panelini aç`}
             onPress={() => onOpenSheet(focus)}
             style={({ pressed }) => [styles.mainTouch, pressed && styles.pressed]}
           >
@@ -70,7 +71,7 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
 
             <View style={styles.textCol}>
               <Text style={styles.title} numberOfLines={1}>
-                {focus.title}
+                {displayTitle}
               </Text>
               <Text style={styles.subtitle} numberOfLines={1}>
                 {subtitleParts.join(" · ")}

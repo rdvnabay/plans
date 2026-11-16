@@ -227,7 +227,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
   const selectBook = (book: BookDetailDto) => {
     setCustomMode(false);
     const planData: SelectedPlanData = {
-      title: `Kitap oku · ${book.title}`,
+      title: book.title,
       category: "Kitap",
       duration: 30,
       link: { module: "library", refId: book.id, label: book.title },
@@ -310,7 +310,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       const rawStart = startMode === "now" ? getCurrentMinutes() : scheduledStart;
       const timedSpan = effectiveDuration === null ? null : resolveTimedSpan(rawStart, effectiveDuration);
 
-      const title = bookOverride ? `Kitap oku · ${bookOverride.title}` : effectiveTitle;
+      const title = bookOverride ? bookOverride.title : effectiveTitle;
       const link = bookOverride
         ? { module: "library" as const, refId: bookOverride.id, label: bookOverride.title }
         : selectedPlan?.link;

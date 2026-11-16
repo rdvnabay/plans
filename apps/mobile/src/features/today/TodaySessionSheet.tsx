@@ -6,7 +6,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
-import { computeFocusDisplay, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
+import { computeFocusDisplay, formatFocusTitle, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 type TodaySessionSheetProps = {
@@ -24,6 +24,7 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
   const view = computeFocusDisplay(block, todayKey, timer, now.getTime(), now);
   const artwork = getBlockArtworkMeta(block);
   const targetText = formatPlanTargetText(block);
+  const displayTitle = formatFocusTitle(block);
 
   const phaseBadge = view.isBreak
     ? "MOLA AŞAMASI"
@@ -51,8 +52,14 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
       ? mobileTheme.colors.warning
       : mobileTheme.colors.primary;
 
+  const hasDifferentLinkLabel = Boolean(
+    block.link?.label &&
+    block.link.label.trim().toLowerCase() !== displayTitle.trim().toLowerCase() &&
+    block.link.label.trim().toLowerCase() !== block.title.trim().toLowerCase()
+  );
+
   const subtitleParts = [
-    block.link?.label && block.link.label !== block.title ? block.link.label : null,
+    hasDifferentLinkLabel ? block.link?.label : null,
     block.start && block.end ? `${block.start} – ${block.end}` : null,
   ].filter(Boolean);
 
@@ -100,15 +107,11 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
             ) : null}
           </View>
 
-          <View style={styles.artworkTile}>
-            <Ionicons name={artwork.icon} size={28} color={accentColor} />
-          </View>
-
           <Text style={styles.bigTimer}>{view.countdownText}</Text>
 
           <View style={styles.trackMeta}>
             <Text style={styles.title} numberOfLines={2}>
-              {block.title}
+              {displayTitle}
             </Text>
             {subtitleParts.length > 0 ? (
               <Text style={styles.subtitle} numberOfLines={1}>
@@ -289,16 +292,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
-  },
-  artworkTile: {
-    width: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
-    height: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
-    marginTop: mobileTheme.spacing.xs,
-    borderRadius: mobileTheme.radius.lg,
-    backgroundColor: mobileTheme.colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    ...mobileTheme.shadow.card,
   },
   bigTimer: {
     ...mobileTheme.type.timer,
