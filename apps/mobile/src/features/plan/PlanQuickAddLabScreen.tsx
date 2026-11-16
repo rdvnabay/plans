@@ -1139,19 +1139,22 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
             </View>
 
             {isCustomDuration && (
-              <View style={styles.customDurationField}>
-                <TextInput
-                  accessibilityLabel="Özel süre dakika"
-                  autoFocus
-                  value={customDurationText}
-                  onChangeText={setCustomDurationText}
-                  placeholder="Örn: 90"
-                  placeholderTextColor={mobileTheme.colors.textMuted}
-                  keyboardType="number-pad"
-                  maxLength={4}
-                  style={styles.numberInput}
-                />
-                <Text style={styles.fieldHint}>dakika</Text>
+              <View style={styles.customDurationCard}>
+                <Text style={styles.customDurationLabel}>Dakika cinsinden süre</Text>
+                <View style={styles.customDurationRow}>
+                  <TextInput
+                    accessibilityLabel="Özel süre dakika"
+                    autoFocus
+                    value={customDurationText}
+                    onChangeText={setCustomDurationText}
+                    placeholder="Örn: 90"
+                    placeholderTextColor={mobileTheme.colors.textMuted}
+                    keyboardType="number-pad"
+                    maxLength={4}
+                    style={styles.numberInput}
+                  />
+                  <Text style={styles.fieldHint}>dakika</Text>
+                </View>
               </View>
             )}
           </View>
@@ -1530,23 +1533,36 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.body,
     color: mobileTheme.colors.text,
   },
-  customDurationField: {
+  customDurationCard: {
+    gap: 6,
+    marginTop: 8,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  customDurationLabel: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  customDurationRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 6,
-    paddingVertical: 2,
   },
   numberInput: {
-    width: 68,
+    width: 72,
     minHeight: 40,
     paddingHorizontal: 8,
     paddingVertical: 4,
     textAlign: "center",
     borderRadius: mobileTheme.radius.sm,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: mobileTheme.colors.primary,
-    backgroundColor: mobileTheme.colors.surface,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     color: mobileTheme.colors.text,
     ...mobileTheme.type.label,
   },
