@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import {
@@ -65,6 +66,8 @@ export interface TodayHourlyTimelineChartCardProps {
   onPressFreeSlot?: (startMinutes: number, durationMinutes: number) => void;
   onPlan?: () => void;
   onDeleteActivity?: (activity: DayActivity) => void;
+  /** Şu anki aktif veya yaklaşan zaman öğesinin y ofseti değiştiğinde tetiklenir. */
+  onNowAnchorYChange?: (y: number) => void;
 }
 
 const MIN_FREE_SLOT_MINUTES = 20;
@@ -81,6 +84,64 @@ type FreeTimeSlot = {
 };
 
 type TimelineRenderEntry = DayFeedItem | FreeTimeSlot;
+
+function findNowAnchorKey(
+  entries: readonly TimelineRenderEntry[],
+  nowMinutes: number | undefined,
+  currentId: string | undefined
+): string | null {
+  if (nowMinutes === undefined) return null;
+
+  // 1. Doğrudan aktif olan öğe (isCurrent plan veya isNow free slot)
+  for (let i = 0; i < entries.length; i++) {
+    const item = entries[i];
+    if (item.kind === "free" && item.isNow) {
+      return item.id;
+    }
+    if (item.kind === "plan") {
+      const isDone = isFeedPlanComplete(item);
+      const isCurrent =
+        currentId === item.block.id ||
+        (nowMinutes >= (parseClock(item.block.start) ?? -1) &&
+          nowMinutes < (parseClock(item.block.end) ?? -1) &&
+          !isDone);
+      if (isCurrent) return `plan-${item.block.id}`;
+    }
+  }
+
+  // 2. Şimdiye en yakın yaklaşan (gelecek) ilk öğe
+  for (let i = 0; i < entries.length; i++) {
+    const item = entries[i];
+    let startMin: number | null = null;
+    let key: string | null = null;
+
+    if (item.kind === "free") {
+      startMin = item.startMinutes;
+      key = item.id;
+    } else if (item.kind === "plan") {
+      startMin = parseClock(item.block.start);
+      key = `plan-${item.block.id}`;
+    } else if (item.kind === "extra") {
+      startMin = minutesOfIso(item.activity.occurredAt);
+      key = `extra-${item.activity.module}-${item.activity.id}-${i}`;
+    }
+
+    if (startMin !== null && startMin >= nowMinutes && key !== null) {
+      return key;
+    }
+  }
+
+  // 3. Günün sonu: Tüm öğeler geçmişse son öğe
+  if (entries.length > 0) {
+    const lastIndex = entries.length - 1;
+    const last = entries[lastIndex];
+    if (last.kind === "free") return last.id;
+    if (last.kind === "plan") return `plan-${last.block.id}`;
+    return `extra-${last.activity.module}-${last.activity.id}-${lastIndex}`;
+  }
+
+  return null;
+}
 
 function buildTimelineEntries(
   timeline: readonly DayFeedItem[],
@@ -199,6 +260,7 @@ export function TodayHourlyTimelineChartCard({
   onPressFreeSlot,
   onPlan,
   onDeleteActivity,
+  onNowAnchorYChange,
 }: TodayHourlyTimelineChartCardProps = {}) {
   // Kontrollü mod (Gerçek Today verileri)
   const activeFeed: DayFeed = feed ?? buildDayFeed(controlledBlocks ?? [], [], nowMinutes ?? 0);
@@ -206,6 +268,10 @@ export function TodayHourlyTimelineChartCard({
   const doneCount = activeFeed.summary.completedPlans + activeFeed.summary.extras;
   const hasItems = activeFeed.timeline.length > 0 || activeFeed.anytime.length > 0;
   const timelineEntries = buildTimelineEntries(activeFeed.timeline, courseMetaByBlockId, nowMinutes, showFreeSlots);
+  const nowAnchorKey = useMemo(
+    () => findNowAnchorKey(timelineEntries, nowMinutes, currentId),
+    [timelineEntries, nowMinutes, currentId]
+  );
   const planSummarySubtitle =
     activeFeed.summary.plans > 0
       ? `${activeFeed.summary.plans} plan${activeFeed.summary.extras > 0 ? ` · ${activeFeed.summary.extras} kayıt` : ""}`
@@ -233,6 +299,8 @@ export function TodayHourlyTimelineChartCard({
     <View style={styles.timelineContainer}>
       {timelineEntries.map((item, index) => {
         if (item.kind === "free") {
+          const itemKey = item.id;
+          const isAnchor = itemKey === nowAnchorKey;
           const startLabel = formatClock(item.startMinutes);
           const rangeLabel =
             item.endMinutes !== null
@@ -240,7 +308,11 @@ export function TodayHourlyTimelineChartCard({
               : `${startLabel} sonrası müsait`;
 
           return (
-            <View key={item.id} style={styles.itemWrapper}>
+            <View
+              key={itemKey}
+              style={styles.itemWrapper}
+              onLayout={isAnchor ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+            >
               <View style={styles.timeAxisCol}>
                 <Text style={[styles.timeLabel, item.isNow && styles.timeLabelCurrent]}>{startLabel}</Text>
                 <View style={styles.verticalLine} />
@@ -290,13 +362,19 @@ export function TodayHourlyTimelineChartCard({
 
         if (item.kind === "extra") {
           const activity = item.activity;
+          const itemKey = `extra-${activity.module}-${activity.id}-${index}`;
+          const isAnchor = itemKey === nowAnchorKey;
           const timeLabel = formatTimeOfDay(activity.occurredAt);
           const meta = metaFor(activity.module);
           const durationMinutes = Math.round(activity.durationMinutes);
           const deletable = onDeleteActivity !== undefined && canDeleteActivity(activity);
 
           return (
-            <View key={`extra-${activity.module}-${activity.id}-${index}`} style={styles.itemWrapper}>
+            <View
+              key={itemKey}
+              style={styles.itemWrapper}
+              onLayout={isAnchor ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+            >
               {/* Sol Zaman ve Çizgi */}
               <View style={styles.timeAxisCol}>
                 <Text style={styles.timeLabel}>{timeLabel}</Text>
@@ -357,6 +435,8 @@ export function TodayHourlyTimelineChartCard({
         }
 
         const block = item.block;
+        const itemKey = `plan-${block.id}`;
+        const isAnchor = itemKey === nowAnchorKey;
         const isDone = isFeedPlanComplete(item);
         const isCurrent =
           currentId === block.id ||
@@ -382,7 +462,11 @@ export function TodayHourlyTimelineChartCard({
         const hasAttachedBreak = Boolean(courseMeta && courseMeta.breakDurationMinutes > 0);
 
         return (
-          <View key={`plan-${block.id}`} style={styles.itemWrapper}>
+          <View
+            key={itemKey}
+            style={styles.itemWrapper}
+            onLayout={isAnchor ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+          >
             {/* Sol Zaman ve Çizgi */}
             <View style={styles.timeAxisCol}>
               <Text style={[styles.timeLabel, isCurrent && styles.timeLabelCurrent]}>{timeLabel}</Text>

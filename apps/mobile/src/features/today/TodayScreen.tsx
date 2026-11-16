@@ -1,7 +1,15 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, RefreshControl, Text, View } from "react-native";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import { addDaysToKey, fromDateKey, getWeekDateKeys, isDateKey, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
@@ -54,6 +62,12 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [sessionBlockId, setSessionBlockId] = useState<string | null>(null);
 
+  const scrollViewRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const [plannerCardY, setPlannerCardY] = useState(0);
+  const [timelineAnchorY, setTimelineAnchorY] = useState<number | null>(null);
+  const [showJumpToNow, setShowJumpToNow] = useState(false);
+  const hasAutoScrolledRef = useRef(false);
+
   const selectedDateKey = picked.forRequest === validRequested ? picked.dateKey : validRequested;
 
   const flow = useDayFlow(selectedDateKey);
@@ -88,13 +102,49 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
   const handleSelectDate = useCallback(
     (nextKey: string) => {
+      hasAutoScrolledRef.current = false;
+      setTimelineAnchorY(null);
+      setShowJumpToNow(false);
       setPicked({
         forRequest: validRequested,
         dateKey: nextKey === todayKey ? undefined : nextKey,
       });
+      if (nextKey !== todayKey) {
+        scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+      }
     },
     [todayKey, validRequested]
   );
+
+  // Bugün görünümünde açılışta şimdiye odaklanma (üstte önceki kartın kenarı görünecek 80px pay)
+  useEffect(() => {
+    if (isToday && timelineAnchorY !== null && !hasAutoScrolledRef.current) {
+      const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
+      scrollViewRef.current?.scrollTo({ y: targetY, animated: false });
+      hasAutoScrolledRef.current = true;
+    }
+  }, [isToday, plannerCardY, timelineAnchorY]);
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!isToday || timelineAnchorY === null) {
+        if (showJumpToNow) setShowJumpToNow(false);
+        return;
+      }
+      const currentY = event.nativeEvent.contentOffset.y;
+      const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
+      const isFar = Math.abs(currentY - targetY) > 280;
+      setShowJumpToNow(isFar);
+    },
+    [isToday, plannerCardY, showJumpToNow, timelineAnchorY]
+  );
+
+  const handleJumpToNow = useCallback(() => {
+    if (timelineAnchorY === null) return;
+    const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
+    scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
+    setShowJumpToNow(false);
+  }, [plannerCardY, timelineAnchorY]);
 
   const sessionBlock =
     sessionBlockId === null
@@ -106,6 +156,9 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   return (
     <View style={styles.container}>
       <Screen
+        scrollViewRef={scrollViewRef}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         horizontalPadding={0}
         refreshControl={
           <RefreshControl
@@ -135,7 +188,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           ) : null}
         </View>
 
-        <View style={styles.unifiedPlannerCard}>
+        <View style={styles.unifiedPlannerCard} onLayout={e => setPlannerCardY(e.nativeEvent.layout.y)}>
           <WeekDateStrip
             embedded
             selectedDateKey={dateKey}
@@ -159,6 +212,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
             currentId={isToday ? live.runningFocusId : undefined}
             liveFocus={isToday ? live : undefined}
             onOpenSession={block => setSessionBlockId(block.id)}
+            onNowAnchorYChange={setTimelineAnchorY}
           />
         </View>
 
@@ -176,6 +230,28 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         {/* Alt çubuk ve FAB için kaydırma payı */}
         <View style={live.hasDockContent ? styles.bottomSpacerWithDock : styles.bottomSpacer} />
       </Screen>
+
+      {/* Uzaklaşıldığında beliren Şimdiye Dön butonu */}
+      {showJumpToNow && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Şu anki zamana geri dön"
+          onPress={handleJumpToNow}
+          style={({ pressed }) => [
+            styles.jumpToNowButton,
+            {
+              bottom:
+                (live.hasDockContent
+                  ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl + mobileTheme.spacing.sm
+                  : mobileTheme.spacing.md + mobileTheme.spacing.xs) + 60,
+            },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Ionicons name="time" size={16} color={mobileTheme.colors.onPrimary} />
+          <Text style={styles.jumpToNowText}>Şimdiye dön</Text>
+        </Pressable>
+      )}
 
       {/* Başparmak hizasında yüzen hızlı ekle (FAB) butonu */}
       <FloatingActionButton
@@ -223,5 +299,27 @@ const styles = themedStyles(() => ({
   },
   bottomSpacerWithDock: {
     height: mobileTheme.touchTarget.min * 3,
+  },
+  jumpToNowButton: {
+    position: "absolute",
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: mobileTheme.colors.primaryDeep,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: mobileTheme.radius.full,
+    minHeight: mobileTheme.touchTarget.min,
+    ...mobileTheme.shadow.raised,
+    elevation: 6,
+    zIndex: 50,
+  },
+  jumpToNowText: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.onPrimary,
+  },
+  pressed: {
+    opacity: 0.85,
   },
 }));
