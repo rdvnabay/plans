@@ -19,7 +19,7 @@ import { UndoToast } from "@/components/ui/UndoToast";
 import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, SyncIssueNotice, refreshPlansFromServer } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
-import { DayFlowSection } from "@/features/today/DayFlowSection";
+import { TodayMetroRouteSection } from "@/features/today/TodayMetroRouteSection";
 import { TodayDockedSessionBar } from "@/features/today/TodayDockedSessionBar";
 import { TodaySessionSheet } from "@/features/today/TodaySessionSheet";
 import { WeekDateStrip } from "@/features/today/WeekDateStrip";
@@ -214,13 +214,11 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
             </Pressable>
           ) : null}
 
-          <DayFlowSection
-            key={`day-flow-${dateKey}`}
-            embedded
+          <TodayMetroRouteSection
+            key={`metro-route-${dateKey}`}
             flow={flow}
-            title={flowSectionTitle(dateKey, todayKey)}
-            currentId={isToday ? live.runningFocusId : undefined}
             liveFocus={isToday ? live : undefined}
+            title={flowSectionTitle(dateKey, todayKey)}
             onOpenSession={block => setSessionBlockId(block.id)}
             onNowAnchorYChange={setTimelineAnchorY}
           />

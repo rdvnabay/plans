@@ -13,6 +13,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   test: ["flask", "flask-outline"],
   test2: ["add-circle", "add-circle-outline"],
   test3: ["school", "school-outline"],
+  test4: ["sparkles", "sparkles-outline"],
   areas: ["apps", "apps-outline"],
 };
 
@@ -99,6 +100,7 @@ export default function TabLayout() {
         <TopTabs.Screen name="areas" options={{ title: "Alanlar", swipeEnabled: true }} />
         <TopTabs.Screen name="test2" options={{ title: "test2", swipeEnabled: true }} />
         <TopTabs.Screen name="test3" options={{ title: "test3", swipeEnabled: true }} />
+        <TopTabs.Screen name="test4" options={{ title: "test4", swipeEnabled: true }} />
       </TopTabs>
     </TabBarScreenProvider>
   );

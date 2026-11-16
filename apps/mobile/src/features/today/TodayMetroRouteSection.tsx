@@ -1,0 +1,906 @@
+import { useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
+import {
+  formatClock,
+  formatTarget,
+  formatTimeOfDay,
+  getBlockMinutes,
+  isFeedPlanComplete,
+  minutesOfIso,
+  parseClock,
+  type DayActivity,
+  type PlanBlock,
+} from "@personalhub/shared";
+import { Card } from "@/components/ui/Card";
+import { metaFor } from "@/features/activity";
+import { INITIAL_FLOW_ACTIVITIES } from "@/features/test4/mockData";
+import { mobileTheme, themedStyles } from "@/theme";
+import type { DayFlowController } from "./useDayFlow";
+import type { TodayLiveFocusController } from "./useTodayLiveFocus";
+
+export type MetroCategory = "sports" | "book" | "study" | "code" | "routine" | "prayer" | "break";
+
+export type MetroStationItem = {
+  id: string;
+  kind: "plan" | "extra" | "demo";
+  title: string;
+  category: MetroCategory;
+  categoryLabel: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  startTime: string;
+  endTime: string;
+  startMinutes: number;
+  endMinutes: number;
+  durationMinutes: number;
+  targetMetric?: string;
+  notes?: string;
+  isCompleted: boolean;
+  isCurrent: boolean;
+  rawBlock?: PlanBlock;
+  rawActivity?: DayActivity;
+};
+
+export function getMetroCategoryToken(category: MetroCategory): {
+  color: string;
+  soft: string;
+  text: string;
+} {
+  switch (category) {
+    case "study":
+      return {
+        color: mobileTheme.colors.info,
+        soft: mobileTheme.colors.infoSoft,
+        text: mobileTheme.colors.info,
+      };
+    case "sports":
+      return {
+        color: mobileTheme.colors.warning,
+        soft: mobileTheme.colors.warningSoft,
+        text: mobileTheme.colors.warning,
+      };
+    case "book":
+      return {
+        color: mobileTheme.colors.primary,
+        soft: mobileTheme.colors.primarySoft,
+        text: mobileTheme.colors.primary,
+      };
+    case "code":
+      return {
+        color: mobileTheme.colors.success,
+        soft: mobileTheme.colors.successSoft,
+        text: mobileTheme.colors.success,
+      };
+    case "break":
+      return {
+        color: mobileTheme.colors.warning,
+        soft: mobileTheme.colors.warningSoft,
+        text: mobileTheme.colors.warning,
+      };
+    case "prayer":
+      return {
+        color: mobileTheme.colors.info,
+        soft: mobileTheme.colors.infoSoft,
+        text: mobileTheme.colors.info,
+      };
+    default:
+      return {
+        color: mobileTheme.colors.textSecondary,
+        soft: mobileTheme.colors.surfaceSoft,
+        text: mobileTheme.colors.textSecondary,
+      };
+  }
+}
+
+export function getCategoryInfo(block: PlanBlock): {
+  category: MetroCategory;
+  categoryLabel: string;
+  icon: keyof typeof Ionicons.glyphMap;
+} {
+  if (block.link?.module) {
+    switch (block.link.module) {
+      case "sports":
+        return { category: "sports", categoryLabel: "Spor", icon: "walk-outline" };
+      case "library":
+        return { category: "book", categoryLabel: "Kitap", icon: "book-outline" };
+      case "exams":
+        return { category: "study", categoryLabel: "Ders", icon: "school-outline" };
+      case "language":
+        return { category: "routine", categoryLabel: "Dil", icon: "chatbubble-ellipses-outline" };
+      default: {
+        const meta = metaFor(block.link.module);
+        return { category: "routine", categoryLabel: meta.name, icon: meta.icon as keyof typeof Ionicons.glyphMap };
+      }
+    }
+  }
+
+  const cat = (block.category || "").toLowerCase();
+  const title = (block.title || "").toLowerCase();
+  const text = `${cat} ${title}`;
+
+  if (
+    text.includes("spor") ||
+    text.includes("koşu") ||
+    text.includes("fitness") ||
+    text.includes("antrenman") ||
+    text.includes("yürüyüş") ||
+    text.includes("sağlık")
+  ) {
+    return { category: "sports", categoryLabel: block.category || "Spor", icon: "walk-outline" };
+  }
+  if (
+    text.includes("kitap") ||
+    text.includes("oku") ||
+    text.includes("roman") ||
+    text.includes("kütüphane") ||
+    text.includes("sayfa")
+  ) {
+    return { category: "book", categoryLabel: block.category || "Kitap", icon: "book-outline" };
+  }
+  if (
+    text.includes("ders") ||
+    text.includes("sınav") ||
+    text.includes("matematik") ||
+    text.includes("fizik") ||
+    text.includes("soru") ||
+    text.includes("çalış")
+  ) {
+    return { category: "study", categoryLabel: block.category || "Ders", icon: "school-outline" };
+  }
+  if (
+    text.includes("kod") ||
+    text.includes("yazılım") ||
+    text.includes("react") ||
+    text.includes("program") ||
+    text.includes("develop") ||
+    text.includes("api")
+  ) {
+    return { category: "code", categoryLabel: block.category || "Yazılım", icon: "code-slash-outline" };
+  }
+  if (
+    text.includes("dua") ||
+    text.includes("tefekkür") ||
+    text.includes("ibadet") ||
+    text.includes("namaz") ||
+    text.includes("kuran")
+  ) {
+    return { category: "prayer", categoryLabel: block.category || "İbadet", icon: "moon-outline" };
+  }
+  if (text.includes("mola") || text.includes("dinlen") || text.includes("yemek") || text.includes("kahve")) {
+    return { category: "break", categoryLabel: block.category || "Mola", icon: "cafe-outline" };
+  }
+
+  return { category: "routine", categoryLabel: block.category || "Rutin", icon: "sparkles-outline" };
+}
+
+export function getFallbackTargetMetric(category: MetroCategory, title: string, durationMinutes: number): string {
+  const lower = title.toLowerCase();
+  switch (category) {
+    case "sports":
+      if (lower.includes("koşu") || lower.includes("yürüyüş")) return "5.2 km hafif tempo";
+      if (lower.includes("fitness") || lower.includes("antrenman")) return "4 set / 45 dk hedef";
+      return "45 dk antrenman · 350 kcal";
+    case "book":
+      return "22 sayfa okuma";
+    case "study":
+      if (lower.includes("deneme")) return "1 Deneme Sınavı";
+      return "40 Soru Hedefi";
+    case "code":
+      return "Mimari Geliştirme · 2 Görev";
+    case "prayer":
+      return "Günün vakti & tesbihat";
+    case "break":
+      return `${durationMinutes} dk dinlenme molası`;
+    case "routine":
+    default:
+      if (lower.includes("dil") || lower.includes("kelime") || lower.includes("ingilizce")) {
+        return "25 Yeni Kelime & Pratik";
+      }
+      return `${durationMinutes} dk odak hedefi`;
+  }
+}
+
+export type TodayMetroRouteSectionProps = {
+  flow: DayFlowController;
+  liveFocus?: TodayLiveFocusController;
+  title?: string;
+  onOpenSession?: (block: PlanBlock) => void;
+  onNowAnchorYChange?: (y: number) => void;
+};
+
+export function TodayMetroRouteSection({
+  flow,
+  liveFocus,
+  title,
+  onOpenSession,
+  onNowAnchorYChange,
+}: TodayMetroRouteSectionProps) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [useDemoFallback, setUseDemoFallback] = useState<boolean>(false);
+  const [demoState, setDemoState] = useState<Record<string, boolean>>({});
+
+  // 1. API'den gelen gerçek verileri Metro İstasyonları formatına eşle
+  const apiStations = useMemo<MetroStationItem[]>(() => {
+    const items: MetroStationItem[] = [];
+    const { feed, isToday, nowMinutes } = flow;
+
+    // Saatli akış öğeleri (timeline)
+    for (const item of feed.timeline) {
+      if (item.kind === "plan") {
+        const block = item.block;
+        const isDone = isFeedPlanComplete(item);
+        const startMin = parseClock(block.start) ?? 0;
+        const endMin = parseClock(block.end) ?? startMin + (getBlockMinutes(block) || 30);
+        const duration = getBlockMinutes(block) || Math.max(15, endMin - startMin);
+        const isCurrent =
+          isToday &&
+          (liveFocus?.runningFocusId === block.id || (startMin <= nowMinutes && endMin > nowMinutes && !isDone));
+        const catInfo = getCategoryInfo(block);
+        const realTargetText = block.target
+          ? formatTarget(block.target)
+          : item.progress
+            ? `${item.progress.value}/${item.progress.target.value} ${formatTarget(item.progress.target)}`
+            : undefined;
+        const targetText = realTargetText ?? getFallbackTargetMetric(catInfo.category, block.title, duration);
+        const attachedActs =
+          item.activities.length > 0
+            ? item.activities.map(a => `${a.title}${a.detail ? ` (${a.detail})` : ""}`).join(" · ")
+            : undefined;
+
+        items.push({
+          id: block.id,
+          kind: "plan",
+          title: block.title,
+          category: catInfo.category,
+          categoryLabel: catInfo.categoryLabel,
+          icon: catInfo.icon,
+          startTime: block.start ?? "—",
+          endTime: block.end ?? "—",
+          startMinutes: startMin,
+          endMinutes: endMin,
+          durationMinutes: duration,
+          targetMetric: targetText,
+          notes: attachedActs,
+          isCompleted: isDone,
+          isCurrent,
+          rawBlock: block,
+        });
+      } else if (item.kind === "extra") {
+        const act = item.activity;
+        const meta = metaFor(act.module);
+        const startMin = minutesOfIso(act.occurredAt) ?? 0;
+        const duration = Math.round(act.durationMinutes) || 15;
+        const endMin = startMin + duration;
+        const actCategory = act.module === "sports" ? "sports" : act.module === "library" ? "book" : "routine";
+        const targetText = act.detail ?? getFallbackTargetMetric(actCategory, act.title, duration);
+
+        items.push({
+          id: `extra-${act.id}`,
+          kind: "extra",
+          title: act.title,
+          category: actCategory,
+          categoryLabel: meta.name,
+          icon: meta.icon as keyof typeof Ionicons.glyphMap,
+          startTime: formatTimeOfDay(act.occurredAt),
+          endTime: formatClock(endMin),
+          startMinutes: startMin,
+          endMinutes: endMin,
+          durationMinutes: duration,
+          targetMetric: targetText,
+          isCompleted: true,
+          isCurrent: false,
+          rawActivity: act,
+        });
+      }
+    }
+
+    // Saatsiz / Gün İçi planlar (anytime)
+    for (const item of feed.anytime) {
+      if (item.kind === "plan") {
+        const block = item.block;
+        const isDone = isFeedPlanComplete(item);
+        const catInfo = getCategoryInfo(block);
+        const duration = getBlockMinutes(block) || 30;
+        const realTargetText = block.target ? formatTarget(block.target) : undefined;
+        const targetText = realTargetText ?? getFallbackTargetMetric(catInfo.category, block.title, duration);
+
+        items.push({
+          id: block.id,
+          kind: "plan",
+          title: block.title,
+          category: catInfo.category,
+          categoryLabel: catInfo.categoryLabel,
+          icon: catInfo.icon,
+          startTime: "Gün içi",
+          endTime: "—",
+          startMinutes: 9999,
+          endMinutes: 9999,
+          durationMinutes: duration,
+          targetMetric: targetText,
+          notes: undefined,
+          isCompleted: isDone,
+          isCurrent: isToday && liveFocus?.runningFocusId === block.id,
+          rawBlock: block,
+        });
+      }
+    }
+
+    return items;
+  }, [flow, liveFocus]);
+
+  // Eğer API'de henüz plan yoksa ve demo açık ise INITIAL_FLOW_ACTIVITIES'i kullan
+  const stations = useMemo<MetroStationItem[]>(() => {
+    if (apiStations.length > 0) return apiStations;
+    if (useDemoFallback) {
+      return INITIAL_FLOW_ACTIVITIES.map(act => ({
+        id: act.id,
+        kind: "demo" as const,
+        title: act.title,
+        category: act.category,
+        categoryLabel: act.categoryLabel,
+        icon: act.icon,
+        startTime: act.startTime,
+        endTime: act.endTime,
+        startMinutes: act.startMinutes,
+        endMinutes: act.endMinutes,
+        durationMinutes: act.durationMinutes,
+        targetMetric: act.targetMetric,
+        notes: act.notes,
+        isCompleted: demoState[act.id] ?? act.isCompleted,
+        isCurrent: Boolean(act.isCurrent),
+      }));
+    }
+    return [];
+  }, [apiStations, useDemoFallback, demoState]);
+
+  const completedCount = useMemo(() => stations.filter(s => s.isCompleted).length, [stations]);
+  const currentAct = useMemo(() => {
+    return stations.find(s => s.isCurrent) ?? stations.find(s => !s.isCompleted) ?? stations[0];
+  }, [stations]);
+
+  const handleToggleStation = (station: MetroStationItem) => {
+    if (station.rawBlock) {
+      flow.complete(station.rawBlock);
+      AccessibilityInfo.announceForAccessibility(
+        station.isCompleted ? `${station.title} istasyonu geri alındı.` : `${station.title} istasyonu tamamlandı.`
+      );
+    } else if (station.kind === "demo") {
+      setDemoState(prev => {
+        const nextVal = !(prev[station.id] ?? station.isCompleted);
+        return { ...prev, [station.id]: nextVal };
+      });
+    }
+  };
+
+  // 2. API'de kayıt bulunmadığında gösterilecek boş durum
+  if (flow.planLoaded && stations.length === 0) {
+    return (
+      <View style={styles.container}>
+        <Card style={styles.emptyCard}>
+          <View style={styles.emptyIconWrap}>
+            <Ionicons name="subway-outline" size={32} color={mobileTheme.colors.primary} />
+          </View>
+          <Text style={styles.emptyTitle}>
+            {flow.isToday ? "Bugün için metro durağı bulunmuyor" : "Bu gün için metro durağı bulunmuyor"}
+          </Text>
+          <Text style={styles.emptyMessage}>
+            {flow.isPast
+              ? "Bu tarihte kaydedilmiş bir plan veya metro durağı bulunmuyor."
+              : "Gününe 2–3 plan ekleyerek günlük metro hattını oluşturabilirsin."}
+          </Text>
+
+          <View style={styles.emptyActionsRow}>
+            {!flow.isPast ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => flow.openPlanForDate()}
+                style={styles.emptyActionBtn}
+              >
+                <Ionicons name="add" size={18} color={mobileTheme.colors.onPrimary} />
+                <Text style={styles.emptyActionBtnText}>Plan Ekle</Text>
+              </Pressable>
+            ) : null}
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setUseDemoFallback(prev => !prev)}
+              style={styles.emptyDemoBtn}
+            >
+              <Ionicons name="flask-outline" size={16} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.emptyDemoBtnText}>
+                {useDemoFallback ? "Demoyu Gizle" : "Örnek Metro Hattını Gör"}
+              </Text>
+            </Pressable>
+          </View>
+        </Card>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* 1. Metro Hattı Özet Kartı */}
+      <Card style={styles.headerCard}>
+        <View style={styles.headerRow}>
+          <View style={styles.headerLeft}>
+            <View style={styles.routePill}>
+              <Ionicons name="git-branch-outline" size={14} color={mobileTheme.colors.primary} />
+              <Text style={styles.routePillText}>{flow.isToday ? "M1 BUGÜN HATTI" : "M1 GÜN HATTI"}</Text>
+            </View>
+            <Text style={styles.headerTitle}>{title ?? "Günlük Rota & Duraklar"}</Text>
+          </View>
+
+          <View style={styles.progressCircle}>
+            <Text style={styles.progressCount}>{completedCount}</Text>
+            <Text style={styles.progressTotal}>/{stations.length}</Text>
+          </View>
+        </View>
+
+        {currentAct ? (
+          <View style={styles.nextStationBanner}>
+            <Ionicons name="train-outline" size={16} color={mobileTheme.colors.primary} />
+            <Text style={styles.nextStationText}>
+              {currentAct.isCurrent ? "Şu Anki İstasyon: " : "Sıradaki İstasyon: "}
+              <Text style={styles.nextStationName}>{currentAct.title}</Text> ({currentAct.startTime})
+            </Text>
+          </View>
+        ) : null}
+      </Card>
+
+      {/* 2. Dikey Metro Hattı & İstasyonlar */}
+      <View style={styles.metroTrackContainer}>
+        {stations.map((act, index) => {
+          const isLast = index === stations.length - 1;
+          const isExpanded = expandedId === act.id;
+          const isTransfer = act.category === "break";
+          const actTokens = getMetroCategoryToken(act.category);
+
+          return (
+            <View
+              key={act.id}
+              style={styles.stationRow}
+              onLayout={act.isCurrent ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+            >
+              {/* Sol: Metro Hattı ve Durak Noktası */}
+              <View style={styles.trackCol}>
+                {/* Sürekli Dikey Bağlantı Çizgisi */}
+                <View
+                  style={[
+                    styles.continuousTrackLine,
+                    index === 0 && styles.continuousTrackLineStart,
+                    isLast && styles.continuousTrackLineEnd,
+                    act.isCompleted ? styles.trackLineDone : styles.trackLinePending,
+                  ]}
+                />
+
+                {/* İstasyon Noktası (Node) - Sağdaki içeriğin tam ortalama noktasında */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${act.title} istasyonu`}
+                  onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
+                  style={[
+                    styles.stationNode,
+                    { borderColor: actTokens.color },
+                    act.isCompleted && styles.stationNodeDone,
+                    act.isCurrent && [styles.stationNodeCurrent, { borderColor: actTokens.color }],
+                    isTransfer && styles.stationNodeTransfer,
+                  ]}
+                >
+                  {act.isCompleted ? (
+                    <Ionicons name="checkmark" size={18} color={mobileTheme.colors.onPrimary} />
+                  ) : (
+                    <Ionicons name={act.icon} size={act.isCurrent ? 22 : 19} color={actTokens.color} />
+                  )}
+                </Pressable>
+              </View>
+
+              {/* Sağ: İstasyon Kartı ve Bilgisi */}
+              <View style={styles.stationContentCol}>
+                <Pressable
+                  onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
+                  style={({ pressed }) => [
+                    styles.stationCard,
+                    act.isCurrent && [styles.stationCardCurrent, { borderColor: actTokens.color }],
+                    act.isCompleted && styles.stationCardDone,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <View style={styles.stationTopRow}>
+                    <View style={styles.stationTimeBadge}>
+                      <Text style={[styles.stationTimeText, act.isCurrent && { color: actTokens.color }]}>
+                        {act.startTime}
+                      </Text>
+                    </View>
+
+                    <Text style={styles.stationDuration}>{act.durationMinutes} dk</Text>
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.stationTitle,
+                      act.isCompleted && styles.stationTitleDone,
+                      act.isCurrent && styles.stationTitleCurrent,
+                    ]}
+                  >
+                    {act.title}
+                  </Text>
+
+                  {act.targetMetric ? (
+                    <View style={styles.stationMetricRow}>
+                      <Ionicons
+                        name="navigate-outline"
+                        size={13}
+                        color={act.isCurrent ? actTokens.color : mobileTheme.colors.textSecondary}
+                      />
+                      <Text style={styles.stationMetricText}>{act.targetMetric}</Text>
+                    </View>
+                  ) : null}
+
+                  {/* Genişletilmiş Detaylar ve Butonlar */}
+                  {isExpanded ? (
+                    <View style={styles.expandedDetails}>
+                      {act.notes ? <Text style={styles.expandedNotes}>{act.notes}</Text> : null}
+
+                      <View style={styles.expandedBtnRow}>
+                        <Pressable
+                          accessibilityRole="button"
+                          onPress={() => handleToggleStation(act)}
+                          style={[styles.stationActionBtn, act.isCompleted && styles.stationActionBtnDone]}
+                        >
+                          <Ionicons
+                            name={act.isCompleted ? "checkmark-circle" : "checkbox-outline"}
+                            size={16}
+                            color={act.isCompleted ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+                          />
+                          <Text
+                            style={[styles.stationActionBtnText, act.isCompleted && styles.stationActionBtnTextDone]}
+                          >
+                            {act.isCompleted ? "Geri Al" : "İstasyonu Tamamla"}
+                          </Text>
+                        </Pressable>
+
+                        {act.rawBlock && onOpenSession ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            onPress={() => onOpenSession(act.rawBlock!)}
+                            style={styles.sessionBtn}
+                          >
+                            <Ionicons name="play" size={14} color={mobileTheme.colors.primary} />
+                            <Text style={styles.sessionBtnText}>Oturum</Text>
+                          </Pressable>
+                        ) : null}
+
+                        {act.rawBlock ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            onPress={() => flow.openBlock(act.rawBlock!)}
+                            style={styles.editBtn}
+                          >
+                            <Ionicons name="create-outline" size={14} color={mobileTheme.colors.textSecondary} />
+                          </Pressable>
+                        ) : null}
+                      </View>
+                    </View>
+                  ) : null}
+                </Pressable>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = themedStyles(() => ({
+  container: {
+    gap: mobileTheme.spacing.md,
+  },
+  headerCard: {
+    padding: mobileTheme.spacing.md,
+    gap: mobileTheme.spacing.sm,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  headerLeft: {
+    gap: 2,
+  },
+  routePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  routePillText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primary,
+    letterSpacing: 0.5,
+  },
+  headerTitle: {
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
+  },
+  progressCircle: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  progressCount: {
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.primary,
+  },
+  progressTotal: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+  },
+  nextStationBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    padding: 8,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  nextStationText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+    flex: 1,
+  },
+  nextStationName: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.text,
+  },
+  metroTrackContainer: {
+    paddingVertical: mobileTheme.spacing.xs,
+  },
+  stationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: mobileTheme.spacing.sm,
+    position: "relative",
+  },
+  trackCol: {
+    width: 52,
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "stretch",
+    position: "relative",
+  },
+  continuousTrackLine: {
+    position: "absolute",
+    top: -mobileTheme.spacing.sm,
+    bottom: -mobileTheme.spacing.sm,
+    left: 24,
+    width: 4,
+    zIndex: 1,
+  },
+  continuousTrackLineStart: {
+    top: "50%",
+  },
+  continuousTrackLineEnd: {
+    bottom: "50%",
+  },
+  trackLineDone: {
+    backgroundColor: mobileTheme.colors.success,
+  },
+  trackLinePending: {
+    backgroundColor: mobileTheme.colors.border,
+  },
+  stationNode: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 2.5,
+    borderColor: mobileTheme.colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  stationNodeDone: {
+    backgroundColor: mobileTheme.colors.success,
+    borderColor: mobileTheme.colors.success,
+  },
+  stationNodeCurrent: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 3,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    elevation: 4,
+  },
+  stationNodeTransfer: {
+    borderColor: mobileTheme.colors.warning,
+  },
+  stationContentCol: {
+    flex: 1,
+    paddingLeft: mobileTheme.spacing.xs,
+  },
+  stationCard: {
+    backgroundColor: mobileTheme.colors.surface,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    padding: mobileTheme.spacing.sm,
+    gap: 4,
+  },
+  stationCardCurrent: {
+    borderWidth: 1.5,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  stationCardDone: {
+    opacity: 0.85,
+  },
+  stationTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  stationTimeBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.xs,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  stationTimeText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.text,
+  },
+  stationDuration: {
+    marginLeft: "auto",
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+  },
+  stationTitle: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.text,
+    marginTop: 2,
+  },
+  stationTitleDone: {
+    textDecorationLine: "line-through",
+    color: mobileTheme.colors.textMuted,
+  },
+  stationTitleCurrent: {
+    ...mobileTheme.type.heading,
+  },
+  stationMetricRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 2,
+  },
+  stationMetricText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  expandedDetails: {
+    marginTop: mobileTheme.spacing.xs,
+    paddingTop: mobileTheme.spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+    gap: 8,
+  },
+  expandedNotes: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  expandedBtnRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  stationActionBtn: {
+    flex: 1,
+    minHeight: 36,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: mobileTheme.spacing.sm,
+  },
+  stationActionBtnDone: {
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  stationActionBtnText: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.onPrimary,
+  },
+  stationActionBtnTextDone: {
+    color: mobileTheme.colors.text,
+  },
+  sessionBtn: {
+    minHeight: 36,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+  },
+  sessionBtnText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primary,
+  },
+  editBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  emptyCard: {
+    padding: mobileTheme.spacing.lg,
+    alignItems: "center",
+    gap: mobileTheme.spacing.sm,
+  },
+  emptyIconWrap: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    ...mobileTheme.type.heading,
+    color: mobileTheme.colors.text,
+    textAlign: "center",
+  },
+  emptyMessage: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+    textAlign: "center",
+  },
+  emptyActionsRow: {
+    flexDirection: "row",
+    gap: mobileTheme.spacing.sm,
+    marginTop: 6,
+  },
+  emptyActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 16,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.primary,
+  },
+  emptyActionBtnText: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.onPrimary,
+  },
+  emptyDemoBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  emptyDemoBtnText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+}));
