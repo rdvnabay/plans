@@ -28,11 +28,11 @@ const views: readonly {
   { value: "modules", ariaLabel: "Alanlara göre görünüm", icon: "grid-outline" },
 ];
 
-export type MetroCategory = "sports" | "book" | "study" | "code" | "routine" | "prayer" | "break";
+export type MetroCategory = "sports" | "book" | "study" | "code" | "routine" | "prayer" | "break" | "free";
 
 export type MetroStationItem = {
   id: string;
-  kind: "plan" | "extra" | "demo";
+  kind: "plan" | "extra" | "demo" | "free";
   title: string;
   category: MetroCategory;
   categoryLabel: string;
@@ -48,6 +48,9 @@ export type MetroStationItem = {
   isCurrent: boolean;
   rawBlock?: PlanBlock;
   rawActivity?: DayActivity;
+  freeSlot?: {
+    suggestedDuration: number;
+  };
 };
 
 export type AreaStationGroup = {
@@ -100,6 +103,12 @@ export function getMetroCategoryToken(category: MetroCategory): {
         color: mobileTheme.colors.info,
         soft: mobileTheme.colors.infoSoft,
         text: mobileTheme.colors.info,
+      };
+    case "free":
+      return {
+        color: mobileTheme.colors.primary,
+        soft: mobileTheme.colors.primarySoft,
+        text: mobileTheme.colors.primaryDeep,
       };
     default:
       return {
@@ -218,6 +227,9 @@ export function getFallbackTargetMetric(category: MetroCategory, title: string, 
   }
 }
 
+const MIN_FREE_SLOT_MINUTES = 20;
+const END_OF_DAY_MINUTES = 23 * 60;
+
 export type TodayMetroRouteSectionProps = {
   flow: DayFlowController;
   liveFocus?: TodayLiveFocusController;
@@ -242,13 +254,83 @@ export function TodayMetroRouteSection({
     const items: MetroStationItem[] = [];
     const { feed, isToday, nowMinutes } = flow;
 
+    const canShowFreeSlots = !flow.isPast;
+    const effectiveNow =
+      isToday && nowMinutes >= 0 && nowMinutes < 24 * 60 ? Math.min(23 * 60 + 55, Math.ceil(nowMinutes / 5) * 5) : null;
+
+    let prevEnd: number | null = null;
+
     // Saatli akış öğeleri (timeline)
     for (const item of feed.timeline) {
+      let itemStart: number | null = null;
+      let itemEnd: number | null = null;
+
+      if (item.kind === "plan") {
+        const block = item.block;
+        itemStart = parseClock(block.start);
+        const rawEnd = parseClock(block.end);
+        itemEnd = rawEnd ?? (itemStart !== null ? itemStart + (getBlockMinutes(block) || 30) : null);
+      } else {
+        itemStart = minutesOfIso(item.activity.occurredAt);
+        if (itemStart !== null) {
+          itemEnd = itemStart + Math.max(15, Math.round(item.activity.durationMinutes || 15));
+        }
+      }
+
+      // Boş zaman kontrolü (öğeler arasına boş vakit durağı ekleme)
+      if (canShowFreeSlots && itemStart !== null) {
+        if (prevEnd === null) {
+          if (effectiveNow !== null && itemStart - effectiveNow >= MIN_FREE_SLOT_MINUTES) {
+            const gap = itemStart - effectiveNow;
+            items.push({
+              id: `free-now-${effectiveNow}-${itemStart}`,
+              kind: "free",
+              title: "Şu an boş vakit",
+              category: "free",
+              categoryLabel: "Müsait",
+              icon: "add",
+              startTime: formatClock(effectiveNow),
+              endTime: formatClock(itemStart),
+              startMinutes: effectiveNow,
+              endMinutes: itemStart,
+              durationMinutes: gap,
+              targetMetric: "Plan eklemek için dokun",
+              isCompleted: false,
+              isCurrent: true,
+              freeSlot: { suggestedDuration: gap <= 60 ? gap : 45 },
+            });
+          }
+        } else {
+          const gapStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
+          if (itemStart - gapStart >= MIN_FREE_SLOT_MINUTES) {
+            const gap = itemStart - gapStart;
+            const isNow = effectiveNow !== null && prevEnd <= effectiveNow && itemStart > effectiveNow;
+            items.push({
+              id: `free-gap-${gapStart}-${itemStart}`,
+              kind: "free",
+              title: isNow ? "Şu an boş vakit" : "Boş vakit",
+              category: "free",
+              categoryLabel: "Müsait",
+              icon: "add",
+              startTime: formatClock(gapStart),
+              endTime: formatClock(itemStart),
+              startMinutes: gapStart,
+              endMinutes: itemStart,
+              durationMinutes: gap,
+              targetMetric: "Plan eklemek için dokun",
+              isCompleted: false,
+              isCurrent: isNow,
+              freeSlot: { suggestedDuration: gap <= 60 ? gap : 45 },
+            });
+          }
+        }
+      }
+
       if (item.kind === "plan") {
         const block = item.block;
         const isDone = isFeedPlanComplete(item);
-        const startMin = parseClock(block.start) ?? 0;
-        const endMin = parseClock(block.end) ?? startMin + (getBlockMinutes(block) || 30);
+        const startMin = itemStart ?? 0;
+        const endMin = itemEnd ?? startMin + (getBlockMinutes(block) || 30);
         const duration = getBlockMinutes(block) || Math.max(15, endMin - startMin);
         const isCurrent =
           isToday &&
@@ -286,9 +368,9 @@ export function TodayMetroRouteSection({
       } else if (item.kind === "extra") {
         const act = item.activity;
         const meta = metaFor(act.module);
-        const startMin = minutesOfIso(act.occurredAt) ?? 0;
+        const startMin = itemStart ?? 0;
         const duration = Math.round(act.durationMinutes) || 15;
-        const endMin = startMin + duration;
+        const endMin = itemEnd ?? startMin + duration;
         const actCategory = act.module === "sports" ? "sports" : act.module === "library" ? "book" : "routine";
         const targetText = act.detail ?? getFallbackTargetMetric(actCategory, act.title, duration);
 
@@ -308,6 +390,39 @@ export function TodayMetroRouteSection({
           isCompleted: true,
           isCurrent: false,
           rawActivity: act,
+        });
+      }
+
+      if (itemEnd !== null) {
+        prevEnd = prevEnd === null ? itemEnd : Math.max(prevEnd, itemEnd);
+      } else if (itemStart !== null) {
+        const fallbackEnd = itemStart + 30;
+        prevEnd = prevEnd === null ? fallbackEnd : Math.max(prevEnd, fallbackEnd);
+      }
+    }
+
+    // Son saatli plandan sonra gün bitimine (23:00) kadar boşluk varsa tek bir boş vakit durağı ekle
+    if (canShowFreeSlots && feed.timeline.length > 0 && prevEnd !== null) {
+      const tailStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
+      if (END_OF_DAY_MINUTES - tailStart >= MIN_FREE_SLOT_MINUTES) {
+        const gap = END_OF_DAY_MINUTES - tailStart;
+        const isNow = effectiveNow !== null && prevEnd <= effectiveNow;
+        items.push({
+          id: `free-tail-${tailStart}`,
+          kind: "free",
+          title: isNow ? "Şu an boş vakit" : "Boş vakit",
+          category: "free",
+          categoryLabel: "Müsait",
+          icon: "add",
+          startTime: formatClock(tailStart),
+          endTime: "23:00",
+          startMinutes: tailStart,
+          endMinutes: END_OF_DAY_MINUTES,
+          durationMinutes: gap,
+          targetMetric: "Plan eklemek için dokun",
+          isCompleted: false,
+          isCurrent: isNow,
+          freeSlot: { suggestedDuration: Math.min(45, gap) },
         });
       }
     }
@@ -376,6 +491,7 @@ export function TodayMetroRouteSection({
   const stationsByArea = useMemo<AreaStationGroup[]>(() => {
     const groupMap = new Map<MetroCategory, AreaStationGroup>();
     for (const st of stations) {
+      if (st.kind === "free") continue;
       let group = groupMap.get(st.category);
       if (!group) {
         const tokens = getMetroCategoryToken(st.category);
@@ -397,8 +513,9 @@ export function TodayMetroRouteSection({
     return Array.from(groupMap.values());
   }, [stations]);
 
-  const totalFeedCount = stations.length;
-  const doneFeedCount = stations.filter(s => s.isCompleted).length;
+  const feedStations = useMemo(() => stations.filter(s => s.kind !== "free"), [stations]);
+  const totalFeedCount = feedStations.length;
+  const doneFeedCount = feedStations.filter(s => s.isCompleted).length;
   const allFeedDone = totalFeedCount > 0 && doneFeedCount === totalFeedCount;
   const totalAreasCount = stationsByArea.length;
 
@@ -428,6 +545,83 @@ export function TodayMetroRouteSection({
   };
 
   const renderStationRow = (act: MetroStationItem, index: number, isLast: boolean) => {
+    if (act.kind === "free") {
+      return (
+        <View
+          key={act.id}
+          style={styles.stationRow}
+          onLayout={act.isCurrent ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+        >
+          {/* Sol: Metro Hattı ve Boş Vakit Durak Noktası */}
+          <View style={styles.trackCol}>
+            <View
+              style={[
+                styles.continuousTrackLine,
+                index === 0 && styles.continuousTrackLineStart,
+                isLast && styles.continuousTrackLineEnd,
+                styles.trackLinePending,
+              ]}
+            />
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${act.title}, ${act.startTime} - ${act.endTime}, plan ekle`}
+              onPress={() => flow.openPlanForDate()}
+              style={[styles.stationNode, styles.stationNodeFree, act.isCurrent && styles.stationNodeFreeCurrent]}
+            >
+              <Ionicons
+                name="add"
+                size={act.isCurrent ? 20 : 18}
+                color={act.isCurrent ? mobileTheme.colors.primaryDeep : mobileTheme.colors.primary}
+              />
+            </Pressable>
+          </View>
+
+          {/* Sağ: Boş Vakit İstasyon Kartı */}
+          <View style={styles.stationContentCol}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${act.title}, ${act.startTime} - ${act.endTime}, plan ekle`}
+              onPress={() => flow.openPlanForDate()}
+              style={({ pressed }) => [
+                styles.stationCard,
+                styles.stationCardFree,
+                act.isCurrent && styles.stationCardFreeCurrent,
+                pressed && styles.pressed,
+              ]}
+            >
+              <View style={styles.stationTopRow}>
+                <View style={[styles.stationTimeBadge, act.isCurrent && styles.stationTimeBadgeFreeCurrent]}>
+                  <Text style={[styles.stationTimeText, act.isCurrent && styles.stationTimeTextFreeCurrent]}>
+                    {act.startTime} - {act.endTime}
+                  </Text>
+                </View>
+                <Text style={styles.stationDuration}>{act.durationMinutes} dk</Text>
+              </View>
+
+              <Text style={[styles.stationTitle, act.isCurrent && styles.stationTitleCurrent]}>{act.title}</Text>
+
+              <View style={styles.stationMetricRow}>
+                <Ionicons
+                  name="add-circle-outline"
+                  size={13}
+                  color={act.isCurrent ? mobileTheme.colors.primaryDeep : mobileTheme.colors.primary}
+                />
+                <Text
+                  style={[
+                    styles.stationMetricText,
+                    act.isCurrent ? styles.freeSlotMetricTextCurrent : styles.freeSlotMetricText,
+                  ]}
+                >
+                  Plan eklemek için dokun
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+      );
+    }
+
     const isExpanded = expandedId === act.id;
     const isTransfer = act.category === "break";
     const actTokens = getMetroCategoryToken(act.category);
@@ -894,6 +1088,16 @@ const styles = themedStyles(() => ({
   stationNodeTransfer: {
     borderColor: mobileTheme.colors.warning,
   },
+  stationNodeFree: {
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.primarySoft,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  stationNodeFreeCurrent: {
+    borderWidth: 2.5,
+    borderColor: mobileTheme.colors.primary,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   stationContentCol: {
     flex: 1,
     paddingLeft: mobileTheme.spacing.xs,
@@ -913,6 +1117,15 @@ const styles = themedStyles(() => ({
   stationCardDone: {
     opacity: 0.85,
   },
+  stationCardFree: {
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  stationCardFreeCurrent: {
+    borderColor: mobileTheme.colors.primary,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   stationTopRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -924,9 +1137,15 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.xs,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
+  stationTimeBadgeFreeCurrent: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   stationTimeText: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
+  },
+  stationTimeTextFreeCurrent: {
+    color: mobileTheme.colors.primaryDeep,
   },
   stationDuration: {
     marginLeft: "auto",
@@ -954,6 +1173,12 @@ const styles = themedStyles(() => ({
   stationMetricText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
+  },
+  freeSlotMetricText: {
+    color: mobileTheme.colors.primary,
+  },
+  freeSlotMetricTextCurrent: {
+    color: mobileTheme.colors.primaryDeep,
   },
   expandedDetails: {
     marginTop: mobileTheme.spacing.xs,
