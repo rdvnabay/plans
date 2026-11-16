@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
 import { IslamBottomNav, type IslamTab } from "@/features/islam/IslamBottomNav";
 import { IslamRecordHub } from "@/features/islam/IslamRecordHub";
+import { TodayAreaPlanWidget } from "@/features/plan";
 import {
   IslamDailyAyahCard,
   IslamDailyPrayersRingCard,
@@ -58,6 +59,8 @@ export function IslamScreen() {
                 >
                   {currentTab === "prayer" && (
                     <View style={styles.tabContent}>
+                      {/* Günün Planı Odak Kartı (İslami Gelişim) */}
+                      <TodayAreaPlanWidget module="islam" />
                       <IslamPrayerCountdownCard />
                       <IslamDailyPrayersRingCard />
                     </View>

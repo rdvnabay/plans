@@ -11,6 +11,7 @@ import {
   type CourseSettingsData,
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
+import { TodayAreaPlanWidget } from "@/features/plan";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 import { resolveCourseColor, toCourseDayOfWeekFromDateKey } from "./api";
@@ -143,6 +144,9 @@ export function CoursesOverviewTab({
 
   return (
     <View style={styles.stack}>
+      {/* Günün Planı Odak Kartı (Dersler) */}
+      <TodayAreaPlanWidget module="courses" />
+
       {/* Kule 1: Bugünün Kalan Dersleri */}
       <Card style={styles.towerCard}>
         <View style={styles.towerHeader}>

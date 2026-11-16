@@ -35,6 +35,7 @@ import { SportRecordHub } from "@/features/sports/SportRecordHub";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
 import { SportsBottomNav, type SportsTab } from "@/features/sports/SportsBottomNav";
 import { SportWorkoutTracker } from "@/features/sports/SportWorkoutTracker";
+import { TodayAreaPlanWidget } from "@/features/plan";
 import {
   currentWeek,
   dayTotalsByBranch,
@@ -118,6 +119,9 @@ export function SportsScreen() {
                       >
                         {currentTab === "overview" && (
                           <View style={styles.mainContent}>
+                            {/* Günün Planı Odak Kartı (Spor) */}
+                            <TodayAreaPlanWidget module="sports" />
+
                             {/* 1. Hızlı Başlatıcı / Şablonlar */}
                             <SportsQuickStartCard
                               onSelectTemplate={(branch, duration) =>
