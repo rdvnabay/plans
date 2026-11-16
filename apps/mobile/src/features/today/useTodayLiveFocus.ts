@@ -156,7 +156,7 @@ export function useTodayLiveFocus(flow: DayFlowController): TodayLiveFocusContro
     anytime,
     runningFocusId: runningFocus?.id,
     todayNowMinutes,
-    hasDockContent: Boolean(focus || next || anytime),
+    hasDockContent: Boolean(focus),
     onPause: block => focusTimerActions.pause(todayKey, block.id),
     onResume: focusTimerActions.resume,
     onFinish: finish,
