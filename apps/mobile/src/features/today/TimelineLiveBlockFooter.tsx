@@ -40,13 +40,13 @@ export function TimelineLiveBlockFooter({
         <Text style={styles.statusText}>{view.statusLabel}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${block.title} odak yöntemini seç`}
+          accessibilityLabel={`${block.title} odak ve süreç kontrol panelini aç`}
           hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
           onPress={() => onOpenSession?.(block)}
           style={({ pressed }) => [styles.modeLink, pressed && styles.pressed]}
         >
           <Ionicons name="timer-outline" size={14} color={mobileTheme.colors.primaryDeep} />
-          <Text style={styles.modeLinkText}>Odak Seç</Text>
+          <Text style={styles.modeLinkText}>Odak Paneli</Text>
         </Pressable>
       </View>
 

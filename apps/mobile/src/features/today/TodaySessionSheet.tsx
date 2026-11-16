@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { formatDuration, type PlanBlock } from "@personalhub/shared";
+import type { PlanBlock } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
-import { FocusModePicker } from "./FocusModePicker";
 import { computeFocusDisplay, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
+import { SessionCountdownDial } from "./SessionCountdownDial";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 type TodaySessionSheetProps = {
@@ -16,7 +16,7 @@ type TodaySessionSheetProps = {
   onClose: () => void;
 };
 
-/** Alt çubuktan veya akış içi bloktan açılan Spotify "Now Playing" tarzı odak ve süreç kontrol paneli. */
+/** Alt çubuktan veya akış içi bloktan açılan odak ve süreç kontrol paneli. */
 export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetProps) {
   const now = useNow(1000);
   if (!block) return null;
@@ -35,8 +35,8 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
         : view.isSession
           ? "AKTİF ODAK SEANSI"
           : block.start && block.end
-            ? `${block.start} - ${block.end}`
-            : "GÜN İÇİNDE PLAN";
+            ? "PLANLANDI"
+            : "GÜN İÇİNDE";
 
   const stageStyle = view.isBreak
     ? styles.heroBreak
@@ -57,7 +57,18 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
     block.start && block.end ? `${block.start} – ${block.end}` : null,
   ].filter(Boolean);
 
-  const canPlayPause = !view.isFinished && Boolean(block.start || view.isSession);
+  const canPlayPause = !view.isFinished;
+  const isPlaying = view.isRunning;
+
+  const handlePlayPause = () => {
+    if (view.isPaused) {
+      onResume();
+    } else if (isPlaying) {
+      onPause(block);
+    } else {
+      onStartSession(block, "free");
+    }
+  };
 
   const sheetHeader = (
     <View style={styles.sheetHeader}>
@@ -90,11 +101,18 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
             ) : null}
           </View>
 
-          <View style={styles.artworkTile}>
-            <Ionicons name={artwork.icon} size={28} color={accentColor} />
-          </View>
-
-          <Text style={styles.bigTimer}>{view.countdownText}</Text>
+          <SessionCountdownDial
+            countdownText={view.countdownText}
+            progress={view.progress}
+            elapsedMinutes={view.elapsedMinutes}
+            compactTimeText={view.compactTimeText}
+            isPaused={view.isPaused}
+            isFinished={view.isFinished}
+            isBreak={view.isBreak}
+            isRunning={view.isRunning}
+            isCountUp={view.isCountUp}
+            accentColor={accentColor}
+          />
 
           <View style={styles.trackMeta}>
             <Text style={styles.title} numberOfLines={2}>
@@ -105,23 +123,6 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
                 {subtitleParts.join(" · ")}
               </Text>
             ) : null}
-          </View>
-
-          <View style={styles.progressSection}>
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${Math.round(view.progress * 100)}%`, backgroundColor: accentColor },
-                ]}
-              />
-            </View>
-            <View style={styles.progressLabels}>
-              <Text style={styles.progressTime}>
-                {view.elapsedMinutes > 0 ? `${formatDuration(view.elapsedMinutes)} geçti` : "Yeni başladı"}
-              </Text>
-              <Text style={styles.progressTime}>{view.isFinished ? "Süre doldu" : view.compactTimeText}</Text>
-            </View>
           </View>
         </View>
 
@@ -145,15 +146,19 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
           {canPlayPause ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={view.isPaused ? "Odağı devam ettir" : "Odağı duraklat"}
-              onPress={() => (view.isPaused ? onResume() : onPause(block))}
+              accessibilityLabel={view.isPaused ? "Odağı devam ettir" : isPlaying ? "Odağı duraklat" : "Odağı başlat"}
+              onPress={handlePlayPause}
               style={({ pressed }) => [
                 styles.primaryCircle,
                 { backgroundColor: accentColor },
                 pressed && styles.pressed,
               ]}
             >
-              <Ionicons name={view.isPaused ? "play" : "pause"} size={28} color={mobileTheme.colors.onPrimary} />
+              <Ionicons
+                name={view.isPaused || !isPlaying ? "play" : "pause"}
+                size={28}
+                color={mobileTheme.colors.onPrimary}
+              />
             </Pressable>
           ) : (
             <Pressable
@@ -192,8 +197,6 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
             onClose();
           }}
         />
-
-        <FocusModePicker block={block} activeMode={view.activeMode} onSelectMode={onStartSession} />
       </View>
     </Sheet>
   );
@@ -278,25 +281,11 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
-  artworkTile: {
-    width: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
-    height: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
-    marginTop: mobileTheme.spacing.xs,
-    borderRadius: mobileTheme.radius.lg,
-    backgroundColor: mobileTheme.colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    ...mobileTheme.shadow.card,
-  },
-  bigTimer: {
-    ...mobileTheme.type.timer,
-    color: mobileTheme.colors.text,
-    fontVariant: ["tabular-nums"],
-  },
   trackMeta: {
     width: "100%",
     alignItems: "center",
     gap: mobileTheme.spacing.xs / 2,
+    marginTop: mobileTheme.spacing.xs,
   },
   title: {
     ...mobileTheme.type.titleSm,
@@ -307,32 +296,6 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.body,
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
-  },
-  progressSection: {
-    width: "100%",
-    gap: mobileTheme.spacing.xs,
-    marginTop: mobileTheme.spacing.xs,
-  },
-  progressTrack: {
-    width: "100%",
-    height: mobileTheme.spacing.xs + 2,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surface,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: mobileTheme.radius.full,
-  },
-  progressLabels: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  progressTime: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-    fontVariant: ["tabular-nums"],
   },
   transportRow: {
     flexDirection: "row",
