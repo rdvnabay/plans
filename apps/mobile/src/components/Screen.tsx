@@ -8,7 +8,14 @@ import {
   type PropsWithChildren,
   type ReactElement,
 } from "react";
-import { PanResponder, ScrollView, View, type RefreshControlProps } from "react-native";
+import {
+  PanResponder,
+  ScrollView,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type RefreshControlProps,
+} from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -108,9 +115,20 @@ type ScreenProps = PropsWithChildren<{
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Yatay iç boşluğu özelleştirir (ör. kenardan kenara akış ekranı için `0`). Belirtilmezse varsayılan tema boşluğu kullanılır. */
   horizontalPadding?: number;
+  scrollViewRef?: React.Ref<React.ElementRef<typeof ScrollView>>;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  scrollEventThrottle?: number;
 }>;
 
-export function Screen({ children, scrollable = true, refreshControl, horizontalPadding }: ScreenProps) {
+export function Screen({
+  children,
+  scrollable = true,
+  refreshControl,
+  horizontalPadding,
+  scrollViewRef,
+  onScroll,
+  scrollEventThrottle,
+}: ScreenProps) {
   const { insideTabBar, swipeByDelta, hasSwipeHandler } = useContext(TabBarScreenContext);
   const insets = useSafeAreaInsets();
   const bottomPadding = { paddingBottom: CONTENT_BOTTOM + (insideTabBar ? 0 : insets.bottom) };
@@ -150,10 +168,13 @@ export function Screen({ children, scrollable = true, refreshControl, horizontal
       <OfflineBanner />
       {scrollable ? (
         <ScrollView
+          ref={scrollViewRef}
           contentContainerStyle={[styles.content, paddingOverride, bottomPadding]}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
+          onScroll={onScroll}
+          scrollEventThrottle={scrollEventThrottle}
         >
           {children}
         </ScrollView>

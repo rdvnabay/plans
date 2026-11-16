@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { PlanBlock } from "@personalhub/shared";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -31,6 +32,8 @@ export type DayFlowSectionProps = {
   onOpenSession?: (block: PlanBlock) => void;
   /** Birleşik planlayıcı kartının alt gövdesi olarak gömülü çalıştığında dış çerçeveyi kaldırır. */
   embedded?: boolean;
+  /** Saatlik akışta şu anki zaman noktasının y ofseti değiştiğinde tetiklenir. */
+  onNowAnchorYChange?: (y: number) => void;
 };
 
 /**
@@ -44,7 +47,9 @@ export function DayFlowSection({
   liveFocus,
   onOpenSession,
   embedded = false,
+  onNowAnchorYChange,
 }: DayFlowSectionProps) {
+  const [bodyY, setBodyY] = useState(0);
   const {
     isToday,
     isPast,
@@ -147,7 +152,7 @@ export function DayFlowSection({
       </View>
 
       {/* Akış Gövdesi */}
-      <View style={[styles.body, embedded && styles.bodyEmbedded]}>
+      <View style={[styles.body, embedded && styles.bodyEmbedded]} onLayout={e => setBodyY(e.nativeEvent.layout.y)}>
         {view === "modules" ? (
           <ModuleActivityList
             embedded
@@ -196,6 +201,7 @@ export function DayFlowSection({
             onOpenSession={onOpenSession}
             onPressFreeSlot={canPlan ? openPlanForDate : undefined}
             onPlan={canPlan ? openPlanForDate : undefined}
+            onNowAnchorYChange={chartY => onNowAnchorYChange?.(bodyY + chartY)}
           />
         )}
       </View>
