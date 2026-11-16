@@ -7,11 +7,11 @@ import { NumberStepper } from "@/components/ui/NumberStepper";
 import { Sheet } from "@/components/ui/Sheet";
 import { mobileTheme, themedStyles } from "@/theme";
 import { PLAN_AREAS } from "./mockData";
-import { AccordionInlineKindPrototype } from "./prototypes/AccordionInlineKindPrototype";
-import { BentoGridKindPrototype } from "./prototypes/BentoGridKindPrototype";
-import { CommandHudKindPrototype } from "./prototypes/CommandHudKindPrototype";
-import { RadialDialKindPrototype } from "./prototypes/RadialDialKindPrototype";
-import { SmartIntentKindPrototype } from "./prototypes/SmartIntentKindPrototype";
+import { AdaptiveRecentPrototype } from "./prototypes/AdaptiveRecentPrototype";
+import { BottomThumbAnchorPrototype } from "./prototypes/BottomThumbAnchorPrototype";
+import { BreadcrumbPillPrototype } from "./prototypes/BreadcrumbPillPrototype";
+import { EmbeddedPrefixPrototype } from "./prototypes/EmbeddedPrefixPrototype";
+import { TwoTierSegmentPrototype } from "./prototypes/TwoTierSegmentPrototype";
 import type { Prototype5Id, SelectedPlanAreaState } from "./types";
 
 type Props = {
@@ -31,12 +31,12 @@ const TIME_SLOTS = [
 
 export function PlanAddModalSimulator({ visible, activePrototype, onClose, onAddSuccess }: Props) {
   const [selectedArea, setSelectedArea] = useState<SelectedPlanAreaState>({
-    areaKey: "exams",
-    subItemId: "tyt_mat",
+    areaKey: "library",
+    subItemId: "book_1",
   });
   const [timeSlot, setTimeSlot] = useState<string | null>("19:30");
-  const [duration, setDuration] = useState(45);
-  const [targetAmount, setTargetAmount] = useState(30);
+  const [duration, setDuration] = useState(30);
+  const [targetAmount, setTargetAmount] = useState(20);
 
   const currentAreaMeta = PLAN_AREAS.find(a => a.key === selectedArea.areaKey) ?? PLAN_AREAS[0];
   const currentSubItem = currentAreaMeta.subItems.find(s => s.id === selectedArea.subItemId);
@@ -59,31 +59,31 @@ export function PlanAddModalSimulator({ visible, activePrototype, onClose, onAdd
     <Sheet visible={visible} title="Yeni Plan Ekle" onClose={onClose}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
         {/* ======================================================== */}
-        {/* 1/3 BÖLÜMÜ: ALAN SEÇİMİ (SEÇİLİ PROTOTİP BURADA ÇALIŞIR) */}
+        {/* 1/3 BÖLÜMÜ: ALAN SEÇİMİ (YENİ PROTOTİP BURADA ÇALIŞIR)   */}
         {/* ======================================================== */}
         <View style={styles.sectionWrap}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionStepBadge}>
               <Text style={styles.stepBadgeText}>1 / 3</Text>
             </View>
-            <Text style={styles.sectionStepTitle}>Alan & Konu Seçimi</Text>
+            <Text style={styles.sectionStepTitle}>Alan & Başlık</Text>
           </View>
 
-          {activePrototype === "bento" && <BentoGridKindPrototype selected={selectedArea} onSelect={setSelectedArea} />}
-          {activePrototype === "dial" && <RadialDialKindPrototype selected={selectedArea} onSelect={setSelectedArea} />}
-          {activePrototype === "intent" && (
-            <SmartIntentKindPrototype
-              selected={selectedArea}
-              onSelect={setSelectedArea}
-              onApplyIntentPreset={preset => {
-                setDuration(preset.duration);
-              }}
-            />
+          {activePrototype === "breadcrumb" && (
+            <BreadcrumbPillPrototype selected={selectedArea} onSelect={setSelectedArea} />
           )}
-          {activePrototype === "accordion" && (
-            <AccordionInlineKindPrototype selected={selectedArea} onSelect={setSelectedArea} />
+          {activePrototype === "two_tier" && (
+            <TwoTierSegmentPrototype selected={selectedArea} onSelect={setSelectedArea} />
           )}
-          {activePrototype === "hud" && <CommandHudKindPrototype selected={selectedArea} onSelect={setSelectedArea} />}
+          {activePrototype === "embedded" && (
+            <EmbeddedPrefixPrototype selected={selectedArea} onSelect={setSelectedArea} />
+          )}
+          {activePrototype === "adaptive" && (
+            <AdaptiveRecentPrototype selected={selectedArea} onSelect={setSelectedArea} />
+          )}
+          {activePrototype === "thumb_bar" && (
+            <BottomThumbAnchorPrototype selected={selectedArea} onSelect={setSelectedArea} />
+          )}
         </View>
 
         <View style={styles.divider} />
@@ -118,7 +118,7 @@ export function PlanAddModalSimulator({ visible, activePrototype, onClose, onAdd
             step={5}
             min={15}
             max={180}
-            presets={[25, 45, 60, 90]}
+            presets={[15, 30, 45, 60]}
           />
         </View>
 
@@ -144,7 +144,7 @@ export function PlanAddModalSimulator({ visible, activePrototype, onClose, onAdd
               step={5}
               min={5}
               max={200}
-              presets={[15, 25, 40, 60]}
+              presets={[10, 20, 30, 50]}
             />
           ) : (
             <View style={styles.targetHintBox}>
