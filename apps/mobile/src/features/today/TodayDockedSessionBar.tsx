@@ -1,15 +1,5 @@
-import { useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
 import type { PlanBlock } from "@personalhub/shared";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -22,36 +12,14 @@ type TodayDockedSessionBarProps = {
 };
 
 /**
- * Alt gezinme çubuğunun hemen üstünde yüzen Spotify tarzı mini odak çubuğu.
+ * Alt gezinme çubuğunun hemen üstünde boşluksuz oturan Spotify tarzı mini odak çubuğu.
  * Yalnızca vakti devrede olan veya aktif odak sayacı çalışan aktiviteler için görünür.
  */
 export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionBarProps) {
   const now = useNow(1000);
-  const reducedMotion = useReducedMotion();
-  const pulse = useSharedValue(1);
-  const { todayKey, timer, focus, next, onPause, onResume, onFinish } = live;
+  const { todayKey, timer, focus, next, onPause, onResume } = live;
 
   const focusView = focus ? computeFocusDisplay(focus, todayKey, timer, now.getTime(), now) : null;
-  const isActivelyRunning = Boolean(focusView && !focusView.isPaused && !focusView.isFinished);
-
-  useEffect(() => {
-    if (!isActivelyRunning || reducedMotion) {
-      pulse.value = 1;
-      return;
-    }
-    pulse.value = withRepeat(
-      withSequence(
-        withTiming(0.45, { duration: 900, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 900, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1,
-      false
-    );
-  }, [isActivelyRunning, pulse, reducedMotion]);
-
-  const pulseStyle = useAnimatedStyle(() => ({
-    opacity: pulse.value,
-  }));
 
   if (!focus || !focusView) return null;
 
@@ -98,17 +66,6 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
           >
             <View style={[styles.artwork, artworkWrapStyle]}>
               <Ionicons name={artwork.icon} size={20} color={artworkIconColor} />
-              <Animated.View
-                style={[
-                  styles.liveDot,
-                  focusView.isPaused || focusView.isFinished
-                    ? styles.dotWarn
-                    : focusView.isBreak
-                      ? styles.dotBreak
-                      : styles.dotActive,
-                  pulseStyle,
-                ]}
-              />
             </View>
 
             <View style={styles.textCol}>
@@ -137,15 +94,6 @@ export function TodayDockedSessionBar({ live, onOpenSheet }: TodayDockedSessionB
               <Ionicons name={focusView.isPaused ? "play" : "pause"} size={18} color={mobileTheme.colors.onPrimary} />
             </Pressable>
           ) : null}
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${focus.title} planını tamamla`}
-            onPress={() => onFinish(focus, focusView.elapsedMinutes)}
-            style={({ pressed }) => [styles.circleAction, styles.doneAction, pressed && styles.pressed]}
-          >
-            <Ionicons name="checkmark" size={20} color={mobileTheme.colors.success} />
-          </Pressable>
         </View>
 
         <View style={styles.progressTrack}>
@@ -167,15 +115,12 @@ const styles = themedStyles(() => ({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: mobileTheme.spacing.sm,
-    paddingBottom: mobileTheme.spacing.sm,
     zIndex: 18,
   },
   card: {
-    borderRadius: mobileTheme.radius.lg,
     backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
     overflow: "hidden",
     ...mobileTheme.shadow.raised,
   },
@@ -183,7 +128,7 @@ const styles = themedStyles(() => ({
     minHeight: mobileTheme.touchTarget.min + mobileTheme.spacing.md,
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingHorizontal: mobileTheme.spacing.md,
     paddingVertical: mobileTheme.spacing.xs,
     gap: mobileTheme.touchTarget.gap,
   },
@@ -201,24 +146,10 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.md,
     alignItems: "center",
     justifyContent: "center",
-    position: "relative",
   },
   artworkActive: { backgroundColor: mobileTheme.colors.primarySoft },
   artworkBreak: { backgroundColor: mobileTheme.colors.successSoft },
   artworkWarn: { backgroundColor: mobileTheme.colors.warningSoft },
-  liveDot: {
-    position: "absolute",
-    top: mobileTheme.spacing.xs,
-    right: mobileTheme.spacing.xs,
-    width: mobileTheme.spacing.sm,
-    height: mobileTheme.spacing.sm,
-    borderRadius: mobileTheme.radius.full,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.surfaceRaised,
-  },
-  dotActive: { backgroundColor: mobileTheme.colors.primary },
-  dotBreak: { backgroundColor: mobileTheme.colors.success },
-  dotWarn: { backgroundColor: mobileTheme.colors.warning },
   textCol: { flex: 1, minWidth: 0, gap: mobileTheme.spacing.xs / 2 },
   title: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
@@ -248,9 +179,6 @@ const styles = themedStyles(() => ({
   },
   playAction: {
     backgroundColor: mobileTheme.colors.primary,
-  },
-  doneAction: {
-    backgroundColor: mobileTheme.colors.successSoft,
   },
   progressTrack: {
     height: mobileTheme.spacing.xs,

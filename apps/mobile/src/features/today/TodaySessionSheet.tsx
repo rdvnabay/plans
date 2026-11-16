@@ -1,13 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import type { PlanBlock } from "@personalhub/shared";
+import { formatDuration, type PlanBlock } from "@personalhub/shared";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 import { computeFocusDisplay, formatPlanTargetText, getBlockArtworkMeta } from "./focusView";
-import { SessionCountdownDial } from "./SessionCountdownDial";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
 type TodaySessionSheetProps = {
@@ -101,18 +100,11 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
             ) : null}
           </View>
 
-          <SessionCountdownDial
-            countdownText={view.countdownText}
-            progress={view.progress}
-            elapsedMinutes={view.elapsedMinutes}
-            compactTimeText={view.compactTimeText}
-            isPaused={view.isPaused}
-            isFinished={view.isFinished}
-            isBreak={view.isBreak}
-            isRunning={view.isRunning}
-            isCountUp={view.isCountUp}
-            accentColor={accentColor}
-          />
+          <View style={styles.artworkTile}>
+            <Ionicons name={artwork.icon} size={28} color={accentColor} />
+          </View>
+
+          <Text style={styles.bigTimer}>{view.countdownText}</Text>
 
           <View style={styles.trackMeta}>
             <Text style={styles.title} numberOfLines={2}>
@@ -123,6 +115,23 @@ export function TodaySessionSheet({ block, live, onClose }: TodaySessionSheetPro
                 {subtitleParts.join(" · ")}
               </Text>
             ) : null}
+          </View>
+
+          <View style={styles.progressSection}>
+            <View style={styles.progressTrack}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${Math.round(view.progress * 100)}%`, backgroundColor: accentColor },
+                ]}
+              />
+            </View>
+            <View style={styles.progressLabels}>
+              <Text style={styles.progressTime}>
+                {view.elapsedMinutes > 0 ? `${formatDuration(view.elapsedMinutes)} geçti` : "Yeni başladı"}
+              </Text>
+              <Text style={styles.progressTime}>{view.isFinished ? "Süre doldu" : view.compactTimeText}</Text>
+            </View>
           </View>
         </View>
 
@@ -281,6 +290,21 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
   },
+  artworkTile: {
+    width: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
+    height: mobileTheme.spacing.xxl + mobileTheme.spacing.md,
+    marginTop: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: mobileTheme.colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    ...mobileTheme.shadow.card,
+  },
+  bigTimer: {
+    ...mobileTheme.type.timer,
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+  },
   trackMeta: {
     width: "100%",
     alignItems: "center",
@@ -296,6 +320,32 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.body,
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
+  },
+  progressSection: {
+    width: "100%",
+    gap: mobileTheme.spacing.xs,
+    marginTop: mobileTheme.spacing.xs,
+  },
+  progressTrack: {
+    width: "100%",
+    height: mobileTheme.spacing.xs + 2,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surface,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: mobileTheme.radius.full,
+  },
+  progressLabels: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  progressTime: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
   },
   transportRow: {
     flexDirection: "row",
