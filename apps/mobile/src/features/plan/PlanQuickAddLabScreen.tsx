@@ -16,6 +16,7 @@ import {
 import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
 import { useLanguageProfiles } from "@/features/language";
 import { branches, DEFAULT_SELECTED_BRANCHES, useSportsBranchPreferences } from "@/features/sports";
+import { PlanStartTimePicker, resolveTimedSpan } from "@/features/plan/PlanStartTimePicker";
 import { planActions } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -53,9 +54,9 @@ const generalTemplates: readonly StaticTemplate[] = [
     id: "gen-focus",
     title: "Odaklı çalışma",
     category: "Genel",
-    duration: 25,
+    duration: 30,
     icon: "timer-outline",
-    description: "25 dk derin odak",
+    description: "30 dk derin odak",
   },
   {
     id: "gen-plan",
@@ -93,17 +94,10 @@ const languageActionTypes = [
   { id: "words", label: "Kelime çalış", duration: 15, icon: "text-outline" as const },
   { id: "speaking", label: "Konuşma pratiği", duration: 30, icon: "chatbubbles-outline" as const },
   { id: "grammar", label: "Dilbilgisi", duration: 30, icon: "language-outline" as const },
-  { id: "listening", label: "Dinleme & Okuma", duration: 25, icon: "headset-outline" as const },
+  { id: "listening", label: "Dinleme & Okuma", duration: 30, icon: "headset-outline" as const },
 ] as const;
 
-const durationOptions: readonly (number | null)[] = [15, 25, 30, 45, 60, null];
-
-const startOptions = [
-  { label: "09:00", value: 9 * 60 },
-  { label: "12:00", value: 12 * 60 },
-  { label: "18:00", value: 18 * 60 },
-  { label: "21:00", value: 21 * 60 },
-] as const;
+const durationOptions: readonly (number | null)[] = [15, 30, 45, 60, null];
 
 function getCurrentMinutes() {
   const now = new Date();
@@ -313,9 +307,8 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     if (!canSave) return;
 
     const commit = (bookOverride?: BookDetailDto) => {
-      const start = startMode === "now" ? getCurrentMinutes() : scheduledStart;
-      const calculatedEnd = effectiveDuration === null ? undefined : start + effectiveDuration;
-      const end = calculatedEnd !== undefined && calculatedEnd < 24 * 60 ? calculatedEnd : undefined;
+      const rawStart = startMode === "now" ? getCurrentMinutes() : scheduledStart;
+      const timedSpan = effectiveDuration === null ? null : resolveTimedSpan(rawStart, effectiveDuration);
 
       const title = bookOverride ? `Kitap oku · ${bookOverride.title}` : effectiveTitle;
       const link = bookOverride
@@ -326,14 +319,15 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
         title,
         category,
         ...(link ? { link } : {}),
-        start: formatClock(start),
-        ...(end !== undefined ? { end: formatClock(end) } : {}),
+        ...(timedSpan ? { start: formatClock(timedSpan.start), end: formatClock(timedSpan.end) } : {}),
       });
 
       const message =
-        startMode === "now"
-          ? `“${title}” şimdi başlayacak şekilde eklendi.`
-          : `“${title}” plana eklendi (${formatClock(start)}).`;
+        timedSpan === null
+          ? `“${title}” gün içine eklendi.`
+          : startMode === "now"
+            ? `“${title}” şimdi başlayacak şekilde eklendi.`
+            : `“${title}” plana eklendi (${formatClock(timedSpan.start)}).`;
 
       if (onDone) onDone(message);
     };
@@ -769,49 +763,59 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
           </View>
 
           {/* Başlangıç Seçimi */}
-          <View style={styles.controlSection}>
-            <Text style={styles.fieldLabel}>Ne zaman başlayacaksın?</Text>
-            <View style={styles.chipsRow}>
-              <Chip
-                label="Şimdi başlat"
-                icon="play-outline"
-                selected={startMode === "now"}
-                onPress={() => setStartMode("now")}
-              />
-              <Chip
-                label="Daha sonra"
-                icon="time-outline"
-                selected={startMode === "later"}
-                onPress={() => setStartMode("later")}
-              />
-            </View>
-
-            {startMode === "later" && (
+          {effectiveDuration !== null ? (
+            <View style={styles.controlSection}>
+              <Text style={styles.fieldLabel}>Ne zaman başlayacaksın?</Text>
               <View style={styles.chipsRow}>
-                {startOptions.map(opt => (
-                  <Chip
-                    key={opt.label}
-                    label={opt.label}
-                    selected={scheduledStart === opt.value}
-                    onPress={() => setScheduledStart(opt.value)}
-                  />
-                ))}
+                <Chip
+                  label="Şimdi başlat"
+                  icon="play-outline"
+                  selected={startMode === "now"}
+                  onPress={() => setStartMode("now")}
+                />
+                <Chip
+                  label="Daha sonra"
+                  icon="time-outline"
+                  selected={startMode === "later"}
+                  onPress={() => setStartMode("later")}
+                />
               </View>
-            )}
-          </View>
+
+              {startMode === "later" && (
+                <PlanStartTimePicker
+                  value={scheduledStart}
+                  durationMinutes={effectiveDuration}
+                  onChange={setScheduledStart}
+                />
+              )}
+            </View>
+          ) : (
+            <View style={styles.untimedHintRow}>
+              <Ionicons name="sunny-outline" size={16} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.untimedHintText}>
+                Süresiz planlar gün içinde saatsiz olarak eklenir; saat seçmek için bir süre belirle.
+              </Text>
+            </View>
+          )}
 
           {/* Canlı Özet & Kaydet Butonu */}
           <View style={styles.footerActionBlock}>
             <View style={styles.summaryBadge}>
               <Ionicons name="sparkles-outline" size={16} color={mobileTheme.colors.primary} />
               <Text numberOfLines={1} style={styles.summaryBadgeText}>
-                {effectiveTitle || "Plan başlığı"} · {startMode === "now" ? "Şimdi" : formatClock(scheduledStart)} ·{" "}
-                {effectiveDuration ? `${effectiveDuration} dk` : "Süresiz"}
+                {effectiveTitle || "Plan başlığı"} ·{" "}
+                {effectiveDuration
+                  ? `${
+                      startMode === "now"
+                        ? "Şimdi"
+                        : formatClock(resolveTimedSpan(scheduledStart, effectiveDuration).start)
+                    } · ${effectiveDuration} dk`
+                  : "Gün içinde · Süresiz"}
               </Text>
             </View>
 
             <Button
-              label={startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
+              label={effectiveDuration !== null && startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
               onPress={savePlan}
               disabled={!canSave || startNewReadingCycle.isPending}
               loading={startNewReadingCycle.isPending}
@@ -1168,6 +1172,20 @@ const styles = themedStyles(() => ({
   },
 
   // Alt Canlı Özet ve Kaydet
+  untimedHintRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  untimedHintText: {
+    flex: 1,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
   footerActionBlock: {
     gap: 10,
     paddingTop: 4,
