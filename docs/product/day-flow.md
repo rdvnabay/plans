@@ -174,7 +174,7 @@ Mevcut `wake` / `sleep` **planlanan** aralık olarak kalır.
 - `matchActivityToPlan(activity, blocks)` → `{ kind: "exact" | "suggest" | "none", blockId? }`.
 - `planProgress(block, linkedActivities)` → `{ value, target, done }`.
 - `summarizeDay(plan, activities)` → Günü kapat özeti.
-- `logicalDayKey(date, boundaryHour = 4)` → gece 00:00–04:00 arası kayıtlar önceki güne yazılır (geç yatanlar için).
+- `logicalDayKey(date, boundaryHour = 0)` → Gece yarısından (00:00) itibaren yeni takvim gününe geçilir.
 
 ## 6. Fazlar
 
@@ -190,7 +190,7 @@ Her faz tek başına yayınlanabilir ve kullanıcıya değer verir.
 
 ## 7. Uç durumlar
 
-- **Gece yarısı**: 01:30'da girilen kayıt `logicalDayKey` ile önceki güne düşer; Günü kapat o günü kapatır.
+- **Gece yarısı**: Gece 00:00'dan sonra girilen kayıtlar ve yeni planlar yeni takvim gününe (`logicalDayKey`, 00:00) yazılır.
 - **Tekrarlayan plan örneği** eşleşince o gün için kalıcılaşır (mevcut `planStore` davranışı korunur).
 - **Bir plana birden çok kayıt**: ilerleme toplanır; akışta plan altında kayıtlar alt satır olarak listelenir.
 - **Bir kayıt birden çok plana**: izin yok; en erken açık kesin eşleşme seçilir.
