@@ -220,9 +220,8 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
     gap: 8,
     paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
+    paddingTop: 10,
+    paddingBottom: mobileTheme.spacing.xs,
     backgroundColor: mobileTheme.colors.background,
   },
   contextGroup: {
