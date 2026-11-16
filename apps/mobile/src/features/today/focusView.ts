@@ -39,6 +39,19 @@ export function formatPlanTargetText(block: PlanBlock): string | null {
   return null;
 }
 
+/**
+ * Odak ekranlarında (mini çubuk ve seans paneli) alan ikonu zaten gösterildiği için
+ * "Kitap oku · ", "Kitap: " gibi mükerrer modül açıklamalarını temizleyip asıl başlığı döndürür.
+ */
+export function formatFocusTitle(block: PlanBlock): string {
+  if (block.link?.module === "library" && block.link.label) {
+    return block.link.label;
+  }
+  const title = block.title || "";
+  const cleaned = title.replace(/^(?:kitap\s*(?:oku(?:ma)?)?|kitap)\s*[:·•–-]\s*/i, "").trim();
+  return cleaned || title;
+}
+
 export type ComputedFocusDisplay = {
   isPaused: boolean;
   isFinished: boolean;

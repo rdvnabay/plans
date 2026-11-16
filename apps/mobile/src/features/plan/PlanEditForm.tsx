@@ -55,7 +55,7 @@ function clampStart(minutes: number, duration: number): number {
 }
 
 function buildModuleTitle(kind: PlanKind, link: PlanLink): string {
-  if (kind === "library") return `Kitap: ${link.label}`;
+  if (kind === "library") return link.label;
   if (kind === "exams") return `${link.label} çalışması`;
   if (kind === "language") return `${link.label} pratiği`;
   return link.label;
