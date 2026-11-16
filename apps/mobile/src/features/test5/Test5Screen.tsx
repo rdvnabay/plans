@@ -4,26 +4,28 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
-import { PROTOTYPE_5_SPECS } from "./mockData";
-import { AdaptiveRecentPrototype } from "./prototypes/AdaptiveRecentPrototype";
-import { BottomThumbAnchorPrototype } from "./prototypes/BottomThumbAnchorPrototype";
-import { BreadcrumbPillPrototype } from "./prototypes/BreadcrumbPillPrototype";
-import { EmbeddedPrefixPrototype } from "./prototypes/EmbeddedPrefixPrototype";
-import { TwoTierSegmentPrototype } from "./prototypes/TwoTierSegmentPrototype";
-import { PlanAddModalSimulator } from "./PlanAddModalSimulator";
-import type { Prototype5Id, SelectedPlanAreaState } from "./types";
+import { AREA_PROTOTYPE_SPECS } from "./mockData";
+import { BentoEcosystemPrototype } from "./prototypes/BentoEcosystemPrototype";
+import { FloatingDockPrototype } from "./prototypes/FloatingDockPrototype";
+import { OrbitalRadarPrototype } from "./prototypes/OrbitalRadarPrototype";
+import { PeekDrawerPrototype } from "./prototypes/PeekDrawerPrototype";
+import { SkillTreePrototype } from "./prototypes/SkillTreePrototype";
+import { SplitCategoryRailPrototype } from "./prototypes/SplitCategoryRailPrototype";
+import { SpotlightCommandPrototype } from "./prototypes/SpotlightCommandPrototype";
+import { StoryCirclesPrototype } from "./prototypes/StoryCirclesPrototype";
+import { TimelineMatrixPrototype } from "./prototypes/TimelineMatrixPrototype";
+import { WidgetStackPrototype } from "./prototypes/WidgetStackPrototype";
+import type { AreaModuleKey, AreaPrototypeId } from "./types";
 
 export function Test5Screen() {
-  const [activePrototype, setActivePrototype] = useState<Prototype5Id>("breadcrumb");
-  const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
-  const [lastSavedMessage, setLastSavedMessage] = useState<string | null>(null);
+  const [activePrototype, setActivePrototype] = useState<AreaPrototypeId>("bento");
+  const [lastActionToast, setLastActionToast] = useState<string | null>(null);
 
-  const [previewSelected, setPreviewSelected] = useState<SelectedPlanAreaState>({
-    areaKey: "library",
-    subItemId: "book_1",
-  });
+  const activeSpec = AREA_PROTOTYPE_SPECS.find(s => s.id === activePrototype) ?? AREA_PROTOTYPE_SPECS[0];
 
-  const activeSpec = PROTOTYPE_5_SPECS.find(s => s.id === activePrototype) ?? PROTOTYPE_5_SPECS[0];
+  const handleAreaAction = (key: AreaModuleKey, action: string) => {
+    setLastActionToast(`[${key.toUpperCase()}] "${action}" eylemi tetiklendi!`);
+  };
 
   return (
     <Screen scrollable={false} horizontalPadding={0}>
@@ -32,52 +34,30 @@ export function Test5Screen() {
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
             <Ionicons name="sparkles" size={20} color={mobileTheme.colors.primary} />
-            <Text style={styles.headerTitle}>Plan Ekle (1/3 Alan) UX Araştırma & Prototip Laboratuvarı</Text>
+            <Text style={styles.headerTitle}>Alanlar & Erişim Deneyimi Laboratuvarı</Text>
           </View>
           <Text style={styles.headerSubtitle}>
-            Mevcut formun sadeliğini ve hızını temel alan, profesyonel ürün standartlarında 5 yeni UX paradigması.
+            Alanlar sayfasını ölü bir listeden çıkarıp widget, dock, çark ve spotlight ile zenginleştiren 10 özgün UX
+            paradigması.
           </Text>
         </View>
 
-        {/* Canlı Modal Simülatörü Açma Kartı */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Modal Popup'ı Canlı Aç"
-          onPress={() => setIsSimulatorOpen(true)}
-          style={({ pressed }) => [styles.simulatorCta, pressed && styles.pressed]}
-        >
-          <View style={styles.simulatorCtaLeft}>
-            <View style={styles.simulatorIconWrap}>
-              <Ionicons name="phone-portrait-outline" size={22} color={mobileTheme.colors.onPrimary} />
-            </View>
-            <View style={styles.simulatorTextWrap}>
-              <Text style={styles.simulatorCtaTitle}>Gerçek Popup İçinde Dene (1/3 + 2/3 + 3/3)</Text>
-              <Text style={styles.simulatorCtaSub}>
-                Seçili prototipi tam akışlı (alan, zaman, hedef) bir Sheet içinde test et.
-              </Text>
-            </View>
-          </View>
-          <View style={styles.simulatorArrow}>
-            <Ionicons name="arrow-forward" size={18} color={mobileTheme.colors.onPrimary} />
-          </View>
-        </Pressable>
-
-        {/* Son Kaydedilen Plan Bildirimi */}
-        {lastSavedMessage ? (
+        {/* Canlı Eylem Geri Bildirimi Toast'u */}
+        {lastActionToast ? (
           <View style={styles.toastCard}>
             <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.success} />
             <Text style={styles.toastText} numberOfLines={2}>
-              {lastSavedMessage}
+              {lastActionToast}
             </Text>
-            <Pressable onPress={() => setLastSavedMessage(null)} hitSlop={8}>
+            <Pressable onPress={() => setLastActionToast(null)} hitSlop={8}>
               <Ionicons name="close" size={16} color={mobileTheme.colors.textSecondary} />
             </Pressable>
           </View>
         ) : null}
 
-        {/* Yatay Prototip Seçici Tabs */}
+        {/* 10 Prototip Yatay Seçici Tabs (Pills) */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selectorRow}>
-          {PROTOTYPE_5_SPECS.map(spec => {
+          {AREA_PROTOTYPE_SPECS.map(spec => {
             const isActive = spec.id === activePrototype;
             return (
               <Pressable
@@ -101,97 +81,87 @@ export function Test5Screen() {
           })}
         </ScrollView>
 
-        {/* Seçili Prototipin UX Araştırma & Tasarım Rationale Kartı */}
+        {/* Seçili Prototipin UX Araştırma & Uzman Görüşü Künyesi */}
         <Card style={styles.specCard}>
           <View style={styles.specHeaderRow}>
             <View style={styles.specTitleWrap}>
               <Text style={styles.specTitle}>{activeSpec.title}</Text>
-              <Text style={styles.specPhilosophy}>
-                <Text style={styles.specBold}>Tasarım Felsefesi: </Text>
-                {activeSpec.philosophy}
-              </Text>
+              <View style={styles.paradigmPill}>
+                <Ionicons name="compass-outline" size={13} color={mobileTheme.colors.primary} />
+                <Text style={styles.paradigmText}>Format: {activeSpec.accessParadigm}</Text>
+              </View>
             </View>
           </View>
 
           <Text style={styles.specSummary}>{activeSpec.conceptSummary}</Text>
 
-          {/* Benchmark & Analiz Bölümü */}
-          <View style={styles.benchmarkBox}>
-            <View style={styles.benchmarkHeader}>
-              <Ionicons name="analytics-outline" size={14} color={mobileTheme.colors.primary} />
-              <Text style={styles.benchmarkTitle}>Pazar Benchmarkı & Araştırma Notu:</Text>
+          {/* Uzman Görüşü & UX Analizi Kutusu */}
+          <View style={styles.expertBox}>
+            <View style={styles.expertHeader}>
+              <Ionicons name="school-outline" size={15} color={mobileTheme.colors.primary} />
+              <Text style={styles.expertTitle}>{"Uzman Görüşü & Tasarım Rationale'ı:"}</Text>
             </View>
-            <Text style={styles.benchmarkRefText}>{activeSpec.benchmarkRef}</Text>
-            <Text style={styles.benchmarkBody}>{activeSpec.uxAnalysis}</Text>
+            <Text style={styles.expertText}>{activeSpec.expertRationale}</Text>
+
+            <View style={styles.benchmarkLine}>
+              <Ionicons name="bookmark-outline" size={13} color={mobileTheme.colors.accentText} />
+              <Text style={styles.benchmarkText}>
+                <Text style={styles.bold}>Benchmark: </Text>
+                {activeSpec.benchmarkRef}
+              </Text>
+            </View>
           </View>
 
-          <View style={styles.specMetricsRow}>
-            <View style={styles.metricItem}>
-              <Text style={styles.metricLabel}>Bilişsel Yük:</Text>
-              <Text style={styles.metricValue}>{activeSpec.cognitiveLoad}</Text>
-            </View>
-            <View style={styles.metricDivider} />
-            <View style={styles.metricItem}>
-              <Text style={styles.metricLabel}>Etkileşim Hızı:</Text>
-              <Text style={styles.metricValue}>{activeSpec.interactionSpeed}</Text>
-            </View>
+          <View style={styles.advantageRow}>
+            <Ionicons name="bulb-outline" size={15} color={mobileTheme.colors.warning} />
+            <Text style={styles.advantageText}>
+              <Text style={styles.bold}>Temel Kazanç: </Text>
+              {activeSpec.uxAdvantage}
+            </Text>
           </View>
         </Card>
 
-        {/* Aktif Prototip Canlı İnceleme Alanı */}
+        {/* Aktif Prototipin Canlı Deneyim Sahnesi */}
         <View style={styles.previewContainer}>
           <View style={styles.previewHeader}>
             <View style={styles.previewDot} />
-            <Text style={styles.previewTitle}>Canlı Form Bileşeni Önizlemesi</Text>
-            <Text style={styles.previewSub}>Dokunarak etkileşimi test edin</Text>
+            <Text style={styles.previewTitle}>Canlı Deneyim Sahnesi</Text>
+            <Text style={styles.previewSub}>Etkileşimi test edin</Text>
           </View>
 
-          <View style={styles.previewBox}>
-            {activePrototype === "breadcrumb" && (
-              <BreadcrumbPillPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "two_tier" && (
-              <TwoTierSegmentPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "embedded" && (
-              <EmbeddedPrefixPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "adaptive" && (
-              <AdaptiveRecentPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "thumb_bar" && (
-              <BottomThumbAnchorPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
+          <View style={styles.previewSurface}>
+            {activePrototype === "bento" && <BentoEcosystemPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "dock" && <FloatingDockPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "spotlight" && <SpotlightCommandPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "widget" && <WidgetStackPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "radar" && <OrbitalRadarPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "stories" && <StoryCirclesPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "rail" && <SplitCategoryRailPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "skill_tree" && <SkillTreePrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "peek_drawer" && <PeekDrawerPrototype onAreaAction={handleAreaAction} />}
+            {activePrototype === "timeline_matrix" && <TimelineMatrixPrototype onAreaAction={handleAreaAction} />}
           </View>
         </View>
 
-        {/* 5 Yeni Prototipin Karşılaştırmalı Tasarım Tablosu */}
+        {/* 10 Prototipin Kapsamlı Karşılaştırmalı Tasarım Tablosu */}
         <Card style={styles.comparisonCard}>
-          <Text style={styles.comparisonTitle}>5 Yeni Prototipin Karşılaştırmalı Analizi</Text>
+          <Text style={styles.comparisonTitle}>10 Prototipin Erişim Paradigması & Karşılaştırması</Text>
           <View style={styles.tableWrap}>
             <View style={styles.tableHeader}>
-              <Text style={[styles.tableCol, styles.col1]}>Prototip</Text>
-              <Text style={[styles.tableCol, styles.col2]}>Mevcut Forma Göre Kazanç</Text>
-              <Text style={[styles.tableCol, styles.col3]}>Benchmark</Text>
+              <Text style={[styles.tableCol, styles.col1]}># Prototip</Text>
+              <Text style={[styles.tableCol, styles.col2]}>Erişim Formatı</Text>
+              <Text style={[styles.tableCol, styles.col3]}>Pazar Örneği</Text>
             </View>
-            {PROTOTYPE_5_SPECS.map(s => (
+            {AREA_PROTOTYPE_SPECS.map(s => (
               <View key={s.id} style={styles.tableRow}>
                 <Text style={[styles.tableCell, styles.col1, styles.boldCell]}>{s.label}</Text>
-                <Text style={[styles.tableCell, styles.col2]}>{s.badge}</Text>
+                <Text style={[styles.tableCell, styles.col2]}>{s.accessParadigm}</Text>
                 <Text style={[styles.tableCell, styles.col3]}>{s.benchmarkRef}</Text>
               </View>
             ))}
           </View>
         </Card>
       </ScrollView>
-
-      {/* Gerçek Popup Simülatörü */}
-      <PlanAddModalSimulator
-        visible={isSimulatorOpen}
-        activePrototype={activePrototype}
-        onClose={() => setIsSimulatorOpen(false)}
-        onAddSuccess={msg => setLastSavedMessage(msg)}
-      />
     </Screen>
   );
 }
@@ -218,44 +188,6 @@ const styles = themedStyles(() => ({
   headerSubtitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-  },
-  simulatorCta: {
-    marginHorizontal: mobileTheme.spacing.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 12,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  simulatorCtaLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flex: 1,
-  },
-  simulatorIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: mobileTheme.colors.onPrimaryOverlay,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  simulatorTextWrap: {
-    flex: 1,
-  },
-  simulatorCtaTitle: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.onPrimary,
-  },
-  simulatorCtaSub: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.onPrimary,
-    opacity: 0.85,
-  },
-  simulatorArrow: {
-    paddingLeft: 6,
   },
   toastCard: {
     marginHorizontal: mobileTheme.spacing.md,
@@ -329,73 +261,76 @@ const styles = themedStyles(() => ({
   },
   specTitleWrap: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   specTitle: {
     ...mobileTheme.type.heading,
     color: mobileTheme.colors.text,
   },
-  specPhilosophy: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
+  paradigmPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    alignSelf: "flex-start",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: mobileTheme.radius.xs,
   },
-  specBold: {
+  paradigmText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
+    color: mobileTheme.colors.primary,
   },
   specSummary: {
     ...mobileTheme.type.body,
     color: mobileTheme.colors.text,
   },
-  benchmarkBox: {
+  expertBox: {
     padding: 10,
     borderRadius: mobileTheme.radius.sm,
     backgroundColor: mobileTheme.colors.surfaceSoft,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
-    gap: 4,
+    gap: 6,
   },
-  benchmarkHeader: {
+  expertHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
-  benchmarkTitle: {
+  expertTitle: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
   },
-  benchmarkRefText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
-  },
-  benchmarkBody: {
+  expertText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
-  specMetricsRow: {
+  benchmarkLine: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    padding: 8,
-    borderRadius: mobileTheme.radius.sm,
+    gap: 5,
+    marginTop: 2,
   },
-  metricItem: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
+  benchmarkText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.accentText,
   },
-  metricDivider: {
-    width: 1,
-    height: 20,
-    backgroundColor: mobileTheme.colors.border,
+  bold: {
+    ...mobileTheme.type.captionStrong,
   },
-  metricLabel: {
+  advantageRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  advantageText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
-  },
-  metricValue: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
+    flex: 1,
   },
   previewContainer: {
     marginHorizontal: mobileTheme.spacing.md,
@@ -421,7 +356,7 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
     marginLeft: "auto",
   },
-  previewBox: {
+  previewSurface: {
     padding: 12,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surface,
@@ -471,15 +406,12 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.captionStrong,
   },
   col1: {
-    width: 100,
-  },
-  col2: {
-    flex: 1,
-  },
-  col3: {
     width: 110,
   },
-  pressed: {
-    opacity: 0.8,
+  col2: {
+    width: 95,
+  },
+  col3: {
+    flex: 1,
   },
 }));

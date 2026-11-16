@@ -1,53 +1,60 @@
 import type { Ionicons } from "@expo/vector-icons";
+import type { NativeModuleColorKey } from "@personalhub/ui-tokens/native";
 
-export type Prototype5Id = "breadcrumb" | "two_tier" | "embedded" | "adaptive" | "thumb_bar";
+export type AreaPrototypeId =
+  | "bento"
+  | "dock"
+  | "spotlight"
+  | "widget"
+  | "radar"
+  | "stories"
+  | "rail"
+  | "skill_tree"
+  | "peek_drawer"
+  | "timeline_matrix";
 
-export type PlanAreaKey = "general" | "exams" | "library" | "courses" | "sports" | "language" | "islam";
+export type AreaModuleKey = NativeModuleColorKey;
 
-export type SubItemOption = {
-  id: string;
+export type AreaLiveCardData = {
+  key: AreaModuleKey;
   title: string;
-  subtitle?: string;
-  badge?: string;
-};
-
-export type PlanAreaMeta = {
-  key: PlanAreaKey;
-  label: string;
   shortLabel: string;
+  category: "study" | "health" | "spirit" | "finance" | "growth";
   icon: keyof typeof Ionicons.glyphMap;
   description: string;
-  quickStat: string;
-  defaultUnit?: string;
-  defaultAmount?: number;
-  subItems: readonly SubItemOption[];
+  statValue: string;
+  statLabel: string;
+  progressPercent: number; // 0 - 100
+  streakDays: number;
+  quickActionLabel: string;
+  timeSlot: "morning" | "afternoon" | "evening";
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+  lastActivity: string;
+  route: string;
 };
 
-export type SelectedPlanAreaState = {
-  areaKey: PlanAreaKey;
-  subItemId?: string;
-  customTitle?: string;
-};
-
-export type RecentFocusShortcut = {
-  id: string;
-  areaKey: PlanAreaKey;
-  subItemId: string;
-  label: string;
-  subLabel: string;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-export type Prototype5Spec = {
-  id: Prototype5Id;
+export type AreaPrototypeSpec = {
+  id: AreaPrototypeId;
   label: string;
   badge: string;
   title: string;
   conceptSummary: string;
-  uxAnalysis: string;
-  philosophy: string;
-  cognitiveLoad: "Minimal" | "Düşük" | "Dengeli";
-  interactionSpeed: "1 Dokunuş (~0.4s)" | "2 Dokunuş (~0.8s)" | "Akıcı (~1.0s)";
+  expertRationale: string;
+  uxAdvantage: string;
+  accessParadigm:
+    | "Sayfa İçi Grid"
+    | "Yüzen Dock"
+    | "Spotlight Arama"
+    | "Widget Stack"
+    | "Yaşam Çemberi"
+    | "Story Halkaları"
+    | "Split Rail"
+    | "Oyunlaştırılmış Ağaç"
+    | "Peek Çekmecesi"
+    | "Zaman Matrisi";
+  bestFor: string;
   benchmarkRef: string;
   icon: keyof typeof Ionicons.glyphMap;
 };
