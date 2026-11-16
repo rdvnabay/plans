@@ -23,7 +23,7 @@ type SheetProps = PropsWithChildren<{
 }>;
 
 /** Klavye açıldığında panel ile klavye arasında bırakılan emniyet marjini (WhatsApp benzeri nefes payı). */
-const KEYBOARD_GAP = 12;
+const KEYBOARD_GAP = 18;
 
 /** Alttan açılan panel: başparmak bölgesinde düzenleme ve hızlı formlar için. */
 export function Sheet({ visible, title = "", onClose, header, showClose = true, children }: SheetProps) {
@@ -142,5 +142,5 @@ const styles = themedStyles(() => ({
     marginBottom: 2,
   },
   title: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  content: { gap: 12, paddingBottom: 16 },
+  content: { gap: 12, paddingBottom: 28 },
 }));
