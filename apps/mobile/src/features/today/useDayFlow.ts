@@ -73,7 +73,7 @@ export type DayFlowController = {
 export function useDayFlow(dateKey?: string): DayFlowController {
   const playCompletionFeedback = usePlanCompletionFeedback();
   const now = useNow();
-  // Gece 04:00'e kadar önceki gün sürer (geç yatanın günü yarıda bölünmez).
+  // Gece yarısından (00:00) itibaren yeni takvim gününe geçilir.
   const todayKey = logicalDayKey(now);
   const activeDateKey = dateKey ?? todayKey;
   const isToday = activeDateKey === todayKey;
