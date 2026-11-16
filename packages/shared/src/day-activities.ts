@@ -5,7 +5,8 @@
 
 import type { PlanTargetUnit } from "./day-plan";
 
-export type DayActivityModule = "exams" | "library" | "sports" | "islam" | "language" | "tech" | "health" | "other";
+export type DayActivityModule =
+  "exams" | "library" | "sports" | "islam" | "language" | "courses" | "tech" | "health" | "other";
 
 export type DayActivity = {
   id: string;
@@ -36,10 +37,14 @@ export type DayActivitySummary = {
 
 const moduleByType: Record<string, DayActivityModule> = {
   exam: "exams",
+  exams: "exams",
   library: "library",
   sports: "sports",
+  sport: "sports",
   islam: "islam",
   language: "language",
+  course: "courses",
+  courses: "courses",
   tech: "tech",
   health: "health",
 };
