@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
-import type { BookDetailDto } from "@personalhub/api-client";
-import { formatClock, logicalDayKey } from "@personalhub/shared";
+import type { BookDetailDto, CourseDto } from "@personalhub/api-client";
+import { formatClock, logicalDayKey, type PlanLink } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -16,11 +16,12 @@ import {
 import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
 import { useLanguageProfiles } from "@/features/language";
 import { branches, DEFAULT_SELECTED_BRANCHES, useSportsBranchPreferences } from "@/features/sports";
+import { useCoursesOverview } from "@/features/courses";
 import { PlanStartTimePicker, resolveTimedSpan } from "@/features/plan/PlanStartTimePicker";
 import { planActions } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type Category = "Genel" | "Kitap" | "Sınav" | "Spor" | "Dil";
+type Category = "Genel" | "Dersler" | "Kitap" | "Sınav" | "Spor" | "Dil" | "İslami gelişim";
 
 type StaticTemplate = {
   id: string;
@@ -43,10 +44,12 @@ const categories: readonly {
   description: string;
 }[] = [
   { value: "Genel", icon: "apps-outline", description: "Odak & günlük işler" },
+  { value: "Dersler", icon: "calendar-outline", description: "Ders, etüt & ödev" },
   { value: "Kitap", icon: "book-outline", description: "Okuma & not alma" },
   { value: "Sınav", icon: "school-outline", description: "Soru çözümü & tekrar" },
   { value: "Spor", icon: "fitness-outline", description: "Egzersiz & hareket" },
   { value: "Dil", icon: "language-outline", description: "Kelime & pratik" },
+  { value: "İslami gelişim", icon: "moon-outline", description: "Namaz & Kur’an" },
 ];
 
 const generalTemplates: readonly StaticTemplate[] = [
@@ -84,6 +87,164 @@ const generalTemplates: readonly StaticTemplate[] = [
   },
 ];
 
+const courseActionTypes = [
+  { id: "study", label: "Ders çalış", duration: 40, icon: "book-outline" as const },
+  { id: "homework", label: "Ödev yap", duration: 30, icon: "document-text-outline" as const },
+  { id: "review", label: "Konu tekrarı", duration: 30, icon: "refresh-outline" as const },
+  { id: "exam-prep", label: "Yazılıya hazırlık", duration: 45, icon: "school-outline" as const },
+] as const;
+
+const courseTemplates: readonly StaticTemplate[] = [
+  {
+    id: "course-study",
+    title: "Ders çalışması",
+    category: "Dersler",
+    duration: 40,
+    icon: "book-outline",
+    description: "40 dk odaklı konu çalışması",
+  },
+  {
+    id: "course-homework",
+    title: "Ödev tamamlama",
+    category: "Dersler",
+    duration: 30,
+    icon: "document-text-outline",
+    description: "30 dk ödev ve görevler",
+  },
+  {
+    id: "course-review",
+    title: "Ders tekrarı",
+    category: "Dersler",
+    duration: 30,
+    icon: "refresh-outline",
+    description: "30 dk günün derslerini pekiştir",
+  },
+  {
+    id: "course-exam-prep",
+    title: "Yazılı sınav hazırlığı",
+    category: "Dersler",
+    duration: 45,
+    icon: "school-outline",
+    description: "45 dk sınav soru ve not tekrarı",
+  },
+];
+
+const islamSectionTypes = [
+  { id: "prayer", label: "Namaz", icon: "time-outline" as const },
+  { id: "quran", label: "Kur’an-ı Kerîm", icon: "book-outline" as const },
+  { id: "dhikr", label: "Zikir & Dua", icon: "heart-outline" as const },
+] as const;
+
+type IslamTemplateItem = {
+  id: string;
+  title: string;
+  duration: number;
+  icon: keyof typeof Ionicons.glyphMap;
+  description: string;
+};
+
+const prayerTemplates: readonly IslamTemplateItem[] = [
+  { id: "fajr", title: "Sabah namazı", duration: 15, icon: "moon-outline", description: "15 dk sünnet & farz" },
+  {
+    id: "dhuhr",
+    title: "Öğle namazı",
+    duration: 20,
+    icon: "sunny-outline",
+    description: "20 dk ilk sünnet, farz & son sünnet",
+  },
+  { id: "asr", title: "İkindi namazı", duration: 15, icon: "sunny-outline", description: "15 dk sünnet & farz" },
+  {
+    id: "maghrib",
+    title: "Akşam namazı",
+    duration: 15,
+    icon: "partly-sunny-outline",
+    description: "15 dk farz & sünnet",
+  },
+  {
+    id: "isha",
+    title: "Yatsı & Vitir namazı",
+    duration: 25,
+    icon: "moon-outline",
+    description: "25 dk yatsı ve vitir vacip",
+  },
+  {
+    id: "jumuah",
+    title: "Cuma namazı",
+    duration: 45,
+    icon: "people-outline",
+    description: "45 dk cuma namazı ve hutbe",
+  },
+  {
+    id: "qada",
+    title: "Kaza namazı",
+    duration: 20,
+    icon: "hourglass-outline",
+    description: "20 dk geçmiş namaz kazası",
+  },
+  {
+    id: "tahajjud",
+    title: "Teheccüd / Nafile",
+    duration: 20,
+    icon: "sparkles-outline",
+    description: "20 dk gece teheccüd / nafile namazı",
+  },
+];
+
+const quranTemplates: readonly IslamTemplateItem[] = [
+  {
+    id: "quran-khatm",
+    title: "Kur’an-ı Kerîm hatim okuması",
+    duration: 30,
+    icon: "book-outline",
+    description: "30 dk günlük hatim cüzü/sayfaları",
+  },
+  {
+    id: "quran-tafsir",
+    title: "Meal ve tefsir okuma",
+    duration: 20,
+    icon: "reader-outline",
+    description: "20 dk ayet meali ve tefekkür",
+  },
+  {
+    id: "quran-memorize",
+    title: "Sure ezberi ve tekrarı",
+    duration: 20,
+    icon: "bookmark-outline",
+    description: "20 dk yeni ezber veya pekiştirme",
+  },
+  {
+    id: "quran-yasin",
+    title: "Yâsîn / Mülk / Nebe okuması",
+    duration: 15,
+    icon: "document-text-outline",
+    description: "15 dk faziletli sureler tilaveti",
+  },
+];
+
+const dhikrTemplates: readonly IslamTemplateItem[] = [
+  {
+    id: "dhikr-tasbihat",
+    title: "Sabah / Akşam tesbihatı",
+    duration: 15,
+    icon: "heart-outline",
+    description: "15 dk namaz tesbihatı & dualar",
+  },
+  {
+    id: "dhikr-daily",
+    title: "Günlük zikir ve salavat",
+    duration: 15,
+    icon: "repeat-outline",
+    description: "15 dk 100 istiğfar, salavat ve kelime-i tevhid",
+  },
+  {
+    id: "dhikr-jawshan",
+    title: "Cevşen / Dua vakti",
+    duration: 20,
+    icon: "shield-checkmark-outline",
+    description: "20 dk Cevşen-ül Kebir veya münacat",
+  },
+];
+
 const examActionTypes = [
   { id: "questions", label: "Soru çöz", duration: 45, icon: "document-text-outline" as const },
   { id: "review", label: "Konu tekrarı", duration: 30, icon: "school-outline" as const },
@@ -108,7 +269,7 @@ type SelectedPlanData = {
   title: string;
   category: Category;
   duration: number | null;
-  link?: { module: "library" | "exams" | "sports" | "language"; refId: string; label: string; examType?: string };
+  link?: PlanLink;
   book?: BookDetailDto;
 };
 
@@ -162,6 +323,14 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
   // Dil API
   const languageProfiles = useLanguageProfiles();
   const [selectedLanguageAction, setSelectedLanguageAction] = useState<string>("words");
+
+  // Dersler API
+  const coursesOverview = useCoursesOverview();
+  const userCourses = coursesOverview.data?.courses ?? [];
+  const [selectedCourseAction, setSelectedCourseAction] = useState<string>("study");
+
+  // İslami Gelişim
+  const [selectedIslamSection, setSelectedIslamSection] = useState<"prayer" | "quran" | "dhikr">("prayer");
 
   // Kitap Listesi
   const searchTerm = bookSearch.trim().toLocaleLowerCase("tr-TR");
@@ -298,6 +467,48 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     setStep(2);
   };
 
+  const selectCourse = (course: CourseDto) => {
+    setCustomMode(false);
+    const action = courseActionTypes.find(a => a.id === selectedCourseAction) ?? courseActionTypes[0];
+    const title = `${course.name} · ${action.label}`;
+    const defaultDur = coursesOverview.data?.settings?.lessonDurationMinutes ?? action.duration;
+    setSelectedPlan({
+      title,
+      category: "Dersler",
+      duration: defaultDur,
+      link: { module: "courses", refId: course.id, label: course.name },
+    });
+    setDuration(defaultDur);
+    setIsCustomDuration(false);
+    setStep(2);
+  };
+
+  const selectCourseTemplate = (tpl: StaticTemplate) => {
+    setCustomMode(false);
+    setSelectedPlan({
+      title: tpl.title,
+      category: "Dersler",
+      duration: tpl.duration,
+      link: { module: "courses", refId: tpl.id, label: tpl.title },
+    });
+    setDuration(tpl.duration);
+    setIsCustomDuration(false);
+    setStep(2);
+  };
+
+  const selectIslamItem = (tpl: IslamTemplateItem) => {
+    setCustomMode(false);
+    setSelectedPlan({
+      title: tpl.title,
+      category: "İslami gelişim",
+      duration: tpl.duration,
+      link: { module: "islam", refId: tpl.id, label: tpl.title },
+    });
+    setDuration(tpl.duration);
+    setIsCustomDuration(false);
+    setStep(2);
+  };
+
   const goBack = () => {
     setStep(cur => Math.max(0, cur - 1));
   };
@@ -425,6 +636,94 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       {/* ADIM 1: ALANA GÖRE ÖZEL SEÇENEKLER */}
       {step === 1 && (
         <View style={styles.stepContent}>
+          {/* --- DERSLER ALANI --- */}
+          {category === "Dersler" && (
+            <View style={styles.panelBlock}>
+              <View style={styles.chipsRow}>
+                {courseActionTypes.map(act => (
+                  <Chip
+                    key={act.id}
+                    icon={act.icon}
+                    label={act.label}
+                    selected={selectedCourseAction === act.id}
+                    onPress={() => setSelectedCourseAction(act.id)}
+                  />
+                ))}
+              </View>
+
+              <Text style={styles.listSectionTitle}>Ders seçimi</Text>
+              {coursesOverview.isPending ? (
+                <Text style={styles.statusHint}>Dersler yükleniyor…</Text>
+              ) : coursesOverview.isError ? (
+                <Text style={styles.statusError}>Dersler alınamadı. Bağlantını kontrol et.</Text>
+              ) : userCourses.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <Ionicons name="calendar-outline" size={22} color={mobileTheme.colors.textMuted} />
+                  <Text style={styles.emptyTitle}>Henüz ders eklenmemiş</Text>
+                  <Text style={styles.emptyDesc}>
+                    Aşağıdaki hazır şablonlardan birini seçebilir veya kendi planını yazabilirsin.
+                  </Text>
+                </View>
+              ) : (
+                <View style={styles.optionList}>
+                  {userCourses.map(course => (
+                    <Pressable
+                      key={course.id}
+                      accessibilityRole="button"
+                      onPress={() => selectCourse(course)}
+                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+                    >
+                      <View style={styles.selectionRowIcon}>
+                        <Ionicons name="calendar-outline" size={17} color={mobileTheme.colors.primary} />
+                      </View>
+                      <View style={styles.selectionRowInfo}>
+                        <Text style={styles.selectionRowTitle}>{course.name}</Text>
+                        {(course.teacher || course.room) && (
+                          <Text numberOfLines={1} style={styles.selectionRowDesc}>
+                            {[course.teacher, course.room].filter(Boolean).join(" · ")}
+                          </Text>
+                        )}
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+
+              {userCourses.length === 0 && (
+                <View style={styles.optionList}>
+                  {courseTemplates.map(tpl => (
+                    <Pressable
+                      key={tpl.id}
+                      accessibilityRole="button"
+                      onPress={() => selectCourseTemplate(tpl)}
+                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+                    >
+                      <View style={styles.selectionRowIcon}>
+                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
+                      </View>
+                      <View style={styles.selectionRowInfo}>
+                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
+                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={selectCustomMode}
+                style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
+              >
+                <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
+                <Text style={styles.customModeBtnText}>Kendi ders planımı yaz</Text>
+                <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
+              </Pressable>
+            </View>
+          )}
+
           {/* --- KİTAP ALANI --- */}
           {category === "Kitap" && (
             <View style={styles.panelBlock}>
@@ -671,6 +970,100 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
               >
                 <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
                 <Text style={styles.customModeBtnText}>Kendi planımı yaz</Text>
+                <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
+              </Pressable>
+            </View>
+          )}
+
+          {/* --- İSLAMİ GELİŞİM ALANI --- */}
+          {category === "İslami gelişim" && (
+            <View style={styles.panelBlock}>
+              <View style={styles.chipsRow}>
+                {islamSectionTypes.map(sec => (
+                  <Chip
+                    key={sec.id}
+                    icon={sec.icon}
+                    label={sec.label}
+                    selected={selectedIslamSection === sec.id}
+                    onPress={() => setSelectedIslamSection(sec.id as "prayer" | "quran" | "dhikr")}
+                  />
+                ))}
+              </View>
+
+              {selectedIslamSection === "prayer" && (
+                <View style={styles.optionList}>
+                  {prayerTemplates.map(tpl => (
+                    <Pressable
+                      key={tpl.id}
+                      accessibilityRole="button"
+                      onPress={() => selectIslamItem(tpl)}
+                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+                    >
+                      <View style={styles.selectionRowIcon}>
+                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
+                      </View>
+                      <View style={styles.selectionRowInfo}>
+                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
+                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+
+              {selectedIslamSection === "quran" && (
+                <View style={styles.optionList}>
+                  {quranTemplates.map(tpl => (
+                    <Pressable
+                      key={tpl.id}
+                      accessibilityRole="button"
+                      onPress={() => selectIslamItem(tpl)}
+                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+                    >
+                      <View style={styles.selectionRowIcon}>
+                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
+                      </View>
+                      <View style={styles.selectionRowInfo}>
+                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
+                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+
+              {selectedIslamSection === "dhikr" && (
+                <View style={styles.optionList}>
+                  {dhikrTemplates.map(tpl => (
+                    <Pressable
+                      key={tpl.id}
+                      accessibilityRole="button"
+                      onPress={() => selectIslamItem(tpl)}
+                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+                    >
+                      <View style={styles.selectionRowIcon}>
+                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
+                      </View>
+                      <View style={styles.selectionRowInfo}>
+                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
+                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+
+              {/* Özel Plan Butonu */}
+              <Pressable
+                accessibilityRole="button"
+                onPress={selectCustomMode}
+                style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
+              >
+                <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
+                <Text style={styles.customModeBtnText}>Kendi ibadet / çalışma planımı yaz</Text>
                 <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
               </Pressable>
             </View>

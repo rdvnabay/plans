@@ -106,6 +106,10 @@ function LinkedModuleForm({
           onSaved={message => onDone(message)}
         />
       );
+    case "courses":
+    case "islam":
+    default:
+      return null;
   }
 }
 

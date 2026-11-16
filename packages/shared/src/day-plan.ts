@@ -9,7 +9,7 @@
 
 /** Planın bağlı olduğu alan kaydı (ör. belirli bir kitap, ders, branş). */
 export type PlanLink = {
-  module: "library" | "exams" | "sports" | "language";
+  module: "library" | "exams" | "sports" | "language" | "courses" | "islam";
   /** Alandaki kaydın kimliği (kitap id, ders id, dil kodu); branş gibi serbest seçimlerde ad. */
   refId: string;
   /** Kayıt adı (ör. kitap başlığı); kayıt silinse de plan okunabilir kalsın diye saklanır. */
@@ -396,7 +396,7 @@ export function getDayPlanProgress(plan: { activities: readonly PlanBlock[] }): 
   };
 }
 
-const linkModules: readonly PlanLink["module"][] = ["library", "exams", "sports", "language"];
+const linkModules: readonly PlanLink["module"][] = ["library", "exams", "sports", "language", "courses", "islam"];
 const targetUnits: readonly PlanTargetUnit[] = ["pages", "questions", "words"];
 
 export function normalizeLink(value: unknown): PlanLink | undefined {
