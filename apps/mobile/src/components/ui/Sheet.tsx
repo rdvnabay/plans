@@ -22,6 +22,9 @@ type SheetProps = PropsWithChildren<{
   showClose?: boolean;
 }>;
 
+/** Klavye açıldığında panel ile klavye arasında bırakılan emniyet marjini (WhatsApp benzeri nefes payı). */
+const KEYBOARD_GAP = 12;
+
 /** Alttan açılan panel: başparmak bölgesinde düzenleme ve hızlı formlar için. */
 export function Sheet({ visible, title = "", onClose, header, showClose = true, children }: SheetProps) {
   const insets = useSafeAreaInsets();
@@ -50,8 +53,9 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
 
   const activeKeyboardHeight = visible ? keyboardHeight : 0;
   const isKeyboardOpen = activeKeyboardHeight > 0;
+  const keyboardLift = isKeyboardOpen ? activeKeyboardHeight + KEYBOARD_GAP : 0;
   const topOffset = Math.max(insets.top, 24) + 56;
-  const sheetMaxHeight = isKeyboardOpen ? Math.max(200, windowHeight - activeKeyboardHeight - topOffset) : "75%";
+  const sheetMaxHeight = isKeyboardOpen ? Math.max(200, windowHeight - keyboardLift - topOffset) : "75%";
 
   return (
     <Modal
@@ -69,7 +73,7 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
           onPress={onClose}
           style={styles.scrim}
         />
-        <View style={[styles.avoider, { paddingBottom: isKeyboardOpen ? activeKeyboardHeight : 0 }]}>
+        <View style={[styles.avoider, { paddingBottom: keyboardLift }]}>
           <View
             accessibilityViewIsModal
             style={[
@@ -77,7 +81,7 @@ export function Sheet({ visible, title = "", onClose, header, showClose = true, 
               {
                 marginTop: topOffset,
                 maxHeight: sheetMaxHeight,
-                paddingBottom: isKeyboardOpen ? 12 : Math.max(insets.bottom, 12),
+                paddingBottom: isKeyboardOpen ? 16 : Math.max(insets.bottom, 12),
               },
             ]}
           >
@@ -138,5 +142,5 @@ const styles = themedStyles(() => ({
     marginBottom: 2,
   },
   title: { ...mobileTheme.type.heading, color: mobileTheme.colors.text },
-  content: { gap: 12, paddingBottom: 4 },
+  content: { gap: 12, paddingBottom: 16 },
 }));
