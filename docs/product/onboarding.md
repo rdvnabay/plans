@@ -43,7 +43,7 @@ Odak alanı ve hedef kaydı, ilgili ilk kullanım ekranlarında kısa ve kapatı
 
 ## Uç durumlar ve veri
 
-- Saat aralığı `logicalDayKey` ile belirlenen mantıksal güne yazılır; 04:00 sınırı mevcut Bugün davranışıyla tutarlıdır.
+- Saat aralığı `logicalDayKey` ile belirlenen takvim gününe (gece yarısı 00:00 geçişli) yazılır; mevcut Bugün davranışıyla tutarlıdır.
 - Hedef API gerektirdiği için çevrimdışı oluşturulmuş sayılmaz; sessizce sıraya alınmaz.
 - Onboarding tamamlanma ve ipucu durumu cihazda tutulur; çıkış yapıldığında oturumlar arası mükerrer açılışı önlemek için korunur. Başarı durumu hedef API sonucundan sonra yazılır.
 - Sunucu hatasında kullanıcının seçimleri kaybolmaz. Tekrar deneyemezse **Atla** ile Bugün’e ulaşabilir.
