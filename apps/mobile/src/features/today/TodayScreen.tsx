@@ -67,6 +67,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   const [timelineAnchorY, setTimelineAnchorY] = useState<number | null>(null);
   const [showJumpToNow, setShowJumpToNow] = useState(false);
   const hasAutoScrolledRef = useRef(false);
+  const hasUserDraggedRef = useRef(false);
 
   const selectedDateKey = picked.forRequest === validRequested ? picked.dateKey : validRequested;
 
@@ -103,15 +104,14 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   const handleSelectDate = useCallback(
     (nextKey: string) => {
       hasAutoScrolledRef.current = false;
+      hasUserDraggedRef.current = false;
       setTimelineAnchorY(null);
       setShowJumpToNow(false);
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
       setPicked({
         forRequest: validRequested,
         dateKey: nextKey === todayKey ? undefined : nextKey,
       });
-      if (nextKey !== todayKey) {
-        scrollViewRef.current?.scrollTo({ y: 0, animated: false });
-      }
     },
     [todayKey, validRequested]
   );
@@ -120,14 +120,22 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   useEffect(() => {
     if (isToday && timelineAnchorY !== null && !hasAutoScrolledRef.current) {
       const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
-      scrollViewRef.current?.scrollTo({ y: targetY, animated: false });
-      hasAutoScrolledRef.current = true;
+      const timer = setTimeout(() => {
+        scrollViewRef.current?.scrollTo({ y: targetY, animated: false });
+        hasAutoScrolledRef.current = true;
+        setShowJumpToNow(false);
+      }, 50);
+      return () => clearTimeout(timer);
     }
   }, [isToday, plannerCardY, timelineAnchorY]);
 
+  const handleScrollBeginDrag = useCallback(() => {
+    hasUserDraggedRef.current = true;
+  }, []);
+
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (!isToday || timelineAnchorY === null) {
+      if (!isToday || timelineAnchorY === null || !hasUserDraggedRef.current) {
         if (showJumpToNow) setShowJumpToNow(false);
         return;
       }
@@ -158,6 +166,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       <Screen
         scrollViewRef={scrollViewRef}
         onScroll={handleScroll}
+        onScrollBeginDrag={handleScrollBeginDrag}
         scrollEventThrottle={16}
         horizontalPadding={0}
         refreshControl={
@@ -206,6 +215,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           ) : null}
 
           <DayFlowSection
+            key={`day-flow-${dateKey}`}
             embedded
             flow={flow}
             title={flowSectionTitle(dateKey, todayKey)}

@@ -117,6 +117,7 @@ type ScreenProps = PropsWithChildren<{
   horizontalPadding?: number;
   scrollViewRef?: React.Ref<React.ElementRef<typeof ScrollView>>;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  onScrollBeginDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   scrollEventThrottle?: number;
 }>;
 
@@ -127,6 +128,7 @@ export function Screen({
   horizontalPadding,
   scrollViewRef,
   onScroll,
+  onScrollBeginDrag,
   scrollEventThrottle,
 }: ScreenProps) {
   const { insideTabBar, swipeByDelta, hasSwipeHandler } = useContext(TabBarScreenContext);
@@ -174,6 +176,7 @@ export function Screen({
           refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
           onScroll={onScroll}
+          onScrollBeginDrag={onScrollBeginDrag}
           scrollEventThrottle={scrollEventThrottle}
         >
           {children}
