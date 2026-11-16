@@ -52,6 +52,11 @@ const TabBarScreenContext = createContext<TabBarScreenContextValue>({
   hasSwipeHandler: noopHasHandler,
 });
 
+const ScreenTopEdgeContext = createContext<boolean>(true);
+
+export const ScreenTopEdgeProvider = ScreenTopEdgeContext.Provider;
+export const useScreenTopEdge = () => useContext(ScreenTopEdgeContext);
+
 type TabBarScreenProviderProps = PropsWithChildren<{
   value?: boolean;
 }>;
@@ -132,9 +137,11 @@ export function Screen({
   scrollEventThrottle,
 }: ScreenProps) {
   const { insideTabBar, swipeByDelta, hasSwipeHandler } = useContext(TabBarScreenContext);
+  const topEdgeEnabled = useContext(ScreenTopEdgeContext);
   const insets = useSafeAreaInsets();
   const bottomPadding = { paddingBottom: CONTENT_BOTTOM + (insideTabBar ? 0 : insets.bottom) };
   const paddingOverride = horizontalPadding !== undefined ? { paddingHorizontal: horizontalPadding } : undefined;
+  const safeAreaEdges = topEdgeEnabled ? (["top", "left", "right"] as const) : (["left", "right"] as const);
 
   const panResponder = useMemo(
     () =>
@@ -166,7 +173,7 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]} {...panResponder.panHandlers}>
+    <SafeAreaView style={styles.safeArea} edges={safeAreaEdges} {...panResponder.panHandlers}>
       <OfflineBanner />
       {scrollable ? (
         <ScrollView

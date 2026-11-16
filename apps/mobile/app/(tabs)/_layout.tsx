@@ -10,11 +10,9 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 const tabIcons: Record<string, [IconName, IconName]> = {
   index: ["sunny", "sunny-outline"],
-  test: ["flask", "flask-outline"],
-  test2: ["add-circle", "add-circle-outline"],
-  test3: ["school", "school-outline"],
-  test4: ["sparkles", "sparkles-outline"],
+  agenda: ["calendar", "calendar-outline"],
   areas: ["apps", "apps-outline"],
+  test: ["flask", "flask-outline"],
 };
 
 function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: MaterialTopTabBarProps) {
@@ -63,7 +61,7 @@ function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: Mater
   );
 }
 
-/** Alt gezinme: Akış · Ajanda · Alanlar · test2 · test3. */
+/** Alt gezinme: Akış · Ajanda · Alanlar · test. */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -96,11 +94,9 @@ export default function TabLayout() {
         }}
       >
         <TopTabs.Screen name="index" options={{ title: "Akış", swipeEnabled: true }} />
-        <TopTabs.Screen name="test" options={{ title: "Ajanda", swipeEnabled: true }} />
+        <TopTabs.Screen name="agenda" options={{ title: "Ajanda", swipeEnabled: true }} />
         <TopTabs.Screen name="areas" options={{ title: "Alanlar", swipeEnabled: true }} />
-        <TopTabs.Screen name="test2" options={{ title: "test2", swipeEnabled: true }} />
-        <TopTabs.Screen name="test3" options={{ title: "test3", swipeEnabled: true }} />
-        <TopTabs.Screen name="test4" options={{ title: "test4", swipeEnabled: true }} />
+        <TopTabs.Screen name="test" options={{ title: "test", swipeEnabled: true }} />
       </TopTabs>
     </TabBarScreenProvider>
   );

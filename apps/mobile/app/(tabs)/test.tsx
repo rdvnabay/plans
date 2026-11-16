@@ -1,4 +1,4 @@
-import { TestScreen } from "@/features/test/TestScreen";
+import { TestHubScreen } from "@/features/testHub";
 import { withTheme } from "@/state/ThemePreferences";
 
-export default withTheme(TestScreen);
+export default withTheme(TestHubScreen);
