@@ -267,8 +267,6 @@ const styles = themedStyles(() => ({
   containerEmbedded: {
     borderRadius: 0,
     borderWidth: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
     backgroundColor: mobileTheme.colors.background,
     paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     paddingVertical: 10,
