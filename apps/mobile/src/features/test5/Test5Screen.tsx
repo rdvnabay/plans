@@ -4,85 +4,111 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
-import { PROTOTYPE_5_SPECS } from "./mockData";
-import { AdaptiveRecentPrototype } from "./prototypes/AdaptiveRecentPrototype";
-import { BottomThumbAnchorPrototype } from "./prototypes/BottomThumbAnchorPrototype";
-import { BreadcrumbPillPrototype } from "./prototypes/BreadcrumbPillPrototype";
-import { EmbeddedPrefixPrototype } from "./prototypes/EmbeddedPrefixPrototype";
-import { TwoTierSegmentPrototype } from "./prototypes/TwoTierSegmentPrototype";
-import { PlanAddModalSimulator } from "./PlanAddModalSimulator";
-import type { Prototype5Id, SelectedPlanAreaState } from "./types";
+import { AGENDA_PROTOTYPE_SPECS, createInitialLabEvents } from "./mockData";
+import { BentoPulsePrototype } from "./prototypes/BentoPulsePrototype";
+import { ChronosRadarPrototype } from "./prototypes/ChronosRadarPrototype";
+import { EditorialLedgerPrototype } from "./prototypes/EditorialLedgerPrototype";
+import { HorizonSplitPrototype } from "./prototypes/HorizonSplitPrototype";
+import { WeeklySwimlanesPrototype } from "./prototypes/WeeklySwimlanesPrototype";
+import type { AgendaLabEvent, AgendaPrototypeId } from "./types";
 
 export function Test5Screen() {
-  const [activePrototype, setActivePrototype] = useState<Prototype5Id>("breadcrumb");
-  const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
-  const [lastSavedMessage, setLastSavedMessage] = useState<string | null>(null);
+  const now = new Date();
+  const [activePrototype, setActivePrototype] = useState<AgendaPrototypeId>("horizon");
+  const [events, setEvents] = useState<AgendaLabEvent[]>(() => createInitialLabEvents());
+  const [selectedYear, setSelectedYear] = useState<number>(now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth());
+  const [periodMode, setPeriodMode] = useState<"month" | "year">("month");
+  const [showRationale, setShowRationale] = useState<boolean>(true);
 
-  const [previewSelected, setPreviewSelected] = useState<SelectedPlanAreaState>({
-    areaKey: "library",
-    subItemId: "book_1",
-  });
+  const activeSpec = AGENDA_PROTOTYPE_SPECS.find(s => s.id === activePrototype) ?? AGENDA_PROTOTYPE_SPECS[0];
 
-  const activeSpec = PROTOTYPE_5_SPECS.find(s => s.id === activePrototype) ?? PROTOTYPE_5_SPECS[0];
+  const handleToggleComplete = (id: string) => {
+    setEvents(prev => prev.map(ev => (ev.id === id ? { ...ev, isCompleted: !ev.isCompleted } : ev)));
+  };
+
+  const handlePrevMonth = () => {
+    setSelectedMonth(prev => {
+      if (prev === 0) {
+        setSelectedYear(y => y - 1);
+        return 11;
+      }
+      return prev - 1;
+    });
+  };
+
+  const handleNextMonth = () => {
+    setSelectedMonth(prev => {
+      if (prev === 11) {
+        setSelectedYear(y => y + 1);
+        return 0;
+      }
+      return prev + 1;
+    });
+  };
+
+  const handleResetToCurrentMonth = () => {
+    const d = new Date();
+    setSelectedYear(d.getFullYear());
+    setSelectedMonth(d.getMonth());
+    setPeriodMode("month");
+  };
+
+  const handleResetAll = () => {
+    const d = new Date();
+    setEvents(createInitialLabEvents());
+    setSelectedYear(d.getFullYear());
+    setSelectedMonth(d.getMonth());
+    setPeriodMode("month");
+  };
+
+  const sharedProps = {
+    events,
+    selectedYear,
+    selectedMonth,
+    periodMode,
+    onChangePeriodMode: setPeriodMode,
+    onSelectMonth: setSelectedMonth,
+    onPrevMonth: handlePrevMonth,
+    onNextMonth: handleNextMonth,
+    onResetToCurrentMonth: handleResetToCurrentMonth,
+    onToggleComplete: handleToggleComplete,
+  };
 
   return (
     <Screen scrollable={false} horizontalPadding={0}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Üst Başlık & Açıklama */}
+        {/* Üst Başlık */}
         <View style={styles.header}>
-          <View style={styles.headerTitleRow}>
-            <Ionicons name="sparkles" size={20} color={mobileTheme.colors.primary} />
-            <Text style={styles.headerTitle}>Plan Ekle (1/3 Alan) UX Araştırma & Prototip Laboratuvarı</Text>
+          <View style={styles.headerTopRow}>
+            <View style={styles.headerTitleGroup}>
+              <Ionicons name="sparkles" size={19} color={mobileTheme.colors.primary} />
+              <Text style={styles.headerTitle}>Ajanda Sayfası UX Prototip Laboratuvarı</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Verileri sıfırla"
+              onPress={handleResetAll}
+              style={styles.resetButton}
+            >
+              <Ionicons name="refresh-outline" size={14} color={mobileTheme.colors.textSecondary} />
+              <Text style={styles.resetButtonText}>Sıfırla</Text>
+            </Pressable>
           </View>
           <Text style={styles.headerSubtitle}>
-            Mevcut formun sadeliğini ve hızını temel alan, profesyonel ürün standartlarında 5 yeni UX paradigması.
+            Aylık değerlendirme, aylar arası geçiş ve yıllık genel bakış için 5 farklı modern UI/UX yaklaşımı.
           </Text>
         </View>
 
-        {/* Canlı Modal Simülatörü Açma Kartı */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Modal Popup'ı Canlı Aç"
-          onPress={() => setIsSimulatorOpen(true)}
-          style={({ pressed }) => [styles.simulatorCta, pressed && styles.pressed]}
-        >
-          <View style={styles.simulatorCtaLeft}>
-            <View style={styles.simulatorIconWrap}>
-              <Ionicons name="phone-portrait-outline" size={22} color={mobileTheme.colors.onPrimary} />
-            </View>
-            <View style={styles.simulatorTextWrap}>
-              <Text style={styles.simulatorCtaTitle}>Gerçek Popup İçinde Dene (1/3 + 2/3 + 3/3)</Text>
-              <Text style={styles.simulatorCtaSub}>
-                Seçili prototipi tam akışlı (alan, zaman, hedef) bir Sheet içinde test et.
-              </Text>
-            </View>
-          </View>
-          <View style={styles.simulatorArrow}>
-            <Ionicons name="arrow-forward" size={18} color={mobileTheme.colors.onPrimary} />
-          </View>
-        </Pressable>
-
-        {/* Son Kaydedilen Plan Bildirimi */}
-        {lastSavedMessage ? (
-          <View style={styles.toastCard}>
-            <Ionicons name="checkmark-circle" size={18} color={mobileTheme.colors.success} />
-            <Text style={styles.toastText} numberOfLines={2}>
-              {lastSavedMessage}
-            </Text>
-            <Pressable onPress={() => setLastSavedMessage(null)} hitSlop={8}>
-              <Ionicons name="close" size={16} color={mobileTheme.colors.textSecondary} />
-            </Pressable>
-          </View>
-        ) : null}
-
-        {/* Yatay Prototip Seçici Tabs */}
+        {/* Yatay Prototip Seçici */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selectorRow}>
-          {PROTOTYPE_5_SPECS.map(spec => {
+          {AGENDA_PROTOTYPE_SPECS.map(spec => {
             const isActive = spec.id === activePrototype;
             return (
               <Pressable
                 key={spec.id}
-                accessibilityRole="button"
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
                 accessibilityLabel={spec.label}
                 onPress={() => setActivePrototype(spec.id)}
                 style={[styles.selectorPill, isActive && styles.selectorPillActive]}
@@ -101,115 +127,80 @@ export function Test5Screen() {
           })}
         </ScrollView>
 
-        {/* Seçili Prototipin UX Araştırma & Tasarım Rationale Kartı */}
+        {/* Seçili Prototipin UX Tasarım Notu (Daraltılabilir) */}
         <Card style={styles.specCard}>
-          <View style={styles.specHeaderRow}>
+          <Pressable accessibilityRole="button" onPress={() => setShowRationale(v => !v)} style={styles.specHeaderRow}>
             <View style={styles.specTitleWrap}>
               <Text style={styles.specTitle}>{activeSpec.title}</Text>
-              <Text style={styles.specPhilosophy}>
-                <Text style={styles.specBold}>Tasarım Felsefesi: </Text>
-                {activeSpec.philosophy}
-              </Text>
+              <Text style={styles.specPhilosophy}>{activeSpec.philosophy}</Text>
             </View>
-          </View>
+            <Ionicons
+              name={showRationale ? "chevron-up" : "chevron-down"}
+              size={18}
+              color={mobileTheme.colors.textMuted}
+            />
+          </Pressable>
 
-          <Text style={styles.specSummary}>{activeSpec.conceptSummary}</Text>
+          {showRationale && (
+            <View style={styles.specBody}>
+              <Text style={styles.specSummary}>{activeSpec.conceptSummary}</Text>
 
-          {/* Benchmark & Analiz Bölümü */}
-          <View style={styles.benchmarkBox}>
-            <View style={styles.benchmarkHeader}>
-              <Ionicons name="analytics-outline" size={14} color={mobileTheme.colors.primary} />
-              <Text style={styles.benchmarkTitle}>Pazar Benchmarkı & Araştırma Notu:</Text>
-            </View>
-            <Text style={styles.benchmarkRefText}>{activeSpec.benchmarkRef}</Text>
-            <Text style={styles.benchmarkBody}>{activeSpec.uxAnalysis}</Text>
-          </View>
-
-          <View style={styles.specMetricsRow}>
-            <View style={styles.metricItem}>
-              <Text style={styles.metricLabel}>Bilişsel Yük:</Text>
-              <Text style={styles.metricValue}>{activeSpec.cognitiveLoad}</Text>
-            </View>
-            <View style={styles.metricDivider} />
-            <View style={styles.metricItem}>
-              <Text style={styles.metricLabel}>Etkileşim Hızı:</Text>
-              <Text style={styles.metricValue}>{activeSpec.interactionSpeed}</Text>
-            </View>
-          </View>
-        </Card>
-
-        {/* Aktif Prototip Canlı İnceleme Alanı */}
-        <View style={styles.previewContainer}>
-          <View style={styles.previewHeader}>
-            <View style={styles.previewDot} />
-            <Text style={styles.previewTitle}>Canlı Form Bileşeni Önizlemesi</Text>
-            <Text style={styles.previewSub}>Dokunarak etkileşimi test edin</Text>
-          </View>
-
-          <View style={styles.previewBox}>
-            {activePrototype === "breadcrumb" && (
-              <BreadcrumbPillPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "two_tier" && (
-              <TwoTierSegmentPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "embedded" && (
-              <EmbeddedPrefixPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "adaptive" && (
-              <AdaptiveRecentPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-            {activePrototype === "thumb_bar" && (
-              <BottomThumbAnchorPrototype selected={previewSelected} onSelect={setPreviewSelected} />
-            )}
-          </View>
-        </View>
-
-        {/* 5 Yeni Prototipin Karşılaştırmalı Tasarım Tablosu */}
-        <Card style={styles.comparisonCard}>
-          <Text style={styles.comparisonTitle}>5 Yeni Prototipin Karşılaştırmalı Analizi</Text>
-          <View style={styles.tableWrap}>
-            <View style={styles.tableHeader}>
-              <Text style={[styles.tableCol, styles.col1]}>Prototip</Text>
-              <Text style={[styles.tableCol, styles.col2]}>Mevcut Forma Göre Kazanç</Text>
-              <Text style={[styles.tableCol, styles.col3]}>Benchmark</Text>
-            </View>
-            {PROTOTYPE_5_SPECS.map(s => (
-              <View key={s.id} style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.col1, styles.boldCell]}>{s.label}</Text>
-                <Text style={[styles.tableCell, styles.col2]}>{s.badge}</Text>
-                <Text style={[styles.tableCell, styles.col3]}>{s.benchmarkRef}</Text>
+              <View style={styles.highlightBox}>
+                <View style={styles.highlightTop}>
+                  <Ionicons name="bulb-outline" size={14} color={mobileTheme.colors.primary} />
+                  <Text style={styles.highlightTitle}>UX Avantajı ({activeSpec.benchmarkRef}):</Text>
+                </View>
+                <Text style={styles.highlightBody}>{activeSpec.uxHighlight}</Text>
               </View>
-            ))}
-          </View>
-        </Card>
-      </ScrollView>
 
-      {/* Gerçek Popup Simülatörü */}
-      <PlanAddModalSimulator
-        visible={isSimulatorOpen}
-        activePrototype={activePrototype}
-        onClose={() => setIsSimulatorOpen(false)}
-        onAddSuccess={msg => setLastSavedMessage(msg)}
-      />
+              <View style={styles.metricsRow}>
+                <View style={styles.metricCol}>
+                  <Text style={styles.metricLabel}>Bilişsel Yük</Text>
+                  <Text style={styles.metricVal}>{activeSpec.cognitiveLoad}</Text>
+                </View>
+                <View style={styles.metricDivider} />
+                <View style={styles.metricCol}>
+                  <Text style={styles.metricLabel}>Etkileşim Karakteri</Text>
+                  <Text style={styles.metricVal}>{activeSpec.interactionSpeed}</Text>
+                </View>
+              </View>
+            </View>
+          )}
+        </Card>
+
+        {/* Canlı Ajanda Prototipi Sahnesi */}
+        <View style={styles.stageContainer}>
+          {activePrototype === "horizon" && <HorizonSplitPrototype {...sharedProps} />}
+          {activePrototype === "chronos" && <ChronosRadarPrototype {...sharedProps} />}
+          {activePrototype === "bento" && <BentoPulsePrototype {...sharedProps} />}
+          {activePrototype === "swimlanes" && <WeeklySwimlanesPrototype {...sharedProps} />}
+          {activePrototype === "ledger" && <EditorialLedgerPrototype {...sharedProps} />}
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
   scrollContent: {
-    paddingBottom: 40,
-    gap: 14,
-  },
-  header: {
     paddingHorizontal: mobileTheme.spacing.md,
     paddingTop: mobileTheme.spacing.sm,
+    paddingBottom: 96,
+    gap: mobileTheme.spacing.md,
+  },
+  header: {
     gap: 4,
   },
-  headerTitleRow: {
+  headerTopRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    justifyContent: "space-between",
+  },
+  headerTitleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flex: 1,
   },
   headerTitle: {
     ...mobileTheme.type.heading,
@@ -219,72 +210,31 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
-  simulatorCta: {
-    marginHorizontal: mobileTheme.spacing.md,
+  resetButton: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: 12,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  simulatorCtaLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flex: 1,
-  },
-  simulatorIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: mobileTheme.colors.onPrimaryOverlay,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  simulatorTextWrap: {
-    flex: 1,
-  },
-  simulatorCtaTitle: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.onPrimary,
-  },
-  simulatorCtaSub: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.onPrimary,
-    opacity: 0.85,
-  },
-  simulatorArrow: {
-    paddingLeft: 6,
-  },
-  toastCard: {
-    marginHorizontal: mobileTheme.spacing.md,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    padding: 10,
-    borderRadius: mobileTheme.radius.sm,
-    backgroundColor: mobileTheme.colors.successSoft,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
-    borderColor: mobileTheme.colors.success,
+    borderColor: mobileTheme.colors.border,
   },
-  toastText: {
+  resetButtonText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
-    flex: 1,
+    color: mobileTheme.colors.textSecondary,
   },
   selectorRow: {
-    paddingHorizontal: mobileTheme.spacing.md,
     gap: 8,
-    alignItems: "center",
+    paddingVertical: 2,
   },
   selectorPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingVertical: 7,
-    paddingLeft: 10,
-    paddingRight: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -296,190 +246,107 @@ const styles = themedStyles(() => ({
   },
   selectorLabel: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.textSecondary,
+    color: mobileTheme.colors.text,
   },
   selectorLabelActive: {
     color: mobileTheme.colors.onPrimary,
   },
   badge: {
     paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingVertical: 2,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   badgeActive: {
     backgroundColor: mobileTheme.colors.onPrimaryOverlay,
   },
   badgeText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.textSecondary,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
   },
   badgeTextActive: {
+    ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
   specCard: {
-    marginHorizontal: mobileTheme.spacing.md,
-    gap: 10,
-    padding: 14,
+    padding: mobileTheme.spacing.sm,
+    borderRadius: mobileTheme.radius.lg,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    gap: 8,
   },
   specHeaderRow: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "flex-start",
+    gap: 8,
   },
   specTitleWrap: {
     flex: 1,
     gap: 2,
   },
   specTitle: {
-    ...mobileTheme.type.heading,
+    ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
   },
   specPhilosophy: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primary,
+  },
+  specBody: {
+    gap: 8,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: mobileTheme.colors.border,
+  },
+  specSummary: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
   },
-  specBold: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
+  highlightBox: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+    borderRadius: mobileTheme.radius.md,
+    padding: 8,
+    gap: 3,
   },
-  specSummary: {
-    ...mobileTheme.type.body,
-    color: mobileTheme.colors.text,
-  },
-  benchmarkBox: {
-    padding: 10,
-    borderRadius: mobileTheme.radius.sm,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    gap: 4,
-  },
-  benchmarkHeader: {
+  highlightTop: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
   },
-  benchmarkTitle: {
+  highlightTitle: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
+    color: mobileTheme.colors.primaryDeep,
   },
-  benchmarkRefText: {
-    ...mobileTheme.type.captionStrong,
+  highlightBody: {
+    ...mobileTheme.type.caption,
     color: mobileTheme.colors.text,
   },
-  benchmarkBody: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-  },
-  specMetricsRow: {
+  metricsRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    padding: 8,
-    borderRadius: mobileTheme.radius.sm,
+    justifyContent: "space-around",
+    paddingTop: 2,
   },
-  metricItem: {
-    flex: 1,
+  metricCol: {
     alignItems: "center",
-    gap: 2,
+    flex: 1,
   },
   metricDivider: {
     width: 1,
-    height: 20,
+    height: 24,
     backgroundColor: mobileTheme.colors.border,
   },
   metricLabel: {
     ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
+    color: mobileTheme.colors.textMuted,
   },
-  metricValue: {
+  metricVal: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
   },
-  previewContainer: {
-    marginHorizontal: mobileTheme.spacing.md,
-    gap: 8,
-  },
-  previewHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  previewDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  previewTitle: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.text,
-  },
-  previewSub: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-    marginLeft: "auto",
-  },
-  previewBox: {
-    padding: 12,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  comparisonCard: {
-    marginHorizontal: mobileTheme.spacing.md,
-    gap: 8,
-    padding: 14,
-  },
-  comparisonTitle: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.text,
-  },
-  tableWrap: {
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    borderRadius: mobileTheme.radius.xs,
-    overflow: "hidden",
-  },
-  tableHeader: {
-    flexDirection: "row",
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
-  },
-  tableRow: {
-    flexDirection: "row",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
-    alignItems: "center",
-  },
-  tableCol: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.textSecondary,
-  },
-  tableCell: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.text,
-  },
-  boldCell: {
-    ...mobileTheme.type.captionStrong,
-  },
-  col1: {
-    width: 100,
-  },
-  col2: {
-    flex: 1,
-  },
-  col3: {
-    width: 110,
-  },
-  pressed: {
-    opacity: 0.8,
+  stageContainer: {
+    gap: mobileTheme.spacing.sm,
   },
 }));
