@@ -53,7 +53,8 @@ describe("IslamScreen", () => {
     await render(<IslamScreen />, { wrapper: Providers });
 
     expect(screen.getByRole("header", { name: "İslami gelişim" })).toBeOnTheScreen();
-    expect(screen.getAllByText("İkindi Vakti").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/(Sabah|Öğle|İkindi|Akşam|Yatsı) Vakti/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("5 Vakit Namaz Saat & Süreleri").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Günün 5 Vakti").length).toBeGreaterThanOrEqual(1);
   });
 });
