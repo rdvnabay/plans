@@ -12,7 +12,6 @@ import {
 } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { metaFor } from "@/features/activity";
-import { INITIAL_FLOW_ACTIVITIES } from "@/features/test4/mockData";
 import { mobileTheme, themedStyles } from "@/theme";
 import { buildTimelineSlots } from "./timelineFreeSlots";
 import type { DayFlowController, DayView } from "./useDayFlow";
@@ -31,7 +30,7 @@ export type MetroCategory = "sports" | "book" | "study" | "code" | "routine" | "
 
 export type MetroStationItem = {
   id: string;
-  kind: "plan" | "extra" | "demo" | "free";
+  kind: "plan" | "extra" | "free";
   title: string;
   category: MetroCategory;
   categoryLabel: string;
@@ -243,8 +242,6 @@ export function TodayMetroRouteSection({
   onNowAnchorYChange,
 }: TodayMetroRouteSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [useDemoFallback, setUseDemoFallback] = useState<boolean>(false);
-  const [demoState, setDemoState] = useState<Record<string, boolean>>({});
   const [nowAnchorY, setNowAnchorY] = useState<number | null>(null);
 
   useEffect(() => {
@@ -253,8 +250,8 @@ export function TodayMetroRouteSection({
     }
   }, [nowAnchorY, onNowAnchorYChange]);
 
-  // 1. API'den gelen gerçek verileri Metro İstasyonları formatına eşle
-  const apiStations = useMemo<MetroStationItem[]>(() => {
+  // 1. API'den gelen gerçek verileri akış öğeleri formatına eşle
+  const stations = useMemo<MetroStationItem[]>(() => {
     const items: MetroStationItem[] = [];
     const { feed, isToday, isPast, nowMinutes, wakeMinutes } = flow;
 
@@ -395,31 +392,6 @@ export function TodayMetroRouteSection({
     return items;
   }, [flow, liveFocus]);
 
-  // Eğer API'de henüz plan yoksa ve demo açık ise INITIAL_FLOW_ACTIVITIES'i kullan
-  const stations = useMemo<MetroStationItem[]>(() => {
-    if (apiStations.length > 0) return apiStations;
-    if (useDemoFallback) {
-      return INITIAL_FLOW_ACTIVITIES.map(act => ({
-        id: act.id,
-        kind: "demo" as const,
-        title: act.title,
-        category: act.category,
-        categoryLabel: act.categoryLabel,
-        icon: act.icon,
-        startTime: act.startTime,
-        endTime: act.endTime,
-        startMinutes: act.startMinutes,
-        endMinutes: act.endMinutes,
-        durationMinutes: act.durationMinutes,
-        targetMetric: act.targetMetric,
-        notes: act.notes,
-        isCompleted: demoState[act.id] ?? act.isCompleted,
-        isCurrent: Boolean(act.isCurrent),
-      }));
-    }
-    return [];
-  }, [apiStations, useDemoFallback, demoState]);
-
   const { view, setView } = flow;
 
   const stationsByArea = useMemo<AreaStationGroup[]>(() => {
@@ -454,14 +426,15 @@ export function TodayMetroRouteSection({
   const allFeedDone = totalFeedCount > 0 && doneFeedCount === totalFeedCount;
   const totalAreasCount = stationsByArea.length;
 
+  const emptyStatusLabel = flow.isPast ? "Kayıt yok" : "Plan yok";
   const statusText =
     view === "modules"
       ? totalAreasCount > 0
         ? `${totalAreasCount} hat · ${doneFeedCount}/${totalFeedCount} Bitti`
-        : "Hat yok"
+        : emptyStatusLabel
       : totalFeedCount > 0
         ? `${doneFeedCount}/${totalFeedCount} Bitti`
-        : "Plan yok";
+        : emptyStatusLabel;
 
   const hasStatusItems = totalFeedCount > 0;
 
@@ -471,11 +444,6 @@ export function TodayMetroRouteSection({
       AccessibilityInfo.announceForAccessibility(
         station.isCompleted ? `${station.title} istasyonu geri alındı.` : `${station.title} istasyonu tamamlandı.`
       );
-    } else if (station.kind === "demo") {
-      setDemoState(prev => {
-        const nextVal = !(prev[station.id] ?? station.isCompleted);
-        return { ...prev, [station.id]: nextVal };
-      });
     }
   };
 
@@ -776,85 +744,68 @@ export function TodayMetroRouteSection({
         </View>
       </View>
 
-      {/* Alanlara Göre Görünüm */}
-      {view === "modules" ? (
-        flow.planLoaded && stations.length === 0 ? (
-          <Card style={styles.emptyCard}>
-            <View style={styles.emptyIconWrap}>
-              <Ionicons name="grid-outline" size={32} color={mobileTheme.colors.primary} />
-            </View>
-            <Text style={styles.emptyTitle}>Alanlara göre metro hattı bulunmuyor</Text>
-            <Text style={styles.emptyMessage}>
-              Gününe planlar ekleyerek her alan için ayrı metro hatları oluşturabilirsin.
-            </Text>
-          </Card>
-        ) : (
-          <View style={styles.areaMetroListContainer}>
-            {stationsByArea.map(group => {
-              const allGroupDone = group.doneCount > 0 && group.doneCount === group.items.length;
-              return (
-                <View key={group.category} style={styles.areaGroupCard}>
-                  {/* Hat Başlığı */}
-                  <View style={styles.areaGroupHeader}>
-                    <View style={[styles.areaGroupIconBadge, { backgroundColor: group.soft }]}>
-                      <Ionicons name={group.icon} size={16} color={group.color} />
-                    </View>
-                    <Text numberOfLines={1} style={styles.areaGroupTitle}>
-                      {group.categoryLabel} Hattı
-                    </Text>
-                    <View style={[styles.areaGroupBadge, allGroupDone && styles.areaGroupBadgeDone]}>
-                      <Text style={[styles.areaGroupBadgeText, allGroupDone && styles.areaGroupBadgeTextDone]}>
-                        {group.doneCount}/{group.items.length} Durak
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Bu Alanın Metro İstasyonları */}
-                  <View style={styles.metroTrackContainer}>
-                    {group.items.map((act, index) => renderStationRow(act, index, index === group.items.length - 1))}
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        )
-      ) : flow.planLoaded && stations.length === 0 ? (
-        /* Saatlik Akış Boş Durumu */
+      {flow.planLoaded && stations.length === 0 ? (
+        /* Boş Gün Durumu */
         <Card style={styles.emptyCard}>
           <View style={styles.emptyIconWrap}>
-            <Ionicons name="subway-outline" size={32} color={mobileTheme.colors.primary} />
+            <Ionicons
+              name={view === "modules" ? "grid-outline" : "calendar-clear-outline"}
+              size={22}
+              color={mobileTheme.colors.primary}
+            />
           </View>
           <Text style={styles.emptyTitle}>
             {flow.isPast
               ? "Bu gün için kayıt bulunmuyor"
               : flow.isToday
-                ? "Bugün için metro durağı bulunmuyor"
-                : "Bu gün için metro durağı bulunmuyor"}
+                ? "Bugün için plan yok"
+                : "Bu gün için plan yok"}
           </Text>
           <Text style={styles.emptyMessage}>
             {flow.isPast
               ? "Bu tarihte kaydedilmiş bir plan veya alan aktivitesi yok. Dilersen geçmiş kaydı ekleyebilirsin."
-              : "Gününe 2–3 plan ekleyerek günlük metro hattını oluşturabilirsin."}
+              : "Gününe plan ekleyerek başlayabilirsin."}
           </Text>
-
-          <View style={styles.emptyActionsRow}>
-            <Pressable accessibilityRole="button" onPress={() => flow.openPlanForDate()} style={styles.emptyActionBtn}>
-              <Ionicons name="add" size={18} color={mobileTheme.colors.onPrimary} />
-              <Text style={styles.emptyActionBtnText}>{flow.isPast ? "Kayıt Ekle" : "Plan Ekle"}</Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setUseDemoFallback(prev => !prev)}
-              style={styles.emptyDemoBtn}
-            >
-              <Ionicons name="flask-outline" size={16} color={mobileTheme.colors.textSecondary} />
-              <Text style={styles.emptyDemoBtnText}>
-                {useDemoFallback ? "Demoyu Gizle" : "Örnek Metro Hattını Gör"}
-              </Text>
-            </Pressable>
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={flow.isPast ? "Kayıt ekle" : "Plan ekle"}
+            onPress={() => flow.openPlanForDate()}
+            style={({ pressed }) => [styles.emptyActionBtn, pressed && styles.pressed]}
+          >
+            <Ionicons name="add" size={18} color={mobileTheme.colors.onPrimary} />
+            <Text style={styles.emptyActionBtnText}>{flow.isPast ? "Kayıt Ekle" : "Plan Ekle"}</Text>
+          </Pressable>
         </Card>
+      ) : view === "modules" ? (
+        /* Alanlara Göre Görünüm */
+        <View style={styles.areaMetroListContainer}>
+          {stationsByArea.map(group => {
+            const allGroupDone = group.doneCount > 0 && group.doneCount === group.items.length;
+            return (
+              <View key={group.category} style={styles.areaGroupCard}>
+                {/* Hat Başlığı */}
+                <View style={styles.areaGroupHeader}>
+                  <View style={[styles.areaGroupIconBadge, { backgroundColor: group.soft }]}>
+                    <Ionicons name={group.icon} size={16} color={group.color} />
+                  </View>
+                  <Text numberOfLines={1} style={styles.areaGroupTitle}>
+                    {group.categoryLabel} Hattı
+                  </Text>
+                  <View style={[styles.areaGroupBadge, allGroupDone && styles.areaGroupBadgeDone]}>
+                    <Text style={[styles.areaGroupBadgeText, allGroupDone && styles.areaGroupBadgeTextDone]}>
+                      {group.doneCount}/{group.items.length} Durak
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Bu Alanın Metro İstasyonları */}
+                <View style={styles.metroTrackContainer}>
+                  {group.items.map((act, index) => renderStationRow(act, index, index === group.items.length - 1))}
+                </View>
+              </View>
+            );
+          })}
+        </View>
       ) : (
         /* Saatlik Metro Hattı & İstasyonlar */
         <View style={styles.metroTrackContainer}>
@@ -1214,21 +1165,21 @@ const styles = themedStyles(() => ({
     opacity: 0.8,
   },
   emptyCard: {
+    marginHorizontal: mobileTheme.spacing.sm,
     padding: mobileTheme.spacing.lg,
     alignItems: "center",
     gap: mobileTheme.spacing.sm,
   },
   emptyIconWrap: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 44,
+    height: 44,
+    borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 4,
   },
   emptyTitle: {
-    ...mobileTheme.type.heading,
+    ...mobileTheme.type.subheading,
     color: mobileTheme.colors.text,
     textAlign: "center",
   },
@@ -1237,37 +1188,20 @@ const styles = themedStyles(() => ({
     color: mobileTheme.colors.textSecondary,
     textAlign: "center",
   },
-  emptyActionsRow: {
-    flexDirection: "row",
-    gap: mobileTheme.spacing.sm,
-    marginTop: 6,
-  },
   emptyActionBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 16,
-    borderRadius: mobileTheme.radius.sm,
+    justifyContent: "center",
+    gap: mobileTheme.spacing.xs,
+    minHeight: mobileTheme.touchTarget.min,
+    marginTop: mobileTheme.spacing.xs,
+    paddingHorizontal: mobileTheme.spacing.md,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.primary,
   },
   emptyActionBtnText: {
     ...mobileTheme.type.label,
     color: mobileTheme.colors.onPrimary,
-  },
-  emptyDemoBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 12,
-    borderRadius: mobileTheme.radius.sm,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  emptyDemoBtnText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
   },
 }));
