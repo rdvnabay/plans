@@ -32,9 +32,6 @@ export type TodayMetroHourglassNodeProps = {
   isPast: boolean;
   isFuture: boolean;
   nowMinutes: number;
-  categoryColor: string;
-  categorySoft: string;
-  categoryOnColor: string;
   focusBlock?: PlanBlock;
   focusTodayKey?: string;
   focusTimer?: FocusTimerState | null;
@@ -80,9 +77,6 @@ export function TodayMetroHourglassNode({
   isPast,
   isFuture,
   nowMinutes,
-  categoryColor,
-  categorySoft,
-  categoryOnColor,
   focusBlock,
   focusTodayKey,
   focusTimer,
@@ -137,8 +131,11 @@ export function TodayMetroHourglassNode({
     height: Math.max(0, innerSize * progressSv.get()),
   }));
 
+  const nodeColor = mobileTheme.colors.primary;
+  const onNodeColor = mobileTheme.colors.onPrimary;
+
   const showDualFill = !isCompleted && hourglass.isFilling;
-  const outerBg = isCompleted ? categoryColor : hourglass.isOverflowing ? categorySoft : mobileTheme.colors.surface;
+  const outerBg = isCompleted ? nodeColor : mobileTheme.colors.surface;
 
   return (
     <Pressable
@@ -150,26 +147,25 @@ export function TodayMetroHourglassNode({
       style={({ pressed }) => [
         styles.node,
         isCurrent && styles.nodeCurrent,
-        !isCompleted && hourglass.isOverflowing && styles.nodeOverflow,
-        { borderColor: categoryColor, backgroundColor: outerBg },
+        { borderColor: nodeColor, backgroundColor: outerBg },
         pressed && styles.pressed,
       ]}
     >
       {showDualFill ? (
         <View pointerEvents="none" style={[styles.innerClip, { borderRadius: innerRadius }]}>
           <View style={styles.iconCenter}>
-            <Ionicons name={icon} size={iconSize} color={categoryColor} />
+            <Ionicons name={icon} size={iconSize} color={nodeColor} />
           </View>
 
-          <Animated.View style={[styles.risingFill, { backgroundColor: categoryColor }, risingFillStyle]}>
+          <Animated.View style={[styles.risingFill, { backgroundColor: nodeColor }, risingFillStyle]}>
             <View style={styles.meniscusEdge} />
             <View style={[styles.bottomPinnedIcon, { height: innerSize }]}>
-              <Ionicons name={icon} size={iconSize} color={categoryOnColor} />
+              <Ionicons name={icon} size={iconSize} color={onNodeColor} />
             </View>
           </Animated.View>
         </View>
       ) : (
-        <Ionicons name={icon} size={iconSize} color={isCompleted ? categoryOnColor : categoryColor} />
+        <Ionicons name={icon} size={iconSize} color={isCompleted ? onNodeColor : nodeColor} />
       )}
     </Pressable>
   );
@@ -191,9 +187,6 @@ const styles = themedStyles(() => ({
     borderRadius: CURRENT_NODE_SIZE / 2,
     borderWidth: CURRENT_BORDER,
     elevation: 4,
-  },
-  nodeOverflow: {
-    borderStyle: "dashed",
   },
   innerClip: {
     position: "absolute",

@@ -617,9 +617,6 @@ export function TodayMetroRouteSection({
             isPast={flow.isPast}
             isFuture={flow.isFuture}
             nowMinutes={flow.nowMinutes}
-            categoryColor={actTokens.color}
-            categorySoft={actTokens.soft}
-            categoryOnColor={actTokens.onColor}
             focusBlock={isRunningFocus ? rawBlock : undefined}
             focusTodayKey={isRunningFocus ? liveFocus?.todayKey : undefined}
             focusTimer={isRunningFocus ? liveFocus?.timer : undefined}
