@@ -1,7 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
+  AgendaAreaConfig,
   AgendaAreaKey,
+  AgendaCalendarCell,
   AgendaPeriodMode,
   EventUrgency,
   UpcomingEventCategory,
@@ -12,7 +14,7 @@ import type {
 const TEST_EVENTS_STORAGE_KEY = "@personalhub/agenda_test_events_v2";
 const TEST_COMPLETED_STORAGE_KEY = "@personalhub/agenda_test_completed_v2";
 
-export const MONTH_NAMES = [
+export const MONTH_NAMES: readonly string[] = [
   "Ocak",
   "Şubat",
   "Mart",
@@ -27,7 +29,53 @@ export const MONTH_NAMES = [
   "Aralık",
 ];
 
-export const SHORT_MONTH_NAMES = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+export const SHORT_MONTH_NAMES: readonly string[] = [
+  "Oca",
+  "Şub",
+  "Mar",
+  "Nis",
+  "May",
+  "Haz",
+  "Tem",
+  "Ağu",
+  "Eyl",
+  "Eki",
+  "Kas",
+  "Ara",
+];
+
+const WEEKDAY_SHORT_BY_JS_DAY: readonly string[] = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+
+export const CALENDAR_WEEKDAYS: readonly string[] = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+
+export const AREA_CONFIGS: Record<AgendaAreaKey, AgendaAreaConfig> = {
+  academy: {
+    key: "academy",
+    title: "Akademi & Dersler",
+    subtitle: "Sınav tarihleri ve ödev teslimleri",
+    icon: "school-outline",
+  },
+  budget: {
+    key: "budget",
+    title: "Bütçe & Finans",
+    subtitle: "Faturalar ve düzenli abonelikler",
+    icon: "receipt-outline",
+  },
+  calendar: {
+    key: "calendar",
+    title: "Zaman & Rutinler",
+    subtitle: "Haftalık planlar ve takvim etkinlikleri",
+    icon: "calendar-outline",
+  },
+  general: {
+    key: "general",
+    title: "Genel",
+    subtitle: "Diğer hatırlatıcılar ve etkinlikler",
+    icon: "sparkles-outline",
+  },
+};
+
+const AREA_ORDER: readonly AgendaAreaKey[] = ["academy", "budget", "calendar", "general"];
 
 export function getEventArea(event: UpcomingEventItem): AgendaAreaKey {
   if (event.type === "exam" || event.type === "homework" || event.module === "courses" || event.module === "exams") {
@@ -46,6 +94,9 @@ export function computeEventTiming(dueTimestamp: number): {
   remainingText: string;
   urgency: EventUrgency;
   dateLabel: string;
+  dayNumber: number;
+  shortMonthLabel: string;
+  weekdayShort: string;
 } {
   const now = new Date();
   const diffMs = dueTimestamp - now.getTime();
@@ -75,11 +126,21 @@ export function computeEventTiming(dueTimestamp: number): {
 
   const d = new Date(dueTimestamp);
   const day = d.getDate();
-  const month = MONTH_NAMES[d.getMonth()] ?? "";
+  const monthIdx = d.getMonth();
+  const month = MONTH_NAMES[monthIdx] ?? "";
+  const shortMonthLabel = (SHORT_MONTH_NAMES[monthIdx] ?? "").toLocaleUpperCase("tr-TR");
+  const weekdayShort = WEEKDAY_SHORT_BY_JS_DAY[d.getDay()] ?? "";
   const yearSuffix = d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : "";
   const dateLabel = `${day} ${month}${yearSuffix}`;
 
-  return { remainingText, urgency, dateLabel };
+  return {
+    remainingText,
+    urgency,
+    dateLabel,
+    dayNumber: day,
+    shortMonthLabel,
+    weekdayShort,
+  };
 }
 
 function buildEvent(
@@ -105,6 +166,9 @@ function buildEvent(
     categoryLabel,
     dateLabel: timing.dateLabel,
     timeLabel,
+    dayNumber: timing.dayNumber,
+    shortMonthLabel: timing.shortMonthLabel,
+    weekdayShort: timing.weekdayShort,
     dueTimestamp,
     remainingText: timing.remainingText,
     urgency: timing.urgency,
@@ -122,8 +186,7 @@ export function createSampleEvents(): UpcomingEventItem[] {
   const today = now.getDate();
   const daysInCurrentMonth = new Date(year, month + 1, 0).getDate();
 
-  // Bu ay içinde güvenli gün hesaplayıcı (ayın sonuna taşmaması için)
-  const clampDay = (offset: number) => Math.min(daysInCurrentMonth, today + offset);
+  const clampDay = (offset: number): number => Math.min(daysInCurrentMonth, today + offset);
 
   const items: UpcomingEventItem[] = [
     // --- İçinde Bulunduğumuz Ay ---
@@ -258,8 +321,6 @@ export function createSampleEvents(): UpcomingEventItem[] {
     ),
   ];
 
-  // Eğer içinde bulunduğumuz ay yılın son ayı değilse ve önceki bir ay varsa,
-  // aynı yıl içinde farklı ayları da yıllık genel bakışta zengin göstermek için ek kayıt:
   if (month >= 1) {
     items.push(
       buildEvent(
@@ -285,20 +346,21 @@ export function useUpcomingEvents() {
   const currentMonth = now.getMonth();
   const currentDay = now.getDate();
 
-  const [periodMode, setPeriodMode] = useState<AgendaPeriodMode>("month");
+  const [periodMode, setPeriodModeState] = useState<AgendaPeriodMode>("month");
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [isCalendarCollapsed, setIsCalendarCollapsed] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<UpcomingEventCategory>("all");
 
   const [eventsList, setEventsList] = useState<UpcomingEventItem[]>([]);
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // AsyncStorage üzerinden kayıtlı test verilerini ve tamamlama durumlarını yükle
   useEffect(() => {
     let active = true;
 
-    async function loadData() {
+    async function loadData(): Promise<void> {
       try {
         const [savedEvents, savedCompleted] = await Promise.all([
           AsyncStorage.getItem(TEST_EVENTS_STORAGE_KEY),
@@ -337,8 +399,13 @@ export function useUpcomingEvents() {
     };
   }, []);
 
-  // Ay & Yıl Gezinme İşlevleri
+  const setPeriodMode = useCallback((mode: AgendaPeriodMode) => {
+    setSelectedDay(null);
+    setPeriodModeState(mode);
+  }, []);
+
   const goToPreviousMonth = useCallback(() => {
+    setSelectedDay(null);
     setSelectedMonth(prevMonth => {
       if (prevMonth === 0) {
         setSelectedYear(y => y - 1);
@@ -349,6 +416,7 @@ export function useUpcomingEvents() {
   }, []);
 
   const goToNextMonth = useCallback(() => {
+    setSelectedDay(null);
     setSelectedMonth(prevMonth => {
       if (prevMonth === 11) {
         setSelectedYear(y => y + 1);
@@ -360,29 +428,46 @@ export function useUpcomingEvents() {
 
   const goToCurrentMonth = useCallback(() => {
     const todayDate = new Date();
+    setSelectedDay(null);
     setSelectedYear(todayDate.getFullYear());
     setSelectedMonth(todayDate.getMonth());
-    setPeriodMode("month");
+    setPeriodModeState("month");
   }, []);
 
   const selectMonthInYear = useCallback((monthIndex: number, yearValue?: number) => {
     if (yearValue !== undefined) {
       setSelectedYear(yearValue);
     }
+    setSelectedDay(null);
     setSelectedMonth(monthIndex);
-    setPeriodMode("month");
+    setPeriodModeState("month");
   }, []);
 
   const goToPreviousYear = useCallback(() => {
+    setSelectedDay(null);
     setSelectedYear(y => y - 1);
   }, []);
 
   const goToNextYear = useCallback(() => {
+    setSelectedDay(null);
     setSelectedYear(y => y + 1);
   }, []);
 
   const goToCurrentYear = useCallback(() => {
+    setSelectedDay(null);
     setSelectedYear(new Date().getFullYear());
+  }, []);
+
+  const toggleSelectDay = useCallback((day: number) => {
+    setSelectedDay(prev => (prev === day ? null : day));
+  }, []);
+
+  const clearSelectedDay = useCallback(() => {
+    setSelectedDay(null);
+  }, []);
+
+  const toggleCalendarCollapsed = useCallback(() => {
+    setIsCalendarCollapsed(prev => !prev);
   }, []);
 
   const toggleComplete = useCallback((id: string) => {
@@ -413,6 +498,7 @@ export function useUpcomingEvents() {
     const samples = createSampleEvents();
     setEventsList(samples);
     setCompletedMap({});
+    setSelectedDay(null);
     void AsyncStorage.setItem(TEST_EVENTS_STORAGE_KEY, JSON.stringify(samples));
     void AsyncStorage.removeItem(TEST_COMPLETED_STORAGE_KEY);
   }, []);
@@ -420,17 +506,20 @@ export function useUpcomingEvents() {
   const clearAllEvents = useCallback(() => {
     setEventsList([]);
     setCompletedMap({});
+    setSelectedDay(null);
     void AsyncStorage.setItem(TEST_EVENTS_STORAGE_KEY, JSON.stringify([]));
     void AsyncStorage.removeItem(TEST_COMPLETED_STORAGE_KEY);
   }, []);
 
-  // Tüm etkinlikler (zamanlama ve tamamlanma durumu hesaplanmış, tarihe göre sıralı)
   const allEvents = useMemo(() => {
     const withCompleted = eventsList.map(ev => {
       const timing = computeEventTiming(ev.dueTimestamp);
       return {
         ...ev,
         dateLabel: timing.dateLabel,
+        dayNumber: timing.dayNumber,
+        shortMonthLabel: timing.shortMonthLabel,
+        weekdayShort: timing.weekdayShort,
         remainingText: timing.remainingText,
         urgency: timing.urgency,
         isCompleted: completedMap[ev.id] ?? ev.isCompleted ?? false,
@@ -441,7 +530,6 @@ export function useUpcomingEvents() {
     return withCompleted;
   }, [eventsList, completedMap]);
 
-  // Seçili Döneme (Ay veya Yıl) Ait Etkinlikler
   const periodEvents = useMemo(() => {
     const startOfToday = new Date(currentYear, currentMonth, currentDay, 0, 0, 0).getTime();
 
@@ -450,8 +538,6 @@ export function useUpcomingEvents() {
       if (periodMode === "month") {
         return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth;
       }
-      // Yıllık Genel Bakış: Seçili yıl içindeki yaklaşan etkinlikler
-      // (İçinde bulunduğumuz yıldaysak bugünden itibaren veya tamamlanmamış olanlar, başka yıldaysak o yılın tümü)
       if (d.getFullYear() !== selectedYear) return false;
       if (selectedYear === currentYear) {
         return ev.dueTimestamp >= startOfToday || !ev.isCompleted;
@@ -460,35 +546,80 @@ export function useUpcomingEvents() {
     });
   }, [allEvents, periodMode, selectedYear, selectedMonth, currentYear, currentMonth, currentDay]);
 
-  // Kategori filtresi uygulanmış dönem etkinlikleri
-  const filteredEvents = useMemo(() => {
-    if (selectedCategory === "all") return periodEvents;
-    return periodEvents.filter(ev => ev.type === selectedCategory);
-  }, [periodEvents, selectedCategory]);
+  const calendarCells = useMemo<AgendaCalendarCell[]>(() => {
+    const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+    const firstDayJs = new Date(selectedYear, selectedMonth, 1).getDay();
+    const leadingEmpty = (firstDayJs + 6) % 7;
 
-  // Seçili dönemin sıradaki en yakın tamamlanmamış etkinliği
+    const monthItems = allEvents.filter(ev => {
+      const d = new Date(ev.dueTimestamp);
+      return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth;
+    });
+
+    const cells: AgendaCalendarCell[] = [];
+    for (let i = 0; i < leadingEmpty; i++) {
+      cells.push({ key: `blank-${i}`, day: null, isToday: false, items: [] });
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const items = monthItems.filter(ev => ev.dayNumber === day);
+      const isToday = selectedYear === currentYear && selectedMonth === currentMonth && day === currentDay;
+      cells.push({ key: `day-${day}`, day, isToday, items });
+    }
+    return cells;
+  }, [allEvents, selectedYear, selectedMonth, currentYear, currentMonth, currentDay]);
+
+  // Takvimde bir gün seçiliyse (yalnızca aylık modda) kapsam o güne daralır
+  const scopedEvents = useMemo(() => {
+    if (periodMode === "month" && selectedDay !== null) {
+      return periodEvents.filter(ev => ev.dayNumber === selectedDay);
+    }
+    return periodEvents;
+  }, [periodMode, periodEvents, selectedDay]);
+
+  const filteredEvents = useMemo(() => {
+    if (selectedCategory === "all") return scopedEvents;
+    return scopedEvents.filter(ev => ev.type === selectedCategory);
+  }, [scopedEvents, selectedCategory]);
+
+  const groupedEvents = useMemo(() => {
+    const map: Record<AgendaAreaKey, UpcomingEventItem[]> = {
+      academy: [],
+      budget: [],
+      calendar: [],
+      general: [],
+    };
+
+    filteredEvents.forEach(item => {
+      const area = getEventArea(item);
+      map[area].push(item);
+    });
+
+    return AREA_ORDER.map(areaKey => ({
+      config: AREA_CONFIGS[areaKey],
+      items: map[areaKey],
+    })).filter(group => group.items.length > 0);
+  }, [filteredEvents]);
+
   const nextUpEvent = useMemo(() => {
     return periodEvents.find(ev => !ev.isCompleted) || periodEvents[0];
   }, [periodEvents]);
 
-  // Seçili dönemin sayısal istatistikleri
   const counts = useMemo(() => {
-    const billEvents = periodEvents.filter(e => e.type === "bill");
-    const totalBillAmount = billEvents.reduce((acc, item) => acc + (item.amount ?? 0), 0);
+    const billEvents = scopedEvents.filter(e => e.type === "bill");
+    const totalBillAmount = billEvents.filter(e => !e.isCompleted).reduce((acc, item) => acc + (item.amount ?? 0), 0);
 
     return {
-      all: periodEvents.length,
+      all: scopedEvents.length,
       bill: billEvents.length,
-      homework: periodEvents.filter(e => e.type === "homework").length,
-      exam: periodEvents.filter(e => e.type === "exam").length,
-      calendar: periodEvents.filter(e => e.type === "calendar").length,
-      pending: periodEvents.filter(e => !e.isCompleted).length,
-      completed: periodEvents.filter(e => e.isCompleted).length,
+      homework: scopedEvents.filter(e => e.type === "homework").length,
+      exam: scopedEvents.filter(e => e.type === "exam").length,
+      calendar: scopedEvents.filter(e => e.type === "calendar").length,
+      pending: scopedEvents.filter(e => !e.isCompleted).length,
+      completed: scopedEvents.filter(e => e.isCompleted).length,
       totalBillAmount,
     };
-  }, [periodEvents]);
+  }, [scopedEvents]);
 
-  // Yıllık Genel Bakış için 12 Ayın Dağılım Özeti
   const yearlyMonthSummaries = useMemo<YearlyMonthSummary[]>(() => {
     const startOfToday = new Date(currentYear, currentMonth, currentDay, 0, 0, 0).getTime();
 
@@ -513,26 +644,88 @@ export function useUpcomingEvents() {
         pendingCount,
         completedCount,
         isCurrentMonth: selectedYear === currentYear && monthIdx === currentMonth,
+        isSelectedMonth: monthIdx === selectedMonth,
       };
     });
-  }, [allEvents, selectedYear, currentYear, currentMonth, currentDay, periodMode]);
+  }, [allEvents, selectedYear, selectedMonth, currentYear, currentMonth, currentDay, periodMode]);
 
   const isCurrentMonthSelected = selectedYear === currentYear && selectedMonth === currentMonth;
   const isCurrentYearSelected = selectedYear === currentYear;
   const selectedMonthLabel = `${MONTH_NAMES[selectedMonth] ?? ""} ${selectedYear}`;
   const selectedYearLabel = `${selectedYear} Yılı`;
+  const selectedDayLabel =
+    periodMode === "month" && selectedDay !== null ? `${selectedDay} ${MONTH_NAMES[selectedMonth] ?? ""}` : null;
+
+  const emptyState = useMemo(() => {
+    if (allEvents.length === 0) {
+      return {
+        title: "Ajandada Henüz Etkinlik Yok",
+        message: "Örnek test verilerini yükleyerek birleşik ajanda akışını deneyimleyebilirsiniz.",
+        actionLabel: "Örnek Test Verilerini Yükle",
+        onAction: loadSampleEvents,
+      };
+    }
+    if (selectedDayLabel && scopedEvents.length === 0) {
+      return {
+        title: `${selectedDayLabel} Gününde Kayıt Yok`,
+        message: `${selectedDayLabel} tarihi için kayıtlı etkinlik bulunmuyor. Gün seçimini kaldırarak tüm ayı görebilirsiniz.`,
+        actionLabel: "Tüm Ayı Göster",
+        onAction: clearSelectedDay,
+      };
+    }
+    if (periodEvents.length === 0) {
+      return {
+        title: `${periodMode === "month" ? selectedMonthLabel : selectedYearLabel} Döneminde Kayıt Yok`,
+        message:
+          periodMode === "month"
+            ? `${selectedMonthLabel} ayı için yaklaşan aktivite bulunmuyor. İçinde bulunduğumuz aya dönebilir veya yıllık genel bakışa geçebilirsiniz.`
+            : `${selectedYearLabel} yılı için yaklaşan etkinlik bulunmuyor.`,
+        actionLabel: isCurrentMonthSelected ? "Yıllık Genel Bakışa Geç" : "İçinde Bulunduğumuz Aya Dön",
+        onAction: isCurrentMonthSelected ? () => setPeriodMode("year") : goToCurrentMonth,
+      };
+    }
+    return {
+      title: "Filtreye Uygun Etkinlik Yok",
+      message: "Seçili kategoride etkinlik bulunmuyor. Tüm etkinlikleri görmek için filtreyi sıfırlayabilirsiniz.",
+      actionLabel: "Tüm Kategorileri Göster",
+      onAction: () => setSelectedCategory("all"),
+    };
+  }, [
+    allEvents.length,
+    selectedDayLabel,
+    scopedEvents.length,
+    periodEvents.length,
+    periodMode,
+    selectedMonthLabel,
+    selectedYearLabel,
+    isCurrentMonthSelected,
+    loadSampleEvents,
+    clearSelectedDay,
+    setPeriodMode,
+    goToCurrentMonth,
+  ]);
 
   return {
     events: filteredEvents,
+    groupedEvents,
     periodEvents,
+    scopedEvents,
     allEvents,
     nextUpEvent,
     counts,
+    calendarCells,
     yearlyMonthSummaries,
+    emptyState,
     periodMode,
     setPeriodMode,
     selectedYear,
     selectedMonth,
+    selectedDay,
+    selectedDayLabel,
+    toggleSelectDay,
+    clearSelectedDay,
+    isCalendarCollapsed,
+    toggleCalendarCollapsed,
     selectedMonthLabel,
     selectedYearLabel,
     isCurrentMonthSelected,

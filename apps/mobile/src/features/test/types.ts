@@ -13,8 +13,11 @@ export type UpcomingEventItem = {
   title: string;
   subtitle?: string;
   categoryLabel: string;
-  dateLabel: string; // örn: "Bugün 18:42", "14 Kasım Cuma"
+  dateLabel: string; // örn: "14 Kasım"
   timeLabel?: string; // örn: "18:42"
+  dayNumber?: number; // örn: 14
+  shortMonthLabel?: string; // örn: "KAS"
+  weekdayShort?: string; // örn: "Cum"
   dueTimestamp: number; // sıralama için timestamp
   remainingText: string; // örn: "18 dk kaldı", "2 gün kaldı"
   urgency: EventUrgency;
@@ -43,4 +46,12 @@ export type YearlyMonthSummary = {
   pendingCount: number;
   completedCount: number;
   isCurrentMonth: boolean;
+  isSelectedMonth: boolean;
+};
+
+export type AgendaCalendarCell = {
+  key: string;
+  day: number | null;
+  isToday: boolean;
+  items: UpcomingEventItem[];
 };

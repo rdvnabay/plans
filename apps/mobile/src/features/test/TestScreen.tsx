@@ -1,67 +1,35 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
+import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
-import type { AgendaAreaConfig, AgendaAreaKey, UpcomingEventItem } from "./types";
-import { getEventArea, useUpcomingEvents } from "./useUpcomingEvents";
-import { UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar } from "./widgets";
-
-type ViewMode = "timeline" | "grouped";
-
-const VIEW_OPTIONS: readonly {
-  value: ViewMode;
-  ariaLabel: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}[] = [
-  { value: "timeline", ariaLabel: "Zaman akışı görünümü", icon: "time-outline" },
-  { value: "grouped", ariaLabel: "Alanlara göre görünüm", icon: "grid-outline" },
-];
-
-const AREA_CONFIGS: Record<AgendaAreaKey, AgendaAreaConfig> = {
-  academy: {
-    key: "academy",
-    title: "Akademi & Dersler",
-    subtitle: "Sınav tarihleri ve ödev teslimleri",
-    icon: "school-outline",
-  },
-  budget: {
-    key: "budget",
-    title: "Bütçe & Finans",
-    subtitle: "Faturalar ve düzenli abonelikler",
-    icon: "receipt-outline",
-  },
-  calendar: {
-    key: "calendar",
-    title: "Zaman & Rutinler",
-    subtitle: "Haftalık planlar ve takvim etkinlikleri",
-    icon: "calendar-outline",
-  },
-  general: {
-    key: "general",
-    title: "Genel",
-    subtitle: "Diğer hatırlatıcılar ve etkinlikler",
-    icon: "sparkles-outline",
-  },
-};
-
-const AREA_ORDER: AgendaAreaKey[] = ["academy", "budget", "calendar", "general"];
+import { useUpcomingEvents } from "./useUpcomingEvents";
+import { UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar, type AgendaViewMode } from "./widgets";
 
 /**
  * Ajanda:
- * Aylık bazlı değerlendirme, aylar arası gezinme ve yıllık genel bakış merkezi.
+ * Takvim/dönem gezgini, kategori filtre şeridi ve etkinlik listesini
+ * tek birleşik yüzeyde (Unified Agenda Surface) bütünleştiren ekran.
  */
 export function TestScreen() {
   const {
     events,
-    periodEvents,
-    allEvents,
+    groupedEvents,
     counts,
+    calendarCells,
     yearlyMonthSummaries,
+    emptyState,
     periodMode,
     setPeriodMode,
+    selectedDay,
+    selectedDayLabel,
+    toggleSelectDay,
+    clearSelectedDay,
+    isCalendarCollapsed,
+    toggleCalendarCollapsed,
     selectedMonthLabel,
     selectedYearLabel,
     isCurrentMonthSelected,
@@ -76,234 +44,133 @@ export function TestScreen() {
     selectedCategory,
     setSelectedCategory,
     toggleComplete,
-    loadSampleEvents,
   } = useUpcomingEvents();
 
-  const [viewMode, setViewMode] = useState<ViewMode>("timeline");
-
-  // Etkinlikleri alanlara göre grupla
-  const groupedEvents = useMemo(() => {
-    const map: Record<AgendaAreaKey, UpcomingEventItem[]> = {
-      academy: [],
-      budget: [],
-      calendar: [],
-      general: [],
-    };
-
-    events.forEach(item => {
-      const area = getEventArea(item);
-      map[area].push(item);
-    });
-
-    return AREA_ORDER.map(areaKey => ({
-      config: AREA_CONFIGS[areaKey],
-      items: map[areaKey],
-    })).filter(group => group.items.length > 0);
-  }, [events]);
-
-  const listHeaderTitle =
-    periodMode === "month"
-      ? selectedCategory === "all"
-        ? `${selectedMonthLabel} Kayıtları`
-        : `${selectedMonthLabel} (Filtreli)`
-      : selectedCategory === "all"
-        ? `${selectedYearLabel} Yaklaşan Etkinlikler`
-        : `${selectedYearLabel} (Filtreli)`;
+  const [viewMode, setViewMode] = useState<AgendaViewMode>("timeline");
 
   return (
     <Screen>
-      <ScreenHeader title="Ajanda" subtitle="Aylık değerlendirme ve yıllık yaklaşan etkinlik akışı" />
+      <ScreenHeader title="Ajanda" subtitle="Takvim, kategori filtreleri ve yaklaşan etkinlik akışı" />
 
-      {/* Dönem Seçici (Aylık Değerlendirme / Yıllık Genel Bakış) & Aylar Arası Geçiş */}
-      <UpcomingPeriodBar
-        periodMode={periodMode}
-        onChangePeriodMode={setPeriodMode}
-        selectedMonthLabel={selectedMonthLabel}
-        selectedYearLabel={selectedYearLabel}
-        isCurrentMonthSelected={isCurrentMonthSelected}
-        isCurrentYearSelected={isCurrentYearSelected}
-        totalInPeriod={counts.all}
-        pendingInPeriod={counts.pending}
-        yearlyMonthSummaries={yearlyMonthSummaries}
-        onPrevMonth={goToPreviousMonth}
-        onNextMonth={goToNextMonth}
-        onResetToCurrentMonth={goToCurrentMonth}
-        onPrevYear={goToPreviousYear}
-        onNextYear={goToNextYear}
-        onResetToCurrentYear={goToCurrentYear}
-        onSelectMonthInYear={selectMonthInYear}
-      />
+      {/* Tek Birleşik Ajanda Yüzeyi: 1) Takvim & Dönem -> 2) Filtre & Görünüm Köprüsü -> 3) Bağlı İçerik */}
+      <Card style={styles.unifiedSurface}>
+        <UpcomingPeriodBar
+          periodMode={periodMode}
+          onChangePeriodMode={setPeriodMode}
+          selectedMonthLabel={selectedMonthLabel}
+          selectedYearLabel={selectedYearLabel}
+          selectedDay={selectedDay}
+          isCalendarCollapsed={isCalendarCollapsed}
+          isCurrentMonthSelected={isCurrentMonthSelected}
+          isCurrentYearSelected={isCurrentYearSelected}
+          calendarCells={calendarCells}
+          yearlyMonthSummaries={yearlyMonthSummaries}
+          onPrevMonth={goToPreviousMonth}
+          onNextMonth={goToNextMonth}
+          onResetToCurrentMonth={goToCurrentMonth}
+          onPrevYear={goToPreviousYear}
+          onNextYear={goToNextYear}
+          onResetToCurrentYear={goToCurrentYear}
+          onSelectDay={toggleSelectDay}
+          onToggleCalendarCollapsed={toggleCalendarCollapsed}
+          onSelectMonthInYear={selectMonthInYear}
+        />
 
-      {/* Kategori Filtreleme (Kaydırmasız Çok Satırlı Çipler) */}
-      <UpcomingFilterChips selected={selectedCategory} onSelect={setSelectedCategory} counts={counts} />
+        <UpcomingFilterChips
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          counts={counts}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          selectedDayLabel={selectedDayLabel}
+          onClearSelectedDay={clearSelectedDay}
+        />
 
-      {/* Liste Görünüm Başlığı & İkon Görünüm Seçici (Önce Akış, Sonra Alanlar) */}
-      <View style={styles.listHeaderRow}>
-        <Text style={styles.listSectionTitle} numberOfLines={1}>
-          {listHeaderTitle}
-        </Text>
-
-        <View accessibilityRole="tablist" style={styles.viewSwitch}>
-          {VIEW_OPTIONS.map(option => {
-            const selected = option.value === viewMode;
-            return (
-              <Pressable
-                key={option.value}
-                accessibilityRole="tab"
-                accessibilityLabel={option.ariaLabel}
-                accessibilityState={{ selected }}
-                hitSlop={{ top: 6, bottom: 6 }}
-                onPress={() => setViewMode(option.value)}
-                style={({ pressed }) => [
-                  styles.viewOption,
-                  selected && styles.viewOptionSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Ionicons
-                  name={option.icon}
-                  size={15}
-                  color={selected ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary}
-                />
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
-      {/* Liste Gövdesi */}
-      <View style={styles.listContainer}>
-        {events.length === 0 ? (
-          <EmptyState
-            icon="calendar-outline"
-            title={
-              allEvents.length === 0
-                ? "Ajandada Henüz Etkinlik Yok"
-                : periodEvents.length === 0
-                  ? `${periodMode === "month" ? selectedMonthLabel : selectedYearLabel} Döneminde Kayıt Yok`
-                  : "Filtreye Uygun Etkinlik Yok"
-            }
-            message={
-              allEvents.length === 0
-                ? "Örnek test verilerini yükleyerek ajanda akışını deneyimleyebilirsiniz."
-                : periodEvents.length === 0
-                  ? periodMode === "month"
-                    ? `${selectedMonthLabel} ayı için yaklaşan aktivite bulunmuyor. İçinde bulunduğumuz aya dönebilir veya yıllık genel bakışa geçebilirsiniz.`
-                    : `${selectedYearLabel} yılı için yaklaşan etkinlik bulunmuyor.`
-                  : "Seçili kategoride etkinlik bulunmuyor. Tüm etkinlikleri görmek için filtreyi sıfırlayabilirsiniz."
-            }
-            actionLabel={
-              allEvents.length === 0
-                ? "Örnek Test Verilerini Yükle"
-                : periodEvents.length === 0
-                  ? isCurrentMonthSelected
-                    ? "Yıllık Genel Bakışa Geç"
-                    : "İçinde Bulunduğumuz Aya Dön"
-                  : "Tüm Kategorileri Göster"
-            }
-            onAction={
-              allEvents.length === 0
-                ? loadSampleEvents
-                : periodEvents.length === 0
-                  ? isCurrentMonthSelected
-                    ? () => setPeriodMode("year")
-                    : goToCurrentMonth
-                  : () => setSelectedCategory("all")
-            }
-          />
-        ) : viewMode === "grouped" ? (
-          // Alanlara göre gruplu görünüm
-          groupedEvents.map(group => (
-            <View key={group.config.key} style={styles.groupSection}>
-              {/* Alan Başlığı */}
-              <View style={styles.groupHeaderRow}>
-                <View style={styles.groupTitleGroup}>
-                  <View style={styles.groupIconCircle}>
-                    <Ionicons name={group.config.icon} size={14} color={mobileTheme.colors.primary} />
-                  </View>
-                  <View>
-                    <Text style={styles.groupTitle}>{group.config.title}</Text>
-                    <Text style={styles.groupSubtitle}>{group.config.subtitle}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.groupCountBadge}>
-                  <Text style={styles.groupCountText}>{group.items.length}</Text>
-                </View>
-              </View>
-
-              {/* Alan İçeriğindeki Etkinlikler */}
-              <View style={styles.groupItemsContainer}>
-                {group.items.map(item => (
-                  <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />
-                ))}
-              </View>
+        <View style={styles.contentBody}>
+          {events.length === 0 ? (
+            <View style={styles.emptyWrap}>
+              <EmptyState
+                icon="calendar-outline"
+                title={emptyState.title}
+                message={emptyState.message}
+                actionLabel={emptyState.actionLabel}
+                onAction={emptyState.onAction}
+              />
             </View>
-          ))
-        ) : (
-          // Zaman akışı görünümü
-          events.map(item => <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />)
-        )}
-      </View>
+          ) : viewMode === "grouped" ? (
+            groupedEvents.map((group, groupIdx) => (
+              <View key={group.config.key} style={[styles.groupSection, groupIdx > 0 && styles.groupSectionDivider]}>
+                <View style={styles.groupHeaderRow}>
+                  <View style={styles.groupTitleGroup}>
+                    <View style={styles.groupIconCircle}>
+                      <Ionicons name={group.config.icon} size={14} color={mobileTheme.colors.primary} />
+                    </View>
+                    <View style={styles.groupTextWrap}>
+                      <Text style={styles.groupTitle}>{group.config.title}</Text>
+                      <Text style={styles.groupSubtitle}>{group.config.subtitle}</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.groupCountBadge}>
+                    <Text style={styles.groupCountText}>{group.items.length}</Text>
+                  </View>
+                </View>
+
+                <View>
+                  {group.items.map((item, idx) => (
+                    <UpcomingEventRow
+                      key={item.id}
+                      item={item}
+                      showDateBadge={false}
+                      isLast={idx === group.items.length - 1}
+                      onToggleComplete={toggleComplete}
+                    />
+                  ))}
+                </View>
+              </View>
+            ))
+          ) : (
+            events.map((item, idx) => (
+              <UpcomingEventRow
+                key={item.id}
+                item={item}
+                showDateBadge
+                isLast={idx === events.length - 1}
+                onToggleComplete={toggleComplete}
+              />
+            ))
+          )}
+        </View>
+      </Card>
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
-  listHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: mobileTheme.spacing.sm,
-    paddingHorizontal: 2,
-    gap: mobileTheme.spacing.xs,
-  },
-  listSectionTitle: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.text,
-    flex: 1,
-  },
-  viewSwitch: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 3,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+  unifiedSurface: {
+    backgroundColor: mobileTheme.colors.surface,
+    borderRadius: mobileTheme.radius.lg,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
+    padding: 0,
+    marginBottom: 28,
+    overflow: "hidden",
   },
-  viewOption: {
-    width: 32,
-    height: 30,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: mobileTheme.radius.sm,
-  },
-  viewOptionSelected: {
-    backgroundColor: mobileTheme.colors.primarySoft,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-  listContainer: {
-    paddingBottom: 28,
-  },
-  groupSection: {
-    marginBottom: mobileTheme.spacing.md,
-  },
+  contentBody: { backgroundColor: mobileTheme.colors.surface },
+  emptyWrap: { padding: mobileTheme.spacing.sm },
+  groupSection: { backgroundColor: mobileTheme.colors.surface },
+  groupSectionDivider: { borderTopWidth: 1, borderTopColor: mobileTheme.colors.border },
   groupHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: mobileTheme.spacing.sm,
-    paddingHorizontal: mobileTheme.spacing.xxs,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
+    backgroundColor: mobileTheme.colors.surfaceSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: mobileTheme.colors.border,
   },
-  groupTitleGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: mobileTheme.spacing.sm,
-    flex: 1,
-  },
+  groupTitleGroup: { flexDirection: "row", alignItems: "center", gap: mobileTheme.spacing.sm, flex: 1 },
   groupIconCircle: {
     width: 26,
     height: 26,
@@ -312,28 +179,20 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  groupTitle: {
-    ...mobileTheme.type.label,
-    color: mobileTheme.colors.text,
-  },
-  groupSubtitle: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-  },
+  groupTextWrap: { flex: 1 },
+  groupTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
+  groupSubtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   groupCountBadge: {
     paddingHorizontal: 7,
-    paddingVertical: mobileTheme.spacing.xxs,
+    paddingVertical: 2,
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
+    backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   groupCountText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.textMuted,
+    color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
-  },
-  groupItemsContainer: {
-    gap: mobileTheme.spacing.xxs,
   },
 }));
