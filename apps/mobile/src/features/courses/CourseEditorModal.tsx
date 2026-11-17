@@ -25,15 +25,6 @@ interface CourseEditorModalProps {
   onDeleteCourse: (courseId: string) => void;
 }
 
-const QUICK_TEMPLATES = [
-  { name: "Matematik", room: "Derslik 101", teacher: "Ahmet Hoca" },
-  { name: "Fizik", room: "Lab B2", teacher: "Zeynep Hoca" },
-  { name: "Türk Dili ve Edebiyatı", room: "Derslik 104", teacher: "Selim Hoca" },
-  { name: "İngilizce", room: "Dil Lab 1", teacher: "Elif Hoca" },
-  { name: "Kimya", room: "Kimya Lab", teacher: "Murat Hoca" },
-  { name: "Algoritmalar", room: "Amfi 2", teacher: "Prof. K. Kaya" },
-];
-
 export function CourseEditorModal({
   visible,
   slot,
@@ -108,32 +99,6 @@ export function CourseEditorModal({
           </View>
         </View>
       ) : null}
-
-      <View style={styles.fieldGroup}>
-        <Text style={styles.sectionLabel}>Hızlı Ders Şablonları</Text>
-        <View style={styles.chipsWrap}>
-          {QUICK_TEMPLATES.map(tpl => {
-            const isSelected = courseName === tpl.name;
-            return (
-              <Pressable
-                key={tpl.name}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${tpl.name} şablonunu doldur`}
-                onPress={() => {
-                  setCourseName(tpl.name);
-                  setRoom(tpl.room);
-                  setTeacher(tpl.teacher);
-                }}
-                style={[styles.templateChip, isSelected && styles.templateChipActive]}
-              >
-                <Text style={[styles.templateChipText, isSelected && styles.templateChipTextActive]}>{tpl.name}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
 
       <View style={styles.fieldGroup}>
         <Text style={styles.label}>Ders Adı *</Text>

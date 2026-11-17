@@ -1,10 +1,9 @@
-import { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { Alert, RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CourseDto } from "@personalhub/api-client";
 import {
   DEFAULT_COURSE_SETTINGS,
-  generateCoursePeriodSlots,
   logicalDayKey,
   logicalMinutesOfDay,
   type CourseSettingsData,
@@ -23,13 +22,10 @@ import {
   useCoursesOverview,
   useCreateCourse,
   useDeleteCourse,
-  useDeleteCourseSlot,
   useUpdateCourse,
-  useUpsertCourseSlot,
   type CourseColorKey,
 } from "./api";
 import { CourseCreateSheet } from "./CourseCreateSheet";
-import { CourseEditorModal } from "./CourseEditorModal";
 import { CourseExamEditorSheet } from "./CourseExamEditorSheet";
 import { useCourseExamPreferences, useUpdateCourseExamPreferences, type CourseExamDate } from "./courseExamPreferences";
 import { CourseExamsTab } from "./CourseExamsTab";
@@ -43,19 +39,9 @@ import { CourseHomeworkTab } from "./CourseHomeworkTab";
 import { CourseManagementTab } from "./CourseManagementTab";
 import { CoursesBottomNav, type CourseTab } from "./CoursesBottomNav";
 import { CoursesOverviewTab } from "./CoursesOverviewTab";
-import { CoursesTimeline } from "./CoursesTimeline";
+import { CourseTimetableTab } from "./CourseTimetableTab";
 
 const COURSE_TABS: readonly CourseTab[] = ["overview", "timetable", "courses", "homework", "exams"];
-
-const DAY_TABS: readonly { dayOfWeek: number; short: string; full: string }[] = [
-  { dayOfWeek: 0, short: "Pzt", full: "Pazartesi" },
-  { dayOfWeek: 1, short: "Sal", full: "Salı" },
-  { dayOfWeek: 2, short: "Çar", full: "Çarşamba" },
-  { dayOfWeek: 3, short: "Per", full: "Perşembe" },
-  { dayOfWeek: 4, short: "Cum", full: "Cuma" },
-  { dayOfWeek: 5, short: "Cmt", full: "Cumartesi" },
-  { dayOfWeek: 6, short: "Paz", full: "Pazar" },
-];
 
 export function CoursesScreen() {
   const insets = useSafeAreaInsets();
@@ -72,91 +58,20 @@ export function CoursesScreen() {
   const createCourseMutation = useCreateCourse();
   const updateCourseMutation = useUpdateCourse();
   const deleteCourseMutation = useDeleteCourse();
-  const upsertSlotMutation = useUpsertCourseSlot();
-  const deleteSlotMutation = useDeleteCourseSlot();
 
   const [activeTab, setActiveTab] = useState<CourseTab>("overview");
-  const [selectedDay, setSelectedDay] = useState<number>(todayDayOfWeek);
   const [examEditorOpen, setExamEditorOpen] = useState(false);
   const [editingExam, setEditingExam] = useState<CourseExamDate | null>(null);
   const [homeworkEditorOpen, setHomeworkEditorOpen] = useState(false);
   const [editingHomework, setEditingHomework] = useState<CourseHomework | null>(null);
   const [courseCreateOpen, setCourseCreateOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<CourseDto | null>(null);
-  const [editorPeriodIndex, setEditorPeriodIndex] = useState<number | null>(null);
   const [toast, setToast] = useState<UndoToastState>(null);
 
   const dismissToast = useCallback(() => setToast(null), []);
 
   const settings: CourseSettingsData = overviewQuery.data?.settings ?? DEFAULT_COURSE_SETTINGS;
-
   const serverSlots = overviewQuery.data?.slots;
-  const slots = useMemo(
-    () => generateCoursePeriodSlots(settings, selectedDay, serverSlots ?? []),
-    [settings, selectedDay, serverSlots]
-  );
-
-  const editingSlot = useMemo(
-    () => (editorPeriodIndex !== null ? (slots.find(slot => slot.periodIndex === editorPeriodIndex) ?? null) : null),
-    [editorPeriodIndex, slots]
-  );
-
-  const handleAssignExistingCourse = async (courseId: string) => {
-    if (editorPeriodIndex === null) return;
-    try {
-      await upsertSlotMutation.mutateAsync({
-        dayOfWeek: selectedDay,
-        periodIndex: editorPeriodIndex,
-        courseId,
-      });
-      setEditorPeriodIndex(null);
-      setToast({ id: `slot-assign-${Date.now()}`, message: "Ders saate atandı." });
-    } catch (error) {
-      setToast({ id: `slot-assign-err-${Date.now()}`, message: getMutationError(error, "Ders atanamadı.") });
-    }
-  };
-
-  const handleSaveCourseAndAssign = async (draft: {
-    courseId?: string;
-    name: string;
-    teacher: string | null;
-    room: string | null;
-    color: CourseColorKey;
-  }) => {
-    if (editorPeriodIndex === null) return;
-    try {
-      let targetCourseId = draft.courseId;
-      if (targetCourseId) {
-        await updateCourseMutation.mutateAsync({
-          id: targetCourseId,
-          payload: {
-            name: draft.name,
-            teacher: draft.teacher,
-            room: draft.room,
-            color: draft.color,
-          },
-        });
-      } else {
-        const created = await createCourseMutation.mutateAsync({
-          name: draft.name,
-          teacher: draft.teacher,
-          room: draft.room,
-          color: draft.color,
-        });
-        targetCourseId = created.id;
-      }
-
-      await upsertSlotMutation.mutateAsync({
-        dayOfWeek: selectedDay,
-        periodIndex: editorPeriodIndex,
-        courseId: targetCourseId,
-      });
-      setEditorPeriodIndex(null);
-      setToast({ id: `slot-save-${Date.now()}`, message: "Ders kaydedildi ve programa eklendi." });
-    } catch (error) {
-      setToast({ id: `slot-save-err-${Date.now()}`, message: getMutationError(error, "İşlem tamamlanamadı.") });
-    }
-  };
 
   const handleSaveCourse = async (draft: {
     id?: string;
@@ -212,20 +127,9 @@ export function CoursesScreen() {
     );
   };
 
-  const handleRemoveFromSlot = async (slotId: string) => {
-    try {
-      await deleteSlotMutation.mutateAsync(slotId);
-      setEditorPeriodIndex(null);
-      setToast({ id: `slot-del-${Date.now()}`, message: "Ders bu saatten kaldırıldı." });
-    } catch (error) {
-      setToast({ id: `slot-del-err-${Date.now()}`, message: getMutationError(error, "Kaldırılamadı.") });
-    }
-  };
-
   const handleDeleteCourse = async (courseId: string) => {
     try {
       await deleteCourseMutation.mutateAsync(courseId);
-      setEditorPeriodIndex(null);
       setToast({ id: `course-del-${Date.now()}`, message: "Ders ve programdaki yerleri silindi." });
     } catch (error) {
       setToast({ id: `course-del-err-${Date.now()}`, message: getMutationError(error, "Ders silinemedi.") });
@@ -302,13 +206,6 @@ export function CoursesScreen() {
       setToast({ id: `hw-toggle-err-${Date.now()}`, message: "Durum güncellenemedi." });
     }
   };
-
-  const isSubmittingModal =
-    createCourseMutation.isPending ||
-    updateCourseMutation.isPending ||
-    upsertSlotMutation.isPending ||
-    deleteSlotMutation.isPending ||
-    deleteCourseMutation.isPending;
 
   const handleFabPress = () => {
     if (activeTab === "courses") {
@@ -395,37 +292,15 @@ export function CoursesScreen() {
                         )}
 
                         {tab === "timetable" && (
-                          <>
-                            <View style={styles.dayBar}>
-                              {DAY_TABS.map(dTab => {
-                                const active = dTab.dayOfWeek === selectedDay;
-                                const isToday = dTab.dayOfWeek === todayDayOfWeek;
-                                return (
-                                  <Pressable
-                                    key={dTab.dayOfWeek}
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected: active }}
-                                    accessibilityLabel={`${dTab.full}${isToday ? " (Bugün)" : ""}`}
-                                    onPress={() => setSelectedDay(dTab.dayOfWeek)}
-                                    style={[styles.dayChip, active && styles.dayChipActive]}
-                                  >
-                                    <Text style={[styles.dayChipText, active && styles.dayChipTextActive]}>
-                                      {dTab.short}
-                                    </Text>
-                                    {isToday && <View style={[styles.todayDot, active && styles.todayDotActive]} />}
-                                  </Pressable>
-                                );
-                              })}
-                            </View>
-
-                            <CoursesTimeline
-                              slots={slots}
-                              nowMinutes={selectedDay === todayDayOfWeek ? nowMinutes : undefined}
-                              lessonDurationMinutes={settings.lessonDurationMinutes}
-                              onStartFocus={() => setEditorPeriodIndex(slots[0]?.periodIndex ?? 1)}
-                              onEditSlot={slot => setEditorPeriodIndex(slot.periodIndex)}
-                            />
-                          </>
+                          <CourseTimetableTab
+                            courses={data.courses}
+                            serverSlots={serverSlots ?? []}
+                            settings={settings}
+                            settingsUpdatedAt={data.settings.updatedAt}
+                            todayDayOfWeek={todayDayOfWeek}
+                            nowMinutes={nowMinutes}
+                            onToast={setToast}
+                          />
                         )}
 
                         {tab === "courses" && (
@@ -478,19 +353,6 @@ export function CoursesScreen() {
                     )}
                   </TabPager>
 
-                  <CourseEditorModal
-                    key={`${editingSlot?.periodIndex ?? "none"}-${editingSlot?.assignment?.id ?? "empty"}`}
-                    visible={editorPeriodIndex !== null}
-                    slot={editingSlot}
-                    courses={data.courses}
-                    isSubmitting={isSubmittingModal}
-                    onClose={() => setEditorPeriodIndex(null)}
-                    onAssignExistingCourse={courseId => void handleAssignExistingCourse(courseId)}
-                    onSaveCourseAndAssign={draft => void handleSaveCourseAndAssign(draft)}
-                    onRemoveFromSlot={slotId => void handleRemoveFromSlot(slotId)}
-                    onDeleteCourse={courseId => void handleDeleteCourse(courseId)}
-                  />
-
                   <CourseCreateSheet
                     visible={courseCreateOpen}
                     editingCourse={editingCourse}
@@ -530,7 +392,6 @@ export function CoursesScreen() {
           <UndoToast toast={toast} onDismiss={dismissToast} />
         </SafeAreaView>
 
-        {/* Sağ altta yüzen dairesel Hızlı Ekle (FAB) butonu */}
         {showFab && (
           <FloatingActionButton
             label={fabConfig.label}
@@ -540,7 +401,6 @@ export function CoursesScreen() {
           />
         )}
 
-        {/* Bağlamsal Alt Gezinme Barı */}
         <CoursesBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
       </View>
     </TabBarScreenProvider>
@@ -553,33 +413,4 @@ const styles = themedStyles(() => ({
   headerWrapper: { paddingHorizontal: 20, paddingTop: 16 },
   workspace: { flex: 1, backgroundColor: mobileTheme.colors.background },
   tabScrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, gap: 16 },
-  contentCol: { gap: 14 },
-  dayBar: { flexDirection: "row", gap: 6 },
-  dayChip: {
-    flex: 1,
-    minHeight: mobileTheme.touchTarget.min,
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-  },
-  dayChipActive: {
-    backgroundColor: mobileTheme.colors.primary,
-    borderColor: mobileTheme.colors.primary,
-  },
-  dayChipText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
-  dayChipTextActive: { color: mobileTheme.colors.onPrimary },
-  todayDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  todayDotActive: {
-    backgroundColor: mobileTheme.colors.onPrimary,
-  },
 }));
