@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { TopTabs, type MaterialTopTabBarProps } from "expo-router/js-top-tabs";
+import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { AccessibilityInfo, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { TabBarScreenProvider } from "@/components/Screen";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useThemePreferences } from "@/state/ThemePreferences";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -15,7 +15,7 @@ const tabIcons: Record<string, [IconName, IconName]> = {
   test: ["flask", "flask-outline"],
 };
 
-function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: MaterialTopTabBarProps) {
+function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
   return (
     <View
       style={[
@@ -61,43 +61,27 @@ function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: Mater
   );
 }
 
-/** Alt gezinme: Akış · Ajanda · Alanlar · test. */
+/** Alt gezinme: Akış · Ajanda · Alanlar · test (yalnızca dokunarak geçiş). */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
-  const { width } = useWindowDimensions();
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(enabled => {
-      if (active) setReduceMotion(Boolean(enabled));
-    });
-    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", enabled => {
-      setReduceMotion(Boolean(enabled));
-    });
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
+  const reduceMotion = useReduceMotion();
 
   return (
     <TabBarScreenProvider value>
-      <TopTabs
-        tabBarPosition="bottom"
+      <Tabs
         tabBar={props => <CustomBottomTabBar {...props} />}
-        initialLayout={{ width }}
         screenOptions={{
-          swipeEnabled: true,
-          animationEnabled: !reduceMotion,
+          headerShown: false,
+          animation: reduceMotion ? "none" : "shift",
+          sceneStyle: { backgroundColor: mobileTheme.colors.background },
         }}
       >
-        <TopTabs.Screen name="index" options={{ title: "Akış", swipeEnabled: true }} />
-        <TopTabs.Screen name="agenda" options={{ title: "Ajanda", swipeEnabled: true }} />
-        <TopTabs.Screen name="areas" options={{ title: "Alanlar", swipeEnabled: true }} />
-        <TopTabs.Screen name="test" options={{ title: "test", swipeEnabled: true }} />
-      </TopTabs>
+        <Tabs.Screen name="index" options={{ title: "Akış" }} />
+        <Tabs.Screen name="agenda" options={{ title: "Ajanda" }} />
+        <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
+        <Tabs.Screen name="test" options={{ title: "test" }} />
+      </Tabs>
     </TabBarScreenProvider>
   );
 }

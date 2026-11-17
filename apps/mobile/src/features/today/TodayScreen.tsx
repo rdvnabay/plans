@@ -10,6 +10,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 import { addDaysToKey, fromDateKey, getWeekDateKeys, isDateKey, toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
@@ -19,12 +20,13 @@ import { UndoToast } from "@/components/ui/UndoToast";
 import { useNotificationPreferences } from "@/features/notifications";
 import { BlockEditorSheet, SyncIssueNotice, refreshPlansFromServer } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
+import { DayFlowPager } from "@/features/today/DayFlowPager";
 import { TodayMetroRouteSection } from "@/features/today/TodayMetroRouteSection";
 import { TodayDockedSessionBar } from "@/features/today/TodayDockedSessionBar";
 import { TodaySessionSheet } from "@/features/today/TodaySessionSheet";
 import { WeekDateStrip } from "@/features/today/WeekDateStrip";
 import { WeeklyReviewCard } from "@/features/today/WeeklyReviewCard";
-import { useDayFlow } from "@/features/today/useDayFlow";
+import { useDayFlow, useDayFlowPreview } from "@/features/today/useDayFlow";
 import { useTodayLiveFocus } from "@/features/today/useTodayLiveFocus";
 import { mobileTheme, themedStyles } from "@/theme";
 
@@ -64,10 +66,13 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
   const scrollViewRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const [plannerCardY, setPlannerCardY] = useState(0);
+  const [dayFlowY, setDayFlowY] = useState(0);
   const [timelineAnchorY, setTimelineAnchorY] = useState<number | null>(null);
   const [showJumpToNow, setShowJumpToNow] = useState(false);
   const hasAutoScrolledRef = useRef(false);
   const hasUserDraggedRef = useRef(false);
+  const scrollYShared = useSharedValue(0);
+  const flowTopShared = useSharedValue(0);
 
   const selectedDateKey = picked.forRequest === validRequested ? picked.dateKey : validRequested;
 
@@ -89,10 +94,19 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
     playCompletionFeedback,
   } = flow;
 
+  const prevDateKey = addDaysToKey(dateKey, -1);
+  const nextDateKey = addDaysToKey(dateKey, 1);
+  const prevFlow = useDayFlowPreview(prevDateKey, todayKey, now, flow.view, coursesOverview);
+  const nextFlow = useDayFlowPreview(nextDateKey, todayKey, now, flow.view, coursesOverview);
+
   const live = useTodayLiveFocus(flow);
   const notificationPreferences = useNotificationPreferences();
   const calendarWeek = getWeekDateKeys(toDateKey(now));
   const { openQuickAdd, setActiveDateKey } = useQuickAdd();
+
+  useEffect(() => {
+    flowTopShared.set(plannerCardY + dayFlowY);
+  }, [dayFlowY, flowTopShared, plannerCardY]);
 
   useFocusEffect(
     useCallback(() => {
@@ -103,23 +117,35 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
   const handleSelectDate = useCallback(
     (nextKey: string) => {
-      hasAutoScrolledRef.current = false;
       hasUserDraggedRef.current = false;
-      setTimelineAnchorY(null);
       setShowJumpToNow(false);
+      if (nextKey === dateKey) {
+        if (isToday && timelineAnchorY !== null) {
+          const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
+          scrollYShared.set(targetY);
+          scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
+        } else {
+          scrollYShared.set(0);
+          scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+        }
+        return;
+      }
+      hasAutoScrolledRef.current = false;
+      setTimelineAnchorY(null);
+      scrollYShared.set(0);
       scrollViewRef.current?.scrollTo({ y: 0, animated: false });
       setPicked({
         forRequest: validRequested,
         dateKey: nextKey === todayKey ? undefined : nextKey,
       });
     },
-    [todayKey, validRequested]
+    [dateKey, dayFlowY, isToday, plannerCardY, scrollYShared, timelineAnchorY, todayKey, validRequested]
   );
 
   // Bugün görünümünde açılışta şimdiye odaklanma (üstte önceki kartın kenarı görünecek 80px pay)
   useEffect(() => {
     if (isToday && timelineAnchorY !== null && !hasAutoScrolledRef.current) {
-      const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
+      const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
       const timer = setTimeout(() => {
         scrollViewRef.current?.scrollTo({ y: targetY, animated: false });
         hasAutoScrolledRef.current = true;
@@ -127,7 +153,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [isToday, plannerCardY, timelineAnchorY]);
+  }, [dayFlowY, isToday, plannerCardY, timelineAnchorY]);
 
   const handleScrollBeginDrag = useCallback(() => {
     hasUserDraggedRef.current = true;
@@ -135,24 +161,25 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const currentY = event.nativeEvent.contentOffset.y;
+      scrollYShared.set(currentY);
       if (!isToday || timelineAnchorY === null || !hasUserDraggedRef.current) {
         if (showJumpToNow) setShowJumpToNow(false);
         return;
       }
-      const currentY = event.nativeEvent.contentOffset.y;
-      const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
+      const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
       const isFar = Math.abs(currentY - targetY) > 280;
       setShowJumpToNow(isFar);
     },
-    [isToday, plannerCardY, showJumpToNow, timelineAnchorY]
+    [dayFlowY, isToday, plannerCardY, scrollYShared, showJumpToNow, timelineAnchorY]
   );
 
   const handleJumpToNow = useCallback(() => {
     if (timelineAnchorY === null) return;
-    const targetY = Math.max(0, plannerCardY + timelineAnchorY - 80);
+    const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
     scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
     setShowJumpToNow(false);
-  }, [plannerCardY, timelineAnchorY]);
+  }, [dayFlowY, plannerCardY, timelineAnchorY]);
 
   const sessionBlock =
     sessionBlockId === null
@@ -214,13 +241,22 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
             </Pressable>
           ) : null}
 
-          <TodayMetroRouteSection
-            key={`metro-route-${dateKey}`}
-            flow={flow}
-            liveFocus={isToday ? live : undefined}
-            title={flowSectionTitle(dateKey, todayKey)}
-            onOpenSession={block => setSessionBlockId(block.id)}
-            onNowAnchorYChange={setTimelineAnchorY}
+          <DayFlowPager
+            dateKey={dateKey}
+            todayKey={todayKey}
+            scrollYShared={scrollYShared}
+            flowTopShared={flowTopShared}
+            onSelectDate={handleSelectDate}
+            onLayoutTop={setDayFlowY}
+            renderDay={(panelDateKey, isActive) => (
+              <TodayMetroRouteSection
+                flow={panelDateKey === dateKey ? flow : panelDateKey < dateKey ? prevFlow : nextFlow}
+                liveFocus={panelDateKey === todayKey ? live : undefined}
+                title={flowSectionTitle(panelDateKey, todayKey)}
+                onOpenSession={isActive ? block => setSessionBlockId(block.id) : undefined}
+                onNowAnchorYChange={isActive ? setTimelineAnchorY : undefined}
+              />
+            )}
           />
         </View>
 

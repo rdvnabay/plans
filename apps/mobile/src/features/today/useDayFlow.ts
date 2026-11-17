@@ -30,6 +30,48 @@ const MINUTES_PER_DAY = 24 * 60;
 const FUTURE_NOW_MINUTES = -1;
 /** Kayıt silme bildiriminin kimlik öneki; bu bildirim açıkken silme "Geri al" için bekletilir. */
 const DELETE_TOAST_PREFIX = "activity-delete-";
+const noop = () => undefined;
+
+function getDayTimingFlags(dateKey: string, todayKey: string, now: Date) {
+  const isToday = dateKey === todayKey;
+  const isPast = dateKey < todayKey;
+  const nowMinutes = isToday ? logicalMinutesOfDay(now) : isPast ? MINUTES_PER_DAY : FUTURE_NOW_MINUTES;
+  return { isToday, isPast, nowMinutes };
+}
+
+function computeDayFlowState(
+  blocks: PlanBlock[],
+  activities: readonly DayActivity[],
+  coursesData: ReturnType<typeof useCoursesOverview>["data"],
+  activeDateKey: string,
+  nowMinutes: number
+) {
+  const { blocks: courseBlocks, courseMetaByBlockId } = buildTodayCourseBlocks(coursesData, activeDateKey, nowMinutes);
+  const timelineBlocks = [...blocks, ...courseBlocks];
+  const feed = buildDayFeed(timelineBlocks, activities, nowMinutes);
+  const feedItems = [...feed.timeline, ...feed.anytime];
+  const fulfilledIds = new Set(
+    feedItems.flatMap(item => (item.kind === "plan" && item.status === "fulfilled" ? [item.block.id] : []))
+  );
+  const completedIds = new Set(
+    feedItems.flatMap(item => (item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []))
+  );
+  const modulePlanBlocks = timelineBlocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block));
+  const hasEntries = timelineBlocks.length > 0 || activities.length > 0;
+  const daySummary = summarizeDayActivities(activities);
+
+  return {
+    blocks,
+    timelineBlocks,
+    modulePlanBlocks,
+    courseMetaByBlockId,
+    feed,
+    fulfilledIds,
+    completedIds,
+    hasEntries,
+    daySummary,
+  };
+}
 
 export type DayFlowController = {
   dateKey: string;
@@ -76,9 +118,7 @@ export function useDayFlow(dateKey?: string): DayFlowController {
   // Gece yarısından (00:00) itibaren yeni takvim gününe geçilir.
   const todayKey = logicalDayKey(now);
   const activeDateKey = dateKey ?? todayKey;
-  const isToday = activeDateKey === todayKey;
-  const isPast = activeDateKey < todayKey;
-  const nowMinutes = isToday ? logicalMinutesOfDay(now) : isPast ? MINUTES_PER_DAY : FUTURE_NOW_MINUTES;
+  const { isToday, isPast, nowMinutes } = getDayTimingFlags(activeDateKey, todayKey, now);
 
   const plan = useDayPlan(activeDateKey);
   const coursesOverview = useCoursesOverview();
@@ -115,24 +155,23 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     if (!showsDeleteToast) commitRemoval();
   }, [showsDeleteToast, commitRemoval]);
 
-  const blocks = plan?.activities ?? [];
-  const { blocks: courseBlocks, courseMetaByBlockId } = buildTodayCourseBlocks(
+  const {
+    blocks,
+    timelineBlocks,
+    modulePlanBlocks,
+    courseMetaByBlockId,
+    feed,
+    fulfilledIds,
+    completedIds,
+    hasEntries,
+    daySummary,
+  } = computeDayFlowState(
+    plan?.activities ?? [],
+    activitiesQuery.data ?? [],
     coursesOverview.data,
     activeDateKey,
     nowMinutes
   );
-  const timelineBlocks = [...blocks, ...courseBlocks];
-  const feed = buildDayFeed(timelineBlocks, activitiesQuery.data ?? [], nowMinutes);
-  const feedItems = [...feed.timeline, ...feed.anytime];
-  const fulfilledIds = new Set(
-    feedItems.flatMap(item => (item.kind === "plan" && item.status === "fulfilled" ? [item.block.id] : []))
-  );
-  const completedIds = new Set(
-    feedItems.flatMap(item => (item.kind === "plan" && isFeedPlanComplete(item) ? [item.block.id] : []))
-  );
-  const modulePlanBlocks = timelineBlocks.map(block => (completedIds.has(block.id) ? { ...block, done: true } : block));
-  const hasEntries = timelineBlocks.length > 0 || (activitiesQuery.data?.length ?? 0) > 0;
-  const daySummary = summarizeDayActivities(activitiesQuery.data ?? []);
 
   // Yuvarlak butona basıldığında tüm planlar (alana bağlı olanlar dahil) tek dokunuşla tamamlanır/geri alınır.
   const complete = (block: PlanBlock) => {
@@ -228,5 +267,56 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     moveToTomorrow: timelineActions.moveToTomorrow,
     handleEditorLogged,
     playCompletionFeedback,
+  };
+}
+
+/**
+ * Komşu gün panelleri için (önceki / sonraki gün) salt okunur akış önizlemesi üretir ve
+ * ilgili günün plan/aktivite verilerini önbellekte önceden ısıtır.
+ */
+export function useDayFlowPreview(
+  dateKey: string,
+  todayKey: string,
+  now: Date,
+  view: DayView,
+  coursesOverview: ReturnType<typeof useCoursesOverview>
+): DayFlowController {
+  const { isToday, isPast, nowMinutes } = getDayTimingFlags(dateKey, todayKey, now);
+  const plan = useDayPlan(dateKey);
+  const activitiesQuery = useDayActivities(dateKey);
+
+  const computed = computeDayFlowState(
+    plan?.activities ?? [],
+    activitiesQuery.data ?? [],
+    coursesOverview.data,
+    dateKey,
+    nowMinutes
+  );
+
+  return {
+    dateKey,
+    todayKey,
+    isToday,
+    isPast,
+    now,
+    nowMinutes,
+    planLoaded: Boolean(plan),
+    ...computed,
+    activitiesQuery,
+    coursesOverview,
+    view,
+    setView: noop,
+    editor: null,
+    setEditor: noop,
+    toast: null,
+    showToast: noop,
+    dismissToast: noop,
+    complete: noop,
+    openBlock: noop,
+    deleteActivity: noop,
+    openPlanForDate: noop,
+    moveToTomorrow: noop,
+    handleEditorLogged: noop,
+    playCompletionFeedback: noop,
   };
 }
