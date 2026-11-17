@@ -1,16 +1,30 @@
-import { Pressable, Text, View } from "react-native";
+import { useMemo } from "react";
+import { PanResponder, Pressable, Text, View } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
-import type { AgendaCalendarCell, AgendaPeriodMode, UpcomingEventType, YearlyMonthSummary } from "../types";
-import { CALENDAR_WEEKDAYS } from "../useUpcomingEvents";
+import type {
+  AgendaCalendarCell,
+  AgendaPeriodMode,
+  AgendaWeekDayCell,
+  UpcomingEventType,
+  YearlyMonthSummary,
+} from "../types";
+import { CALENDAR_WEEKDAYS, MONTH_NAMES } from "../useUpcomingEvents";
+
+const SWIPE_ACTIVATION_DX = 16;
+const SWIPE_MIN_DISTANCE = 40;
 
 type UpcomingCalendarGridProps = {
   periodMode: AgendaPeriodMode;
   selectedMonthLabel: string;
   selectedDay: number | null;
   isCalendarCollapsed: boolean;
+  weekCells: AgendaWeekDayCell[];
   calendarCells: AgendaCalendarCell[];
   yearlyMonthSummaries: YearlyMonthSummary[];
+  onSelectWeekDay: (cell: AgendaWeekDayCell) => void;
   onSelectDay: (day: number) => void;
+  onPrevWeek: () => void;
+  onNextWeek: () => void;
   onSelectMonthInYear: (monthIndex: number) => void;
 };
 
@@ -19,11 +33,30 @@ export function UpcomingCalendarGrid({
   selectedMonthLabel,
   selectedDay,
   isCalendarCollapsed,
+  weekCells,
   calendarCells,
   yearlyMonthSummaries,
+  onSelectWeekDay,
   onSelectDay,
+  onPrevWeek,
+  onNextWeek,
   onSelectMonthInYear,
 }: UpcomingCalendarGridProps) {
+  const weekSwipeResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, gesture) =>
+          Math.abs(gesture.dx) > SWIPE_ACTIVATION_DX && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.3,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderRelease: (_evt, gesture) => {
+          if (Math.abs(gesture.dx) < SWIPE_MIN_DISTANCE) return;
+          if (gesture.dx < 0) onNextWeek();
+          else onPrevWeek();
+        },
+      }),
+    [onNextWeek, onPrevWeek]
+  );
+
   const getDotStyle = (type: UpcomingEventType, isSelected: boolean) => {
     if (isSelected) return styles.dotSelected;
     if (type === "bill") return styles.dotBill;
@@ -32,9 +65,45 @@ export function UpcomingCalendarGrid({
     return styles.dotPrimary;
   };
 
-  if (periodMode === "month") {
-    if (isCalendarCollapsed) return null;
+  if (periodMode === "month" && isCalendarCollapsed) {
+    return (
+      <View style={styles.weekDaysRow} {...weekSwipeResponder.panHandlers}>
+        {weekCells.map(cell => (
+          <Pressable
+            key={cell.dateKey}
+            onPress={() => onSelectWeekDay(cell)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: cell.isSelected }}
+            accessibilityLabel={`${cell.dayNumber} ${MONTH_NAMES[cell.monthIndex] ?? ""}${cell.isToday ? ", bugün" : ""}, ${cell.items.length} etkinlik`}
+            style={({ pressed }) => [
+              styles.weekDayCell,
+              cell.isToday && !cell.isSelected && styles.dayCellToday,
+              cell.isSelected && styles.dayCellSelected,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.weekDayLabel, cell.isSelected && styles.dayNumberSelected]}>{cell.weekdayLabel}</Text>
+            <Text
+              style={[
+                styles.weekDayNumber,
+                cell.isToday && !cell.isSelected && styles.dayNumberToday,
+                cell.isSelected && styles.dayNumberSelected,
+              ]}
+            >
+              {cell.dayNumber}
+            </Text>
+            <View style={styles.dotsRow}>
+              {cell.items.slice(0, 3).map(ev => (
+                <View key={ev.id} style={[styles.dot, getDotStyle(ev.type, cell.isSelected)]} />
+              ))}
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
 
+  if (periodMode === "month") {
     return (
       <View style={styles.gridWrap}>
         <View style={styles.weekdayRow}>
@@ -144,12 +213,19 @@ export function UpcomingCalendarGrid({
 }
 
 const styles = themedStyles(() => ({
-  gridWrap: {
-    paddingTop: mobileTheme.spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: mobileTheme.colors.border,
-    gap: mobileTheme.spacing.xxs,
+  weekDaysRow: { flexDirection: "row", gap: 4 },
+  weekDayCell: {
+    flex: 1,
+    minHeight: mobileTheme.touchTarget.min + 6,
+    paddingVertical: 6,
+    borderRadius: mobileTheme.radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
   },
+  weekDayLabel: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted },
+  weekDayNumber: { ...mobileTheme.type.label, color: mobileTheme.colors.text, fontVariant: ["tabular-nums"] },
+  gridWrap: { gap: 6 },
   weekdayRow: { flexDirection: "row" },
   weekdayLabel: {
     width: "14.2857%",
@@ -164,20 +240,20 @@ const styles = themedStyles(() => ({
     minHeight: mobileTheme.touchTarget.min,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: mobileTheme.radius.sm,
+    borderRadius: mobileTheme.radius.md,
     gap: 3,
   },
   dayCellWithEvents: { backgroundColor: mobileTheme.colors.surfaceRaised },
   dayCellToday: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: mobileTheme.colors.primary,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   dayCellSelected: { backgroundColor: mobileTheme.colors.primary },
-  dayNumber: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
-  dayNumberHasEvents: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.text },
-  dayNumberToday: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primaryDeep },
-  dayNumberSelected: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.onPrimary },
+  dayNumber: { ...mobileTheme.type.label, color: mobileTheme.colors.textSecondary, fontVariant: ["tabular-nums"] },
+  dayNumberHasEvents: { color: mobileTheme.colors.text },
+  dayNumberToday: { color: mobileTheme.colors.primaryDeep },
+  dayNumberSelected: { color: mobileTheme.colors.onPrimary },
   dotsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3, minHeight: 5 },
   dot: { width: 5, height: 5, borderRadius: mobileTheme.radius.full },
   dotPrimary: { backgroundColor: mobileTheme.colors.primary },
@@ -189,7 +265,7 @@ const styles = themedStyles(() => ({
   monthCell: {
     width: "23.5%",
     minHeight: mobileTheme.touchTarget.min,
-    borderRadius: mobileTheme.radius.sm,
+    borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
@@ -218,5 +294,5 @@ const styles = themedStyles(() => ({
   monthCellCount: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
   monthCellCountActive: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primaryDeep },
   monthCellCountCurrent: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.onPrimary },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.72 },
 }));
