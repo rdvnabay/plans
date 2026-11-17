@@ -65,8 +65,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   const [sessionBlockId, setSessionBlockId] = useState<string | null>(null);
 
   const scrollViewRef = useRef<React.ElementRef<typeof ScrollView>>(null);
-  const [plannerCardY, setPlannerCardY] = useState(0);
-  const [dayFlowY, setDayFlowY] = useState(0);
+  const [flowTopY, setFlowTopY] = useState(0);
   const [timelineAnchorY, setTimelineAnchorY] = useState<number | null>(null);
   const [showJumpToNow, setShowJumpToNow] = useState(false);
   const hasAutoScrolledRef = useRef(false);
@@ -105,10 +104,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   const calendarWeek = getWeekDateKeys(toDateKey(now));
   const { openQuickAdd, setActiveDateKey } = useQuickAdd();
 
-  useEffect(() => {
-    flowTopShared.set(plannerCardY + dayFlowY);
-  }, [dayFlowY, flowTopShared, plannerCardY]);
-
   useFocusEffect(
     useCallback(() => {
       setActiveDateKey(dateKey);
@@ -122,7 +117,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       setShowJumpToNow(false);
       if (nextKey === dateKey) {
         if (isToday && timelineAnchorY !== null) {
-          const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
+          const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
           scrollYShared.set(targetY);
           scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
         } else {
@@ -140,13 +135,13 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         dateKey: nextKey === todayKey ? undefined : nextKey,
       });
     },
-    [dateKey, dayFlowY, isToday, plannerCardY, scrollYShared, timelineAnchorY, todayKey, validRequested]
+    [dateKey, flowTopY, isToday, scrollYShared, timelineAnchorY, todayKey, validRequested]
   );
 
   // Bugün görünümünde açılışta şimdiye odaklanma (üstte önceki kartın kenarı görünecek 80px pay)
   useEffect(() => {
     if (isToday && timelineAnchorY !== null && !hasAutoScrolledRef.current) {
-      const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
+      const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
       const timer = setTimeout(() => {
         scrollViewRef.current?.scrollTo({ y: targetY, animated: false });
         hasAutoScrolledRef.current = true;
@@ -154,7 +149,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [dayFlowY, isToday, plannerCardY, timelineAnchorY]);
+  }, [flowTopY, isToday, timelineAnchorY]);
 
   const handleScrollBeginDrag = useCallback(() => {
     hasUserDraggedRef.current = true;
@@ -168,19 +163,19 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         if (showJumpToNow) setShowJumpToNow(false);
         return;
       }
-      const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
+      const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
       const isFar = Math.abs(currentY - targetY) > 280;
       setShowJumpToNow(isFar);
     },
-    [dayFlowY, isToday, plannerCardY, scrollYShared, showJumpToNow, timelineAnchorY]
+    [flowTopY, isToday, scrollYShared, showJumpToNow, timelineAnchorY]
   );
 
   const handleJumpToNow = useCallback(() => {
     if (timelineAnchorY === null) return;
-    const targetY = Math.max(0, plannerCardY + dayFlowY + timelineAnchorY - 80);
+    const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
     scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
     setShowJumpToNow(false);
-  }, [dayFlowY, plannerCardY, timelineAnchorY]);
+  }, [flowTopY, timelineAnchorY]);
 
   const sessionBlock =
     sessionBlockId === null
@@ -188,6 +183,9 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       : ([live.focus, live.next, live.anytime, ...blocks].find(item => item?.id === sessionBlockId) ?? null);
 
   const selectedDate = fromDateKey(dateKey);
+  const fabBottomOffset = live.hasDockContent
+    ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl + mobileTheme.spacing.sm
+    : mobileTheme.spacing.md + mobileTheme.spacing.xs;
 
   return (
     <View style={styles.container}>
@@ -197,6 +195,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         onScrollBeginDrag={handleScrollBeginDrag}
         scrollEventThrottle={16}
         horizontalPadding={0}
+        verticalPadding={0}
         refreshControl={
           <RefreshControl
             refreshing={activities.isRefetching || coursesOverview.isRefetching}
@@ -208,73 +207,71 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           />
         }
       >
-        <View style={styles.topInset}>
-          <ScreenHeader
-            eyebrow={selectedDate.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
-            title={headerTitleFor(dateKey, todayKey, now.getHours())}
-            trailing={<IconButton icon="person-outline" label="Profil" onPress={() => router.push("/profile")} />}
-          />
-
-          <SyncIssueNotice />
-
-          {isToday &&
-          now.getDay() === 0 &&
-          notificationPreferences.isSuccess &&
-          notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
-            <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
-          ) : null}
-        </View>
-
-        <View style={styles.unifiedPlannerCard} onLayout={e => setPlannerCardY(e.nativeEvent.layout.y)}>
-          <WeekDateStrip
-            embedded
-            selectedDateKey={dateKey}
-            todayKey={todayKey}
-            calendarOpen={calendarOpen}
-            onSelectDate={handleSelectDate}
-            onToggleCalendar={() => setCalendarOpen(value => !value)}
-          />
-
-          {activities.isError ? (
-            <Pressable accessibilityRole="button" onPress={() => void activities.refetch()} style={styles.notice}>
-              <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
-              <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
-            </Pressable>
-          ) : null}
-
-          <DayFlowPager
-            dateKey={dateKey}
-            todayKey={todayKey}
-            scrollYShared={scrollYShared}
-            flowTopShared={flowTopShared}
-            onSelectDate={handleSelectDate}
-            onLayoutTop={setDayFlowY}
-            renderDay={(panelDateKey, isActive) => (
-              <TodayMetroRouteSection
-                flow={panelDateKey === dateKey ? flow : panelDateKey < dateKey ? prevFlow : nextFlow}
-                liveFocus={panelDateKey === todayKey ? live : undefined}
-                title={flowSectionTitle(panelDateKey, todayKey)}
-                onOpenSession={isActive ? block => setSessionBlockId(block.id) : undefined}
-                onNowAnchorYChange={isActive ? setTimelineAnchorY : undefined}
+        <DayFlowPager
+          dateKey={dateKey}
+          todayKey={todayKey}
+          scrollYShared={scrollYShared}
+          flowTopShared={flowTopShared}
+          bottomSpacerHeight={(live.hasDockContent ? mobileTheme.touchTarget.min * 3 : 72) + 28}
+          onSelectDate={handleSelectDate}
+          onLayoutFlowTop={setFlowTopY}
+          header={
+            <View style={styles.topInset}>
+              <ScreenHeader
+                eyebrow={selectedDate.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })}
+                title={headerTitleFor(dateKey, todayKey, now.getHours())}
+                trailing={<IconButton icon="person-outline" label="Profil" onPress={() => router.push("/profile")} />}
               />
-            )}
-          />
-        </View>
 
-        <BlockEditorSheet
-          target={editor}
-          onClose={() => setEditor(null)}
-          onMoveToTomorrow={moveToTomorrow}
-          onCompletionFeedback={playCompletionFeedback}
-          onLogged={handleEditorLogged}
+              <SyncIssueNotice />
+
+              {isToday &&
+              now.getDay() === 0 &&
+              notificationPreferences.isSuccess &&
+              notificationPreferences.data.weeklyReview.dismissedWeekStart !== calendarWeek[0] ? (
+                <WeeklyReviewCard onPress={() => router.push("/weekly-review")} />
+              ) : null}
+            </View>
+          }
+          dateStrip={
+            <WeekDateStrip
+              embedded
+              selectedDateKey={dateKey}
+              todayKey={todayKey}
+              calendarOpen={calendarOpen}
+              onSelectDate={handleSelectDate}
+              onToggleCalendar={() => setCalendarOpen(value => !value)}
+            />
+          }
+          notice={
+            activities.isError ? (
+              <Pressable accessibilityRole="button" onPress={() => void activities.refetch()} style={styles.notice}>
+                <Ionicons name="cloud-offline-outline" size={18} color={mobileTheme.colors.textSecondary} />
+                <Text style={styles.noticeText}>Kayıtlar alınamadı. Yenilemek için dokun.</Text>
+              </Pressable>
+            ) : null
+          }
+          renderDay={(panelDateKey, isActive) => (
+            <TodayMetroRouteSection
+              flow={panelDateKey === dateKey ? flow : panelDateKey < dateKey ? prevFlow : nextFlow}
+              liveFocus={panelDateKey === todayKey ? live : undefined}
+              title={flowSectionTitle(panelDateKey, todayKey)}
+              onOpenSession={isActive ? block => setSessionBlockId(block.id) : undefined}
+              onNowAnchorYChange={isActive ? setTimelineAnchorY : undefined}
+            />
+          )}
         />
-
-        <TodaySessionSheet block={isPast ? null : sessionBlock} live={live} onClose={() => setSessionBlockId(null)} />
-
-        <UndoToast toast={toast} onDismiss={dismissToast} />
-        {/* Alt çubuk ve FAB için kaydırma payı */}
-        <View style={live.hasDockContent ? styles.bottomSpacerWithDock : styles.bottomSpacer} />
       </Screen>
+
+      <BlockEditorSheet
+        target={editor}
+        onClose={() => setEditor(null)}
+        onMoveToTomorrow={moveToTomorrow}
+        onCompletionFeedback={playCompletionFeedback}
+        onLogged={handleEditorLogged}
+      />
+
+      <TodaySessionSheet block={isPast ? null : sessionBlock} live={live} onClose={() => setSessionBlockId(null)} />
 
       {/* Uzaklaşıldığında beliren Şimdiye Dön butonu */}
       {showJumpToNow && (
@@ -282,16 +279,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           accessibilityRole="button"
           accessibilityLabel="Şu anki zamana geri dön"
           onPress={handleJumpToNow}
-          style={({ pressed }) => [
-            styles.jumpToNowButton,
-            {
-              bottom:
-                (live.hasDockContent
-                  ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl + mobileTheme.spacing.sm
-                  : mobileTheme.spacing.md + mobileTheme.spacing.xs) + 60,
-            },
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.jumpToNowButton, { bottom: fabBottomOffset + 60 }, pressed && styles.pressed]}
         >
           <Ionicons name="time" size={16} color={mobileTheme.colors.onPrimary} />
           <Text style={styles.jumpToNowText}>Şimdiye dön</Text>
@@ -305,15 +293,13 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           isPast ? "Seçili geçmiş güne yaptığın bir işi kaydeder" : "Yaptığın bir işi kaydeder ya da bugüne plan ekler"
         }
         onPress={() => openQuickAdd()}
-        bottomOffset={
-          live.hasDockContent
-            ? mobileTheme.touchTarget.min + mobileTheme.spacing.xl + mobileTheme.spacing.sm
-            : mobileTheme.spacing.md + mobileTheme.spacing.xs
-        }
+        bottomOffset={fabBottomOffset}
       />
 
       {/* Alt menüye boşluksuz yapışık Spotify tarzı canlı süreç ve sıradaki plan çubuğu */}
       <TodayDockedSessionBar live={live} onOpenSheet={block => setSessionBlockId(block.id)} />
+
+      <UndoToast toast={toast} onDismiss={dismissToast} bottomOffset={fabBottomOffset + 58 + mobileTheme.spacing.sm} />
     </View>
   );
 }
@@ -327,9 +313,6 @@ const styles = themedStyles(() => ({
     paddingHorizontal: mobileTheme.spacing.md,
     gap: mobileTheme.spacing.md,
   },
-  unifiedPlannerCard: {
-    backgroundColor: mobileTheme.colors.background,
-  },
   notice: {
     minHeight: mobileTheme.touchTarget.min,
     flexDirection: "row",
@@ -341,12 +324,6 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  bottomSpacer: {
-    height: 72,
-  },
-  bottomSpacerWithDock: {
-    height: mobileTheme.touchTarget.min * 3,
-  },
   jumpToNowButton: {
     position: "absolute",
     alignSelf: "center",
