@@ -698,6 +698,15 @@ export function useRecurringPlan(ruleId: string | undefined): RecurringPlan | un
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
+/** Tüm tekrarlayan plan kuralları; cihaz deposundan okunana kadar `null`. */
+export function useRecurringPlans(): readonly RecurringPlan[] | null {
+  useEffect(() => {
+    void ensureRecurringPlansLoaded();
+  }, []);
+  const getSnapshot = useCallback(() => rules, []);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
 /** Sunucunun reddettiği, eşitlenemeyen plan değişiklikleri (en eskisi önce). */
 export function usePlanSyncFailures(): readonly FailedPlanSync[] {
   useEffect(() => {
