@@ -21,6 +21,8 @@ import type {
   UpdateExamGoalInput,
   LanguageProfileDto,
   LibrarySummaryDto,
+  ListBooksParams,
+  PagedBooksDto,
   PrayerTrackingDayDto,
   QuranReadingProgressDayDto,
   QuranReadingProgressDto,
@@ -276,6 +278,17 @@ export const mobileApi = {
   async getLibrarySummary(): Promise<{ data: LibrarySummaryDto }> {
     const response = await request<{ data: LibrarySummaryDto }>("/api/v1/books");
     return { data: { ...response.data, books: response.data.books.map(normalizeBook) } };
+  },
+  async listBooks(params?: ListBooksParams): Promise<PagedBooksDto> {
+    const searchParams = new URLSearchParams();
+    if (params?.query) searchParams.set("query", params.query);
+    if (params?.status !== undefined) searchParams.set("status", String(params.status));
+    if (params?.limit !== undefined) searchParams.set("limit", String(params.limit));
+    if (params?.cursor) searchParams.set("cursor", params.cursor);
+
+    const queryStr = searchParams.toString();
+    const url = `/api/v1/books${queryStr ? `?${queryStr}` : ""}`;
+    return request<PagedBooksDto>(url);
   },
   async startNewReadingCycle(bookId: string): Promise<{ data: BookDetailDto }> {
     const response = await request<{ data: BookDetailDto }>(`/api/v1/books/${bookId}/reading-cycles`, {

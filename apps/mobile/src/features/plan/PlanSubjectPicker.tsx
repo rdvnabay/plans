@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { foldTurkish, matchesFolded } from "@personalhub/shared";
 import { BOOK_STATUS, useLibrarySummary } from "@/features/library";
 import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
 import { useLanguageProfiles } from "@/features/language";
@@ -30,23 +32,65 @@ type InnerProps = Omit<PickerProps, "kind">;
 
 function BookPicker({ value, onChange }: InnerProps) {
   const library = useLibrarySummary();
-  const books = (library.data?.books ?? [])
-    .filter(book => book.status !== BOOK_STATUS.done && book.currentPage < book.totalPages)
-    .sort(
-      (first, second) => Number(second.status === BOOK_STATUS.reading) - Number(first.status === BOOK_STATUS.reading)
-    );
-  const selected = books.find(book => book.id === value?.refId);
+  const [search, setSearch] = useState("");
+
+  const allIncomplete = useMemo(
+    () =>
+      (library.data?.books ?? [])
+        .filter(book => book.status !== BOOK_STATUS.done && book.currentPage < book.totalPages)
+        .sort(
+          (first, second) =>
+            Number(second.status === BOOK_STATUS.reading) - Number(first.status === BOOK_STATUS.reading) ||
+            (second.lastReadAt ?? "").localeCompare(first.lastReadAt ?? "")
+        ),
+    [library.data?.books]
+  );
+
+  const selected = useMemo(() => allIncomplete.find(b => b.id === value?.refId), [allIncomplete, value?.refId]);
+
+  const displayedBooks = useMemo(() => {
+    const trimmed = search.trim();
+    if (!trimmed) {
+      const topReading = allIncomplete.slice(0, 6);
+      if (selected && !topReading.some(b => b.id === selected.id)) {
+        return [selected, ...topReading.slice(0, 5)];
+      }
+      return topReading;
+    }
+
+    const folded = foldTurkish(trimmed);
+    return allIncomplete.filter(book => matchesFolded(foldTurkish(`${book.title} ${book.author}`), folded)).slice(0, 8);
+  }, [allIncomplete, search, selected]);
 
   if (library.isPending) return <Text style={styles.hint}>Kitapların yükleniyor…</Text>;
   if (library.isError) return <Text style={styles.error}>Kitaplar alınamadı; bağlantını kontrol et.</Text>;
-  if (books.length === 0) {
+  if (allIncomplete.length === 0) {
     return <Text style={styles.hint}>Okunacak kitap yok. Kitaplar ekranından yeni kitap ekleyebilirsin.</Text>;
   }
 
   return (
     <Field label="Hangi kitap?">
+      {allIncomplete.length > 6 ? (
+        <View style={styles.pickerSearch}>
+          <Ionicons name="search" size={15} color={mobileTheme.colors.textMuted} />
+          <TextInput
+            placeholder="Kitaplığında ara…"
+            placeholderTextColor={mobileTheme.colors.textMuted}
+            value={search}
+            onChangeText={setSearch}
+            autoCorrect={false}
+            style={styles.pickerSearchInput}
+          />
+          {search ? (
+            <Pressable hitSlop={8} onPress={() => setSearch("")}>
+              <Ionicons name="close-circle" size={15} color={mobileTheme.colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
       <View style={styles.chips}>
-        {books.map(book => (
+        {displayedBooks.map(book => (
           <Chip
             key={book.id}
             icon="book-outline"
@@ -56,6 +100,11 @@ function BookPicker({ value, onChange }: InnerProps) {
           />
         ))}
       </View>
+
+      {displayedBooks.length === 0 && search ? (
+        <Text style={styles.hint}>“{search}” için kitap bulunamadı.</Text>
+      ) : null}
+
       {selected ? (
         <Text style={styles.hint}>
           {selected.currentPage}. sayfadasın · {selected.totalPages - selected.currentPage} sayfa kaldı
@@ -231,6 +280,23 @@ const styles = themedStyles(() => ({
   field: { gap: 8 },
   label: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  pickerSearch: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderRadius: mobileTheme.radius.md,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  pickerSearchInput: {
+    flex: 1,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.text,
+    paddingVertical: 0,
+  },
   row: { gap: 8, paddingVertical: 2 },
   hint: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
   error: { ...mobileTheme.type.caption, color: mobileTheme.colors.danger },

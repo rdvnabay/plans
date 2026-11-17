@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   BookDetailDto,
   CreateBookPayload,
+  ListBooksParams,
   RecordReadingSessionPayload,
   UpdateBookPayload,
 } from "@personalhub/api-client";
@@ -35,6 +36,14 @@ export function useLibrarySummary(enabled = true) {
   return useQuery({
     queryKey: libraryKeys.summary,
     queryFn: async () => (await mobileApi.getLibrarySummary()).data,
+    enabled,
+  });
+}
+
+export function useBooksList(params?: ListBooksParams, enabled = true) {
+  return useQuery({
+    queryKey: [...libraryKeys.all, "list", params] as const,
+    queryFn: () => mobileApi.listBooks(params),
     enabled,
   });
 }
