@@ -13,6 +13,7 @@ import {
 import { Card } from "@/components/ui/Card";
 import { metaFor } from "@/features/activity";
 import { mobileTheme, themedStyles } from "@/theme";
+import { TodayMetroHourglassNode } from "./TodayMetroHourglassNode";
 import { buildTimelineSlots } from "./timelineFreeSlots";
 import type { DayFlowController, DayView } from "./useDayFlow";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
@@ -66,6 +67,7 @@ export function getMetroCategoryToken(category: MetroCategory): {
   color: string;
   soft: string;
   text: string;
+  onColor: string;
 } {
   switch (category) {
     case "study":
@@ -73,48 +75,56 @@ export function getMetroCategoryToken(category: MetroCategory): {
         color: mobileTheme.colors.info,
         soft: mobileTheme.colors.infoSoft,
         text: mobileTheme.colors.info,
+        onColor: mobileTheme.colors.onPrimary,
       };
     case "sports":
       return {
         color: mobileTheme.colors.warning,
         soft: mobileTheme.colors.warningSoft,
         text: mobileTheme.colors.warning,
+        onColor: mobileTheme.colors.onPrimary,
       };
     case "book":
       return {
         color: mobileTheme.colors.primary,
         soft: mobileTheme.colors.primarySoft,
         text: mobileTheme.colors.primary,
+        onColor: mobileTheme.colors.onPrimary,
       };
     case "code":
       return {
         color: mobileTheme.colors.success,
         soft: mobileTheme.colors.successSoft,
         text: mobileTheme.colors.success,
+        onColor: mobileTheme.colors.onPrimary,
       };
     case "break":
       return {
         color: mobileTheme.colors.warning,
         soft: mobileTheme.colors.warningSoft,
         text: mobileTheme.colors.warning,
+        onColor: mobileTheme.colors.onPrimary,
       };
     case "prayer":
       return {
         color: mobileTheme.colors.info,
         soft: mobileTheme.colors.infoSoft,
         text: mobileTheme.colors.info,
+        onColor: mobileTheme.colors.onPrimary,
       };
     case "free":
       return {
         color: mobileTheme.colors.primary,
         soft: mobileTheme.colors.primarySoft,
         text: mobileTheme.colors.primaryDeep,
+        onColor: mobileTheme.colors.onPrimary,
       };
     default:
       return {
         color: mobileTheme.colors.textSecondary,
         soft: mobileTheme.colors.surfaceSoft,
         text: mobileTheme.colors.textSecondary,
+        onColor: mobileTheme.colors.surface,
       };
   }
 }
@@ -570,10 +580,10 @@ export function TodayMetroRouteSection({
     }
 
     const isExpanded = expandedId === act.id;
-    const isTransfer = act.category === "break";
     const actTokens = getMetroCategoryToken(act.category);
 
     const rawBlock = act.rawBlock;
+    const isRunningFocus = Boolean(flow.isToday && rawBlock && liveFocus?.runningFocusId === act.id && liveFocus.timer);
 
     return (
       <View
@@ -593,25 +603,28 @@ export function TodayMetroRouteSection({
             ]}
           />
 
-          {/* İstasyon Noktası (Node) - Sağdaki içeriğin tam ortalama noktasında */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${act.title} istasyonu`}
+          {/* İstasyon Noktası (Node) - Tamamlanınca mevcut ikon korunur, aktifken alttan kum saati gibi dolar */}
+          <TodayMetroHourglassNode
+            kind={act.kind}
+            title={act.title}
+            icon={act.icon}
+            startMinutes={act.startMinutes}
+            endMinutes={act.endMinutes}
+            isCompleted={act.isCompleted}
+            isCurrent={act.isCurrent}
+            isExpanded={isExpanded}
+            isToday={flow.isToday}
+            isPast={flow.isPast}
+            isFuture={flow.isFuture}
+            nowMinutes={flow.nowMinutes}
+            categoryColor={actTokens.color}
+            categorySoft={actTokens.soft}
+            categoryOnColor={actTokens.onColor}
+            focusBlock={isRunningFocus ? rawBlock : undefined}
+            focusTodayKey={isRunningFocus ? liveFocus?.todayKey : undefined}
+            focusTimer={isRunningFocus ? liveFocus?.timer : undefined}
             onPress={() => setExpandedId(prev => (prev === act.id ? null : act.id))}
-            style={[
-              styles.stationNode,
-              { borderColor: actTokens.color },
-              act.isCompleted && styles.stationNodeDone,
-              act.isCurrent && [styles.stationNodeCurrent, { borderColor: actTokens.color }],
-              isTransfer && styles.stationNodeTransfer,
-            ]}
-          >
-            {act.isCompleted ? (
-              <Ionicons name="checkmark" size={18} color={mobileTheme.colors.onPrimary} />
-            ) : (
-              <Ionicons name={act.icon} size={act.isCurrent ? 22 : 19} color={actTokens.color} />
-            )}
-          </Pressable>
+          />
         </View>
 
         {/* Sağ: İstasyon Kartı ve Bilgisi */}
@@ -993,7 +1006,7 @@ const styles = themedStyles(() => ({
     bottom: "50%",
   },
   trackLineDone: {
-    backgroundColor: mobileTheme.colors.success,
+    backgroundColor: mobileTheme.colors.primary,
   },
   trackLinePending: {
     backgroundColor: mobileTheme.colors.border,
@@ -1008,21 +1021,6 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
-  },
-  stationNodeDone: {
-    backgroundColor: mobileTheme.colors.success,
-    borderColor: mobileTheme.colors.success,
-  },
-  stationNodeCurrent: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 3,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    elevation: 4,
-  },
-  stationNodeTransfer: {
-    borderColor: mobileTheme.colors.warning,
   },
   stationNodeFree: {
     borderStyle: "dashed",
