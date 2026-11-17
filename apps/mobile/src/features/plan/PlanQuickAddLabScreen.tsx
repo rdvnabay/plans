@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
 import type { BookDetailDto, CourseDto } from "@personalhub/api-client";
-import { formatClock, logicalDayKey, type PlanLink } from "@personalhub/shared";
+import { foldTurkish, formatClock, logicalDayKey, matchesFolded, type PlanLink } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -259,6 +259,16 @@ const languageActionTypes = [
 
 const durationOptions: readonly (number | null)[] = [15, 30, 45, 60, null];
 
+const INITIAL_READING_LIMIT = 8;
+const INITIAL_PLANNED_LIMIT = 12;
+const LOAD_MORE_STEP = 20;
+const turkishCollator = new Intl.Collator("tr-TR", { sensitivity: "base" });
+
+type IndexedQuickBook = {
+  book: BookDetailDto;
+  searchText: string;
+};
+
 function getCurrentMinutes() {
   const now = new Date();
   return now.getHours() * 60 + now.getMinutes();
@@ -297,54 +307,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
   const [startMode, setStartMode] = useState<"now" | "later">("now");
   const [scheduledStart, setScheduledStart] = useState<number>(18 * 60);
 
-  // Kitap API & Arama
-  const [bookSearch, setBookSearch] = useState("");
-  const library = useLibrarySummary(category === "Kitap");
-  const changeBookStatus = useChangeBookStatus();
   const startNewReadingCycle = useStartNewReadingCycle();
-
-  // Sınav API
-  const examPrefs = useExamPreferences();
-  const userExams = examPrefs.data?.exams ?? [];
-  const defaultExam =
-    examPrefs.data?.active && userExams.includes(examPrefs.data.active)
-      ? examPrefs.data.active
-      : (userExams[0] ?? "tyt");
-  const [selectedExamType, setSelectedExamType] = useState<ExamType>(defaultExam);
-  const examCurriculum = useExamCurriculum(selectedExamType);
-  const [selectedExamAction, setSelectedExamAction] = useState<string>("questions");
-
-  // Spor API
-  const branchPref = useSportsBranchPreferences();
-  const userSelectedBranches = branchPref.data ?? DEFAULT_SELECTED_BRANCHES;
-  const activeBranches = branches.filter(branch => userSelectedBranches.includes(branch.name));
-
-  // Dil API
-  const languageProfiles = useLanguageProfiles();
-  const [selectedLanguageAction, setSelectedLanguageAction] = useState<string>("words");
-
-  // Dersler API
-  const coursesOverview = useCoursesOverview();
-  const userCourses = coursesOverview.data?.courses ?? [];
-  const [selectedCourseAction, setSelectedCourseAction] = useState<string>("study");
-
-  // İslami Gelişim
-  const [selectedIslamSection, setSelectedIslamSection] = useState<"prayer" | "quran" | "dhikr">("prayer");
-
-  // Kitap Listesi
-  const searchTerm = bookSearch.trim().toLocaleLowerCase("tr-TR");
-  const allBooks = library.data?.books ?? [];
-  const matchesSearch = (book: BookDetailDto) =>
-    !searchTerm ||
-    book.title.toLocaleLowerCase("tr-TR").includes(searchTerm) ||
-    book.author.toLocaleLowerCase("tr-TR").includes(searchTerm);
-
-  const readingBooks = allBooks
-    .filter(book => book.status === BOOK_STATUS.reading && matchesSearch(book))
-    .sort((a, b) => (b.lastReadAt ?? "").localeCompare(a.lastReadAt ?? ""));
-  const plannedBooks = allBooks
-    .filter(book => book.status === BOOK_STATUS.planned && matchesSearch(book))
-    .sort((a, b) => a.title.localeCompare(b.title, "tr"));
 
   const parsedCustomDuration = Number.parseInt(customDurationText, 10);
   const hasValidCustomDuration =
@@ -359,12 +322,11 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
   const canSave = Boolean(effectiveTitle) && (!isCustomDuration || hasValidCustomDuration);
 
   // Adım Gezinme
-  const selectCategory = (val: Category) => {
-    setCategory(val);
+  const selectCategory = (nextCategory: Category) => {
+    setCategory(nextCategory);
     setCustomMode(false);
     setCustomTitle("");
     setSelectedPlan(null);
-    setBookSearch("");
     setStep(1);
   };
 
@@ -380,130 +342,10 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     setStep(2);
   };
 
-  const selectGeneralTemplate = (tpl: StaticTemplate) => {
+  const applySelectedPlan = (planData: SelectedPlanData) => {
     setCustomMode(false);
-    setSelectedPlan({
-      title: tpl.title,
-      category: "Genel",
-      duration: tpl.duration,
-    });
-    setDuration(tpl.duration);
-    setIsCustomDuration(false);
-    setStep(2);
-  };
-
-  const selectBook = (book: BookDetailDto) => {
-    setCustomMode(false);
-    const planData: SelectedPlanData = {
-      title: book.title,
-      category: "Kitap",
-      duration: 30,
-      link: { module: "library", refId: book.id, label: book.title },
-      book,
-    };
     setSelectedPlan(planData);
-    setDuration(30);
-    setIsCustomDuration(false);
-
-    if (book.status === BOOK_STATUS.paused) {
-      changeBookStatus.mutate(
-        { book, status: BOOK_STATUS.reading },
-        {
-          onSuccess: res => {
-            setSelectedPlan({ ...planData, book: res.data });
-            setStep(2);
-          },
-        }
-      );
-      return;
-    }
-    setStep(2);
-  };
-
-  const selectExamSubject = (subjectName: string, subjectId: string) => {
-    setCustomMode(false);
-    const action = examActionTypes.find(a => a.id === selectedExamAction) ?? examActionTypes[0];
-    const examLabel = examTypes.find(e => e.value === selectedExamType)?.label ?? selectedExamType.toUpperCase();
-    const title = `${examLabel} ${subjectName} · ${action.label}`;
-    setSelectedPlan({
-      title,
-      category: "Sınav",
-      duration: action.duration,
-      link: { module: "exams", refId: subjectId, label: title, examType: selectedExamType },
-    });
-    setDuration(action.duration);
-    setIsCustomDuration(false);
-    setStep(2);
-  };
-
-  const selectSportBranch = (branchName: string) => {
-    setCustomMode(false);
-    const title = branchName === "Yürüyüş" || branchName === "Koşu" ? branchName : `${branchName} antrenmanı`;
-    const defaultDur = branchName === "Fitness" ? 45 : 30;
-    setSelectedPlan({
-      title,
-      category: "Spor",
-      duration: defaultDur,
-      link: { module: "sports", refId: branchName, label: branchName },
-    });
-    setDuration(defaultDur);
-    setIsCustomDuration(false);
-    setStep(2);
-  };
-
-  const selectLanguageProfile = (langName: string, langCode: string) => {
-    setCustomMode(false);
-    const action = languageActionTypes.find(a => a.id === selectedLanguageAction) ?? languageActionTypes[0];
-    const title = `${langName} · ${action.label}`;
-    setSelectedPlan({
-      title,
-      category: "Dil",
-      duration: action.duration,
-      link: { module: "language", refId: langCode, label: langName },
-    });
-    setDuration(action.duration);
-    setIsCustomDuration(false);
-    setStep(2);
-  };
-
-  const selectCourse = (course: CourseDto) => {
-    setCustomMode(false);
-    const action = courseActionTypes.find(a => a.id === selectedCourseAction) ?? courseActionTypes[0];
-    const title = `${course.name} · ${action.label}`;
-    const defaultDur = coursesOverview.data?.settings?.lessonDurationMinutes ?? action.duration;
-    setSelectedPlan({
-      title,
-      category: "Dersler",
-      duration: defaultDur,
-      link: { module: "courses", refId: course.id, label: course.name },
-    });
-    setDuration(defaultDur);
-    setIsCustomDuration(false);
-    setStep(2);
-  };
-
-  const selectCourseTemplate = (tpl: StaticTemplate) => {
-    setCustomMode(false);
-    setSelectedPlan({
-      title: tpl.title,
-      category: "Dersler",
-      duration: tpl.duration,
-      link: { module: "courses", refId: tpl.id, label: tpl.title },
-    });
-    setDuration(tpl.duration);
-    setIsCustomDuration(false);
-    setStep(2);
-  };
-
-  const selectIslamItem = (tpl: IslamTemplateItem) => {
-    setCustomMode(false);
-    setSelectedPlan({
-      title: tpl.title,
-      category: "İslami gelişim",
-      duration: tpl.duration,
-      link: { module: "islam", refId: tpl.id, label: tpl.title },
-    });
-    setDuration(tpl.duration);
+    setDuration(planData.duration);
     setIsCustomDuration(false);
     setStep(2);
   };
@@ -629,440 +471,21 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
         </View>
       )}
 
-      {/* ADIM 1: ALANA GÖRE ÖZEL SEÇENEKLER */}
+      {/* ADIM 1: ALANA GÖRE ÖZEL SEÇENEKLER (Yalnızca aktif alanın bileşeni ve sorgusu çalışır) */}
       {step === 1 && (
         <View style={styles.stepContent}>
-          {/* --- DERSLER ALANI --- */}
           {category === "Dersler" && (
-            <View style={styles.panelBlock}>
-              <View style={styles.chipsRow}>
-                {courseActionTypes.map(act => (
-                  <Chip
-                    key={act.id}
-                    icon={act.icon}
-                    label={act.label}
-                    selected={selectedCourseAction === act.id}
-                    onPress={() => setSelectedCourseAction(act.id)}
-                  />
-                ))}
-              </View>
-
-              <Text style={styles.listSectionTitle}>Ders seçimi</Text>
-              {coursesOverview.isPending ? (
-                <Text style={styles.statusHint}>Dersler yükleniyor…</Text>
-              ) : coursesOverview.isError ? (
-                <Text style={styles.statusError}>Dersler alınamadı. Bağlantını kontrol et.</Text>
-              ) : userCourses.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Ionicons name="calendar-outline" size={22} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.emptyTitle}>Henüz ders eklenmemiş</Text>
-                  <Text style={styles.emptyDesc}>
-                    Aşağıdaki hazır şablonlardan birini seçebilir veya kendi planını yazabilirsin.
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.optionList}>
-                  {userCourses.map(course => (
-                    <Pressable
-                      key={course.id}
-                      accessibilityRole="button"
-                      onPress={() => selectCourse(course)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Ionicons name="calendar-outline" size={17} color={mobileTheme.colors.primary} />
-                      </View>
-                      <View style={styles.selectionRowInfo}>
-                        <Text style={styles.selectionRowTitle}>{course.name}</Text>
-                        {(course.teacher || course.room) && (
-                          <Text numberOfLines={1} style={styles.selectionRowDesc}>
-                            {[course.teacher, course.room].filter(Boolean).join(" · ")}
-                          </Text>
-                        )}
-                      </View>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-
-              {userCourses.length === 0 && (
-                <View style={styles.optionList}>
-                  {courseTemplates.map(tpl => (
-                    <Pressable
-                      key={tpl.id}
-                      accessibilityRole="button"
-                      onPress={() => selectCourseTemplate(tpl)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
-                      </View>
-                      <View style={styles.selectionRowInfo}>
-                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
-                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={selectCustomMode}
-                style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-                <Text style={styles.customModeBtnText}>Kendi ders planımı yaz</Text>
-                <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
-              </Pressable>
-            </View>
+            <CoursesStepPanel onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
-
-          {/* --- KİTAP ALANI --- */}
-          {category === "Kitap" && (
-            <View style={styles.panelBlock}>
-              {allBooks.length > 3 && (
-                <View style={styles.searchInputWrap}>
-                  <Ionicons name="search" size={16} color={mobileTheme.colors.textMuted} />
-                  <TextInput
-                    accessibilityLabel="Kitap veya yazar ara"
-                    placeholder="Kitap veya yazar ara…"
-                    placeholderTextColor={mobileTheme.colors.textMuted}
-                    value={bookSearch}
-                    onChangeText={setBookSearch}
-                    autoCorrect={false}
-                    style={styles.searchInput}
-                  />
-                  {bookSearch ? (
-                    <Pressable accessibilityRole="button" onPress={() => setBookSearch("")} hitSlop={8}>
-                      <Ionicons name="close-circle" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ) : null}
-                </View>
-              )}
-
-              {library.isPending ? (
-                <Text style={styles.statusHint}>Kitaplığın yükleniyor…</Text>
-              ) : library.isError ? (
-                <Text style={styles.statusError}>Kitaplar yüklenemedi. Bağlantını kontrol et.</Text>
-              ) : allBooks.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Ionicons name="book-outline" size={22} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.emptyTitle}>Kitaplığında kitap bulunmuyor</Text>
-                  <Text style={styles.emptyDesc}>Önce Kitaplar alanından kitap ekleyebilirsin.</Text>
-                </View>
-              ) : (
-                <View style={styles.optionList}>
-                  {readingBooks.length > 0 && (
-                    <View style={styles.listSection}>
-                      <Text style={styles.listSectionTitle}>Okumaya devam ettiklerin</Text>
-                      {readingBooks.map(book => (
-                        <Pressable
-                          key={book.id}
-                          accessibilityRole="button"
-                          onPress={() => selectBook(book)}
-                          style={({ pressed }) => [styles.bookRow, pressed && styles.pressed]}
-                        >
-                          <BookCover title={book.title} author={book.author} size="sm" />
-                          <View style={styles.bookRowInfo}>
-                            <Text numberOfLines={1} style={styles.bookRowTitle}>
-                              {book.title}
-                            </Text>
-                            <Text numberOfLines={1} style={styles.bookRowMeta}>
-                              {book.author || "Yazar belirtilmemiş"} · {book.currentPage}/{book.totalPages} sayfa
-                            </Text>
-                          </View>
-                          <Text style={styles.bookRowAction}>Seç</Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                  )}
-
-                  {plannedBooks.length > 0 && (
-                    <View style={styles.listSection}>
-                      <Text style={styles.listSectionTitle}>Sırada bekleyenler</Text>
-                      {plannedBooks.map(book => (
-                        <Pressable
-                          key={book.id}
-                          accessibilityRole="button"
-                          onPress={() => selectBook(book)}
-                          style={({ pressed }) => [styles.bookRow, pressed && styles.pressed]}
-                        >
-                          <BookCover title={book.title} author={book.author} size="sm" />
-                          <View style={styles.bookRowInfo}>
-                            <Text numberOfLines={1} style={styles.bookRowTitle}>
-                              {book.title}
-                            </Text>
-                            <Text numberOfLines={1} style={styles.bookRowMeta}>
-                              {book.author || "Yazar belirtilmemiş"} · {book.totalPages} sayfa
-                            </Text>
-                          </View>
-                          <Text style={styles.bookRowAction}>Başla</Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                  )}
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* --- SINAV ALANI --- */}
-          {category === "Sınav" && (
-            <View style={styles.panelBlock}>
-              {userExams.length > 1 && (
-                <View style={styles.chipsRow}>
-                  {userExams.map(ex => {
-                    const isSelected = selectedExamType === ex;
-                    const label = examTypes.find(item => item.value === ex)?.label ?? ex.toUpperCase();
-                    return (
-                      <Chip
-                        key={ex}
-                        label={label}
-                        selected={isSelected}
-                        onPress={() => setSelectedExamType(ex as ExamType)}
-                      />
-                    );
-                  })}
-                </View>
-              )}
-
-              {/* Aksiyon tipi: Soru çöz, Tekrar, Deneme */}
-              <View style={styles.chipsRow}>
-                {examActionTypes.map(act => (
-                  <Chip
-                    key={act.id}
-                    icon={act.icon}
-                    label={act.label}
-                    selected={selectedExamAction === act.id}
-                    onPress={() => setSelectedExamAction(act.id)}
-                  />
-                ))}
-              </View>
-
-              {/* Müfredat Dersleri */}
-              <Text style={styles.listSectionTitle}>Ders seçimi</Text>
-              {examCurriculum.isPending ? (
-                <Text style={styles.statusHint}>Dersler yükleniyor…</Text>
-              ) : (
-                <View style={styles.optionList}>
-                  {(examCurriculum.data ?? []).map(subject => (
-                    <Pressable
-                      key={subject.id}
-                      accessibilityRole="button"
-                      onPress={() => selectExamSubject(subject.name, subject.id)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Ionicons name="book-outline" size={17} color={mobileTheme.colors.primary} />
-                      </View>
-                      <Text style={styles.selectionRowTitle}>{subject.name}</Text>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* --- SPOR ALANI --- */}
-          {category === "Spor" && (
-            <View style={styles.panelBlock}>
-              <Text style={styles.listSectionTitle}>Branş seçimi</Text>
-              <View style={styles.optionList}>
-                {activeBranches.map(branch => (
-                  <Pressable
-                    key={branch.name}
-                    accessibilityRole="button"
-                    onPress={() => selectSportBranch(branch.name)}
-                    style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                  >
-                    <View style={styles.selectionRowIcon}>
-                      <Ionicons name={branch.icon} size={18} color={mobileTheme.colors.primary} />
-                    </View>
-                    <Text style={styles.selectionRowTitle}>{branch.name}</Text>
-                    <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* --- DİL ALANI --- */}
-          {category === "Dil" && (
-            <View style={styles.panelBlock}>
-              <View style={styles.chipsRow}>
-                {languageActionTypes.map(act => (
-                  <Chip
-                    key={act.id}
-                    icon={act.icon}
-                    label={act.label}
-                    selected={selectedLanguageAction === act.id}
-                    onPress={() => setSelectedLanguageAction(act.id)}
-                  />
-                ))}
-              </View>
-
-              <Text style={styles.listSectionTitle}>Çalıştığın diller</Text>
-              {languageProfiles.isPending ? (
-                <Text style={styles.statusHint}>Diller yükleniyor…</Text>
-              ) : (languageProfiles.data?.length ?? 0) === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Ionicons name="language-outline" size={22} color={mobileTheme.colors.textMuted} />
-                  <Text style={styles.emptyTitle}>Henüz eklenmiş bir dil yok</Text>
-                  <Text style={styles.emptyDesc}>Dil öğrenme alanından dil ekleyebilirsin.</Text>
-                </View>
-              ) : (
-                <View style={styles.optionList}>
-                  {(languageProfiles.data ?? []).map(profile => (
-                    <Pressable
-                      key={profile.id}
-                      accessibilityRole="button"
-                      onPress={() => selectLanguageProfile(profile.languageName, profile.languageCode)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Text style={styles.flagIcon}>{profile.flag || "🌐"}</Text>
-                      </View>
-                      <Text style={styles.selectionRowTitle}>{profile.languageName}</Text>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* --- GENEL ALANI --- */}
+          {category === "Kitap" && <BookStepPanel onSelectPlan={applySelectedPlan} />}
+          {category === "Sınav" && <ExamStepPanel onSelectPlan={applySelectedPlan} />}
+          {category === "Spor" && <SportStepPanel onSelectPlan={applySelectedPlan} />}
+          {category === "Dil" && <LanguageStepPanel onSelectPlan={applySelectedPlan} />}
           {category === "Genel" && (
-            <View style={styles.panelBlock}>
-              <View style={styles.optionList}>
-                {generalTemplates.map(tpl => (
-                  <Pressable
-                    key={tpl.id}
-                    accessibilityRole="button"
-                    onPress={() => selectGeneralTemplate(tpl)}
-                    style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                  >
-                    <View style={styles.selectionRowIcon}>
-                      <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
-                    </View>
-                    <View style={styles.selectionRowInfo}>
-                      <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
-                      <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                  </Pressable>
-                ))}
-              </View>
-
-              {/* Özel Plan Butonu */}
-              <Pressable
-                accessibilityRole="button"
-                onPress={selectCustomMode}
-                style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-                <Text style={styles.customModeBtnText}>Kendi planımı yaz</Text>
-                <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
-              </Pressable>
-            </View>
+            <GeneralStepPanel onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
-
-          {/* --- İSLAMİ GELİŞİM ALANI --- */}
           {category === "İslami gelişim" && (
-            <View style={styles.panelBlock}>
-              <View style={styles.chipsRow}>
-                {islamSectionTypes.map(sec => (
-                  <Chip
-                    key={sec.id}
-                    icon={sec.icon}
-                    label={sec.label}
-                    selected={selectedIslamSection === sec.id}
-                    onPress={() => setSelectedIslamSection(sec.id as "prayer" | "quran" | "dhikr")}
-                  />
-                ))}
-              </View>
-
-              {selectedIslamSection === "prayer" && (
-                <View style={styles.optionList}>
-                  {prayerTemplates.map(tpl => (
-                    <Pressable
-                      key={tpl.id}
-                      accessibilityRole="button"
-                      onPress={() => selectIslamItem(tpl)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
-                      </View>
-                      <View style={styles.selectionRowInfo}>
-                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
-                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-
-              {selectedIslamSection === "quran" && (
-                <View style={styles.optionList}>
-                  {quranTemplates.map(tpl => (
-                    <Pressable
-                      key={tpl.id}
-                      accessibilityRole="button"
-                      onPress={() => selectIslamItem(tpl)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
-                      </View>
-                      <View style={styles.selectionRowInfo}>
-                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
-                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-
-              {selectedIslamSection === "dhikr" && (
-                <View style={styles.optionList}>
-                  {dhikrTemplates.map(tpl => (
-                    <Pressable
-                      key={tpl.id}
-                      accessibilityRole="button"
-                      onPress={() => selectIslamItem(tpl)}
-                      style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-                    >
-                      <View style={styles.selectionRowIcon}>
-                        <Ionicons name={tpl.icon} size={18} color={mobileTheme.colors.primary} />
-                      </View>
-                      <View style={styles.selectionRowInfo}>
-                        <Text style={styles.selectionRowTitle}>{tpl.title}</Text>
-                        <Text style={styles.selectionRowDesc}>{tpl.description}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-
-              {/* Özel Plan Butonu */}
-              <Pressable
-                accessibilityRole="button"
-                onPress={selectCustomMode}
-                style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-                <Text style={styles.customModeBtnText}>Kendi ibadet / çalışma planımı yaz</Text>
-                <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
-              </Pressable>
-            </View>
+            <IslamStepPanel onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
         </View>
       )}
@@ -1217,6 +640,632 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
         </View>
       )}
     </Wrapper>
+  );
+}
+
+type StepPanelProps = {
+  onSelectPlan: (planData: SelectedPlanData) => void;
+};
+
+type CustomCapableStepPanelProps = StepPanelProps & {
+  onSelectCustom: () => void;
+};
+
+function CoursesStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
+  const coursesOverview = useCoursesOverview();
+  const userCourses = coursesOverview.data?.courses ?? [];
+  const [selectedCourseAction, setSelectedCourseAction] = useState<string>("study");
+
+  const handleSelectCourse = (course: CourseDto) => {
+    const action = courseActionTypes.find(item => item.id === selectedCourseAction) ?? courseActionTypes[0];
+    const title = `${course.name} · ${action.label}`;
+    const defaultDuration = coursesOverview.data?.settings?.lessonDurationMinutes ?? action.duration;
+    onSelectPlan({
+      title,
+      category: "Dersler",
+      duration: defaultDuration,
+      link: { module: "courses", refId: course.id, label: course.name },
+    });
+  };
+
+  const handleSelectTemplate = (template: StaticTemplate) => {
+    onSelectPlan({
+      title: template.title,
+      category: "Dersler",
+      duration: template.duration,
+      link: { module: "courses", refId: template.id, label: template.title },
+    });
+  };
+
+  return (
+    <View style={styles.panelBlock}>
+      <View style={styles.chipsRow}>
+        {courseActionTypes.map(action => (
+          <Chip
+            key={action.id}
+            icon={action.icon}
+            label={action.label}
+            selected={selectedCourseAction === action.id}
+            onPress={() => setSelectedCourseAction(action.id)}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.listSectionTitle}>Ders seçimi</Text>
+      {coursesOverview.isPending ? (
+        <Text style={styles.statusHint}>Dersler yükleniyor…</Text>
+      ) : coursesOverview.isError ? (
+        <Text style={styles.statusError}>Dersler alınamadı. Bağlantını kontrol et.</Text>
+      ) : userCourses.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Ionicons name="calendar-outline" size={22} color={mobileTheme.colors.textMuted} />
+          <Text style={styles.emptyTitle}>Henüz ders eklenmemiş</Text>
+          <Text style={styles.emptyDesc}>
+            Aşağıdaki hazır şablonlardan birini seçebilir veya kendi planını yazabilirsin.
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.optionList}>
+          {userCourses.map(course => (
+            <Pressable
+              key={course.id}
+              accessibilityRole="button"
+              onPress={() => handleSelectCourse(course)}
+              style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+            >
+              <View style={styles.selectionRowIcon}>
+                <Ionicons name="calendar-outline" size={17} color={mobileTheme.colors.primary} />
+              </View>
+              <View style={styles.selectionRowInfo}>
+                <Text style={styles.selectionRowTitle}>{course.name}</Text>
+                {(course.teacher || course.room) && (
+                  <Text numberOfLines={1} style={styles.selectionRowDesc}>
+                    {[course.teacher, course.room].filter(Boolean).join(" · ")}
+                  </Text>
+                )}
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      {userCourses.length === 0 && (
+        <View style={styles.optionList}>
+          {courseTemplates.map(template => (
+            <Pressable
+              key={template.id}
+              accessibilityRole="button"
+              onPress={() => handleSelectTemplate(template)}
+              style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+            >
+              <View style={styles.selectionRowIcon}>
+                <Ionicons name={template.icon} size={18} color={mobileTheme.colors.primary} />
+              </View>
+              <View style={styles.selectionRowInfo}>
+                <Text style={styles.selectionRowTitle}>{template.title}</Text>
+                <Text style={styles.selectionRowDesc}>{template.description}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={onSelectCustom}
+        style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
+      >
+        <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
+        <Text style={styles.customModeBtnText}>Kendi ders planımı yaz</Text>
+        <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
+      </Pressable>
+    </View>
+  );
+}
+
+function BookStepPanel({ onSelectPlan }: StepPanelProps) {
+  const library = useLibrarySummary();
+  const changeBookStatus = useChangeBookStatus();
+  const [bookSearch, setBookSearch] = useState("");
+  const [visibleReadingLimit, setVisibleReadingLimit] = useState(INITIAL_READING_LIMIT);
+  const [visiblePlannedLimit, setVisiblePlannedLimit] = useState(INITIAL_PLANNED_LIMIT);
+
+  const allBooks = library.data?.books ?? [];
+
+  const { indexedReading, indexedPlanned } = useMemo(() => {
+    const sourceBooks = library.data?.books ?? [];
+    const reading: IndexedQuickBook[] = [];
+    const planned: IndexedQuickBook[] = [];
+
+    for (const book of sourceBooks) {
+      if (book.status === BOOK_STATUS.reading) {
+        reading.push({
+          book,
+          searchText: foldTurkish([book.title, book.author].filter(Boolean).join(" ")),
+        });
+      } else if (book.status === BOOK_STATUS.planned) {
+        planned.push({
+          book,
+          searchText: foldTurkish([book.title, book.author].filter(Boolean).join(" ")),
+        });
+      }
+    }
+
+    reading.sort((first, second) => (second.book.lastReadAt ?? "").localeCompare(first.book.lastReadAt ?? ""));
+    planned.sort((first, second) => turkishCollator.compare(first.book.title, second.book.title));
+
+    return { indexedReading: reading, indexedPlanned: planned };
+  }, [library.data?.books]);
+
+  const foldedQuery = useMemo(() => foldTurkish(bookSearch.trim()), [bookSearch]);
+
+  const filteredReading = useMemo(
+    () => (foldedQuery ? indexedReading.filter(item => matchesFolded(item.searchText, foldedQuery)) : indexedReading),
+    [indexedReading, foldedQuery]
+  );
+
+  const filteredPlanned = useMemo(
+    () => (foldedQuery ? indexedPlanned.filter(item => matchesFolded(item.searchText, foldedQuery)) : indexedPlanned),
+    [indexedPlanned, foldedQuery]
+  );
+
+  const displayedReading = useMemo(
+    () => filteredReading.slice(0, visibleReadingLimit),
+    [filteredReading, visibleReadingLimit]
+  );
+  const displayedPlanned = useMemo(
+    () => filteredPlanned.slice(0, visiblePlannedLimit),
+    [filteredPlanned, visiblePlannedLimit]
+  );
+
+  const remainingReadingCount = Math.max(0, filteredReading.length - displayedReading.length);
+  const remainingPlannedCount = Math.max(0, filteredPlanned.length - displayedPlanned.length);
+
+  const handleChangeSearch = (nextSearch: string) => {
+    setBookSearch(nextSearch);
+    setVisibleReadingLimit(INITIAL_READING_LIMIT);
+    setVisiblePlannedLimit(INITIAL_PLANNED_LIMIT);
+  };
+
+  const handleSelectBook = (book: BookDetailDto) => {
+    const planData: SelectedPlanData = {
+      title: book.title,
+      category: "Kitap",
+      duration: 30,
+      link: { module: "library", refId: book.id, label: book.title },
+      book,
+    };
+
+    if (book.status === BOOK_STATUS.paused) {
+      changeBookStatus.mutate(
+        { book, status: BOOK_STATUS.reading },
+        {
+          onSuccess: response => {
+            onSelectPlan({ ...planData, book: response.data });
+          },
+        }
+      );
+      return;
+    }
+    onSelectPlan(planData);
+  };
+
+  return (
+    <View style={styles.panelBlock}>
+      {allBooks.length > 3 && (
+        <View style={styles.searchInputWrap}>
+          <Ionicons name="search" size={16} color={mobileTheme.colors.textMuted} />
+          <TextInput
+            accessibilityLabel="Kitap veya yazar ara"
+            placeholder="Kitap veya yazar ara…"
+            placeholderTextColor={mobileTheme.colors.textMuted}
+            value={bookSearch}
+            onChangeText={handleChangeSearch}
+            autoCorrect={false}
+            style={styles.searchInput}
+          />
+          {bookSearch ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Aramayı temizle"
+              onPress={() => handleChangeSearch("")}
+              hitSlop={8}
+            >
+              <Ionicons name="close-circle" size={16} color={mobileTheme.colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      )}
+
+      {library.isPending ? (
+        <Text style={styles.statusHint}>Kitaplığın yükleniyor…</Text>
+      ) : library.isError ? (
+        <Text style={styles.statusError}>Kitaplar yüklenemedi. Bağlantını kontrol et.</Text>
+      ) : allBooks.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Ionicons name="book-outline" size={22} color={mobileTheme.colors.textMuted} />
+          <Text style={styles.emptyTitle}>Kitaplığında kitap bulunmuyor</Text>
+          <Text style={styles.emptyDesc}>Önce Kitaplar alanından kitap ekleyebilirsin.</Text>
+        </View>
+      ) : filteredReading.length === 0 && filteredPlanned.length === 0 ? (
+        bookSearch.trim().length > 0 ? (
+          <Text style={styles.statusHint}>“{bookSearch.trim()}” için okunacak kitap bulunamadı.</Text>
+        ) : (
+          <View style={styles.emptyCard}>
+            <Ionicons name="book-outline" size={22} color={mobileTheme.colors.textMuted} />
+            <Text style={styles.emptyTitle}>Okunacak kitap bulunmuyor</Text>
+            <Text style={styles.emptyDesc}>Kitaplar alanından yeni bir kitap ekleyebilirsin.</Text>
+          </View>
+        )
+      ) : (
+        <View style={styles.optionList}>
+          {displayedReading.length > 0 && (
+            <View style={styles.listSection}>
+              <Text style={styles.listSectionTitle}>Okumaya devam ettiklerin</Text>
+              {displayedReading.map(({ book }) => (
+                <Pressable
+                  key={book.id}
+                  accessibilityRole="button"
+                  onPress={() => handleSelectBook(book)}
+                  style={({ pressed }) => [styles.bookRow, pressed && styles.pressed]}
+                >
+                  <BookCover title={book.title} author={book.author} size="sm" />
+                  <View style={styles.bookRowInfo}>
+                    <Text numberOfLines={1} style={styles.bookRowTitle}>
+                      {book.title}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.bookRowMeta}>
+                      {book.author || "Yazar belirtilmemiş"} · {book.currentPage}/{book.totalPages} sayfa
+                    </Text>
+                  </View>
+                  <Text style={styles.bookRowAction}>Seç</Text>
+                </Pressable>
+              ))}
+              {remainingReadingCount > 0 && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Okumaya devam ettiklerinden daha fazla göster, ${remainingReadingCount} kitap daha`}
+                  onPress={() => setVisibleReadingLimit(current => current + LOAD_MORE_STEP)}
+                  style={({ pressed }) => [styles.loadMoreBtn, pressed && styles.pressed]}
+                >
+                  <Text style={styles.loadMoreBtnText}>Daha fazla göster ({remainingReadingCount} kitap daha)</Text>
+                  <Ionicons name="chevron-down" size={16} color={mobileTheme.colors.primary} />
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          {displayedPlanned.length > 0 && (
+            <View style={styles.listSection}>
+              <Text style={styles.listSectionTitle}>Sırada bekleyenler</Text>
+              {displayedPlanned.map(({ book }) => (
+                <Pressable
+                  key={book.id}
+                  accessibilityRole="button"
+                  onPress={() => handleSelectBook(book)}
+                  style={({ pressed }) => [styles.bookRow, pressed && styles.pressed]}
+                >
+                  <BookCover title={book.title} author={book.author} size="sm" />
+                  <View style={styles.bookRowInfo}>
+                    <Text numberOfLines={1} style={styles.bookRowTitle}>
+                      {book.title}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.bookRowMeta}>
+                      {book.author || "Yazar belirtilmemiş"} · {book.totalPages} sayfa
+                    </Text>
+                  </View>
+                  <Text style={styles.bookRowAction}>Başla</Text>
+                </Pressable>
+              ))}
+              {remainingPlannedCount > 0 && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Sırada bekleyenlerden daha fazla göster, ${remainingPlannedCount} kitap daha`}
+                  onPress={() => setVisiblePlannedLimit(current => current + LOAD_MORE_STEP)}
+                  style={({ pressed }) => [styles.loadMoreBtn, pressed && styles.pressed]}
+                >
+                  <Text style={styles.loadMoreBtnText}>Daha fazla göster ({remainingPlannedCount} kitap daha)</Text>
+                  <Ionicons name="chevron-down" size={16} color={mobileTheme.colors.primary} />
+                </Pressable>
+              )}
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function ExamStepPanel({ onSelectPlan }: StepPanelProps) {
+  const examPrefs = useExamPreferences();
+  const userExams = examPrefs.data?.exams ?? [];
+  const defaultExam =
+    examPrefs.data?.active && userExams.includes(examPrefs.data.active)
+      ? examPrefs.data.active
+      : (userExams[0] ?? "tyt");
+  const [pickedExamType, setPickedExamType] = useState<ExamType | null>(null);
+  const selectedExamType = pickedExamType && userExams.includes(pickedExamType) ? pickedExamType : defaultExam;
+  const examCurriculum = useExamCurriculum(selectedExamType);
+  const [selectedExamAction, setSelectedExamAction] = useState<string>("questions");
+
+  const handleSelectSubject = (subjectName: string, subjectId: string) => {
+    const action = examActionTypes.find(item => item.id === selectedExamAction) ?? examActionTypes[0];
+    const examLabel = examTypes.find(item => item.value === selectedExamType)?.label ?? selectedExamType.toUpperCase();
+    const title = `${examLabel} ${subjectName} · ${action.label}`;
+    onSelectPlan({
+      title,
+      category: "Sınav",
+      duration: action.duration,
+      link: { module: "exams", refId: subjectId, label: title, examType: selectedExamType },
+    });
+  };
+
+  return (
+    <View style={styles.panelBlock}>
+      {userExams.length > 1 && (
+        <View style={styles.chipsRow}>
+          {userExams.map(examKey => {
+            const isSelected = selectedExamType === examKey;
+            const label = examTypes.find(item => item.value === examKey)?.label ?? examKey.toUpperCase();
+            return (
+              <Chip
+                key={examKey}
+                label={label}
+                selected={isSelected}
+                onPress={() => setPickedExamType(examKey as ExamType)}
+              />
+            );
+          })}
+        </View>
+      )}
+
+      {/* Aksiyon tipi: Soru çöz, Tekrar, Deneme */}
+      <View style={styles.chipsRow}>
+        {examActionTypes.map(action => (
+          <Chip
+            key={action.id}
+            icon={action.icon}
+            label={action.label}
+            selected={selectedExamAction === action.id}
+            onPress={() => setSelectedExamAction(action.id)}
+          />
+        ))}
+      </View>
+
+      {/* Müfredat Dersleri */}
+      <Text style={styles.listSectionTitle}>Ders seçimi</Text>
+      {examCurriculum.isPending ? (
+        <Text style={styles.statusHint}>Dersler yükleniyor…</Text>
+      ) : (
+        <View style={styles.optionList}>
+          {(examCurriculum.data ?? []).map(subject => (
+            <Pressable
+              key={subject.id}
+              accessibilityRole="button"
+              onPress={() => handleSelectSubject(subject.name, subject.id)}
+              style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+            >
+              <View style={styles.selectionRowIcon}>
+                <Ionicons name="book-outline" size={17} color={mobileTheme.colors.primary} />
+              </View>
+              <Text style={styles.selectionRowTitle}>{subject.name}</Text>
+              <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function SportStepPanel({ onSelectPlan }: StepPanelProps) {
+  const branchPref = useSportsBranchPreferences();
+  const userSelectedBranches = branchPref.data ?? DEFAULT_SELECTED_BRANCHES;
+  const activeBranches = branches.filter(branch => userSelectedBranches.includes(branch.name));
+
+  const handleSelectBranch = (branchName: string) => {
+    const title = branchName === "Yürüyüş" || branchName === "Koşu" ? branchName : `${branchName} antrenmanı`;
+    const defaultDuration = branchName === "Fitness" ? 45 : 30;
+    onSelectPlan({
+      title,
+      category: "Spor",
+      duration: defaultDuration,
+      link: { module: "sports", refId: branchName, label: branchName },
+    });
+  };
+
+  return (
+    <View style={styles.panelBlock}>
+      <Text style={styles.listSectionTitle}>Branş seçimi</Text>
+      <View style={styles.optionList}>
+        {activeBranches.map(branch => (
+          <Pressable
+            key={branch.name}
+            accessibilityRole="button"
+            onPress={() => handleSelectBranch(branch.name)}
+            style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+          >
+            <View style={styles.selectionRowIcon}>
+              <Ionicons name={branch.icon} size={18} color={mobileTheme.colors.primary} />
+            </View>
+            <Text style={styles.selectionRowTitle}>{branch.name}</Text>
+            <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function LanguageStepPanel({ onSelectPlan }: StepPanelProps) {
+  const languageProfiles = useLanguageProfiles();
+  const [selectedLanguageAction, setSelectedLanguageAction] = useState<string>("words");
+
+  const handleSelectLanguage = (languageName: string, languageCode: string) => {
+    const action = languageActionTypes.find(item => item.id === selectedLanguageAction) ?? languageActionTypes[0];
+    const title = `${languageName} · ${action.label}`;
+    onSelectPlan({
+      title,
+      category: "Dil",
+      duration: action.duration,
+      link: { module: "language", refId: languageCode, label: languageName },
+    });
+  };
+
+  return (
+    <View style={styles.panelBlock}>
+      <View style={styles.chipsRow}>
+        {languageActionTypes.map(action => (
+          <Chip
+            key={action.id}
+            icon={action.icon}
+            label={action.label}
+            selected={selectedLanguageAction === action.id}
+            onPress={() => setSelectedLanguageAction(action.id)}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.listSectionTitle}>Çalıştığın diller</Text>
+      {languageProfiles.isPending ? (
+        <Text style={styles.statusHint}>Diller yükleniyor…</Text>
+      ) : (languageProfiles.data?.length ?? 0) === 0 ? (
+        <View style={styles.emptyCard}>
+          <Ionicons name="language-outline" size={22} color={mobileTheme.colors.textMuted} />
+          <Text style={styles.emptyTitle}>Henüz eklenmiş bir dil yok</Text>
+          <Text style={styles.emptyDesc}>Dil öğrenme alanından dil ekleyebilirsin.</Text>
+        </View>
+      ) : (
+        <View style={styles.optionList}>
+          {(languageProfiles.data ?? []).map(profile => (
+            <Pressable
+              key={profile.id}
+              accessibilityRole="button"
+              onPress={() => handleSelectLanguage(profile.languageName, profile.languageCode)}
+              style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+            >
+              <View style={styles.selectionRowIcon}>
+                <Text style={styles.flagIcon}>{profile.flag || "🌐"}</Text>
+              </View>
+              <Text style={styles.selectionRowTitle}>{profile.languageName}</Text>
+              <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function GeneralStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
+  const handleSelectTemplate = (template: StaticTemplate) => {
+    onSelectPlan({
+      title: template.title,
+      category: "Genel",
+      duration: template.duration,
+    });
+  };
+
+  return (
+    <View style={styles.panelBlock}>
+      <View style={styles.optionList}>
+        {generalTemplates.map(template => (
+          <Pressable
+            key={template.id}
+            accessibilityRole="button"
+            onPress={() => handleSelectTemplate(template)}
+            style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+          >
+            <View style={styles.selectionRowIcon}>
+              <Ionicons name={template.icon} size={18} color={mobileTheme.colors.primary} />
+            </View>
+            <View style={styles.selectionRowInfo}>
+              <Text style={styles.selectionRowTitle}>{template.title}</Text>
+              <Text style={styles.selectionRowDesc}>{template.description}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+          </Pressable>
+        ))}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={onSelectCustom}
+        style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
+      >
+        <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
+        <Text style={styles.customModeBtnText}>Kendi planımı yaz</Text>
+        <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
+      </Pressable>
+    </View>
+  );
+}
+
+function IslamStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
+  const [selectedIslamSection, setSelectedIslamSection] = useState<"prayer" | "quran" | "dhikr">("prayer");
+
+  const handleSelectItem = (template: IslamTemplateItem) => {
+    onSelectPlan({
+      title: template.title,
+      category: "İslami gelişim",
+      duration: template.duration,
+      link: { module: "islam", refId: template.id, label: template.title },
+    });
+  };
+
+  const activeTemplates =
+    selectedIslamSection === "prayer"
+      ? prayerTemplates
+      : selectedIslamSection === "quran"
+        ? quranTemplates
+        : dhikrTemplates;
+
+  return (
+    <View style={styles.panelBlock}>
+      <View style={styles.chipsRow}>
+        {islamSectionTypes.map(section => (
+          <Chip
+            key={section.id}
+            icon={section.icon}
+            label={section.label}
+            selected={selectedIslamSection === section.id}
+            onPress={() => setSelectedIslamSection(section.id)}
+          />
+        ))}
+      </View>
+
+      <View style={styles.optionList}>
+        {activeTemplates.map(template => (
+          <Pressable
+            key={template.id}
+            accessibilityRole="button"
+            onPress={() => handleSelectItem(template)}
+            style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+          >
+            <View style={styles.selectionRowIcon}>
+              <Ionicons name={template.icon} size={18} color={mobileTheme.colors.primary} />
+            </View>
+            <View style={styles.selectionRowInfo}>
+              <Text style={styles.selectionRowTitle}>{template.title}</Text>
+              <Text style={styles.selectionRowDesc}>{template.description}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+          </Pressable>
+        ))}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={onSelectCustom}
+        style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
+      >
+        <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
+        <Text style={styles.customModeBtnText}>Kendi ibadet / çalışma planımı yaz</Text>
+        <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -1414,6 +1463,22 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.primary,
     paddingHorizontal: 4,
+  },
+  loadMoreBtn: {
+    minHeight: mobileTheme.touchTarget.min,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: mobileTheme.radius.md,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+  },
+  loadMoreBtnText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primary,
   },
 
   // Arama Kutusu
