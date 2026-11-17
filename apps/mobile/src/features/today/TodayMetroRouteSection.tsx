@@ -639,13 +639,21 @@ export function TodayMetroRouteSection({
             ]}
           >
             <View style={styles.stationTopRow}>
-              <View style={styles.stationTimeBadge}>
-                <Text style={[styles.stationTimeText, act.isCurrent && { color: actTokens.color }]}>
+              <View style={[styles.stationTimeBadge, act.isCompleted && styles.stationTimeBadgeDone]}>
+                <Text
+                  style={[
+                    styles.stationTimeText,
+                    act.isCurrent && { color: actTokens.color },
+                    act.isCompleted && styles.stationTimeTextDone,
+                  ]}
+                >
                   {act.startTime}
                 </Text>
               </View>
 
-              <Text style={styles.stationDuration}>{act.durationMinutes} dk</Text>
+              <Text style={[styles.stationDuration, act.isCompleted && styles.stationDurationDone]}>
+                {act.durationMinutes} dk
+              </Text>
             </View>
 
             <Text
@@ -663,9 +671,17 @@ export function TodayMetroRouteSection({
                 <Ionicons
                   name="navigate-outline"
                   size={13}
-                  color={act.isCurrent ? actTokens.color : mobileTheme.colors.textSecondary}
+                  color={
+                    act.isCompleted
+                      ? mobileTheme.colors.textMuted
+                      : act.isCurrent
+                        ? actTokens.color
+                        : mobileTheme.colors.textSecondary
+                  }
                 />
-                <Text style={styles.stationMetricText}>{act.targetMetric}</Text>
+                <Text style={[styles.stationMetricText, act.isCompleted && styles.stationMetricTextDone]}>
+                  {act.targetMetric}
+                </Text>
               </View>
             ) : null}
 
@@ -686,7 +702,7 @@ export function TodayMetroRouteSection({
                       <Ionicons
                         name={act.isCompleted ? "checkmark-circle" : "checkbox-outline"}
                         size={16}
-                        color={act.isCompleted ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+                        color={act.isCompleted ? mobileTheme.colors.text : mobileTheme.colors.onPrimary}
                       />
                       <Text style={[styles.stationActionBtnText, act.isCompleted && styles.stationActionBtnTextDone]}>
                         {act.isCompleted ? "Geri Al" : act.isPrayer ? "Kılındı İşaretle" : "İstasyonu Tamamla"}
@@ -1052,7 +1068,9 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   stationCardDone: {
-    opacity: 0.85,
+    backgroundColor: mobileTheme.mode === "dark" ? mobileTheme.colors.background : mobileTheme.colors.surfaceRaised,
+    borderColor: mobileTheme.colors.border,
+    opacity: 0.72,
   },
   stationCardFree: {
     borderStyle: "dashed",
@@ -1074,12 +1092,18 @@ const styles = themedStyles(() => ({
     borderRadius: mobileTheme.radius.xs,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
+  stationTimeBadgeDone: {
+    backgroundColor: "transparent",
+  },
   stationTimeBadgeFreeCurrent: {
     backgroundColor: mobileTheme.colors.primarySoft,
   },
   stationTimeText: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.text,
+  },
+  stationTimeTextDone: {
+    color: mobileTheme.colors.textMuted,
   },
   stationTimeTextFreeCurrent: {
     color: mobileTheme.colors.primaryDeep,
@@ -1088,6 +1112,10 @@ const styles = themedStyles(() => ({
     marginLeft: "auto",
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
+  },
+  stationDurationDone: {
+    color: mobileTheme.colors.textMuted,
+    opacity: 0.85,
   },
   stationTitle: {
     ...mobileTheme.type.label,
@@ -1110,6 +1138,9 @@ const styles = themedStyles(() => ({
   stationMetricText: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
+  },
+  stationMetricTextDone: {
+    color: mobileTheme.colors.textMuted,
   },
   freeSlotMetricText: {
     color: mobileTheme.colors.primary,
