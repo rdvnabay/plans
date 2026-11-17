@@ -41,15 +41,14 @@ const stepHeaders = [
 const categories: readonly {
   value: Category;
   icon: keyof typeof Ionicons.glyphMap;
-  description: string;
 }[] = [
-  { value: "Genel", icon: "apps-outline", description: "Odak & günlük işler" },
-  { value: "Dersler", icon: "calendar-outline", description: "Ders, etüt & ödev" },
-  { value: "Kitap", icon: "book-outline", description: "Okuma & not alma" },
-  { value: "Sınav", icon: "school-outline", description: "Soru çözümü & tekrar" },
-  { value: "Spor", icon: "fitness-outline", description: "Egzersiz & hareket" },
-  { value: "Dil", icon: "language-outline", description: "Kelime & pratik" },
-  { value: "İslami gelişim", icon: "moon-outline", description: "Namaz & Kur’an" },
+  { value: "Genel", icon: "apps-outline" },
+  { value: "Dersler", icon: "calendar-outline" },
+  { value: "Kitap", icon: "book-outline" },
+  { value: "Sınav", icon: "school-outline" },
+  { value: "Spor", icon: "fitness-outline" },
+  { value: "Dil", icon: "language-outline" },
+  { value: "İslami gelişim", icon: "moon-outline" },
 ];
 
 const generalTemplates: readonly StaticTemplate[] = [
@@ -616,12 +615,9 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
                     color={isSelected ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
                   />
                 </View>
-                <View style={styles.categoryTextCol}>
-                  <Text style={styles.categoryName}>{item.value}</Text>
-                  <Text numberOfLines={1} style={styles.categoryDesc}>
-                    {item.description}
-                  </Text>
-                </View>
+                <Text numberOfLines={1} style={styles.categoryName}>
+                  {item.value}
+                </Text>
                 <Ionicons
                   name="chevron-forward"
                   size={16}
@@ -1322,17 +1318,10 @@ const styles = themedStyles(() => ({
   categoryIconWrapSelected: {
     backgroundColor: mobileTheme.colors.surface,
   },
-  categoryTextCol: {
-    flex: 1,
-    gap: 2,
-  },
   categoryName: {
+    flex: 1,
     ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
-  },
-  categoryDesc: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
   },
 
   // Adım Gövdesi
