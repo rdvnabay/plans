@@ -5,17 +5,18 @@ import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
-import type { AgendaAreaConfig, AgendaAreaKey, UpcomingEventItem } from "./types";
-import { getEventArea, useUpcomingEvents } from "./useUpcomingEvents";
+import type { AgendaAreaConfig, AgendaAreaKey, AgendaPeriodMode, UpcomingEventItem } from "./types";
+import { getEventArea, MONTH_NAMES, useUpcomingEvents } from "./useUpcomingEvents";
 import {
   UpcomingEventCreateSheet,
   UpcomingEventRow,
   UpcomingEventsHeroCard,
   UpcomingFilterChips,
+  UpcomingPeriodBar,
   UpcomingStatsOverviewCard,
 } from "./widgets";
 
-type ViewMode = "grouped" | "timeline";
+type ViewMode = "grouped" | "timeline" | "byMonth";
 
 const AREA_CONFIGS: Record<AgendaAreaKey, AgendaAreaConfig> = {
   academy: {
@@ -48,14 +49,31 @@ const AREA_ORDER: AgendaAreaKey[] = ["academy", "budget", "calendar", "general"]
 
 /**
  * Ajanda:
- * Yaklaşan etkinlikler, ödevler, sınavlar ve bütçe zaman akışı merkezi.
+ * Aylık bazlı değerlendirme, aylar arası gezinme ve yıllık genel bakış merkezi.
  */
 export function TestScreen() {
   const {
     events,
+    periodEvents,
     allEvents,
     nextUpEvent,
     counts,
+    yearlyMonthSummaries,
+    periodMode,
+    setPeriodMode,
+    selectedYear,
+    selectedMonth,
+    selectedMonthLabel,
+    selectedYearLabel,
+    isCurrentMonthSelected,
+    isCurrentYearSelected,
+    goToPreviousMonth,
+    goToNextMonth,
+    goToCurrentMonth,
+    selectMonthInYear,
+    goToPreviousYear,
+    goToNextYear,
+    goToCurrentYear,
     selectedCategory,
     setSelectedCategory,
     toggleComplete,
@@ -66,6 +84,15 @@ export function TestScreen() {
 
   const [viewMode, setViewMode] = useState<ViewMode>("grouped");
   const [createSheetVisible, setCreateSheetVisible] = useState(false);
+
+  const handleChangePeriodMode = (mode: AgendaPeriodMode) => {
+    setPeriodMode(mode);
+    if (mode === "year") {
+      setViewMode("byMonth");
+    } else if (viewMode === "byMonth") {
+      setViewMode("grouped");
+    }
+  };
 
   // Etkinlikleri alanlara göre grupla
   const groupedEvents = useMemo(() => {
@@ -87,11 +114,43 @@ export function TestScreen() {
     })).filter(group => group.items.length > 0);
   }, [events]);
 
+  // Etkinlikleri aylara göre grupla (Yıllık Genel Bakış için)
+  const monthGroupedEvents = useMemo(() => {
+    const map = new Map<number, UpcomingEventItem[]>();
+
+    events.forEach(item => {
+      const m = new Date(item.dueTimestamp).getMonth();
+      const existing = map.get(m) ?? [];
+      existing.push(item);
+      map.set(m, existing);
+    });
+
+    return Array.from(map.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([monthIdx, items]) => ({
+        monthIndex: monthIdx,
+        title: `${MONTH_NAMES[monthIdx] ?? ""} ${selectedYear}`,
+        subtitle: `${items.filter(e => !e.isCompleted).length} yaklaşan · ${items.filter(e => e.isCompleted).length} tamamlanan`,
+        items,
+      }));
+  }, [events, selectedYear]);
+
+  const effectiveViewMode: ViewMode = periodMode === "month" && viewMode === "byMonth" ? "grouped" : viewMode;
+
+  const listHeaderTitle =
+    periodMode === "month"
+      ? selectedCategory === "all"
+        ? `${selectedMonthLabel} Kayıtları`
+        : `${selectedMonthLabel} (Filtreli)`
+      : selectedCategory === "all"
+        ? `${selectedYearLabel} Yaklaşan Etkinlikler`
+        : `${selectedYearLabel} (Filtreli)`;
+
   return (
     <Screen>
       <ScreenHeader
         title="Ajanda"
-        subtitle="Yaklaşan etkinliklerin ve zaman akışın"
+        subtitle="Aylık değerlendirme ve yıllık yaklaşan etkinlik akışı"
         trailing={
           <Pressable
             hitSlop={8}
@@ -106,14 +165,40 @@ export function TestScreen() {
         }
       />
 
+      {/* Dönem Seçici (Aylık Değerlendirme / Yıllık Genel Bakış) & Aylar Arası Geçiş */}
+      <UpcomingPeriodBar
+        periodMode={periodMode}
+        onChangePeriodMode={handleChangePeriodMode}
+        selectedMonthLabel={selectedMonthLabel}
+        selectedYearLabel={selectedYearLabel}
+        isCurrentMonthSelected={isCurrentMonthSelected}
+        isCurrentYearSelected={isCurrentYearSelected}
+        totalInPeriod={counts.all}
+        pendingInPeriod={counts.pending}
+        yearlyMonthSummaries={yearlyMonthSummaries}
+        onPrevMonth={goToPreviousMonth}
+        onNextMonth={goToNextMonth}
+        onResetToCurrentMonth={goToCurrentMonth}
+        onPrevYear={goToPreviousYear}
+        onNextYear={goToNextYear}
+        onResetToCurrentYear={goToCurrentYear}
+        onSelectMonthInYear={monthIdx => {
+          selectMonthInYear(monthIdx);
+          if (viewMode === "byMonth") {
+            setViewMode("grouped");
+          }
+        }}
+      />
+
       {/* En Yakın Olay Vurgusu */}
       <UpcomingEventsHeroCard
         event={nextUpEvent}
+        periodLabel={periodMode === "month" ? selectedMonthLabel : selectedYearLabel}
         onToggleComplete={toggleComplete}
         onAddPress={() => setCreateSheetVisible(true)}
       />
 
-      {/* İstatistikler */}
+      {/* Seçili Dönem İstatistikleri */}
       <UpcomingStatsOverviewCard counts={counts} />
 
       {/* Kategori Filtreleme (Kaydırmasız Çok Satırlı Çipler) */}
@@ -121,42 +206,61 @@ export function TestScreen() {
 
       {/* Liste Görünüm Başlığı & Gruplama Seçici */}
       <View style={styles.listHeaderRow}>
-        <Text style={styles.listSectionTitle}>
-          {selectedCategory === "all" ? "Tüm Etkinlikler" : "Filtrelenmiş Etkinlikler"}
+        <Text style={styles.listSectionTitle} numberOfLines={1}>
+          {listHeaderTitle}
         </Text>
 
         <View style={styles.viewModeToggle}>
+          {periodMode === "year" && (
+            <Pressable
+              onPress={() => setViewMode("byMonth")}
+              style={[styles.modeButton, effectiveViewMode === "byMonth" && styles.modeButtonActive]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: effectiveViewMode === "byMonth" }}
+              accessibilityLabel="Aylara göre gruplu görünüm"
+            >
+              <Ionicons
+                name="calendar-clear-outline"
+                size={13}
+                color={effectiveViewMode === "byMonth" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+              />
+              <Text style={[styles.modeButtonText, effectiveViewMode === "byMonth" && styles.modeButtonTextActive]}>
+                Aylar
+              </Text>
+            </Pressable>
+          )}
+
           <Pressable
             onPress={() => setViewMode("grouped")}
-            style={[styles.modeButton, viewMode === "grouped" && styles.modeButtonActive]}
+            style={[styles.modeButton, effectiveViewMode === "grouped" && styles.modeButtonActive]}
             accessibilityRole="button"
-            accessibilityState={{ selected: viewMode === "grouped" }}
+            accessibilityState={{ selected: effectiveViewMode === "grouped" }}
             accessibilityLabel="Alanlara göre gruplu görünüm"
           >
             <Ionicons
               name="grid-outline"
               size={13}
-              color={viewMode === "grouped" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+              color={effectiveViewMode === "grouped" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
             />
-            <Text style={[styles.modeButtonText, viewMode === "grouped" && styles.modeButtonTextActive]}>
-              Alanlara Göre
+            <Text style={[styles.modeButtonText, effectiveViewMode === "grouped" && styles.modeButtonTextActive]}>
+              Alanlar
             </Text>
           </Pressable>
 
           <Pressable
             onPress={() => setViewMode("timeline")}
-            style={[styles.modeButton, viewMode === "timeline" && styles.modeButtonActive]}
+            style={[styles.modeButton, effectiveViewMode === "timeline" && styles.modeButtonActive]}
             accessibilityRole="button"
-            accessibilityState={{ selected: viewMode === "timeline" }}
+            accessibilityState={{ selected: effectiveViewMode === "timeline" }}
             accessibilityLabel="Zaman akışı görünümü"
           >
             <Ionicons
               name="time-outline"
               size={13}
-              color={viewMode === "timeline" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
+              color={effectiveViewMode === "timeline" ? mobileTheme.colors.primary : mobileTheme.colors.textMuted}
             />
-            <Text style={[styles.modeButtonText, viewMode === "timeline" && styles.modeButtonTextActive]}>
-              Zaman Akışı
+            <Text style={[styles.modeButtonText, effectiveViewMode === "timeline" && styles.modeButtonTextActive]}>
+              Akış
             </Text>
           </Pressable>
         </View>
@@ -166,17 +270,81 @@ export function TestScreen() {
       <View style={styles.listContainer}>
         {events.length === 0 ? (
           <EmptyState
-            icon="flask-outline"
-            title={allEvents.length === 0 ? "Ajandada Henüz Etkinlik Yok" : "Filtreye Uygun Etkinlik Yok"}
+            icon="calendar-outline"
+            title={
+              allEvents.length === 0
+                ? "Ajandada Henüz Etkinlik Yok"
+                : periodEvents.length === 0
+                  ? `${periodMode === "month" ? selectedMonthLabel : selectedYearLabel} Döneminde Kayıt Yok`
+                  : "Filtreye Uygun Etkinlik Yok"
+            }
             message={
               allEvents.length === 0
                 ? "Test amaçlı veri girişi yapabilir veya örnek test verilerini tek tıkla yükleyebilirsiniz."
-                : "Seçili kategoride etkinlik bulunmuyor. Tüm etkinlikleri görmek için filtreyi sıfırlayabilirsiniz."
+                : periodEvents.length === 0
+                  ? periodMode === "month"
+                    ? `${selectedMonthLabel} ayı için henüz yaklaşan aktivite veya kayıt eklenmemiş. Bu aya yeni kayıt ekleyebilir veya yıllık genel bakışa geçebilirsiniz.`
+                    : `${selectedYearLabel} yılı için yaklaşan etkinlik bulunmuyor.`
+                  : "Seçili kategoride etkinlik bulunmuyor. Tüm etkinlikleri görmek için filtreyi sıfırlayabilirsiniz."
             }
-            actionLabel={allEvents.length === 0 ? "Örnek Test Verilerini Yükle" : "Tüm Etkinlikleri Göster"}
-            onAction={allEvents.length === 0 ? loadSampleEvents : () => setSelectedCategory("all")}
+            actionLabel={
+              allEvents.length === 0
+                ? "Örnek Test Verilerini Yükle"
+                : periodEvents.length === 0
+                  ? periodMode === "month"
+                    ? `${selectedMonthLabel} İçin Etkinlik Ekle`
+                    : "İçinde Bulunduğumuz Aya Dön"
+                  : "Tüm Kategorileri Göster"
+            }
+            onAction={
+              allEvents.length === 0
+                ? loadSampleEvents
+                : periodEvents.length === 0
+                  ? periodMode === "month"
+                    ? () => setCreateSheetVisible(true)
+                    : goToCurrentMonth
+                  : () => setSelectedCategory("all")
+            }
           />
-        ) : viewMode === "grouped" ? (
+        ) : effectiveViewMode === "byMonth" ? (
+          // Yıllık Genel Bakış: Aylara Göre Gruplu Görünüm
+          monthGroupedEvents.map(group => (
+            <View key={group.monthIndex} style={styles.groupSection}>
+              <Pressable
+                onPress={() => {
+                  selectMonthInYear(group.monthIndex);
+                  setViewMode("grouped");
+                }}
+                style={styles.groupHeaderRow}
+                accessibilityRole="button"
+                accessibilityLabel={`${group.title} aylık değerlendirmesini aç`}
+              >
+                <View style={styles.groupTitleGroup}>
+                  <View style={styles.groupIconCircle}>
+                    <Ionicons name="calendar-outline" size={14} color={mobileTheme.colors.primary} />
+                  </View>
+                  <View>
+                    <Text style={styles.groupTitle}>{group.title}</Text>
+                    <Text style={styles.groupSubtitle}>{group.subtitle}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.monthHeaderRight}>
+                  <View style={styles.groupCountBadge}>
+                    <Text style={styles.groupCountText}>{group.items.length}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={14} color={mobileTheme.colors.textMuted} />
+                </View>
+              </Pressable>
+
+              <View style={styles.groupItemsContainer}>
+                {group.items.map(item => (
+                  <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />
+                ))}
+              </View>
+            </View>
+          ))
+        ) : effectiveViewMode === "grouped" ? (
           // Alanlara göre gruplu görünüm
           groupedEvents.map(group => (
             <View key={group.config.key} style={styles.groupSection}>
@@ -218,6 +386,8 @@ export function TestScreen() {
         onAdd={addCustomEvent}
         onLoadSamples={loadSampleEvents}
         onClearAll={clearAllEvents}
+        selectedYear={selectedYear}
+        selectedMonth={selectedMonth}
       />
     </Screen>
   );
@@ -230,10 +400,12 @@ const styles = themedStyles(() => ({
     justifyContent: "space-between",
     marginBottom: mobileTheme.spacing.sm,
     paddingHorizontal: 2,
+    gap: mobileTheme.spacing.xs,
   },
   listSectionTitle: {
     ...mobileTheme.type.bodyStrong,
     color: mobileTheme.colors.text,
+    flex: 1,
   },
   viewModeToggle: {
     flexDirection: "row",
@@ -247,8 +419,8 @@ const styles = themedStyles(() => ({
   modeButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: mobileTheme.spacing.xs,
-    paddingHorizontal: 10,
+    gap: mobileTheme.spacing.xxs,
+    paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: mobileTheme.radius.full,
   },
@@ -298,6 +470,11 @@ const styles = themedStyles(() => ({
   groupSubtitle: {
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textSecondary,
+  },
+  monthHeaderRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
   },
   groupCountBadge: {
     paddingHorizontal: 7,

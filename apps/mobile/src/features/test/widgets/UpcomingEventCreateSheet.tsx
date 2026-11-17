@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
 import type { UpcomingEventItem, UpcomingEventType } from "../types";
-import { computeEventTiming } from "../useUpcomingEvents";
+import { computeEventTiming, MONTH_NAMES } from "../useUpcomingEvents";
 
 type UpcomingEventCreateSheetProps = {
   visible: boolean;
@@ -21,7 +21,11 @@ type UpcomingEventCreateSheetProps = {
   onAdd: (event: UpcomingEventItem) => void;
   onLoadSamples: () => void;
   onClearAll: () => void;
+  selectedYear: number;
+  selectedMonth: number;
 };
+
+type DateEntryMode = "relative" | "selectedMonth";
 
 const TYPE_OPTIONS: {
   type: UpcomingEventType;
@@ -42,12 +46,18 @@ export function UpcomingEventCreateSheet({
   onAdd,
   onLoadSamples,
   onClearAll,
+  selectedYear,
+  selectedMonth,
 }: UpcomingEventCreateSheetProps) {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [selectedType, setSelectedType] = useState<UpcomingEventType>("bill");
-  const [daysAhead, setDaysAhead] = useState("2");
+  const [dateMode, setDateMode] = useState<DateEntryMode>("selectedMonth");
+  const [daysAhead, setDaysAhead] = useState("3");
+  const [dayOfMonth, setDayOfMonth] = useState("15");
   const [amount, setAmount] = useState("");
+
+  const selectedMonthName = `${MONTH_NAMES[selectedMonth] ?? ""} ${selectedYear}`;
 
   const handleSave = () => {
     const trimmedTitle = title.trim();
@@ -56,10 +66,15 @@ export function UpcomingEventCreateSheet({
       return;
     }
 
-    const days = Math.max(1, parseInt(daysAhead, 10) || 1);
-    const now = Date.now();
-    const dayMs = 24 * 60 * 60 * 1000;
-    const dueTimestamp = now + days * dayMs;
+    let dueTimestamp: number;
+    if (dateMode === "relative") {
+      const days = Math.max(1, parseInt(daysAhead, 10) || 1);
+      dueTimestamp = Date.now() + days * 24 * 60 * 60 * 1000;
+    } else {
+      const maxDayInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+      const parsedDay = Math.min(maxDayInMonth, Math.max(1, parseInt(dayOfMonth, 10) || 15));
+      dueTimestamp = new Date(selectedYear, selectedMonth, parsedDay, 12, 0, 0).getTime();
+    }
 
     const typeConfig = TYPE_OPTIONS.find(t => t.type === selectedType) ?? TYPE_OPTIONS[0];
     const timing = computeEventTiming(dueTimestamp);
@@ -94,7 +109,7 @@ export function UpcomingEventCreateSheet({
   const handleResetToSamples = () => {
     Alert.alert(
       "Örnek Verileri Yükle",
-      "Mevcut liste yerine varsayılan örnek test verileri yüklenecek. Onaylıyor musunuz?",
+      "Mevcut liste yerine çok aylı varsayılan örnek test verileri yüklenecek. Onaylıyor musunuz?",
       [
         { text: "Vazgeç", style: "cancel" },
         {
@@ -206,19 +221,60 @@ export function UpcomingEventCreateSheet({
                 />
               </View>
 
-              {/* Kalan Gün & Tutar */}
-              <View style={styles.inlineRow}>
-                <View style={[styles.section, styles.inlineCol]}>
-                  <Text style={styles.sectionLabel}>Kaç Gün Sonra?</Text>
-                  <TextInput
-                    style={styles.input}
-                    keyboardType="numeric"
-                    value={daysAhead}
-                    onChangeText={setDaysAhead}
-                    placeholder="2"
-                    placeholderTextColor={mobileTheme.colors.textMuted}
-                  />
+              {/* Tarih Giriş Yöntemi */}
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>Hedef Dönem / Tarih</Text>
+                <View style={styles.dateModeRow}>
+                  <Pressable
+                    onPress={() => setDateMode("selectedMonth")}
+                    style={[styles.dateModeBtn, dateMode === "selectedMonth" && styles.dateModeBtnActive]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: dateMode === "selectedMonth" }}
+                  >
+                    <Text style={[styles.dateModeText, dateMode === "selectedMonth" && styles.dateModeTextActive]}>
+                      Seçili Ay ({selectedMonthName})
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setDateMode("relative")}
+                    style={[styles.dateModeBtn, dateMode === "relative" && styles.dateModeBtnActive]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: dateMode === "relative" }}
+                  >
+                    <Text style={[styles.dateModeText, dateMode === "relative" && styles.dateModeTextActive]}>
+                      Bugünden Gün Sonra
+                    </Text>
+                  </Pressable>
                 </View>
+              </View>
+
+              {/* Gün & Tutar */}
+              <View style={styles.inlineRow}>
+                {dateMode === "selectedMonth" ? (
+                  <View style={[styles.section, styles.inlineCol]}>
+                    <Text style={styles.sectionLabel}>{selectedMonthName} Günü (1-31)</Text>
+                    <TextInput
+                      style={styles.input}
+                      keyboardType="numeric"
+                      value={dayOfMonth}
+                      onChangeText={setDayOfMonth}
+                      placeholder="15"
+                      placeholderTextColor={mobileTheme.colors.textMuted}
+                    />
+                  </View>
+                ) : (
+                  <View style={[styles.section, styles.inlineCol]}>
+                    <Text style={styles.sectionLabel}>Kaç Gün Sonra?</Text>
+                    <TextInput
+                      style={styles.input}
+                      keyboardType="numeric"
+                      value={daysAhead}
+                      onChangeText={setDaysAhead}
+                      placeholder="3"
+                      placeholderTextColor={mobileTheme.colors.textMuted}
+                    />
+                  </View>
+                )}
 
                 {selectedType === "bill" && (
                   <View style={[styles.section, styles.inlineCol]}>
@@ -266,7 +322,7 @@ export function UpcomingEventCreateSheet({
                     accessibilityRole="button"
                     accessibilityLabel="Tüm test verilerini temizle"
                   >
-                    <Ionicons name="trash-outline" size={15} color={mobileTheme.colors.error} />
+                    <Ionicons name="trash-outline" size={15} color={mobileTheme.colors.danger} />
                     <Text style={styles.quickBtnDangerText}>Tümünü Temizle</Text>
                   </Pressable>
                 </View>
@@ -295,7 +351,7 @@ const styles = themedStyles(() => ({
     paddingTop: mobileTheme.spacing.md,
     paddingHorizontal: mobileTheme.spacing.md,
     paddingBottom: mobileTheme.spacing.xl,
-    maxHeight: 620,
+    maxHeight: 650,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
@@ -375,6 +431,33 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
   },
+  dateModeRow: {
+    flexDirection: "row",
+    gap: mobileTheme.spacing.xs,
+  },
+  dateModeBtn: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 38,
+    paddingHorizontal: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.md,
+    backgroundColor: mobileTheme.colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
+  },
+  dateModeBtnActive: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+    borderColor: mobileTheme.colors.primary,
+  },
+  dateModeText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textMuted,
+  },
+  dateModeTextActive: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primary,
+  },
   input: {
     backgroundColor: mobileTheme.colors.surfaceRaised,
     borderRadius: mobileTheme.radius.md,
@@ -449,6 +532,6 @@ const styles = themedStyles(() => ({
   },
   quickBtnDangerText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.error,
+    color: mobileTheme.colors.danger,
   },
 }));

@@ -32,3 +32,15 @@ export type AgendaAreaConfig = {
   subtitle: string;
   icon: keyof typeof Ionicons.glyphMap;
 };
+
+export type AgendaPeriodMode = "month" | "year";
+
+export type YearlyMonthSummary = {
+  monthIndex: number;
+  monthName: string;
+  shortName: string;
+  totalCount: number;
+  pendingCount: number;
+  completedCount: number;
+  isCurrentMonth: boolean;
+};
