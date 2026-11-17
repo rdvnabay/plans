@@ -308,6 +308,8 @@ export function useDayFlowPreview(
     nowMinutes
   );
 
+  const wakeMinutes = parseClock(plan?.wake) ?? 7 * 60;
+
   return {
     dateKey,
     todayKey,
@@ -315,6 +317,7 @@ export function useDayFlowPreview(
     isPast,
     now,
     nowMinutes,
+    wakeMinutes,
     planLoaded: Boolean(plan),
     ...computed,
     activitiesQuery,

@@ -37,6 +37,8 @@ type ScreenProps = PropsWithChildren<{
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Yatay iç boşluğu özelleştirir (ör. kenardan kenara akış ekranı için `0`). Belirtilmezse varsayılan tema boşluğu kullanılır. */
   horizontalPadding?: number;
+  /** Dikey iç boşluğu özelleştirir (ör. tüm ekranda yatay kaydırma alanı için `0`). Belirtilmezse varsayılan tema boşluğu kullanılır. */
+  verticalPadding?: number;
   scrollViewRef?: React.Ref<React.ElementRef<typeof ScrollView>>;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   onScrollBeginDrag?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
@@ -48,6 +50,7 @@ export function Screen({
   scrollable = true,
   refreshControl,
   horizontalPadding,
+  verticalPadding,
   scrollViewRef,
   onScroll,
   onScrollBeginDrag,
@@ -56,7 +59,11 @@ export function Screen({
   const insideTabBar = useContext(TabBarScreenContext);
   const topEdgeEnabled = useContext(ScreenTopEdgeContext);
   const insets = useSafeAreaInsets();
-  const bottomPadding = { paddingBottom: CONTENT_BOTTOM + (insideTabBar ? 0 : insets.bottom) };
+  const bottomInset = insideTabBar ? 0 : insets.bottom;
+  const verticalOverride =
+    verticalPadding !== undefined
+      ? { paddingTop: verticalPadding, paddingBottom: verticalPadding + bottomInset }
+      : { paddingBottom: CONTENT_BOTTOM + bottomInset };
   const paddingOverride = horizontalPadding !== undefined ? { paddingHorizontal: horizontalPadding } : undefined;
   const safeAreaEdges = topEdgeEnabled ? (["top", "left", "right"] as const) : (["left", "right"] as const);
 
@@ -66,7 +73,7 @@ export function Screen({
       {scrollable ? (
         <ScrollView
           ref={scrollViewRef}
-          contentContainerStyle={[styles.content, paddingOverride, bottomPadding]}
+          contentContainerStyle={[styles.content, paddingOverride, verticalOverride]}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
@@ -77,7 +84,7 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, paddingOverride, bottomPadding]}>{children}</View>
+        <View style={[styles.content, paddingOverride, verticalOverride]}>{children}</View>
       )}
     </SafeAreaView>
   );
