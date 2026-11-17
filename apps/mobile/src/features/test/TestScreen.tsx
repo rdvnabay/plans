@@ -10,7 +10,7 @@ import { UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar, type AgendaVi
 
 /**
  * Ajanda:
- * Takvim/dönem gezgini, kategori filtre şeridi ve etkinlik listesini
+ * Takvim/dönem gezgini, kategori filtre şeridi ve yaklaşan etkinlik kartlarını
  * Akış sayfası gibi tam genişlikli tek birleşik yüzeyde bütünleştiren ekran.
  */
 export function TestScreen() {
@@ -58,7 +58,7 @@ export function TestScreen() {
         <ScreenHeader title="Ajanda" subtitle="Takvim, kategori filtreleri ve yaklaşan etkinlik akışı" />
       </View>
 
-      {/* Tek Birleşik Ajanda Yüzeyi: 1) Takvim & Dönem -> 2) Filtre & Görünüm Köprüsü -> 3) Bağlı İçerik */}
+      {/* Tek Birleşik Ajanda Yüzeyi: 1) Takvim & Dönem -> 2) Filtre & Görünüm Köprüsü -> 3) Yaklaşan Etkinlikler */}
       <View style={styles.unifiedSurface}>
         <UpcomingPeriodBar
           periodMode={periodMode}
@@ -99,57 +99,44 @@ export function TestScreen() {
 
         <View style={styles.contentBody}>
           {events.length === 0 ? (
-            <View style={styles.emptyWrap}>
-              <EmptyState
-                icon="calendar-outline"
-                title={emptyState.title}
-                message={emptyState.message}
-                actionLabel={emptyState.actionLabel}
-                onAction={emptyState.onAction}
-              />
-            </View>
+            <EmptyState
+              icon="calendar-outline"
+              title={emptyState.title}
+              message={emptyState.message}
+              actionLabel={emptyState.actionLabel}
+              onAction={emptyState.onAction}
+            />
           ) : viewMode === "grouped" ? (
-            groupedEvents.map((group, groupIdx) => (
-              <View key={group.config.key} style={[styles.groupSection, groupIdx > 0 && styles.groupSectionDivider]}>
-                <View style={styles.groupHeaderRow}>
-                  <View style={styles.groupTitleGroup}>
-                    <View style={styles.groupIconCircle}>
-                      <Ionicons name={group.config.icon} size={14} color={mobileTheme.colors.primary} />
-                    </View>
-                    <View style={styles.groupTextWrap}>
+            <View style={styles.groupsList}>
+              {groupedEvents.map(group => (
+                <View key={group.config.key} style={styles.groupSection}>
+                  <View style={styles.groupHeaderRow}>
+                    <View style={styles.groupTitleGroup}>
+                      <View style={styles.groupIconCircle}>
+                        <Ionicons name={group.config.icon} size={14} color={mobileTheme.colors.primary} />
+                      </View>
                       <Text style={styles.groupTitle}>{group.config.title}</Text>
-                      <Text style={styles.groupSubtitle}>{group.config.subtitle}</Text>
+                    </View>
+
+                    <View style={styles.groupCountBadge}>
+                      <Text style={styles.groupCountText}>{group.items.length}</Text>
                     </View>
                   </View>
 
-                  <View style={styles.groupCountBadge}>
-                    <Text style={styles.groupCountText}>{group.items.length}</Text>
+                  <View style={styles.cardsList}>
+                    {group.items.map(item => (
+                      <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />
+                    ))}
                   </View>
                 </View>
-
-                <View>
-                  {group.items.map((item, idx) => (
-                    <UpcomingEventRow
-                      key={item.id}
-                      item={item}
-                      showDateBadge={false}
-                      isLast={idx === group.items.length - 1}
-                      onToggleComplete={toggleComplete}
-                    />
-                  ))}
-                </View>
-              </View>
-            ))
+              ))}
+            </View>
           ) : (
-            events.map((item, idx) => (
-              <UpcomingEventRow
-                key={item.id}
-                item={item}
-                showDateBadge
-                isLast={idx === events.length - 1}
-                onToggleComplete={toggleComplete}
-              />
-            ))
+            <View style={styles.cardsList}>
+              {events.map(item => (
+                <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />
+              ))}
+            </View>
           )}
         </View>
       </View>
@@ -164,21 +151,32 @@ const styles = themedStyles(() => ({
   unifiedSurface: {
     backgroundColor: mobileTheme.colors.background,
   },
-  contentBody: { backgroundColor: mobileTheme.colors.surface },
-  emptyWrap: { paddingVertical: mobileTheme.spacing.sm },
-  groupSection: { backgroundColor: mobileTheme.colors.surface },
-  groupSectionDivider: { borderTopWidth: 1, borderTopColor: mobileTheme.colors.border },
+  contentBody: {
+    backgroundColor: mobileTheme.colors.background,
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+    paddingTop: mobileTheme.spacing.xs,
+    paddingBottom: mobileTheme.spacing.lg,
+  },
+  groupsList: {
+    gap: mobileTheme.spacing.md,
+  },
+  groupSection: {
+    gap: mobileTheme.spacing.sm,
+  },
   groupHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-    paddingVertical: mobileTheme.spacing.xs,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
+    paddingHorizontal: mobileTheme.spacing.xs,
+    paddingVertical: mobileTheme.spacing.xxs,
   },
-  groupTitleGroup: { flexDirection: "row", alignItems: "center", gap: mobileTheme.spacing.sm, flex: 1 },
+  groupTitleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.sm,
+    flex: 1,
+    minWidth: 0,
+  },
   groupIconCircle: {
     width: 26,
     height: 26,
@@ -187,12 +185,14 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     justifyContent: "center",
   },
-  groupTextWrap: { flex: 1 },
-  groupTitle: { ...mobileTheme.type.label, color: mobileTheme.colors.text },
-  groupSubtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  groupTitle: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.text,
+    flex: 1,
+  },
   groupCountBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -202,5 +202,8 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
     fontVariant: ["tabular-nums"],
+  },
+  cardsList: {
+    gap: mobileTheme.spacing.sm,
   },
 }));

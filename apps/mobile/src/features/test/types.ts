@@ -14,7 +14,7 @@ export type UpcomingEventItem = {
   subtitle?: string;
   categoryLabel: string;
   dateLabel: string; // örn: "14 Kasım"
-  timeLabel?: string; // örn: "18:42"
+  timeLabel?: string; // opsiyonel saat, örn: "18:42"
   dayNumber?: number; // örn: 14
   shortMonthLabel?: string; // örn: "KAS"
   weekdayShort?: string; // örn: "Cum"

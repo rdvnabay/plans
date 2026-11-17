@@ -1,157 +1,129 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
-import type { UpcomingEventItem } from "../types";
+import type { EventUrgency, UpcomingEventItem, UpcomingEventType } from "../types";
 
 type UpcomingEventRowProps = {
   item: UpcomingEventItem;
   onToggleComplete: (id: string) => void;
-  showDateBadge?: boolean;
-  isLast?: boolean;
 };
 
-export function UpcomingEventRow({
-  item,
-  onToggleComplete,
-  showDateBadge = true,
-  isLast = false,
-}: UpcomingEventRowProps) {
+function getAreaToneStyles(type: UpcomingEventType, isCompleted: boolean) {
+  if (isCompleted) return { pill: styles.areaPillDone, text: styles.areaTextDone };
+  switch (type) {
+    case "bill":
+      return { pill: styles.areaPillWarning, text: styles.areaTextWarning };
+    case "exam":
+      return { pill: styles.areaPillDanger, text: styles.areaTextDanger };
+    case "homework":
+      return { pill: styles.areaPillInfo, text: styles.areaTextInfo };
+    case "calendar":
+      return { pill: styles.areaPillPrimary, text: styles.areaTextPrimary };
+    case "general":
+    default:
+      return { pill: styles.areaPillNeutral, text: styles.areaTextNeutral };
+  }
+}
+
+function getUrgencyToneStyles(urgency: EventUrgency, isCompleted: boolean) {
+  if (isCompleted) return { badge: styles.urgencyCompleted, text: styles.urgencyTextCompleted };
+  switch (urgency) {
+    case "critical":
+      return { badge: styles.urgencyCritical, text: styles.urgencyTextCritical };
+    case "warning":
+      return { badge: styles.urgencyWarning, text: styles.urgencyTextWarning };
+    case "normal":
+    default:
+      return { badge: styles.urgencyNormal, text: styles.urgencyTextNormal };
+  }
+}
+
+export function UpcomingEventRow({ item, onToggleComplete }: UpcomingEventRowProps) {
   const isCompleted = Boolean(item.isCompleted);
+  const timeText = item.timeLabel?.trim() || undefined;
+  const detailText = item.subtitle?.trim() || undefined;
+  const areaTone = getAreaToneStyles(item.type, isCompleted);
+  const urgencyTone = getUrgencyToneStyles(item.urgency, isCompleted);
 
-  const urgencyBadgeStyle = isCompleted
-    ? styles.urgencyCompleted
-    : item.urgency === "critical"
-      ? styles.urgencyCritical
-      : item.urgency === "warning"
-        ? styles.urgencyWarning
-        : styles.urgencyNormal;
-
-  const urgencyTextStyle = isCompleted
-    ? styles.urgencyTextCompleted
-    : item.urgency === "critical"
-      ? styles.urgencyTextCritical
-      : item.urgency === "warning"
-        ? styles.urgencyTextWarning
-        : styles.urgencyTextNormal;
+  const accessibilityLabel = [
+    item.title,
+    item.categoryLabel,
+    item.dateLabel,
+    timeText,
+    detailText,
+    item.amount !== undefined ? `${item.amount.toLocaleString("tr-TR")} lira` : undefined,
+    isCompleted ? "tamamlandı" : item.remainingText,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <Pressable
       onPress={() => onToggleComplete(item.id)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: isCompleted }}
-      accessibilityLabel={`${item.title}, ${item.dateLabel}, ${isCompleted ? "tamamlandı" : item.remainingText}`}
-      style={({ pressed }) => [
-        styles.row,
-        !isLast && styles.rowDivider,
-        isCompleted && styles.rowCompleted,
-        pressed && styles.pressed,
-      ]}
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.card, isCompleted && styles.cardCompleted, pressed && styles.pressed]}
     >
-      {/* Sol: Takvimle Bağlı Tarih Rozeti veya Alan İkonu */}
-      {showDateBadge && item.dayNumber !== undefined ? (
-        <View style={[styles.dateBadge, isCompleted && styles.dateBadgeCompleted]}>
-          <Text style={[styles.dateDayText, isCompleted && styles.dateTextCompleted]}>{item.dayNumber}</Text>
-          <Text style={[styles.dateMonthText, isCompleted && styles.dateTextCompleted]}>
-            {item.shortMonthLabel ?? ""}
-          </Text>
-        </View>
-      ) : (
-        <View style={[styles.iconCircle, isCompleted && styles.dateBadgeCompleted]}>
-          <Ionicons
-            name={item.icon}
-            size={17}
-            color={isCompleted ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
-          />
-        </View>
-      )}
-
-      {/* Tamamlama Kutusu */}
       <View style={[styles.checkbox, isCompleted && styles.checkboxCompleted]}>
-        {isCompleted && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onPrimary} />}
+        {isCompleted ? <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onPrimary} /> : null}
       </View>
 
-      {/* Orta: Başlık ve Bağlam Bilgisi */}
-      <View style={styles.textContainer}>
-        <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={1}>
-          {item.title}
-        </Text>
-
-        <View style={styles.metaRow}>
-          <Ionicons
-            name={item.icon}
-            size={12}
-            color={isCompleted ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
-          />
-          <Text style={styles.metaText}>
-            {showDateBadge ? `${item.categoryLabel}${item.timeLabel ? ` · ${item.timeLabel}` : ""}` : item.dateLabel}
+      <View style={styles.body}>
+        {/* 1. Başlık ve Aciliyet Rozeti */}
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
+            {item.title}
           </Text>
-          {item.subtitle && (
-            <>
-              <Text style={styles.metaDot}>•</Text>
-              <Text style={styles.subtitle} numberOfLines={1}>
-                {item.subtitle}
-              </Text>
-            </>
-          )}
-        </View>
-      </View>
-
-      {/* Sağ: Aciliyet Rozeti & Tutar */}
-      <View style={styles.rightSection}>
-        <View style={[styles.urgencyBadge, urgencyBadgeStyle]}>
-          <Text style={[styles.urgencyText, urgencyTextStyle]}>{isCompleted ? "Bitti" : item.remainingText}</Text>
+          <View style={[styles.urgencyBadge, urgencyTone.badge]}>
+            <Text style={[styles.urgencyText, urgencyTone.text]}>{isCompleted ? "Bitti" : item.remainingText}</Text>
+          </View>
         </View>
 
-        {item.amount !== undefined && <Text style={styles.amountText}>{item.amount.toLocaleString("tr-TR")} ₺</Text>}
+        {/* 2. Alan, Tarih, Opsiyonel Saat ve Tutar */}
+        <View style={styles.contextRow}>
+          <View style={styles.metaGroup}>
+            <View style={[styles.areaPill, areaTone.pill]}>
+              <Text style={[styles.areaPillText, areaTone.text]}>{item.categoryLabel}</Text>
+            </View>
+            <Text style={styles.dateTimeText}>{timeText ? `${item.dateLabel} · ${timeText}` : item.dateLabel}</Text>
+          </View>
+
+          {item.amount !== undefined ? (
+            <Text style={styles.amountText}>{item.amount.toLocaleString("tr-TR")} ₺</Text>
+          ) : null}
+        </View>
+
+        {/* 3. Detay (opsiyonel, tam satır) */}
+        {detailText ? (
+          <Text style={styles.detail} numberOfLines={2}>
+            {detailText}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
 }
 
 const styles = themedStyles(() => ({
-  row: {
+  card: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     minHeight: mobileTheme.touchTarget.min + 8,
     paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-    paddingVertical: 10,
-    gap: 10,
+    paddingVertical: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+    gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
-  rowDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
-  },
-  rowCompleted: { opacity: 0.6 },
-  dateBadge: {
-    width: 42,
-    minHeight: 42,
-    borderRadius: mobileTheme.radius.sm,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 2,
-  },
-  dateBadgeCompleted: { backgroundColor: mobileTheme.colors.surfaceRaised },
-  dateDayText: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.primaryDeep,
-    fontVariant: ["tabular-nums"],
-  },
-  dateMonthText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
-  dateTextCompleted: { color: mobileTheme.colors.textMuted },
-  iconCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  cardCompleted: { backgroundColor: mobileTheme.colors.surfaceRaised },
   checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: mobileTheme.radius.xxs,
+    width: 22,
+    height: 22,
+    marginTop: mobileTheme.spacing.xxs,
+    borderRadius: mobileTheme.radius.xs,
     borderWidth: 1.5,
     borderColor: mobileTheme.colors.textMuted,
     alignItems: "center",
@@ -161,32 +133,87 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.success,
     borderColor: mobileTheme.colors.success,
   },
-  textContainer: { flex: 1, gap: 2, minWidth: 0 },
-  title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
-  titleCompleted: { textDecorationLine: "line-through", color: mobileTheme.colors.textMuted },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  metaText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  metaDot: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
-  subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, flex: 1 },
-  rightSection: { alignItems: "flex-end", gap: 3 },
-  urgencyBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+  body: {
+    flex: 1,
+    minWidth: 0,
+    gap: mobileTheme.spacing.xs + mobileTheme.spacing.xxs,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: mobileTheme.spacing.sm,
+  },
+  title: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.text,
+    flex: 1,
+    minWidth: 0,
+  },
+  titleCompleted: {
+    textDecorationLine: "line-through",
+    color: mobileTheme.colors.textMuted,
+  },
+  contextRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: mobileTheme.spacing.xs,
+  },
+  metaGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: mobileTheme.spacing.sm,
+    flexShrink: 1,
+  },
+  areaPill: {
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xxs,
     borderRadius: mobileTheme.radius.sm,
+  },
+  areaPillPrimary: { backgroundColor: mobileTheme.colors.primarySoft },
+  areaPillWarning: { backgroundColor: mobileTheme.colors.warningSoft },
+  areaPillDanger: { backgroundColor: mobileTheme.colors.dangerSoft },
+  areaPillInfo: { backgroundColor: mobileTheme.colors.infoSoft },
+  areaPillNeutral: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  areaPillDone: { backgroundColor: mobileTheme.colors.surface },
+  areaPillText: { ...mobileTheme.type.captionStrong },
+  areaTextPrimary: { color: mobileTheme.colors.primaryDeep },
+  areaTextWarning: { color: mobileTheme.colors.warning },
+  areaTextDanger: { color: mobileTheme.colors.danger },
+  areaTextInfo: { color: mobileTheme.colors.info },
+  areaTextNeutral: { color: mobileTheme.colors.textSecondary },
+  areaTextDone: { color: mobileTheme.colors.textMuted },
+  dateTimeText: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+    fontVariant: ["tabular-nums"],
+  },
+  detail: {
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
+  },
+  urgencyBadge: {
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xxs,
+    borderRadius: mobileTheme.radius.sm,
+    alignSelf: "flex-start",
   },
   urgencyCritical: { backgroundColor: mobileTheme.colors.dangerSoft },
   urgencyWarning: { backgroundColor: mobileTheme.colors.accentSoft },
   urgencyNormal: { backgroundColor: mobileTheme.colors.surfaceRaised },
   urgencyCompleted: { backgroundColor: mobileTheme.colors.successSoft },
-  urgencyText: { ...mobileTheme.type.captionStrong },
+  urgencyText: { ...mobileTheme.type.captionStrong, fontVariant: ["tabular-nums"] },
   urgencyTextCritical: { color: mobileTheme.colors.danger },
   urgencyTextWarning: { color: mobileTheme.colors.accentText },
   urgencyTextNormal: { color: mobileTheme.colors.textSecondary },
   urgencyTextCompleted: { color: mobileTheme.colors.success },
   amountText: {
-    ...mobileTheme.type.captionStrong,
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.accentText,
     fontVariant: ["tabular-nums"],
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.78 },
 }));
