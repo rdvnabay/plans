@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { PlanBlock } from "@personalhub/shared";
-import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { formatDuration, getBlockMinutes } from "@personalhub/shared";
@@ -162,7 +161,6 @@ export function DayFlowSection({
             courseMetaByBlockId={courseMetaByBlockId}
             onToggleDone={complete}
             onPressBlock={openBlock}
-            onOpenModules={() => router.push("/areas")}
           />
         ) : planLoaded && !hasEntries ? (
           <View style={styles.emptyWrap}>

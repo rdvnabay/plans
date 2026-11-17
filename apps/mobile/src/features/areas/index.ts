@@ -1,1 +1,0 @@
-export { AreasScreen } from "./AreasScreen";
