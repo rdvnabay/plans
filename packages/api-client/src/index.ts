@@ -325,6 +325,31 @@ export interface BookDetailDto {
   readingSessions: ReadingSessionDto[];
 }
 
+export interface BookItemDto {
+  id: string;
+  title: string;
+  author: string;
+  totalPages: number;
+  currentPage: number;
+  progressPercentage: number;
+  status: number;
+  readingCycleNumber: number;
+  rating: number | null;
+  updatedAt: string;
+}
+
+export interface PagedBooksDto {
+  data: BookItemDto[];
+  nextCursor: string | null;
+}
+
+export interface ListBooksParams {
+  query?: string;
+  status?: number | string;
+  limit?: number;
+  cursor?: string;
+}
+
 export interface ReadingSessionDto {
   id: string;
   createdAt: string;
