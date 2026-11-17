@@ -1,53 +1,57 @@
 import type { Ionicons } from "@expo/vector-icons";
 
-export type Prototype5Id = "breadcrumb" | "two_tier" | "embedded" | "adaptive" | "thumb_bar";
+export type AgendaPrototypeId = "horizon" | "chronos" | "bento" | "swimlanes" | "ledger";
 
-export type PlanAreaKey = "general" | "exams" | "library" | "courses" | "sports" | "language" | "islam";
+export type AgendaLabCategory = "all" | "bill" | "exam" | "homework" | "calendar";
 
-export type SubItemOption = {
+export type AgendaLabUrgency = "critical" | "warning" | "normal";
+
+export type AgendaLabEvent = {
   id: string;
   title: string;
-  subtitle?: string;
-  badge?: string;
-};
-
-export type PlanAreaMeta = {
-  key: PlanAreaKey;
-  label: string;
-  shortLabel: string;
+  subtitle: string;
+  category: Exclude<AgendaLabCategory, "all">;
+  categoryLabel: string;
+  areaTitle: string;
   icon: keyof typeof Ionicons.glyphMap;
-  description: string;
-  quickStat: string;
-  defaultUnit?: string;
-  defaultAmount?: number;
-  subItems: readonly SubItemOption[];
+  year: number;
+  month: number; // 0..11
+  day: number; // 1..31
+  weekdayShort: string;
+  dateLabel: string;
+  timeLabel: string;
+  dueTimestamp: number;
+  daysRemaining: number;
+  remainingLabel: string;
+  urgency: AgendaLabUrgency;
+  weekOfMonth: 1 | 2 | 3 | 4;
+  amount?: number;
+  isCompleted: boolean;
 };
 
-export type SelectedPlanAreaState = {
-  areaKey: PlanAreaKey;
-  subItemId?: string;
-  customTitle?: string;
-};
-
-export type RecentFocusShortcut = {
-  id: string;
-  areaKey: PlanAreaKey;
-  subItemId: string;
-  label: string;
-  subLabel: string;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-export type Prototype5Spec = {
-  id: Prototype5Id;
+export type AgendaPrototypeSpec = {
+  id: AgendaPrototypeId;
   label: string;
   badge: string;
-  title: string;
-  conceptSummary: string;
-  uxAnalysis: string;
-  philosophy: string;
-  cognitiveLoad: "Minimal" | "Düşük" | "Dengeli";
-  interactionSpeed: "1 Dokunuş (~0.4s)" | "2 Dokunuş (~0.8s)" | "Akıcı (~1.0s)";
-  benchmarkRef: string;
   icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  philosophy: string;
+  conceptSummary: string;
+  benchmarkRef: string;
+  uxHighlight: string;
+  cognitiveLoad: string;
+  interactionSpeed: string;
+};
+
+export type AgendaPrototypeProps = {
+  events: AgendaLabEvent[];
+  selectedYear: number;
+  selectedMonth: number;
+  periodMode: "month" | "year";
+  onChangePeriodMode: (mode: "month" | "year") => void;
+  onSelectMonth: (monthIndex: number) => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+  onResetToCurrentMonth: () => void;
+  onToggleComplete: (id: string) => void;
 };
