@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "İvme",
+    "name": "Devam",
     "slug": "personalhub",
     "scheme": "personalhub",
     "version": "1.0.0",
@@ -35,7 +35,7 @@
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#161B22"
+        "backgroundColor": "#B31942"
       },
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
     },

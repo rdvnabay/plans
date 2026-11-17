@@ -8,5 +8,5 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const iosUrlScheme = process.env.GOOGLE_IOS_URL_SCHEME?.trim();
   const plugins = [...(config.plugins ?? [])];
   if (iosUrlScheme) plugins.push(["@react-native-google-signin/google-signin", { iosUrlScheme }]);
-  return { ...config, name: config.name ?? "İvme", slug: config.slug ?? "personalhub", plugins };
+  return { ...config, name: config.name ?? "Devam", slug: config.slug ?? "personalhub", plugins };
 };

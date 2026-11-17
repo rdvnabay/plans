@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, Pressable, Text, type TextInput, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, Text, type TextInput, View } from "react-native";
 import { isStrongPassword, isValidEmail, normalizeEmail } from "@personalhub/shared";
+import brandIcon from "../../../assets/icon.png";
 import { getAuthOptions } from "@/api/client";
 import { googleSignInConfigured, requestGoogleIdToken } from "@/auth/google";
 import { Screen } from "@/components/Screen";
@@ -96,11 +97,11 @@ export function SignInScreen() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <View style={styles.mark}>
-          <Ionicons name="trending-up" size={30} color={mobileTheme.colors.onPrimary} />
+        <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Image source={brandIcon} style={styles.markImage} accessibilityIgnoresInvertColors />
         </View>
         <Text accessibilityRole="header" style={styles.title}>
-          İvme
+          Devam
         </Text>
         <Text style={styles.subtitle}>Planların, alışkanlıkların ve ilerlemen tek yerde.</Text>
       </View>
@@ -218,10 +219,12 @@ const styles = themedStyles(() => ({
   mark: {
     width: 64,
     height: 64,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: mobileTheme.colors.primary,
+    borderRadius: mobileTheme.radius.md,
+    overflow: "hidden",
+  },
+  markImage: {
+    width: 64,
+    height: 64,
   },
   title: { ...mobileTheme.type.title, color: mobileTheme.colors.text },
   subtitle: { ...mobileTheme.type.body, color: mobileTheme.colors.textSecondary, textAlign: "center" },

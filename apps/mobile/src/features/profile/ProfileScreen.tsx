@@ -257,7 +257,7 @@ export function ProfileScreen() {
       ) : null}
 
       <View style={styles.about}>
-        <Text style={styles.version}>İvme {Constants.expoConfig?.version ?? ""}</Text>
+        <Text style={styles.version}>Devam {Constants.expoConfig?.version ?? ""}</Text>
         <Text style={styles.caption}>Planların bu telefonda saklanır; çalışma kayıtların sunucuya gönderilir.</Text>
       </View>
     </Screen>

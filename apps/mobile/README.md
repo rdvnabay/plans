@@ -1,6 +1,6 @@
-# İvme
+# Devam
 
-PersonalHub'ın Expo tabanlı Android/iOS istemcisidir. İvme; planlama, hedefler ve farklı kişisel gelişim alanlarının takibini tek yerde birleştirir. Yukarı doğru kısalan üç hareket izi küçük kazanımları, noktalı “İ”den türetilen odak noktası da uzun vadeli amacı temsil eder. Sıcak mercan ve kayısı tonları kömür grisi ile buluşarak sade, enerjik bir kimlik oluşturur. PersonalHub API'sine bağlanır.
+PersonalHub'ın Expo tabanlı Android/iOS istemcisidir. Devam; planlama, hedefler ve farklı kişisel gelişim alanlarının takibini tek yerde birleştirir. Soldaki dikey temel sütun korunan emeği, ileri açılan kesintisiz `D` yayı ve içindeki devam oku ise kaldığın yerden sürdürmeyi temsil eder. Mercan ve kıvılcım sarısı marka rozetiyle sade, enerjik bir kimlik oluşturur. PersonalHub API'sine bağlanır.
 
 ## Yerel Android geliştirme
 

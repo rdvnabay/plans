@@ -49,7 +49,7 @@ export function Test3Screen() {
           <ScreenHeader
             variant="inline"
             eyebrow="TYT Hazırlık"
-            title="İvme TYT"
+            title="Devam TYT"
             subtitle="Deneme → eksik konu → günlük plan"
           />
 
