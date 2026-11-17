@@ -7,8 +7,6 @@ import {
   formatTimeOfDay,
   getBlockMinutes,
   isFeedPlanComplete,
-  minutesOfIso,
-  parseClock,
   type DayActivity,
   type PlanBlock,
 } from "@personalhub/shared";
@@ -16,6 +14,7 @@ import { Card } from "@/components/ui/Card";
 import { metaFor } from "@/features/activity";
 import { INITIAL_FLOW_ACTIVITIES } from "@/features/test4/mockData";
 import { mobileTheme, themedStyles } from "@/theme";
+import { buildTimelineSlots } from "./timelineFreeSlots";
 import type { DayFlowController, DayView } from "./useDayFlow";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
@@ -228,9 +227,6 @@ export function getFallbackTargetMetric(category: MetroCategory, title: string, 
   }
 }
 
-const MIN_FREE_SLOT_MINUTES = 20;
-const END_OF_DAY_MINUTES = 23 * 60;
-
 export type TodayMetroRouteSectionProps = {
   flow: DayFlowController;
   liveFocus?: TodayLiveFocusController;
@@ -260,80 +256,43 @@ export function TodayMetroRouteSection({
   // 1. API'den gelen gerçek verileri Metro İstasyonları formatına eşle
   const apiStations = useMemo<MetroStationItem[]>(() => {
     const items: MetroStationItem[] = [];
-    const { feed, isToday, nowMinutes } = flow;
+    const { feed, isToday, isPast, nowMinutes, wakeMinutes } = flow;
 
-    const canShowFreeSlots = !flow.isPast;
-    const effectiveNow =
-      isToday && nowMinutes >= 0 && nowMinutes < 24 * 60 ? Math.min(23 * 60 + 55, Math.ceil(nowMinutes / 5) * 5) : null;
+    const canShowFreeSlots = !isPast || feed.timeline.length > 0;
+    const freeSlotPrompt = isPast ? "Kayıt eklemek için dokun" : "Plan eklemek için dokun";
+    const entries = buildTimelineSlots({
+      timeline: feed.timeline,
+      showFreeSlots: canShowFreeSlots,
+      isToday,
+      isPast,
+      nowMinutes,
+      wakeMinutes,
+    });
 
-    let prevEnd: number | null = null;
-
-    // Saatli akış öğeleri (timeline)
-    for (const item of feed.timeline) {
-      let itemStart: number | null = null;
-      let itemEnd: number | null = null;
-
-      if (item.kind === "plan") {
-        const block = item.block;
-        itemStart = parseClock(block.start);
-        const rawEnd = parseClock(block.end);
-        itemEnd = rawEnd ?? (itemStart !== null ? itemStart + (getBlockMinutes(block) || 30) : null);
-      } else {
-        itemStart = minutesOfIso(item.activity.occurredAt);
-        if (itemStart !== null) {
-          itemEnd = itemStart + Math.max(15, Math.round(item.activity.durationMinutes || 15));
-        }
+    for (const entry of entries) {
+      if (entry.kind === "free") {
+        const { slot } = entry;
+        items.push({
+          id: slot.id,
+          kind: "free",
+          title: slot.isNow ? "Şu an boş vakit" : "Boş vakit",
+          category: "free",
+          categoryLabel: "Müsait",
+          icon: "add",
+          startTime: formatClock(slot.startMinutes),
+          endTime: formatClock(slot.endMinutes),
+          startMinutes: slot.startMinutes,
+          endMinutes: slot.endMinutes,
+          durationMinutes: slot.durationMinutes,
+          targetMetric: freeSlotPrompt,
+          isCompleted: false,
+          isCurrent: slot.isNow,
+          freeSlot: { suggestedDuration: slot.suggestedDuration },
+        });
+        continue;
       }
 
-      // Boş zaman kontrolü (öğeler arasına boş vakit durağı ekleme)
-      if (canShowFreeSlots && itemStart !== null) {
-        if (prevEnd === null) {
-          if (effectiveNow !== null && itemStart - effectiveNow >= MIN_FREE_SLOT_MINUTES) {
-            const gap = itemStart - effectiveNow;
-            items.push({
-              id: `free-now-${effectiveNow}-${itemStart}`,
-              kind: "free",
-              title: "Şu an boş vakit",
-              category: "free",
-              categoryLabel: "Müsait",
-              icon: "add",
-              startTime: formatClock(effectiveNow),
-              endTime: formatClock(itemStart),
-              startMinutes: effectiveNow,
-              endMinutes: itemStart,
-              durationMinutes: gap,
-              targetMetric: "Plan eklemek için dokun",
-              isCompleted: false,
-              isCurrent: true,
-              freeSlot: { suggestedDuration: gap <= 60 ? gap : 45 },
-            });
-          }
-        } else {
-          const gapStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
-          if (itemStart - gapStart >= MIN_FREE_SLOT_MINUTES) {
-            const gap = itemStart - gapStart;
-            const isNow = effectiveNow !== null && prevEnd <= effectiveNow && itemStart > effectiveNow;
-            items.push({
-              id: `free-gap-${gapStart}-${itemStart}`,
-              kind: "free",
-              title: isNow ? "Şu an boş vakit" : "Boş vakit",
-              category: "free",
-              categoryLabel: "Müsait",
-              icon: "add",
-              startTime: formatClock(gapStart),
-              endTime: formatClock(itemStart),
-              startMinutes: gapStart,
-              endMinutes: itemStart,
-              durationMinutes: gap,
-              targetMetric: "Plan eklemek için dokun",
-              isCompleted: false,
-              isCurrent: isNow,
-              freeSlot: { suggestedDuration: gap <= 60 ? gap : 45 },
-            });
-          }
-        }
-      }
-
+      const { item, startMinutes: itemStart, endMinutes: itemEnd } = entry;
       if (item.kind === "plan") {
         const block = item.block;
         const isDone = isFeedPlanComplete(item);
@@ -398,39 +357,6 @@ export function TodayMetroRouteSection({
           isCompleted: true,
           isCurrent: false,
           rawActivity: act,
-        });
-      }
-
-      if (itemEnd !== null) {
-        prevEnd = prevEnd === null ? itemEnd : Math.max(prevEnd, itemEnd);
-      } else if (itemStart !== null) {
-        const fallbackEnd = itemStart + 30;
-        prevEnd = prevEnd === null ? fallbackEnd : Math.max(prevEnd, fallbackEnd);
-      }
-    }
-
-    // Son saatli plandan sonra gün bitimine (23:00) kadar boşluk varsa tek bir boş vakit durağı ekle
-    if (canShowFreeSlots && feed.timeline.length > 0 && prevEnd !== null) {
-      const tailStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
-      if (END_OF_DAY_MINUTES - tailStart >= MIN_FREE_SLOT_MINUTES) {
-        const gap = END_OF_DAY_MINUTES - tailStart;
-        const isNow = effectiveNow !== null && prevEnd <= effectiveNow;
-        items.push({
-          id: `free-tail-${tailStart}`,
-          kind: "free",
-          title: isNow ? "Şu an boş vakit" : "Boş vakit",
-          category: "free",
-          categoryLabel: "Müsait",
-          icon: "add",
-          startTime: formatClock(tailStart),
-          endTime: "23:00",
-          startMinutes: tailStart,
-          endMinutes: END_OF_DAY_MINUTES,
-          durationMinutes: gap,
-          targetMetric: "Plan eklemek için dokun",
-          isCompleted: false,
-          isCurrent: isNow,
-          freeSlot: { suggestedDuration: Math.min(45, gap) },
         });
       }
     }
@@ -555,6 +481,14 @@ export function TodayMetroRouteSection({
 
   const renderStationRow = (act: MetroStationItem, index: number, isLast: boolean) => {
     if (act.kind === "free") {
+      const openSlot = () =>
+        flow.openPlanForDate({
+          startMinutes: act.startMinutes,
+          ...(act.freeSlot ? { durationMinutes: act.freeSlot.suggestedDuration } : {}),
+        });
+      const slotActionHint = act.targetMetric ?? (flow.isPast ? "Kayıt eklemek için dokun" : "Plan eklemek için dokun");
+      const slotAriaLabel = `${act.title}, ${act.startTime} - ${act.endTime}, ${flow.isPast ? "kayıt ekle" : "plan ekle"}`;
+
       return (
         <View
           key={act.id}
@@ -574,14 +508,25 @@ export function TodayMetroRouteSection({
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${act.title}, ${act.startTime} - ${act.endTime}, plan ekle`}
-              onPress={() => flow.openPlanForDate()}
-              style={[styles.stationNode, styles.stationNodeFree, act.isCurrent && styles.stationNodeFreeCurrent]}
+              accessibilityLabel={slotAriaLabel}
+              onPress={openSlot}
+              style={[
+                styles.stationNode,
+                styles.stationNodeFree,
+                flow.isPast && styles.stationNodeFreePast,
+                act.isCurrent && styles.stationNodeFreeCurrent,
+              ]}
             >
               <Ionicons
                 name="add"
                 size={act.isCurrent ? 20 : 18}
-                color={act.isCurrent ? mobileTheme.colors.primaryDeep : mobileTheme.colors.primary}
+                color={
+                  act.isCurrent
+                    ? mobileTheme.colors.primaryDeep
+                    : flow.isPast
+                      ? mobileTheme.colors.textSecondary
+                      : mobileTheme.colors.primary
+                }
               />
             </Pressable>
           </View>
@@ -590,8 +535,8 @@ export function TodayMetroRouteSection({
           <View style={styles.stationContentCol}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${act.title}, ${act.startTime} - ${act.endTime}, plan ekle`}
-              onPress={() => flow.openPlanForDate()}
+              accessibilityLabel={slotAriaLabel}
+              onPress={openSlot}
               style={({ pressed }) => [
                 styles.stationCard,
                 styles.stationCardFree,
@@ -614,15 +559,25 @@ export function TodayMetroRouteSection({
                 <Ionicons
                   name="add-circle-outline"
                   size={13}
-                  color={act.isCurrent ? mobileTheme.colors.primaryDeep : mobileTheme.colors.primary}
+                  color={
+                    act.isCurrent
+                      ? mobileTheme.colors.primaryDeep
+                      : flow.isPast
+                        ? mobileTheme.colors.textSecondary
+                        : mobileTheme.colors.primary
+                  }
                 />
                 <Text
                   style={[
                     styles.stationMetricText,
-                    act.isCurrent ? styles.freeSlotMetricTextCurrent : styles.freeSlotMetricText,
+                    act.isCurrent
+                      ? styles.freeSlotMetricTextCurrent
+                      : flow.isPast
+                        ? styles.freeSlotMetricTextPast
+                        : styles.freeSlotMetricText,
                   ]}
                 >
-                  Plan eklemek için dokun
+                  {slotActionHint}
                 </Text>
               </View>
             </Pressable>
@@ -737,7 +692,7 @@ export function TodayMetroRouteSection({
                     </Text>
                   </Pressable>
 
-                  {act.rawBlock && onOpenSession ? (
+                  {act.rawBlock && onOpenSession && !flow.isPast ? (
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => onOpenSession(act.rawBlock!)}
@@ -870,25 +825,23 @@ export function TodayMetroRouteSection({
             <Ionicons name="subway-outline" size={32} color={mobileTheme.colors.primary} />
           </View>
           <Text style={styles.emptyTitle}>
-            {flow.isToday ? "Bugün için metro durağı bulunmuyor" : "Bu gün için metro durağı bulunmuyor"}
+            {flow.isPast
+              ? "Bu gün için kayıt bulunmuyor"
+              : flow.isToday
+                ? "Bugün için metro durağı bulunmuyor"
+                : "Bu gün için metro durağı bulunmuyor"}
           </Text>
           <Text style={styles.emptyMessage}>
             {flow.isPast
-              ? "Bu tarihte kaydedilmiş bir plan veya metro durağı bulunmuyor."
+              ? "Bu tarihte kaydedilmiş bir plan veya alan aktivitesi yok. Dilersen geçmiş kaydı ekleyebilirsin."
               : "Gününe 2–3 plan ekleyerek günlük metro hattını oluşturabilirsin."}
           </Text>
 
           <View style={styles.emptyActionsRow}>
-            {!flow.isPast ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => flow.openPlanForDate()}
-                style={styles.emptyActionBtn}
-              >
-                <Ionicons name="add" size={18} color={mobileTheme.colors.onPrimary} />
-                <Text style={styles.emptyActionBtnText}>Plan Ekle</Text>
-              </Pressable>
-            ) : null}
+            <Pressable accessibilityRole="button" onPress={() => flow.openPlanForDate()} style={styles.emptyActionBtn}>
+              <Ionicons name="add" size={18} color={mobileTheme.colors.onPrimary} />
+              <Text style={styles.emptyActionBtnText}>{flow.isPast ? "Kayıt Ekle" : "Plan Ekle"}</Text>
+            </Pressable>
 
             <Pressable
               accessibilityRole="button"
@@ -1099,6 +1052,9 @@ const styles = themedStyles(() => ({
     borderColor: mobileTheme.colors.primarySoft,
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
+  stationNodeFreePast: {
+    borderColor: mobileTheme.colors.border,
+  },
   stationNodeFreeCurrent: {
     borderWidth: 2.5,
     borderColor: mobileTheme.colors.primary,
@@ -1182,6 +1138,9 @@ const styles = themedStyles(() => ({
   },
   freeSlotMetricText: {
     color: mobileTheme.colors.primary,
+  },
+  freeSlotMetricTextPast: {
+    color: mobileTheme.colors.textSecondary,
   },
   freeSlotMetricTextCurrent: {
     color: mobileTheme.colors.primaryDeep,

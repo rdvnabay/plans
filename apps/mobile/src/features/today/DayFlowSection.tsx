@@ -54,6 +54,7 @@ export function DayFlowSection({
     isToday,
     isPast,
     nowMinutes,
+    wakeMinutes,
     planLoaded,
     timelineBlocks,
     modulePlanBlocks,
@@ -68,7 +69,7 @@ export function DayFlowSection({
     openPlanForDate,
   } = flow;
 
-  const canPlan = !isPast;
+  const canShowFreeSlots = !isPast || feed.timeline.length > 0;
 
   const totalFeedCount = feed.summary.plans + feed.summary.extras;
   const doneFeedCount = feed.summary.completedPlans + feed.summary.extras;
@@ -168,23 +169,25 @@ export function DayFlowSection({
             <View style={styles.emptyIconBadge}>
               <Ionicons name="calendar-clear-outline" size={22} color={mobileTheme.colors.primary} />
             </View>
-            <Text style={styles.emptyTitle}>{isToday ? "Bugün için plan yok" : "Bu gün için plan yok"}</Text>
+            <Text style={styles.emptyTitle}>
+              {isPast ? "Bu gün için kayıt yok" : isToday ? "Bugün için plan yok" : "Bu gün için plan yok"}
+            </Text>
             <Text style={styles.emptyMessage}>
               {isPast
-                ? "Bu tarihte kaydedilmiş bir plan veya alan aktivitesi bulunmuyor."
+                ? "Bu tarihte kaydedilmiş bir plan veya alan aktivitesi bulunmuyor. Dilersen geçmiş kaydı ekleyebilirsin."
                 : "Günü 2–3 küçük plana böl; başlamak kolaylaşır. Alanlardan girdiğin kayıtlar da burada görünür."}
             </Text>
-            {canPlan ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={isToday ? "Günü planla" : "Plan ekle"}
-                onPress={openPlanForDate}
-                style={({ pressed }) => [styles.emptyActionBtn, pressed && styles.pressed]}
-              >
-                <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.primaryDeep} />
-                <Text style={styles.emptyActionText}>{isToday ? "Günü planla" : "Plan ekle"}</Text>
-              </Pressable>
-            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isPast ? "Kayıt ekle" : isToday ? "Günü planla" : "Plan ekle"}
+              onPress={() => openPlanForDate()}
+              style={({ pressed }) => [styles.emptyActionBtn, pressed && styles.pressed]}
+            >
+              <Ionicons name="add-circle-outline" size={16} color={mobileTheme.colors.primaryDeep} />
+              <Text style={styles.emptyActionText}>
+                {isPast ? "Kayıt ekle" : isToday ? "Günü planla" : "Plan ekle"}
+              </Text>
+            </Pressable>
           </View>
         ) : (
           <TodayHourlyTimelineChartCard
@@ -193,14 +196,16 @@ export function DayFlowSection({
             blocks={timelineBlocks}
             courseMetaByBlockId={courseMetaByBlockId}
             nowMinutes={nowMinutes}
+            wakeMinutes={wakeMinutes}
+            isPast={isPast}
             currentId={isToday ? currentId : undefined}
             liveFocus={isToday ? liveFocus : undefined}
-            showFreeSlots={canPlan}
+            showFreeSlots={canShowFreeSlots}
             onToggleDone={complete}
             onPressBlock={openBlock}
-            onOpenSession={onOpenSession}
-            onPressFreeSlot={canPlan ? openPlanForDate : undefined}
-            onPlan={canPlan ? openPlanForDate : undefined}
+            onOpenSession={isPast ? undefined : onOpenSession}
+            onPressFreeSlot={(startMinutes, durationMinutes) => openPlanForDate({ startMinutes, durationMinutes })}
+            onPlan={() => openPlanForDate()}
             onNowAnchorYChange={chartY => onNowAnchorYChange?.(bodyY + chartY)}
           />
         )}

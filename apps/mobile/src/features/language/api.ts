@@ -65,6 +65,8 @@ export type PracticeDraft = {
   notes?: string;
   /** Geçmiş gün için "YYYY-AA-GG". */
   dateKey?: string;
+  /** Açık ISO tarih/saat; verilirse `dateKey` yerine kullanılır. */
+  sessionDate?: string;
   /** Karşılanan günlük plan bloğu. */
   planBlockId?: string;
 };
@@ -74,8 +76,8 @@ export function useRecordPractice() {
   const refresh = useRefreshAfterSave();
   return useMutation({
     mutationFn: async (draft: PracticeDraft) => {
-      // Geçmiş güne kayıt öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
-      const sessionDate = draft.dateKey ? fromDateKey(draft.dateKey).toISOString() : undefined;
+      // Geçmiş güne kayıt açık saat verilmezse öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
+      const sessionDate = draft.sessionDate ?? (draft.dateKey ? fromDateKey(draft.dateKey).toISOString() : undefined);
       const response = await mobileApi.recordLanguageSession(
         draft.languageCode,
         draft.minutes,

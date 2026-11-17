@@ -5,6 +5,7 @@ import {
   isFeedPlanComplete,
   logicalDayKey,
   logicalMinutesOfDay,
+  parseClock,
   summarizeDayActivities,
   type DayActivity,
   type DayActivitySummary,
@@ -73,6 +74,11 @@ function computeDayFlowState(
   };
 }
 
+export type OpenSlotOptions = {
+  startMinutes?: number;
+  durationMinutes?: number;
+};
+
 export type DayFlowController = {
   dateKey: string;
   todayKey: string;
@@ -80,6 +86,7 @@ export type DayFlowController = {
   isPast: boolean;
   now: Date;
   nowMinutes: number;
+  wakeMinutes: number;
   planLoaded: boolean;
   blocks: PlanBlock[];
   timelineBlocks: PlanBlock[];
@@ -102,7 +109,7 @@ export type DayFlowController = {
   complete: (block: PlanBlock) => void;
   openBlock: (block: PlanBlock) => void;
   deleteActivity: (item: DayActivity) => void;
-  openPlanForDate: () => void;
+  openPlanForDate: (slot?: OpenSlotOptions) => void;
   moveToTomorrow: (block: PlanBlock) => void;
   handleEditorLogged: (message: string) => void;
   playCompletionFeedback: () => void;
@@ -221,8 +228,13 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     });
   };
 
-  const openPlanForDate = () => {
-    openQuickAdd({ mode: "plan", dateKey: activeDateKey });
+  const openPlanForDate = (slot?: OpenSlotOptions) => {
+    openQuickAdd({
+      mode: isPast ? "log" : "plan",
+      dateKey: activeDateKey,
+      ...(slot?.startMinutes !== undefined ? { initialStartMinutes: slot.startMinutes } : {}),
+      ...(slot?.durationMinutes !== undefined ? { initialDurationMinutes: slot.durationMinutes } : {}),
+    });
   };
 
   const timelineActions = createTimelinePlanActions(activeDateKey, showToast);
@@ -234,6 +246,8 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     showToast({ id: `plan-log-${Date.now()}`, message });
   };
 
+  const wakeMinutes = parseClock(plan?.wake) ?? 7 * 60;
+
   return {
     dateKey: activeDateKey,
     todayKey,
@@ -241,6 +255,7 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     isPast,
     now,
     nowMinutes,
+    wakeMinutes,
     planLoaded: Boolean(plan),
     blocks,
     timelineBlocks,

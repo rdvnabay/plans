@@ -81,6 +81,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
     dateKey,
     todayKey,
     isToday,
+    isPast,
     now,
     blocks,
     activitiesQuery: activities,
@@ -268,7 +269,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
           onLogged={handleEditorLogged}
         />
 
-        <TodaySessionSheet block={sessionBlock} live={live} onClose={() => setSessionBlockId(null)} />
+        <TodaySessionSheet block={isPast ? null : sessionBlock} live={live} onClose={() => setSessionBlockId(null)} />
 
         <UndoToast toast={toast} onDismiss={dismissToast} />
         {/* Alt çubuk ve FAB için kaydırma payı */}
@@ -299,8 +300,10 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
       {/* Başparmak hizasında yüzen hızlı ekle (FAB) butonu */}
       <FloatingActionButton
-        label="Hızlı ekle"
-        hint="Yaptığın bir işi kaydeder ya da bugüne plan ekler"
+        label={isPast ? "Kayıt ekle" : "Hızlı ekle"}
+        hint={
+          isPast ? "Seçili geçmiş güne yaptığın bir işi kaydeder" : "Yaptığın bir işi kaydeder ya da bugüne plan ekler"
+        }
         onPress={() => openQuickAdd()}
         bottomOffset={
           live.hasDockContent

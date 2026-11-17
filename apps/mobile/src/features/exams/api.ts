@@ -63,6 +63,8 @@ export type ExamSessionDraft = {
   notes?: string;
   /** Geçmiş gün için "YYYY-AA-GG"; bugünse verilmez. */
   dateKey?: string;
+  /** Açık ISO tarih/saat; verilirse `dateKey` yerine kullanılır. */
+  sessionDate?: string;
   /** Karşılanan günlük plan bloğu. */
   planBlockId?: string;
 };
@@ -70,8 +72,10 @@ export type ExamSessionDraft = {
 export function useCreateExamSession() {
   const refresh = useRefreshAfterSave();
   return useMutation({
-    mutationFn: async (draft: ExamSessionDraft) =>
-      (
+    mutationFn: async (draft: ExamSessionDraft) => {
+      const resolvedSessionDate =
+        draft.sessionDate ?? (draft.dateKey ? fromDateKey(draft.dateKey).toISOString() : undefined);
+      return (
         await mobileApi.createExamSession({
           moduleType: "exam",
           subjectId: draft.topicId,
@@ -82,11 +86,12 @@ export function useCreateExamSession() {
           emptyCount: draft.emptyCount,
           totalCount: draft.correctCount + draft.incorrectCount + draft.emptyCount,
           ...(draft.notes ? { notes: draft.notes } : {}),
-          // Geçmiş güne kayıt öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
-          ...(draft.dateKey ? { sessionDate: fromDateKey(draft.dateKey).toISOString() } : {}),
+          // Geçmiş güne kayıt açık saat verilmezse öğlen saatiyle gönderilir; saat dilimi kaymasında gün değişmez.
+          ...(resolvedSessionDate ? { sessionDate: resolvedSessionDate } : {}),
           ...(draft.planBlockId ? { planBlockId: draft.planBlockId } : {}),
         })
-      ).data,
+      ).data;
+    },
     onSuccess: () => refresh([examKeys.all]),
   });
 }
