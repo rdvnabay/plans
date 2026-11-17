@@ -10,6 +10,7 @@ using PersonalHub.Modules.Books.Application.Commands.UpdateBook;
 using PersonalHub.Modules.Books.Application.Contracts;
 using PersonalHub.Modules.Books.Application.Queries.GetBookById;
 using PersonalHub.Modules.Books.Application.Queries.GetLibrarySummary;
+using PersonalHub.Modules.Books.Application.Queries.ListBooks;
 
 namespace PersonalHub.Modules.Books.Application;
 
@@ -23,6 +24,7 @@ public static class DependencyInjection
 
         services.AddQueryHandler<GetLibrarySummaryQuery, LibrarySummaryDto, GetLibrarySummaryQueryHandler>();
         services.AddQueryHandler<GetBookByIdQuery, BookDetailDto, GetBookByIdQueryHandler>();
+        services.AddQueryHandler<ListBooksQuery, PagedBooksDto, ListBooksQueryHandler>();
 
         services.AddCommandHandler<CreateBookCommand, Guid, CreateBookCommandHandler>();
         services.AddCommandHandler<RecordReadingSessionCommand, Guid, RecordReadingSessionCommandHandler>();
