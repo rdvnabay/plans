@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
+import type { PrayerTrackingDayDto } from "@personalhub/api-client";
 import {
   buildDayFeed,
+  buildTodayPrayerBlocks,
+  fromDateKey,
   isFeedPlanComplete,
   logicalDayKey,
   logicalMinutesOfDay,
@@ -11,15 +14,19 @@ import {
   type DayActivitySummary,
   type DayFeed,
   type PlanBlock,
+  type PrayerTestScheduleSettings,
+  type TodayPrayerBlockMeta,
 } from "@personalhub/shared";
 import type { UndoToastState } from "@/components/ui/UndoToast";
 import { useActivityActions, useDayActivities } from "@/features/activity";
 import { buildTodayCourseBlocks, useCoursesOverview, type TodayCourseBreakMeta } from "@/features/courses";
+import { emptyPrayerDay, usePrayerMonth, usePrayerTestSchedule, useSavePrayerDay } from "@/features/islam";
 import { planActions, useDayPlan, usePlanCompletionFeedback, type BlockEditorTarget } from "@/features/plan";
 import { useQuickAdd } from "@/features/quick-add";
 import { createTimelinePlanActions } from "@/features/today/endedPlanActions";
 import { focusTimerActions, useFocusTimer } from "@/features/today/focusTimerStore";
 import { useNow } from "@/hooks/useNow";
+import { useMobilePreferences } from "@/state/MobilePreferences";
 
 /**
  * Gün akışının görünümü: "Akış" planları ve kayıtları saat sırasıyla, "Alanlara göre" kayıtları alan alan
@@ -36,19 +43,28 @@ const noop = () => undefined;
 function getDayTimingFlags(dateKey: string, todayKey: string, now: Date) {
   const isToday = dateKey === todayKey;
   const isPast = dateKey < todayKey;
+  const isFuture = dateKey > todayKey;
   const nowMinutes = isToday ? logicalMinutesOfDay(now) : isPast ? MINUTES_PER_DAY : FUTURE_NOW_MINUTES;
-  return { isToday, isPast, nowMinutes };
+  return { isToday, isPast, isFuture, nowMinutes };
 }
 
 function computeDayFlowState(
   blocks: PlanBlock[],
   activities: readonly DayActivity[],
   coursesData: ReturnType<typeof useCoursesOverview>["data"],
+  prayerSchedule: PrayerTestScheduleSettings | undefined,
+  prayerDayRecord: PrayerTrackingDayDto | undefined,
   activeDateKey: string,
   nowMinutes: number
 ) {
   const { blocks: courseBlocks, courseMetaByBlockId } = buildTodayCourseBlocks(coursesData, activeDateKey, nowMinutes);
-  const timelineBlocks = [...blocks, ...courseBlocks];
+  const { blocks: prayerBlocks, prayerMetaByBlockId } = prayerSchedule
+    ? buildTodayPrayerBlocks(prayerSchedule, activeDateKey, {
+        fardDoneByField: prayerDayRecord,
+        existingBlocks: blocks,
+      })
+    : { blocks: [], prayerMetaByBlockId: new Map<string, TodayPrayerBlockMeta>() };
+  const timelineBlocks = [...blocks, ...courseBlocks, ...prayerBlocks];
   const feed = buildDayFeed(timelineBlocks, activities, nowMinutes);
   const feedItems = [...feed.timeline, ...feed.anytime];
   const fulfilledIds = new Set(
@@ -66,6 +82,7 @@ function computeDayFlowState(
     timelineBlocks,
     modulePlanBlocks,
     courseMetaByBlockId,
+    prayerMetaByBlockId,
     feed,
     fulfilledIds,
     completedIds,
@@ -84,6 +101,7 @@ export type DayFlowController = {
   todayKey: string;
   isToday: boolean;
   isPast: boolean;
+  isFuture: boolean;
   now: Date;
   nowMinutes: number;
   wakeMinutes: number;
@@ -92,6 +110,7 @@ export type DayFlowController = {
   timelineBlocks: PlanBlock[];
   modulePlanBlocks: PlanBlock[];
   courseMetaByBlockId: ReadonlyMap<string, TodayCourseBreakMeta>;
+  prayerMetaByBlockId: ReadonlyMap<string, TodayPrayerBlockMeta>;
   feed: DayFeed;
   fulfilledIds: ReadonlySet<string>;
   completedIds: ReadonlySet<string>;
@@ -99,6 +118,7 @@ export type DayFlowController = {
   daySummary: DayActivitySummary;
   activitiesQuery: ReturnType<typeof useDayActivities>;
   coursesOverview: ReturnType<typeof useCoursesOverview>;
+  prayerMonthQuery: ReturnType<typeof usePrayerMonth>;
   view: DayView;
   setView: (view: DayView) => void;
   editor: BlockEditorTarget | null;
@@ -121,15 +141,24 @@ export type DayFlowController = {
  */
 export function useDayFlow(dateKey?: string): DayFlowController {
   const playCompletionFeedback = usePlanCompletionFeedback();
+  const { enabledModules } = useMobilePreferences();
+  const isIslamEnabled = enabledModules.has("islam");
   const now = useNow();
   // Gece yarısından (00:00) itibaren yeni takvim gününe geçilir.
   const todayKey = logicalDayKey(now);
   const activeDateKey = dateKey ?? todayKey;
-  const { isToday, isPast, nowMinutes } = getDayTimingFlags(activeDateKey, todayKey, now);
+  const { isToday, isPast, isFuture, nowMinutes } = getDayTimingFlags(activeDateKey, todayKey, now);
 
   const plan = useDayPlan(activeDateKey);
   const coursesOverview = useCoursesOverview();
   const activitiesQuery = useDayActivities(activeDateKey);
+  const prayerSchedule = usePrayerTestSchedule();
+  const activeMonthDate = fromDateKey(activeDateKey);
+  const prayerMonthQuery = usePrayerMonth(activeMonthDate, { enabled: isIslamEnabled });
+  const savePrayer = useSavePrayerDay(activeMonthDate);
+  const prayerDayRecord = isIslamEnabled
+    ? prayerMonthQuery.data?.find(item => item.date.slice(0, 10) === activeDateKey)
+    : undefined;
   const timer = useFocusTimer();
   const { openQuickAdd } = useQuickAdd();
 
@@ -167,6 +196,7 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     timelineBlocks,
     modulePlanBlocks,
     courseMetaByBlockId,
+    prayerMetaByBlockId,
     feed,
     fulfilledIds,
     completedIds,
@@ -176,12 +206,53 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     plan?.activities ?? [],
     activitiesQuery.data ?? [],
     coursesOverview.data,
+    isIslamEnabled ? prayerSchedule : undefined,
+    prayerDayRecord,
     activeDateKey,
     nowMinutes
   );
 
   // Yuvarlak butona basıldığında tüm planlar (alana bağlı olanlar dahil) tek dokunuşla tamamlanır/geri alınır.
   const complete = (block: PlanBlock) => {
+    const prayerMeta = prayerMetaByBlockId.get(block.id);
+    if (prayerMeta) {
+      if (isFuture) {
+        showToast({
+          id: `prayer-future-${block.id}`,
+          message: "Gelecek günün namazı vakti gelince işaretlenebilir.",
+        });
+        return;
+      }
+      // Günün kaydı yüklenmeden gönderilirse sunucudaki diğer vakit/sünnet işaretleri ezilir.
+      if (prayerMonthQuery.data === undefined) {
+        if (prayerMonthQuery.isError) void prayerMonthQuery.refetch();
+        showToast({
+          id: `prayer-loading-${block.id}`,
+          message: prayerMonthQuery.isError
+            ? "Namaz kayıtları alınamadı. Yeniden deneniyor."
+            : "Namaz kayıtları yükleniyor, birazdan tekrar dene.",
+        });
+        return;
+      }
+      const nextDone = !prayerDayRecord?.[prayerMeta.fardField];
+      if (nextDone) playCompletionFeedback();
+      savePrayer.mutate(
+        {
+          ...(prayerDayRecord ?? emptyPrayerDay(activeDateKey)),
+          date: activeDateKey,
+          [prayerMeta.fardField]: nextDone,
+        },
+        {
+          onError: () =>
+            showToast({
+              id: `prayer-error-${Date.now()}`,
+              message: "Namaz durumu kaydedilemedi. Bağlantını kontrol edip yeniden dene.",
+            }),
+        }
+      );
+      return;
+    }
+
     const rawBlock = blocks.find(item => item.id === block.id) ?? block;
     const isFulfilled = fulfilledIds.has(rawBlock.id);
     if (rawBlock.done) {
@@ -208,6 +279,10 @@ export function useDayFlow(dateKey?: string): DayFlowController {
   const openBlock = (block: PlanBlock) => {
     if (courseMetaByBlockId.has(block.id)) {
       router.push("/courses");
+      return;
+    }
+    if (prayerMetaByBlockId.has(block.id)) {
+      router.push("/islam");
       return;
     }
     const rawBlock = blocks.find(item => item.id === block.id) ?? block;
@@ -253,6 +328,7 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     todayKey,
     isToday,
     isPast,
+    isFuture,
     now,
     nowMinutes,
     wakeMinutes,
@@ -261,6 +337,7 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     timelineBlocks,
     modulePlanBlocks,
     courseMetaByBlockId,
+    prayerMetaByBlockId,
     feed,
     fulfilledIds,
     completedIds,
@@ -268,6 +345,7 @@ export function useDayFlow(dateKey?: string): DayFlowController {
     daySummary,
     activitiesQuery,
     coursesOverview,
+    prayerMonthQuery,
     view,
     setView,
     editor,
@@ -296,14 +374,23 @@ export function useDayFlowPreview(
   view: DayView,
   coursesOverview: ReturnType<typeof useCoursesOverview>
 ): DayFlowController {
-  const { isToday, isPast, nowMinutes } = getDayTimingFlags(dateKey, todayKey, now);
+  const { enabledModules } = useMobilePreferences();
+  const isIslamEnabled = enabledModules.has("islam");
+  const { isToday, isPast, isFuture, nowMinutes } = getDayTimingFlags(dateKey, todayKey, now);
   const plan = useDayPlan(dateKey);
   const activitiesQuery = useDayActivities(dateKey);
+  const prayerSchedule = usePrayerTestSchedule();
+  const prayerMonthQuery = usePrayerMonth(fromDateKey(dateKey), { enabled: isIslamEnabled });
+  const prayerDayRecord = isIslamEnabled
+    ? prayerMonthQuery.data?.find(item => item.date.slice(0, 10) === dateKey)
+    : undefined;
 
   const computed = computeDayFlowState(
     plan?.activities ?? [],
     activitiesQuery.data ?? [],
     coursesOverview.data,
+    isIslamEnabled ? prayerSchedule : undefined,
+    prayerDayRecord,
     dateKey,
     nowMinutes
   );
@@ -315,6 +402,7 @@ export function useDayFlowPreview(
     todayKey,
     isToday,
     isPast,
+    isFuture,
     now,
     nowMinutes,
     wakeMinutes,
@@ -322,6 +410,7 @@ export function useDayFlowPreview(
     ...computed,
     activitiesQuery,
     coursesOverview,
+    prayerMonthQuery,
     view,
     setView: noop,
     editor: null,

@@ -5,6 +5,7 @@ import {
   getCurrentAndNextBlock,
   getFocusTimerView,
   isFeedPlanComplete,
+  isPrayerBlockId,
   logicalMinutesOfDay,
   type FocusMode,
   type FocusTimerState,
@@ -60,7 +61,9 @@ export function useTodayLiveFocus(flow: DayFlowController): TodayLiveFocusContro
 
   const todayRawBlocks = isToday ? selectedBlocks : (todayPlan?.activities ?? []);
   const { blocks: todayCourseBlocks } = buildTodayCourseBlocks(coursesOverview.data, todayKey, todayNowMinutes);
-  const todayAllBlocks = isToday ? flow.timelineBlocks : [...todayRawBlocks, ...todayCourseBlocks];
+  const todayAllBlocks = (isToday ? flow.timelineBlocks : [...todayRawBlocks, ...todayCourseBlocks]).filter(
+    block => !isPrayerBlockId(block.id)
+  );
 
   const todayCompletedIds = isToday
     ? selectedCompletedIds

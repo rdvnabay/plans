@@ -1,34 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { toDateKey } from "@personalhub/shared";
+import { PRAYER_TIME_DEFINITIONS, toDateKey } from "@personalhub/shared";
 import { Card } from "@/components/ui/Card";
 import { emptyPrayerDay, usePrayerMonth, useSavePrayerDay, type PrayerKey } from "@/features/islam/api";
+import { usePrayerTestSchedule } from "@/features/islam/prayerScheduleStore";
 import { mobileTheme, themedStyles } from "@/theme";
-
-type PrayerConfig = {
-  key: PrayerKey;
-  name: string;
-};
-
-const PRAYERS: PrayerConfig[] = [
-  { key: "fajrFard", name: "Sabah" },
-  { key: "dhuhrFard", name: "Öğle" },
-  { key: "asrFard", name: "İkindi" },
-  { key: "maghribFard", name: "Akşam" },
-  { key: "ishaFard", name: "Yatsı" },
-];
 
 export function IslamDailyPrayersRingCard() {
   const todayDate = new Date();
   const todayKey = toDateKey(todayDate);
   const prayerMonth = usePrayerMonth(todayDate);
   const savePrayer = useSavePrayerDay(todayDate);
+  const schedule = usePrayerTestSchedule();
 
   const todayRecord = prayerMonth.data?.find(item => item.date.slice(0, 10) === todayKey);
 
   const getIsDone = (key: PrayerKey) => Boolean(todayRecord?.[key]);
 
   const togglePrayer = (key: PrayerKey) => {
+    if (prayerMonth.data === undefined) {
+      if (prayerMonth.isError) void prayerMonth.refetch();
+      return;
+    }
     const nextVal = !getIsDone(key);
     const payload = {
       ...(todayRecord ?? emptyPrayerDay(todayKey)),
@@ -38,9 +31,9 @@ export function IslamDailyPrayersRingCard() {
     savePrayer.mutate(payload);
   };
 
-  const completedCount = PRAYERS.filter(p => getIsDone(p.key)).length;
-  const percent = Math.round((completedCount / PRAYERS.length) * 100);
-  const allCompleted = completedCount === PRAYERS.length;
+  const completedCount = PRAYER_TIME_DEFINITIONS.filter(p => getIsDone(p.fardField)).length;
+  const percent = Math.round((completedCount / PRAYER_TIME_DEFINITIONS.length) * 100);
+  const allCompleted = completedCount === PRAYER_TIME_DEFINITIONS.length;
 
   return (
     <Card style={styles.card}>
@@ -63,23 +56,24 @@ export function IslamDailyPrayersRingCard() {
             color={allCompleted ? mobileTheme.colors.success : mobileTheme.colors.primary}
           />
           <Text style={[styles.badgeText, allCompleted && styles.badgeTextSuccess]}>
-            {completedCount}/{PRAYERS.length} Farz
+            {completedCount}/{PRAYER_TIME_DEFINITIONS.length} Farz
           </Text>
         </View>
       </View>
 
       {/* 5 Vakit Dairesel Butonlar */}
       <View style={styles.prayersRow}>
-        {PRAYERS.map(p => {
-          const isDone = getIsDone(p.key);
+        {PRAYER_TIME_DEFINITIONS.map(p => {
+          const isDone = getIsDone(p.fardField);
+          const time = schedule.times[p.id];
           return (
             <Pressable
-              key={p.key}
+              key={p.id}
               style={[styles.prayerCol, isDone && styles.prayerColDone]}
-              onPress={() => togglePrayer(p.key)}
+              onPress={() => togglePrayer(p.fardField)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: isDone }}
-              accessibilityLabel={`${p.name} namazı farzını işaretle`}
+              accessibilityLabel={`${p.name} namazı (${time}) farzını işaretle`}
             >
               <View style={[styles.checkCircle, isDone && styles.checkCircleDone]}>
                 <Ionicons
@@ -89,6 +83,7 @@ export function IslamDailyPrayersRingCard() {
                 />
               </View>
               <Text style={[styles.prayerName, isDone && styles.prayerNameDone]}>{p.name}</Text>
+              <Text style={styles.prayerTime}>{time}</Text>
             </Pressable>
           );
         })}

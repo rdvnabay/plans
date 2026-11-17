@@ -15,6 +15,7 @@ import { signOutOfGoogle } from "@/auth/google";
 import { clearCourseExamPreferences, clearCourseHomeworkPreferences } from "@/features/courses";
 import { clearExamPreferences } from "@/features/exams/examPreferences";
 import { clearAllMockDrafts } from "@/features/exams/mockDraft";
+import { clearPrayerSchedulePreferences } from "@/features/islam";
 import { clearLibraryPreferences } from "@/features/library/libraryPreferences";
 import { clearPlanStore, refreshPlansFromServer } from "@/features/plan/planStore";
 import { clearSportsPreferences } from "@/features/sports/api";
@@ -48,6 +49,7 @@ async function clearDeviceRecords(): Promise<void> {
     clearCourseHomeworkPreferences(),
     clearExamPreferences(),
     clearAllMockDrafts(),
+    clearPrayerSchedulePreferences(),
     clearLibraryPreferences(),
     clearSportsPreferences(),
     clearAccountScopedMobilePreferences(),

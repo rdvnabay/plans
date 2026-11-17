@@ -77,10 +77,11 @@ export function countDone(
 
 const monthKey = (month: Date) => ["islam", "prayers", month.getFullYear(), month.getMonth() + 1] as const;
 
-export function usePrayerMonth(month: Date) {
+export function usePrayerMonth(month: Date, options?: { enabled?: boolean }) {
   const { from, to } = monthRange(month);
   return useQuery({
     queryKey: monthKey(month),
+    enabled: options?.enabled ?? true,
     queryFn: async () => (await mobileApi.getPrayerTracking(from, to)).data,
   });
 }
