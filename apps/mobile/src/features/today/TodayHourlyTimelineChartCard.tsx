@@ -20,6 +20,7 @@ import { Card } from "@/components/ui/Card";
 import { canDeleteActivity, metaFor } from "@/features/activity";
 import type { TodayCourseBreakMeta } from "@/features/courses";
 import { mobileTheme, themedStyles } from "@/theme";
+import { buildTimelineSlots } from "./timelineFreeSlots";
 import { TimelineLiveBlockFooter } from "./TimelineLiveBlockFooter";
 import type { TodayLiveFocusController } from "./useTodayLiveFocus";
 
@@ -55,6 +56,8 @@ export interface TodayHourlyTimelineChartCardProps {
   blocks?: PlanBlock[];
   courseMetaByBlockId?: ReadonlyMap<string, TodayCourseBreakMeta>;
   nowMinutes?: number;
+  wakeMinutes?: number;
+  isPast?: boolean;
   currentId?: string;
   liveFocus?: TodayLiveFocusController;
   showFreeSlots?: boolean;
@@ -69,9 +72,6 @@ export interface TodayHourlyTimelineChartCardProps {
   /** Şu anki aktif veya yaklaşan zaman öğesinin y ofseti değiştiğinde tetiklenir. */
   onNowAnchorYChange?: (y: number) => void;
 }
-
-const MIN_FREE_SLOT_MINUTES = 20;
-const END_OF_DAY_MINUTES = 23 * 60;
 
 type FreeTimeSlot = {
   kind: "free";
@@ -147,98 +147,32 @@ function buildTimelineEntries(
   timeline: readonly DayFeedItem[],
   courseMetaByBlockId: ReadonlyMap<string, TodayCourseBreakMeta> | undefined,
   nowMinutes: number | undefined,
-  showFreeSlots: boolean
+  showFreeSlots: boolean,
+  isPast: boolean,
+  wakeMinutes: number
 ): TimelineRenderEntry[] {
-  if (!showFreeSlots) return [...timeline];
-  const entries: TimelineRenderEntry[] = [];
-  const effectiveNow =
-    nowMinutes !== undefined && nowMinutes >= 0 && nowMinutes < 24 * 60
-      ? Math.min(23 * 60 + 55, Math.ceil(nowMinutes / 5) * 5)
-      : null;
-
-  let prevEnd: number | null = null;
-
-  for (const item of timeline) {
-    let itemStart: number | null = null;
-    let itemEnd: number | null = null;
-
-    if (item.kind === "plan") {
-      itemStart = parseClock(item.block.start);
-      const rawEnd = parseClock(item.block.end);
-      const courseMeta = courseMetaByBlockId?.get(item.block.id);
-      const breakEnd =
-        courseMeta && courseMeta.breakDurationMinutes > 0 && courseMeta.breakEndTime
-          ? parseClock(courseMeta.breakEndTime)
-          : null;
-      itemEnd = breakEnd ?? rawEnd;
-    } else {
-      itemStart = minutesOfIso(item.activity.occurredAt);
-      if (itemStart !== null) {
-        itemEnd = itemStart + Math.max(15, Math.round(item.activity.durationMinutes || 15));
-      }
-    }
-
-    if (itemStart !== null) {
-      if (prevEnd === null) {
-        if (effectiveNow !== null && itemStart - effectiveNow >= MIN_FREE_SLOT_MINUTES) {
-          const gap = itemStart - effectiveNow;
-          entries.push({
-            kind: "free",
-            id: `free-now-${effectiveNow}-${itemStart}`,
-            startMinutes: effectiveNow,
-            endMinutes: itemStart,
-            durationMinutes: gap,
-            suggestedDuration: gap <= 60 ? gap : 45,
-            isNow: true,
-          });
+  const entries = buildTimelineSlots({
+    timeline,
+    showFreeSlots,
+    isToday: !isPast && nowMinutes !== undefined && nowMinutes >= 0 && nowMinutes < 24 * 60,
+    isPast,
+    nowMinutes,
+    wakeMinutes,
+    courseMetaByBlockId,
+  });
+  return entries.map(entry =>
+    entry.kind === "free"
+      ? {
+          kind: "free",
+          id: entry.slot.id,
+          startMinutes: entry.slot.startMinutes,
+          endMinutes: entry.slot.isTail ? null : entry.slot.endMinutes,
+          durationMinutes: entry.slot.durationMinutes,
+          suggestedDuration: entry.slot.suggestedDuration,
+          isNow: entry.slot.isNow,
         }
-      } else {
-        const gapStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
-        if (itemStart - gapStart >= MIN_FREE_SLOT_MINUTES) {
-          const gap = itemStart - gapStart;
-          const isNow = effectiveNow !== null && prevEnd <= effectiveNow && itemStart > effectiveNow;
-          entries.push({
-            kind: "free",
-            id: `free-gap-${gapStart}-${itemStart}`,
-            startMinutes: gapStart,
-            endMinutes: itemStart,
-            durationMinutes: gap,
-            suggestedDuration: gap <= 60 ? gap : 45,
-            isNow,
-          });
-        }
-      }
-    }
-
-    entries.push(item);
-
-    if (itemEnd !== null) {
-      prevEnd = prevEnd === null ? itemEnd : Math.max(prevEnd, itemEnd);
-    } else if (itemStart !== null) {
-      const fallbackEnd = itemStart + 30;
-      prevEnd = prevEnd === null ? fallbackEnd : Math.max(prevEnd, fallbackEnd);
-    }
-  }
-
-  // Son saatli plandan sonra gün bitimine (23:00) kadar anlamlı bir boşluk varsa tek bir yuva ekle
-  if (timeline.length > 0 && prevEnd !== null) {
-    const tailStart = effectiveNow !== null ? Math.max(prevEnd, effectiveNow) : prevEnd;
-    if (END_OF_DAY_MINUTES - tailStart >= MIN_FREE_SLOT_MINUTES) {
-      const gap = END_OF_DAY_MINUTES - tailStart;
-      const isNow = effectiveNow !== null && prevEnd <= effectiveNow;
-      entries.push({
-        kind: "free",
-        id: `free-tail-${tailStart}`,
-        startMinutes: tailStart,
-        endMinutes: null,
-        durationMinutes: gap,
-        suggestedDuration: Math.min(45, gap),
-        isNow,
-      });
-    }
-  }
-
-  return entries;
+      : entry.item
+  );
 }
 
 /**
@@ -250,6 +184,8 @@ export function TodayHourlyTimelineChartCard({
   blocks: controlledBlocks,
   courseMetaByBlockId,
   nowMinutes,
+  wakeMinutes = 7 * 60,
+  isPast = false,
   currentId,
   liveFocus,
   showFreeSlots = true,
@@ -267,7 +203,14 @@ export function TodayHourlyTimelineChartCard({
   const totalCount = activeFeed.summary.plans + activeFeed.summary.extras;
   const doneCount = activeFeed.summary.completedPlans + activeFeed.summary.extras;
   const hasItems = activeFeed.timeline.length > 0 || activeFeed.anytime.length > 0;
-  const timelineEntries = buildTimelineEntries(activeFeed.timeline, courseMetaByBlockId, nowMinutes, showFreeSlots);
+  const timelineEntries = buildTimelineEntries(
+    activeFeed.timeline,
+    courseMetaByBlockId,
+    nowMinutes,
+    showFreeSlots,
+    isPast,
+    wakeMinutes
+  );
   const nowAnchorKey = useMemo(
     () => findNowAnchorKey(timelineEntries, nowMinutes, currentId),
     [timelineEntries, nowMinutes, currentId]
@@ -305,7 +248,9 @@ export function TodayHourlyTimelineChartCard({
           const rangeLabel =
             item.endMinutes !== null
               ? `${startLabel} - ${formatClock(item.endMinutes)} · ${formatDuration(item.durationMinutes)}`
-              : `${startLabel} sonrası müsait`;
+              : isPast
+                ? `${startLabel} - 23:00 · ${formatDuration(item.durationMinutes)}`
+                : `${startLabel} sonrası müsait`;
 
           return (
             <View
@@ -321,7 +266,7 @@ export function TodayHourlyTimelineChartCard({
               <View style={styles.rightColumnWrap}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${item.isNow ? "Şu an boş vakit" : "Boş vakit"}, ${rangeLabel}, plan ekle`}
+                  accessibilityLabel={`${item.isNow ? "Şu an boş vakit" : "Boş vakit"}, ${rangeLabel}, ${isPast ? "kayıt ekle" : "plan ekle"}`}
                   onPress={() => {
                     if (onPressFreeSlot) {
                       onPressFreeSlot(item.startMinutes, item.suggestedDuration);
@@ -352,7 +297,7 @@ export function TodayHourlyTimelineChartCard({
                   </View>
 
                   <View style={styles.freeSlotActionPill}>
-                    <Text style={styles.freeSlotActionText}>+ Plan ekle</Text>
+                    <Text style={styles.freeSlotActionText}>{isPast ? "+ Kayıt ekle" : "+ Plan ekle"}</Text>
                   </View>
                 </Pressable>
               </View>
