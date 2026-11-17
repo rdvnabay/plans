@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import {
@@ -249,6 +249,13 @@ export function TodayMetroRouteSection({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [useDemoFallback, setUseDemoFallback] = useState<boolean>(false);
   const [demoState, setDemoState] = useState<Record<string, boolean>>({});
+  const [nowAnchorY, setNowAnchorY] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (nowAnchorY !== null) {
+      onNowAnchorYChange?.(nowAnchorY);
+    }
+  }, [nowAnchorY, onNowAnchorYChange]);
 
   // 1. API'den gelen gerçek verileri Metro İstasyonları formatına eşle
   const apiStations = useMemo<MetroStationItem[]>(() => {
@@ -552,7 +559,7 @@ export function TodayMetroRouteSection({
         <View
           key={act.id}
           style={styles.stationRow}
-          onLayout={act.isCurrent ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+          onLayout={act.isCurrent ? e => setNowAnchorY(e.nativeEvent.layout.y) : undefined}
         >
           {/* Sol: Metro Hattı ve Boş Vakit Durak Noktası */}
           <View style={styles.trackCol}>
@@ -632,7 +639,7 @@ export function TodayMetroRouteSection({
       <View
         key={act.id}
         style={styles.stationRow}
-        onLayout={act.isCurrent ? e => onNowAnchorYChange?.(e.nativeEvent.layout.y) : undefined}
+        onLayout={act.isCurrent ? e => setNowAnchorY(e.nativeEvent.layout.y) : undefined}
       >
         {/* Sol: Metro Hattı ve Durak Noktası */}
         <View style={styles.trackCol}>
