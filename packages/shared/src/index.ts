@@ -10,6 +10,7 @@ export * from "./day-plan-merge";
 export * from "./day-activities";
 export * from "./day-feed";
 export * from "./quran";
+export * from "./islam";
 export * from "./exam-prep";
 export * from "./exam-goals";
 export * from "./exam-stats";
