@@ -35,7 +35,7 @@ Uygulama Expo SDK 58 kullanır; SDK 58 Expo Go ile QR kod üzerinden açılabili
 ## Uygulama yapısı
 
 - `app/`: yalnızca Expo Router rotaları; her dosya `src/features/*` altındaki ekranı dışa aktarır.
-  - `(tabs)/`: **Bugün** (`index`), **Takvim** (`calendar`), **Alanlar** (`areas`); hızlı ekleme FAB düğmesi ile açılır.
+  - `(tabs)/`: **Akış** (`index`), **Ajanda** (`agenda`), **Mağaza** (`store`), **test** (`test`).
   - Alan ekranları (`exams`, `library`, `sports`, `language`, `islam`, `budget`) ve `profile`: geri düğmeli yığın sayfaları.
 - `src/features/<alan>/`: ekran + `api.ts` (TanStack Query sorgu/mutasyonları). Kayıttan sonra alanın verisi ve Bugün özeti otomatik tazelenir.
 - `src/features/plan/`: günlük plan deposu ve eşitleme kuyruğu (cihazda), plan formu.

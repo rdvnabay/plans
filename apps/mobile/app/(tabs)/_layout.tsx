@@ -11,9 +11,8 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const tabIcons: Record<string, [IconName, IconName]> = {
   index: ["sunny", "sunny-outline"],
   agenda: ["calendar", "calendar-outline"],
-  areas: ["apps", "apps-outline"],
-  test: ["flask", "flask-outline"],
   store: ["storefront", "storefront-outline"],
+  test: ["flask", "flask-outline"],
 };
 
 function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
@@ -62,7 +61,7 @@ function CustomBottomTabBar({ state, descriptors, navigateToTab, insets }: Botto
   );
 }
 
-/** Alt gezinme: Akış · Ajanda · Alanlar · test · Mağaza (yalnızca dokunarak geçiş). */
+/** Alt gezinme: Akış · Ajanda · Mağaza · test (yalnızca dokunarak geçiş). */
 export default function TabLayout() {
   // Sekme çubuğu renkleri temadan okunur; tema değişince çubuk yeniden çizilir.
   useThemePreferences();
@@ -80,9 +79,8 @@ export default function TabLayout() {
       >
         <Tabs.Screen name="index" options={{ title: "Akış" }} />
         <Tabs.Screen name="agenda" options={{ title: "Ajanda" }} />
-        <Tabs.Screen name="areas" options={{ title: "Alanlar" }} />
-        <Tabs.Screen name="test" options={{ title: "test" }} />
         <Tabs.Screen name="store" options={{ title: "Mağaza" }} />
+        <Tabs.Screen name="test" options={{ title: "test" }} />
       </Tabs>
     </TabBarScreenProvider>
   );
