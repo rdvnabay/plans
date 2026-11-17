@@ -161,7 +161,7 @@ const styles = themedStyles(() => ({
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: mobileTheme.colors.border,
-    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     paddingVertical: mobileTheme.spacing.xs,
     gap: mobileTheme.spacing.xs,
   },

@@ -1,10 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { addDaysToKey, fromDateKey, getWeekDateKeys, toDateKey } from "@personalhub/shared";
 import type {
   AgendaAreaConfig,
   AgendaAreaKey,
   AgendaCalendarCell,
   AgendaPeriodMode,
+  AgendaWeekDayCell,
   EventUrgency,
   UpcomingEventCategory,
   UpcomingEventItem,
@@ -345,12 +347,14 @@ export function useUpcomingEvents() {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth();
   const currentDay = now.getDate();
+  const todayKey = toDateKey(now);
 
   const [periodMode, setPeriodModeState] = useState<AgendaPeriodMode>("month");
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const [isCalendarCollapsed, setIsCalendarCollapsed] = useState<boolean>(false);
+  const [weekAnchorKey, setWeekAnchorKey] = useState<string>(todayKey);
+  const [isCalendarCollapsed, setIsCalendarCollapsed] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<UpcomingEventCategory>("all");
 
   const [eventsList, setEventsList] = useState<UpcomingEventItem[]>([]);
@@ -404,63 +408,119 @@ export function useUpcomingEvents() {
     setPeriodModeState(mode);
   }, []);
 
+  const syncMonthToAnchor = useCallback(
+    (targetYear: number, targetMonth: number) => {
+      if (targetYear === currentYear && targetMonth === currentMonth) {
+        setWeekAnchorKey(todayKey);
+      } else {
+        setWeekAnchorKey(toDateKey(new Date(targetYear, targetMonth, 1, 12)));
+      }
+    },
+    [currentMonth, currentYear, todayKey]
+  );
+
+  const shiftWeek = useCallback(
+    (deltaDays: -7 | 7) => {
+      const nextAnchor = addDaysToKey(weekAnchorKey, deltaDays);
+      const anchorDate = fromDateKey(nextAnchor);
+      setSelectedDay(null);
+      setWeekAnchorKey(nextAnchor);
+      setSelectedYear(anchorDate.getFullYear());
+      setSelectedMonth(anchorDate.getMonth());
+    },
+    [weekAnchorKey]
+  );
+
+  const goToPreviousWeek = useCallback(() => {
+    shiftWeek(-7);
+  }, [shiftWeek]);
+
+  const goToNextWeek = useCallback(() => {
+    shiftWeek(7);
+  }, [shiftWeek]);
+
   const goToPreviousMonth = useCallback(() => {
     setSelectedDay(null);
-    setSelectedMonth(prevMonth => {
-      if (prevMonth === 0) {
-        setSelectedYear(y => y - 1);
-        return 11;
-      }
-      return prevMonth - 1;
-    });
-  }, []);
+    const nextMonth = selectedMonth === 0 ? 11 : selectedMonth - 1;
+    const nextYear = selectedMonth === 0 ? selectedYear - 1 : selectedYear;
+    setSelectedYear(nextYear);
+    setSelectedMonth(nextMonth);
+    syncMonthToAnchor(nextYear, nextMonth);
+  }, [selectedMonth, selectedYear, syncMonthToAnchor]);
 
   const goToNextMonth = useCallback(() => {
     setSelectedDay(null);
-    setSelectedMonth(prevMonth => {
-      if (prevMonth === 11) {
-        setSelectedYear(y => y + 1);
-        return 0;
-      }
-      return prevMonth + 1;
-    });
-  }, []);
+    const nextMonth = selectedMonth === 11 ? 0 : selectedMonth + 1;
+    const nextYear = selectedMonth === 11 ? selectedYear + 1 : selectedYear;
+    setSelectedYear(nextYear);
+    setSelectedMonth(nextMonth);
+    syncMonthToAnchor(nextYear, nextMonth);
+  }, [selectedMonth, selectedYear, syncMonthToAnchor]);
 
   const goToCurrentMonth = useCallback(() => {
     const todayDate = new Date();
     setSelectedDay(null);
     setSelectedYear(todayDate.getFullYear());
     setSelectedMonth(todayDate.getMonth());
+    setWeekAnchorKey(toDateKey(todayDate));
     setPeriodModeState("month");
   }, []);
 
-  const selectMonthInYear = useCallback((monthIndex: number, yearValue?: number) => {
-    if (yearValue !== undefined) {
-      setSelectedYear(yearValue);
-    }
-    setSelectedDay(null);
-    setSelectedMonth(monthIndex);
-    setPeriodModeState("month");
-  }, []);
+  const selectMonthInYear = useCallback(
+    (monthIndex: number, yearValue?: number) => {
+      const targetYear = yearValue ?? selectedYear;
+      if (yearValue !== undefined) {
+        setSelectedYear(yearValue);
+      }
+      setSelectedDay(null);
+      setSelectedMonth(monthIndex);
+      syncMonthToAnchor(targetYear, monthIndex);
+      setIsCalendarCollapsed(false);
+      setPeriodModeState("month");
+    },
+    [selectedYear, syncMonthToAnchor]
+  );
 
   const goToPreviousYear = useCallback(() => {
+    const nextYear = selectedYear - 1;
     setSelectedDay(null);
-    setSelectedYear(y => y - 1);
-  }, []);
+    setSelectedYear(nextYear);
+    syncMonthToAnchor(nextYear, selectedMonth);
+  }, [selectedMonth, selectedYear, syncMonthToAnchor]);
 
   const goToNextYear = useCallback(() => {
+    const nextYear = selectedYear + 1;
     setSelectedDay(null);
-    setSelectedYear(y => y + 1);
-  }, []);
+    setSelectedYear(nextYear);
+    syncMonthToAnchor(nextYear, selectedMonth);
+  }, [selectedMonth, selectedYear, syncMonthToAnchor]);
 
   const goToCurrentYear = useCallback(() => {
+    const nextYear = new Date().getFullYear();
     setSelectedDay(null);
-    setSelectedYear(new Date().getFullYear());
-  }, []);
+    setSelectedYear(nextYear);
+    syncMonthToAnchor(nextYear, selectedMonth);
+  }, [selectedMonth, syncMonthToAnchor]);
 
-  const toggleSelectDay = useCallback((day: number) => {
-    setSelectedDay(prev => (prev === day ? null : day));
-  }, []);
+  const toggleSelectDay = useCallback(
+    (day: number) => {
+      setWeekAnchorKey(toDateKey(new Date(selectedYear, selectedMonth, day, 12)));
+      setSelectedDay(prev => (prev === day ? null : day));
+    },
+    [selectedMonth, selectedYear]
+  );
+
+  const selectWeekDay = useCallback(
+    (cell: AgendaWeekDayCell) => {
+      setWeekAnchorKey(cell.dateKey);
+      const isAlreadySelected =
+        selectedYear === cell.year && selectedMonth === cell.monthIndex && selectedDay === cell.dayNumber;
+      setSelectedYear(cell.year);
+      setSelectedMonth(cell.monthIndex);
+      setSelectedDay(isAlreadySelected ? null : cell.dayNumber);
+    },
+    [selectedDay, selectedMonth, selectedYear]
+  );
 
   const clearSelectedDay = useCallback(() => {
     setSelectedDay(null);
@@ -545,6 +605,31 @@ export function useUpcomingEvents() {
       return true;
     });
   }, [allEvents, periodMode, selectedYear, selectedMonth, currentYear, currentMonth, currentDay]);
+
+  const weekKeys = useMemo(() => getWeekDateKeys(weekAnchorKey), [weekAnchorKey]);
+
+  const weekCells = useMemo<AgendaWeekDayCell[]>(() => {
+    return weekKeys.map((dateKey, idx) => {
+      const d = fromDateKey(dateKey);
+      const dayNumber = d.getDate();
+      const monthIndex = d.getMonth();
+      const year = d.getFullYear();
+      const items = allEvents.filter(ev => {
+        const evDate = new Date(ev.dueTimestamp);
+        return evDate.getFullYear() === year && evDate.getMonth() === monthIndex && evDate.getDate() === dayNumber;
+      });
+      return {
+        dateKey,
+        weekdayLabel: CALENDAR_WEEKDAYS[idx] ?? "",
+        dayNumber,
+        monthIndex,
+        year,
+        isToday: dateKey === todayKey,
+        isSelected: selectedYear === year && selectedMonth === monthIndex && selectedDay === dayNumber,
+        items,
+      };
+    });
+  }, [allEvents, selectedDay, selectedMonth, selectedYear, todayKey, weekKeys]);
 
   const calendarCells = useMemo<AgendaCalendarCell[]>(() => {
     const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
@@ -649,6 +734,7 @@ export function useUpcomingEvents() {
     });
   }, [allEvents, selectedYear, selectedMonth, currentYear, currentMonth, currentDay, periodMode]);
 
+  const isCurrentWeekSelected = weekKeys.includes(todayKey);
   const isCurrentMonthSelected = selectedYear === currentYear && selectedMonth === currentMonth;
   const isCurrentYearSelected = selectedYear === currentYear;
   const selectedMonthLabel = `${MONTH_NAMES[selectedMonth] ?? ""} ${selectedYear}`;
@@ -713,6 +799,7 @@ export function useUpcomingEvents() {
     allEvents,
     nextUpEvent,
     counts,
+    weekCells,
     calendarCells,
     yearlyMonthSummaries,
     emptyState,
@@ -723,13 +810,17 @@ export function useUpcomingEvents() {
     selectedDay,
     selectedDayLabel,
     toggleSelectDay,
+    selectWeekDay,
     clearSelectedDay,
     isCalendarCollapsed,
     toggleCalendarCollapsed,
     selectedMonthLabel,
     selectedYearLabel,
+    isCurrentWeekSelected,
     isCurrentMonthSelected,
     isCurrentYearSelected,
+    goToPreviousWeek,
+    goToNextWeek,
     goToPreviousMonth,
     goToNextMonth,
     goToCurrentMonth,

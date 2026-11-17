@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -12,13 +11,14 @@ import { UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar, type AgendaVi
 /**
  * Ajanda:
  * Takvim/dönem gezgini, kategori filtre şeridi ve etkinlik listesini
- * tek birleşik yüzeyde (Unified Agenda Surface) bütünleştiren ekran.
+ * Akış sayfası gibi tam genişlikli tek birleşik yüzeyde bütünleştiren ekran.
  */
 export function TestScreen() {
   const {
     events,
     groupedEvents,
     counts,
+    weekCells,
     calendarCells,
     yearlyMonthSummaries,
     emptyState,
@@ -27,13 +27,17 @@ export function TestScreen() {
     selectedDay,
     selectedDayLabel,
     toggleSelectDay,
+    selectWeekDay,
     clearSelectedDay,
     isCalendarCollapsed,
     toggleCalendarCollapsed,
     selectedMonthLabel,
     selectedYearLabel,
+    isCurrentWeekSelected,
     isCurrentMonthSelected,
     isCurrentYearSelected,
+    goToPreviousWeek,
+    goToNextWeek,
     goToPreviousMonth,
     goToNextMonth,
     goToCurrentMonth,
@@ -49,11 +53,13 @@ export function TestScreen() {
   const [viewMode, setViewMode] = useState<AgendaViewMode>("timeline");
 
   return (
-    <Screen>
-      <ScreenHeader title="Ajanda" subtitle="Takvim, kategori filtreleri ve yaklaşan etkinlik akışı" />
+    <Screen horizontalPadding={0}>
+      <View style={styles.topInset}>
+        <ScreenHeader title="Ajanda" subtitle="Takvim, kategori filtreleri ve yaklaşan etkinlik akışı" />
+      </View>
 
       {/* Tek Birleşik Ajanda Yüzeyi: 1) Takvim & Dönem -> 2) Filtre & Görünüm Köprüsü -> 3) Bağlı İçerik */}
-      <Card style={styles.unifiedSurface}>
+      <View style={styles.unifiedSurface}>
         <UpcomingPeriodBar
           periodMode={periodMode}
           onChangePeriodMode={setPeriodMode}
@@ -61,16 +67,21 @@ export function TestScreen() {
           selectedYearLabel={selectedYearLabel}
           selectedDay={selectedDay}
           isCalendarCollapsed={isCalendarCollapsed}
+          isCurrentWeekSelected={isCurrentWeekSelected}
           isCurrentMonthSelected={isCurrentMonthSelected}
           isCurrentYearSelected={isCurrentYearSelected}
+          weekCells={weekCells}
           calendarCells={calendarCells}
           yearlyMonthSummaries={yearlyMonthSummaries}
+          onPrevWeek={goToPreviousWeek}
+          onNextWeek={goToNextWeek}
           onPrevMonth={goToPreviousMonth}
           onNextMonth={goToNextMonth}
           onResetToCurrentMonth={goToCurrentMonth}
           onPrevYear={goToPreviousYear}
           onNextYear={goToNextYear}
           onResetToCurrentYear={goToCurrentYear}
+          onSelectWeekDay={selectWeekDay}
           onSelectDay={toggleSelectDay}
           onToggleCalendarCollapsed={toggleCalendarCollapsed}
           onSelectMonthInYear={selectMonthInYear}
@@ -141,30 +152,27 @@ export function TestScreen() {
             ))
           )}
         </View>
-      </Card>
+      </View>
     </Screen>
   );
 }
 
 const styles = themedStyles(() => ({
+  topInset: {
+    paddingHorizontal: mobileTheme.spacing.md,
+  },
   unifiedSurface: {
-    backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    padding: 0,
-    marginBottom: 28,
-    overflow: "hidden",
+    backgroundColor: mobileTheme.colors.background,
   },
   contentBody: { backgroundColor: mobileTheme.colors.surface },
-  emptyWrap: { padding: mobileTheme.spacing.sm },
+  emptyWrap: { paddingVertical: mobileTheme.spacing.sm },
   groupSection: { backgroundColor: mobileTheme.colors.surface },
   groupSectionDivider: { borderTopWidth: 1, borderTopColor: mobileTheme.colors.border },
   groupHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     paddingVertical: mobileTheme.spacing.xs,
     backgroundColor: mobileTheme.colors.surfaceSoft,
     borderBottomWidth: 1,

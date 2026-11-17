@@ -55,3 +55,14 @@ export type AgendaCalendarCell = {
   isToday: boolean;
   items: UpcomingEventItem[];
 };
+
+export type AgendaWeekDayCell = {
+  dateKey: string;
+  weekdayLabel: string;
+  dayNumber: number;
+  monthIndex: number;
+  year: number;
+  isToday: boolean;
+  isSelected: boolean;
+  items: UpcomingEventItem[];
+};

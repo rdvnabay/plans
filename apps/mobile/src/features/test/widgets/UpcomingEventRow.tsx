@@ -113,7 +113,7 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     minHeight: mobileTheme.touchTarget.min + 8,
-    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     paddingVertical: 10,
     gap: 10,
     backgroundColor: mobileTheme.colors.surface,
