@@ -10,11 +10,107 @@ import type {
   EventUrgency,
   UpcomingEventCategory,
   UpcomingEventItem,
+  UpcomingEventType,
   YearlyMonthSummary,
 } from "./types";
 
-const TEST_EVENTS_STORAGE_KEY = "@personalhub/agenda_test_events_v2";
+const TEST_EVENTS_STORAGE_KEY = "@personalhub/agenda_test_events_v3";
+const LEGACY_EVENTS_STORAGE_KEY = "@personalhub/agenda_test_events_v2";
 const TEST_COMPLETED_STORAGE_KEY = "@personalhub/agenda_test_completed_v2";
+const MS_PER_HOUR = 1000 * 60 * 60;
+const MS_PER_DAY = MS_PER_HOUR * 24;
+
+export function normalizeOptionalText(value?: string): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+const VALID_MODULES: ReadonlySet<UpcomingEventItem["module"]> = new Set([
+  "budget",
+  "courses",
+  "exams",
+  "calendar",
+  "general",
+]);
+const VALID_TYPES: ReadonlySet<UpcomingEventType> = new Set(["bill", "exam", "homework", "calendar", "general"]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseStoredEvents(raw: string): UpcomingEventItem[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Bozuk önbellek kaydı tek başına diğer depolama anahtarlarının okunmasını engellememelidir.
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+  const items: UpcomingEventItem[] = [];
+  for (const entry of parsed) {
+    if (!isRecord(entry)) continue;
+    if (
+      typeof entry.id !== "string" ||
+      typeof entry.title !== "string" ||
+      typeof entry.categoryLabel !== "string" ||
+      typeof entry.dueTimestamp !== "number" ||
+      !Number.isFinite(entry.dueTimestamp)
+    ) {
+      continue;
+    }
+    const module =
+      typeof entry.module === "string" && VALID_MODULES.has(entry.module as UpcomingEventItem["module"])
+        ? (entry.module as UpcomingEventItem["module"])
+        : "general";
+    const type =
+      typeof entry.type === "string" && VALID_TYPES.has(entry.type as UpcomingEventType)
+        ? (entry.type as UpcomingEventType)
+        : "general";
+    const timeLabel = typeof entry.timeLabel === "string" ? normalizeOptionalText(entry.timeLabel) : undefined;
+    const subtitle = typeof entry.subtitle === "string" ? normalizeOptionalText(entry.subtitle) : undefined;
+    const timing = computeEventTiming(entry.dueTimestamp, Boolean(timeLabel));
+    items.push({
+      id: entry.id,
+      module,
+      type,
+      title: entry.title,
+      subtitle,
+      categoryLabel: entry.categoryLabel,
+      dateLabel: typeof entry.dateLabel === "string" ? entry.dateLabel : timing.dateLabel,
+      timeLabel,
+      dayNumber: typeof entry.dayNumber === "number" ? entry.dayNumber : timing.dayNumber,
+      shortMonthLabel: typeof entry.shortMonthLabel === "string" ? entry.shortMonthLabel : timing.shortMonthLabel,
+      weekdayShort: typeof entry.weekdayShort === "string" ? entry.weekdayShort : timing.weekdayShort,
+      dueTimestamp: entry.dueTimestamp,
+      remainingText: typeof entry.remainingText === "string" ? entry.remainingText : timing.remainingText,
+      urgency: timing.urgency,
+      icon: typeof entry.icon === "string" ? (entry.icon as UpcomingEventItem["icon"]) : "calendar-outline",
+      amount: typeof entry.amount === "number" && Number.isFinite(entry.amount) ? entry.amount : undefined,
+      isCompleted: typeof entry.isCompleted === "boolean" ? entry.isCompleted : false,
+      isCustom: typeof entry.isCustom === "boolean" ? entry.isCustom : false,
+    });
+  }
+  return items;
+}
+
+function parseStoredCompletedMap(raw: string): Record<string, boolean> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Bozuk tamamlanma haritası okunamadığında boş harita ile devam edilir.
+    return {};
+  }
+  if (!isRecord(parsed)) return {};
+  const result: Record<string, boolean> = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (typeof value === "boolean") {
+      result[key] = value;
+    }
+  }
+  return result;
+}
 
 export const MONTH_NAMES: readonly string[] = [
   "Ocak",
@@ -92,7 +188,41 @@ export function getEventArea(event: UpcomingEventItem): AgendaAreaKey {
   return "general";
 }
 
-export function computeEventTiming(dueTimestamp: number): {
+function resolveRemainingTiming(
+  diffMs: number,
+  dayDiff: number,
+  hasTime: boolean
+): { remainingText: string; urgency: EventUrgency } {
+  if (hasTime) {
+    if (diffMs <= 0) {
+      if (dayDiff === 0) return { remainingText: "Bugün · Geçti", urgency: "critical" };
+      const pastDays = Math.max(1, Math.abs(dayDiff));
+      return { remainingText: pastDays === 1 ? "Dün" : `${pastDays} gün önce`, urgency: "critical" };
+    }
+    const diffHours = Math.floor(diffMs / MS_PER_HOUR);
+    if (dayDiff === 0 || diffHours < 24) {
+      return {
+        remainingText: diffHours >= 1 ? `${diffHours} sa kaldı` : "1 sa içinde",
+        urgency: "critical",
+      };
+    }
+  } else {
+    if (dayDiff < 0) {
+      const pastDays = Math.abs(dayDiff);
+      return { remainingText: pastDays === 1 ? "Dün" : `${pastDays} gün önce`, urgency: "critical" };
+    }
+    if (dayDiff === 0) return { remainingText: "Bugün", urgency: "critical" };
+  }
+
+  if (dayDiff === 1) return { remainingText: "Yarın", urgency: "critical" };
+  if (dayDiff <= 3) return { remainingText: `${dayDiff} gün kaldı`, urgency: "warning" };
+  return { remainingText: `${dayDiff} gün kaldı`, urgency: "normal" };
+}
+
+export function computeEventTiming(
+  dueTimestamp: number,
+  hasTime = true
+): {
   remainingText: string;
   urgency: EventUrgency;
   dateLabel: string;
@@ -101,32 +231,12 @@ export function computeEventTiming(dueTimestamp: number): {
   weekdayShort: string;
 } {
   const now = new Date();
-  const diffMs = dueTimestamp - now.getTime();
-  const diffHours = Math.round(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-
-  let remainingText = "";
-  let urgency: EventUrgency = "normal";
-
-  if (diffMs <= 0) {
-    const pastDays = Math.abs(diffDays);
-    remainingText = pastDays <= 1 ? "Bugün / Geçti" : `${pastDays} gün önce`;
-    urgency = "critical";
-  } else if (diffHours < 24) {
-    remainingText = `${Math.max(1, diffHours)} sa kaldı`;
-    urgency = "critical";
-  } else if (diffDays === 1) {
-    remainingText = "1 gün kaldı";
-    urgency = "critical";
-  } else if (diffDays <= 3) {
-    remainingText = `${diffDays} gün kaldı`;
-    urgency = "warning";
-  } else {
-    remainingText = `${diffDays} gün kaldı`;
-    urgency = "normal";
-  }
-
   const d = new Date(dueTimestamp);
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const eventDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const dayDiff = Math.round((eventDayStart - todayStart) / MS_PER_DAY);
+  const { remainingText, urgency } = resolveRemainingTiming(dueTimestamp - now.getTime(), dayDiff, hasTime);
+
   const day = d.getDate();
   const monthIdx = d.getMonth();
   const month = MONTH_NAMES[monthIdx] ?? "";
@@ -150,24 +260,26 @@ function buildEvent(
   module: UpcomingEventItem["module"],
   type: UpcomingEventItem["type"],
   title: string,
-  subtitle: string,
+  subtitle: string | undefined,
   categoryLabel: string,
   dueDate: Date,
-  timeLabel: string,
+  timeLabel: string | undefined,
   icon: UpcomingEventItem["icon"],
   amount?: number
 ): UpcomingEventItem {
+  const normalizedTime = normalizeOptionalText(timeLabel);
+  const normalizedSubtitle = normalizeOptionalText(subtitle);
   const dueTimestamp = dueDate.getTime();
-  const timing = computeEventTiming(dueTimestamp);
+  const timing = computeEventTiming(dueTimestamp, Boolean(normalizedTime));
   return {
     id,
     module,
     type,
     title,
-    subtitle,
+    subtitle: normalizedSubtitle,
     categoryLabel,
     dateLabel: timing.dateLabel,
-    timeLabel,
+    timeLabel: normalizedTime,
     dayNumber: timing.dayNumber,
     shortMonthLabel: timing.shortMonthLabel,
     weekdayShort: timing.weekdayShort,
@@ -210,8 +322,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "TurkNet Fiber İnternet",
       "Aylık sabit internet aboneliği",
       "Fatura",
-      new Date(year, month, clampDay(2), 23, 59),
-      "23:59",
+      new Date(year, month, clampDay(2), 0, 0),
+      undefined,
       "receipt-outline",
       399
     ),
@@ -233,8 +345,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "Yapay Zeka & Derin Öğrenme Projesi",
       "Bilgisayar Mühendisliği · 1. Aşama Raporu",
       "Ödev",
-      new Date(year, month, clampDay(6), 23, 59),
-      "23:59",
+      new Date(year, month, clampDay(6), 0, 0),
+      undefined,
       "document-text-outline"
     ),
     buildEvent(
@@ -244,8 +356,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "Spotify & Dijital Abonelikler",
       "Aile planı aylık otomatik ödeme",
       "Fatura",
-      new Date(year, month, clampDay(9), 12, 0),
-      "12:00",
+      new Date(year, month, clampDay(9), 0, 0),
+      undefined,
       "card-outline",
       119.99
     ),
@@ -258,8 +370,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "Elektrik & Doğalgaz Faturası",
       "Kış dönemi konut enerji ödemesi",
       "Fatura",
-      new Date(year, month + 1, 5, 18, 0),
-      "18:00",
+      new Date(year, month + 1, 5, 0, 0),
+      undefined,
       "flash-outline",
       740
     ),
@@ -270,8 +382,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "İşletim Sistemleri Çekirdek Modülü Ödevi",
       "Linux Kernel modül simülasyonu teslimi",
       "Ödev",
-      new Date(year, month + 1, 12, 23, 59),
-      "23:59",
+      new Date(year, month + 1, 12, 0, 0),
+      undefined,
       "code-slash-outline"
     ),
     buildEvent(
@@ -292,8 +404,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "Yıl Sonu Kişisel Gelişim & Bütçe Değerlendirmesi",
       "Yıllık hedeflerin kapanışı ve yeni dönem planı",
       "Takvim",
-      new Date(year, month + 1, 27, 21, 0),
-      "21:00",
+      new Date(year, month + 1, 27, 0, 0),
+      undefined,
       "sparkles-outline"
     ),
 
@@ -316,8 +428,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
       "Yıllık Bulut Sunucu & Alan Adı Yenileme",
       "Kişisel portfolyo ve proje sunucu ödemesi",
       "Fatura",
-      new Date(year, month + 2, 15, 12, 0),
-      "12:00",
+      new Date(year, month + 2, 15, 0, 0),
+      undefined,
       "cloud-outline",
       950
     ),
@@ -332,8 +444,8 @@ export function createSampleEvents(): UpcomingEventItem[] {
         "Güz Dönemi Akademik Takvim Başlangıcı",
         "Ders kayıtları ve haftalık program kurulumu",
         "Takvim",
-        new Date(year, month - 1, 15, 10, 0),
-        "10:00",
+        new Date(year, month - 1, 15, 0, 0),
+        undefined,
         "calendar-outline"
       )
     );
@@ -366,26 +478,31 @@ export function useUpcomingEvents() {
 
     async function loadData(): Promise<void> {
       try {
-        const [savedEvents, savedCompleted] = await Promise.all([
+        const [savedEvents, legacyEvents, savedCompleted] = await Promise.all([
           AsyncStorage.getItem(TEST_EVENTS_STORAGE_KEY),
+          AsyncStorage.getItem(LEGACY_EVENTS_STORAGE_KEY),
           AsyncStorage.getItem(TEST_COMPLETED_STORAGE_KEY),
         ]);
 
         if (!active) return;
 
-        if (savedEvents) {
-          const parsed = JSON.parse(savedEvents) as UpcomingEventItem[];
-          setEventsList(parsed);
+        const parsedSaved = savedEvents ? parseStoredEvents(savedEvents) : null;
+        if (parsedSaved) {
+          setEventsList(parsedSaved);
         } else {
-          const samples = createSampleEvents();
-          setEventsList(samples);
-          void AsyncStorage.setItem(TEST_EVENTS_STORAGE_KEY, JSON.stringify(samples));
+          const legacyCustom = legacyEvents
+            ? (parseStoredEvents(legacyEvents) ?? []).filter(item => item.isCustom)
+            : [];
+          const initialEvents = [...legacyCustom, ...createSampleEvents()];
+          setEventsList(initialEvents);
+          void AsyncStorage.setItem(TEST_EVENTS_STORAGE_KEY, JSON.stringify(initialEvents));
         }
 
         if (savedCompleted) {
-          setCompletedMap(JSON.parse(savedCompleted) as Record<string, boolean>);
+          setCompletedMap(parseStoredCompletedMap(savedCompleted));
         }
       } catch {
+        // Bozuk veya okunamayan yerel önbellekte örnek etkinliklerle devam edilir.
         if (active) {
           setEventsList(createSampleEvents());
         }
@@ -573,9 +690,13 @@ export function useUpcomingEvents() {
 
   const allEvents = useMemo(() => {
     const withCompleted = eventsList.map(ev => {
-      const timing = computeEventTiming(ev.dueTimestamp);
+      const normalizedTime = normalizeOptionalText(ev.timeLabel);
+      const normalizedSubtitle = normalizeOptionalText(ev.subtitle);
+      const timing = computeEventTiming(ev.dueTimestamp, Boolean(normalizedTime));
       return {
         ...ev,
+        subtitle: normalizedSubtitle,
+        timeLabel: normalizedTime,
         dateLabel: timing.dateLabel,
         dayNumber: timing.dayNumber,
         shortMonthLabel: timing.shortMonthLabel,

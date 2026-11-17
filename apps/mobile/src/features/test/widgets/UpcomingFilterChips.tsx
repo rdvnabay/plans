@@ -68,7 +68,7 @@ export function UpcomingFilterChips({
           return (
             <Pressable
               key={item.key}
-              hitSlop={{ top: 8, bottom: 8 }}
+              hitSlop={{ top: 2, bottom: 2 }}
               onPress={() => onSelect(item.key)}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
@@ -101,7 +101,7 @@ export function UpcomingFilterChips({
               </Text>
             </View>
             <Pressable
-              hitSlop={8}
+              hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
               onPress={onClearSelectedDay}
               accessibilityRole="button"
               accessibilityLabel="Gün filtresini temizle ve tüm ayı göster"
@@ -133,7 +133,7 @@ export function UpcomingFilterChips({
                 accessibilityRole="tab"
                 accessibilityLabel={option.ariaLabel}
                 accessibilityState={{ selected: isSelected }}
-                hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+                hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
                 onPress={() => onChangeViewMode(option.value)}
                 style={({ pressed }) => [
                   styles.viewOption,
@@ -157,22 +157,25 @@ export function UpcomingFilterChips({
 
 const styles = themedStyles(() => ({
   bridgeSection: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: mobileTheme.colors.border,
+    backgroundColor: mobileTheme.colors.background,
     paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-    paddingVertical: mobileTheme.spacing.xs,
-    gap: mobileTheme.spacing.xs,
+    paddingTop: mobileTheme.spacing.xs,
+    paddingBottom: mobileTheme.spacing.sm,
+    gap: mobileTheme.spacing.sm,
   },
-  chipsWrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  chipsWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+  },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    minHeight: 34,
+    gap: 6,
+    minHeight: 44,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -182,7 +185,7 @@ const styles = themedStyles(() => ({
   chipText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
   chipTextActive: { color: mobileTheme.colors.onPrimary },
   countBadge: {
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surfaceRaised,
@@ -194,16 +197,22 @@ const styles = themedStyles(() => ({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: mobileTheme.spacing.xs,
-    paddingTop: 2,
+    gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
   },
-  contextRow: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  contextRow: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: mobileTheme.spacing.sm,
+  },
   dayFilterBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.primarySoft,
   },
@@ -215,10 +224,10 @@ const styles = themedStyles(() => ({
   clearDayBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
-    minHeight: 32,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: 4,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -231,7 +240,7 @@ const styles = themedStyles(() => ({
     fontVariant: ["tabular-nums"],
   },
   billAmountPill: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.accentSoft,
@@ -244,15 +253,16 @@ const styles = themedStyles(() => ({
   viewSwitch: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 2,
+    gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+    padding: 3,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
   viewOption: {
-    width: 32,
-    height: 28,
+    minWidth: 44,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: mobileTheme.radius.sm,
