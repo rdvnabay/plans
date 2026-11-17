@@ -1,106 +1,152 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { Card } from "@/components/ui/Card";
 import { mobileTheme, themedStyles } from "@/theme";
 import type { UpcomingEventItem } from "../types";
 
 type UpcomingEventRowProps = {
   item: UpcomingEventItem;
   onToggleComplete: (id: string) => void;
+  showDateBadge?: boolean;
+  isLast?: boolean;
 };
 
-export function UpcomingEventRow({ item, onToggleComplete }: UpcomingEventRowProps) {
-  const isCompleted = item.isCompleted;
+export function UpcomingEventRow({
+  item,
+  onToggleComplete,
+  showDateBadge = true,
+  isLast = false,
+}: UpcomingEventRowProps) {
+  const isCompleted = Boolean(item.isCompleted);
 
-  const urgencyBadgeStyle =
-    item.urgency === "critical"
+  const urgencyBadgeStyle = isCompleted
+    ? styles.urgencyCompleted
+    : item.urgency === "critical"
       ? styles.urgencyCritical
       : item.urgency === "warning"
         ? styles.urgencyWarning
         : styles.urgencyNormal;
 
-  const urgencyTextStyle =
-    item.urgency === "critical"
+  const urgencyTextStyle = isCompleted
+    ? styles.urgencyTextCompleted
+    : item.urgency === "critical"
       ? styles.urgencyTextCritical
       : item.urgency === "warning"
         ? styles.urgencyTextWarning
         : styles.urgencyTextNormal;
 
   return (
-    <Card style={[styles.card, isCompleted && styles.cardCompleted]}>
-      <View style={styles.contentRow}>
-        {/* Sol Tamamla / Durum Butonu */}
-        <Pressable
-          hitSlop={8}
-          onPress={() => onToggleComplete(item.id)}
-          style={[styles.checkbox, isCompleted && styles.checkboxCompleted]}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: isCompleted }}
-          accessibilityLabel={isCompleted ? "Tamamlandı olarak işaretlendi" : "Tamamla"}
-        >
-          {isCompleted && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onPrimary} />}
-        </Pressable>
-
-        {/* İkon Rozeti */}
-        <View style={[styles.iconCircle, isCompleted && styles.iconCircleCompleted]}>
+    <Pressable
+      onPress={() => onToggleComplete(item.id)}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isCompleted }}
+      accessibilityLabel={`${item.title}, ${item.dateLabel}, ${isCompleted ? "tamamlandı" : item.remainingText}`}
+      style={({ pressed }) => [
+        styles.row,
+        !isLast && styles.rowDivider,
+        isCompleted && styles.rowCompleted,
+        pressed && styles.pressed,
+      ]}
+    >
+      {/* Sol: Takvimle Bağlı Tarih Rozeti veya Alan İkonu */}
+      {showDateBadge && item.dayNumber !== undefined ? (
+        <View style={[styles.dateBadge, isCompleted && styles.dateBadgeCompleted]}>
+          <Text style={[styles.dateDayText, isCompleted && styles.dateTextCompleted]}>{item.dayNumber}</Text>
+          <Text style={[styles.dateMonthText, isCompleted && styles.dateTextCompleted]}>
+            {item.shortMonthLabel ?? ""}
+          </Text>
+        </View>
+      ) : (
+        <View style={[styles.iconCircle, isCompleted && styles.dateBadgeCompleted]}>
           <Ionicons
             name={item.icon}
-            size={18}
+            size={17}
             color={isCompleted ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
           />
         </View>
+      )}
 
-        {/* Metin Alanı */}
-        <View style={styles.textContainer}>
-          <View style={styles.titleRow}>
-            <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={1}>
-              {item.title}
-            </Text>
-          </View>
+      {/* Tamamlama Kutusu */}
+      <View style={[styles.checkbox, isCompleted && styles.checkboxCompleted]}>
+        {isCompleted && <Ionicons name="checkmark" size={14} color={mobileTheme.colors.onPrimary} />}
+      </View>
 
-          <View style={styles.metaRow}>
-            <Text style={styles.metaText}>{item.dateLabel}</Text>
-            {item.subtitle && (
-              <>
-                <Text style={styles.metaDot}>•</Text>
-                <Text style={styles.subtitle} numberOfLines={1}>
-                  {item.subtitle}
-                </Text>
-              </>
-            )}
-          </View>
-        </View>
+      {/* Orta: Başlık ve Bağlam Bilgisi */}
+      <View style={styles.textContainer}>
+        <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={1}>
+          {item.title}
+        </Text>
 
-        {/* Sağ Taraf: Rozet & Tutar */}
-        <View style={styles.rightSection}>
-          <View style={[styles.urgencyBadge, urgencyBadgeStyle]}>
-            <Text style={[styles.urgencyText, urgencyTextStyle]}>{item.remainingText}</Text>
-          </View>
-
-          {item.amount !== undefined && <Text style={styles.amountText}>{item.amount.toLocaleString("tr-TR")} ₺</Text>}
+        <View style={styles.metaRow}>
+          <Ionicons
+            name={item.icon}
+            size={12}
+            color={isCompleted ? mobileTheme.colors.textMuted : mobileTheme.colors.primary}
+          />
+          <Text style={styles.metaText}>
+            {showDateBadge ? `${item.categoryLabel}${item.timeLabel ? ` · ${item.timeLabel}` : ""}` : item.dateLabel}
+          </Text>
+          {item.subtitle && (
+            <>
+              <Text style={styles.metaDot}>•</Text>
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {item.subtitle}
+              </Text>
+            </>
+          )}
         </View>
       </View>
-    </Card>
+
+      {/* Sağ: Aciliyet Rozeti & Tutar */}
+      <View style={styles.rightSection}>
+        <View style={[styles.urgencyBadge, urgencyBadgeStyle]}>
+          <Text style={[styles.urgencyText, urgencyTextStyle]}>{isCompleted ? "Bitti" : item.remainingText}</Text>
+        </View>
+
+        {item.amount !== undefined && <Text style={styles.amountText}>{item.amount.toLocaleString("tr-TR")} ₺</Text>}
+      </View>
+    </Pressable>
   );
 }
 
 const styles = themedStyles(() => ({
-  card: {
-    backgroundColor: mobileTheme.colors.surface,
-    borderRadius: mobileTheme.radius.md,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: mobileTheme.spacing.sm,
-  },
-  cardCompleted: {
-    opacity: 0.6,
-  },
-  contentRow: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
+    minHeight: mobileTheme.touchTarget.min + 8,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: 10,
     gap: 10,
+    backgroundColor: mobileTheme.colors.surface,
+  },
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: mobileTheme.colors.border,
+  },
+  rowCompleted: { opacity: 0.6 },
+  dateBadge: {
+    width: 42,
+    minHeight: 42,
+    borderRadius: mobileTheme.radius.sm,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 2,
+  },
+  dateBadgeCompleted: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  dateDayText: {
+    ...mobileTheme.type.bodyStrong,
+    color: mobileTheme.colors.primaryDeep,
+    fontVariant: ["tabular-nums"],
+  },
+  dateMonthText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
+  dateTextCompleted: { color: mobileTheme.colors.textMuted },
+  iconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
   },
   checkbox: {
     width: 20,
@@ -115,85 +161,32 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.success,
     borderColor: mobileTheme.colors.success,
   },
-  iconCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconCircleCompleted: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  textContainer: {
-    flex: 1,
-    gap: mobileTheme.spacing.xxs,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  title: {
-    ...mobileTheme.type.bodyStrong,
-    color: mobileTheme.colors.text,
-  },
-  titleCompleted: {
-    textDecorationLine: "line-through",
-    color: mobileTheme.colors.textMuted,
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: mobileTheme.spacing.xs,
-  },
-  metaText: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-  },
-  metaDot: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-  },
-  subtitle: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textMuted,
-    flex: 1,
-  },
-  rightSection: {
-    alignItems: "flex-end",
-    gap: mobileTheme.spacing.xs,
-  },
+  textContainer: { flex: 1, gap: 2, minWidth: 0 },
+  title: { ...mobileTheme.type.bodyStrong, color: mobileTheme.colors.text },
+  titleCompleted: { textDecorationLine: "line-through", color: mobileTheme.colors.textMuted },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  metaText: { ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
+  metaDot: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted },
+  subtitle: { ...mobileTheme.type.caption, color: mobileTheme.colors.textMuted, flex: 1 },
+  rightSection: { alignItems: "flex-end", gap: 3 },
   urgencyBadge: {
     paddingHorizontal: 6,
-    paddingVertical: mobileTheme.spacing.xxs,
+    paddingVertical: 2,
     borderRadius: mobileTheme.radius.sm,
   },
-  urgencyCritical: {
-    backgroundColor: mobileTheme.colors.dangerSoft,
-  },
-  urgencyWarning: {
-    backgroundColor: mobileTheme.colors.accentSoft,
-  },
-  urgencyNormal: {
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  urgencyText: {
-    ...mobileTheme.type.captionStrong,
-  },
-  urgencyTextCritical: {
-    color: mobileTheme.colors.danger,
-  },
-  urgencyTextWarning: {
-    color: mobileTheme.colors.accentText,
-  },
-  urgencyTextNormal: {
-    color: mobileTheme.colors.textSecondary,
-  },
+  urgencyCritical: { backgroundColor: mobileTheme.colors.dangerSoft },
+  urgencyWarning: { backgroundColor: mobileTheme.colors.accentSoft },
+  urgencyNormal: { backgroundColor: mobileTheme.colors.surfaceRaised },
+  urgencyCompleted: { backgroundColor: mobileTheme.colors.successSoft },
+  urgencyText: { ...mobileTheme.type.captionStrong },
+  urgencyTextCritical: { color: mobileTheme.colors.danger },
+  urgencyTextWarning: { color: mobileTheme.colors.accentText },
+  urgencyTextNormal: { color: mobileTheme.colors.textSecondary },
+  urgencyTextCompleted: { color: mobileTheme.colors.success },
   amountText: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.accentText,
     fontVariant: ["tabular-nums"],
   },
+  pressed: { opacity: 0.75 },
 }));
