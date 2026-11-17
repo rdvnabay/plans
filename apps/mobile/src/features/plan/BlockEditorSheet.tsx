@@ -10,6 +10,7 @@ import {
   formatDuration,
   formatTarget,
   isTimed,
+  logicalDayKey,
   parseClock,
   type PlanBlock,
 } from "@personalhub/shared";
@@ -125,6 +126,7 @@ function EditBlockSheetContent({
   onLogged?: (message: string) => void;
 }) {
   const { block, dateKey } = target;
+  const isPast = dateKey < logicalDayKey(new Date());
   const canLogProgress = Boolean(block.link?.refId) && !["courses", "islam"].includes(block.link?.module ?? "");
   const [view, setView] = useState<EditorView>(target.initialTab === "log" && canLogProgress ? "log" : "detail");
   const [isDone, setIsDone] = useState<boolean>(Boolean(block.done || target.isCompleted));
@@ -286,36 +288,38 @@ function EditBlockSheetContent({
             )}
           </View>
 
-          {/* 3. TEK DOKUNUŞLA HIZLI ZAMAN KAYDIRMA */}
-          <View style={styles.quickTimeSection}>
-            <View style={styles.quickTimeHeader}>
-              <Text style={styles.sectionLabel}>Zamanı kaydır</Text>
-              {isTimed(block) ? (
-                <Pressable accessibilityRole="button" hitSlop={8} onPress={handleClearTime}>
-                  <Text style={styles.inlineLinkText}>Gün içine al</Text>
-                </Pressable>
+          {/* 3. TEK DOKUNUŞLA HIZLI ZAMAN KAYDIRMA (yalnız bugün ve gelecekte) */}
+          {!isPast ? (
+            <View style={styles.quickTimeSection}>
+              <View style={styles.quickTimeHeader}>
+                <Text style={styles.sectionLabel}>Zamanı kaydır</Text>
+                {isTimed(block) ? (
+                  <Pressable accessibilityRole="button" hitSlop={8} onPress={handleClearTime}>
+                    <Text style={styles.inlineLinkText}>Gün içine al</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+              <View style={styles.shiftPillsRow}>
+                {QUICK_SHIFTS.map(item => (
+                  <Pressable
+                    key={item.label}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.isNow ? "Planı şimdiye al" : `Planı ${item.label} ileri kaydır`}
+                    onPress={() => applyQuickTime(item.minutes, item.isNow)}
+                    style={({ pressed }) => [styles.shiftPill, pressed && styles.pressed]}
+                  >
+                    {item.isNow ? <Ionicons name="play-outline" size={14} color={mobileTheme.colors.primary} /> : null}
+                    <Text style={styles.shiftPillText}>{item.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {overlapNotice ? (
+                <Text style={styles.errorText} accessibilityLiveRegion="polite">
+                  {overlapNotice}
+                </Text>
               ) : null}
             </View>
-            <View style={styles.shiftPillsRow}>
-              {QUICK_SHIFTS.map(item => (
-                <Pressable
-                  key={item.label}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.isNow ? "Planı şimdiye al" : `Planı ${item.label} ileri kaydır`}
-                  onPress={() => applyQuickTime(item.minutes, item.isNow)}
-                  style={({ pressed }) => [styles.shiftPill, pressed && styles.pressed]}
-                >
-                  {item.isNow ? <Ionicons name="play-outline" size={14} color={mobileTheme.colors.primary} /> : null}
-                  <Text style={styles.shiftPillText}>{item.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-            {overlapNotice ? (
-              <Text style={styles.errorText} accessibilityLiveRegion="polite">
-                {overlapNotice}
-              </Text>
-            ) : null}
-          </View>
+          ) : null}
 
           {/* 4. İKİNCİL EYLEMLER (Düzenle · Yarına Taşı · Sil) */}
           <View style={styles.footerRow}>

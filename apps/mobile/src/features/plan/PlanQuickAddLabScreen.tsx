@@ -1,22 +1,45 @@
 import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, TextInput, View } from "react-native";
-import type { BookDetailDto, CourseDto } from "@personalhub/api-client";
-import { foldTurkish, formatClock, logicalDayKey, matchesFolded, type PlanLink } from "@personalhub/shared";
+import type { BookDetailDto, CourseDto, ExamSubject } from "@personalhub/api-client";
+import {
+  foldTurkish,
+  formatClock,
+  instantOnLogicalDay,
+  logicalDayKey,
+  matchesFolded,
+  type PlanLink,
+} from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { getMutationError } from "@/components/ui/QueryState";
+import { StatusMessage, type Status } from "@/components/ui/StatusMessage";
 import {
   BOOK_STATUS,
   BookCover,
   useChangeBookStatus,
   useLibrarySummary,
+  useRecordReading,
   useStartNewReadingCycle,
 } from "@/features/library";
-import { examTypes, useExamCurriculum, useExamPreferences, type ExamType } from "@/features/exams";
-import { useLanguageProfiles } from "@/features/language";
-import { branches, DEFAULT_SELECTED_BRANCHES, useSportsBranchPreferences } from "@/features/sports";
+import {
+  examTypes,
+  useCreateExamSession,
+  useExamCurriculum,
+  useExamPreferences,
+  type ExamType,
+} from "@/features/exams";
+import { SKILLS, useLanguageProfiles, useRecordPractice, type Skill } from "@/features/language";
+import {
+  branches,
+  DEFAULT_SELECTED_BRANCHES,
+  DISTANCE_BRANCHES,
+  useRecordSportSession,
+  useSportsBranchPreferences,
+} from "@/features/sports";
 import { useCoursesOverview } from "@/features/courses";
+import { PastBookPagesCard, PastExamQuestionsCard, PastSportDistanceCard } from "@/features/plan/PastRecordExtras";
 import { PlanStartTimePicker, resolveTimedSpan } from "@/features/plan/PlanStartTimePicker";
 import { planActions } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";
@@ -32,10 +55,16 @@ type StaticTemplate = {
   description: string;
 };
 
-const stepHeaders = [
+const planStepHeaders = [
   { title: "Alana odaklan", subtitle: "Zaman ayırmak istediğin alanı belirle" },
   { title: "Planını seç", subtitle: "Seçtiğin alana uygun bir hedef belirle" },
   { title: "Zamanı ayarla", subtitle: "Süre ve başlangıcı seç, plana ekle" },
+] as const;
+
+const pastStepHeaders = [
+  { title: "Alana odaklan", subtitle: "Yaptığın çalışmanın alanını seç" },
+  { title: "Kaydını seç", subtitle: "Tamamladığın çalışmayı belirle" },
+  { title: "Zamanı ve detayı ayarla", subtitle: "Süre ve saati seç, kayda ekle" },
 ] as const;
 
 const categories: readonly {
@@ -280,16 +309,32 @@ type SelectedPlanData = {
   duration: number | null;
   link?: PlanLink;
   book?: BookDetailDto;
+  examTopic?: { id: string; name: string; subjectName: string };
+  languageSkill?: Skill;
 };
 
 type PlanQuickAddLabScreenProps = {
   dateKey?: string;
+  initialStartMinutes?: number;
+  initialDurationMinutes?: number;
   embedded?: boolean;
   onDone?: (message: string) => void;
 };
 
-export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: PlanQuickAddLabScreenProps) {
+export function PlanQuickAddLabScreen({
+  dateKey,
+  initialStartMinutes,
+  initialDurationMinutes,
+  embedded = false,
+  onDone,
+}: PlanQuickAddLabScreenProps) {
   const Wrapper = embedded ? View : Screen;
+  const todayKey = logicalDayKey(new Date());
+  const targetDateKey = dateKey ?? todayKey;
+  const isPast = targetDateKey < todayKey;
+  const isToday = targetDateKey === todayKey;
+  const stepHeaders = isPast ? pastStepHeaders : planStepHeaders;
+
   const [step, setStep] = useState(0);
   const [category, setCategory] = useState<Category>("Genel");
 
@@ -304,22 +349,62 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
   const [duration, setDuration] = useState<number | null>(30);
   const [isCustomDuration, setIsCustomDuration] = useState(false);
   const [customDurationText, setCustomDurationText] = useState("");
-  const [startMode, setStartMode] = useState<"now" | "later">("now");
-  const [scheduledStart, setScheduledStart] = useState<number>(18 * 60);
+  const [startMode, setStartMode] = useState<"now" | "later">(() =>
+    isToday && initialStartMinutes === undefined ? "now" : "later"
+  );
+  const [scheduledStart, setScheduledStart] = useState<number>(initialStartMinutes ?? (isToday ? 18 * 60 : 12 * 60));
+  const effectiveStartMode: "now" | "later" = isToday ? startMode : "later";
+
+  // Geçmiş kayıt ek alanları
+  const [examCounts, setExamCounts] = useState({ correct: 0, incorrect: 0, empty: 0 });
+  const [bookPages, setBookPages] = useState({ startPage: 0, endPage: 1 });
+  const [sportDistanceKm, setSportDistanceKm] = useState(0);
+  const [submitStatus, setSubmitStatus] = useState<Status>(null);
 
   const startNewReadingCycle = useStartNewReadingCycle();
+  const createExamSession = useCreateExamSession();
+  const recordReading = useRecordReading();
+  const recordSport = useRecordSportSession();
+  const recordPractice = useRecordPractice();
+
+  const isSubmitting =
+    startNewReadingCycle.isPending ||
+    createExamSession.isPending ||
+    recordReading.isPending ||
+    recordSport.isPending ||
+    recordPractice.isPending;
 
   const parsedCustomDuration = Number.parseInt(customDurationText, 10);
   const hasValidCustomDuration =
     customDurationText.trim().length > 0 &&
     /^\d+$/.test(customDurationText.trim()) &&
     Number.isSafeInteger(parsedCustomDuration) &&
-    parsedCustomDuration > 0;
+    parsedCustomDuration > 0 &&
+    parsedCustomDuration <= 1440;
 
   const effectiveDuration = isCustomDuration ? (hasValidCustomDuration ? parsedCustomDuration : null) : duration;
 
   const effectiveTitle = customMode ? customTitle.trim() : (selectedPlan?.title ?? "");
   const canSave = Boolean(effectiveTitle) && (!isCustomDuration || hasValidCustomDuration);
+
+  const applyDurationSelection = (fallbackDuration: number | null) => {
+    const nextDuration =
+      initialDurationMinutes !== undefined ? Math.max(15, Math.round(initialDurationMinutes)) : fallbackDuration;
+    if (nextDuration === null) {
+      setIsCustomDuration(false);
+      setDuration(null);
+      setCustomDurationText("");
+      return;
+    }
+    if (durationOptions.includes(nextDuration)) {
+      setIsCustomDuration(false);
+      setDuration(nextDuration);
+      setCustomDurationText("");
+      return;
+    }
+    setIsCustomDuration(true);
+    setCustomDurationText(String(nextDuration));
+  };
 
   // Adım Gezinme
   const selectCategory = (nextCategory: Category) => {
@@ -327,6 +412,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
     setCustomMode(false);
     setCustomTitle("");
     setSelectedPlan(null);
+    setSubmitStatus(null);
     setStep(1);
   };
 
@@ -337,29 +423,160 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       category,
       duration: 30,
     });
-    setDuration(30);
-    setIsCustomDuration(false);
+    applyDurationSelection(30);
+    setSubmitStatus(null);
     setStep(2);
   };
 
   const applySelectedPlan = (planData: SelectedPlanData) => {
     setCustomMode(false);
     setSelectedPlan(planData);
-    setDuration(planData.duration);
-    setIsCustomDuration(false);
+    applyDurationSelection(planData.duration);
+    setExamCounts({ correct: 0, incorrect: 0, empty: 0 });
+    setSportDistanceKm(0);
+    if (planData.book) {
+      const book = planData.book;
+      const maxTotal = Math.max(1, book.totalPages);
+      const start =
+        book.status === BOOK_STATUS.done || book.currentPage >= maxTotal
+          ? Math.max(0, maxTotal - 20)
+          : book.currentPage;
+      const end = Math.min(maxTotal, start + 20);
+      setBookPages({ startPage: start, endPage: Math.max(start, end) });
+    }
+    setSubmitStatus(null);
     setStep(2);
   };
 
   const goBack = () => {
+    setSubmitStatus(null);
     setStep(cur => Math.max(0, cur - 1));
   };
 
-  // Plan Kaydetme
+  // Plan veya Geçmiş Kaydı Kaydetme
   const savePlan = () => {
-    if (!canSave) return;
+    if (!canSave || isSubmitting) return;
+    setSubmitStatus(null);
+
+    if (isPast) {
+      const timedSpan = effectiveDuration === null ? null : resolveTimedSpan(scheduledStart, effectiveDuration);
+      const startMinutes = timedSpan ? timedSpan.start : scheduledStart;
+      const sessionDate = instantOnLogicalDay(targetDateKey, startMinutes).toISOString();
+      const clockLabel = formatClock(startMinutes);
+
+      if (category === "Spor" && selectedPlan?.link?.refId) {
+        if (!effectiveDuration || effectiveDuration < 1 || effectiveDuration > 1440) {
+          setSubmitStatus({ tone: "error", text: "Spor kaydı için geçerli bir süre seç." });
+          return;
+        }
+        const branch = selectedPlan.link.refId;
+        const distanceKm = DISTANCE_BRANCHES.has(branch) && sportDistanceKm > 0 ? sportDistanceKm : undefined;
+        recordSport.mutate(
+          {
+            branch,
+            durationMinutes: effectiveDuration,
+            ...(distanceKm !== undefined ? { distanceKm } : {}),
+            sessionDate,
+          },
+          {
+            onSuccess: () => onDone?.(`“${effectiveTitle}” (${clockLabel}) kayda eklendi.`),
+            onError: error =>
+              setSubmitStatus({ tone: "error", text: getMutationError(error, "Antrenman kaydedilemedi.") }),
+          }
+        );
+        return;
+      }
+
+      if (category === "Dil" && selectedPlan?.link?.refId) {
+        if (!effectiveDuration || effectiveDuration < 1 || effectiveDuration > 1440) {
+          setSubmitStatus({ tone: "error", text: "Dil kaydı için geçerli bir süre seç." });
+          return;
+        }
+        recordPractice.mutate(
+          {
+            languageCode: selectedPlan.link.refId,
+            skill: selectedPlan.languageSkill ?? "reading",
+            minutes: effectiveDuration,
+            sessionDate,
+          },
+          {
+            onSuccess: () => onDone?.(`“${effectiveTitle}” (${clockLabel}) kayda eklendi.`),
+            onError: error =>
+              setSubmitStatus({ tone: "error", text: getMutationError(error, "Dil pratiği kaydedilemedi.") }),
+          }
+        );
+        return;
+      }
+
+      if (category === "Sınav" && selectedPlan?.examTopic) {
+        const totalQuestions = examCounts.correct + examCounts.incorrect + examCounts.empty;
+        const mins = effectiveDuration ?? 0;
+        if (mins === 0 && totalQuestions === 0) {
+          setSubmitStatus({ tone: "error", text: "Süre veya en az 1 soru sayısı gir." });
+          return;
+        }
+        const topic = selectedPlan.examTopic;
+        createExamSession.mutate(
+          {
+            topicId: topic.id,
+            topicName: topic.name,
+            durationMinutes: mins,
+            correctCount: examCounts.correct,
+            incorrectCount: examCounts.incorrect,
+            emptyCount: examCounts.empty,
+            sessionDate,
+          },
+          {
+            onSuccess: () => onDone?.(`“${topic.name}” (${clockLabel}) kayda eklendi.`),
+            onError: error =>
+              setSubmitStatus({ tone: "error", text: getMutationError(error, "Çalışma kaydedilemedi.") }),
+          }
+        );
+        return;
+      }
+
+      if (category === "Kitap" && selectedPlan?.book) {
+        const book = selectedPlan.book;
+        const maxTotal = Math.max(1, book.totalPages);
+        const startPage = Math.max(0, Math.min(bookPages.startPage, maxTotal));
+        const endPage = Math.max(startPage, Math.min(bookPages.endPage, maxTotal));
+        recordReading.mutate(
+          {
+            bookId: book.id,
+            payload: {
+              startPage,
+              endPage,
+              newCurrentPage: Math.max(book.currentPage, endPage),
+              durationMinutes: effectiveDuration ?? 0,
+              sessionDate,
+            },
+          },
+          {
+            onSuccess: () => onDone?.(`“${book.title}” (s. ${startPage}–${endPage}) kayda eklendi.`),
+            onError: error => setSubmitStatus({ tone: "error", text: getMutationError(error, "Okuma kaydedilemedi.") }),
+          }
+        );
+        return;
+      }
+
+      // Genel, Dersler ve İslami gelişim alanlarında sunucu seans ucu olmadığından tamamlanmış akış kaydı eklenir.
+      void planActions.addBlock(targetDateKey, {
+        title: effectiveTitle,
+        category,
+        done: true,
+        ...(selectedPlan?.link ? { link: selectedPlan.link } : {}),
+        ...(timedSpan ? { start: formatClock(timedSpan.start), end: formatClock(timedSpan.end) } : {}),
+      });
+      const pastMessage =
+        timedSpan === null
+          ? `“${effectiveTitle}” gün kaydına eklendi.`
+          : `“${effectiveTitle}” (${formatClock(timedSpan.start)}) kayda eklendi.`;
+      onDone?.(pastMessage);
+      return;
+    }
 
     const commit = (bookOverride?: BookDetailDto) => {
-      const rawStart = startMode === "now" ? getCurrentMinutes() : scheduledStart;
+      const rawStart = effectiveStartMode === "now" ? getCurrentMinutes() : scheduledStart;
       const timedSpan = effectiveDuration === null ? null : resolveTimedSpan(rawStart, effectiveDuration);
 
       const title = bookOverride ? bookOverride.title : effectiveTitle;
@@ -367,7 +584,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
         ? { module: "library" as const, refId: bookOverride.id, label: bookOverride.title }
         : selectedPlan?.link;
 
-      void planActions.addBlock(dateKey ?? logicalDayKey(new Date()), {
+      void planActions.addBlock(targetDateKey, {
         title,
         category,
         ...(link ? { link } : {}),
@@ -377,7 +594,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       const message =
         timedSpan === null
           ? `“${title}” gün içine eklendi.`
-          : startMode === "now"
+          : effectiveStartMode === "now"
             ? `“${title}” şimdi başlayacak şekilde eklendi.`
             : `“${title}” plana eklendi (${formatClock(timedSpan.start)}).`;
 
@@ -388,6 +605,9 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       startNewReadingCycle.mutate(selectedPlan.book.id, {
         onSuccess: updatedBook => {
           commit(updatedBook);
+        },
+        onError: error => {
+          setSubmitStatus({ tone: "error", text: getMutationError(error, "Okuma turu başlatılamadı.") });
         },
       });
       return;
@@ -475,17 +695,17 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       {step === 1 && (
         <View style={styles.stepContent}>
           {category === "Dersler" && (
-            <CoursesStepPanel onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
+            <CoursesStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
-          {category === "Kitap" && <BookStepPanel onSelectPlan={applySelectedPlan} />}
-          {category === "Sınav" && <ExamStepPanel onSelectPlan={applySelectedPlan} />}
+          {category === "Kitap" && <BookStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} />}
+          {category === "Sınav" && <ExamStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} />}
           {category === "Spor" && <SportStepPanel onSelectPlan={applySelectedPlan} />}
-          {category === "Dil" && <LanguageStepPanel onSelectPlan={applySelectedPlan} />}
+          {category === "Dil" && <LanguageStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} />}
           {category === "Genel" && (
-            <GeneralStepPanel onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
+            <GeneralStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
           {category === "İslami gelişim" && (
-            <IslamStepPanel onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
+            <IslamStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
         </View>
       )}
@@ -493,12 +713,12 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
       {/* ADIM 2: SÜRE, BAŞLANGIÇ & ONAY */}
       {step === 2 && (
         <View style={styles.stepContent}>
-          {/* Seçilen Plan Kartı veya Özel Başlık Girişi */}
+          {/* Seçilen Plan/Kayıt Kartı veya Özel Başlık Girişi */}
           {customMode ? (
             <View style={styles.customInputBlock}>
-              <Text style={styles.fieldLabel}>Planının adı</Text>
+              <Text style={styles.fieldLabel}>{isPast ? "Kaydının adı" : "Planının adı"}</Text>
               <TextInput
-                accessibilityLabel="Özel plan adı"
+                accessibilityLabel={isPast ? "Özel kayıt adı" : "Özel plan adı"}
                 autoFocus
                 value={customTitle}
                 onChangeText={setCustomTitle}
@@ -536,9 +756,12 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
 
           {/* Süre Seçimi */}
           <View style={styles.controlSection}>
-            <Text style={styles.fieldLabel}>Ne kadar zaman ayıracaksın?</Text>
+            <Text style={styles.fieldLabel}>{isPast ? "Ne kadar sürdü?" : "Ne kadar zaman ayıracaksın?"}</Text>
             <View style={styles.chipsRow}>
-              {durationOptions.map(val => (
+              {(isPast && (category === "Spor" || category === "Dil")
+                ? durationOptions.filter((val): val is number => val !== null)
+                : durationOptions
+              ).map(val => (
                 <Chip
                   key={val ?? "none"}
                   label={val === null ? "Süresiz" : `${val} dk`}
@@ -574,33 +797,60 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
                   />
                   <Text style={styles.fieldHint}>dakika</Text>
                 </View>
+                {customDurationText.trim().length > 0 && !hasValidCustomDuration ? (
+                  <Text style={styles.statusError}>1–1440 dakika arasında bir değer gir.</Text>
+                ) : null}
               </View>
             )}
           </View>
 
-          {/* Başlangıç Seçimi */}
-          {effectiveDuration !== null ? (
-            <View style={styles.controlSection}>
-              <Text style={styles.fieldLabel}>Ne zaman başlayacaksın?</Text>
-              <View style={styles.chipsRow}>
-                <Chip
-                  label="Şimdi başlat"
-                  icon="play-outline"
-                  selected={startMode === "now"}
-                  onPress={() => setStartMode("now")}
-                />
-                <Chip
-                  label="Daha sonra"
-                  icon="time-outline"
-                  selected={startMode === "later"}
-                  onPress={() => setStartMode("later")}
-                />
-              </View>
+          {/* Geçmiş Kayda Özel Alan Detayları */}
+          {isPast && category === "Sınav" && selectedPlan?.examTopic ? (
+            <PastExamQuestionsCard counts={examCounts} onChange={setExamCounts} />
+          ) : null}
 
-              {startMode === "later" && (
+          {isPast && category === "Kitap" && selectedPlan?.book ? (
+            <PastBookPagesCard
+              book={selectedPlan.book}
+              startPage={bookPages.startPage}
+              endPage={bookPages.endPage}
+              onChangeStart={startPage => setBookPages(prev => ({ ...prev, startPage }))}
+              onChangeEnd={endPage => setBookPages(prev => ({ ...prev, endPage }))}
+            />
+          ) : null}
+
+          {isPast &&
+          category === "Spor" &&
+          selectedPlan?.link?.refId &&
+          DISTANCE_BRANCHES.has(selectedPlan.link.refId) ? (
+            <PastSportDistanceCard distanceKm={sportDistanceKm} onChange={setSportDistanceKm} />
+          ) : null}
+
+          {/* Başlangıç / Kayıt Saati Seçimi */}
+          {effectiveDuration !== null || (isPast && category === "Kitap") ? (
+            <View style={styles.controlSection}>
+              <Text style={styles.fieldLabel}>{isPast ? "Saat kaçta yaptın?" : "Ne zaman başlayacaksın?"}</Text>
+              {isToday ? (
+                <View style={styles.chipsRow}>
+                  <Chip
+                    label="Şimdi başlat"
+                    icon="play-outline"
+                    selected={effectiveStartMode === "now"}
+                    onPress={() => setStartMode("now")}
+                  />
+                  <Chip
+                    label="Daha sonra"
+                    icon="time-outline"
+                    selected={effectiveStartMode === "later"}
+                    onPress={() => setStartMode("later")}
+                  />
+                </View>
+              ) : null}
+
+              {(!isToday || effectiveStartMode === "later") && (
                 <PlanStartTimePicker
                   value={scheduledStart}
-                  durationMinutes={effectiveDuration}
+                  durationMinutes={effectiveDuration ?? 15}
                   onChange={setScheduledStart}
                 />
               )}
@@ -609,32 +859,44 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
             <View style={styles.untimedHintRow}>
               <Ionicons name="sunny-outline" size={16} color={mobileTheme.colors.textSecondary} />
               <Text style={styles.untimedHintText}>
-                Süresiz planlar gün içinde saatsiz olarak eklenir; saat seçmek için bir süre belirle.
+                {isPast
+                  ? "Süresiz kayıtlar gün içine saatsiz olarak eklenir; saat seçmek için bir süre belirle."
+                  : "Süresiz planlar gün içinde saatsiz olarak eklenir; saat seçmek için bir süre belirle."}
               </Text>
             </View>
           )}
 
-          {/* Canlı Özet & Kaydet Butonu */}
+          {/* Canlı Özet, Hata ve Kaydet Butonu */}
           <View style={styles.footerActionBlock}>
             <View style={styles.summaryBadge}>
               <Ionicons name="sparkles-outline" size={16} color={mobileTheme.colors.primary} />
               <Text numberOfLines={1} style={styles.summaryBadgeText}>
-                {effectiveTitle || "Plan başlığı"} ·{" "}
-                {effectiveDuration
+                {effectiveTitle || (isPast ? "Kayıt başlığı" : "Plan başlığı")} ·{" "}
+                {effectiveDuration !== null
                   ? `${
-                      startMode === "now"
+                      effectiveStartMode === "now"
                         ? "Şimdi"
                         : formatClock(resolveTimedSpan(scheduledStart, effectiveDuration).start)
                     } · ${effectiveDuration} dk`
-                  : "Gün içinde · Süresiz"}
+                  : isPast && category === "Kitap"
+                    ? `${formatClock(scheduledStart)} · s. ${bookPages.startPage}–${bookPages.endPage}`
+                    : "Gün içinde · Süresiz"}
               </Text>
             </View>
 
+            <StatusMessage status={submitStatus} />
+
             <Button
-              label={effectiveDuration !== null && startMode === "now" ? "Şimdi başlat" : "Plana ekle"}
+              label={
+                isPast
+                  ? "Kayda ekle"
+                  : effectiveDuration !== null && effectiveStartMode === "now"
+                    ? "Şimdi başlat"
+                    : "Plana ekle"
+              }
               onPress={savePlan}
-              disabled={!canSave || startNewReadingCycle.isPending}
-              loading={startNewReadingCycle.isPending}
+              disabled={!canSave || isSubmitting}
+              loading={isSubmitting}
             />
           </View>
         </View>
@@ -644,6 +906,7 @@ export function PlanQuickAddLabScreen({ dateKey, embedded = false, onDone }: Pla
 }
 
 type StepPanelProps = {
+  isPast?: boolean;
   onSelectPlan: (planData: SelectedPlanData) => void;
 };
 
@@ -651,7 +914,7 @@ type CustomCapableStepPanelProps = StepPanelProps & {
   onSelectCustom: () => void;
 };
 
-function CoursesStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
+function CoursesStepPanel({ isPast = false, onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
   const coursesOverview = useCoursesOverview();
   const userCourses = coursesOverview.data?.courses ?? [];
   const [selectedCourseAction, setSelectedCourseAction] = useState<string>("study");
@@ -758,46 +1021,46 @@ function CoursesStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPan
         style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
       >
         <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-        <Text style={styles.customModeBtnText}>Kendi ders planımı yaz</Text>
+        <Text style={styles.customModeBtnText}>{isPast ? "Kendi ders kaydımı yaz" : "Kendi ders planımı yaz"}</Text>
         <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
       </Pressable>
     </View>
   );
 }
 
-function BookStepPanel({ onSelectPlan }: StepPanelProps) {
+function BookStepPanel({ isPast = false, onSelectPlan }: StepPanelProps) {
   const library = useLibrarySummary();
   const changeBookStatus = useChangeBookStatus();
   const [bookSearch, setBookSearch] = useState("");
   const [visibleReadingLimit, setVisibleReadingLimit] = useState(INITIAL_READING_LIMIT);
   const [visiblePlannedLimit, setVisiblePlannedLimit] = useState(INITIAL_PLANNED_LIMIT);
+  const [visibleDoneLimit, setVisibleDoneLimit] = useState(INITIAL_READING_LIMIT);
 
   const allBooks = library.data?.books ?? [];
 
-  const { indexedReading, indexedPlanned } = useMemo(() => {
+  const { indexedReading, indexedPlanned, indexedDone } = useMemo(() => {
     const sourceBooks = library.data?.books ?? [];
     const reading: IndexedQuickBook[] = [];
     const planned: IndexedQuickBook[] = [];
+    const done: IndexedQuickBook[] = [];
 
     for (const book of sourceBooks) {
+      const searchText = foldTurkish([book.title, book.author].filter(Boolean).join(" "));
       if (book.status === BOOK_STATUS.reading) {
-        reading.push({
-          book,
-          searchText: foldTurkish([book.title, book.author].filter(Boolean).join(" ")),
-        });
+        reading.push({ book, searchText });
       } else if (book.status === BOOK_STATUS.planned) {
-        planned.push({
-          book,
-          searchText: foldTurkish([book.title, book.author].filter(Boolean).join(" ")),
-        });
+        planned.push({ book, searchText });
+      } else if (isPast && book.status === BOOK_STATUS.done) {
+        done.push({ book, searchText });
       }
     }
 
     reading.sort((first, second) => (second.book.lastReadAt ?? "").localeCompare(first.book.lastReadAt ?? ""));
     planned.sort((first, second) => turkishCollator.compare(first.book.title, second.book.title));
+    done.sort((first, second) => (second.book.lastReadAt ?? "").localeCompare(first.book.lastReadAt ?? ""));
 
-    return { indexedReading: reading, indexedPlanned: planned };
-  }, [library.data?.books]);
+    return { indexedReading: reading, indexedPlanned: planned, indexedDone: done };
+  }, [library.data?.books, isPast]);
 
   const foldedQuery = useMemo(() => foldTurkish(bookSearch.trim()), [bookSearch]);
 
@@ -811,6 +1074,11 @@ function BookStepPanel({ onSelectPlan }: StepPanelProps) {
     [indexedPlanned, foldedQuery]
   );
 
+  const filteredDone = useMemo(
+    () => (foldedQuery ? indexedDone.filter(item => matchesFolded(item.searchText, foldedQuery)) : indexedDone),
+    [indexedDone, foldedQuery]
+  );
+
   const displayedReading = useMemo(
     () => filteredReading.slice(0, visibleReadingLimit),
     [filteredReading, visibleReadingLimit]
@@ -819,14 +1087,17 @@ function BookStepPanel({ onSelectPlan }: StepPanelProps) {
     () => filteredPlanned.slice(0, visiblePlannedLimit),
     [filteredPlanned, visiblePlannedLimit]
   );
+  const displayedDone = useMemo(() => filteredDone.slice(0, visibleDoneLimit), [filteredDone, visibleDoneLimit]);
 
   const remainingReadingCount = Math.max(0, filteredReading.length - displayedReading.length);
   const remainingPlannedCount = Math.max(0, filteredPlanned.length - displayedPlanned.length);
+  const remainingDoneCount = Math.max(0, filteredDone.length - displayedDone.length);
 
   const handleChangeSearch = (nextSearch: string) => {
     setBookSearch(nextSearch);
     setVisibleReadingLimit(INITIAL_READING_LIMIT);
     setVisiblePlannedLimit(INITIAL_PLANNED_LIMIT);
+    setVisibleDoneLimit(INITIAL_READING_LIMIT);
   };
 
   const handleSelectBook = (book: BookDetailDto) => {
@@ -838,7 +1109,7 @@ function BookStepPanel({ onSelectPlan }: StepPanelProps) {
       book,
     };
 
-    if (book.status === BOOK_STATUS.paused) {
+    if (!isPast && book.status === BOOK_STATUS.paused) {
       changeBookStatus.mutate(
         { book, status: BOOK_STATUS.reading },
         {
@@ -889,7 +1160,7 @@ function BookStepPanel({ onSelectPlan }: StepPanelProps) {
           <Text style={styles.emptyTitle}>Kitaplığında kitap bulunmuyor</Text>
           <Text style={styles.emptyDesc}>Önce Kitaplar alanından kitap ekleyebilirsin.</Text>
         </View>
-      ) : filteredReading.length === 0 && filteredPlanned.length === 0 ? (
+      ) : filteredReading.length === 0 && filteredPlanned.length === 0 && filteredDone.length === 0 ? (
         bookSearch.trim().length > 0 ? (
           <Text style={styles.statusHint}>“{bookSearch.trim()}” için okunacak kitap bulunamadı.</Text>
         ) : (
@@ -972,13 +1243,49 @@ function BookStepPanel({ onSelectPlan }: StepPanelProps) {
               )}
             </View>
           )}
+
+          {displayedDone.length > 0 && (
+            <View style={styles.listSection}>
+              <Text style={styles.listSectionTitle}>Bitirdiklerin</Text>
+              {displayedDone.map(({ book }) => (
+                <Pressable
+                  key={book.id}
+                  accessibilityRole="button"
+                  onPress={() => handleSelectBook(book)}
+                  style={({ pressed }) => [styles.bookRow, pressed && styles.pressed]}
+                >
+                  <BookCover title={book.title} author={book.author} size="sm" />
+                  <View style={styles.bookRowInfo}>
+                    <Text numberOfLines={1} style={styles.bookRowTitle}>
+                      {book.title}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.bookRowMeta}>
+                      {book.author || "Yazar belirtilmemiş"} · {book.totalPages} sayfa
+                    </Text>
+                  </View>
+                  <Text style={styles.bookRowAction}>Seç</Text>
+                </Pressable>
+              ))}
+              {remainingDoneCount > 0 && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Bitirdiklerinden daha fazla göster, ${remainingDoneCount} kitap daha`}
+                  onPress={() => setVisibleDoneLimit(current => current + LOAD_MORE_STEP)}
+                  style={({ pressed }) => [styles.loadMoreBtn, pressed && styles.pressed]}
+                >
+                  <Text style={styles.loadMoreBtnText}>Daha fazla göster ({remainingDoneCount} kitap daha)</Text>
+                  <Ionicons name="chevron-down" size={16} color={mobileTheme.colors.primary} />
+                </Pressable>
+              )}
+            </View>
+          )}
         </View>
       )}
     </View>
   );
 }
 
-function ExamStepPanel({ onSelectPlan }: StepPanelProps) {
+function ExamStepPanel({ isPast = false, onSelectPlan }: StepPanelProps) {
   const examPrefs = useExamPreferences();
   const userExams = examPrefs.data?.exams ?? [];
   const defaultExam =
@@ -989,18 +1296,106 @@ function ExamStepPanel({ onSelectPlan }: StepPanelProps) {
   const selectedExamType = pickedExamType && userExams.includes(pickedExamType) ? pickedExamType : defaultExam;
   const examCurriculum = useExamCurriculum(selectedExamType);
   const [selectedExamAction, setSelectedExamAction] = useState<string>("questions");
+  const [selectedSubject, setSelectedSubject] = useState<ExamSubject | null>(null);
+  const [topicSearch, setTopicSearch] = useState("");
 
-  const handleSelectSubject = (subjectName: string, subjectId: string) => {
+  const activeSubject =
+    isPast && selectedSubject
+      ? ((examCurriculum.data ?? []).find(item => item.id === selectedSubject.id) ?? null)
+      : null;
+
+  const handleSelectSubject = (subject: ExamSubject) => {
     const action = examActionTypes.find(item => item.id === selectedExamAction) ?? examActionTypes[0];
     const examLabel = examTypes.find(item => item.value === selectedExamType)?.label ?? selectedExamType.toUpperCase();
-    const title = `${examLabel} ${subjectName} · ${action.label}`;
+    if (isPast) {
+      setSelectedSubject(subject);
+      setTopicSearch("");
+      return;
+    }
+    const title = `${examLabel} ${subject.name} · ${action.label}`;
     onSelectPlan({
       title,
       category: "Sınav",
       duration: action.duration,
-      link: { module: "exams", refId: subjectId, label: title, examType: selectedExamType },
+      link: { module: "exams", refId: subject.id, label: title, examType: selectedExamType },
     });
   };
+
+  const handleSelectTopic = (subject: ExamSubject, topicId: string, topicName: string) => {
+    const action = examActionTypes.find(item => item.id === selectedExamAction) ?? examActionTypes[0];
+    const examLabel = examTypes.find(item => item.value === selectedExamType)?.label ?? selectedExamType.toUpperCase();
+    onSelectPlan({
+      title: `${examLabel} ${subject.name} · ${topicName}`,
+      category: "Sınav",
+      duration: action.duration,
+      link: { module: "exams", refId: subject.id, label: subject.name, examType: selectedExamType },
+      examTopic: { id: topicId, name: topicName, subjectName: subject.name },
+    });
+  };
+
+  if (activeSubject) {
+    const folded = foldTurkish(topicSearch.trim());
+    const visibleTopics = folded
+      ? activeSubject.topics.filter(topic => matchesFolded(foldTurkish(topic.name), folded))
+      : activeSubject.topics;
+
+    return (
+      <View style={styles.panelBlock}>
+        <View style={styles.topicHeaderRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ders seçimine dön"
+            onPress={() => {
+              setSelectedSubject(null);
+              setTopicSearch("");
+            }}
+            hitSlop={8}
+            style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
+          >
+            <Ionicons name="arrow-back" size={16} color={mobileTheme.colors.primary} />
+            <Text style={styles.changeActionText}>{activeSubject.name}</Text>
+          </Pressable>
+          <Text style={styles.listSectionTitle}>Konu seçimi</Text>
+        </View>
+
+        {activeSubject.topics.length > 8 && (
+          <View style={styles.searchInputWrap}>
+            <Ionicons name="search" size={16} color={mobileTheme.colors.textMuted} />
+            <TextInput
+              accessibilityLabel="Konu ara"
+              placeholder="Konu ara…"
+              placeholderTextColor={mobileTheme.colors.textMuted}
+              value={topicSearch}
+              onChangeText={setTopicSearch}
+              autoCorrect={false}
+              style={styles.searchInput}
+            />
+          </View>
+        )}
+
+        {visibleTopics.length === 0 ? (
+          <Text style={styles.statusHint}>Bu derste eşleşen konu bulunamadı.</Text>
+        ) : (
+          <View style={styles.optionList}>
+            {visibleTopics.map(topic => (
+              <Pressable
+                key={topic.id}
+                accessibilityRole="button"
+                onPress={() => handleSelectTopic(activeSubject, topic.id, topic.name)}
+                style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
+              >
+                <View style={styles.selectionRowIcon}>
+                  <Ionicons name="bookmark-outline" size={17} color={mobileTheme.colors.primary} />
+                </View>
+                <Text style={styles.selectionRowTitle}>{topic.name}</Text>
+                <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.panelBlock}>
@@ -1014,7 +1409,10 @@ function ExamStepPanel({ onSelectPlan }: StepPanelProps) {
                 key={examKey}
                 label={label}
                 selected={isSelected}
-                onPress={() => setPickedExamType(examKey as ExamType)}
+                onPress={() => {
+                  setPickedExamType(examKey as ExamType);
+                  setSelectedSubject(null);
+                }}
               />
             );
           })}
@@ -1044,7 +1442,7 @@ function ExamStepPanel({ onSelectPlan }: StepPanelProps) {
             <Pressable
               key={subject.id}
               accessibilityRole="button"
-              onPress={() => handleSelectSubject(subject.name, subject.id)}
+              onPress={() => handleSelectSubject(subject)}
               style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
             >
               <View style={styles.selectionRowIcon}>
@@ -1099,11 +1497,23 @@ function SportStepPanel({ onSelectPlan }: StepPanelProps) {
   );
 }
 
-function LanguageStepPanel({ onSelectPlan }: StepPanelProps) {
+function LanguageStepPanel({ isPast = false, onSelectPlan }: StepPanelProps) {
   const languageProfiles = useLanguageProfiles();
   const [selectedLanguageAction, setSelectedLanguageAction] = useState<string>("words");
+  const [selectedPastSkill, setSelectedPastSkill] = useState<Skill>("reading");
 
   const handleSelectLanguage = (languageName: string, languageCode: string) => {
+    if (isPast) {
+      const skillMeta = SKILLS.find(item => item.key === selectedPastSkill) ?? SKILLS[0];
+      onSelectPlan({
+        title: `${languageName} · ${skillMeta.label}`,
+        category: "Dil",
+        duration: 30,
+        link: { module: "language", refId: languageCode, label: languageName },
+        languageSkill: skillMeta.key,
+      });
+      return;
+    }
     const action = languageActionTypes.find(item => item.id === selectedLanguageAction) ?? languageActionTypes[0];
     const title = `${languageName} · ${action.label}`;
     onSelectPlan({
@@ -1117,15 +1527,25 @@ function LanguageStepPanel({ onSelectPlan }: StepPanelProps) {
   return (
     <View style={styles.panelBlock}>
       <View style={styles.chipsRow}>
-        {languageActionTypes.map(action => (
-          <Chip
-            key={action.id}
-            icon={action.icon}
-            label={action.label}
-            selected={selectedLanguageAction === action.id}
-            onPress={() => setSelectedLanguageAction(action.id)}
-          />
-        ))}
+        {isPast
+          ? SKILLS.map(skill => (
+              <Chip
+                key={skill.key}
+                icon={skill.icon}
+                label={skill.label}
+                selected={selectedPastSkill === skill.key}
+                onPress={() => setSelectedPastSkill(skill.key)}
+              />
+            ))
+          : languageActionTypes.map(action => (
+              <Chip
+                key={action.id}
+                icon={action.icon}
+                label={action.label}
+                selected={selectedLanguageAction === action.id}
+                onPress={() => setSelectedLanguageAction(action.id)}
+              />
+            ))}
       </View>
 
       <Text style={styles.listSectionTitle}>Çalıştığın diller</Text>
@@ -1159,7 +1579,7 @@ function LanguageStepPanel({ onSelectPlan }: StepPanelProps) {
   );
 }
 
-function GeneralStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
+function GeneralStepPanel({ isPast = false, onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
   const handleSelectTemplate = (template: StaticTemplate) => {
     onSelectPlan({
       title: template.title,
@@ -1196,14 +1616,14 @@ function GeneralStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPan
         style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
       >
         <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-        <Text style={styles.customModeBtnText}>Kendi planımı yaz</Text>
+        <Text style={styles.customModeBtnText}>{isPast ? "Kendi kaydımı yaz" : "Kendi planımı yaz"}</Text>
         <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
       </Pressable>
     </View>
   );
 }
 
-function IslamStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
+function IslamStepPanel({ isPast = false, onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
   const [selectedIslamSection, setSelectedIslamSection] = useState<"prayer" | "quran" | "dhikr">("prayer");
 
   const handleSelectItem = (template: IslamTemplateItem) => {
@@ -1262,7 +1682,9 @@ function IslamStepPanel({ onSelectPlan, onSelectCustom }: CustomCapableStepPanel
         style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
       >
         <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-        <Text style={styles.customModeBtnText}>Kendi ibadet / çalışma planımı yaz</Text>
+        <Text style={styles.customModeBtnText}>
+          {isPast ? "Kendi ibadet / çalışma kaydımı yaz" : "Kendi ibadet / çalışma planımı yaz"}
+        </Text>
         <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
       </Pressable>
     </View>
@@ -1391,6 +1813,12 @@ const styles = themedStyles(() => ({
   listSectionTitle: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.textSecondary,
+  },
+  topicHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
   },
   optionList: {
     gap: 8,
