@@ -8,16 +8,34 @@ interface CourseSlotRowProps {
   slot: CoursePeriodSlot;
   isCurrent: boolean;
   isPast: boolean;
+  paintingCourse?: { id: string; name: string } | null;
   onStartFocus: (slot: CoursePeriodSlot) => void;
   onEditSlot: (slot: CoursePeriodSlot) => void;
 }
 
-export function CourseSlotRow({ slot, isCurrent, isPast, onStartFocus, onEditSlot }: CourseSlotRowProps) {
+export function CourseSlotRow({
+  slot,
+  isCurrent,
+  isPast,
+  paintingCourse = null,
+  onStartFocus,
+  onEditSlot,
+}: CourseSlotRowProps) {
   const assignment = slot.assignment;
   const hasCourse = assignment !== null;
   const accentColor = resolveCourseColor(assignment?.color);
+  const isPaintedSame = Boolean(paintingCourse && assignment?.courseId === paintingCourse.id);
 
   const metaText = assignment ? [assignment.room, assignment.teacher].filter(Boolean).join(" · ") : null;
+  const slotLabel = paintingCourse
+    ? isPaintedSame
+      ? `${slot.periodIndex}. Ders ${assignment?.courseName}, kaldırmak için dokun`
+      : hasCourse
+        ? `${slot.periodIndex}. Ders ${assignment.courseName}, ${paintingCourse.name} ile değiştirmek için dokun`
+        : `${slot.periodIndex}. Ders boş, ${paintingCourse.name} yerleştirmek için dokun`
+    : hasCourse
+      ? `${slot.periodIndex}. Ders ${assignment.courseName}`
+      : `${slot.periodIndex}. Ders Boş, ders ekle`;
 
   return (
     <View style={styles.itemWrapper}>
@@ -32,17 +50,15 @@ export function CourseSlotRow({ slot, isCurrent, isPast, onStartFocus, onEditSlo
       <View style={styles.contentCol}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={
-            hasCourse
-              ? `${slot.periodIndex}. Ders ${assignment.courseName}`
-              : `${slot.periodIndex}. Ders Boş, ders ekle`
-          }
+          accessibilityLabel={slotLabel}
+          accessibilityState={{ selected: isPaintedSame }}
           onPress={() => onEditSlot(slot)}
           style={({ pressed }) => [
             styles.card,
             !hasCourse && styles.cardEmpty,
             isCurrent && styles.cardCurrent,
-            isPast && styles.cardPast,
+            isPaintedSame && styles.cardPaintSelected,
+            isPast && !paintingCourse && styles.cardPast,
             pressed && styles.cardPressed,
           ]}
         >
@@ -61,7 +77,7 @@ export function CourseSlotRow({ slot, isCurrent, isPast, onStartFocus, onEditSlo
                 </View>
               )}
 
-              {isCurrent && (
+              {isCurrent && !paintingCourse && (
                 <Pressable
                   hitSlop={8}
                   accessibilityRole="button"
@@ -76,12 +92,20 @@ export function CourseSlotRow({ slot, isCurrent, isPast, onStartFocus, onEditSlo
                   <Text style={styles.focusActionText}>Odaklan</Text>
                 </Pressable>
               )}
+
+              {paintingCourse && hasCourse && (
+                <Text style={styles.paintHintText}>{isPaintedSame ? "Kaldır" : `${paintingCourse.name} yap`}</Text>
+              )}
             </View>
 
             {hasCourse ? (
               <View style={styles.courseDetails}>
                 <Text
-                  style={[styles.courseTitle, isCurrent && styles.courseTitleCurrent, isPast && styles.courseTitlePast]}
+                  style={[
+                    styles.courseTitle,
+                    isCurrent && styles.courseTitleCurrent,
+                    isPast && !paintingCourse && styles.courseTitlePast,
+                  ]}
                   numberOfLines={1}
                 >
                   {assignment.courseName}
@@ -95,7 +119,9 @@ export function CourseSlotRow({ slot, isCurrent, isPast, onStartFocus, onEditSlo
               </View>
             ) : (
               <View style={styles.emptyContent}>
-                <Text style={styles.emptyText}>+ Ders Ekle</Text>
+                <Text style={styles.emptyText}>
+                  {paintingCourse ? `+ ${paintingCourse.name} yerleştir` : "+ Ders Ekle"}
+                </Text>
               </View>
             )}
           </View>
@@ -178,6 +204,10 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.primarySoft,
     borderColor: mobileTheme.colors.primary,
   },
+  cardPaintSelected: {
+    borderColor: mobileTheme.colors.primary,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   cardPast: {
     opacity: 0.6,
   },
@@ -241,6 +271,11 @@ const styles = themedStyles(() => ({
   focusActionText: {
     ...mobileTheme.type.captionStrong,
     color: mobileTheme.colors.onPrimary,
+  },
+  paintHintText: {
+    marginLeft: "auto",
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primaryDeep,
   },
   courseDetails: {
     gap: 2,

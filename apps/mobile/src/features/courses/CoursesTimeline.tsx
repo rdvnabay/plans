@@ -7,6 +7,7 @@ interface CoursesTimelineProps {
   slots: CoursePeriodSlot[];
   nowMinutes?: number;
   lessonDurationMinutes: number;
+  paintingCourse?: { id: string; name: string } | null;
   onStartFocus: (slot: CoursePeriodSlot) => void;
   onEditSlot: (slot: CoursePeriodSlot) => void;
 }
@@ -15,6 +16,7 @@ export function CoursesTimeline({
   slots,
   nowMinutes,
   lessonDurationMinutes,
+  paintingCourse = null,
   onStartFocus,
   onEditSlot,
 }: CoursesTimelineProps) {
@@ -49,6 +51,7 @@ export function CoursesTimeline({
               slot={slot}
               isCurrent={isCurrent}
               isPast={isPast}
+              paintingCourse={paintingCourse}
               onStartFocus={onStartFocus}
               onEditSlot={onEditSlot}
             />
