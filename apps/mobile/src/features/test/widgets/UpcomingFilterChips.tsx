@@ -1,16 +1,11 @@
+import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { mobileTheme, themedStyles } from "@/theme";
 import type { UpcomingEventCategory } from "../types";
+import { UpcomingFilterSheet, type AgendaFilterOption } from "./UpcomingFilterSheet";
 
 export type AgendaViewMode = "timeline" | "grouped";
-
-type FilterOption = {
-  key: UpcomingEventCategory;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  count: number;
-};
 
 const VIEW_OPTIONS: readonly {
   value: AgendaViewMode;
@@ -49,7 +44,9 @@ export function UpcomingFilterChips({
   selectedDayLabel,
   onClearSelectedDay,
 }: UpcomingFilterChipsProps) {
-  const options: FilterOption[] = [
+  const [sheetVisible, setSheetVisible] = useState(false);
+
+  const options: AgendaFilterOption[] = [
     { key: "all", label: "Tümü", icon: "layers-outline", count: counts.all },
     { key: "bill", label: "Fatura", icon: "receipt-outline", count: counts.bill },
     { key: "exam", label: "Sınav", icon: "school-outline", count: counts.exam },
@@ -57,72 +54,65 @@ export function UpcomingFilterChips({
     { key: "calendar", label: "Takvim", icon: "calendar-outline", count: counts.calendar },
   ];
 
-  const summaryText =
-    counts.all === 0 ? "Bu kapsamda kayıt yok" : `${counts.pending} yaklaşan · ${counts.completed} tamamlandı`;
+  const activeOption = options.find(item => item.key === selected) ?? options[0];
+  const isFiltered = selected !== "all";
 
   return (
     <View style={styles.bridgeSection}>
-      <View style={styles.chipsWrap}>
-        {options.map(item => {
-          const isActive = selected === item.key;
-          return (
-            <Pressable
-              key={item.key}
-              hitSlop={{ top: 2, bottom: 2 }}
-              onPress={() => onSelect(item.key)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isActive }}
-              accessibilityLabel={`${item.label} filtresi, ${item.count} etkinlik`}
-              style={({ pressed }) => [styles.chip, isActive && styles.chipActive, pressed && styles.pressed]}
-            >
-              <Ionicons
-                name={item.icon}
-                size={13}
-                color={isActive ? mobileTheme.colors.onPrimary : mobileTheme.colors.textSecondary}
-              />
-              <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{item.label}</Text>
-              {item.count > 0 && (
-                <View style={[styles.countBadge, isActive && styles.countBadgeActive]}>
-                  <Text style={[styles.countText, isActive && styles.countTextActive]}>{item.count}</Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
+      <View style={styles.toolbar}>
+        <View style={styles.leftControls}>
+          <Pressable
+            hitSlop={{ top: 2, bottom: 2 }}
+            onPress={() => setSheetVisible(true)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: sheetVisible }}
+            accessibilityLabel={`Kategori filtresi: ${activeOption.label}, ${activeOption.count} etkinlik. Değiştirmek için dokun`}
+            style={({ pressed }) => [
+              styles.filterTrigger,
+              isFiltered && styles.filterTriggerActive,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons
+              name={activeOption.icon}
+              size={14}
+              color={isFiltered ? mobileTheme.colors.onPrimary : mobileTheme.colors.textSecondary}
+            />
+            <Text style={[styles.filterTriggerText, isFiltered && styles.filterTriggerTextActive]}>
+              {activeOption.label} ({activeOption.count})
+            </Text>
+            <Ionicons
+              name="chevron-down"
+              size={14}
+              color={isFiltered ? mobileTheme.colors.onPrimary : mobileTheme.colors.textSecondary}
+            />
+          </Pressable>
 
-      <View style={styles.contextBar}>
-        {selectedDayLabel ? (
-          <View style={styles.contextRow}>
-            <View style={styles.dayFilterBadge}>
-              <Ionicons name="calendar" size={12} color={mobileTheme.colors.primaryDeep} />
-              <Text style={styles.dayFilterText}>
-                {selectedDayLabel} · {counts.all} kayıt
-              </Text>
-            </View>
+          {isFiltered ? (
             <Pressable
               hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
+              onPress={() => onSelect("all")}
+              accessibilityRole="button"
+              accessibilityLabel="Kategori filtresini temizle ve tümünü göster"
+              style={({ pressed }) => [styles.clearFilterBtn, pressed && styles.pressed]}
+            >
+              <Ionicons name="close" size={16} color={mobileTheme.colors.textSecondary} />
+            </Pressable>
+          ) : null}
+
+          {selectedDayLabel ? (
+            <Pressable
+              hitSlop={{ top: 2, bottom: 2 }}
               onPress={onClearSelectedDay}
               accessibilityRole="button"
-              accessibilityLabel="Gün filtresini temizle ve tüm ayı göster"
-              style={({ pressed }) => [styles.clearDayBtn, pressed && styles.pressed]}
+              accessibilityLabel={`${selectedDayLabel} gün filtresini temizle ve tüm ayı göster`}
+              style={({ pressed }) => [styles.dayChip, pressed && styles.pressed]}
             >
-              <Text style={styles.clearDayBtnText}>Tüm Ay</Text>
-              <Ionicons name="close-circle" size={14} color={mobileTheme.colors.primary} />
+              <Text style={styles.dayChipText}>{selectedDayLabel}</Text>
+              <Ionicons name="close-circle" size={15} color={mobileTheme.colors.primaryDeep} />
             </Pressable>
-          </View>
-        ) : (
-          <View style={styles.contextRow}>
-            <Text style={styles.statusText} numberOfLines={1}>
-              {summaryText}
-            </Text>
-            {counts.totalBillAmount > 0 && (
-              <View style={styles.billAmountPill}>
-                <Text style={styles.billAmountText}>{counts.totalBillAmount.toLocaleString("tr-TR")} ₺</Text>
-              </View>
-            )}
-          </View>
-        )}
+          ) : null}
+        </View>
 
         <View accessibilityRole="tablist" style={styles.viewSwitch}>
           {VIEW_OPTIONS.map(option => {
@@ -143,7 +133,7 @@ export function UpcomingFilterChips({
               >
                 <Ionicons
                   name={option.icon}
-                  size={15}
+                  size={16}
                   color={isSelected ? mobileTheme.colors.primaryDeep : mobileTheme.colors.textSecondary}
                 />
               </Pressable>
@@ -151,6 +141,19 @@ export function UpcomingFilterChips({
           })}
         </View>
       </View>
+
+      <UpcomingFilterSheet
+        visible={sheetVisible}
+        selected={selected}
+        options={options}
+        pendingCount={counts.pending}
+        completedCount={counts.completed}
+        totalBillAmount={counts.totalBillAmount}
+        selectedDayLabel={selectedDayLabel}
+        onSelect={onSelect}
+        onClearSelectedDay={onClearSelectedDay}
+        onClose={() => setSheetVisible(false)}
+      />
     </View>
   );
 }
@@ -161,100 +164,79 @@ const styles = themedStyles(() => ({
     paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
     paddingTop: mobileTheme.spacing.xs,
     paddingBottom: mobileTheme.spacing.sm,
-    gap: mobileTheme.spacing.sm,
   },
-  chipsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.border,
-  },
-  chipActive: { backgroundColor: mobileTheme.colors.primary, borderColor: mobileTheme.colors.primary },
-  chipText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textSecondary },
-  chipTextActive: { color: mobileTheme.colors.onPrimary },
-  countBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.surfaceRaised,
-  },
-  countBadgeActive: { backgroundColor: mobileTheme.colors.onPrimaryOverlay },
-  countText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.textMuted, fontVariant: ["tabular-nums"] },
-  countTextActive: { color: mobileTheme.colors.onPrimary },
-  contextBar: {
+  toolbar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
   },
-  contextRow: {
+  leftControls: {
     flex: 1,
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",
-    gap: mobileTheme.spacing.sm,
+    gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
   },
-  dayFilterBadge: {
+  filterTrigger: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.primarySoft,
-  },
-  dayFilterText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primaryDeep,
-    fontVariant: ["tabular-nums"],
-  },
-  clearDayBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
+    gap: mobileTheme.spacing.xs + mobileTheme.spacing.xxs,
     minHeight: 44,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    maxWidth: "100%",
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+    paddingVertical: mobileTheme.spacing.sm,
     borderRadius: mobileTheme.radius.full,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
     borderColor: mobileTheme.colors.border,
   },
-  clearDayBtnText: { ...mobileTheme.type.captionStrong, color: mobileTheme.colors.primary },
-  statusText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.textSecondary,
-    fontVariant: ["tabular-nums"],
+  filterTriggerActive: {
+    backgroundColor: mobileTheme.colors.primary,
+    borderColor: mobileTheme.colors.primary,
   },
-  billAmountPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+  filterTriggerText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.text,
+    fontVariant: ["tabular-nums"],
+    flexShrink: 1,
+  },
+  filterTriggerTextActive: {
+    color: mobileTheme.colors.onPrimary,
+  },
+  clearFilterBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: mobileTheme.radius.full,
-    backgroundColor: mobileTheme.colors.accentSoft,
+    backgroundColor: mobileTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
-  billAmountText: {
+  dayChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
+    minHeight: 44,
+    maxWidth: "100%",
+    paddingHorizontal: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
+    paddingVertical: mobileTheme.spacing.sm,
+    borderRadius: mobileTheme.radius.full,
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
+  dayChipText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.accentText,
+    color: mobileTheme.colors.primaryDeep,
     fontVariant: ["tabular-nums"],
+    flexShrink: 1,
   },
   viewSwitch: {
     flexDirection: "row",
     alignItems: "center",
     gap: mobileTheme.spacing.sm + mobileTheme.spacing.xs,
-    padding: 3,
+    padding: mobileTheme.spacing.xxs + 1,
     borderRadius: mobileTheme.radius.md,
     backgroundColor: mobileTheme.colors.surface,
     borderWidth: 1,
@@ -267,6 +249,8 @@ const styles = themedStyles(() => ({
     justifyContent: "center",
     borderRadius: mobileTheme.radius.sm,
   },
-  viewOptionSelected: { backgroundColor: mobileTheme.colors.primarySoft },
+  viewOptionSelected: {
+    backgroundColor: mobileTheme.colors.primarySoft,
+  },
   pressed: { opacity: 0.75 },
 }));
