@@ -48,7 +48,14 @@ export function QuickAddProvider({ children }: PropsWithChildren) {
     <QuickAddContext.Provider value={value}>
       {children}
       <Sheet visible={visible} title="Plan ekle" onClose={close}>
-        <PlanQuickAddLabScreen key={`plan-${session}`} dateKey={targetDateKey ?? undefined} embedded onDone={finish} />
+        {visible ? (
+          <PlanQuickAddLabScreen
+            key={`plan-${session}`}
+            dateKey={targetDateKey ?? undefined}
+            embedded
+            onDone={finish}
+          />
+        ) : null}
       </Sheet>
       <UndoToast toast={toast} onDismiss={() => setToast(null)} />
     </QuickAddContext.Provider>
