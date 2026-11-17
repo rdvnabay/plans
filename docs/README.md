@@ -24,6 +24,7 @@ Her konunun tek kaynağı vardır; başka yerde tekrar edilmez, oraya bağlantı
 | Gün akışı tasarımı (plan + kayıt) | [product/day-flow.md](product/day-flow.md) |
 | Geçmiş gün kaydı ve boş slotlar | [product/past-day-logging.md](product/past-day-logging.md) |
 | Odak seansları (Bugün ekranı) | [product/focus-sessions.md](product/focus-sessions.md) |
+| Mağaza (program ve rutin kataloğu) | [product/store.md](product/store.md) |
 | Araştırma: rakipler, davranış bilimi, UI/UX | [product/research.md](product/research.md) |
 | Sınav müfredatı kaynakları | [product/exam-curriculum-sources.md](product/exam-curriculum-sources.md) |
 

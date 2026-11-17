@@ -17,6 +17,7 @@ const featureModules = [
   "profile",
   "quick-add",
   "sports",
+  "store",
   "today",
   "weekly-review",
 ];
