@@ -1,6 +1,7 @@
 export {
   BOOK_STATUS,
   libraryKeys,
+  useBooksList,
   useChangeBookStatus,
   useCreateBook,
   useDeleteBook,

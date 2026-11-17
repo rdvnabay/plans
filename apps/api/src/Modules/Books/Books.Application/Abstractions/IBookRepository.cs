@@ -9,6 +9,15 @@ internal interface IBookRepository
         string userId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Book>> ListPagedAsync(
+        string userId,
+        string? query,
+        BookStatus? status,
+        int limit,
+        DateTime? cursorUpdatedAt,
+        Guid? cursorId,
+        CancellationToken cancellationToken = default);
+
     Task<Book?> GetByIdAsync(
         BookId id,
         string userId,
