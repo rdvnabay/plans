@@ -266,7 +266,7 @@ export function UpcomingEventCreateSheet({
                     accessibilityRole="button"
                     accessibilityLabel="Tüm test verilerini temizle"
                   >
-                    <Ionicons name="trash-outline" size={15} color={mobileTheme.colors.error} />
+                    <Ionicons name="trash-outline" size={15} color={mobileTheme.colors.danger} />
                     <Text style={styles.quickBtnDangerText}>Tümünü Temizle</Text>
                   </Pressable>
                 </View>
@@ -449,6 +449,6 @@ const styles = themedStyles(() => ({
   },
   quickBtnDangerText: {
     ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.error,
+    color: mobileTheme.colors.danger,
   },
 }));
