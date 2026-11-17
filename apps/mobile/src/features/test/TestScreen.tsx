@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
 import type { AgendaAreaConfig, AgendaAreaKey, UpcomingEventItem } from "./types";
 import { getEventArea, useUpcomingEvents } from "./useUpcomingEvents";
-import { UpcomingEventCreateSheet, UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar } from "./widgets";
+import { UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar } from "./widgets";
 
 type ViewMode = "timeline" | "grouped";
 
@@ -62,8 +62,6 @@ export function TestScreen() {
     yearlyMonthSummaries,
     periodMode,
     setPeriodMode,
-    selectedYear,
-    selectedMonth,
     selectedMonthLabel,
     selectedYearLabel,
     isCurrentMonthSelected,
@@ -78,13 +76,10 @@ export function TestScreen() {
     selectedCategory,
     setSelectedCategory,
     toggleComplete,
-    addCustomEvent,
     loadSampleEvents,
-    clearAllEvents,
   } = useUpcomingEvents();
 
   const [viewMode, setViewMode] = useState<ViewMode>("timeline");
-  const [createSheetVisible, setCreateSheetVisible] = useState(false);
 
   // Etkinlikleri alanlara göre grupla
   const groupedEvents = useMemo(() => {
@@ -117,22 +112,7 @@ export function TestScreen() {
 
   return (
     <Screen>
-      <ScreenHeader
-        title="Ajanda"
-        subtitle="Aylık değerlendirme ve yıllık yaklaşan etkinlik akışı"
-        trailing={
-          <Pressable
-            hitSlop={8}
-            onPress={() => setCreateSheetVisible(true)}
-            style={styles.headerAddBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Test amaçlı etkinlik ekle veya yönet"
-          >
-            <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
-            <Text style={styles.headerAddText}>Etkinlik Ekle</Text>
-          </Pressable>
-        }
-      />
+      <ScreenHeader title="Ajanda" subtitle="Aylık değerlendirme ve yıllık yaklaşan etkinlik akışı" />
 
       {/* Dönem Seçici (Aylık Değerlendirme / Yıllık Genel Bakış) & Aylar Arası Geçiş */}
       <UpcomingPeriodBar
@@ -205,10 +185,10 @@ export function TestScreen() {
             }
             message={
               allEvents.length === 0
-                ? "Test amaçlı veri girişi yapabilir veya örnek test verilerini tek tıkla yükleyebilirsiniz."
+                ? "Örnek test verilerini yükleyerek ajanda akışını deneyimleyebilirsiniz."
                 : periodEvents.length === 0
                   ? periodMode === "month"
-                    ? `${selectedMonthLabel} ayı için henüz yaklaşan aktivite veya kayıt eklenmemiş. Bu aya yeni kayıt ekleyebilir veya yıllık genel bakışa geçebilirsiniz.`
+                    ? `${selectedMonthLabel} ayı için yaklaşan aktivite bulunmuyor. İçinde bulunduğumuz aya dönebilir veya yıllık genel bakışa geçebilirsiniz.`
                     : `${selectedYearLabel} yılı için yaklaşan etkinlik bulunmuyor.`
                   : "Seçili kategoride etkinlik bulunmuyor. Tüm etkinlikleri görmek için filtreyi sıfırlayabilirsiniz."
             }
@@ -216,8 +196,8 @@ export function TestScreen() {
               allEvents.length === 0
                 ? "Örnek Test Verilerini Yükle"
                 : periodEvents.length === 0
-                  ? periodMode === "month"
-                    ? `${selectedMonthLabel} İçin Etkinlik Ekle`
+                  ? isCurrentMonthSelected
+                    ? "Yıllık Genel Bakışa Geç"
                     : "İçinde Bulunduğumuz Aya Dön"
                   : "Tüm Kategorileri Göster"
             }
@@ -225,8 +205,8 @@ export function TestScreen() {
               allEvents.length === 0
                 ? loadSampleEvents
                 : periodEvents.length === 0
-                  ? periodMode === "month"
-                    ? () => setCreateSheetVisible(true)
+                  ? isCurrentMonthSelected
+                    ? () => setPeriodMode("year")
                     : goToCurrentMonth
                   : () => setSelectedCategory("all")
             }
@@ -265,17 +245,6 @@ export function TestScreen() {
           events.map(item => <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />)
         )}
       </View>
-
-      {/* Test Amaçlı Veri Girişi ve Yönetimi Modalı */}
-      <UpcomingEventCreateSheet
-        visible={createSheetVisible}
-        onClose={() => setCreateSheetVisible(false)}
-        onAdd={addCustomEvent}
-        onLoadSamples={loadSampleEvents}
-        onClearAll={clearAllEvents}
-        selectedYear={selectedYear}
-        selectedMonth={selectedMonth}
-      />
     </Screen>
   );
 }
@@ -366,19 +335,5 @@ const styles = themedStyles(() => ({
   },
   groupItemsContainer: {
     gap: mobileTheme.spacing.xxs,
-  },
-  headerAddBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: mobileTheme.spacing.xxs,
-    backgroundColor: mobileTheme.colors.primarySoft,
-    paddingHorizontal: mobileTheme.spacing.sm,
-    paddingVertical: mobileTheme.spacing.xs,
-    borderRadius: mobileTheme.radius.full,
-    minHeight: 36,
-  },
-  headerAddText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
   },
 }));
