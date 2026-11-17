@@ -1,4 +1,4 @@
-export { sportsKeys } from "./api";
+export { sportsKeys, useRecordSportSession } from "./api";
 export { branches } from "./branches";
 export { BranchManageSheet } from "./BranchManageSheet";
 export { SportLogForm } from "./SportLogForm";
