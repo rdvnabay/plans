@@ -67,9 +67,7 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
   const scrollViewRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const [flowTopY, setFlowTopY] = useState(0);
   const [timelineAnchorY, setTimelineAnchorY] = useState<number | null>(null);
-  const [showJumpToNow, setShowJumpToNow] = useState(false);
   const hasAutoScrolledRef = useRef(false);
-  const hasUserDraggedRef = useRef(false);
   const scrollYShared = useSharedValue(0);
   const flowTopShared = useSharedValue(0);
 
@@ -113,8 +111,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
   const handleSelectDate = useCallback(
     (nextKey: string) => {
-      hasUserDraggedRef.current = false;
-      setShowJumpToNow(false);
       if (nextKey === dateKey) {
         if (isToday && timelineAnchorY !== null) {
           const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
@@ -145,37 +141,17 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       const timer = setTimeout(() => {
         scrollViewRef.current?.scrollTo({ y: targetY, animated: false });
         hasAutoScrolledRef.current = true;
-        setShowJumpToNow(false);
       }, 50);
       return () => clearTimeout(timer);
     }
   }, [flowTopY, isToday, timelineAnchorY]);
 
-  const handleScrollBeginDrag = useCallback(() => {
-    hasUserDraggedRef.current = true;
-  }, []);
-
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const currentY = event.nativeEvent.contentOffset.y;
-      scrollYShared.set(currentY);
-      if (!isToday || timelineAnchorY === null || !hasUserDraggedRef.current) {
-        if (showJumpToNow) setShowJumpToNow(false);
-        return;
-      }
-      const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
-      const isFar = Math.abs(currentY - targetY) > 280;
-      setShowJumpToNow(isFar);
+      scrollYShared.set(event.nativeEvent.contentOffset.y);
     },
-    [flowTopY, isToday, scrollYShared, showJumpToNow, timelineAnchorY]
+    [scrollYShared]
   );
-
-  const handleJumpToNow = useCallback(() => {
-    if (timelineAnchorY === null) return;
-    const targetY = Math.max(0, flowTopY + timelineAnchorY - 80);
-    scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
-    setShowJumpToNow(false);
-  }, [flowTopY, timelineAnchorY]);
 
   const sessionBlock =
     sessionBlockId === null
@@ -192,7 +168,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
       <Screen
         scrollViewRef={scrollViewRef}
         onScroll={handleScroll}
-        onScrollBeginDrag={handleScrollBeginDrag}
         scrollEventThrottle={16}
         horizontalPadding={0}
         verticalPadding={0}
@@ -273,19 +248,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
 
       <TodaySessionSheet block={isPast ? null : sessionBlock} live={live} onClose={() => setSessionBlockId(null)} />
 
-      {/* Uzaklaşıldığında beliren Şimdiye Dön butonu */}
-      {showJumpToNow && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Şu anki zamana geri dön"
-          onPress={handleJumpToNow}
-          style={({ pressed }) => [styles.jumpToNowButton, { bottom: fabBottomOffset + 60 }, pressed && styles.pressed]}
-        >
-          <Ionicons name="time" size={16} color={mobileTheme.colors.onPrimary} />
-          <Text style={styles.jumpToNowText}>Şimdiye dön</Text>
-        </Pressable>
-      )}
-
       {/* Başparmak hizasında yüzen hızlı ekle (FAB) butonu */}
       <FloatingActionButton
         label={isPast ? "Kayıt ekle" : "Hızlı ekle"}
@@ -324,26 +286,4 @@ const styles = themedStyles(() => ({
     backgroundColor: mobileTheme.colors.surfaceRaised,
   },
   noticeText: { flex: 1, ...mobileTheme.type.caption, color: mobileTheme.colors.textSecondary },
-  jumpToNowButton: {
-    position: "absolute",
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: mobileTheme.colors.primaryDeep,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: mobileTheme.radius.full,
-    minHeight: mobileTheme.touchTarget.min,
-    ...mobileTheme.shadow.raised,
-    elevation: 6,
-    zIndex: 50,
-  },
-  jumpToNowText: {
-    ...mobileTheme.type.label,
-    color: mobileTheme.colors.onPrimary,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
 }));
