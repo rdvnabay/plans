@@ -1,10 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
+import { toDateKey } from "@personalhub/shared";
 import { Screen } from "@/components/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
+import type { UpcomingEventItem } from "./types";
 import { useUpcomingEvents } from "./useUpcomingEvents";
 import { UpcomingEventRow, UpcomingFilterChips, UpcomingPeriodBar, type AgendaViewMode } from "./widgets";
 
@@ -51,6 +54,29 @@ export function TestScreen() {
   } = useUpcomingEvents();
 
   const [viewMode, setViewMode] = useState<AgendaViewMode>("timeline");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const handleToggleExpand = (id: string) => {
+    setExpandedId(prev => (prev === id ? null : id));
+  };
+
+  const handleOpenArea = (item: UpcomingEventItem) => {
+    if (item.module === "budget") {
+      router.push("/budget");
+      return;
+    }
+    if (item.module === "courses") {
+      router.push("/courses");
+      return;
+    }
+    if (item.module === "exams") {
+      router.push("/exams");
+    }
+  };
+
+  const handleOpenDayFlow = (item: UpcomingEventItem) => {
+    router.push({ pathname: "/", params: { dateKey: toDateKey(new Date(item.dueTimestamp)) } });
+  };
 
   return (
     <Screen horizontalPadding={0}>
@@ -134,7 +160,11 @@ export function TestScreen() {
                       item={item}
                       showDateBadge={false}
                       isLast={idx === group.items.length - 1}
+                      isExpanded={expandedId === item.id}
+                      onToggleExpand={handleToggleExpand}
                       onToggleComplete={toggleComplete}
+                      onOpenArea={handleOpenArea}
+                      onOpenDayFlow={handleOpenDayFlow}
                     />
                   ))}
                 </View>
@@ -147,7 +177,11 @@ export function TestScreen() {
                 item={item}
                 showDateBadge
                 isLast={idx === events.length - 1}
+                isExpanded={expandedId === item.id}
+                onToggleExpand={handleToggleExpand}
                 onToggleComplete={toggleComplete}
+                onOpenArea={handleOpenArea}
+                onOpenDayFlow={handleOpenDayFlow}
               />
             ))
           )}
