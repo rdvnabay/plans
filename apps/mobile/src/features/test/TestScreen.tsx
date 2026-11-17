@@ -7,7 +7,13 @@ import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { mobileTheme, themedStyles } from "@/theme";
 import type { AgendaAreaConfig, AgendaAreaKey, UpcomingEventItem } from "./types";
 import { getEventArea, useUpcomingEvents } from "./useUpcomingEvents";
-import { UpcomingEventRow, UpcomingEventsHeroCard, UpcomingFilterChips, UpcomingStatsOverviewCard } from "./widgets";
+import {
+  UpcomingEventCreateSheet,
+  UpcomingEventRow,
+  UpcomingEventsHeroCard,
+  UpcomingFilterChips,
+  UpcomingStatsOverviewCard,
+} from "./widgets";
 
 type ViewMode = "grouped" | "timeline";
 
@@ -45,9 +51,21 @@ const AREA_ORDER: AgendaAreaKey[] = ["academy", "budget", "calendar", "general"]
  * Yaklaşan etkinlikler, ödevler, sınavlar ve bütçe zaman akışı merkezi.
  */
 export function TestScreen() {
-  const { events, nextUpEvent, counts, selectedCategory, setSelectedCategory, toggleComplete } = useUpcomingEvents();
+  const {
+    events,
+    allEvents,
+    nextUpEvent,
+    counts,
+    selectedCategory,
+    setSelectedCategory,
+    toggleComplete,
+    addCustomEvent,
+    loadSampleEvents,
+    clearAllEvents,
+  } = useUpcomingEvents();
 
   const [viewMode, setViewMode] = useState<ViewMode>("grouped");
+  const [createSheetVisible, setCreateSheetVisible] = useState(false);
 
   // Etkinlikleri alanlara göre grupla
   const groupedEvents = useMemo(() => {
@@ -71,10 +89,29 @@ export function TestScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Ajanda" subtitle="Yaklaşan etkinliklerin ve zaman akışın" />
+      <ScreenHeader
+        title="Ajanda"
+        subtitle="Yaklaşan etkinliklerin ve zaman akışın"
+        trailing={
+          <Pressable
+            hitSlop={8}
+            onPress={() => setCreateSheetVisible(true)}
+            style={styles.headerAddBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Test amaçlı etkinlik ekle veya yönet"
+          >
+            <Ionicons name="add" size={18} color={mobileTheme.colors.primary} />
+            <Text style={styles.headerAddText}>Etkinlik Ekle</Text>
+          </Pressable>
+        }
+      />
 
       {/* En Yakın Olay Vurgusu */}
-      <UpcomingEventsHeroCard event={nextUpEvent} onToggleComplete={toggleComplete} />
+      <UpcomingEventsHeroCard
+        event={nextUpEvent}
+        onToggleComplete={toggleComplete}
+        onAddPress={() => setCreateSheetVisible(true)}
+      />
 
       {/* İstatistikler */}
       <UpcomingStatsOverviewCard counts={counts} />
@@ -129,9 +166,15 @@ export function TestScreen() {
       <View style={styles.listContainer}>
         {events.length === 0 ? (
           <EmptyState
-            icon="warning-outline"
-            title="Bu Alan Henüz API'den Beslenmiyor"
-            message="Ajanda etkinlikleri (fatura, ödev ve sınav takvimi) için sunucu uç noktası henüz aktif değil."
+            icon="flask-outline"
+            title={allEvents.length === 0 ? "Ajandada Henüz Etkinlik Yok" : "Filtreye Uygun Etkinlik Yok"}
+            message={
+              allEvents.length === 0
+                ? "Test amaçlı veri girişi yapabilir veya örnek test verilerini tek tıkla yükleyebilirsiniz."
+                : "Seçili kategoride etkinlik bulunmuyor. Tüm etkinlikleri görmek için filtreyi sıfırlayabilirsiniz."
+            }
+            actionLabel={allEvents.length === 0 ? "Örnek Test Verilerini Yükle" : "Tüm Etkinlikleri Göster"}
+            onAction={allEvents.length === 0 ? loadSampleEvents : () => setSelectedCategory("all")}
           />
         ) : viewMode === "grouped" ? (
           // Alanlara göre gruplu görünüm
@@ -167,6 +210,15 @@ export function TestScreen() {
           events.map(item => <UpcomingEventRow key={item.id} item={item} onToggleComplete={toggleComplete} />)
         )}
       </View>
+
+      {/* Test Amaçlı Veri Girişi ve Yönetimi Modalı */}
+      <UpcomingEventCreateSheet
+        visible={createSheetVisible}
+        onClose={() => setCreateSheetVisible(false)}
+        onAdd={addCustomEvent}
+        onLoadSamples={loadSampleEvents}
+        onClearAll={clearAllEvents}
+      />
     </Screen>
   );
 }
@@ -262,5 +314,19 @@ const styles = themedStyles(() => ({
   },
   groupItemsContainer: {
     gap: mobileTheme.spacing.xxs,
+  },
+  headerAddBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xxs,
+    backgroundColor: mobileTheme.colors.primarySoft,
+    paddingHorizontal: mobileTheme.spacing.sm,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.full,
+    minHeight: 36,
+  },
+  headerAddText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.primary,
   },
 }));

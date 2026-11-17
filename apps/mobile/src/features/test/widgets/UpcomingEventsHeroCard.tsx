@@ -7,18 +7,30 @@ import type { UpcomingEventItem } from "../types";
 type UpcomingEventsHeroCardProps = {
   event?: UpcomingEventItem;
   onToggleComplete?: (id: string) => void;
+  onAddPress?: () => void;
 };
 
-export function UpcomingEventsHeroCard({ event, onToggleComplete }: UpcomingEventsHeroCardProps) {
+export function UpcomingEventsHeroCard({ event, onToggleComplete, onAddPress }: UpcomingEventsHeroCardProps) {
   if (!event) {
     return (
       <Card style={styles.card}>
         <View style={styles.emptyContainer}>
-          <Ionicons name="warning-outline" size={28} color={mobileTheme.colors.warning} />
-          <Text style={styles.emptyTitle}>API Bağlantısı Bulunmuyor</Text>
+          <Ionicons name="flask-outline" size={28} color={mobileTheme.colors.primary} />
+          <Text style={styles.emptyTitle}>Aktif Ajanda Etkinliği Yok</Text>
           <Text style={styles.emptySubtitle}>
-            Yaklaşan fatura, ödev ve sınav etkinlikleri henüz sunucu (API) üzerinden beslenmiyor.
+            Yaklaşan etkinlikleri görmek için test verisi ekleyebilir veya örnek verileri yükleyebilirsiniz.
           </Text>
+          {onAddPress && (
+            <Pressable
+              style={styles.emptyActionBtn}
+              onPress={onAddPress}
+              accessibilityRole="button"
+              accessibilityLabel="Test verisi ekle"
+            >
+              <Ionicons name="add" size={16} color={mobileTheme.colors.onPrimary} />
+              <Text style={styles.emptyActionText}>Test Verisi Ekle</Text>
+            </Pressable>
+          )}
         </View>
       </Card>
     );
@@ -240,5 +252,20 @@ const styles = themedStyles(() => ({
     ...mobileTheme.type.caption,
     color: mobileTheme.colors.textMuted,
     textAlign: "center",
+  },
+  emptyActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: mobileTheme.spacing.xs,
+    backgroundColor: mobileTheme.colors.primary,
+    paddingHorizontal: mobileTheme.spacing.md,
+    paddingVertical: mobileTheme.spacing.xs,
+    borderRadius: mobileTheme.radius.full,
+    marginTop: mobileTheme.spacing.xs,
+    minHeight: mobileTheme.touchTarget.min,
+  },
+  emptyActionText: {
+    ...mobileTheme.type.captionStrong,
+    color: mobileTheme.colors.onPrimary,
   },
 }));
