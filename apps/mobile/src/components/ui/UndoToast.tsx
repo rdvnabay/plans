@@ -10,10 +10,12 @@ type UndoToastProps = {
   onDismiss: () => void;
   /** Görünme süresi (ms). */
   duration?: number;
+  /** Alt kenardan özel uzaklık (ör. FAB/dock üstü). Belirtilmezse güvenli alan + 16 kullanılır. */
+  bottomOffset?: number;
 };
 
 /** Ekranın altında kısa bildirim; "Geri al" süresi dolunca kendiliğinden kapanır. */
-export function UndoToast({ toast, onDismiss, duration = 5000 }: UndoToastProps) {
+export function UndoToast({ toast, onDismiss, duration = 5000, bottomOffset }: UndoToastProps) {
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
@@ -24,7 +26,10 @@ export function UndoToast({ toast, onDismiss, duration = 5000 }: UndoToastProps)
 
   if (!toast) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.host, { bottom: insets.bottom + 16 }]}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.host, { bottom: bottomOffset ?? insets.bottom + mobileTheme.spacing.md }]}
+    >
       <View style={styles.toast} accessibilityLiveRegion="polite" accessibilityRole="alert">
         <Text style={styles.message}>{toast.message}</Text>
         {toast.onUndo ? (
@@ -46,7 +51,7 @@ export function UndoToast({ toast, onDismiss, duration = 5000 }: UndoToastProps)
 }
 
 const styles = themedStyles(() => ({
-  host: { position: "absolute", left: 16, right: 16 },
+  host: { position: "absolute", left: 16, right: 16, zIndex: 60, elevation: 12 },
   toast: {
     minHeight: 56,
     flexDirection: "row",
