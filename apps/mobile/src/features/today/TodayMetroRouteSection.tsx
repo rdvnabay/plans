@@ -44,6 +44,7 @@ export type MetroStationItem = {
   notes?: string;
   isCompleted: boolean;
   isCurrent: boolean;
+  isPrayer?: boolean;
   rawBlock?: PlanBlock;
   rawActivity?: DayActivity;
   freeSlot?: {
@@ -133,6 +134,8 @@ export function getCategoryInfo(block: PlanBlock): {
         return { category: "study", categoryLabel: "Ders", icon: "school-outline" };
       case "language":
         return { category: "routine", categoryLabel: "Dil", icon: "chatbubble-ellipses-outline" };
+      case "islam":
+        return { category: "prayer", categoryLabel: "İbadet", icon: "moon-outline" };
       default: {
         const meta = metaFor(block.link.module);
         return { category: "routine", categoryLabel: meta.name, icon: meta.icon as keyof typeof Ionicons.glyphMap };
@@ -300,12 +303,17 @@ export function TodayMetroRouteSection({
           isToday &&
           (liveFocus?.runningFocusId === block.id || (startMin <= nowMinutes && endMin > nowMinutes && !isDone));
         const catInfo = getCategoryInfo(block);
+        const prayerMeta = flow.prayerMetaByBlockId.get(block.id);
         const realTargetText = block.target
           ? formatTarget(block.target)
           : item.progress
             ? `${item.progress.value}/${item.progress.target.value} ${formatTarget(item.progress.target)}`
             : undefined;
-        const targetText = realTargetText ?? getFallbackTargetMetric(catInfo.category, block.title, duration);
+        const targetText = prayerMeta
+          ? isDone
+            ? "Farz eda edildi"
+            : "Namaz vakti · Farz bekleniyor"
+          : (realTargetText ?? getFallbackTargetMetric(catInfo.category, block.title, duration));
         const attachedActs =
           item.activities.length > 0
             ? item.activities.map(a => `${a.title}${a.detail ? ` (${a.detail})` : ""}`).join(" · ")
@@ -327,6 +335,7 @@ export function TodayMetroRouteSection({
           notes: attachedActs,
           isCompleted: isDone,
           isCurrent,
+          isPrayer: Boolean(prayerMeta),
           rawBlock: block,
         });
       } else if (item.kind === "extra") {
@@ -442,7 +451,13 @@ export function TodayMetroRouteSection({
     if (station.rawBlock) {
       flow.complete(station.rawBlock);
       AccessibilityInfo.announceForAccessibility(
-        station.isCompleted ? `${station.title} istasyonu geri alındı.` : `${station.title} istasyonu tamamlandı.`
+        station.isPrayer
+          ? station.isCompleted
+            ? `${station.title} işareti geri alındı.`
+            : `${station.title} kılındı olarak işaretlendi.`
+          : station.isCompleted
+            ? `${station.title} istasyonu geri alındı.`
+            : `${station.title} istasyonu tamamlandı.`
       );
     }
   };
@@ -558,6 +573,8 @@ export function TodayMetroRouteSection({
     const isTransfer = act.category === "break";
     const actTokens = getMetroCategoryToken(act.category);
 
+    const rawBlock = act.rawBlock;
+
     return (
       <View
         key={act.id}
@@ -645,25 +662,29 @@ export function TodayMetroRouteSection({
                 {act.notes ? <Text style={styles.expandedNotes}>{act.notes}</Text> : null}
 
                 <View style={styles.expandedBtnRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => handleToggleStation(act)}
-                    style={[styles.stationActionBtn, act.isCompleted && styles.stationActionBtnDone]}
-                  >
-                    <Ionicons
-                      name={act.isCompleted ? "checkmark-circle" : "checkbox-outline"}
-                      size={16}
-                      color={act.isCompleted ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
-                    />
-                    <Text style={[styles.stationActionBtnText, act.isCompleted && styles.stationActionBtnTextDone]}>
-                      {act.isCompleted ? "Geri Al" : "İstasyonu Tamamla"}
-                    </Text>
-                  </Pressable>
-
-                  {act.rawBlock && onOpenSession && !flow.isPast ? (
+                  {act.isPrayer && flow.isFuture ? (
+                    <Text style={styles.expandedHint}>Vakit gelince işaretlenebilir.</Text>
+                  ) : (
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => onOpenSession(act.rawBlock!)}
+                      onPress={() => handleToggleStation(act)}
+                      style={[styles.stationActionBtn, act.isCompleted && styles.stationActionBtnDone]}
+                    >
+                      <Ionicons
+                        name={act.isCompleted ? "checkmark-circle" : "checkbox-outline"}
+                        size={16}
+                        color={act.isCompleted ? mobileTheme.colors.onPrimary : mobileTheme.colors.text}
+                      />
+                      <Text style={[styles.stationActionBtnText, act.isCompleted && styles.stationActionBtnTextDone]}>
+                        {act.isCompleted ? "Geri Al" : act.isPrayer ? "Kılındı İşaretle" : "İstasyonu Tamamla"}
+                      </Text>
+                    </Pressable>
+                  )}
+
+                  {!act.isPrayer && rawBlock && onOpenSession && !flow.isPast ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => onOpenSession(rawBlock)}
                       style={styles.sessionBtn}
                     >
                       <Ionicons name="play" size={14} color={mobileTheme.colors.primary} />
@@ -671,13 +692,18 @@ export function TodayMetroRouteSection({
                     </Pressable>
                   ) : null}
 
-                  {act.rawBlock ? (
+                  {rawBlock ? (
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => flow.openBlock(act.rawBlock!)}
+                      accessibilityLabel={act.isPrayer ? "İslami gelişim ekranını aç" : `${act.title} planını düzenle`}
+                      onPress={() => flow.openBlock(rawBlock)}
                       style={styles.editBtn}
                     >
-                      <Ionicons name="create-outline" size={14} color={mobileTheme.colors.textSecondary} />
+                      <Ionicons
+                        name={act.isPrayer ? "moon-outline" : "create-outline"}
+                        size={14}
+                        color={mobileTheme.colors.textSecondary}
+                      />
                     </Pressable>
                   ) : null}
                 </View>
@@ -1109,8 +1135,14 @@ const styles = themedStyles(() => ({
   },
   expandedBtnRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: 8,
+  },
+  expandedHint: {
+    flex: 1,
+    ...mobileTheme.type.caption,
+    color: mobileTheme.colors.textSecondary,
   },
   stationActionBtn: {
     flex: 1,
