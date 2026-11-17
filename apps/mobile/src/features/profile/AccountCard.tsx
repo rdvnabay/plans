@@ -12,7 +12,7 @@ import { useAuth } from "@/state/AuthSession";
 import { mobileTheme, themedStyles } from "@/theme";
 
 function providerLabel(providers?: string[]) {
-  if (!providers || providers.length === 0) return "İvme Hesabı";
+  if (!providers || providers.length === 0) return "Devam Hesabı";
   const names = providers.map(provider =>
     provider === "google" ? "Google" : provider === "password" ? "E-posta" : provider
   );
