@@ -6,19 +6,27 @@ import type { UpcomingEventItem } from "../types";
 
 type UpcomingEventsHeroCardProps = {
   event?: UpcomingEventItem;
+  periodLabel?: string;
   onToggleComplete?: (id: string) => void;
   onAddPress?: () => void;
 };
 
-export function UpcomingEventsHeroCard({ event, onToggleComplete, onAddPress }: UpcomingEventsHeroCardProps) {
+export function UpcomingEventsHeroCard({
+  event,
+  periodLabel,
+  onToggleComplete,
+  onAddPress,
+}: UpcomingEventsHeroCardProps) {
   if (!event) {
     return (
       <Card style={styles.card}>
         <View style={styles.emptyContainer}>
           <Ionicons name="flask-outline" size={28} color={mobileTheme.colors.primary} />
-          <Text style={styles.emptyTitle}>Aktif Ajanda Etkinliği Yok</Text>
+          <Text style={styles.emptyTitle}>
+            {periodLabel ? `${periodLabel} İçin Sıradaki Etkinlik Yok` : "Aktif Ajanda Etkinliği Yok"}
+          </Text>
           <Text style={styles.emptySubtitle}>
-            Yaklaşan etkinlikleri görmek için test verisi ekleyebilir veya örnek verileri yükleyebilirsiniz.
+            Bu döneme yeni bir test etkinliği ekleyebilir veya farklı bir aya/yıllık görünüme geçebilirsiniz.
           </Text>
           {onAddPress && (
             <Pressable
