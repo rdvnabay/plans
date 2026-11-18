@@ -127,7 +127,7 @@ function EditBlockSheetContent({
 }) {
   const { block, dateKey } = target;
   const isPast = dateKey < logicalDayKey(new Date());
-  const canLogProgress = Boolean(block.link?.refId) && !["courses", "islam"].includes(block.link?.module ?? "");
+  const canLogProgress = Boolean(block.link?.refId) && block.link?.module !== "courses";
   const [view, setView] = useState<EditorView>(target.initialTab === "log" && canLogProgress ? "log" : "detail");
   const [isDone, setIsDone] = useState<boolean>(Boolean(block.done || target.isCompleted));
   const [overlapNotice, setOverlapNotice] = useState<string | null>(null);

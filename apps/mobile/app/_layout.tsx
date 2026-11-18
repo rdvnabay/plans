@@ -121,7 +121,6 @@ function ThemedStack({ fontsReady }: { fontsReady: boolean }) {
               <Stack.Screen name="library-books" />
               <Stack.Screen name="sports" />
               <Stack.Screen name="language" />
-              <Stack.Screen name="islam" />
               <Stack.Screen name="budget" />
               <Stack.Screen name="calendar" />
               <Stack.Screen name="add" />

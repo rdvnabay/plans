@@ -10,7 +10,6 @@ internal static class ModuleRegistry
         [
             new BudgetHostModule(),
             new CoursesHostModule(),
-            new IslamModule(),
             new StudySessionsModule(),
             new TechModule(),
             new UsersModule(),

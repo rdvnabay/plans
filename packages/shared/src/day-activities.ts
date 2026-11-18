@@ -1,12 +1,11 @@
 /**
- * Günlük aktivite listesi: farklı alanlardan gelen kayıtları (sınav, kitap, spor, dil, İslami…) tek zaman
+ * Günlük aktivite listesi: farklı alanlardan gelen kayıtları (sınav, kitap, spor, dil…) tek zaman
  * çizelgesinde toplar ve günün özetini çıkarır. Mobil "Aktiviteler" sekmesi kullanır.
  */
 
 import type { PlanTargetUnit } from "./day-plan";
 
-export type DayActivityModule =
-  "exams" | "library" | "sports" | "islam" | "language" | "courses" | "tech" | "health" | "other";
+export type DayActivityModule = "exams" | "library" | "sports" | "language" | "courses" | "tech" | "health" | "other";
 
 export type DayActivity = {
   id: string;
@@ -41,7 +40,6 @@ const moduleByType: Record<string, DayActivityModule> = {
   library: "library",
   sports: "sports",
   sport: "sports",
-  islam: "islam",
   language: "language",
   course: "courses",
   courses: "courses",

@@ -94,7 +94,7 @@ Use case'ler dikey dilimdir; command/query ve handler aynı use case klasöründ
 
 ## 7. Modül envanteri ve geçiş bağımlılıkları
 
-Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Islam, Language, RecurringPlans, Sports, StudySessions, Tech ve Users (eski adıyla UserModules; kullanıcı tercihleri de bu modüle dahildir). Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
+Güncel main'deki başlangıç modülleri: Activity, Books, Budget, DailyTimeline, Dashboard, Exams, Export, Goals, Health, Language, RecurringPlans, Sports, StudySessions, Tech ve Users (eski adıyla UserModules; kullanıcı tercihleri de bu modüle dahildir). Identity iş modülü değil platform yeteneğidir; hedef host/platform sınırı geçiş envanterinde ayrıca ele alınır.
 
 Auth modülü `src/Modules/Auth` altında dört projeyle çıkarıldı ([ADR 0010](../adr/0010-auth-module-extraction.md)): `Auth.Api` `Endpoints/AuthEndpoints.cs` altında 12 Minimal API endpoint'i, HTTP request kayıtları ve hız sınırı politikaları; `Auth.Application` on bir use case (Register, Login, GoogleSignIn, RefreshSession, Logout, LogoutAll, ForgotPassword, ResetPassword, ConfirmEmail, ResendConfirmation, GetCurrentUser), portlar (`IAccountStore`, `IAccountSignIn`, `IAccountSecurity`, `IAccountCodes`, `IAccountEmails`, `IAuthTokens`, `IRefreshTokenStore`, `IGoogleIdTokenValidator`), Identity'den bağımsız sözleşmeler ve yapılandırma tipleri; `Auth.Infrastructure` portların Identity/EF uygulamaları, token servisleri, Google doğrulaması, e-posta kuyruğu/taşıyıcıları, JWT bearer ve development guest şeması; `Auth.Contracts` şimdilik boş (envanter parity). Identity persistence (`PersonalHubUser`, `RefreshToken`, DbContext eşlemeleri, migration'lar) `Auth.Infrastructure` içine taşındı ([ADR 0010](../adr/0010-auth-module-extraction.md), #346); geçici `PersonalHub.Infrastructure` projesi kaldırıldı (#855). `ICurrentUser`, `HttpCurrentUser` ve `MissingUserIdentityException` modül dışı (cross-cutting) kalır.
 
@@ -102,7 +102,7 @@ Mevcut kodda gözlenen çapraz modül kullanımları geçiş sırasını belirle
 
 | Tüketen | Sağlayıcı/sınır | Yapılacak |
 |---|---|---|
-| Books, Exams, Goals, Islam, Language, Sports, StudySessions, Tech | Activity / StudySessions | Oturum yazma portunun gerçek sahibini belirle; yalnız sağlayıcı Contracts'ı kullan. |
+| Books, Exams, Goals, Language, Sports, StudySessions, Tech | Activity / StudySessions | Oturum yazma portunun gerçek sahibini belirle; yalnız sağlayıcı Contracts'ı kullan. |
 | Dashboard, Export | Activity | Okuma modellerini ID tabanlı ve dar Contracts arayüzüne taşı. |
 | Dashboard, Export | Exams | Sınav neti kuralı için sağlayıcı modülün read contract'ını kullan. |
 | Goals | Sports | Spor ilerleme sorgusunu Sports.Contracts üzerinden sağla. |

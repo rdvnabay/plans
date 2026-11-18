@@ -1,6 +1,5 @@
 import { parseAmount } from "@/features/budget/api";
 import { calculateNet } from "@/features/exams/api";
-import { countDone, emptyPrayerDay, fardKeys } from "@/features/islam/api";
 import { monthRange } from "@/features/modules/shared";
 
 describe("parseAmount", () => {
@@ -27,14 +26,6 @@ describe("calculateNet", () => {
 
   it("net eksiye düşmez", () => {
     expect(calculateNet("ayt", 0, 10)).toBe(0);
-  });
-});
-
-describe("namaz sayımı", () => {
-  it("farzları ve tüm işaretleri ayrı sayar", () => {
-    const day = { ...emptyPrayerDay("2026-10-16"), fajrFard: true, dhuhrFard: true, ishaWitr: true };
-    expect(countDone(day, fardKeys)).toBe(2);
-    expect(countDone(day)).toBe(3);
   });
 });
 

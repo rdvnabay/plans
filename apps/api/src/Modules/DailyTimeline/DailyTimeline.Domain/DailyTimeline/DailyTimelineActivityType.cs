@@ -6,7 +6,6 @@ public enum DailyTimelineActivityType
     Reading,
     Sport,
     Language,
-    Worship,
     Work,
     Break,
     Other

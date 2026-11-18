@@ -45,9 +45,6 @@ function getBlockMeta(block: PlanBlock): { icon: keyof typeof Ionicons.glyphMap;
   if (cat.includes("kod") || cat.includes("yazılım") || cat.includes("tech")) {
     return { icon: "code-slash-outline", area: block.category || "Yazılım" };
   }
-  if (cat.includes("namaz") || cat.includes("islam") || cat.includes("kuran") || cat.includes("dua")) {
-    return { icon: "moon-outline", area: block.category || "İbadet" };
-  }
   return { icon: "sunny-outline", area: block.category || "Rutin" };
 }
 

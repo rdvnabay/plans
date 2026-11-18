@@ -174,30 +174,6 @@
   <data name="Budget.Entry.NotFound.Detail" xml:space="preserve">
     <value>The requested budget entry could not be found.</value>
   </data>
-  <data name="Islam.Category.NotFound.Title" xml:space="preserve">
-    <value>Islam category not found.</value>
-  </data>
-  <data name="Islam.Category.NotFound.Detail" xml:space="preserve">
-    <value>The requested Islam category could not be found.</value>
-  </data>
-  <data name="Islam.Topic.NotFound.Title" xml:space="preserve">
-    <value>Topic not found.</value>
-  </data>
-  <data name="Islam.Topic.NotFound.Detail" xml:space="preserve">
-    <value>The requested topic could not be found.</value>
-  </data>
-  <data name="Islam.StudyNote.NotFound.Title" xml:space="preserve">
-    <value>Study note not found.</value>
-  </data>
-  <data name="Islam.StudyNote.NotFound.Detail" xml:space="preserve">
-    <value>The requested study note could not be found.</value>
-  </data>
-  <data name="Islam.QuranReadingProgress.NotFound.Title" xml:space="preserve">
-    <value>Quran reading record not found.</value>
-  </data>
-  <data name="Islam.QuranReadingProgress.NotFound.Detail" xml:space="preserve">
-    <value>The requested Quran reading record could not be found.</value>
-  </data>
   <data name="Languages.VocabularyCard.NotFound.Title" xml:space="preserve">
     <value>Vocabulary card not found.</value>
   </data>

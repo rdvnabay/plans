@@ -8,7 +8,6 @@ const featureModules = [
   "budget",
   "dashboard",
   "exams",
-  "islam",
   "language",
   "library",
   "modules",

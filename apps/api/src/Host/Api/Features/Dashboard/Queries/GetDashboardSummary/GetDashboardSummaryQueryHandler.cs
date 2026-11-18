@@ -19,7 +19,6 @@ public sealed class GetDashboardSummaryQueryHandler
         [ModuleType.Library] = "#6366f1",
         [ModuleType.Language] = "#a855f7",
         [ModuleType.Sports] = "#10b981",
-        [ModuleType.Islam] = "#ec4899",
         [ModuleType.Tech] = "#14b8a6",
     }.ToFrozenDictionary();
 
@@ -163,7 +162,6 @@ public sealed class GetDashboardSummaryQueryHandler
             new("Entelektüel (Kitap)", CalculateDimensionScore(SumMinutes(moduleTotals, ModuleType.Library), 120), SumMinutes(moduleTotals, ModuleType.Library)),
             new("Dil & Hafıza", CalculateDimensionScore(SumMinutes(moduleTotals, ModuleType.Language), 90), SumMinutes(moduleTotals, ModuleType.Language)),
             new("Fiziksel (Spor)", CalculateDimensionScore(SumMinutes(moduleTotals, ModuleType.Sports), 120), SumMinutes(moduleTotals, ModuleType.Sports)),
-            new("Manevi (İslam)", CalculateDimensionScore(SumMinutes(moduleTotals, ModuleType.Islam), 90), SumMinutes(moduleTotals, ModuleType.Islam)),
             new("Mesleki (Yazılım)", CalculateDimensionScore(SumMinutes(moduleTotals, ModuleType.Tech), 180), SumMinutes(moduleTotals, ModuleType.Tech))
         };
 

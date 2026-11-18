@@ -199,14 +199,6 @@ function moduleOfBlock(block: PlanBlock, isCourse: boolean): DayActivityModule |
   if (cat.includes("sınav") || cat.includes("çalışma") || cat.includes("ders")) return "exams";
   if (cat.includes("dil") || cat.includes("ingilizce")) return "language";
   if (cat.includes("kitap") || cat.includes("oku")) return "library";
-  if (
-    cat.includes("namaz") ||
-    cat.includes("islam") ||
-    cat.includes("kuran") ||
-    cat.includes("dua") ||
-    cat.includes("ibadet")
-  )
-    return "islam";
   if (cat.includes("kod") || cat.includes("yazılım") || cat.includes("tech")) return "tech";
   return "other";
 }
@@ -249,7 +241,7 @@ export function ModuleActivityList({
     moduleKeys.add(moduleOfBlock(block, isCourse));
   }
 
-  const preferredOrder = ["exams", "courses", "library", "sports", "language", "islam", "tech", "health", "other"];
+  const preferredOrder = ["exams", "courses", "library", "sports", "language", "tech", "health", "other"];
   const sortedModuleKeys = Array.from(moduleKeys).sort((a, b) => {
     const aIdx = preferredOrder.indexOf(a);
     const bIdx = preferredOrder.indexOf(b);

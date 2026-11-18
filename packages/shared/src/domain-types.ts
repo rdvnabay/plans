@@ -14,7 +14,7 @@ export interface User extends BaseEntity {
 }
 
 // ─── Module Types ─────────────────────────────────────────────
-export type ModuleType = "exam" | "library" | "sports" | "islam" | "language" | "tech";
+export type ModuleType = "exam" | "library" | "sports" | "language" | "tech";
 
 // ─── Study Session (Tüm modüllerin ortak birimi) ──────────────
 export interface StudySession extends BaseEntity {

@@ -83,7 +83,6 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
     blocks,
     activitiesQuery: activities,
     coursesOverview,
-    prayerMonthQuery,
     editor,
     setEditor,
     toast,
@@ -174,14 +173,10 @@ export function TodayScreen({ requestedDateKey }: TodayScreenProps = {}) {
         verticalPadding={0}
         refreshControl={
           <RefreshControl
-            refreshing={activities.isRefetching || coursesOverview.isRefetching || prayerMonthQuery.isRefetching}
+            refreshing={activities.isRefetching || coursesOverview.isRefetching}
             onRefresh={() => {
               refreshPlansFromServer();
-              void Promise.all([
-                activities.refetch(),
-                coursesOverview.refetch(),
-                ...(prayerMonthQuery.isEnabled ? [prayerMonthQuery.refetch()] : []),
-              ]);
+              void Promise.all([activities.refetch(), coursesOverview.refetch()]);
             }}
             tintColor={mobileTheme.colors.primary}
           />

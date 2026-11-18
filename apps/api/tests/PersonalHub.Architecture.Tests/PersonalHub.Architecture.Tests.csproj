@@ -24,7 +24,6 @@
     <ProjectReference Include="../../src/BuildingBlocks/Infrastructure/PersonalHub.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/RecurringPlans/RecurringPlans.Application/PersonalHub.Modules.RecurringPlans.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Exams/Exams.Application/PersonalHub.Modules.Exams.Application.csproj" />
-    <ProjectReference Include="../../src/Modules/Islam/Islam.Application/PersonalHub.Modules.Islam.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Languages/Languages.Application/PersonalHub.Modules.Languages.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Tech/Tech.Application/PersonalHub.Modules.Tech.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Health/Health.Application/PersonalHub.Modules.Health.Application.csproj" />

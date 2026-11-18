@@ -8,7 +8,6 @@ This project is the stable cross-module boundary for activity data. It intention
 | --- | --- | --- |
 | Books.Infrastructure | `IBookReadingSessionStore` | Read, create, update, and remove book reading activity |
 | Exams.Infrastructure | `IStudySessionActivityReader` | Read exam activity records and map them to exam-owned models |
-| Islam.Infrastructure | `IStudySessionActivityReader`, `IStudySessionActivityWriter` | Read Islam activity and add activity records |
 | Sports.Infrastructure | `IStudySessionActivityWriter` | Add, synchronize, and remove the daily activity mirror of a sport session |
 | Tech.Infrastructure | `IStudySessionActivityReader`, `IStudySessionActivityWriter` | Read and add technology activity |
 | Goals.Application | `IStudySessionGoalProgressReader` | Read the minimal session facts used by goal progress calculations |

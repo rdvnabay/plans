@@ -59,7 +59,6 @@ function buildModuleTitle(kind: PlanKind, link: PlanLink): string {
   if (kind === "exams") return `${link.label} çalışması`;
   if (kind === "language") return `${link.label} pratiği`;
   if (kind === "courses") return `${link.label} dersi`;
-  if (kind === "islam") return link.label;
   return link.label;
 }
 
@@ -68,7 +67,6 @@ function selectionHint(kind: PlanKind): string {
   if (kind === "exams") return "Çalışacağın dersi seç.";
   if (kind === "courses") return "Dersini seç.";
   if (kind === "language") return "Pratik yapacağın dili seç.";
-  if (kind === "islam") return "İbadet veya çalışmanı seç.";
   return "Spor branşını seç.";
 }
 

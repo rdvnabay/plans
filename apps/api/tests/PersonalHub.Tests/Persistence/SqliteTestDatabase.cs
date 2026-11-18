@@ -10,7 +10,6 @@ using PersonalHub.Modules.DailyTimeline.Infrastructure.Persistence;
 using PersonalHub.Modules.Exams.Infrastructure.Persistence;
 using PersonalHub.Modules.Goals.Infrastructure.Persistence;
 using PersonalHub.Modules.Health.Infrastructure.Persistence;
-using PersonalHub.Modules.Islam.Infrastructure.Persistence;
 using PersonalHub.Modules.Languages.Infrastructure.Persistence;
 using PersonalHub.Modules.RecurringPlans.Infrastructure.Persistence;
 using PersonalHub.Modules.Sports.Infrastructure.Persistence;
@@ -52,8 +51,6 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         await healthContext.Database.EnsureCreatedAsync();
         await using var languagesContext = database.CreateLanguagesContext();
         await languagesContext.Database.EnsureCreatedAsync();
-        await using var islamContext = database.CreateIslamContext();
-        await islamContext.Database.EnsureCreatedAsync();
         await using var sportsContext = database.CreateSportsContext();
         await sportsContext.Database.EnsureCreatedAsync();
         await using var techContext = database.CreateTechContext();
@@ -99,11 +96,6 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         .Options);
 
     internal LanguagesDbContext CreateLanguagesContext() => new(new DbContextOptionsBuilder<LanguagesDbContext>()
-        .UseSqlite(connection)
-        .AddInterceptors(counter)
-        .Options);
-
-    internal IslamDbContext CreateIslamContext() => new(new DbContextOptionsBuilder<IslamDbContext>()
         .UseSqlite(connection)
         .AddInterceptors(counter)
         .Options);

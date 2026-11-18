@@ -15,7 +15,6 @@ import type {
   GoalDto,
   ExamSubject,
   ExamSummaryResponse,
-  IslamSummaryDto,
   MockExamDto,
   ExamAnalyticsResponse,
   UpdateExamGoalInput,
@@ -23,11 +22,6 @@ import type {
   LibrarySummaryDto,
   ListBooksParams,
   PagedBooksDto,
-  PrayerTrackingDayDto,
-  QuranReadingProgressDayDto,
-  QuranReadingProgressDto,
-  QuranReadingStartDto,
-  RecordQuranReadingPayload,
   RecordReadingSessionPayload,
   SportsAnalyticsResponse,
   SportsCalendarResponse,
@@ -35,7 +29,6 @@ import type {
   UpdateSportsPreferencesPayload,
   SportSessionDto,
   SportsSummaryDto,
-  UpsertPrayerTrackingPayload,
   AppModulePreference,
   UserModulesResponse,
   CourseDto,
@@ -76,7 +69,7 @@ export type AuthOptionsDto = { googleEnabled: boolean; passwordEnabled: boolean 
 /** Plan içeriği (günlük etkinlik ve tekrarlayan plan ortak alanları); saatsiz planda start/end boş. */
 export type PlanContentPayload = {
   title: string;
-  type: "study" | "reading" | "sport" | "language" | "worship" | "work" | "break" | "other";
+  type: "study" | "reading" | "sport" | "language" | "work" | "break" | "other";
   start?: string | null;
   end?: string | null;
   note?: string | null;
@@ -263,7 +256,7 @@ export const mobileApi = {
   }): Promise<{ data: StudySession }> {
     return request("/api/v1/sessions", { method: "POST", body: JSON.stringify(payload) });
   },
-  /** Sınav, dil, İslami ve teknoloji kaydını siler (kitap ve spor kayıtları kendi uç noktalarından silinir). */
+  /** Sınav, dil ve teknoloji kaydını siler (kitap ve spor kayıtları kendi uç noktalarından silinir). */
   deleteExamSession(id: string): Promise<void> {
     return request(`/api/v1/sessions/${id}`, { method: "DELETE" });
   },
@@ -380,31 +373,6 @@ export const mobileApi = {
         ...(planBlockId ? { planBlockId } : {}),
       }),
     });
-  },
-  getIslamSummary(): Promise<{ data: IslamSummaryDto }> {
-    return request("/api/v1/islam/summary");
-  },
-  getPrayerTracking(from: string, to: string): Promise<{ data: PrayerTrackingDayDto[] }> {
-    return request(`/api/v1/islam/prayer-tracking?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
-  },
-  savePrayerTracking(payload: UpsertPrayerTrackingPayload): Promise<{ data: PrayerTrackingDayDto }> {
-    return request("/api/v1/islam/prayer-tracking", { method: "PUT", body: JSON.stringify(payload) });
-  },
-  getQuranReading(from: string, to: string): Promise<{ data: QuranReadingProgressDayDto[] }> {
-    const query = new URLSearchParams({ from, to });
-    return request(`/api/v1/islam/quran-reading?${query.toString()}`);
-  },
-  getQuranProgress(): Promise<{ data: QuranReadingProgressDto }> {
-    return request("/api/v1/islam/quran-reading/progress");
-  },
-  getQuranStart(date: string): Promise<{ data: QuranReadingStartDto }> {
-    return request(`/api/v1/islam/quran-reading/start?date=${encodeURIComponent(date)}`);
-  },
-  recordQuranReading(payload: RecordQuranReadingPayload): Promise<{ data: QuranReadingProgressDayDto }> {
-    return request("/api/v1/islam/quran-reading", { method: "PUT", body: JSON.stringify(payload) });
-  },
-  deleteQuranReading(id: string): Promise<void> {
-    return request(`/api/v1/islam/quran-reading/${id}`, { method: "DELETE" });
   },
   async getBudgetEntries(scope: number, from: string, to: string): Promise<{ data: BudgetEntryDto[] }> {
     const query = new URLSearchParams({ scope: String(scope), from, to });

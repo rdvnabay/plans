@@ -13,7 +13,7 @@ import { isTransientError } from "./errors";
  * Cihazda saklanan sorguların kök anahtarları; listede olmayan sorgu yalnız bellekte kalır (en az veri).
  * Hesap bilgisi (e-posta), bildirim izni ve zaten AsyncStorage'dan okunan yerel tercihler bilerek dışarıda.
  */
-const PERSISTED_QUERY_ROOTS = ["dashboard", "activity", "exams", "library", "sports", "language", "islam", "budget"];
+const PERSISTED_QUERY_ROOTS = ["dashboard", "activity", "exams", "library", "sports", "language", "budget"];
 /** Çevrimdışı açılışta gösterilecek verinin en uzun ömrü; kalıcı sorgular bellekte de bu kadar tutulur. */
 const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 /**

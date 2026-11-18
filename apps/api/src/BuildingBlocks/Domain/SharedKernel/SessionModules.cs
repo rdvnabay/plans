@@ -10,7 +10,6 @@ public static class SessionModules
     public const string LibraryKey = "library";
     public const string LanguageKey = "language";
     public const string SportsKey = "sports";
-    public const string IslamKey = "islam";
     public const string TechKey = "tech";
 
     /// <summary>In dashboard display order.</summary>
@@ -20,7 +19,6 @@ public static class SessionModules
         new(ModuleType.Library, LibraryKey, "Kitap Rafı"),
         new(ModuleType.Language, LanguageKey, "Dil Öğrenme"),
         new(ModuleType.Sports, SportsKey, "Spor Takibi"),
-        new(ModuleType.Islam, IslamKey, "İslami Gelişim"),
         new(ModuleType.Tech, TechKey, "Yazılım & YZ"),
     ];
 }

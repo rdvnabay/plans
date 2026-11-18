@@ -17,7 +17,6 @@ public static class ModuleCatalog
         new("sports", "Spor Takibi", "Antrenman ve aktivite kayıtlarınızı izleyin.", "/sports", false, true),
         new("health", "Sağlık & Aktivite", "Günlük adım ve kilo takibinizi yönetin.", "/health", false, true),
         new("budget", "Bütçe & Harcamalar", "Gelir ve giderlerinizi düzenleyin.", "/budget", false, true),
-        new("islam", "İslami Gelişim", "İbadet ve öğrenme takibinizi yönetin.", "/islam", false, true),
         new("tech", "Yazılım & YZ", "Teknoloji öğrenme yol haritanızı izleyin.", "/tech", false, true),
     ];
 
