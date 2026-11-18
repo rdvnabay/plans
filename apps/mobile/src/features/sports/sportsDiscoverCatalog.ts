@@ -40,6 +40,7 @@ export type SportsDiscoverProgram = {
   durationDays: number;
   frequencyLabel: string;
   daysPerWeek: number;
+  sessionDurationMinutes: number;
   badgeLabel: string;
   badgeTone: SportsBadgeTone;
   coverTone: SportsCoverTone;
@@ -101,6 +102,7 @@ export const SPORTS_DISCOVER_PROGRAMS: readonly SportsDiscoverProgram[] = [
     durationDays: 28,
     frequencyLabel: "Haftada 3 gün",
     daysPerWeek: 3,
+    sessionDurationMinutes: 25,
     badgeLabel: "Ücretsiz program",
     badgeTone: "free",
     coverTone: "running",
@@ -124,6 +126,7 @@ export const SPORTS_DISCOVER_PROGRAMS: readonly SportsDiscoverProgram[] = [
     durationDays: 14,
     frequencyLabel: "Haftada 5 gün",
     daysPerWeek: 5,
+    sessionDurationMinutes: 20,
     badgeLabel: "Popüler",
     badgeTone: "neutral",
     coverTone: "strength",
@@ -147,6 +150,7 @@ export const SPORTS_DISCOVER_PROGRAMS: readonly SportsDiscoverProgram[] = [
     durationDays: 21,
     frequencyLabel: "Haftada 4 gün",
     daysPerWeek: 4,
+    sessionDurationMinutes: 15,
     badgeLabel: "Ücretsiz program",
     badgeTone: "free",
     coverTone: "flexibility",
@@ -170,6 +174,7 @@ export const SPORTS_DISCOVER_PROGRAMS: readonly SportsDiscoverProgram[] = [
     durationDays: 28,
     frequencyLabel: "Haftada 3 gün",
     daysPerWeek: 3,
+    sessionDurationMinutes: 30,
     badgeLabel: "Popüler",
     badgeTone: "neutral",
     coverTone: "cardio",
@@ -193,6 +198,7 @@ export const SPORTS_DISCOVER_PROGRAMS: readonly SportsDiscoverProgram[] = [
     durationDays: 42,
     frequencyLabel: "Haftada 4 gün",
     daysPerWeek: 4,
+    sessionDurationMinutes: 35,
     badgeLabel: "Ücretsiz program",
     badgeTone: "free",
     coverTone: "running",
@@ -216,6 +222,7 @@ export const SPORTS_DISCOVER_PROGRAMS: readonly SportsDiscoverProgram[] = [
     durationDays: 28,
     frequencyLabel: "Haftada 4 gün",
     daysPerWeek: 4,
+    sessionDurationMinutes: 45,
     badgeLabel: "Popüler",
     badgeTone: "neutral",
     coverTone: "strength",

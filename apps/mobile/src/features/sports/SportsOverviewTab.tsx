@@ -20,6 +20,7 @@ type SportsOverviewTabProps = {
 export function SportsOverviewTab({ searchOpen, onNotify }: SportsOverviewTabProps) {
   const [selectedProgram, setSelectedProgram] = useState<SportsDiscoverProgram | null>(null);
   const {
+    todayKey,
     query,
     setQuery,
     activeGoal,
@@ -31,7 +32,8 @@ export function SportsOverviewTab({ searchOpen, onNotify }: SportsOverviewTabPro
     hasActiveFilters,
     toggleGoal,
     clearFilters,
-    toggleProgram,
+    saveProgramSchedule,
+    removeProgram,
   } = useSportsDiscoverPrograms(onNotify);
 
   useEffect(() => {
@@ -137,10 +139,12 @@ export function SportsOverviewTab({ searchOpen, onNotify }: SportsOverviewTabPro
 
       <SportsProgramSheet
         program={selectedProgram}
-        isAdded={selectedProgram ? activeRuleByProgramId.has(selectedProgram.id) : false}
+        todayKey={todayKey}
+        activeRule={selectedProgram ? activeRuleByProgramId.get(selectedProgram.id) : undefined}
         isPending={selectedProgram ? pendingIds.has(selectedProgram.id) : false}
         onClose={() => setSelectedProgram(null)}
-        onToggleAdd={item => void toggleProgram(item)}
+        onSaveSchedule={(item, schedule) => void saveProgramSchedule(item, schedule)}
+        onRemoveProgram={item => void removeProgram(item)}
       />
     </View>
   );
