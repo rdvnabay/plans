@@ -32,7 +32,7 @@ _`apps/mobile` (İvme) · Expo + React Native · Ortak TypeScript kuralları [ty
 ```text
 apps/mobile/
   app/                    yalnız Expo Router rotaları; her dosya bir features/* ekranını dışa aktarır
-    (tabs)/               Akış (index) · Ajanda (agenda) · Mağaza (store) · test (test)
+    (tabs)/               Akış (index) · Ajanda (agenda) · Mağaza (store) · Alanlar (test)
     <alan>.tsx, profile   geri düğmeli yığın sayfaları
   src/
     features/<alan>/      ekran, özel bileşenler ve hook'lar, api.ts (Query anahtarları ve mutasyonlar)

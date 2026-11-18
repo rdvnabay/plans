@@ -1,229 +1,266 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { UndoToast, type UndoToastState } from "@/components/ui/UndoToast";
+import type { ModuleKey } from "@/features/modules";
 import { mobileTheme, themedStyles } from "@/theme";
-import { AreaBentoCockpit } from "./prototypes/AreaBentoCockpit";
-import { AreaQuickSwitcher } from "./prototypes/AreaQuickSwitcher";
+import { AreasEditSheet } from "./AreasEditSheet";
+import { buildAreaDisplayItems, DEFAULT_PINNED_KEYS, type AreaDisplayItem } from "./areasData";
+import { OtherAreaGridCard } from "./OtherAreaGridCard";
+import { PinnedAreaCard } from "./PinnedAreaCard";
 
-type AreaModelId = "cockpit" | "switcher";
+const INITIAL_PRAYERS = 3;
+const INITIAL_READ_PAGES = 142;
+const TOTAL_BOOK_PAGES = 320;
 
 /**
- * Tasarım Laboratuvarı:
- * Alanlar (Gelişim Odakları) Deneyimi İçin 2 Temel Yaklaşım:
- *
- * 1. Seçenek A (Bento Kokpit):
- *    Alt menüde "Alanlar" sekmesi kalır, 7 alanın canlı verileri,
- *    anlık sayaçları ve tek dokunuşla işlem butonlarıyla donatılmış
- *    yüksek veri yoğunluklu bir yaşam kokpitine dönüşür.
- *
- * 2. Seçenek B (Global Quick Switcher):
- *    Alanlar sekmesi alt menüden çıkarılır; Bugün ve diğer ekranlardayken
- *    üstteki hızlı erişim butonundan alttan açılan zarif bir Bottom Sheet
- *    ile bağlam kaybolmadan alanlara doğrudan zıplanır.
+ * Alanlar ekranı: sabitlenen gelişim modülleri (tam genişlikli ilerleme/durum kartları)
+ * ve diğer modüller (2 sütunlu hızlı erişim ızgarası).
  */
 export function TestHubScreen() {
-  const [activeModel, setActiveModel] = useState<AreaModelId>("cockpit");
-  const [showRationale, setShowRationale] = useState<boolean>(false);
+  const [pinnedKeys, setPinnedKeys] = useState<ReadonlySet<ModuleKey>>(() => new Set(DEFAULT_PINNED_KEYS));
+  const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<ModuleKey>>(() => new Set());
+  const [completedPrayers, setCompletedPrayers] = useState(INITIAL_PRAYERS);
+  const [readPages, setReadPages] = useState(INITIAL_READ_PAGES);
+  const [workoutDoneToday, setWorkoutDoneToday] = useState(false);
+  const [editSheetOpen, setEditSheetOpen] = useState(false);
+  const [toast, setToast] = useState<UndoToastState>(null);
+
+  const allItems = buildAreaDisplayItems({
+    completedPrayers,
+    readPages,
+    totalPages: TOTAL_BOOK_PAGES,
+    workoutDoneToday,
+  });
+
+  const visibleItems = allItems.filter(item => !hiddenKeys.has(item.key));
+  const pinnedItems = visibleItems.filter(item => pinnedKeys.has(item.key));
+  const otherItems = visibleItems.filter(item => !pinnedKeys.has(item.key));
+
+  const showToast = useCallback((message: string, onUndo?: () => void) => {
+    AccessibilityInfo.announceForAccessibility(message);
+    setToast({ id: String(Date.now()), message, onUndo });
+  }, []);
+
+  const handleOpenArea = useCallback((item: AreaDisplayItem) => {
+    router.push(item.route);
+  }, []);
+
+  const handleQuickAction = useCallback(
+    (item: AreaDisplayItem) => {
+      if (item.key === "islam" && completedPrayers < 5) {
+        const prev = completedPrayers;
+        const next = Math.min(5, prev + 1);
+        setCompletedPrayers(next);
+        showToast(`İslami gelişim: ${next}/5 vakit işaretlendi.`, () => setCompletedPrayers(prev));
+        return;
+      }
+      if (item.key === "library" && readPages < TOTAL_BOOK_PAGES) {
+        const prev = readPages;
+        const next = Math.min(TOTAL_BOOK_PAGES, prev + 10);
+        setReadPages(next);
+        showToast(`Kitaplar: ${next} / ${TOTAL_BOOK_PAGES} sayfa kaydedildi.`, () => setReadPages(prev));
+        return;
+      }
+      if (item.key === "sports" && !workoutDoneToday) {
+        setWorkoutDoneToday(true);
+        showToast("Spor: Bugünkü antrenman kaydedildi.", () => setWorkoutDoneToday(false));
+        return;
+      }
+      router.push(item.route);
+    },
+    [completedPrayers, readPages, showToast, workoutDoneToday]
+  );
+
+  const handleTogglePin = useCallback((key: ModuleKey) => {
+    setPinnedKeys(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const handleToggleHidden = useCallback((key: ModuleKey) => {
+    setHiddenKeys(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
 
   return (
-    <Screen scrollable={false} horizontalPadding={0} verticalPadding={0}>
-      <View style={styles.container}>
-        {/* Üst Seçici ve Kontrol Başlığı */}
-        <View style={styles.topBar}>
-          <View style={styles.headerTitleRow}>
-            <View style={styles.badgeRow}>
-              <Ionicons name="flask-outline" size={13} color={mobileTheme.colors.primary} />
-              <Text style={styles.badgeText}>ALANLAR DENEYİMİ</Text>
-            </View>
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={showRationale ? "Karşılaştırma notunu gizle" : "Karşılaştırma notunu aç"}
-              onPress={() => setShowRationale(p => !p)}
-              style={({ pressed }) => [
-                styles.rationaleToggle,
-                showRationale && styles.rationaleToggleActive,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Ionicons
-                name={showRationale ? "information-circle" : "information-circle-outline"}
-                size={16}
-                color={showRationale ? mobileTheme.colors.background : mobileTheme.colors.primary}
-              />
-              <Text style={[styles.rationaleToggleText, showRationale && styles.rationaleToggleTextActive]}>
-                {showRationale ? "Kapat" : "Karşılaştır"}
-              </Text>
-            </Pressable>
+    <View style={styles.root}>
+      <Screen>
+        <View style={styles.headerRow}>
+          <View style={styles.headerCopy}>
+            <Text accessibilityRole="header" style={styles.headerTitle}>
+              Alanlar
+            </Text>
+            <Text style={styles.headerSubtitle}>Gelişim ve takip modülleri</Text>
           </View>
 
-          {/* Model Seçim Segmentleri (Seçenek A vs Seçenek B) */}
-          <View style={styles.segmentsRow}>
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel="Seçenek A: Bento Kokpit Sayfası"
-              accessibilityState={{ selected: activeModel === "cockpit" }}
-              onPress={() => setActiveModel("cockpit")}
-              style={({ pressed }) => [
-                styles.segmentTab,
-                activeModel === "cockpit" && styles.segmentTabActive,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Ionicons
-                name="grid-outline"
-                size={15}
-                color={activeModel === "cockpit" ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
-              />
-              <Text style={[styles.segmentLabel, activeModel === "cockpit" && styles.segmentLabelActive]}>
-                Seçenek A: Bento Kokpit
-              </Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel="Seçenek B: Global Quick Switcher"
-              accessibilityState={{ selected: activeModel === "switcher" }}
-              onPress={() => setActiveModel("switcher")}
-              style={({ pressed }) => [
-                styles.segmentTab,
-                activeModel === "switcher" && styles.segmentTabActive,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Ionicons
-                name="flash-outline"
-                size={15}
-                color={activeModel === "switcher" ? mobileTheme.colors.primary : mobileTheme.colors.textSecondary}
-              />
-              <Text style={[styles.segmentLabel, activeModel === "switcher" && styles.segmentLabelActive]}>
-                Seçenek B: Quick Switcher
-              </Text>
-            </Pressable>
-          </View>
-
-          {/* Açılır / Kapanır Karşılaştırma Notu */}
-          {showRationale ? (
-            <View style={styles.rationaleCard}>
-              <Text style={styles.rationaleTitle}>
-                {activeModel === "cockpit"
-                  ? "Seçenek A: Neden Sayfa Olarak Kalmalı?"
-                  : "Seçenek B: Neden Hızlı Erişim Sheet'i Olmalı?"}
-              </Text>
-              <Text style={styles.rationaleBody}>
-                {activeModel === "cockpit"
-                  ? "Alanlar alt sekmede kalır; 7 farklı hayat alanının anlık ilerleme çubukları, kalan günleri ve kart üzerinden tek dokunuşla hızlı işlem (+10 sf, namaz kılındı) butonlarıyla güçlü bir kişisel yaşam merkezine evrilir."
-                  : "Alt gezinme çubuğu yalnızca ana omurga ekranlara (Bugün, Ajanda, İlerleme, Profil) kalır. Alanlar'a Bugün ekranındaki zarif bir butonla alttan açılan panelden sayfa terk edilmeden anında zıplanır."}
-              </Text>
-            </View>
-          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Alanları düzenle"
+            onPress={() => setEditSheetOpen(true)}
+            style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          >
+            <Ionicons name="pencil-outline" size={16} color={mobileTheme.colors.text} />
+            <Text style={styles.editButtonText}>Düzenle</Text>
+          </Pressable>
         </View>
 
-        {/* Gövde: Aktif Seçeneğin Canlı Prototipi */}
-        <View style={styles.bodyStage}>{activeModel === "cockpit" ? <AreaBentoCockpit /> : <AreaQuickSwitcher />}</View>
-      </View>
-    </Screen>
+        {visibleItems.length === 0 ? (
+          <EmptyState
+            icon="apps-outline"
+            title="Açık alan yok"
+            message="Takip etmek istediğin gelişim modüllerini seçerek ekranına ekleyebilirsin."
+            actionLabel="Alan ekle"
+            onAction={() => setEditSheetOpen(true)}
+          />
+        ) : (
+          <View style={styles.sections}>
+            {pinnedItems.length > 0 ? (
+              <View style={styles.sectionBlock}>
+                <Text accessibilityRole="header" style={styles.sectionLabel}>
+                  Sabitlenenler
+                </Text>
+                <View style={styles.pinnedList}>
+                  {pinnedItems.map(item => (
+                    <PinnedAreaCard
+                      key={item.key}
+                      item={item}
+                      onOpenArea={handleOpenArea}
+                      onQuickAction={handleQuickAction}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            <View style={styles.sectionBlock}>
+              <Text accessibilityRole="header" style={styles.sectionLabel}>
+                Diğer alanlar
+              </Text>
+              <View style={styles.grid}>
+                {otherItems.map(item => (
+                  <OtherAreaGridCard
+                    key={item.key}
+                    item={item}
+                    onOpenArea={handleOpenArea}
+                    onQuickAction={handleQuickAction}
+                  />
+                ))}
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Alan ekle"
+                  onPress={() => setEditSheetOpen(true)}
+                  style={({ pressed }) => [styles.addAreaCard, pressed && styles.pressed]}
+                >
+                  <Ionicons name="add" size={22} color={mobileTheme.colors.textSecondary} />
+                  <Text style={styles.addAreaText}>Alan ekle</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        )}
+      </Screen>
+
+      <AreasEditSheet
+        visible={editSheetOpen}
+        items={allItems}
+        pinnedKeys={pinnedKeys}
+        hiddenKeys={hiddenKeys}
+        onClose={() => setEditSheetOpen(false)}
+        onTogglePin={handleTogglePin}
+        onToggleHidden={handleToggleHidden}
+      />
+
+      <UndoToast toast={toast} onDismiss={() => setToast(null)} bottomOffset={mobileTheme.spacing.md} />
+    </View>
   );
 }
 
 const styles = themedStyles(() => ({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: mobileTheme.colors.background,
   },
-  topBar: {
-    backgroundColor: mobileTheme.colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: mobileTheme.colors.border,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingHorizontal: 16,
-    gap: 10,
-  },
-  headerTitleRow: {
+  headerRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     justifyContent: "space-between",
+    gap: mobileTheme.spacing.sm,
   },
-  badgeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  badgeText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
-    letterSpacing: 0.5,
-  },
-  rationaleToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: mobileTheme.radius.full,
-    borderWidth: 1,
-    borderColor: mobileTheme.colors.primary,
-  },
-  rationaleToggleActive: {
-    backgroundColor: mobileTheme.colors.primary,
-  },
-  rationaleToggleText: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
-  },
-  rationaleToggleTextActive: {
-    color: mobileTheme.colors.background,
-  },
-  segmentsRow: {
-    flexDirection: "row",
-    gap: 8,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    padding: 3,
-    borderRadius: mobileTheme.radius.md,
-  },
-  segmentTab: {
+  headerCopy: {
     flex: 1,
+    gap: mobileTheme.spacing.xxs,
+  },
+  headerTitle: {
+    ...mobileTheme.type.display,
+    color: mobileTheme.colors.text,
+  },
+  headerSubtitle: {
+    ...mobileTheme.type.body,
+    color: mobileTheme.colors.textSecondary,
+  },
+  editButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    paddingVertical: 8,
-    borderRadius: mobileTheme.radius.sm,
+    minHeight: mobileTheme.touchTarget.min,
+    paddingHorizontal: mobileTheme.spacing.md,
+    borderRadius: mobileTheme.radius.full,
+    borderWidth: 1,
+    borderColor: mobileTheme.colors.border,
   },
-  segmentTabActive: {
-    backgroundColor: mobileTheme.colors.surface,
-    ...mobileTheme.shadow.card,
-  },
-  segmentLabel: {
-    ...mobileTheme.type.caption,
-    color: mobileTheme.colors.textSecondary,
-  },
-  segmentLabelActive: {
-    ...mobileTheme.type.captionStrong,
-    color: mobileTheme.colors.primary,
-  },
-  rationaleCard: {
-    padding: 10,
-    borderRadius: mobileTheme.radius.md,
-    backgroundColor: mobileTheme.colors.surfaceSoft,
-    borderLeftWidth: 3,
-    borderLeftColor: mobileTheme.colors.primary,
-    gap: 4,
-  },
-  rationaleTitle: {
-    ...mobileTheme.type.captionStrong,
+  editButtonText: {
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.text,
   },
-  rationaleBody: {
-    ...mobileTheme.type.caption,
+  sections: {
+    gap: 18,
+  },
+  sectionBlock: {
+    gap: mobileTheme.spacing.sm,
+  },
+  sectionLabel: {
+    ...mobileTheme.type.label,
+    color: mobileTheme.colors.textMuted,
+    paddingHorizontal: mobileTheme.spacing.xs,
+  },
+  pinnedList: {
+    gap: 10,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  addAreaCard: {
+    width: "48.4%",
+    flexGrow: 1,
+    minHeight: 108,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: mobileTheme.colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    padding: 12,
+  },
+  addAreaText: {
+    ...mobileTheme.type.label,
     color: mobileTheme.colors.textSecondary,
   },
-  bodyStage: {
-    flex: 1,
-  },
   pressed: {
-    opacity: 0.82,
+    opacity: 0.8,
   },
 }));
