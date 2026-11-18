@@ -9,7 +9,6 @@ using PersonalHub.Modules.DailyTimeline.Infrastructure;
 using PersonalHub.Modules.Exams.Infrastructure;
 using PersonalHub.Modules.Goals.Infrastructure;
 using PersonalHub.Modules.Health.Infrastructure;
-using PersonalHub.Modules.Islam.Infrastructure;
 using PersonalHub.Modules.Languages.Infrastructure;
 using PersonalHub.Modules.RecurringPlans.Infrastructure;
 using PersonalHub.Modules.Sports.Infrastructure;
@@ -51,7 +50,6 @@ public static class DevelopmentDatabaseExtensions
         await services.MigrateExamsDatabaseAsync();
         await services.MigrateGoalsDatabaseAsync();
         await services.MigrateHealthDatabaseAsync();
-        await services.MigrateIslamDatabaseAsync();
         await services.MigrateLanguagesDatabaseAsync();
         await services.MigrateRecurringPlansDatabaseAsync();
         await services.MigrateSportsDatabaseAsync();

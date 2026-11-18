@@ -2,7 +2,6 @@ using PersonalHub.BuildingBlocks.Domain;
 using PersonalHub.Domain.Books;
 using PersonalHub.Domain.Goals;
 using PersonalHub.Domain.Health;
-using PersonalHub.Domain.Islam;
 using PersonalHub.Domain.Language;
 using PersonalHub.Domain.Tech;
 using PersonalHub.Modules.Exams.Domain;
@@ -93,32 +92,6 @@ public sealed class DomainRuleViolationTests
     }
 
     [Fact]
-    public void IslamCategoryExposesTopicsAsReadOnlyCollection()
-    {
-        var category = IslamCategory.Create(IslamCategoryId.New(), "Namaz", "mosque", "green");
-        category.AddTopic(IslamTopicId.New(), "Namaz", "Namaz konusu", 1);
-
-        var topics = Assert.IsAssignableFrom<IList<IslamTopic>>(category.Topics);
-
-        Assert.Throws<NotSupportedException>(() => topics.Add(
-            IslamTopic.Create(IslamTopicId.New(), category.Id, "Oruç", "Oruç konusu", 2)));
-        Assert.Single(category.Topics);
-    }
-
-    [Fact]
-    public void IslamStudyNoteRequiresCallerSuppliedIdentity()
-    {
-        Assert.Throws<ArgumentException>(() => IslamStudyNote.Create(
-            new IslamStudyNoteId(Guid.Empty),
-            "user-1",
-            IslamTopicId.New(),
-            "Not",
-            "İçerik",
-            null,
-            Now));
-    }
-
-    [Fact]
     public void GoalRequiresCallerSuppliedIdentity()
     {
         Assert.Throws<ArgumentException>(() => Goal.Create(
@@ -149,39 +122,6 @@ public sealed class DomainRuleViolationTests
             goal.Update("Yeni hedef", GoalPeriods.Weekly, 0));
 
         Assert.Equal(300, goal.TargetMinutes);
-    }
-
-    [Fact]
-    public void PrayerTrackingDayRequiresCallerSuppliedIdentity()
-    {
-        Assert.Throws<ArgumentException>(() => PrayerTrackingDay.Create(
-            new PrayerTrackingDayId(Guid.Empty),
-            "user-1",
-            new DateOnly(2026, 11, 5),
-            Now));
-    }
-
-    [Fact]
-    public void QuranReadingProgressDayRequiresCallerSuppliedIdentity()
-    {
-        Assert.Throws<ArgumentException>(() => QuranReadingProgressDay.Create(
-            new QuranReadingProgressDayId(Guid.Empty),
-            "user-1",
-            1,
-            new DateOnly(2026, 11, 5),
-            0,
-            10));
-    }
-
-    [Fact]
-    public void QuranJuzCompletionRequiresCallerSuppliedIdentity()
-    {
-        Assert.Throws<ArgumentException>(() => QuranJuzCompletion.Create(
-            new QuranJuzCompletionId(Guid.Empty),
-            "user-1",
-            1,
-            1,
-            new DateOnly(2026, 11, 5)));
     }
 
     [Fact]

@@ -44,7 +44,7 @@ Dağıtımda `ConnectionStrings__DefaultConnection` ortam değişkeni veya platf
 
 EF komut satırı aracı `apps/api/dotnet-tools.json`'da yerel araç olarak sabittir (EF Core paketleriyle aynı sürüm). `dotnet` araç manifestini ve `global.json`'ı bulunduğu dizinden aradığı için komutlar `apps/api` içinden çalıştırılır. `--configuration Release`, çalışan Debug API'nin kilitlediği dosyalara çarpmamak içindir.
 
-Her modül kendi DbContext'ine, şemasına (`auth`, `users`, `books`, `budget`, `daily_timeline`, `exams`, `goals`, `health`, `islam`, `languages`, `recurring_plans`, `sports`, `study_sessions`, `tech`) ve o şemadaki `__EFMigrationsHistory` tablosuna sahiptir. Migration'lar `<Module>.Infrastructure/Persistence/Migrations` altındadır; komutlarda modülün projesi ve `--context <Module>DbContext` verilir:
+Her modül kendi DbContext'ine, şemasına (`auth`, `users`, `books`, `budget`, `daily_timeline`, `exams`, `goals`, `health`, `languages`, `recurring_plans`, `sports`, `study_sessions`, `tech`) ve o şemadaki `__EFMigrationsHistory` tablosuna sahiptir. Migration'lar `<Module>.Infrastructure/Persistence/Migrations` altındadır; komutlarda modülün projesi ve `--context <Module>DbContext` verilir:
 
 ```powershell
 cd apps/api

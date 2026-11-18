@@ -6,7 +6,6 @@ public enum RecurringPlanActivityType
     Reading,
     Sport,
     Language,
-    Worship,
     Work,
     Break,
     Other

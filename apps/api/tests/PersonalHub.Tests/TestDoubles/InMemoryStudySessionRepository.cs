@@ -96,7 +96,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
             // Dün (1 gün önce)
             SeedSession("demo_user", ModuleType.Exam, "tur_paragraf", "Türkçe: Paragrafta Anlam", 40, now.AddDays(-1).AddHours(2), correctCount: 24, incorrectCount: 4, totalCount: 28),
             SeedSession("demo_user", ModuleType.Sports, "Koşu", "Koşu Seansı", 35, now.AddDays(-1).AddHours(4), notes: "5 km tempolu koşu"),
-            SeedSession("demo_user", ModuleType.Islam, "quran_tecvid", "Tecvid Kuralları & Mahreç", 25, now.AddDays(-1).AddHours(6)),
 
             // 2 gün önce
             SeedSession("demo_user", ModuleType.Exam, "mat_bolme", "Matematik: Bölme & EBOB-EKOK", 50, now.AddDays(-2), correctCount: 22, incorrectCount: 6, totalCount: 28),
@@ -109,7 +108,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
             SeedSession("demo_user", ModuleType.Exam, "fen_kuvvet", "Fen: Fizik Kuvvet & Hareket", 40, now.AddDays(-3).AddHours(4), correctCount: 18, incorrectCount: 6, totalCount: 24),
 
             // 4 gün önce
-            SeedSession("demo_user", ModuleType.Islam, "fiqh_namaz", "Fıkıh: Namazın Şartları", 30, now.AddDays(-4)),
             SeedSession("demo_user", ModuleType.Language, "de", "DE - reading", 25, now.AddDays(-4).AddHours(3)),
             SeedSession("demo_user", ModuleType.Exam, "mat_rasyonel", "Matematik: Rasyonel Sayılar", 60, now.AddDays(-4).AddHours(5), correctCount: 34, incorrectCount: 2, totalCount: 36),
 
@@ -124,7 +122,6 @@ public class InMemoryStudySessionRepository : IStudySessionRepository, IStudySes
             // Daha önceki haftalar
             SeedSession("demo_user", ModuleType.Tech, "py_syntax", "Python Sözdizimi", 120, now.AddDays(-14)),
             SeedSession("demo_user", ModuleType.Sports, "Koşu", "Koşu Seansı", 45, now.AddDays(-16)),
-            SeedSession("demo_user", ModuleType.Islam, "sirah_mekke", "Siyer: Mekke Dönemi", 40, now.AddDays(-20)),
             SeedSession("demo_user", ModuleType.Exam, "ayt_trigo", "İleri Matematik: Trigonometri", 75, now.AddDays(-25), correctCount: 20, incorrectCount: 10, totalCount: 30)
         };
 
