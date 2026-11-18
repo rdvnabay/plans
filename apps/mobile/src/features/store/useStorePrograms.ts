@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
 import { createRecurringInstance, logicalDayKey, type PlanBlock, type RecurringPlan } from "@personalhub/shared";
+import { applyScheduleToProgramDraft, type ProgramScheduleInput } from "@/components/ui/ProgramScheduleSection";
 import type { UndoToastState } from "@/components/ui/UndoToast";
 import { planActions, recurringActions, useDayPlan, useRecurringPlans } from "@/features/plan";
 import {
@@ -17,7 +18,7 @@ import {
 } from "@/features/store/storeCatalog";
 import { useNow } from "@/hooks/useNow";
 
-/** Mağaza filtreleme, program ekleme/çıkarma ve günlük mini rutin durumlarını yönetir. */
+/** Mağaza filtreleme, program ekleme/güncelleme/çıkarma ve günlük mini rutin durumlarını yönetir. */
 export function useStorePrograms() {
   const now = useNow();
   const todayKey = logicalDayKey(now);
@@ -131,6 +132,44 @@ export function useStorePrograms() {
     [activeRuleByProgramId, notify, recurringPlans, todayKey]
   );
 
+  const saveProgramSchedule = useCallback(
+    async (program: StoreProgram, schedule: ProgramScheduleInput) => {
+      if (recurringPlans === null || pendingIdsRef.current.has(program.id)) return;
+      pendingIdsRef.current.add(program.id);
+      setPendingIds(new Set(pendingIdsRef.current));
+      const existingRule = activeRuleByProgramId.get(program.id);
+      const draftWithTime = applyScheduleToProgramDraft(program.planDraft, schedule, program.sessionDurationMinutes);
+
+      try {
+        if (existingRule) {
+          await recurringActions.updateFrom(
+            todayKey,
+            createRecurringInstance(existingRule, todayKey),
+            draftWithTime,
+            schedule.weekdays,
+            existingRule.endDate
+          );
+          notify(`“${program.title}” planı güncellendi.`);
+        } else {
+          const endDate = programEndDateKey(todayKey, program.durationDays);
+          await recurringActions.create(todayKey, draftWithTime, schedule.weekdays, { endDate });
+          notify(`“${program.title}” planına eklendi.`, () => {
+            const addedRule = findActiveProgramRule(program, rulesRef.current, todayKey);
+            if (addedRule) {
+              void recurringActions.removeFrom(todayKey, createRecurringInstance(addedRule, todayKey));
+            }
+          });
+        }
+      } catch {
+        notify("Plan güncellenemedi. Yeniden deneyebilirsin.");
+      } finally {
+        pendingIdsRef.current.delete(program.id);
+        setPendingIds(new Set(pendingIdsRef.current));
+      }
+    },
+    [activeRuleByProgramId, notify, recurringPlans, todayKey]
+  );
+
   const toggleMiniRoutine = useCallback(
     async (routine: StoreMiniRoutine) => {
       if (todayPlan === null || pendingIdsRef.current.has(routine.id)) return;
@@ -168,6 +207,7 @@ export function useStorePrograms() {
   );
 
   return {
+    todayKey,
     query,
     setQuery,
     activeCategory,
@@ -184,6 +224,7 @@ export function useStorePrograms() {
     showAllCategories,
     clearFilters,
     toggleProgram,
+    saveProgramSchedule,
     toggleMiniRoutine,
   };
 }

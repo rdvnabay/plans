@@ -30,6 +30,7 @@ export function StoreScreen() {
   const [howItWorksVisible, setHowItWorksVisible] = useState(false);
 
   const {
+    todayKey,
     query,
     setQuery,
     activeCategory,
@@ -46,6 +47,7 @@ export function StoreScreen() {
     showAllCategories,
     clearFilters,
     toggleProgram,
+    saveProgramSchedule,
     toggleMiniRoutine,
   } = useStorePrograms();
 
@@ -146,10 +148,12 @@ export function StoreScreen() {
 
       <StoreProgramSheet
         program={selectedProgram}
-        isAdded={selectedProgram ? activeRuleByProgramId.has(selectedProgram.id) : false}
+        todayKey={todayKey}
+        activeRule={selectedProgram ? activeRuleByProgramId.get(selectedProgram.id) : undefined}
         isPending={selectedProgram ? pendingIds.has(selectedProgram.id) : false}
         onClose={() => setSelectedProgram(null)}
-        onToggleAdd={item => void toggleProgram(item)}
+        onSaveSchedule={(item, schedule) => void saveProgramSchedule(item, schedule)}
+        onRemoveProgram={item => void toggleProgram(item)}
       />
 
       <StoreHowItWorksSheet visible={howItWorksVisible} onClose={() => setHowItWorksVisible(false)} />

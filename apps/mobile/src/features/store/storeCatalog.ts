@@ -42,6 +42,7 @@ export type StoreProgram = {
   frequencyLabel: string;
   daysPerWeek: number;
   sessionDurationLabel: string;
+  sessionDurationMinutes: number;
   description: string;
   searchKeywords: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -102,6 +103,7 @@ export const STORE_PROGRAMS: readonly StoreProgram[] = [
     frequencyLabel: "3 gün/hafta",
     daysPerWeek: 3,
     sessionDurationLabel: "25 dk",
+    sessionDurationMinutes: 25,
     description: "Adım adım koşu rutinine geç, dayanıklılığını geliştir.",
     searchKeywords: "koşuya başlangıç koşu spor dayanıklılık yürüyüş",
     icon: "walk-outline",
@@ -126,6 +128,7 @@ export const STORE_PROGRAMS: readonly StoreProgram[] = [
     frequencyLabel: "Her gün",
     daysPerWeek: 7,
     sessionDurationLabel: "20 dk",
+    sessionDurationMinutes: 20,
     description: "Her gün kendine ayıracağın kısa bir zamanla okuma alışkanlığı kazan.",
     searchKeywords: "günde 20 sayfa kitap okuma okuma alışkanlığı",
     icon: "book-outline",
@@ -150,6 +153,7 @@ export const STORE_PROGRAMS: readonly StoreProgram[] = [
     frequencyLabel: "5 gün/hafta",
     daysPerWeek: 5,
     sessionDurationLabel: "15 dk",
+    sessionDurationMinutes: 15,
     description: "Kelime, dinleme ve kısa tekrarlarla öğrenme rutinini oluştur.",
     searchKeywords: "30 günde ingilizce eğitim dil öğrenme kelime",
     icon: "school-outline",
@@ -174,6 +178,7 @@ export const STORE_PROGRAMS: readonly StoreProgram[] = [
     frequencyLabel: "Her gün",
     daysPerWeek: 7,
     sessionDurationLabel: "20 dk",
+    sessionDurationMinutes: 20,
     description: "Akşam alışkanlıklarını düzenle, dinlenmeye zaman ayır.",
     searchKeywords: "daha iyi uyku rutini sağlık dinlenme akşam",
     icon: "moon-outline",
@@ -197,6 +202,7 @@ export const STORE_PROGRAMS: readonly StoreProgram[] = [
     frequencyLabel: "Her gün",
     daysPerWeek: 7,
     sessionDurationLabel: "5 dk",
+    sessionDurationMinutes: 5,
     description: "Harcamalarını fark et ve küçük birikim adımları planla.",
     searchKeywords: "30 günlük tasarruf finans bütçe para birikim",
     icon: "wallet-outline",
@@ -220,6 +226,7 @@ export const STORE_PROGRAMS: readonly StoreProgram[] = [
     frequencyLabel: "5 gün/hafta",
     daysPerWeek: 5,
     sessionDurationLabel: "25 dk",
+    sessionDurationMinutes: 25,
     description: "Dikkat dağıtıcıları azalt ve odaklı çalışma dilimleri oluştur.",
     searchKeywords: "odak zamanı derin çalışma dikkat kişisel gelişim",
     icon: "locate-outline",
