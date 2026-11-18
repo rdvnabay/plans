@@ -34,8 +34,8 @@ import { SportLogForm } from "@/features/sports/SportLogForm";
 import { SportRecordHub } from "@/features/sports/SportRecordHub";
 import { SportRepeatForm } from "@/features/sports/SportRepeatForm";
 import { SportsBottomNav, type SportsTab } from "@/features/sports/SportsBottomNav";
+import { SportsOverviewTab } from "@/features/sports/SportsOverviewTab";
 import { SportWorkoutTracker } from "@/features/sports/SportWorkoutTracker";
-import { TodayAreaPlanWidget } from "@/features/plan";
 import {
   currentWeek,
   dayTotalsByBranch,
@@ -47,7 +47,6 @@ import {
   SportsGoalRingCard,
   SportsGoalsBreakdownCard,
   SportsPersonalRecordsCard,
-  SportsQuickStartCard,
   SportsRecoveryHeatmapCard,
   SportsVolumeBreakdownCard,
 } from "@/features/sports/widgets";
@@ -75,11 +74,15 @@ export function SportsScreen() {
   const weeklyGoal = preferences.data?.weeklyMinutesGoal ?? DEFAULT_WEEKLY_MINUTES;
 
   const [tab, setTab] = useState<SportsTab>("overview");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [logPanel, setLogPanel] = useState<LogPanel>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
   const [branchesOpen, setBranchesOpen] = useState(false);
   const dismissToast = useCallback(() => setToast(null), []);
+  const handleNotify = useCallback((message: string, onUndo?: () => void) => {
+    setToast({ id: `${Date.now()}`, message, ...(onUndo ? { onUndo } : {}) });
+  }, []);
 
   const showFab = tab === "goals" || tab === "records";
 
@@ -90,14 +93,23 @@ export function SportsScreen() {
           <View style={styles.headerWrapper}>
             <ScreenHeader
               showBack
-              title="Spor"
+              title="Spor ve fitness"
               trailing={
-                <IconButton
-                  icon="options-outline"
-                  label="Spor dallarını düzenle"
-                  variant="plain"
-                  onPress={() => setBranchesOpen(true)}
-                />
+                tab === "overview" ? (
+                  <IconButton
+                    icon={searchOpen ? "close-outline" : "search-outline"}
+                    label={searchOpen ? "Aramayı kapat" : "Program ara"}
+                    variant="plain"
+                    onPress={() => setSearchOpen(prev => !prev)}
+                  />
+                ) : (
+                  <IconButton
+                    icon="options-outline"
+                    label="Spor dallarını düzenle"
+                    variant="plain"
+                    onPress={() => setBranchesOpen(true)}
+                  />
+                )
               }
             />
           </View>
@@ -119,24 +131,10 @@ export function SportsScreen() {
                       >
                         {currentTab === "overview" && (
                           <View style={styles.mainContent}>
-                            {/* Günün Planı Odak Kartı (Spor) */}
-                            <TodayAreaPlanWidget module="sports" />
+                            {/* 1. Hedef ve Seviye Odaklı Program Keşfi */}
+                            <SportsOverviewTab searchOpen={searchOpen} onNotify={handleNotify} />
 
-                            {/* 1. Hızlı Başlatıcı / Şablonlar */}
-                            <SportsQuickStartCard
-                              onSelectTemplate={(branch, duration) =>
-                                setLogPanel({
-                                  mode: "form",
-                                  template: {
-                                    branch,
-                                    durationMinutes: duration,
-                                    distanceKm: 0,
-                                  },
-                                })
-                              }
-                            />
-
-                            {/* 2. Bugün Yaptıkların */}
+                            {/* 2. Bugün Yaptıkların (varsa) */}
                             <TodaySessionsList sessions={data.recentSessions} />
                           </View>
                         )}
