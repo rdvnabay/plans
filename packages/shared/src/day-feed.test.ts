@@ -54,12 +54,12 @@ describe("buildDayFeed", () => {
       [
         activity("exam", "exams", 9, { amount: { unit: "questions", value: 40 } }),
         activity("swim", "sports", 7, { refId: "Yüzme" }),
-        activity("quran", "islam", 13),
+        activity("vocab", "language", 13),
       ],
       14 * 60
     );
 
-    expect(feed.timeline.map(labelOf)).toEqual(["extra:swim", "plan:math", "plan:gen", "extra:quran", "plan:run"]);
+    expect(feed.timeline.map(labelOf)).toEqual(["extra:swim", "plan:math", "plan:gen", "extra:vocab", "plan:run"]);
     const math = feed.timeline.find(item => item.kind === "plan" && item.block.id === "math");
     expect(math).toMatchObject({ status: "fulfilled", progress: { value: 40, target: { value: 40 } } });
     expect(feed.summary).toEqual({ plans: 3, completedPlans: 1, extras: 2, loggedMinutes: 90 });

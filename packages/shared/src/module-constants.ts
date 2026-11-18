@@ -4,7 +4,6 @@ export const MODULE_LABELS: Record<ModuleType, string> = {
   exam: "Sınav Hazırlık",
   library: "Kitap Rafı",
   sports: "Spor Takibi",
-  islam: "İslami Gelişim",
   language: "Dil Öğrenme",
   tech: "Yazılım & YZ",
 };

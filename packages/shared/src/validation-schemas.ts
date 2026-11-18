@@ -3,7 +3,7 @@ import { z } from "zod";
 // ─── StudySession ─────────────────────────────────────────────
 export const StudySessionSchema = z
   .object({
-    moduleType: z.enum(["exam", "library", "sports", "islam", "language", "tech"]),
+    moduleType: z.enum(["exam", "library", "sports", "language", "tech"]),
     subjectId: z.string().min(1, "Konu ID zorunlu"),
     subjectName: z.string().min(1, "Konu adı zorunlu"),
     durationMinutes: z.number().int().min(0).max(720),
@@ -33,7 +33,7 @@ export type StudySessionInput = z.infer<typeof StudySessionSchema>;
 
 // ─── Goal ─────────────────────────────────────────────────────
 export const GoalSchema = z.object({
-  moduleType: z.enum(["exam", "library", "sports", "islam", "language", "tech"]),
+  moduleType: z.enum(["exam", "library", "sports", "language", "tech"]),
   label: z.string().min(1).max(100),
   targetMinutes: z.number().int().min(1).max(10000),
   period: z.enum(["daily", "weekly", "monthly"]),
