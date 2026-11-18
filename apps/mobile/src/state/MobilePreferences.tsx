@@ -24,7 +24,6 @@ export const mobileModules = [
   { key: "library", name: "Kitaplar", description: "Okuma listeni ve sayfa ilerlemeni yönet." },
   { key: "language", name: "Dil öğrenme", description: "Kelime çalışmalarını ve tekrarlarını takip et." },
   { key: "sports", name: "Spor takibi", description: "Antrenman ve hareket kayıtlarını izle." },
-  { key: "islam", name: "İslami gelişim", description: "İbadet ve öğrenme takibini yönet." },
   { key: "budget", name: "Bütçe", description: "Gelir ve gider kayıtlarını düzenle." },
 ] as const;
 

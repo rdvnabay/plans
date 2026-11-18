@@ -13,7 +13,6 @@ export const quickModules: readonly QuickModule[] = [
   { id: "courses", name: "Dersler", route: "/courses" as Href, icon: "calendar-outline" },
   { id: "library", name: "Kitaplar", route: "/library" as Href, icon: "book-outline" },
   { id: "sports", name: "Spor", route: "/sports" as Href, icon: "barbell-outline" },
-  { id: "islam", name: "İslami Gelişim", route: "/islam" as Href, icon: "moon-outline" },
   { id: "language", name: "Yabancı Dil", route: "/language" as Href, icon: "language-outline" },
   { id: "budget", name: "Bütçe", route: "/budget" as Href, icon: "wallet-outline" },
 ];

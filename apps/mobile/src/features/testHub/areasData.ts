@@ -28,7 +28,7 @@ type AreaStaticConfig = {
   defaultPercent: number;
 };
 
-export const DEFAULT_PINNED_KEYS: readonly ModuleKey[] = ["exams", "islam"];
+export const DEFAULT_PINNED_KEYS: readonly ModuleKey[] = ["exams"];
 
 const AREA_CONFIGS: readonly AreaStaticConfig[] = [
   {
@@ -37,13 +37,6 @@ const AREA_CONFIGS: readonly AreaStaticConfig[] = [
     actionIcon: "play",
     defaultSubtitle: "Deneme sınavına 3 gün kaldı",
     defaultPercent: 62,
-  },
-  {
-    key: "islam",
-    actionLabel: "Vakit işaretle",
-    actionIcon: "checkmark",
-    defaultSubtitle: "3/5 vakit işaretlendi",
-    defaultPercent: 60,
   },
   {
     key: "courses",
@@ -84,7 +77,6 @@ const AREA_CONFIGS: readonly AreaStaticConfig[] = [
 ];
 
 export type AreasDynamicState = {
-  completedPrayers: number;
   readPages: number;
   totalPages: number;
   workoutDoneToday: boolean;
@@ -100,10 +92,7 @@ export function buildAreaDisplayItems(state: AreasDynamicState): AreaDisplayItem
     let subtitle = config.defaultSubtitle;
     let indicator: AreaIndicator = { type: "progress", percent: config.defaultPercent };
 
-    if (config.key === "islam") {
-      subtitle = `${state.completedPrayers}/5 vakit işaretlendi`;
-      indicator = { type: "dots", filled: state.completedPrayers, total: 5 };
-    } else if (config.key === "library") {
+    if (config.key === "library") {
       const percent = Math.min(100, Math.round((state.readPages / state.totalPages) * 100));
       subtitle = `${state.readPages} / ${state.totalPages} sayfa`;
       indicator = { type: "progress", percent };

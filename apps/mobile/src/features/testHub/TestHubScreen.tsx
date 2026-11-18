@@ -12,7 +12,6 @@ import { buildAreaDisplayItems, DEFAULT_PINNED_KEYS, type AreaDisplayItem } from
 import { OtherAreaGridCard } from "./OtherAreaGridCard";
 import { PinnedAreaCard } from "./PinnedAreaCard";
 
-const INITIAL_PRAYERS = 3;
 const INITIAL_READ_PAGES = 142;
 const TOTAL_BOOK_PAGES = 320;
 
@@ -23,14 +22,12 @@ const TOTAL_BOOK_PAGES = 320;
 export function TestHubScreen() {
   const [pinnedKeys, setPinnedKeys] = useState<ReadonlySet<ModuleKey>>(() => new Set(DEFAULT_PINNED_KEYS));
   const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<ModuleKey>>(() => new Set());
-  const [completedPrayers, setCompletedPrayers] = useState(INITIAL_PRAYERS);
   const [readPages, setReadPages] = useState(INITIAL_READ_PAGES);
   const [workoutDoneToday, setWorkoutDoneToday] = useState(false);
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [toast, setToast] = useState<UndoToastState>(null);
 
   const allItems = buildAreaDisplayItems({
-    completedPrayers,
     readPages,
     totalPages: TOTAL_BOOK_PAGES,
     workoutDoneToday,
@@ -51,13 +48,6 @@ export function TestHubScreen() {
 
   const handleQuickAction = useCallback(
     (item: AreaDisplayItem) => {
-      if (item.key === "islam" && completedPrayers < 5) {
-        const prev = completedPrayers;
-        const next = Math.min(5, prev + 1);
-        setCompletedPrayers(next);
-        showToast(`İslami gelişim: ${next}/5 vakit işaretlendi.`, () => setCompletedPrayers(prev));
-        return;
-      }
       if (item.key === "library" && readPages < TOTAL_BOOK_PAGES) {
         const prev = readPages;
         const next = Math.min(TOTAL_BOOK_PAGES, prev + 10);
@@ -72,7 +62,7 @@ export function TestHubScreen() {
       }
       router.push(item.route);
     },
-    [completedPrayers, readPages, showToast, workoutDoneToday]
+    [readPages, showToast, workoutDoneToday]
   );
 
   const handleTogglePin = useCallback((key: ModuleKey) => {

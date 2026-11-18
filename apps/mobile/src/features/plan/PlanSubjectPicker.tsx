@@ -21,7 +21,6 @@ type PickerProps = {
 /** Plan türüne göre alandaki kayıtlı öğeyi seçtirir (kitap, ders, branş, dil). */
 export function PlanSubjectPicker({ kind, value, onChange }: PickerProps) {
   if (kind === "courses") return <CoursePicker value={value} onChange={onChange} />;
-  if (kind === "islam") return <IslamPicker value={value} onChange={onChange} />;
   if (kind === "library") return <BookPicker value={value} onChange={onChange} />;
   if (kind === "exams") return <ExamPicker value={value} onChange={onChange} />;
   if (kind === "language") return <LanguagePicker value={value} onChange={onChange} />;
@@ -232,34 +231,6 @@ function CoursePicker({ value, onChange }: InnerProps) {
             label={course.name}
             selected={course.id === value?.refId}
             onPress={() => onChange({ module: "courses", refId: course.id, label: course.name })}
-          />
-        ))}
-      </View>
-    </Field>
-  );
-}
-
-const ISLAM_OPTIONS = [
-  { id: "fajr", label: "Sabah namazı", icon: "moon-outline" as const },
-  { id: "dhuhr", label: "Öğle namazı", icon: "sunny-outline" as const },
-  { id: "asr", label: "İkindi namazı", icon: "sunny-outline" as const },
-  { id: "maghrib", label: "Akşam namazı", icon: "partly-sunny-outline" as const },
-  { id: "isha", label: "Yatsı namazı", icon: "moon-outline" as const },
-  { id: "quran", label: "Kur’an-ı Kerîm", icon: "book-outline" as const },
-  { id: "dhikr", label: "Zikir & Dua", icon: "heart-outline" as const },
-] as const;
-
-function IslamPicker({ value, onChange }: InnerProps) {
-  return (
-    <Field label="İbadet veya çalışma seç:">
-      <View style={styles.chips}>
-        {ISLAM_OPTIONS.map(item => (
-          <Chip
-            key={item.id}
-            icon={item.icon}
-            label={item.label}
-            selected={item.id === value?.refId}
-            onPress={() => onChange({ module: "islam", refId: item.id, label: item.label })}
           />
         ))}
       </View>

@@ -107,7 +107,6 @@ function LinkedModuleForm({
         />
       );
     case "courses":
-    case "islam":
     default:
       return null;
   }

@@ -8,7 +8,7 @@ import { planActions, useDayPlan } from "@/features/plan/planStore";
 import { useNow } from "@/hooks/useNow";
 import { mobileTheme, themedStyles } from "@/theme";
 
-export type TodayAreaModule = "courses" | "exams" | "islam" | "language" | "library" | "sports";
+export type TodayAreaModule = "courses" | "exams" | "language" | "library" | "sports";
 
 export type TodayAreaPlanWidgetProps = {
   module: TodayAreaModule;
@@ -36,17 +36,6 @@ export function isBlockForModule(block: PlanBlock, module: TodayAreaModule): boo
         combined.includes("yks") ||
         combined.includes("soru") ||
         cat.includes("ders")
-      );
-    case "islam":
-      return (
-        combined.includes("namaz") ||
-        combined.includes("islam") ||
-        combined.includes("kuran") ||
-        combined.includes("kur'an") ||
-        combined.includes("dua") ||
-        combined.includes("zikir") ||
-        combined.includes("ibadet") ||
-        combined.includes("tefekkür")
       );
     case "language":
       return (

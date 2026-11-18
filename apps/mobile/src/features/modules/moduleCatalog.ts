@@ -63,14 +63,6 @@ const entries: readonly ModuleEntryData[] = [
     route: "/sports",
   },
   {
-    key: "islam",
-    title: "İslami gelişim",
-    description: "Namaz ve Kur’an hatmi takibi",
-    actionLabel: "Namaz / Kur’an",
-    icon: "moon-outline",
-    route: "/islam",
-  },
-  {
     key: "budget",
     title: "Bütçe",
     description: "Gelir ve gider kayıtları",

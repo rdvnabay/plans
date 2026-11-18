@@ -15,7 +15,7 @@ import { sportsKeys } from "@/features/sports";
 export type ActivityChange = { occurredAt?: string; durationMinutes?: number };
 
 /** Sunucuda silme yolu olan alanlar (kitap ve spor kendi uçlarından); sağlık ve diğerlerinin yolu yok. */
-const deletableModules = new Set<DayActivity["module"]>(["exams", "language", "islam", "tech", "library", "sports"]);
+const deletableModules = new Set<DayActivity["module"]>(["exams", "language", "tech", "library", "sports"]);
 
 export const canDeleteActivity = (item: DayActivity) =>
   deletableModules.has(item.module) && (item.module !== "library" || Boolean(item.refId));

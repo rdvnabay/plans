@@ -44,7 +44,7 @@ import { PlanStartTimePicker, resolveTimedSpan } from "@/features/plan/PlanStart
 import { planActions } from "@/features/plan/planStore";
 import { mobileTheme, themedStyles } from "@/theme";
 
-type Category = "Genel" | "Dersler" | "Kitap" | "Sınav" | "Spor" | "Dil" | "İslami gelişim";
+type Category = "Genel" | "Dersler" | "Kitap" | "Sınav" | "Spor" | "Dil";
 
 type StaticTemplate = {
   id: string;
@@ -77,7 +77,6 @@ const categories: readonly {
   { value: "Sınav", icon: "school-outline" },
   { value: "Spor", icon: "fitness-outline" },
   { value: "Dil", icon: "language-outline" },
-  { value: "İslami gelişim", icon: "moon-outline" },
 ];
 
 const generalTemplates: readonly StaticTemplate[] = [
@@ -154,122 +153,6 @@ const courseTemplates: readonly StaticTemplate[] = [
     duration: 45,
     icon: "school-outline",
     description: "45 dk sınav soru ve not tekrarı",
-  },
-];
-
-const islamSectionTypes = [
-  { id: "prayer", label: "Namaz", icon: "time-outline" as const },
-  { id: "quran", label: "Kur’an-ı Kerîm", icon: "book-outline" as const },
-  { id: "dhikr", label: "Zikir & Dua", icon: "heart-outline" as const },
-] as const;
-
-type IslamTemplateItem = {
-  id: string;
-  title: string;
-  duration: number;
-  icon: keyof typeof Ionicons.glyphMap;
-  description: string;
-};
-
-const prayerTemplates: readonly IslamTemplateItem[] = [
-  { id: "fajr", title: "Sabah namazı", duration: 15, icon: "moon-outline", description: "15 dk sünnet & farz" },
-  {
-    id: "dhuhr",
-    title: "Öğle namazı",
-    duration: 20,
-    icon: "sunny-outline",
-    description: "20 dk ilk sünnet, farz & son sünnet",
-  },
-  { id: "asr", title: "İkindi namazı", duration: 15, icon: "sunny-outline", description: "15 dk sünnet & farz" },
-  {
-    id: "maghrib",
-    title: "Akşam namazı",
-    duration: 15,
-    icon: "partly-sunny-outline",
-    description: "15 dk farz & sünnet",
-  },
-  {
-    id: "isha",
-    title: "Yatsı & Vitir namazı",
-    duration: 25,
-    icon: "moon-outline",
-    description: "25 dk yatsı ve vitir vacip",
-  },
-  {
-    id: "jumuah",
-    title: "Cuma namazı",
-    duration: 45,
-    icon: "people-outline",
-    description: "45 dk cuma namazı ve hutbe",
-  },
-  {
-    id: "qada",
-    title: "Kaza namazı",
-    duration: 20,
-    icon: "hourglass-outline",
-    description: "20 dk geçmiş namaz kazası",
-  },
-  {
-    id: "tahajjud",
-    title: "Teheccüd / Nafile",
-    duration: 20,
-    icon: "sparkles-outline",
-    description: "20 dk gece teheccüd / nafile namazı",
-  },
-];
-
-const quranTemplates: readonly IslamTemplateItem[] = [
-  {
-    id: "quran-khatm",
-    title: "Kur’an-ı Kerîm hatim okuması",
-    duration: 30,
-    icon: "book-outline",
-    description: "30 dk günlük hatim cüzü/sayfaları",
-  },
-  {
-    id: "quran-tafsir",
-    title: "Meal ve tefsir okuma",
-    duration: 20,
-    icon: "reader-outline",
-    description: "20 dk ayet meali ve tefekkür",
-  },
-  {
-    id: "quran-memorize",
-    title: "Sure ezberi ve tekrarı",
-    duration: 20,
-    icon: "bookmark-outline",
-    description: "20 dk yeni ezber veya pekiştirme",
-  },
-  {
-    id: "quran-yasin",
-    title: "Yâsîn / Mülk / Nebe okuması",
-    duration: 15,
-    icon: "document-text-outline",
-    description: "15 dk faziletli sureler tilaveti",
-  },
-];
-
-const dhikrTemplates: readonly IslamTemplateItem[] = [
-  {
-    id: "dhikr-tasbihat",
-    title: "Sabah / Akşam tesbihatı",
-    duration: 15,
-    icon: "heart-outline",
-    description: "15 dk namaz tesbihatı & dualar",
-  },
-  {
-    id: "dhikr-daily",
-    title: "Günlük zikir ve salavat",
-    duration: 15,
-    icon: "repeat-outline",
-    description: "15 dk 100 istiğfar, salavat ve kelime-i tevhid",
-  },
-  {
-    id: "dhikr-jawshan",
-    title: "Cevşen / Dua vakti",
-    duration: 20,
-    icon: "shield-checkmark-outline",
-    description: "20 dk Cevşen-ül Kebir veya münacat",
   },
 ];
 
@@ -559,7 +442,7 @@ export function PlanQuickAddLabScreen({
         return;
       }
 
-      // Genel, Dersler ve İslami gelişim alanlarında sunucu seans ucu olmadığından tamamlanmış akış kaydı eklenir.
+      // Genel ve Dersler alanlarında sunucu seans ucu olmadığından tamamlanmış akış kaydı eklenir.
       void planActions.addBlock(targetDateKey, {
         title: effectiveTitle,
         category,
@@ -703,9 +586,6 @@ export function PlanQuickAddLabScreen({
           {category === "Dil" && <LanguageStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} />}
           {category === "Genel" && (
             <GeneralStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
-          )}
-          {category === "İslami gelişim" && (
-            <IslamStepPanel isPast={isPast} onSelectPlan={applySelectedPlan} onSelectCustom={selectCustomMode} />
           )}
         </View>
       )}
@@ -1617,74 +1497,6 @@ function GeneralStepPanel({ isPast = false, onSelectPlan, onSelectCustom }: Cust
       >
         <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
         <Text style={styles.customModeBtnText}>{isPast ? "Kendi kaydımı yaz" : "Kendi planımı yaz"}</Text>
-        <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
-      </Pressable>
-    </View>
-  );
-}
-
-function IslamStepPanel({ isPast = false, onSelectPlan, onSelectCustom }: CustomCapableStepPanelProps) {
-  const [selectedIslamSection, setSelectedIslamSection] = useState<"prayer" | "quran" | "dhikr">("prayer");
-
-  const handleSelectItem = (template: IslamTemplateItem) => {
-    onSelectPlan({
-      title: template.title,
-      category: "İslami gelişim",
-      duration: template.duration,
-      link: { module: "islam", refId: template.id, label: template.title },
-    });
-  };
-
-  const activeTemplates =
-    selectedIslamSection === "prayer"
-      ? prayerTemplates
-      : selectedIslamSection === "quran"
-        ? quranTemplates
-        : dhikrTemplates;
-
-  return (
-    <View style={styles.panelBlock}>
-      <View style={styles.chipsRow}>
-        {islamSectionTypes.map(section => (
-          <Chip
-            key={section.id}
-            icon={section.icon}
-            label={section.label}
-            selected={selectedIslamSection === section.id}
-            onPress={() => setSelectedIslamSection(section.id)}
-          />
-        ))}
-      </View>
-
-      <View style={styles.optionList}>
-        {activeTemplates.map(template => (
-          <Pressable
-            key={template.id}
-            accessibilityRole="button"
-            onPress={() => handleSelectItem(template)}
-            style={({ pressed }) => [styles.selectionRow, pressed && styles.pressed]}
-          >
-            <View style={styles.selectionRowIcon}>
-              <Ionicons name={template.icon} size={18} color={mobileTheme.colors.primary} />
-            </View>
-            <View style={styles.selectionRowInfo}>
-              <Text style={styles.selectionRowTitle}>{template.title}</Text>
-              <Text style={styles.selectionRowDesc}>{template.description}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.textMuted} />
-          </Pressable>
-        ))}
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={onSelectCustom}
-        style={({ pressed }) => [styles.customModeBtn, pressed && styles.pressed]}
-      >
-        <Ionicons name="create-outline" size={18} color={mobileTheme.colors.primary} />
-        <Text style={styles.customModeBtnText}>
-          {isPast ? "Kendi ibadet / çalışma kaydımı yaz" : "Kendi ibadet / çalışma planımı yaz"}
-        </Text>
         <Ionicons name="chevron-forward" size={16} color={mobileTheme.colors.primary} />
       </Pressable>
     </View>
