@@ -29,8 +29,7 @@ export interface StudySessionInput {
   sessionDate?: string;
 }
 
-export type DailyTimelineActivityType =
-  "study" | "reading" | "sport" | "language" | "worship" | "work" | "break" | "other";
+export type DailyTimelineActivityType = "study" | "reading" | "sport" | "language" | "work" | "break" | "other";
 
 export type DailyTimelineActivityStatus = "planned" | "completed";
 
@@ -589,96 +588,6 @@ export interface CreateSportSessionPayload {
   sessionDate?: string;
   /** Karşılanan günlük plan bloğu. */
   planBlockId?: string;
-}
-
-export interface IslamTopicProgressDto {
-  topicId: string;
-  categoryId: string;
-  title: string;
-  totalMinutes: number;
-  sessionCount: number;
-  notesCount: number;
-  lastStudiedAt: string | null;
-  needsReview: boolean;
-  daysSinceStudy: number;
-}
-
-export interface IslamCategoryProgressDto {
-  categoryId: string;
-  categoryName: string;
-  icon: string;
-  color: string;
-  totalMinutes: number;
-  completedTopicsCount: number;
-  totalTopicsCount: number;
-  masteryPercentage: number;
-  topics: IslamTopicProgressDto[];
-}
-
-export interface IslamNoteDto {
-  id: string;
-  topicId: string;
-  title: string;
-  content: string;
-  referenceSource: string | null;
-  createdAt: string;
-}
-
-export interface IslamSummaryDto {
-  totalMinutes: number;
-  totalSessions: number;
-  totalNotes: number;
-  dueReviewsCount: number;
-  categories: IslamCategoryProgressDto[];
-  dueReviewTopics: IslamTopicProgressDto[];
-  recentNotes: IslamNoteDto[];
-}
-
-export interface PrayerTrackingDayDto {
-  date: string;
-  fajrSunnahBefore: boolean;
-  fajrFard: boolean;
-  dhuhrSunnahBefore: boolean;
-  dhuhrFard: boolean;
-  dhuhrSunnahAfter: boolean;
-  asrSunnahBefore: boolean;
-  asrFard: boolean;
-  maghribFard: boolean;
-  maghribSunnahAfter: boolean;
-  ishaSunnahBefore: boolean;
-  ishaFard: boolean;
-  ishaSunnahAfter: boolean;
-  ishaWitr: boolean;
-  updatedAt: string;
-}
-
-export type UpsertPrayerTrackingPayload = Omit<PrayerTrackingDayDto, "updatedAt">;
-
-export interface QuranReadingProgressDayDto {
-  id: string;
-  date: string;
-  khatmNumber: number;
-  startPage: number;
-  lastPage: number;
-}
-
-export interface QuranReadingProgressDto {
-  currentKhatmNumber: number;
-  completedKhatms: number;
-  lastPage: number;
-  currentJuzNumber: number;
-  completedJuzNumbers: number[];
-  totalPages: number;
-}
-
-export interface QuranReadingStartDto {
-  khatmNumber: number;
-  startPage: number;
-}
-
-export interface RecordQuranReadingPayload {
-  date: string;
-  lastPage: number;
 }
 
 export interface TechResourceDto {
