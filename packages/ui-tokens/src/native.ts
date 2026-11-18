@@ -102,7 +102,7 @@ export const nativeColors: { light: NativeColorScheme; dark: NativeColorScheme }
 };
 
 /** Alışkanlık/alan renk çiftleri. Koyu modda zemin derinleşir, ikon rengi açılır. */
-export type NativeModuleColorKey = "exams" | "courses" | "library" | "language" | "sports" | "islam" | "budget";
+export type NativeModuleColorKey = "exams" | "courses" | "library" | "language" | "sports" | "budget";
 
 export type NativeModuleColorPair = { color: string; tint: string };
 
@@ -113,7 +113,6 @@ export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleCol
     library: { color: "#1F5D82", tint: "#E6F3F8" },
     language: { color: "#743C94", tint: "#F3EBF8" },
     sports: { color: "#116935", tint: "#E5F4EB" },
-    islam: { color: "#804F0C", tint: "#FAF0DF" },
     budget: { color: "#1B6357", tint: "#E5F3F0" },
   },
   dark: {
@@ -122,7 +121,6 @@ export const nativeModuleColors: Record<"light" | "dark", Record<NativeModuleCol
     library: { color: "#9CD9F2", tint: "#16384B" },
     language: { color: "#E2BEF6", tint: "#3E2152" },
     sports: { color: "#9CE8BA", tint: "#163A26" },
-    islam: { color: "#F7CE86", tint: "#3E2C12" },
     budget: { color: "#9BE5D6", tint: "#143832" },
   },
 };
@@ -134,7 +132,6 @@ const monoModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, Na
     library: { color: "#262626", tint: "#F0F0F0" },
     language: { color: "#333333", tint: "#F2F2F2" },
     sports: { color: "#141414", tint: "#EDEDED" },
-    islam: { color: "#212121", tint: "#EFEFEF" },
     budget: { color: "#2E2E2E", tint: "#F1F1F1" },
   },
   dark: {
@@ -143,7 +140,6 @@ const monoModuleColors: Record<"light" | "dark", Record<NativeModuleColorKey, Na
     library: { color: "#E8E8E8", tint: "#2A2A2A" },
     language: { color: "#E0E0E0", tint: "#2E2E2E" },
     sports: { color: "#F5F5F5", tint: "#242424" },
-    islam: { color: "#ECECEC", tint: "#282828" },
     budget: { color: "#E5E5E5", tint: "#2C2C2C" },
   },
 };
@@ -155,7 +151,6 @@ const highContrastModuleColors: Record<"light" | "dark", Record<NativeModuleColo
     library: { color: "#0B4F71", tint: "#E3F2F8" },
     language: { color: "#5D1B82", tint: "#F2E5F9" },
     sports: { color: "#085725", tint: "#E2F4E8" },
-    islam: { color: "#6E3A00", tint: "#FAEDD7" },
     budget: { color: "#0A4F44", tint: "#E1F2EE" },
   },
   dark: {
@@ -164,7 +159,6 @@ const highContrastModuleColors: Record<"light" | "dark", Record<NativeModuleColo
     library: { color: "#B0E6FA", tint: "#0F3145" },
     language: { color: "#ECCBFF", tint: "#37174F" },
     sports: { color: "#A9F5C4", tint: "#103320" },
-    islam: { color: "#FFD999", tint: "#38240A" },
     budget: { color: "#A6F2E2", tint: "#0E322C" },
   },
 };
